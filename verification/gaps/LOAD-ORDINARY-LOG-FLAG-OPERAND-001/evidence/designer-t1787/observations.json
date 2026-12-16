@@ -1,0 +1,1874 @@
+[
+  {
+    "fixture": "action__LOG.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__LOG.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__LOG.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__LOG.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__NOLOG.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__NOLOG.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__NOLOG.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__NOLOG.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__data_bare.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__data_bare.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__data_bare.conf. Line: 2. Column: 47. Expecting an action, got:  data\\\"\""
+  },
+  {
+    "fixture": "action__data_bare.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__data_bare.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__data_bare.conf. Line: 2. Column: 47. Expecting an action, got:  data\\\"\""
+  },
+  {
+    "fixture": "action__data_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__data_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__data_empty.conf. Line: 3. Column: 0. syntax error, unexpected end of file \""
+  },
+  {
+    "fixture": "action__data_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__data_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__data_empty.conf. Line: 3. Column: 0. syntax error, unexpected end of file \""
+  },
+  {
+    "fixture": "action__data_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__data_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__data_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__data_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__data_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__data_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__data_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__data_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__labels.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__labels.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "action__labels.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__labels.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "action__labels_reverse.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__labels_reverse.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "action__labels_reverse.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__labels_reverse.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "action__leading_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__leading_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__leading_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__leading_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__leading_log_label.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__leading_log_label.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"\""
+  },
+  {
+    "fixture": "action__leading_log_label.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__leading_log_label.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"\""
+  },
+  {
+    "fixture": "action__leading_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__leading_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__leading_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__leading_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__log_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__log_empty.conf. Line: 2. Column: 40. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "action__log_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__log_empty.conf. Line: 2. Column: 40. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "action__log_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__log_label.conf. Line: 2. Column: 46. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "action__log_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__log_label.conf. Line: 2. Column: 46. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "action__log_quoted_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log_quoted_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__log_quoted_empty.conf. Line: 2. Column: 42. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "action__log_quoted_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log_quoted_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__log_quoted_empty.conf. Line: 2. Column: 42. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "action__log_space_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log_space_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__log_space_label.conf. Line: 2. Column: 47. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "action__log_space_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log_space_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__log_space_label.conf. Line: 2. Column: 47. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "action__log_suffix_space.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log_suffix_space.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__log_suffix_space.conf. Line: 2. Column: 47. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "action__log_suffix_space.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log_suffix_space.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__log_suffix_space.conf. Line: 2. Column: 47. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "action__log_then_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log_then_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__log_then_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__log_then_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__mixed_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__mixed_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__mixed_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__mixed_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__mixed_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__mixed_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__mixed_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__mixed_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__msg_bare.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__msg_bare.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__msg_bare.conf. Line: 2. Column: 43. Expecting an action, got:  msg\\\"\""
+  },
+  {
+    "fixture": "action__msg_bare.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__msg_bare.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__msg_bare.conf. Line: 2. Column: 43. Expecting an action, got:  msg\\\"\""
+  },
+  {
+    "fixture": "action__msg_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__msg_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__msg_empty.conf. Line: 3. Column: 0. syntax error, unexpected end of file \""
+  },
+  {
+    "fixture": "action__msg_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__msg_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__msg_empty.conf. Line: 3. Column: 0. syntax error, unexpected end of file \""
+  },
+  {
+    "fixture": "action__msg_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__msg_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"\""
+  },
+  {
+    "fixture": "action__msg_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__msg_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"\""
+  },
+  {
+    "fixture": "action__msg_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__msg_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__msg_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__msg_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__nolog_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__nolog_empty.conf. Line: 2. Column: 42. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "action__nolog_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__nolog_empty.conf. Line: 2. Column: 42. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "action__nolog_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__nolog_label.conf. Line: 2. Column: 48. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "action__nolog_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__nolog_label.conf. Line: 2. Column: 48. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "action__nolog_quoted_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog_quoted_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__nolog_quoted_empty.conf. Line: 2. Column: 44. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "action__nolog_quoted_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog_quoted_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__nolog_quoted_empty.conf. Line: 2. Column: 44. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "action__nolog_space_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog_space_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__nolog_space_label.conf. Line: 2. Column: 49. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "action__nolog_space_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog_space_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__nolog_space_label.conf. Line: 2. Column: 49. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "action__nolog_suffix_space.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog_suffix_space.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__nolog_suffix_space.conf. Line: 2. Column: 49. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "action__nolog_suffix_space.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog_suffix_space.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__nolog_suffix_space.conf. Line: 2. Column: 49. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "action__nolog_then_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog_then_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__nolog_then_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__nolog_then_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__order_off.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__order_off.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__order_off.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__order_off.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__order_on.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__order_on.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "action__order_on.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__order_on.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "action__space_log.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__space_log.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__space_log.conf. Line: 2. Column: 41. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "action__space_log.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__space_log.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__space_log.conf. Line: 2. Column: 41. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "action__space_nolog.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__space_nolog.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__space_nolog.conf. Line: 2. Column: 43. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "action__space_nolog.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__space_nolog.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__space_nolog.conf. Line: 2. Column: 43. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "action__tab_leading_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__tab_leading_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__tab_leading_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__tab_leading_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__tab_leading_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__tab_leading_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__tab_leading_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__tab_leading_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "action__trailing_log.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__trailing_log.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__trailing_log.conf. Line: 2. Column: 40. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "action__trailing_log.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__trailing_log.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__trailing_log.conf. Line: 2. Column: 40. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "action__trailing_nolog.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__trailing_nolog.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__trailing_nolog.conf. Line: 2. Column: 42. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "action__trailing_nolog.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/action__trailing_nolog.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/action__trailing_nolog.conf. Line: 2. Column: 42. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "default__LOG.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__LOG.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "default__LOG.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__LOG.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "default__NOLOG.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__NOLOG.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__NOLOG.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__NOLOG.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__data_bare.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__data_bare.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__data_bare.conf. Line: 2. Column: 44. Expecting an action, got:  data\\\"\""
+  },
+  {
+    "fixture": "default__data_bare.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__data_bare.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__data_bare.conf. Line: 2. Column: 44. Expecting an action, got:  data\\\"\""
+  },
+  {
+    "fixture": "default__data_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__data_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__data_empty.conf. Line: 3. Column: 7. syntax error, unexpected DIRECTIVE \""
+  },
+  {
+    "fixture": "default__data_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__data_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__data_empty.conf. Line: 3. Column: 7. syntax error, unexpected DIRECTIVE \""
+  },
+  {
+    "fixture": "default__data_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__data_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"feijoa\""
+  },
+  {
+    "fixture": "default__data_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__data_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"feijoa\""
+  },
+  {
+    "fixture": "default__data_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__data_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__data_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__data_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__labels.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__labels.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "default__labels.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__labels.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "default__labels_reverse.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__labels_reverse.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "default__labels_reverse.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__labels_reverse.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "default__leading_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__leading_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "default__leading_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__leading_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "default__leading_log_label.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__leading_log_label.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"\""
+  },
+  {
+    "fixture": "default__leading_log_label.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__leading_log_label.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"\""
+  },
+  {
+    "fixture": "default__leading_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__leading_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__leading_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__leading_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "default__log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "default__log_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__log_empty.conf. Line: 2. Column: 37. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "default__log_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__log_empty.conf. Line: 2. Column: 37. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "default__log_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__log_label.conf. Line: 2. Column: 43. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "default__log_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__log_label.conf. Line: 2. Column: 43. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "default__log_quoted_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log_quoted_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__log_quoted_empty.conf. Line: 2. Column: 39. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "default__log_quoted_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log_quoted_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__log_quoted_empty.conf. Line: 2. Column: 39. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "default__log_space_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log_space_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__log_space_label.conf. Line: 2. Column: 44. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "default__log_space_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log_space_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__log_space_label.conf. Line: 2. Column: 44. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "default__log_suffix_space.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log_suffix_space.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__log_suffix_space.conf. Line: 2. Column: 44. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "default__log_suffix_space.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log_suffix_space.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__log_suffix_space.conf. Line: 2. Column: 44. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "default__log_then_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log_then_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__log_then_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__log_then_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__mixed_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__mixed_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "default__mixed_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__mixed_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "default__mixed_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__mixed_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__mixed_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__mixed_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__msg_bare.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__msg_bare.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__msg_bare.conf. Line: 2. Column: 40. Expecting an action, got:  msg\\\"\""
+  },
+  {
+    "fixture": "default__msg_bare.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__msg_bare.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__msg_bare.conf. Line: 2. Column: 40. Expecting an action, got:  msg\\\"\""
+  },
+  {
+    "fixture": "default__msg_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__msg_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__msg_empty.conf. Line: 3. Column: 7. syntax error, unexpected DIRECTIVE \""
+  },
+  {
+    "fixture": "default__msg_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__msg_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__msg_empty.conf. Line: 3. Column: 7. syntax error, unexpected DIRECTIVE \""
+  },
+  {
+    "fixture": "default__msg_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__msg_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"\""
+  },
+  {
+    "fixture": "default__msg_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__msg_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"\""
+  },
+  {
+    "fixture": "default__msg_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__msg_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__msg_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__msg_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__nolog_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__nolog_empty.conf. Line: 2. Column: 39. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "default__nolog_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__nolog_empty.conf. Line: 2. Column: 39. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "default__nolog_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__nolog_label.conf. Line: 2. Column: 45. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "default__nolog_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__nolog_label.conf. Line: 2. Column: 45. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "default__nolog_quoted_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog_quoted_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__nolog_quoted_empty.conf. Line: 2. Column: 41. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "default__nolog_quoted_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog_quoted_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__nolog_quoted_empty.conf. Line: 2. Column: 41. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "default__nolog_space_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog_space_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__nolog_space_label.conf. Line: 2. Column: 46. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "default__nolog_space_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog_space_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__nolog_space_label.conf. Line: 2. Column: 46. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "default__nolog_suffix_space.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog_suffix_space.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__nolog_suffix_space.conf. Line: 2. Column: 46. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "default__nolog_suffix_space.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog_suffix_space.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__nolog_suffix_space.conf. Line: 2. Column: 46. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "default__nolog_then_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog_then_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "default__nolog_then_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__nolog_then_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "default__order_off.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__order_off.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__order_off.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__order_off.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__order_on.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__order_on.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "default__order_on.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__order_on.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "default__space_log.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__space_log.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__space_log.conf. Line: 2. Column: 38. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "default__space_log.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__space_log.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__space_log.conf. Line: 2. Column: 38. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "default__space_nolog.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__space_nolog.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__space_nolog.conf. Line: 2. Column: 40. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "default__space_nolog.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__space_nolog.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__space_nolog.conf. Line: 2. Column: 40. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "default__tab_leading_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__tab_leading_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "default__tab_leading_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__tab_leading_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "default__tab_leading_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__tab_leading_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__tab_leading_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__tab_leading_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "default__trailing_log.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__trailing_log.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__trailing_log.conf. Line: 2. Column: 37. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "default__trailing_log.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__trailing_log.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__trailing_log.conf. Line: 2. Column: 37. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "default__trailing_nolog.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__trailing_nolog.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__trailing_nolog.conf. Line: 2. Column: 39. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "default__trailing_nolog.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/default__trailing_nolog.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/default__trailing_nolog.conf. Line: 2. Column: 39. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "rule__LOG.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__LOG.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "rule__LOG.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__LOG.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "rule__NOLOG.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__NOLOG.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__NOLOG.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__NOLOG.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__data_bare.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__data_bare.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__data_bare.conf. Line: 2. Column: 73. Expecting an action, got:  data\\\"\""
+  },
+  {
+    "fixture": "rule__data_bare.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__data_bare.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__data_bare.conf. Line: 2. Column: 73. Expecting an action, got:  data\\\"\""
+  },
+  {
+    "fixture": "rule__data_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__data_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__data_empty.conf. Line: 3. Column: 0. syntax error, unexpected end of file \""
+  },
+  {
+    "fixture": "rule__data_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__data_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__data_empty.conf. Line: 3. Column: 0. syntax error, unexpected end of file \""
+  },
+  {
+    "fixture": "rule__data_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__data_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"feijoa\""
+  },
+  {
+    "fixture": "rule__data_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__data_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"feijoa\""
+  },
+  {
+    "fixture": "rule__data_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__data_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__data_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__data_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__labels.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__labels.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "rule__labels.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__labels.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "rule__labels_reverse.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__labels_reverse.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "rule__labels_reverse.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__labels_reverse.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "rule__leading_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__leading_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "rule__leading_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__leading_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "rule__leading_log_label.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__leading_log_label.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"\""
+  },
+  {
+    "fixture": "rule__leading_log_label.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__leading_log_label.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"\""
+  },
+  {
+    "fixture": "rule__leading_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__leading_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__leading_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__leading_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "rule__log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "rule__log_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__log_empty.conf. Line: 2. Column: 66. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "rule__log_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__log_empty.conf. Line: 2. Column: 66. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "rule__log_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__log_label.conf. Line: 2. Column: 72. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "rule__log_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__log_label.conf. Line: 2. Column: 72. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "rule__log_quoted_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log_quoted_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__log_quoted_empty.conf. Line: 2. Column: 68. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "rule__log_quoted_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log_quoted_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__log_quoted_empty.conf. Line: 2. Column: 68. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "rule__log_space_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log_space_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__log_space_label.conf. Line: 2. Column: 73. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "rule__log_space_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log_space_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__log_space_label.conf. Line: 2. Column: 73. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "rule__log_suffix_space.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log_suffix_space.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__log_suffix_space.conf. Line: 2. Column: 73. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "rule__log_suffix_space.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log_suffix_space.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__log_suffix_space.conf. Line: 2. Column: 73. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "rule__log_then_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log_then_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__log_then_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__log_then_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__mixed_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__mixed_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "rule__mixed_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__mixed_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "rule__mixed_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__mixed_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__mixed_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__mixed_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__msg_bare.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__msg_bare.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__msg_bare.conf. Line: 2. Column: 69. Expecting an action, got:  msg\\\"\""
+  },
+  {
+    "fixture": "rule__msg_bare.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__msg_bare.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__msg_bare.conf. Line: 2. Column: 69. Expecting an action, got:  msg\\\"\""
+  },
+  {
+    "fixture": "rule__msg_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__msg_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__msg_empty.conf. Line: 3. Column: 0. syntax error, unexpected end of file \""
+  },
+  {
+    "fixture": "rule__msg_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__msg_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__msg_empty.conf. Line: 3. Column: 0. syntax error, unexpected end of file \""
+  },
+  {
+    "fixture": "rule__msg_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__msg_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"\""
+  },
+  {
+    "fixture": "rule__msg_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__msg_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"\""
+  },
+  {
+    "fixture": "rule__msg_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__msg_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__msg_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__msg_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__nolog_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__nolog_empty.conf. Line: 2. Column: 68. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "rule__nolog_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__nolog_empty.conf. Line: 2. Column: 68. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "rule__nolog_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__nolog_label.conf. Line: 2. Column: 74. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "rule__nolog_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__nolog_label.conf. Line: 2. Column: 74. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "rule__nolog_quoted_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog_quoted_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__nolog_quoted_empty.conf. Line: 2. Column: 70. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "rule__nolog_quoted_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog_quoted_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__nolog_quoted_empty.conf. Line: 2. Column: 70. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "rule__nolog_space_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog_space_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__nolog_space_label.conf. Line: 2. Column: 75. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "rule__nolog_space_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog_space_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__nolog_space_label.conf. Line: 2. Column: 75. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "rule__nolog_suffix_space.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog_suffix_space.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__nolog_suffix_space.conf. Line: 2. Column: 75. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "rule__nolog_suffix_space.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog_suffix_space.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__nolog_suffix_space.conf. Line: 2. Column: 75. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "rule__nolog_then_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog_then_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "rule__nolog_then_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__nolog_then_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "rule__order_off.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__order_off.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__order_off.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__order_off.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__order_on.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__order_on.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "rule__order_on.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__order_on.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"feijoa\" data=\"guava\""
+  },
+  {
+    "fixture": "rule__space_log.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__space_log.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__space_log.conf. Line: 2. Column: 67. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "rule__space_log.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__space_log.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__space_log.conf. Line: 2. Column: 67. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "rule__space_nolog.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__space_nolog.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__space_nolog.conf. Line: 2. Column: 69. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "rule__space_nolog.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__space_nolog.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__space_nolog.conf. Line: 2. Column: 69. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "rule__tab_leading_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__tab_leading_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "rule__tab_leading_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__tab_leading_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"\" data=\"\""
+  },
+  {
+    "fixture": "rule__tab_leading_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__tab_leading_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__tab_leading_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__tab_leading_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=0"
+  },
+  {
+    "fixture": "rule__trailing_log.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__trailing_log.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__trailing_log.conf. Line: 2. Column: 66. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "rule__trailing_log.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__trailing_log.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__trailing_log.conf. Line: 2. Column: 66. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "rule__trailing_nolog.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__trailing_nolog.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__trailing_nolog.conf. Line: 2. Column: 68. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "rule__trailing_nolog.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/rule__trailing_nolog.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/rule__trailing_nolog.conf. Line: 2. Column: 68. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "update__LOG.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__LOG.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__LOG.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__LOG.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__NOLOG.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__NOLOG.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__NOLOG.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__NOLOG.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__data_bare.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__data_bare.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__data_bare.conf. Line: 3. Column: 45. Expecting an action, got:  data\\\"\""
+  },
+  {
+    "fixture": "update__data_bare.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__data_bare.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__data_bare.conf. Line: 3. Column: 45. Expecting an action, got:  data\\\"\""
+  },
+  {
+    "fixture": "update__data_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__data_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__data_empty.conf. Line: 4. Column: 0. syntax error, unexpected end of file \""
+  },
+  {
+    "fixture": "update__data_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__data_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__data_empty.conf. Line: 4. Column: 0. syntax error, unexpected end of file \""
+  },
+  {
+    "fixture": "update__data_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__data_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"feijoa\""
+  },
+  {
+    "fixture": "update__data_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__data_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"feijoa\""
+  },
+  {
+    "fixture": "update__data_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__data_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"feijoa\""
+  },
+  {
+    "fixture": "update__data_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__data_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"feijoa\""
+  },
+  {
+    "fixture": "update__labels.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__labels.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"guava\""
+  },
+  {
+    "fixture": "update__labels.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__labels.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"guava\""
+  },
+  {
+    "fixture": "update__labels_reverse.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__labels_reverse.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"guava\""
+  },
+  {
+    "fixture": "update__labels_reverse.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__labels_reverse.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"guava\""
+  },
+  {
+    "fixture": "update__leading_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__leading_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__leading_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__leading_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__leading_log_label.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__leading_log_label.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__leading_log_label.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__leading_log_label.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__leading_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__leading_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__leading_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__leading_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__log_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__log_empty.conf. Line: 3. Column: 38. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "update__log_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__log_empty.conf. Line: 3. Column: 38. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "update__log_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__log_label.conf. Line: 3. Column: 44. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "update__log_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__log_label.conf. Line: 3. Column: 44. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "update__log_quoted_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log_quoted_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__log_quoted_empty.conf. Line: 3. Column: 40. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "update__log_quoted_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log_quoted_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__log_quoted_empty.conf. Line: 3. Column: 40. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "update__log_space_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log_space_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__log_space_label.conf. Line: 3. Column: 45. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "update__log_space_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log_space_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__log_space_label.conf. Line: 3. Column: 45. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "update__log_suffix_space.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log_suffix_space.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__log_suffix_space.conf. Line: 3. Column: 45. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "update__log_suffix_space.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log_suffix_space.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__log_suffix_space.conf. Line: 3. Column: 45. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "update__log_then_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log_then_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__log_then_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__log_then_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__mixed_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__mixed_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__mixed_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__mixed_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__mixed_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__mixed_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__mixed_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__mixed_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__msg_bare.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__msg_bare.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__msg_bare.conf. Line: 3. Column: 41. Expecting an action, got:  msg\\\"\""
+  },
+  {
+    "fixture": "update__msg_bare.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__msg_bare.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__msg_bare.conf. Line: 3. Column: 41. Expecting an action, got:  msg\\\"\""
+  },
+  {
+    "fixture": "update__msg_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__msg_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__msg_empty.conf. Line: 4. Column: 0. syntax error, unexpected end of file \""
+  },
+  {
+    "fixture": "update__msg_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__msg_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__msg_empty.conf. Line: 4. Column: 0. syntax error, unexpected end of file \""
+  },
+  {
+    "fixture": "update__msg_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__msg_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__msg_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__msg_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__msg_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__msg_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__msg_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__msg_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__nolog_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__nolog_empty.conf. Line: 3. Column: 40. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "update__nolog_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__nolog_empty.conf. Line: 3. Column: 40. Expecting an action, got:  :\\\"\""
+  },
+  {
+    "fixture": "update__nolog_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__nolog_label.conf. Line: 3. Column: 46. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "update__nolog_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__nolog_label.conf. Line: 3. Column: 46. Expecting an action, got:  :feijoa\\\"\""
+  },
+  {
+    "fixture": "update__nolog_quoted_empty.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog_quoted_empty.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__nolog_quoted_empty.conf. Line: 3. Column: 42. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "update__nolog_quoted_empty.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog_quoted_empty.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__nolog_quoted_empty.conf. Line: 3. Column: 42. Expecting an action, got:  :''\\\"\""
+  },
+  {
+    "fixture": "update__nolog_space_label.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog_space_label.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__nolog_space_label.conf. Line: 3. Column: 47. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "update__nolog_space_label.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog_space_label.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__nolog_space_label.conf. Line: 3. Column: 47. Expecting an action, got:   :feijoa\\\"\""
+  },
+  {
+    "fixture": "update__nolog_suffix_space.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog_suffix_space.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__nolog_suffix_space.conf. Line: 3. Column: 47. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "update__nolog_suffix_space.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog_suffix_space.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__nolog_suffix_space.conf. Line: 3. Column: 47. Expecting an action, got:  : feijoa\\\"\""
+  },
+  {
+    "fixture": "update__nolog_then_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog_then_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__nolog_then_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__nolog_then_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__order_off.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__order_off.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"guava\""
+  },
+  {
+    "fixture": "update__order_off.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__order_off.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"guava\""
+  },
+  {
+    "fixture": "update__order_on.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__order_on.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"guava\""
+  },
+  {
+    "fixture": "update__order_on.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__order_on.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"guava\""
+  },
+  {
+    "fixture": "update__space_log.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__space_log.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__space_log.conf. Line: 3. Column: 39. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "update__space_log.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__space_log.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__space_log.conf. Line: 3. Column: 39. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "update__space_nolog.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__space_nolog.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__space_nolog.conf. Line: 3. Column: 41. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "update__space_nolog.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__space_nolog.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__space_nolog.conf. Line: 3. Column: 41. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "update__tab_leading_log.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__tab_leading_log.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__tab_leading_log.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__tab_leading_log.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__tab_leading_nolog.conf",
+    "api": "text",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__tab_leading_nolog.conf\" api=text result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__tab_leading_nolog.conf",
+    "api": "file",
+    "load_result": 1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__tab_leading_nolog.conf\" api=file result=1 error=\"\"\nTX conn=1 uri=1 headers=1 messages=1\nMESSAGE id=978101 message=\"guava\" data=\"\""
+  },
+  {
+    "fixture": "update__trailing_log.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__trailing_log.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__trailing_log.conf. Line: 3. Column: 38. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "update__trailing_log.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__trailing_log.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__trailing_log.conf. Line: 3. Column: 38. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "update__trailing_nolog.conf",
+    "api": "text",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__trailing_nolog.conf\" api=text result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__trailing_nolog.conf. Line: 3. Column: 40. Expecting an action, got:   \\\"\""
+  },
+  {
+    "fixture": "update__trailing_nolog.conf",
+    "api": "file",
+    "load_result": -1,
+    "raw": "LOAD \"/tmp/flag-evidence/fixtures/update__trailing_nolog.conf\" api=file result=-1 error=\"Rules error. File: /tmp/flag-evidence/fixtures/update__trailing_nolog.conf. Line: 3. Column: 40. Expecting an action, got:   \\\"\""
+  }
+]
