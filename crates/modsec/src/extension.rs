@@ -28,26 +28,37 @@ impl ExtensionContext {
 }
 
 /// Synchronous custom variable provider. Providers are stored in the compiled
-/// ruleset and must be safe to share across transactions. Returned bytes are
-/// owned for the complete synchronous evaluation. A scalar provider implements
-/// `resolve`; collection providers may additionally override `resolve_values`.
+/// ruleset and must be safe to share across transactions. A scalar provider
+/// implements `resolve`; collection providers may additionally override
+/// `resolve_values` or the borrowed resolver.
 ///
 /// ```
-/// use modsec::{Engine, Request, Variable, VariableRegistry, Outcome};
-/// #[derive(Debug)] struct Fruit;
-/// impl Variable for Fruit {
-///     fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
-///         (selector == b"FRUIT").then(|| vec![b"pear".to_vec()])
+/// use std::borrow::Cow;
+/// use modsec::{CustomVariableValueRef, Engine, Header, Request, Variable,
+///     VariableError, VariableRegistry, Outcome};
+/// #[derive(Debug)] struct HeaderValue;
+/// impl Variable for HeaderValue {
+///     fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+///     fn try_resolve_borrowed_values_with_context<'a>(
+///         &self, selector: &[u8], request: &'a Request<'_>, _: &modsec::ExtensionContext,
+///     ) -> Result<Option<Vec<CustomVariableValueRef<'a>>>, VariableError> {
+///         if selector != b"FRUIT" { return Ok(None); }
+///         Ok(request.headers().iter().find(|h| h.name == b"x-fruit")
+///             .map(|h| vec![CustomVariableValueRef { key: None,
+///                 value: Cow::Borrowed(h.value) }]))
 ///     }
 /// }
 /// let mut variables = VariableRegistry::new();
-/// variables.register("fruit", Fruit)?;
+/// variables.register("fruit", HeaderValue)?;
 /// let rules = Engine.load_with_variables(
 ///     r#"SecRuleEngine On
 /// SecRule FRUIT "@streq pear" "id:42,phase:1,deny,status:403""#,
 ///     &variables,
 /// )?;
-/// let mut tx = rules.transaction(Request::new("GET"));
+/// let header_name = b"x-fruit".to_vec();
+/// let header_value = b"pear".to_vec();
+/// let headers = [Header { name: &header_name, value: &header_value }];
+/// let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
 /// assert_eq!(tx.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 42 });
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
