@@ -40,6 +40,38 @@ fn declared_message_takes_precedence_over_updated_message_on_combined_head() {
 }
 
 #[test]
+
+fn secaction_message_update_creates_logged_event_without_changing_rule_readback() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42430 \"msg:'fruit-%{REQUEST_METHOD}'\"\n",
+            "SecAction \"id:42430,phase:1,pass,log,setvar:TX.copy=%{RULE:msg}\"\n",
+            "SecRule &TX:copy \"@eq 1\" \"id:42431,phase:1,pass,log,msg:'copy-present',logdata:'[%{TX.copy}]'\"\n",
+            "SecRule TX:copy \"@rx ^$\" \"id:42432,phase:1,pass,log,msg:'copy-empty'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("HEAD"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("copy").unwrap(), Some(b"".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| (
+                message.rule_id,
+                message.message.as_deref(),
+                message.logdata.as_deref()
+            ))
+            .collect::<Vec<_>>(),
+        [
+            (42430, Some("fruit-HEAD"), None),
+            (42431, Some("copy-present"), Some("[]")),
+            (42432, Some("copy-empty"), None),
+        ]
+    );
+}
+
+#[test]
 fn explicit_message_wins_and_unmatched_update_is_ineffective() {
     let rules = Engine
         .load(concat!(
@@ -261,7 +293,7 @@ fn tag_update_is_a_noop_for_missing_id_and_rejects_empty_or_missing_values() {
 
     for update in ["tag:''", "tag"] {
         let source = format!(
-            "SecRuleEngine On\nSecRuleUpdateActionById 42371 \\\"{update}\\\"\nSecRule REQUEST_METHOD \\\"@streq GET\\\" \\\"id:42371,phase:1,pass\\\"\n"
+            "SecRuleEngine On\nSecRuleUpdateActionById 42371 \"{update}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:42371,phase:1,pass\"\n"
         );
         assert!(Engine.load(&source).is_err(), "accepted {update}");
     }
@@ -786,4 +818,22 @@ fn message_update_macro_and_split_order_are_transaction_local() {
     miss.process_request_headers().unwrap();
     assert!(miss.messages().is_empty());
     assert_eq!(miss.tx_get("note").unwrap(), None);
+}
+
+#[test]
+fn bare_metadata_update_composes_with_unquoted_setvar_apostrophes() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:42440,phase:1,pass,nolog,setvar:TX.fruit=pear's\"\n",
+            "SecRule TX.fruit \"@streq pear's\" \"id:42441,phase:1,pass,log,msg:'fruit-%{TX.fruit}'\"\n",
+            "SecRuleUpdateActionById 42441 tag:fruit-update\n",
+        ))
+        .expect("apostrophe setvar and bare tag update compose");
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear's".as_slice()));
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit-pear's"));
+    assert_eq!(tx.messages()[0].tags, ["fruit-update\n"]);
 }

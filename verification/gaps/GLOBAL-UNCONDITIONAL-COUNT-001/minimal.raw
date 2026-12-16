@@ -1,0 +1,5 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR 
+TX 1 /apple URI 1 HEADERS 1 MESSAGES 2
+RULE 160100 MSG [count marker] DATA [count=0;name=GLOBAL:label;copy=0]
+RULE 160101 MSG [numeric zero] DATA [count=0;copy=0]
