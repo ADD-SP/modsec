@@ -12,9 +12,16 @@ fn default_severity_affects_retained_message_and_highest_severity_not_rule_metad
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:52793,phase:1,pass,log,msg:'fresh=%{HIGHEST_SEVERITY}'\"\n",
     )).unwrap();
     let mut matched = rules.transaction(Request::new("GET"));
-    assert_eq!(matched.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(matched.messages()[0].severity, Some(Severity::Numeric(4)));
-    let texts = matched.messages().iter().filter_map(|m| m.message.as_deref()).collect::<Vec<_>>();
+    let texts = matched
+        .messages()
+        .iter()
+        .filter_map(|m| m.message.as_deref())
+        .collect::<Vec<_>>();
     assert!(!texts.contains(&"rule metadata stays absent"));
     assert!(texts.contains(&"execution state is four"));
     assert_eq!(matched.messages()[0].rule_id, 52790);
@@ -46,7 +53,14 @@ fn default_severity_and_explicit_severity_keep_native_retained_and_execution_eff
             assert!(subject.is_none());
         }
         let readback = messages.iter().find(|m| m.rule_id == 48109).unwrap();
-        assert_eq!(readback.logdata.as_deref(), Some(if uri == "/apple" { "apple-high=4" } else { "apple-high=255" }));
+        assert_eq!(
+            readback.logdata.as_deref(),
+            Some(if uri == "/apple" {
+                "apple-high=4"
+            } else {
+                "apple-high=255"
+            })
+        );
         assert_eq!(readback.severity, None);
     }
 }

@@ -1135,7 +1135,9 @@ pub(super) fn compile(
                     version,
                     revision,
                     severity,
-                    default_severity: phase_defaults[(phase.clamp(1, 5) as usize) - 1].as_ref().and_then(|d| d.1.severity.clone()),
+                    default_severity: phase_defaults[(phase.clamp(1, 5) as usize) - 1]
+                        .as_ref()
+                        .and_then(|d| d.1.severity.clone()),
                     accuracy,
                     maturity,
                     audit_logging,

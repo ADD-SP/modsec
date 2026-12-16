@@ -189,7 +189,9 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
                     "info" => crate::Severity::Info,
                     "debug" => crate::Severity::Debug,
                     _ => {
-                        let numeric = value.parse::<i32>().map_err(|_| err(a.span.start, "invalid severity"))?;
+                        let numeric = value
+                            .parse::<i32>()
+                            .map_err(|_| err(a.span.start, "invalid severity"))?;
                         if numeric < 0 {
                             return Err(err(a.span.start, "invalid severity"));
                         }
@@ -436,10 +438,16 @@ mod tests {
             ("severity:8", crate::Severity::Numeric(8)),
         ] {
             let body = format!("\"phase:1,pass,{input}\"");
-            assert_eq!(lower_with_metadata(&body).unwrap().1.severity, Some(expected));
+            assert_eq!(
+                lower_with_metadata(&body).unwrap().1.severity,
+                Some(expected)
+            );
         }
         for bad in ["severity:-1", "severity:4.0", "severity:apple", "severity:"] {
-            assert!(lower_with_metadata(&format!("\"phase:1,pass,{bad}\"")).is_err(), "{bad}");
+            assert!(
+                lower_with_metadata(&format!("\"phase:1,pass,{bad}\"")).is_err(),
+                "{bad}"
+            );
         }
     }
     #[test]
