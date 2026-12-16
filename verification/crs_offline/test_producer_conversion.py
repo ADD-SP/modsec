@@ -90,6 +90,25 @@ class ProducerConversionTests(unittest.TestCase):
             with self.subTest(record=record), self.assertRaises(ValueError):
                 convert_rust(base + record, SOURCE)
 
+    def test_retained_v1_requires_prior_identity_for_every_stage_including_no_match(self):
+        no_match = ("MODE\tretained-v1\nLOAD\tok\t1\n"
+                    "STAGE\t0\tHEADERS\tContinue\t\n"
+                    "STAGE\t0\tLOGGING\tContinue\taudit=false\t\n")
+        with self.assertRaisesRegex(ValueError, "identity"):
+            convert_rust(no_match, SOURCE)
+
+        # An identity receipt after stage execution cannot retroactively bind it.
+        late_identity = no_match + "TX\t0\trust.observer_transaction_id\tfruit-a\t2f\n"
+        with self.assertRaisesRegex(ValueError, "identity"):
+            convert_rust(late_identity, SOURCE)
+
+        # Nor may an otherwise valid empty-stage receipt be attached to a phantom stage.
+        phantom = "MODE\tretained-v1\nLOAD\tok\t1\nTX\t0\trust.observer_transaction_id\tfruit-a\t2f\n" + \
+            "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n" + \
+            "TX\t1\trust.observer_transaction_id\tfruit-b\t2f\n"
+        with self.assertRaisesRegex(ValueError, "identities"):
+            convert_rust(phantom, SOURCE)
+
     def test_actual_stage_producer_transcript_flows_through_report(self):
         """Run the actual executable; decode its retained channel and report it."""
         import subprocess

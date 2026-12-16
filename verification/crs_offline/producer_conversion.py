@@ -343,6 +343,8 @@ def convert_rust(raw: str, source: dict[str, Any],
             # an earlier transaction would sever receipts from their invocation.
             if index < last_stage or index > last_stage + 1:
                 raise ValueError("Rust stage records are not chronological")
+            if retained_mode and index not in observed_txids:
+                raise ValueError("retained-v1 stage lacks prior transaction identity")
             last_stage = index
             calls.setdefault(index, []).append(f[2])
             if f[2] == "LOGGING":
@@ -410,6 +412,8 @@ def convert_rust(raw: str, source: dict[str, Any],
             raise ValueError("unexpected Rust transcript record")
     if load_count != 1 or not calls:
         raise ValueError("missing load or stage records")
+    if retained_mode and set(observed_txids) != set(calls):
+        raise ValueError("retained-v1 transaction identities do not match stages")
     allowed_phases = {"HEADERS", "BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"}
     phase_order = {name: order for order, name in enumerate(
         ("HEADERS", "BODY", "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING"))}
@@ -430,7 +434,7 @@ def convert_rust(raw: str, source: dict[str, Any],
             if ([x["position"] for x in observations] != list(range(len(ids[index]))) or
                     [x["rule_id"] for x in observations] != ids[index]):
                 raise ValueError("RETAINV1 observations conflict with stored IDs or positions")
-            if observations and any(x["transaction_id"] != observed_txids.get(index) for x in observations):
+            if any(x["transaction_id"] != observed_txids[index] for x in observations):
                 raise ValueError("RETAINV1 transaction identity mismatch")
             row["retained_v1_observations"] = observations
             row["retained_v1_observations_available"] = True
