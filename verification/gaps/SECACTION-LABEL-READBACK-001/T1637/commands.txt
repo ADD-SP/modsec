@@ -1,0 +1,24 @@
+All commands local, in /tmp/t1637-pair. No repository edits.
+Source export: git -C /workspace archive 0c12112705c2544e3e5970bd8668045cf10d4122 | tar -x -C rust-source
+Original physical configs: cp /workspace/verification/gaps/SECACTION-LABEL-READBACK-001/native/fixtures/*.conf fixtures/
+New physical configs: python3 generate.py
+Public C++ source: copied original native/client.cpp to native.cpp, unchanged.
+Separate Rust example source: rust.rs copied to rust-source/crates/modsec/examples/t1637_pair.rs.
+Initial: ./build.sh > build-initial.stdout 2> build-initial.stderr
+(initial build had no RUSTFLAGS, Rust initial source preserved in rust-initial.rs)
+Initial: ./run.sh > run.stdout 2> run.stderr; outputs preserved as raw-initial/
+Correction: attach HTTP/1.1 protocol, local address/port values in Rust client; no rules refer to those fields.
+Final build: ./build.sh > build.stdout 2> build.stderr
+  g++ -std=c++17 -Wall -Wextra -Werror native.cpp $(pkg-config --cflags --libs modsecurity) -o bin/native
+  RUSTFLAGS='-D warnings' CARGO_TARGET_DIR=$PWD/target-before-0c121127 cargo build --manifest-path rust-source/Cargo.toml --locked --offline -p modsec --example t1637_pair
+  cp target-before-0c121127/debug/examples/t1637_pair bin/rust-before
+Final run: ./run.sh > run.stdout 2> run.stderr
+  For EACH fixtures/*.conf:
+  bin/native FIXTURE transactions.tsv > raw/NAME.native.stdout 2> raw/NAME.native.stderr
+  bin/rust-before FIXTURE transactions.tsv > raw/NAME.rust-before.stdout 2> raw/NAME.rust-before.stderr
+python3 analyze.py > analysis.txt
+python3 assert_observed.py > assertions.txt
+Entire stdout comparison raw-initial vs raw: 268 files identical; see initial-final-comparison.txt.
+Packaging excludes native/Rust binaries, Cargo targets and exported engine checkout.
+Reproduce unpacked: ./prepare.sh /path/to/local/modsec ; ./build.sh ; ./run.sh ; python3 analyze.py ; python3 assert_observed.py
+No engine tests, cargo fmt or Clippy commands run. Measurement only.
