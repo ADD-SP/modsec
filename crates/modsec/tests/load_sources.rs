@@ -203,3 +203,61 @@ fn memory_root_include_empty_single_missing_invalid_and_origin_controls() {
     );
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[derive(Debug)]
+struct ExactFruit;
+impl modsec::Operator for ExactFruit {
+    fn evaluate(&self, value: &[u8], parameter: &[u8]) -> Result<bool, modsec::OperatorError> {
+        Ok(value == parameter)
+    }
+}
+
+#[test]
+fn configured_operator_is_used_for_rules_from_multiple_memory_roots() {
+    use std::{
+        fs,
+        time::{SystemTime, UNIX_EPOCH},
+    };
+    let dir = std::env::temp_dir().join(format!(
+        "modsec-memory-configured-{}",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("rule.conf"), "SecRule REQUEST_METHOD \"@fruit_eq POST\" \"id:88111,phase:1,deny,status:422,msg:'custom fruit'\"\n").unwrap();
+    let roots = [
+        ("Include rule.conf\n", dir.join("one.conf")),
+        ("SecRuleEngine On\n", dir.join("two.conf")),
+    ];
+    let mut config = modsec::EngineConfig::new();
+    config
+        .operators_mut()
+        .register("fruit_eq", ExactFruit)
+        .unwrap();
+    let rules = Engine
+        .load_with_sources_and_includes_and_config(&roots, &config)
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 422,
+            rule_id: 88111
+        }
+    );
+    assert!(tx.messages().iter().any(|m| {
+        m.message
+            .as_deref()
+            .is_some_and(|s| s.contains("custom fruit"))
+    }));
+
+    let absent = modsec::EngineConfig::new();
+    assert!(
+        Engine
+            .load_with_sources_and_includes_and_config(&roots, &absent)
+            .is_err()
+    );
+    fs::remove_dir_all(dir).unwrap();
+}
