@@ -33,6 +33,26 @@ fn is_plain_string_count_family(selector: &str) -> bool {
     .any(|name| family.eq_ignore_ascii_case(name))
 }
 
+/// ModSecurity counts the underlying collection for named exclusions: the
+/// exclusion list affects ordinary value selection, but not `&ARGS` cardinality.
+/// Keep this deliberately limited to built-in ARGS selectors and same-family,
+/// non-empty named exclusions; other target-list shapes use normal handling.
+fn argument_count_family(selector: &str) -> Option<&str> {
+    let mut targets = selector.split('|');
+    let family = targets.next()?;
+    if !family.eq_ignore_ascii_case("ARGS") {
+        return None;
+    }
+    for target in targets {
+        let excluded = target.strip_prefix('!')?;
+        let (excluded_family, key) = excluded.split_once(':')?;
+        if !excluded_family.eq_ignore_ascii_case(family) || key.is_empty() {
+            return None;
+        }
+    }
+    Some(family)
+}
+
 /// Reject malformed GLOBAL initcol macro syntax observed to fail at native
 /// v3.0.17 load time. Ordinary, well-formed missing variables remain valid.
 fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadError> {
@@ -1317,10 +1337,14 @@ pub(super) fn compile(
                     .or_else(|| variable.strip_prefix("&tx:"));
                 // Preserve keyed selectors for the shared resolver, including multipart headers.
                 let request_count = variable.strip_prefix('&').filter(|selector| {
-                    let family = selector
-                        .split_once(':')
-                        .or_else(|| selector.split_once('.'))
-                        .map_or(*selector, |(family, _)| family);
+                    let family = if let Some(family) = argument_count_family(selector) {
+                        family
+                    } else {
+                        selector
+                            .split_once(':')
+                            .or_else(|| selector.split_once('.'))
+                            .map_or(*selector, |(family, _)| family)
+                    };
                     [
                         "ARGS",
                         "ARGS_NAMES",
@@ -2031,7 +2055,11 @@ pub(super) fn compile(
                         }
                     };
                     RuleCondition::RequestCount {
-                        selector: family.to_owned(),
+                        selector: argument_count_family(
+                            variable.strip_prefix('&').unwrap_or(&variable),
+                        )
+                            .unwrap_or(family)
+                            .to_owned(),
                         custom_provider: variables.get(family.split(':').next().unwrap_or("")),
                         operator: count_operator,
                         parameter: parameter.to_owned(),
