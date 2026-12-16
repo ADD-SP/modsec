@@ -2236,6 +2236,9 @@ pub(super) fn request_headers(
                                     matched
                                         .as_ref()
                                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                    matched
+                                        .as_ref()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                     Some(request.method()),
                                     request,
                                     (
@@ -3332,6 +3335,9 @@ pub(super) fn request_headers(
                             state.expand_logdata_for_rule(
                                 chunk,
                                 logdata_match
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                matched
+                                    .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 request,
