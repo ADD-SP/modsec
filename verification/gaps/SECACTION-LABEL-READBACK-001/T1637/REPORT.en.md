@@ -17,3 +17,5 @@ Primary event results: declared SecAction literal and nonempty macro labels now 
 Permanent Rust tests: `cargo test -p modsec --test action_update --locked`, including declared literal update precedence and present-empty/no-update/update, SecRule match/miss, and absent-declaration update-created message. Ordinary unsupported update log/nolog remains an error (`malformed_or_unsupported_update_is_rejected`); this task does not broaden parser support. Native and Rust raw outputs, the original and added variants, all ordered IDs, and fresh transactions are retained for later independent §5.5 verification. This is evidence for the event-selection behavior only; not a Gap closure or independent review.
 
 Bilingual ledger: [English](../README.md#t-1637-event-selection-follow-up) | [中文](../README.zh.md#t-1637-event-selection-follow-up).
+
+Exact client build/run commands are in [commands-after.txt](commands-after.txt). Final checkpoint engineering checks are separately logged there; no official/CRS, random, coverage, performance, or unsafe acceptance is claimed.

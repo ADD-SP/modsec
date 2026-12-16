@@ -17,3 +17,5 @@
 永久 Rust 测试：`cargo test -p modsec --test action_update --locked`，覆盖 SecAction 声明字面量更新优先级、present-empty 无更新/有更新、SecRule 匹配/未匹配及未声明更新创建消息。普通的 update log/nolog 不支持行为仍明确报错（`malformed_or_unsupported_update_is_rejected`）；本任务不扩展解析能力。原版/Rust 原始输出、原例与新变体、有序 ID 及新事务均留存供后续 §5.5 独立复验。本证据仅涉及事件选择，不表示 Gap 已关闭或已完成独立审查。
 
 双语清单：[English](../README.md#t-1637-event-selection-follow-up) | [中文](../README.zh.md#t-1637-event-selection-follow-up)。
+
+客户端精确构建/运行命令见 [commands-after.txt](commands-after.txt)。最终检查点的工程检查也在其中单独记录；不声称完成官方/CRS、随机、覆盖率、性能或 unsafe 验收。
