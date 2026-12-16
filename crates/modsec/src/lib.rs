@@ -4583,7 +4583,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         segments: &RequestBodySegments<'_>,
         storage: &'r mut RequestBodyBuffer,
     ) -> Result<ResponseBodySubmission, ResponseSegmentError> {
-        segments.finish_into(storage).map_err(ResponseSegmentError::Buffer)?;
+        segments
+            .finish_into(storage)
+            .map_err(ResponseSegmentError::Buffer)?;
         self.submit_response_body(storage.as_slice())
             .map_err(ResponseSegmentError::Attachment)
     }
