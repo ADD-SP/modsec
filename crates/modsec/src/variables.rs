@@ -3,7 +3,7 @@
 //! Results borrow directly from the request. A missing collection is `None`;
 //! a present collection with no members is `Some` containing an empty slice.
 
-use crate::{Argument, ArgumentView, CookieHeaders, Header, Request};
+use crate::{Argument, CookieHeaders, Header, Request};
 use std::borrow::Cow;
 use std::{error::Error, fmt, time::SystemTime};
 
@@ -963,6 +963,7 @@ fn count_value(count: usize) -> Value<'static> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ArgumentView;
 
     #[test]
     fn headers_preserve_multiplicity_case_and_non_utf8_borrow() {
