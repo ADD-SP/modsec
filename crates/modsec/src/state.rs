@@ -4,6 +4,15 @@
 
 use std::collections::BTreeMap;
 
+fn is_rule_logdata_selector(selector: &[u8]) -> bool {
+    let Some(family) = selector.get(..5) else {
+        return false;
+    };
+    family[..4].eq_ignore_ascii_case(b"RULE")
+        && matches!(family[4], b':' | b'.')
+        && &selector[5..] == b"logdata"
+}
+
 /// Mutable transaction-local byte variables. Create one per request; values
 /// never share storage with another transaction. Names remain ASCII identifiers.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1464,8 +1473,7 @@ impl TransactionState {
                 || selector == b"RULE.msg"
                 || selector == b"rule:msg"
                 || selector == b"rule.msg"
-                || selector == b"RULE:logdata"
-                || selector == b"RULE.logdata"
+                || is_rule_logdata_selector(selector)
                 || selector == b"rule:logdata"
                 || selector == b"rule.logdata"
             {
