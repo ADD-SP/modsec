@@ -1958,6 +1958,20 @@ impl Engine {
     /// it does not merge shared configuration or update an existing ruleset.
     /// The first explicit mode wins; rules compile once in input order and retain origins.
     /// This does not model repeated native RulesSet loads or permit other directives.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine, Outcome, Request};
+    /// let rules = Engine.load_method_sources(&[
+    ///     ConfigSource::new("defaults.conf", "SecDefaultAction \"phase:1,pass,log,t:lowercase,t:trim\"\n"),
+    ///     ConfigSource::new("method.conf", "SecRule REQUEST_METHOD \"@streq pear\" \"id:82003,phase:1,pass,log,msg:'pear'\"\n"),
+    /// ])?;
+    /// let mut tx = rules.transaction(Request::new(" PEAR "));
+    /// assert_eq!(tx.process_request_headers()?, Outcome::Continue);
+    /// assert_eq!(tx.messages().len(), 1);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn load_method_sources(&self, units: &[ConfigSource<'_>]) -> Result<RuleSet, SourceError> {
         fn mode_of(
             text: &str,
