@@ -60,8 +60,23 @@ def admit_and_measure():
     except (OSError, ValueError, json.JSONDecodeError, tarfile.TarError) as exc:
         return {"status": "not_admitted", "reason": str(exc), "results": None}
     rel = "operators/noMatch.json"
-    results = measure({rel: raw}, source_root=ROOT.parent, source_revision=ARCHIVE_SHA256,
-                      include_paths={rel})
+    try:
+        results = measure({rel: raw}, source_root=ROOT.parent, source_revision=ARCHIVE_SHA256,
+                          include_paths={rel})
+        expected_ids = {("operators", rel, ordinal) for ordinal in range(3)}
+        for side in ("native", "rust"):
+            rows = results[side]["rows"]
+            identities = [(row.get("category"), row.get("source"), row.get("ordinal"))
+                          for row in rows]
+            if len(identities) != len(set(identities)) or set(identities) != expected_ids:
+                raise ValueError(f"{side} producer identities are duplicate or incomplete")
+        ledger = results["report"]["accounting"]["declared_case_ledger"]
+        ledger_ids = [(row["identity"]["category"], row["identity"]["path"],
+                       row["identity"]["ordinal"]) for row in ledger]
+        if len(ledger_ids) != len(set(ledger_ids)) or set(ledger_ids) != expected_ids:
+            raise ValueError("paired ledger identities are duplicate or incomplete")
+    except Exception as exc:
+        return {"status": "measurement_failed", "reason": str(exc), "results": None}
     temporary = results.pop("_temporary_directory", None)
     if temporary is not None:
         temporary.cleanup()

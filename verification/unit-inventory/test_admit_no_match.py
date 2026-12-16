@@ -57,6 +57,31 @@ class NoMatchAdmissionTests(unittest.TestCase):
         self.assertIsNone(report["results"])
         measure.assert_not_called()
 
+    def _fake_result(self, native_ordinals=(0, 1, 2), rust_ordinals=(0, 1, 2)):
+        def rows(ordinals):
+            return [{"category": "operators", "source": "operators/noMatch.json",
+                     "ordinal": ordinal} for ordinal in ordinals]
+        ledger = [{"identity": {"category": "operators", "path": "operators/noMatch.json",
+                                 "ordinal": ordinal}} for ordinal in range(3)]
+        return {"native": {"rows": rows(native_ordinals)},
+                "rust": {"rows": rows(rust_ordinals)},
+                "report": {"accounting": {"declared_case_ledger": ledger}}}
+
+    def test_injected_producer_failure_is_reported_not_silently_passed(self):
+        with patch.object(admission, "measure", side_effect=RuntimeError("synthetic producer error")):
+            report = admission.admit_and_measure()
+        self.assertEqual(report["status"], "measurement_failed")
+        self.assertIn("synthetic producer error", report["reason"])
+        self.assertIsNone(report["results"])
+
+    def test_incomplete_and_duplicate_producer_identities_fail_closed(self):
+        for bad in (self._fake_result(native_ordinals=(0, 1)),
+                    self._fake_result(rust_ordinals=(0, 1, 1))):
+            with self.subTest(bad=bad), patch.object(admission, "measure", return_value=bad):
+                report = admission.admit_and_measure()
+            self.assertEqual(report["status"], "measurement_failed")
+            self.assertIsNone(report["results"])
+
 
 if __name__ == "__main__":
     unittest.main()
