@@ -3884,7 +3884,7 @@ mod tests {
             maturity: None,
             audit_logging: None,
             inventory_kind: None,
-            inventory_declared_id: None,
+            inventory_declared_id: Some(id),
             inventory_chained: false,
         };
         let rules = [
