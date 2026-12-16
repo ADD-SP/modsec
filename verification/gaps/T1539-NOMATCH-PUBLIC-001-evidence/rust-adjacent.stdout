@@ -1,0 +1,62 @@
+LOAD	accepted
+CASE	literal-single
+PHASE	1	Continue
+MSG	1	815390	method control
+MSG	1	815391	negative textile
+MSG	1	815395	uri control
+PHASE	2	Continue
+MSG	2	815394	rejected readback
+TX_RUST_ONLY	Some([114, 101, 106, 101, 99, 116, 101, 100])
+CASE	literal-plus-satin
+PHASE	1	Continue
+MSG	1	815390	method control
+MSG	1	815391	negative textile
+MSG	1	815392	positive textile
+MSG	1	815395	uri control
+PHASE	2	Continue
+MSG	2	815393	accepted readback
+TX_RUST_ONLY	Some([97, 99, 99, 101, 112, 116, 101, 100])
+CASE	ordinary-linen
+PHASE	1	Continue
+MSG	1	815390	method control
+MSG	1	815392	positive textile
+MSG	1	815395	uri control
+PHASE	2	Continue
+MSG	2	815393	accepted readback
+TX_RUST_ONLY	Some([97, 99, 99, 101, 112, 116, 101, 100])
+CASE	ordinary-pair
+PHASE	1	Continue
+MSG	1	815390	method control
+MSG	1	815392	positive textile
+MSG	1	815395	uri control
+PHASE	2	Continue
+MSG	2	815393	accepted readback
+TX_RUST_ONLY	Some([97, 99, 99, 101, 112, 116, 101, 100])
+CASE	present-empty
+PHASE	1	Continue
+MSG	1	815390	method control
+MSG	1	815392	positive textile
+MSG	1	815395	uri control
+PHASE	2	Continue
+MSG	2	815393	accepted readback
+TX_RUST_ONLY	Some([97, 99, 99, 101, 112, 116, 101, 100])
+CASE	missing
+PHASE	1	Continue
+MSG	1	815390	method control
+MSG	1	815395	uri control
+PHASE	2	Continue
+TX_RUST_ONLY	None
+CASE	fresh-velvet
+PHASE	1	Continue
+MSG	1	815390	method control
+MSG	1	815392	positive textile
+MSG	1	815395	uri control
+PHASE	2	Continue
+MSG	2	815393	accepted readback
+TX_RUST_ONLY	Some([97, 99, 99, 101, 112, 116, 101, 100])
+CASE	fresh-missing
+PHASE	1	Continue
+MSG	1	815390	method control
+MSG	1	815395	uri control
+PHASE	2	Continue
+TX_RUST_ONLY	None

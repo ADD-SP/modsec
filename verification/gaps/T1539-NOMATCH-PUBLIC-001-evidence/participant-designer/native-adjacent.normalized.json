@@ -1,0 +1,379 @@
+[
+  {
+    "case": "literal-single",
+    "messages": [
+      {
+        "phase": 1,
+        "rule_id": 815390,
+        "message": "method control"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815391,
+        "message": "negative textile"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815395,
+        "message": "uri control"
+      },
+      {
+        "phase": 2,
+        "rule_id": 815394,
+        "message": "rejected readback"
+      }
+    ],
+    "phases": [
+      {
+        "phase": 1,
+        "raw_return": "1"
+      },
+      {
+        "phase": 2,
+        "raw_return": "1"
+      }
+    ],
+    "interventions": [
+      [
+        "1",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "2",
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  {
+    "case": "literal-plus-satin",
+    "messages": [
+      {
+        "phase": 1,
+        "rule_id": 815390,
+        "message": "method control"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815391,
+        "message": "negative textile"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815392,
+        "message": "positive textile"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815395,
+        "message": "uri control"
+      },
+      {
+        "phase": 2,
+        "rule_id": 815393,
+        "message": "accepted readback"
+      }
+    ],
+    "phases": [
+      {
+        "phase": 1,
+        "raw_return": "1"
+      },
+      {
+        "phase": 2,
+        "raw_return": "1"
+      }
+    ],
+    "interventions": [
+      [
+        "1",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "2",
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  {
+    "case": "ordinary-linen",
+    "messages": [
+      {
+        "phase": 1,
+        "rule_id": 815390,
+        "message": "method control"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815392,
+        "message": "positive textile"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815395,
+        "message": "uri control"
+      },
+      {
+        "phase": 2,
+        "rule_id": 815393,
+        "message": "accepted readback"
+      }
+    ],
+    "phases": [
+      {
+        "phase": 1,
+        "raw_return": "1"
+      },
+      {
+        "phase": 2,
+        "raw_return": "1"
+      }
+    ],
+    "interventions": [
+      [
+        "1",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "2",
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  {
+    "case": "ordinary-pair",
+    "messages": [
+      {
+        "phase": 1,
+        "rule_id": 815390,
+        "message": "method control"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815392,
+        "message": "positive textile"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815395,
+        "message": "uri control"
+      },
+      {
+        "phase": 2,
+        "rule_id": 815393,
+        "message": "accepted readback"
+      }
+    ],
+    "phases": [
+      {
+        "phase": 1,
+        "raw_return": "1"
+      },
+      {
+        "phase": 2,
+        "raw_return": "1"
+      }
+    ],
+    "interventions": [
+      [
+        "1",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "2",
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  {
+    "case": "present-empty",
+    "messages": [
+      {
+        "phase": 1,
+        "rule_id": 815390,
+        "message": "method control"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815392,
+        "message": "positive textile"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815395,
+        "message": "uri control"
+      },
+      {
+        "phase": 2,
+        "rule_id": 815393,
+        "message": "accepted readback"
+      }
+    ],
+    "phases": [
+      {
+        "phase": 1,
+        "raw_return": "1"
+      },
+      {
+        "phase": 2,
+        "raw_return": "1"
+      }
+    ],
+    "interventions": [
+      [
+        "1",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "2",
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  {
+    "case": "missing",
+    "messages": [
+      {
+        "phase": 1,
+        "rule_id": 815390,
+        "message": "method control"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815395,
+        "message": "uri control"
+      }
+    ],
+    "phases": [
+      {
+        "phase": 1,
+        "raw_return": "1"
+      },
+      {
+        "phase": 2,
+        "raw_return": "1"
+      }
+    ],
+    "interventions": [
+      [
+        "1",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "2",
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  {
+    "case": "fresh-velvet",
+    "messages": [
+      {
+        "phase": 1,
+        "rule_id": 815390,
+        "message": "method control"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815392,
+        "message": "positive textile"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815395,
+        "message": "uri control"
+      },
+      {
+        "phase": 2,
+        "rule_id": 815393,
+        "message": "accepted readback"
+      }
+    ],
+    "phases": [
+      {
+        "phase": 1,
+        "raw_return": "1"
+      },
+      {
+        "phase": 2,
+        "raw_return": "1"
+      }
+    ],
+    "interventions": [
+      [
+        "1",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "2",
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  },
+  {
+    "case": "fresh-missing",
+    "messages": [
+      {
+        "phase": 1,
+        "rule_id": 815390,
+        "message": "method control"
+      },
+      {
+        "phase": 1,
+        "rule_id": 815395,
+        "message": "uri control"
+      }
+    ],
+    "phases": [
+      {
+        "phase": 1,
+        "raw_return": "1"
+      },
+      {
+        "phase": 2,
+        "raw_return": "1"
+      }
+    ],
+    "interventions": [
+      [
+        "1",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "2",
+        "0",
+        "0",
+        "0"
+      ]
+    ]
+  }
+]

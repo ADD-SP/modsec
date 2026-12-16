@@ -1,0 +1,8 @@
+literal-single	MATCH	815391,815394
+literal-plus-satin	MATCH	815391,815392,815393
+ordinary-linen	MATCH	815392,815393
+ordinary-pair	MATCH	815392,815393
+present-empty	MATCH	815392,815393
+missing	MATCH	
+fresh-velvet	MATCH	815392,815393
+fresh-missing	MATCH	

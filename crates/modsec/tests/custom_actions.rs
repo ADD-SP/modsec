@@ -369,6 +369,75 @@ fn registered_actions_share_owned_bytes_within_one_transaction_only() {
     assert!(seen.lock().unwrap().is_empty());
 }
 
+#[test]
+fn host_reads_committed_extension_values_without_observer() {
+    let mut actions = ActionRegistry::new();
+    actions.register("write", WriteSequence(2)).unwrap();
+    actions.register("writefail", WriteThenFail).unwrap();
+    let rules = Engine
+        .load_with_actions(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecAction \"id:8895,phase:1,pass,write\"\n",
+                "SecAction \"id:8896,phase:2,pass,writefail\"\n",
+            ),
+            &actions,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.extension_values(b"FRUIT"), None);
+    assert_eq!(tx.extension_values(b"fruit"), None);
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.extension_values(b"FRUIT"), Some(&[b"plum".to_vec()][..]));
+    assert!(matches!(
+        tx.process_request_body(),
+        Err(modsec::TransactionError::Action(_))
+    ));
+    // The action's write is committed before its error is surfaced.
+    assert_eq!(tx.extension_values(b"FRUIT"), Some(&[b"pear".to_vec()][..]));
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.extension_values(b"FRUIT"), None);
+    fresh.process_request_headers().unwrap();
+    assert_eq!(
+        fresh.extension_values(b"FRUIT"),
+        Some(&[b"plum".to_vec()][..])
+    );
+    assert!(fresh.messages().is_empty());
+}
+
+#[derive(Debug)]
+struct StoreEmptyValues;
+impl Action for StoreEmptyValues {
+    fn execute(&self, context: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        context.set_extension_values(b"EMPTY-LIST", vec![]);
+        context.set_extension_values(b"EMPTY-VALUE", vec![vec![]]);
+        context.set_extension_values(b"\xff", vec![b"binary-key".to_vec()]);
+        Ok(())
+    }
+}
+
+#[test]
+fn host_readback_preserves_empty_and_binary_byte_distinctions() {
+    let mut actions = ActionRegistry::new();
+    actions.register("storeempties", StoreEmptyValues).unwrap();
+    let rules = Engine
+        .load_with_actions(
+            "SecRuleEngine On\nSecAction \"id:8897,phase:1,pass,storeempties\"\n",
+            &actions,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.extension_values(b"MISSING"), None);
+    assert_eq!(tx.extension_values(b"EMPTY-LIST"), Some(&[][..]));
+    assert_eq!(tx.extension_values(b"EMPTY-VALUE"), Some(&[vec![]][..]));
+    assert_eq!(
+        tx.extension_values(b"\xff"),
+        Some(&[b"binary-key".to_vec()][..])
+    );
+    assert_eq!(tx.extension_values(b"\\xff"), None);
+}
+
 type ExtensionObservedWrite = (u64, u8, u64, Vec<u8>, Vec<Vec<u8>>);
 #[derive(Debug, Default)]
 struct ExtensionWriteObserver(Arc<std::sync::Mutex<Vec<ExtensionObservedWrite>>>);
