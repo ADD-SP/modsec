@@ -1,0 +1,7 @@
+# Run from repository root in the configured local v3.0.17 environment.
+cp verification/T1892/client.rs crates/modsec/examples/t1892_measure.rs
+{ git rev-parse HEAD; pkg-config --modversion modsecurity; pkg-config --cflags --libs modsecurity; g++ --version | head -1; rustc --version; cargo --version; sha256sum /opt/modsecurity-v3.0.17.tar.gz /usr/local/lib/libmodsecurity.so.3.0.17 Cargo.lock; } > /tmp/t1892-versions.txt
+g++ -std=c++17 verification/T1892/client.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t1892-native
+/tmp/t1892-native verification/T1892 > verification/T1892/native-current.txt 2>&1
+cargo run --locked -p modsec --example t1892_measure -- verification/T1892 > verification/T1892/rust-current.txt 2> verification/T1892/rust-build-current.txt
+python3 verification/T1892/compare-current.py verification/T1892 > verification/T1892/summary-current.txt

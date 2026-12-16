@@ -1172,6 +1172,18 @@ pub(super) fn compile(
                         // `log` is the default for unconditional actions, but
                         // retain it explicitly as the same host-visible intent
                         // used by SecRule.
+                    } else if action == "skip" {
+                        // SecAction participates in the ordinary phase rule
+                        // sequence; its skip count is consumed by the same
+                        // evaluator as a matching SecRule.
+                        let raw = raw_argument.unwrap_or("");
+                        if raw.is_empty() || !raw.bytes().all(|byte| byte.is_ascii_digit()) {
+                            return Err(LoadError::new(line, "invalid skip argument"));
+                        }
+                        let count = raw
+                            .parse::<usize>()
+                            .map_err(|_| LoadError::new(line, "invalid skip argument"))?;
+                        compiled.push(RuleAction::Skip { count });
                     } else if action.eq_ignore_ascii_case("log") {
                         if raw_argument.is_some() {
                             return Err(LoadError::new(line, "log takes no argument"));
