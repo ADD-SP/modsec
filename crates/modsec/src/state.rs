@@ -622,7 +622,7 @@ impl TransactionState {
             matched,
             request_method,
             request,
-            false,
+            true,
             Some((global, scope)),
         )
     }
@@ -1292,7 +1292,11 @@ impl TransactionState {
                 rule_id,
                 duration_start,
             },
-            allow_rule_hyphen,
+            // An unset TX macro in a setvar value is an empty interpolation
+            // in ModSecurity's ordinary assignment semantics. This applies
+            // to all destinations (including GLOBAL), not just TX targets;
+            // the flag above remains specific to TX target-name expansion.
+            true,
         )?;
         if let Some(sign) = operator {
             // ModSecurity's relative setvar operand uses C-style integer
