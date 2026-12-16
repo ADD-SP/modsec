@@ -98,10 +98,15 @@ pub trait Variable: Send + Sync + fmt::Debug {
     /// Resolve values with optional observable collection keys. Existing scalar
     /// providers need only implement `resolve`; collection providers may override.
     /// A registered scalar can also be used by a direct matching rule's retained
-    /// `logdata` via `%{NAME}`. That route accepts at most one unkeyed value;
+    /// ordinary `msg` and `logdata` via `%{NAME}`. That route accepts at most one unkeyed value;
     /// missing/known-empty values render as empty bytes and provider failures
-    /// remain typed transaction errors. This support does not apply to chains or
-    /// response/assignment consumers.
+    /// remain typed transaction errors. Ordinary non-chain TX assignments also
+    /// support a whole scalar RHS, such as `setvar:tx.fruit=%{NAME}`, with a
+    /// static destination. Resolution is lazy at each effective action slot,
+    /// using the current request and extension context. Returned bytes are data,
+    /// not another macro template; failure leaves the destination unchanged.
+    /// Provider collections, mixed RHS templates, relative assignments, dynamic
+    /// destinations and chain assignments are not supported by this prototype.
     fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
         self.resolve(selector).map(|values| {
             values
@@ -206,6 +211,16 @@ impl fmt::Display for RegisteredLogdataShapeError {
     }
 }
 impl Error for RegisteredLogdataShapeError {}
+
+/// A registered assignment RHS returned multiple or keyed values.
+#[derive(Debug)]
+pub struct RegisteredAssignmentShapeError;
+impl fmt::Display for RegisteredAssignmentShapeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("registered assignment requires at most one unkeyed value")
+    }
+}
+impl Error for RegisteredAssignmentShapeError {}
 
 /// An operational failure reported by a custom variable provider.
 #[derive(Debug)]
@@ -807,6 +822,7 @@ pub struct ActionContext<'a> {
     labels: &'a mut Vec<String>,
     extension: Option<&'a mut ExtensionContext>,
     observation: Option<(&'a dyn crate::Observer, u64, u8)>,
+    transaction_state: Option<&'a crate::state::TransactionState>,
 }
 impl<'a> ActionContext<'a> {
     /// Create an action context for the matching rule.
@@ -816,6 +832,7 @@ impl<'a> ActionContext<'a> {
             labels,
             extension: None,
             observation: None,
+            transaction_state: None,
         }
     }
     pub(crate) fn with_extension(
@@ -825,17 +842,28 @@ impl<'a> ActionContext<'a> {
         observer: Option<&'a dyn crate::Observer>,
         transaction_id: u64,
         phase: u8,
+        transaction_state: &'a crate::state::TransactionState,
     ) -> Self {
         Self {
             rule_id,
             labels,
             extension: Some(extension),
             observation: observer.map(|o| (o, transaction_id, phase)),
+            transaction_state: Some(transaction_state),
         }
     }
     /// ID of the rule that matched.
     pub fn rule_id(&self) -> crate::RuleId {
         self.rule_id
+    }
+    /// Read the effective ordinary TX value at this action's exact execution point.
+    /// Names are case-insensitive; `None` distinguishes absent values from present empty bytes.
+    /// Contexts constructed with [`ActionContext::new`] have no transaction state.
+    pub fn tx_value(&self, name: &str) -> Result<Option<&[u8]>, crate::state::StateError> {
+        match self.transaction_state {
+            Some(state) => state.get(name),
+            None => Ok(None),
+        }
     }
     /// Add a transaction-local label.
     pub fn add_label(&mut self, label: impl Into<String>) {

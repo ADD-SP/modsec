@@ -45,6 +45,8 @@ tx.process_response_body()?;
 
 已有事务存续期间，旧规则集保持所有权；新加载的规则集可独立服务新事务：
 
+规则加载是同步的，不会替换旧规则集。调用方可在旧事务仍存续时通过作用域线程编译新版本，在线程 join 后用新版本创建后续事务。须在各自事务结束前保留对应规则集及所有借用请求缓冲区；无需全局版本切换或 `'static` 输入。`cargo test -p modsec --test borrowed_lifecycle_rule_versions` 使用合成水果标签、字节读回及新旧规则结果验证此模式。
+
 ```rust
 use modsec::{Engine, Request};
 let old = Engine.load("SecRuleEngine On")?;

@@ -3,6 +3,153 @@ use modsec::{Engine, Header, Outcome, Request};
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
 
 #[test]
+fn standalone_skip_counts_later_phase_rules_and_zero_is_valid() {
+    for (count, expected) in [("0", 2), ("1", 1), ("2", 0), ("9", 0)] {
+        let source = format!(
+            "SecRuleEngine On\nSecAction \"phase:1,pass,skip:{count}\"\nSecAction \"phase:1,pass,log,msg:'fruit-apple',setvar:TX.fruit_apple=seen\"\nSecAction \"id:71002,phase:1,pass,log,msg:'fruit-pear',setvar:TX.fruit_pear=seen\"\n"
+        );
+        let rules = Engine
+            .load(&source)
+            .unwrap_or_else(|e| panic!("{source}: {e}"));
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter_map(|m| m.message.as_deref())
+                .collect::<Vec<_>>(),
+            match expected {
+                2 => vec!["fruit-apple", "fruit-pear"],
+                1 => vec!["fruit-pear"],
+                _ => vec![],
+            },
+            "skip:{count}"
+        );
+        assert_eq!(tx.tx_get("fruit_apple").unwrap().is_some(), expected == 2);
+        assert_eq!(
+            tx.tx_get("fruit_pear").unwrap().is_some(),
+            expected == 2 || expected == 1
+        );
+    }
+
+    // Explicit-ID standalone actions have the same count effect as ID-less ones.
+    for (count, expected) in [
+        ("0", vec!["fruit-apple", "fruit-pear"]),
+        ("1", vec!["fruit-pear"]),
+        ("2", vec![]),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecAction \"id:71004,phase:1,pass,skip:{count}\"\nSecMarker adjacent-one\nSecMarker adjacent-two\nSecAction \"phase:1,pass,log,msg:'fruit-apple',setvar:TX.fruit=apple\"\nSecAction \"phase:1,pass,log,msg:'fruit-pear',setvar:TX.fruit=pear\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter_map(|m| m.message.as_deref())
+                .collect::<Vec<_>>(),
+            expected
+        );
+        assert_eq!(
+            tx.tx_get("fruit").unwrap().map(|v| v.to_vec()),
+            expected
+                .last()
+                .map(|v| v.trim_start_matches("fruit-").as_bytes().to_vec())
+        );
+    }
+
+    // Zero-count actions and TX state remain transaction-local.
+    let rules = Engine.load("SecRuleEngine On\nSecAction \"phase:1,pass,skip:0\"\nSecAction \"phase:1,pass,setvar:TX.fruit=apple\"\n").unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"apple"[..]));
+    }
+}
+
+#[test]
+fn standalone_skip_accepts_idless_and_explicit_id_and_rejects_bad_counts() {
+    for src in [
+        "SecRuleEngine On\nSecAction \"phase:1,pass,skip:0\"\n",
+        "SecRuleEngine On\nSecAction \"id:71003,phase:1,pass,skip:0\"\n",
+    ] {
+        assert!(Engine.load(src).is_ok(), "{src}");
+    }
+    for count in ["", "-1", "1.5", "abc", "18446744073709551616"] {
+        let src = format!("SecRuleEngine On\nSecAction \"phase:1,pass,skip:{count}\"\n");
+        assert!(Engine.load(&src).is_err(), "accepted skip:{count}");
+    }
+}
+
+#[test]
+fn standalone_skip_remaining_count_crosses_phase_boundary_and_is_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"phase:1,pass,skip:2\"\n",
+            "SecAction \"phase:1,pass,log,msg:'fruit-apple'\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-pear',setvar:TX.fruit=pear\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-plum',setvar:TX.fruit=plum\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-kiwi',setvar:TX.fruit=kiwi\"\n",
+        ))
+        .unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages().len(), 0);
+        tx.process_request_body().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter_map(|m| m.message.as_deref())
+                .collect::<Vec<_>>(),
+            vec!["fruit-plum", "fruit-kiwi"]
+        );
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"kiwi"[..]));
+    }
+}
+
+#[test]
+fn standalone_skip_counts_rules_not_adjacent_labels_and_exhausts_at_phase_end() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:71010,phase:1,pass,skip:8\"\n",
+            "SecMarker apple\n",
+            "SecAction \"phase:1,pass,log,msg:'fruit-apple'\"\n",
+            "SecMarker pear\n",
+            "SecAction \"phase:1,pass,log,msg:'fruit-pear'\"\n",
+            "SecMarker plum\n",
+            "SecAction \"phase:1,pass,log,msg:'fruit-plum'\"\n",
+            "SecMarker kiwi\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-apricot'\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-berry'\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-grape'\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-lime'\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-mango'\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-kiwi',setvar:TX.fruit=kiwi\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-readback',setvar:TX.readback=%{TX.fruit}\"\n",
+        ))
+        .unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert!(tx.messages().is_empty());
+        tx.process_request_body().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter_map(|m| m.message.as_deref())
+                .collect::<Vec<_>>(),
+            vec!["fruit-kiwi", "fruit-readback"]
+        );
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"kiwi"[..]));
+        assert_eq!(tx.tx_get("readback").unwrap(), Some(&b"kiwi"[..]));
+    }
+}
+
+#[test]
 fn ordinary_statement_keywords_accept_ascii_case_variants() {
     for (keyword, body) in [
         (

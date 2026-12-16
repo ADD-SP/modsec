@@ -286,7 +286,7 @@ pub(super) fn request_headers(
     if *mode == RuleEngineMode::Off {
         return Ok(Outcome::Continue);
     }
-    let mut skip_remaining = 0usize;
+    let mut skip_remaining = state.skip_remaining();
     let mut skip_to_marker: Option<&str> = None;
     for rule in rules.iter().filter(|rule| {
         rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
@@ -305,6 +305,7 @@ pub(super) fn request_headers(
         }
         if skip_remaining > 0 {
             skip_remaining -= 1;
+            state.set_skip_remaining(skip_remaining);
             continue;
         }
         if rule
@@ -1971,7 +1972,10 @@ pub(super) fn request_headers(
                         Vec::new()
                     };
                     if header_effects.is_empty() {
-                        state.apply_setvar_bytes_with_rule_revision(
+                        apply_assignment(
+                            state,
+                            &rule.assignment_variables,
+                            extension_context,
                             expression,
                             matched
                                 .as_ref()
@@ -2000,7 +2004,10 @@ pub(super) fn request_headers(
                         )?;
                     } else {
                         for effect_context in header_effects {
-                            state.apply_setvar_bytes_with_rule_revision(
+                            apply_assignment(
+                                state,
+                                &rule.assignment_variables,
+                                extension_context,
                                 expression,
                                 Some(effect_context),
                                 Some(request.method()),
@@ -2151,6 +2158,9 @@ pub(super) fn request_headers(
             {
                 let expand_message =
                     |text: &Option<String>| -> Result<Option<String>, TransactionError> {
+                        if !rule.logdata_variables.is_empty() {
+                            return Ok(text.clone());
+                        }
                         text.as_ref()
                             .map(|text| {
                                 let with_body_error = text
@@ -2368,6 +2378,7 @@ pub(super) fn request_headers(
                             observer,
                             transaction_id,
                             phase as u8,
+                            state,
                         );
                         let action_request = if matches!(rule.condition, RuleCondition::Always) {
                             None
@@ -2411,7 +2422,10 @@ pub(super) fn request_headers(
                     RuleAction::RequestBodyProcessorJson => {
                         *request_body_processor = "JSON".to_owned();
                     }
-                    RuleAction::Skip { count } => skip_remaining = *count,
+                    RuleAction::Skip { count } => {
+                        skip_remaining = *count;
+                        state.set_skip_remaining(skip_remaining);
+                    }
                     RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                     RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
                     RuleAction::RemoveTargetByTag { tag, target } => {
@@ -2702,7 +2716,10 @@ pub(super) fn request_headers(
                                         .map_err(StateError::from)?;
                                     continue;
                                 }
-                                state.apply_setvar_bytes_with_rule_revision(
+                                apply_assignment(
+                                    state,
+                                    &rule.assignment_variables,
+                                    extension_context,
                                     expression,
                                     Some((matched_value.as_slice(), matched_name.as_slice())),
                                     Some(request.method()),
@@ -2892,7 +2909,10 @@ pub(super) fn request_headers(
                                     Vec::new()
                                 };
                                 if header_effects.is_empty() {
-                                    state.apply_setvar_bytes_with_rule_revision(
+                                    apply_assignment(
+                                        state,
+                                        &rule.assignment_variables,
+                                        extension_context,
                                         expression,
                                         matched.as_ref().map(|(value, name)| {
                                             (value.as_slice(), name.as_slice())
@@ -2921,7 +2941,10 @@ pub(super) fn request_headers(
                                     )?;
                                 } else {
                                     for context in header_effects {
-                                        state.apply_setvar_bytes_with_rule_revision(
+                                        apply_assignment(
+                                            state,
+                                            &rule.assignment_variables,
+                                            extension_context,
                                             expression,
                                             Some(context),
                                             Some(request.method()),
@@ -3245,15 +3268,23 @@ pub(super) fn request_headers(
                         process_cpu_start,
                         true,
                     )?;
-                    let expanded = state.expand_message_with_global(
+                    let expanded = expand_registered_logdata(
                         &with_duration,
-                        matched
-                            .as_ref()
-                            .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                        Some(request.method()),
+                        &rule.logdata_variables,
                         request,
-                        global_binding,
-                        global_collection_key.as_deref().unwrap_or(""),
+                        extension_context,
+                        |chunk| {
+                            state.expand_message_with_global(
+                                chunk,
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                                global_binding,
+                                global_collection_key.as_deref().unwrap_or(""),
+                            )
+                        },
                     )?;
                     retained_message_bytes = Some(expanded.clone());
                     crate::RuleMessage {
@@ -3527,6 +3558,69 @@ fn combined_size_match_bytes<'a>(selector: &str, bytes: &'a [u8]) -> std::borrow
     }
 }
 
+/// Dispatch each effective assignment at its existing execution slot, including
+/// repeated candidate slots. Provider data is never reparsed as action syntax.
+#[allow(clippy::too_many_arguments)]
+fn apply_assignment(
+    state: &mut crate::state::TransactionState,
+    providers: &std::collections::BTreeMap<String, std::sync::Arc<dyn crate::Variable>>,
+    extension_context: &crate::ExtensionContext,
+    expression: &[u8],
+    matched: Option<(&[u8], &[u8])>,
+    request_method: Option<&[u8]>,
+    request: Option<&Request<'_>>,
+    macro_context: crate::state::AssignmentMacroContext<'_>,
+) -> Result<(), TransactionError> {
+    if expression
+        .get(..10)
+        .is_some_and(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
+        && !providers.is_empty()
+        && let Some(separator) = expression.iter().position(|b| *b == b'=')
+    {
+        let rhs = &expression[separator + 1..];
+        if let Some(selector) = rhs.strip_prefix(b"%{").and_then(|s| s.strip_suffix(b"}"))
+            && let Ok(selector) = std::str::from_utf8(selector)
+            && let Some(provider) = providers.get(&selector.to_ascii_uppercase())
+        {
+            let request = request.ok_or_else(|| {
+                StateError::InvalidSetVar(String::from_utf8_lossy(expression).into_owned())
+            })?;
+            let values = provider
+                .try_resolve_borrowed_values_with_context(
+                    selector.to_ascii_uppercase().as_bytes(),
+                    request,
+                    extension_context,
+                )
+                .map_err(TransactionError::Variable)?;
+            let value = match values {
+                Some(values) if values.len() > 1 || values.iter().any(|v| v.key.is_some()) => {
+                    return Err(TransactionError::Variable(crate::VariableError::new(
+                        crate::RegisteredAssignmentShapeError,
+                    )));
+                }
+                Some(mut values) => values
+                    .pop()
+                    .map(|v| v.value.into_owned())
+                    .unwrap_or_default(),
+                None => Vec::new(),
+            };
+            let name = std::str::from_utf8(&expression[7..separator]).map_err(|_| {
+                StateError::InvalidName(String::from_utf8_lossy(expression).into_owned())
+            })?;
+            state.set_resolved_rule_bytes(name, value)?;
+            return Ok(());
+        }
+    }
+    state.apply_setvar_bytes_with_rule_revision(
+        expression,
+        matched,
+        request_method,
+        request,
+        macro_context,
+    )?;
+    Ok(())
+}
+
 fn expand_registered_logdata(
     input: &[u8],
     providers: &std::collections::BTreeMap<String, std::sync::Arc<dyn crate::Variable>>,
@@ -3628,9 +3722,11 @@ mod tests {
                 message: None,
                 action_update_message: None,
                 logdata: None,
+                assignment_variables: Default::default(),
                 logdata_variables: Default::default(),
                 action_update_logdata: None,
                 tags: Vec::new(),
+                chain_tag_segment_lengths: None,
                 version: None,
                 revision: None,
                 severity: None,
@@ -3664,9 +3760,11 @@ mod tests {
                 message: None,
                 action_update_message: None,
                 logdata: None,
+                assignment_variables: Default::default(),
                 logdata_variables: Default::default(),
                 action_update_logdata: None,
                 tags: Vec::new(),
+                chain_tag_segment_lengths: None,
                 version: None,
                 revision: None,
                 severity: None,
@@ -3700,9 +3798,11 @@ mod tests {
                 message: None,
                 action_update_message: None,
                 logdata: None,
+                assignment_variables: Default::default(),
                 logdata_variables: Default::default(),
                 action_update_logdata: None,
                 tags: Vec::new(),
+                chain_tag_segment_lengths: None,
                 version: None,
                 revision: None,
                 severity: None,
@@ -3870,9 +3970,11 @@ mod tests {
             message: None,
             action_update_message: None,
             logdata: None,
+            assignment_variables: Default::default(),
             logdata_variables: Default::default(),
             action_update_logdata: None,
             tags: Vec::new(),
+            chain_tag_segment_lengths: None,
             version: None,
             revision: None,
             severity: None,

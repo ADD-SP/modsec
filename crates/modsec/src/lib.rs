@@ -293,8 +293,9 @@ pub use extension::{
     OperatorRegistry,
 };
 pub use extension::{
-    CustomVariableValue, CustomVariableValueRef, RegisteredLogdataShapeError, Variable,
-    VariableError, VariableRegistrationError, VariableRegistry,
+    CustomVariableValue, CustomVariableValueRef, RegisteredAssignmentShapeError,
+    RegisteredLogdataShapeError, Variable, VariableError, VariableRegistrationError,
+    VariableRegistry,
 };
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationFailure,
@@ -741,6 +742,11 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// runs once per public invocation, including repeats and previous-error returns.
     /// It is opt-in through the configured observer and does not change the returned result.
     fn on_phase_call(&self, _event: PhaseCallObservation) {}
+    /// Observe a successfully committed host response attachment or status update.
+    /// Events contain only presence, byte length, and status facts, never payload bytes.
+    /// The callback runs synchronously after transaction readback reflects the change;
+    /// rejected operations and no-op status updates do not emit an event.
+    fn on_host_state(&self, _event: HostStateObservation) {}
     /// Observe a successful literal assignment to a transaction-local `TX` name.
     /// This bounded event excludes arithmetic, deletion, regex-selected, chained,
     /// and non-TX mutations. The callback is synchronous and its byte slice is
@@ -867,6 +873,36 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_phase_context(&self, event: PhaseObservation) {
         self.on_phase(event.phase);
     }
+}
+
+/// Summary of a committed host-provided response state transition.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct HostStateObservation {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Per-transaction ordinal across host-state events, starting at one.
+    pub ordinal: u64,
+    /// The committed field and its bounded value summary.
+    pub state: HostStateChange,
+}
+
+/// Non-sensitive summary for a committed host attachment or response status change.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostStateChange {
+    /// Response status attached before phase three.
+    ResponseStatus { status: u16 },
+    /// Response status supplied as part of the initial `Request` value.
+    InitialResponseStatus { status: u16 },
+    /// Status revised after phase three.
+    ResponseStatusUpdated { previous: Option<u16>, status: u16 },
+    /// Request body supplied with `Request` when the transaction was created.
+    RequestBody { present: bool, byte_len: usize },
+    /// Response body supplied with `Request` when the transaction was created.
+    InitialResponseBody { present: bool, byte_len: usize },
+    /// Response body attached through the direct host attachment API.
+    ResponseBody { present: bool, byte_len: usize },
+    /// Response body submitted through the body processing preparation API.
+    ResponseBodySubmitted { present: bool, byte_len: usize },
 }
 
 /// A committed write to a transaction-local custom extension label.
@@ -1377,11 +1413,14 @@ struct Rule {
     /// Runtime event message supplied by action updates; RULE:msg remains declaration metadata.
     action_update_message: Option<String>,
     logdata: Option<String>,
+    assignment_variables: std::collections::BTreeMap<String, std::sync::Arc<dyn Variable>>,
     logdata_variables: std::collections::BTreeMap<String, std::sync::Arc<dyn Variable>>,
     /// Runtime event data supplied by SecRuleUpdateActionById when no
     /// declaration-time logdata is present. This is not RULE:logdata metadata.
     action_update_logdata: Option<String>,
     tags: Vec<String>,
+    /// Per-member explicit tag segment sizes for finalized chain tag expansion.
+    chain_tag_segment_lengths: Option<Vec<usize>>,
     version: Option<String>,
     revision: Option<String>,
     severity: Option<Severity>,
@@ -1898,12 +1937,13 @@ impl RuleSet {
     pub fn transaction<'r>(&self, request: Request<'r>) -> Transaction<'_, 'r> {
         let mut state = state::TransactionState::default();
         state.set_web_app_id(self.web_app_id.as_bytes());
-        Transaction {
+        let mut transaction = Transaction {
             ruleset: self,
             mode: self.mode,
             request,
             generated_unique_id: None,
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
+            host_state_event_count: 0,
             processed: false,
             connection_processed: false,
             request_headers_intervened: false,
@@ -1993,7 +2033,23 @@ impl RuleSet {
             global_binding: self.global_collection.bind(),
             labels: Vec::new(),
             process_cpu_start: crate::process_clock::process_cpu_seconds(),
+        };
+        if let Some(body) = transaction.request.request_body() {
+            transaction.observe_host_state(HostStateChange::RequestBody {
+                present: true,
+                byte_len: body.len(),
+            });
         }
+        if let Some(status) = transaction.request.response_status() {
+            transaction.observe_host_state(HostStateChange::InitialResponseStatus { status });
+        }
+        if let Some(body) = transaction.request.response_body() {
+            transaction.observe_host_state(HostStateChange::InitialResponseBody {
+                present: true,
+                byte_len: body.len(),
+            });
+        }
+        transaction
     }
 
     /// Create a transaction with an automatically prepared, transaction-owned
@@ -3797,12 +3853,26 @@ impl Engine {
                                 .position(logical.content_end_byte())
                                 .ok()
                                 .map(|position| position.line.saturating_sub(1));
-                            if let Some(prior) =
-                                terminal_index.and_then(|index| origins.get(..index))
-                            {
-                                for parent in prior.iter().rev().filter(|line| {
-                                    line.text.is_empty() && line.path != terminal.path
-                                }) {
+                            if let Some(index) = terminal_index {
+                                // Only include directives on this terminal
+                                // source's expansion ancestry contribute their
+                                // physical ending. Earlier unrelated Include
+                                // markers are not containing origins.
+                                let mut child_path = terminal.path.as_path();
+                                let mut cursor = index;
+                                while cursor > 0 {
+                                    let marker_index = (0..cursor).rev().find(|&candidate| {
+                                        let marker = &origins[candidate];
+                                        marker.text.is_empty()
+                                            && marker.path != child_path
+                                            && origins
+                                                .get(candidate + 1)
+                                                .is_some_and(|child| child.path == child_path)
+                                    });
+                                    let Some(marker_index) = marker_index else {
+                                        break;
+                                    };
+                                    let parent = &origins[marker_index];
                                     let end = parent.bytes.end;
                                     let after =
                                         end + usize::from(
@@ -3816,6 +3886,8 @@ impl Engine {
                                             ) == Some(&b'\n'),
                                         );
                                     suffix.push_str(parent.source.get(end..after).unwrap_or(""));
+                                    child_path = parent.path.as_path();
+                                    cursor = marker_index;
                                 }
                             }
                             suffix
@@ -4149,6 +4221,7 @@ pub struct Transaction<'s, 'r> {
     request: Request<'r>,
     generated_unique_id: Option<EffectiveUniqueId>,
     observer_transaction_id: u64,
+    host_state_event_count: u64,
     processed: bool,
     connection_processed: bool,
     request_headers_intervened: bool,
@@ -4232,6 +4305,31 @@ impl fmt::Display for ResponseAttachmentError {
     }
 }
 impl Error for ResponseAttachmentError {}
+
+/// Failure while coalescing or submitting a segmented response body.
+#[derive(Debug)]
+pub enum ResponseSegmentError {
+    /// The phase lifecycle rejected the attachment.
+    Attachment(ResponseAttachmentError),
+    /// Caller-owned storage could not be completed; the transaction is unchanged.
+    Buffer(RequestBodyBufferError),
+}
+impl fmt::Display for ResponseSegmentError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Attachment(error) => error.fmt(f),
+            Self::Buffer(error) => error.fmt(f),
+        }
+    }
+}
+impl Error for ResponseSegmentError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Attachment(error) => Some(error),
+            Self::Buffer(error) => Some(error),
+        }
+    }
+}
 
 /// Result of synchronously submitting one complete borrowed response body.
 /// `intervention_status` is a status requested by the engine for the host to
@@ -4387,6 +4485,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn observer_transaction_id(&self) -> u64 {
         self.observer_transaction_id
     }
+    fn observe_host_state(&mut self, state: HostStateChange) {
+        self.host_state_event_count += 1;
+        let event = HostStateObservation {
+            transaction_id: self.observer_transaction_id,
+            ordinal: self.host_state_event_count,
+            state,
+        };
+        if let Some(observer) = &self.ruleset.phase_observer {
+            let _ = catch_unwind(AssertUnwindSafe(|| observer.on_host_state(event)));
+        }
+    }
     /// Attach response headers after request setup and before response-header processing.
     /// Borrowed bytes remain caller-owned and are read directly. `Some(&[])` is present-empty.
     pub fn attach_response_headers(
@@ -4412,6 +4521,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(ResponseAttachmentError::AlreadyAttached);
         }
         self.request = self.request.with_response_status(status);
+        self.observe_host_state(HostStateChange::ResponseStatus { status });
         Ok(())
     }
 
@@ -4433,7 +4543,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         {
             return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
         }
+        let previous = self.request.response_status();
+        if previous == Some(status) {
+            return Ok(());
+        }
         self.request = self.request.with_response_status(status);
+        self.observe_host_state(HostStateChange::ResponseStatusUpdated { previous, status });
         Ok(())
     }
 
@@ -4465,6 +4580,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(ResponseAttachmentError::AlreadyAttached);
         }
         self.request = self.request.with_response_body(body);
+        self.observe_host_state(HostStateChange::ResponseBody {
+            present: true,
+            byte_len: body.len(),
+        });
         Ok(())
     }
 
@@ -4503,15 +4622,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &mut self,
         body: &'r [u8],
     ) -> Result<ResponseBodySubmission, ResponseAttachmentError> {
-        if !self.response_headers_processed
-            || self.response_body_phase_entered
-            || self.logging_processed
-        {
-            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
-        }
-        if self.request.response_body().is_some() {
-            return Err(ResponseAttachmentError::AlreadyAttached);
-        }
+        self.validate_response_body_submission()?;
         self.request = self.request.with_response_body(body);
         let selected = self.response_body_is_selected();
         // A cleared list followed by explicit MIME entries has distinct native
@@ -4540,10 +4651,59 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.response_body_snapshot = Some(&body[..retained_len]);
         self.response_body_submitted = true;
         self.response_body_submission_selected = selected && self.ruleset.response_body_access;
+        self.observe_host_state(HostStateChange::ResponseBodySubmitted {
+            present: true,
+            byte_len: body.len(),
+        });
         Ok(ResponseBodySubmission {
             intervention_status: rejected.then_some(403),
             retained_len,
         })
+    }
+
+    fn validate_response_body_submission(&self) -> Result<(), ResponseAttachmentError> {
+        if !self.response_headers_processed
+            || self.response_body_phase_entered
+            || self.logging_processed
+        {
+            return Err(ResponseAttachmentError::PhaseAlreadyProcessed);
+        }
+        if self.request.response_body().is_some() {
+            return Err(ResponseAttachmentError::AlreadyAttached);
+        }
+        Ok(())
+    }
+
+    /// Coalesce borrowed response fragments into caller-owned storage and submit
+    /// the resulting complete body synchronously. This is not streaming parsing.
+    /// Keep `storage` alive and immutable until this transaction is dropped.
+    /// A single segment is borrowed directly; multiple segments are coalesced
+    /// once into `storage`. An empty segment list is a present-empty body,
+    /// distinct from not supplying a body. All response
+    /// selection, limits, and phase-four behavior are identical to
+    /// [`submit_response_body`](Self::submit_response_body).
+    pub fn submit_response_body_segments(
+        &mut self,
+        segments: &'r RequestBodySegments<'r>,
+        storage: &'r mut RequestBodyBuffer,
+    ) -> Result<ResponseBodySubmission, ResponseSegmentError> {
+        self.validate_response_body_submission()
+            .map_err(ResponseSegmentError::Attachment)?;
+        if let Some(body) = segments.single_segment() {
+            return self
+                .submit_response_body(body)
+                .map_err(ResponseSegmentError::Attachment);
+        }
+        if segments.is_empty() {
+            return self
+                .submit_response_body(&[])
+                .map_err(ResponseSegmentError::Attachment);
+        }
+        segments
+            .finish_into(storage)
+            .map_err(ResponseSegmentError::Buffer)?;
+        self.submit_response_body(storage.as_slice())
+            .map_err(ResponseSegmentError::Attachment)
     }
 
     /// Borrow the engine-retained response body view after submission or phase four.
@@ -5056,6 +5216,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(TransactionError::RequestBodyUnavailable(error));
         }
         self.request = self.request.with_request_body(body);
+        self.observe_host_state(HostStateChange::RequestBody {
+            present: true,
+            byte_len: body.len(),
+        });
         Ok(())
     }
 

@@ -1,0 +1,50 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ""
+SNAP 0 fresh 0
+URI 1
+HEADERS 1
+SNAP 0 headers 0
+BODY 1
+SNAP 0 body 2
+REC 0 body 196804 ["cranberry","guava","fig","cranberry","guava","plum","cranberry","guava","satsuma"]
+META phase=2 message="mulberry" data="lychee" severity=5
+REC 0 body 196805 ["cranberry","guava","pear"]
+META phase=2 message="apple" data="" severity=0
+SNAP 1 fresh 0
+URI 1
+HEADERS 1
+SNAP 1 headers 0
+BODY 1
+SNAP 1 body 0
+SNAP 2 fresh 0
+URI 1
+HEADERS 1
+SNAP 2 headers 0
+BODY 1
+SNAP 2 body 2
+REC 2 body 196804 ["cranberry","guava","fig","cranberry","guava","plum","cranberry","guava","satsuma"]
+META phase=2 message="mulberry" data="lychee" severity=5
+REC 2 body 196805 ["cranberry","guava","pear"]
+META phase=2 message="apple" data="" severity=0
+SNAP 3 fresh 0
+URI 1
+HEADERS 1
+SNAP 3 headers 0
+BODY 1
+SNAP 3 body 1
+REC 3 body 196805 ["cranberry","guava","pear"]
+META phase=2 message="apple" data="" severity=0
+SNAP 4 fresh 0
+URI 1
+HEADERS 1
+SNAP 4 headers 0
+BODY 1
+SNAP 4 body 1
+REC 4 body 196805 ["cranberry","guava","pear"]
+META phase=2 message="apple" data="" severity=0
+SNAP 5 fresh 0
+URI 1
+HEADERS 1
+SNAP 5 headers 0
+BODY 1
+SNAP 5 body 0

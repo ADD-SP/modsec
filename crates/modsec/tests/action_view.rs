@@ -160,6 +160,36 @@ fn borrowed_view_is_available_in_later_phase_and_scoped_threads() {
 }
 
 #[derive(Debug)]
+struct ReadTx;
+impl Action for ReadTx {
+    fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        let value = c
+            .tx_value("fruit")
+            .map_err(|e| ActionError(e.to_string()))?;
+        c.add_label(format!(
+            "{}:{}",
+            value.is_some(),
+            value.map_or(0, <[u8]>::len)
+        ));
+        Ok(())
+    }
+}
+
+#[test]
+fn action_reads_effective_tx_value_at_its_point_in_action_order() {
+    let mut actions = ActionRegistry::new();
+    actions.register("read_tx", ReadTx).unwrap();
+    let rules = Engine.load_with_actions(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:8,phase:1,pass,setvar:tx.fruit='',read_tx,setvar:tx.fruit='pear'\"\n",
+    ), &actions).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.labels(), ["true:2"]);
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"'pear'".as_slice()));
+}
+
+#[derive(Debug)]
 struct FailingView;
 impl Action for FailingView {
     fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> {
