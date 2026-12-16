@@ -2143,10 +2143,28 @@ pub(super) fn request_headers(
             }
             // Native retained metadata reads the collection projection, which
             // can differ from the scalar context selected by the final candidate.
+            // MATCHED_VARS is the collection projection, not the singular
+            // candidate that satisfied the rule. A successful appended
+            // selector must not replace retained metadata from original targets.
+            let original_values = if has_target_updates {
+                matched_values
+                    .iter()
+                    .filter(|(_, name)| {
+                        updated_target_context
+                            .as_ref()
+                            .is_none_or(|(_, updated_name)| name != updated_name)
+                    })
+                    .cloned()
+                    .collect::<Vec<_>>()
+            } else {
+                Vec::new()
+            };
             let plural_projection = if has_target_updates {
                 updated_target_context
-                    .clone()
+                    .as_ref()
+                    .and_then(|_| original_values.last().cloned())
                     .or_else(|| plural_metadata_match(matched_values))
+                    .or_else(|| updated_target_context.clone())
             } else {
                 plural_metadata_match(matched_values)
             };

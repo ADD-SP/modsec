@@ -398,8 +398,8 @@ fn nonmatching_added_selector_preserves_projected_metadata_for_multiple_original
         Some("ARGS_GET:fruit|apple")
     );
 
-    // A present, matching addition takes the added-candidate path and retains
-    // its own name/value; the miss above instead projects both original hits.
+    // A present matching addition can satisfy the rule, but plural metadata
+    // retains the native collection projection from the original candidates.
     let mut added_hit = rules.transaction(Request::with_uri(
         b"GET",
         b"/fruit?fruit=pear&fruit=apple&added=apple",
@@ -408,7 +408,7 @@ fn nonmatching_added_selector_preserves_projected_metadata_for_multiple_original
     added_hit.process_request_body().unwrap();
     assert_eq!(
         added_hit.messages()[0].logdata.as_deref(),
-        Some("ARGS_GET:added|apple")
+        Some("ARGS_GET:fruit|apple")
     );
 
     // An update whose named field is absent follows the same unchanged
@@ -440,6 +440,28 @@ fn nonmatching_added_selector_preserves_projected_metadata_for_multiple_original
     assert_eq!(
         control_tx.messages()[0].logdata.as_deref(),
         Some("ARGS_GET:fruit|apple")
+    );
+}
+
+#[test]
+fn added_selector_projection_keeps_distinct_original_candidate_metadata() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:fruit|ARGS_GET:citrus \"@rx ^(pear|apple)$\" \"id:32032,phase:2,pass,log,msg:'fruit-label',logdata:'%{MATCHED_VARS_NAMES}|%{MATCHED_VARS}'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-label' \"ARGS_GET:added\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?fruit=pear&citrus=apple&added=plum",
+    ));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET:fruit|pear")
     );
 }
 
