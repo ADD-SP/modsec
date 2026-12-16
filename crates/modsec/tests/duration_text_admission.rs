@@ -33,6 +33,25 @@ fn unrelated_valid_action_fields_are_not_rejected_with_duration_text() {
 }
 
 #[test]
+fn empty_rule_macro_members_are_rejected_only_in_retained_text() {
+    for field in ["msg", "logdata"] {
+        for spelling in ["%{RULE:}", "%{RULE.}", "%{rule:}", "%{rule.}"] {
+            let error = Engine
+                .load(&format!("SecRuleEngine On\n{}", rule(field, spelling)))
+                .expect_err("empty RULE member must fail during loading");
+            assert_eq!(error.kind(), LoadErrorKind::Syntax);
+            assert_eq!(error.line(), 2);
+            assert!(error.to_string().contains("RULE macro member"));
+        }
+        for spelling in ["%{RULE}", "%{RULE:custom}", "%{RULE.custom}"] {
+            assert!(Engine.load(&format!("SecRuleEngine On\n{}", rule(field, spelling))).is_ok(), "{spelling}");
+        }
+    }
+    // The condition is deliberately not a blanket selector validation.
+    assert!(Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:9984,phase:1,pass,nolog\"\n").is_ok());
+}
+
+#[test]
 fn count_references_fail_at_load_only_in_retained_text() {
     for field in ["msg", "logdata"] {
         for spelling in ["%{&REQBODY_ERROR}", "%{&ARGS}"] {

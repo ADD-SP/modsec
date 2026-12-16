@@ -182,6 +182,17 @@ fn validate_retained_text(value: &str, line: usize) -> Result<(), LoadError> {
             break;
         };
         let variable = &after_open[..end];
+        // RULE is a recognized macro family only when it names a member or
+        // is the bare scalar. The delimiters introduce a mandatory member;
+        // native rejects either empty spelling while compiling retained text.
+        if variable.eq_ignore_ascii_case("RULE:")
+            || variable.eq_ignore_ascii_case("RULE.")
+        {
+            return Err(LoadError::new(
+                line,
+                "RULE macro member cannot be empty",
+            ));
+        }
         // Count selectors are SecRule variable selectors, not scalar macro
         // references. The native v3.0.17 retained-text parser rejects this
         // spelling during rule loading (rather than failing on a transaction).
