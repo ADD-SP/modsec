@@ -1,0 +1,462 @@
+[
+  {
+    "file": "action-RULE_colon_LOGDATA-literal.conf",
+    "sha256": "eaeddc39fee7724db4309381894b75f28ef07aa6967822dfa20f599e61617965",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_LOGDATA-missing.conf",
+    "sha256": "5b258476369c693b4352e4e9257438df3304605712b865a03cbcb3448966e07c",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_logdata-absent.conf",
+    "sha256": "2600feb6d2ccca70d720d631b36f5ad3833c799fe2b46e844b66973d87ba1760",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_logdata-dynamic_empty.conf",
+    "sha256": "118f88e26cccb0fabc7277f635c87ba97a03dbb1cb75ee5a921aed00443f86d9",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_logdata-empty_label.conf",
+    "sha256": "dae038a96a698381d35767c493a35becf6f22595c41aad6ea781028411cd277e",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_logdata-empty_metadata.conf",
+    "sha256": "a4ac3e84f8244990619eabdc7e6cdecf22a106e6658a02170185685ec537ad48",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_logdata-literal.conf",
+    "sha256": "7d90a9d9e7628afb25783b43fa86960c676cd21086bd84a01e65a64d14cfd945",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_logdata-missing.conf",
+    "sha256": "96435501d580d8d621d8d80375088fc2bfcb4d6d1dbf61e183fc884735a3d362",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_logdata-present.conf",
+    "sha256": "fea21a02208278eb7c5808f6000712cbbe14bb1f8337d66ee623db29c63d1db0",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_msg-absent.conf",
+    "sha256": "1d0ff0ddb7420857155b736d89600ab89e86633f5767e4b5982fa72dc0d28cca",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_msg-dynamic_empty.conf",
+    "sha256": "a4bed8381dac525a3914d9324b32f0d00ab9f4837542bd5280092122d130b3ba",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_msg-empty_label.conf",
+    "sha256": "fed8e08fe3a41fa9840559ffabcf8a70be01ad10318755508636d4cd18b9b1cf",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_msg-empty_metadata.conf",
+    "sha256": "3138ab9112cd11cac59305b3580e787dd075e5128ec3dcb8bba6fb24b61b5cd1",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_msg-literal.conf",
+    "sha256": "0e80d0cb2fa2bd558ea52989e6e8b695aa272d91e30b185996635813ed6a97c0",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_msg-missing.conf",
+    "sha256": "2cf90c7798a70a5aebf23141b86625adab0f5b9b2619d1321ebca1809a83466b",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_colon_msg-present.conf",
+    "sha256": "c693b33d9159f13e4e4b2fdc31df6c3f977e04dddd0c8be1f114e49f290f5d7c",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_LOGDATA-literal.conf",
+    "sha256": "6f0dc689a6ae12e9915ce1ac60d0706cd82bfbbb238754dc57328a286a598998",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_LOGDATA-missing.conf",
+    "sha256": "5b1002f90001877ac45a0df611c0257b34625f61812635a70d7a26e52825de9b",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_MSG-literal.conf",
+    "sha256": "e1620c528d93d2f4b811584e54219e97d26d45cd94ae0ae292d39feadd12b251",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_MSG-missing.conf",
+    "sha256": "6b3d312c8468c0b27a74962d8fc5eb76279f20e8d175e8183678c657ca6206aa",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_logdata-absent.conf",
+    "sha256": "7bb7368e865c6a109ae900cd4aa6dbcc733603630440734a0b836ff13e47656d",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_logdata-dynamic_empty.conf",
+    "sha256": "4e86113ab8a7077745e8914b7e2bb074cbb29e1bb2bc05543ae4177fc35cc653",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_logdata-empty_label.conf",
+    "sha256": "53cc284746ad140c81c42df4c16ede340723b9ab8b4d2527639500b4bdb1b400",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_logdata-empty_metadata.conf",
+    "sha256": "16034c89f4a7f64cbe8001f05de661aa8c55791b93ae89b00e7eea568bd35b65",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_logdata-literal.conf",
+    "sha256": "08e10d237d0992967c0bdadbc660de1b8d0c837ab2b38bab6fd658d89aa8f286",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_logdata-missing.conf",
+    "sha256": "9d62e941a0ebdcba7a2e7e29af7ee7c2f36f1ad540b5c85d6bc2d1f1320ef569",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_logdata-present.conf",
+    "sha256": "b440ca11cd951c33b6053a858822c5dc001cb73b9e465de61ca9ab0987dd3149",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_msg-absent.conf",
+    "sha256": "890eb68164e78276a1c9e7f50d6631d7c5e079a316305527a141e4139c505b55",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_msg-dynamic_empty.conf",
+    "sha256": "b3d108547d4510c196ff7f0a2857ae4472f1f145fc4fe10a6f16075e56640d90",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_msg-empty_label.conf",
+    "sha256": "b085405bfb67c7d065d265d3949c4bb26730a6ed5cf1d4e84bc7feaa2d2fb502",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_msg-empty_metadata.conf",
+    "sha256": "87a5cefbe622a39002cf0c848052a2e1d230b18e6561fa3bbab40c5bbba57bde",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_msg-literal.conf",
+    "sha256": "bc7ad77254b0d6a03c387cf773626940708375c8a898d03204c5cefb0388597d",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_msg-missing.conf",
+    "sha256": "3e93fb3c721ab3e8c6cea496d7afc89bf2feec8d8d12cd3e42e412ffadacf65a",
+    "exit": 0
+  },
+  {
+    "file": "action-RULE_dot_msg-present.conf",
+    "sha256": "1e03ca502b1d91dad5768dbd92bd85619768f6daee8a86d47aaf6b4c105ed2c4",
+    "exit": 0
+  },
+  {
+    "file": "action-direct-projection-46.conf",
+    "sha256": "44d6b4539bfcf7f590815dc6bfed529d46b8b11d87f03ca9571aeaf24cd98457",
+    "exit": 0
+  },
+  {
+    "file": "action-direct-projection-58.conf",
+    "sha256": "dcfb3f242edbbd9aca010b62174c1159fc0894537c88b1d97b3cfa30edd7b6bf",
+    "exit": 0
+  },
+  {
+    "file": "action-rUlE_colon_logdata-literal.conf",
+    "sha256": "927f2990b6ee5ac19396739c7dfc910f65132fc2bcb3851b53894656a8deddf0",
+    "exit": 0
+  },
+  {
+    "file": "action-rUlE_colon_logdata-missing.conf",
+    "sha256": "5a9881140363f563d18f3984420ae8ea4a73487ab322e116020dbf16d23a0c85",
+    "exit": 0
+  },
+  {
+    "file": "action-rUlE_dot_logdata-literal.conf",
+    "sha256": "9ff0db897b8b35e3a068babe253a128735e7128a57c8230d1add7f230ad69370",
+    "exit": 0
+  },
+  {
+    "file": "action-rUlE_dot_logdata-missing.conf",
+    "sha256": "018077a747308fcf2931d47ed0b3f63fa1c004810a6a2c298be24b4e7f4cfb0b",
+    "exit": 0
+  },
+  {
+    "file": "action-rUlE_dot_msg-literal.conf",
+    "sha256": "8d483e45f3981fc1e7d7caad571d7028d64393d3d695104b989f8891cca335f0",
+    "exit": 0
+  },
+  {
+    "file": "action-rUlE_dot_msg-missing.conf",
+    "sha256": "d35d78de9a4a20b8b6f4cea891db477a8d9ec119ddea53dbb77756522c202eeb",
+    "exit": 0
+  },
+  {
+    "file": "action-rule_colon_logdata-literal.conf",
+    "sha256": "051f44cf53474008a39e3475e2481e9bd40f8786d9d95dbcac0607146678b67d",
+    "exit": 0
+  },
+  {
+    "file": "action-rule_colon_logdata-missing.conf",
+    "sha256": "ee3adfae18c1c1820353082bd2d1b421877299dfad217835becf5cd3144fde74",
+    "exit": 0
+  },
+  {
+    "file": "action-rule_dot_logdata-literal.conf",
+    "sha256": "5983df74106a1bb143f3c0d590c146ac99c85675feea44d670deabfa5bb11382",
+    "exit": 0
+  },
+  {
+    "file": "action-rule_dot_logdata-missing.conf",
+    "sha256": "50d8d7d2d6d2ae34bcd9ce2e58366e9c1aa1fcc9c1642be82d47a222afb65360",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_LOGDATA-literal.conf",
+    "sha256": "34b2be86c1fdf72c52994239c22771e732e8d7356de546553a1d377ebba9f5c1",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_LOGDATA-missing.conf",
+    "sha256": "0e5aad3bc26542c8e726df890e0bac788445c669685455d276fb1a7e2d3be7a4",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_logdata-absent.conf",
+    "sha256": "4344b6bb197778199ef710bbeb541d9cf242d5e0cbc10fd8a0801dffb5204c4a",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_logdata-dynamic_empty.conf",
+    "sha256": "f6c9d48efcfc545b21d1d99c4fcb307079078e192d577ce4e28bb94ff575a3bb",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_logdata-empty_label.conf",
+    "sha256": "8b8572bae7e51b9b2e22cb4af4a80dc6ee92b3ce7b5fdfb9b0c20eb383fea478",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_logdata-empty_metadata.conf",
+    "sha256": "da13deda00b75ee3c19381a42c0ed5229ed7b6cf5eb0e0d99c3461559ea40242",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_logdata-literal.conf",
+    "sha256": "578cc82f38fdc2ffe722bbe8bfce543c2b8ba35316ae6379ae23050cd30e4ea0",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_logdata-missing.conf",
+    "sha256": "313b29b9c3fe4a3193982bab4d693dcdd35b4466a7a5755c32dc34848cea5661",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_logdata-present.conf",
+    "sha256": "28a13c7e8c3b44eb4610c06cc04a94049d89ba64a3c01507abec30b11697f8d5",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_msg-absent.conf",
+    "sha256": "ecd9ef08cf884913bcb3dc0282077378f902305d512e12947675118b708a7e7d",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_msg-dynamic_empty.conf",
+    "sha256": "9f2e0c4dd75b78e307f9c822e6a6ba67ab482f51c6cbdeb0590d4c6ff05b79e7",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_msg-empty_label.conf",
+    "sha256": "dc7afc4431c3dff6b5fc4b4ec1e99cca0264df83982aae9f213637ec3fa95982",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_msg-empty_metadata.conf",
+    "sha256": "8d25ceebc51ba629401bf9213d906c02714705a483f6c2a6b03f5343a6600da9",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_msg-literal.conf",
+    "sha256": "90d5a87486653755040c4d838bd3a2d7f2799543d98deac3ac7fbd384145778f",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_msg-missing.conf",
+    "sha256": "2bb999c707d055c85901c2dc8e0e96a2db607714a3a1141c4afaa0c5bdbafdf6",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_colon_msg-present.conf",
+    "sha256": "9e7d40af4b122bc044769407cc6ca80976e11bed0370962742e2d09c82fe1456",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_LOGDATA-literal.conf",
+    "sha256": "12baefb91cb101171ef364d80c621e05189ffa6d60a9e0fb7afea0f2027b6f57",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_LOGDATA-missing.conf",
+    "sha256": "09183eaede6d7c404970d7d63011c9aaa5e48901ef67c2c3858c6ba261a0903a",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_MSG-literal.conf",
+    "sha256": "71ca3721627df1eb49e45de19111f3cc58161d2a3bd76ac9d7475e5f9b709ed6",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_MSG-missing.conf",
+    "sha256": "bd7f3baa31c2654a61e0ad6621d11115e244d4368086e4f58fd29cdf2725d944",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_logdata-absent.conf",
+    "sha256": "7f0ab09ac4dbdb3253f7d874579d32752b226aebc2522ac259c3e564791e77b9",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_logdata-dynamic_empty.conf",
+    "sha256": "822e976f34434c67420a803ef161fd15a797a8204ec8bd6893873eacaaa5b278",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_logdata-empty_label.conf",
+    "sha256": "1312ae82de38faeb8503a6329ee67eacdd377808286f791132ec2aced63f6dc2",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_logdata-empty_metadata.conf",
+    "sha256": "d1b0b31beb496a93ff0b0d175e47d13f0d59e8ca537999b78ae92dca78d58675",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_logdata-literal.conf",
+    "sha256": "955785e685347fb32ece2fbca72e81b9a6b72f3782641cca8490a6b98ca37529",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_logdata-missing.conf",
+    "sha256": "cdee1f11bceaf7bc4e5e2f0504fe9e3464cf057fb915a20d7b0cb1e057d5fde3",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_logdata-present.conf",
+    "sha256": "fa0e8f4698471236c224cc56d3cd5fb603f49420adba3fa3991dc1ef3818d5ad",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_msg-absent.conf",
+    "sha256": "f0d2ba2a6235f118bb9d6d9b6d746ef242e1eac33cf997718fc8e11985cf64c4",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_msg-dynamic_empty.conf",
+    "sha256": "745976e6f139fbc3d9f08bff7e4fc756a59a8bc95f651f55db6deef788b5c6bb",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_msg-empty_label.conf",
+    "sha256": "3208cbd956126932bfd7ef3621e6846b4125871211c0f40ae22d9528f7295e82",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_msg-empty_metadata.conf",
+    "sha256": "e1f12fc454e983a950013771a70f2307016954f7d022397ad08fc318d914f015",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_msg-literal.conf",
+    "sha256": "68c68643bd11b3cade35eec8405e5dc0e661f442370d367343f290914599939d",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_msg-missing.conf",
+    "sha256": "629a1ee67e7b72487ca83ed658e02e89a86092aafb83fc5ba262ec831baf2f4e",
+    "exit": 0
+  },
+  {
+    "file": "rule-RULE_dot_msg-present.conf",
+    "sha256": "79acb8eeb72cc78c199162cada758b09f4d5785038ae0fbcdc522360ea873529",
+    "exit": 0
+  },
+  {
+    "file": "rule-direct-projection-46.conf",
+    "sha256": "491e70961958582bf81d76c6ecd3ed0aae9848178895e6db4f61432a9f0965fa",
+    "exit": 0
+  },
+  {
+    "file": "rule-direct-projection-58.conf",
+    "sha256": "4be0d909adc51902380989ad5202ab6d167e4f154b573b0b67742701848dc426",
+    "exit": 0
+  },
+  {
+    "file": "rule-rUlE_colon_logdata-literal.conf",
+    "sha256": "0c8fb6c9592d6b6f88aede59b3b58dcd5f8af965e9ca45e37730c530a0596fdb",
+    "exit": 0
+  },
+  {
+    "file": "rule-rUlE_colon_logdata-missing.conf",
+    "sha256": "f9f337c226eaa103b06d288375a135e1cf6306b30da9977f467df6de81f360a6",
+    "exit": 0
+  },
+  {
+    "file": "rule-rUlE_dot_logdata-literal.conf",
+    "sha256": "7bba45959845aacfa1a76eb68661fabac63b0cff93ded8267fbfa463956fcc64",
+    "exit": 0
+  },
+  {
+    "file": "rule-rUlE_dot_logdata-missing.conf",
+    "sha256": "51697a7882ee3ad19b3e4da7b3f576172d732d0c2c186f43f079ca5eae04dd78",
+    "exit": 0
+  },
+  {
+    "file": "rule-rUlE_dot_msg-literal.conf",
+    "sha256": "904e5fbc97727a7f42f1206eee0f39566cd1c92277367870a2f256ff664657a6",
+    "exit": 0
+  },
+  {
+    "file": "rule-rUlE_dot_msg-missing.conf",
+    "sha256": "8586c14c63ace29e24fe92ea469d66938da8dd06c56eff9177b1538c334b574a",
+    "exit": 0
+  },
+  {
+    "file": "rule-rule_colon_logdata-literal.conf",
+    "sha256": "a6f9f51f96458eff1f57b48274a5a8a4d67c949b50b0b57751388057771a6c77",
+    "exit": 0
+  },
+  {
+    "file": "rule-rule_colon_logdata-missing.conf",
+    "sha256": "2230c6b4b0ff2c6bad986bfd6d555cafd2d96a744f0125fc090e4995d5e38d08",
+    "exit": 0
+  },
+  {
+    "file": "rule-rule_dot_logdata-literal.conf",
+    "sha256": "29016943aa449085a7391c1064ad0f7690c161f9fdea83d52af2e26f216c3e1e",
+    "exit": 0
+  },
+  {
+    "file": "rule-rule_dot_logdata-missing.conf",
+    "sha256": "bfe7c85f96483a61e9f205ef567e2d637fe303859a1dd2a6c561aca76b1b0c5f",
+    "exit": 0
+  }
+]

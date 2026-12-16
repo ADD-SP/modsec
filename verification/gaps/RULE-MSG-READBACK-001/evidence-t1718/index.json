@@ -1,0 +1,646 @@
+[
+  {
+    "file": "action-RULE_dot_logdata-literal.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "literal"
+  },
+  {
+    "file": "action-RULE_dot_logdata-present.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "present"
+  },
+  {
+    "file": "action-RULE_dot_logdata-missing.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "missing"
+  },
+  {
+    "file": "action-RULE_dot_logdata-empty_label.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "empty_label"
+  },
+  {
+    "file": "action-RULE_dot_logdata-empty_metadata.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "empty_metadata"
+  },
+  {
+    "file": "action-RULE_dot_logdata-dynamic_empty.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "dynamic_empty"
+  },
+  {
+    "file": "action-RULE_dot_logdata-absent.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "absent"
+  },
+  {
+    "file": "action-RULE_colon_logdata-literal.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "literal"
+  },
+  {
+    "file": "action-RULE_colon_logdata-present.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "present"
+  },
+  {
+    "file": "action-RULE_colon_logdata-missing.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "missing"
+  },
+  {
+    "file": "action-RULE_colon_logdata-empty_label.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "empty_label"
+  },
+  {
+    "file": "action-RULE_colon_logdata-empty_metadata.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "empty_metadata"
+  },
+  {
+    "file": "action-RULE_colon_logdata-dynamic_empty.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "dynamic_empty"
+  },
+  {
+    "file": "action-RULE_colon_logdata-absent.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "absent"
+  },
+  {
+    "file": "action-RULE_dot_msg-literal.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "literal"
+  },
+  {
+    "file": "action-RULE_dot_msg-present.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "present"
+  },
+  {
+    "file": "action-RULE_dot_msg-missing.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "missing"
+  },
+  {
+    "file": "action-RULE_dot_msg-empty_label.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "empty_label"
+  },
+  {
+    "file": "action-RULE_dot_msg-empty_metadata.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "empty_metadata"
+  },
+  {
+    "file": "action-RULE_dot_msg-dynamic_empty.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "dynamic_empty"
+  },
+  {
+    "file": "action-RULE_dot_msg-absent.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "absent"
+  },
+  {
+    "file": "action-RULE_colon_msg-literal.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "literal"
+  },
+  {
+    "file": "action-RULE_colon_msg-present.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "present"
+  },
+  {
+    "file": "action-RULE_colon_msg-missing.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "missing"
+  },
+  {
+    "file": "action-RULE_colon_msg-empty_label.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "empty_label"
+  },
+  {
+    "file": "action-RULE_colon_msg-empty_metadata.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "empty_metadata"
+  },
+  {
+    "file": "action-RULE_colon_msg-dynamic_empty.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "dynamic_empty"
+  },
+  {
+    "file": "action-RULE_colon_msg-absent.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "absent"
+  },
+  {
+    "file": "rule-RULE_dot_logdata-literal.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "literal"
+  },
+  {
+    "file": "rule-RULE_dot_logdata-present.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "present"
+  },
+  {
+    "file": "rule-RULE_dot_logdata-missing.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "missing"
+  },
+  {
+    "file": "rule-RULE_dot_logdata-empty_label.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "empty_label"
+  },
+  {
+    "file": "rule-RULE_dot_logdata-empty_metadata.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "empty_metadata"
+  },
+  {
+    "file": "rule-RULE_dot_logdata-dynamic_empty.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "dynamic_empty"
+  },
+  {
+    "file": "rule-RULE_dot_logdata-absent.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE.logdata",
+    "state": "absent"
+  },
+  {
+    "file": "rule-RULE_colon_logdata-literal.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "literal"
+  },
+  {
+    "file": "rule-RULE_colon_logdata-present.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "present"
+  },
+  {
+    "file": "rule-RULE_colon_logdata-missing.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "missing"
+  },
+  {
+    "file": "rule-RULE_colon_logdata-empty_label.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "empty_label"
+  },
+  {
+    "file": "rule-RULE_colon_logdata-empty_metadata.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "empty_metadata"
+  },
+  {
+    "file": "rule-RULE_colon_logdata-dynamic_empty.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "dynamic_empty"
+  },
+  {
+    "file": "rule-RULE_colon_logdata-absent.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE:logdata",
+    "state": "absent"
+  },
+  {
+    "file": "rule-RULE_dot_msg-literal.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "literal"
+  },
+  {
+    "file": "rule-RULE_dot_msg-present.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "present"
+  },
+  {
+    "file": "rule-RULE_dot_msg-missing.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "missing"
+  },
+  {
+    "file": "rule-RULE_dot_msg-empty_label.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "empty_label"
+  },
+  {
+    "file": "rule-RULE_dot_msg-empty_metadata.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "empty_metadata"
+  },
+  {
+    "file": "rule-RULE_dot_msg-dynamic_empty.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "dynamic_empty"
+  },
+  {
+    "file": "rule-RULE_dot_msg-absent.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "absent"
+  },
+  {
+    "file": "rule-RULE_colon_msg-literal.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "literal"
+  },
+  {
+    "file": "rule-RULE_colon_msg-present.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "present"
+  },
+  {
+    "file": "rule-RULE_colon_msg-missing.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "missing"
+  },
+  {
+    "file": "rule-RULE_colon_msg-empty_label.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "empty_label"
+  },
+  {
+    "file": "rule-RULE_colon_msg-empty_metadata.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "empty_metadata"
+  },
+  {
+    "file": "rule-RULE_colon_msg-dynamic_empty.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "dynamic_empty"
+  },
+  {
+    "file": "rule-RULE_colon_msg-absent.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "absent"
+  },
+  {
+    "file": "action-rule_dot_logdata-literal.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "rule.logdata",
+    "state": "literal"
+  },
+  {
+    "file": "action-rule_dot_logdata-missing.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "rule.logdata",
+    "state": "missing"
+  },
+  {
+    "file": "action-rUlE_dot_logdata-literal.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "rUlE.logdata",
+    "state": "literal"
+  },
+  {
+    "file": "action-rUlE_dot_logdata-missing.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "rUlE.logdata",
+    "state": "missing"
+  },
+  {
+    "file": "action-RULE_dot_LOGDATA-literal.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE.LOGDATA",
+    "state": "literal"
+  },
+  {
+    "file": "action-RULE_dot_LOGDATA-missing.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE.LOGDATA",
+    "state": "missing"
+  },
+  {
+    "file": "action-rule_colon_logdata-literal.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "rule:logdata",
+    "state": "literal"
+  },
+  {
+    "file": "action-rule_colon_logdata-missing.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "rule:logdata",
+    "state": "missing"
+  },
+  {
+    "file": "action-rUlE_colon_logdata-literal.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "rUlE:logdata",
+    "state": "literal"
+  },
+  {
+    "file": "action-rUlE_colon_logdata-missing.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "rUlE:logdata",
+    "state": "missing"
+  },
+  {
+    "file": "action-RULE_colon_LOGDATA-literal.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE:LOGDATA",
+    "state": "literal"
+  },
+  {
+    "file": "action-RULE_colon_LOGDATA-missing.conf",
+    "kind": "action",
+    "member": "logdata",
+    "selector": "RULE:LOGDATA",
+    "state": "missing"
+  },
+  {
+    "file": "action-rUlE_dot_msg-literal.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "rUlE.msg",
+    "state": "literal"
+  },
+  {
+    "file": "action-rUlE_dot_msg-missing.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "rUlE.msg",
+    "state": "missing"
+  },
+  {
+    "file": "action-RULE_dot_MSG-literal.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE.MSG",
+    "state": "literal"
+  },
+  {
+    "file": "action-RULE_dot_MSG-missing.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE.MSG",
+    "state": "missing"
+  },
+  {
+    "file": "rule-rule_dot_logdata-literal.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "rule.logdata",
+    "state": "literal"
+  },
+  {
+    "file": "rule-rule_dot_logdata-missing.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "rule.logdata",
+    "state": "missing"
+  },
+  {
+    "file": "rule-rUlE_dot_logdata-literal.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "rUlE.logdata",
+    "state": "literal"
+  },
+  {
+    "file": "rule-rUlE_dot_logdata-missing.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "rUlE.logdata",
+    "state": "missing"
+  },
+  {
+    "file": "rule-RULE_dot_LOGDATA-literal.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE.LOGDATA",
+    "state": "literal"
+  },
+  {
+    "file": "rule-RULE_dot_LOGDATA-missing.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE.LOGDATA",
+    "state": "missing"
+  },
+  {
+    "file": "rule-rule_colon_logdata-literal.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "rule:logdata",
+    "state": "literal"
+  },
+  {
+    "file": "rule-rule_colon_logdata-missing.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "rule:logdata",
+    "state": "missing"
+  },
+  {
+    "file": "rule-rUlE_colon_logdata-literal.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "rUlE:logdata",
+    "state": "literal"
+  },
+  {
+    "file": "rule-rUlE_colon_logdata-missing.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "rUlE:logdata",
+    "state": "missing"
+  },
+  {
+    "file": "rule-RULE_colon_LOGDATA-literal.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE:LOGDATA",
+    "state": "literal"
+  },
+  {
+    "file": "rule-RULE_colon_LOGDATA-missing.conf",
+    "kind": "rule",
+    "member": "logdata",
+    "selector": "RULE:LOGDATA",
+    "state": "missing"
+  },
+  {
+    "file": "rule-rUlE_dot_msg-literal.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "rUlE.msg",
+    "state": "literal"
+  },
+  {
+    "file": "rule-rUlE_dot_msg-missing.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "rUlE.msg",
+    "state": "missing"
+  },
+  {
+    "file": "rule-RULE_dot_MSG-literal.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE.MSG",
+    "state": "literal"
+  },
+  {
+    "file": "rule-RULE_dot_MSG-missing.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE.MSG",
+    "state": "missing"
+  },
+  {
+    "file": "action-direct-projection-46.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "direct_projection"
+  },
+  {
+    "file": "action-direct-projection-58.conf",
+    "kind": "action",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "direct_projection"
+  },
+  {
+    "file": "rule-direct-projection-46.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE.msg",
+    "state": "direct_projection"
+  },
+  {
+    "file": "rule-direct-projection-58.conf",
+    "kind": "rule",
+    "member": "msg",
+    "selector": "RULE:msg",
+    "state": "direct_projection"
+  }
+]
