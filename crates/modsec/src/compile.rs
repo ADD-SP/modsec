@@ -564,6 +564,9 @@ pub(super) fn compile(
     let mut explicit_severity_ids = std::collections::HashSet::new();
     let mut explicit_logdata_ids = std::collections::HashSet::new();
     let mut explicit_log_ids = std::collections::HashSet::new();
+    // Keep standalone action log explicitness by declaration position: SecAction
+    // IDs are not unique and cannot identify which occurrence chose logging.
+    let mut standalone_action_explicit_logs = Vec::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<(crate::defaults::DefaultAction, crate::defaults::Metadata)>;
         5] = std::array::from_fn(|_| None);
@@ -1429,6 +1432,7 @@ pub(super) fn compile(
                 if explicit_log {
                     explicit_log_ids.insert(id);
                 }
+                standalone_action_explicit_logs.push((rules.len(), explicit_log));
                 if logdata.is_some() {
                     explicit_logdata_ids.insert(id);
                 }
@@ -2912,14 +2916,13 @@ pub(super) fn compile(
     // scheduling is fixed at declaration time, but the phase's final
     // SecDefaultAction log choice applies retroactively (unlike action
     // inheritance, which is intentionally not copied to SecAction).
-    for rule in &mut rules {
-        if matches!(rule.condition, RuleCondition::Always)
-            && !explicit_log_ids.contains(&rule.id)
+    for (index, explicit_log) in standalone_action_explicit_logs {
+        if !explicit_log
             && let Some((default, _)) = phase_defaults
-                .get(rule.phase.saturating_sub(1) as usize)
+                .get(rules[index].phase.saturating_sub(1) as usize)
                 .and_then(Option::as_ref)
         {
-            rule.log = default.log;
+            rules[index].log = default.log;
         }
     }
     let mut transforms_by_id = std::collections::HashMap::new();
