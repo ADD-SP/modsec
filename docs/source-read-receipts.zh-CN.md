@@ -8,3 +8,5 @@
 let (rules, reads) = modsec::Engine::new().load_file_with_receipt("rules.conf")?;
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
+
+对于显式内存根并包含本地文件的场景，使用 `load_with_source_and_includes_with_receipt`；其配置版本接受 `EngineConfig`。内存根绝不会被打开或列入回执；祖先链从实际包含它的磁盘文件开始。普通内存根加载仍不捕获回执。

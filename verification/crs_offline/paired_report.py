@@ -14,7 +14,14 @@ def native_observations(replay: dict[str, Any]) -> list[dict[str, Any]]:
     """Adapt actual replay producer output; missing boundaries stay unavailable."""
     stages = replay.get("stage_observations")
     if not isinstance(stages, list):
-        return []
+        stages = []
+    # The replay's prepared input is the source of the expected stage slots;
+    # native output is only evidence.  Do not let a truncated/malformed native
+    # transcript erase the corresponding ledger positions.
+    prepared = replay.get("prepared_stages")
+    if isinstance(prepared, list):
+        by_stage = {s.get("stage"): s for s in stages if isinstance(s, dict)}
+        stages = [by_stage.get(i + 1, {"stage": i + 1}) for i in range(len(prepared))]
     output = []
     for stage in stages:
         if not isinstance(stage, dict):
@@ -30,7 +37,8 @@ def native_observations(replay: dict[str, Any]) -> list[dict[str, Any]]:
                        "callback_observation": replay.get("callback_observation"),
                        "host_status": stage.get("native_result"), "actual_ordered_ids": ids,
                        "raw_output": replay.get("native_output"), "raw_stderr": replay.get("native_stderr"),
-                       "process_returncode": replay.get("native_returncode")})
+                       "process_returncode": replay.get("native_returncode"),
+                       "status": "complete" if stage.get("stage_boundary") is True else "unavailable"})
     return output
 
 

@@ -1,0 +1,4 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+LOAD	2
+PHASE	fresh	1	1	1	1
+PHASE	repeat	1	1	1	1

@@ -8,3 +8,5 @@ Use `load_file_with_config_and_receipt(path, &config)` when rules use registered
 let (rules, reads) = modsec::Engine::new().load_file_with_receipt("rules.conf")?;
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
+
+For one explicit in-memory root that includes local files, use `load_with_source_and_includes_with_receipt`; its configured counterpart accepts `EngineConfig`. The in-memory root is never opened or included in receipts; ancestry begins with actual containing disk files. Ordinary memory-root loading remains non-capturing.

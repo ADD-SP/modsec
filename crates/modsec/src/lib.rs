@@ -1236,6 +1236,8 @@ struct Rule {
     multi_match: bool,
     log: bool,
     message: Option<String>,
+    /// Runtime event message supplied by action updates; RULE:msg remains declaration metadata.
+    action_update_message: Option<String>,
     logdata: Option<String>,
     /// Runtime event data supplied by SecRuleUpdateActionById when no
     /// declaration-time logdata is present. This is not RULE:logdata metadata.
@@ -2266,6 +2268,64 @@ impl Engine {
                 None => SourceError::Rule(error),
             }
         })
+    }
+
+    /// Load one memory root with local Includes and return only successfully
+    /// consumed disk-file read occurrences. The root itself is never opened and
+    /// is not represented as a disk receipt. Ordinary loading captures nothing.
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    /// let dir = std::env::temp_dir().join(format!("modsec-memory-receipt-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
+    /// fs::create_dir_all(&dir)?;
+    /// fs::write(dir.join("fruit.conf"), "SecRuleEngine On\n")?;
+    /// let (rules, reads) = Engine.load_with_source_and_includes_with_receipt("Include fruit.conf\n", dir.join("memory.conf"))?;
+    /// assert_eq!(reads.len(), 1);
+    /// assert_eq!(reads[0].bytes, b"SecRuleEngine On\n");
+    /// fs::remove_dir_all(dir)?;
+    /// # let _ = rules;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_with_source_and_includes_with_receipt(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        self.load_with_source_and_includes_with_config_and_receipt(
+            source,
+            path,
+            &EngineConfig::default(),
+        )
+    }
+
+    /// Configured form of [`Engine::load_with_source_and_includes_with_receipt`].
+    pub fn load_with_source_and_includes_with_config_and_receipt(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
+        let loaded = sources::load_memory_root_with_receipt(path.as_ref(), source, true)?;
+        let reads = loaded.reads;
+        let lines = loaded.lines;
+        let expanded = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        let rules = self
+            .load_impl(
+                &expanded,
+                Some(&lines),
+                &config.operators,
+                &config.variables,
+                &config.actions,
+                &config.transformations,
+                None,
+            )
+            .map_err(SourceError::Rule)?;
+        Ok((rules, reads))
     }
 
     /// Compile ordered caller-owned memory roots, expanding each root's ordinary
