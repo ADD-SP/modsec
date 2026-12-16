@@ -38,13 +38,16 @@ fn keyed_response_value_pairs_follow_selector_and_physical_candidate_order() {
         },
     ];
     let reverse_input = basket_first.iter().rev().cloned().collect::<Vec<_>>();
-    let peach_first = [
-        "seed/RESPONSE_HEADERS:x-pEACH/RESPONSE_HEADERS:X-Peach/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket",
-        "seed/RESPONSE_HEADERS:X-Peach/RESPONSE_HEADERS:x-pEACH/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET",
-    ];
-    let basket_first_trace = [
+    // Expectations below follow the checked-in v3.0.17 fixture outcomes:
+    // candidate replay order changes with physical orientation, independently
+    // of selector order. Do not infer reversed-input results from reversed selectors.
+    let basket_selectors = [
         "seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-pEACH/RESPONSE_HEADERS:X-Peach",
         "seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Peach/RESPONSE_HEADERS:x-pEACH",
+    ];
+    let peach_selectors = [
+        "seed/RESPONSE_HEADERS:x-pEACH/RESPONSE_HEADERS:X-Peach/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket",
+        "seed/RESPONSE_HEADERS:X-Peach/RESPONSE_HEADERS:x-pEACH/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET",
     ];
 
     // The selector order is independent of the order in which the physical
@@ -52,9 +55,9 @@ fn keyed_response_value_pairs_follow_selector_and_physical_candidate_order() {
     for (headers, reverse_physical) in [(&basket_first[..], false), (&reverse_input[..], true)] {
         let tx = run(headers, false);
         let expected = if reverse_physical {
-            basket_first_trace[1]
+            basket_selectors[1]
         } else {
-            basket_first_trace[0]
+            basket_selectors[0]
         };
         assert_eq!(tx.tx_get("hits").unwrap(), Some(b"4".as_slice()));
         assert_eq!(tx.tx_get("trace").unwrap(), Some(expected.as_bytes()));
@@ -75,9 +78,9 @@ fn keyed_response_value_pairs_follow_selector_and_physical_candidate_order() {
 
         let tx = run_with_selector_order(headers, false, true);
         let expected = if reverse_physical {
-            peach_first[1]
+            peach_selectors[1]
         } else {
-            peach_first[0]
+            peach_selectors[0]
         };
         assert_eq!(tx.tx_get("hits").unwrap(), Some(b"4".as_slice()));
         assert_eq!(tx.tx_get("trace").unwrap(), Some(expected.as_bytes()));
