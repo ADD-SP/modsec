@@ -1,0 +1,28 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.34s
+     Running tests/method_units.rs (target/debug/build/modsec/477cb2766e0a9798/out/method_units-477cb2766e0a9798)
+
+running 20 tests
+test composed_default_does_not_change_rules_before_its_declaration ... ok
+test composed_default_message_origins_follow_each_source_unit_not_synthetic_order ... ok
+test composed_defaults_do_not_shift_rule_message_origin_lines ... ok
+test composed_phase_defaults_preserve_unit_transform_order_and_t_none ... ok
+test duplicate_ids_across_units_are_rejected ... ok
+test continuation_stops_at_each_unit_boundary_and_failed_candidate_is_atomic ... ok
+test empty_first_unit_and_second_unit_rule_origin_are_preserved ... ok
+test escaped_quotes_cannot_confuse_split_chain_detection ... ok
+test first_and_second_unit_rules_retain_source_order_and_origin ... ok
+test first_explicit_mode_controls_distinct_method_unit ... ok
+test literal_chain_in_message_is_not_chain_action ... ok
+test first_matching_unit_rule_wins_before_later_deny ... ok
+test named_query_text_units_match_trimmed_lowercase_values_in_order ... ok
+test one_phase_one_default_transforms_matching_methods_across_units ... ok
+test ordered_three_unit_sources_preserve_order_and_skip_nonmatching_middle ... ok
+test rejects_out_of_scope_directives_and_preserves_origin_diagnostic ... ok
+test ordinary_sources_still_reject_duplicate_defaults_and_composed_units_are_reusable ... ok
+test repeated_unit_names_do_not_hide_duplicate_id_diagnostic ... ok
+test reordering_and_repeated_labels_keep_input_order ... ok
+test unsupported_or_duplicate_candidate_defaults_keep_source_typed_diagnostics ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

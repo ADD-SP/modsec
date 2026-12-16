@@ -1,0 +1,29 @@
+74d1198e0efc60f70de90d7d597a4d59f6e03486
+dfacc32e2b0af527cafeffe9034b1b0fb4b475dc
+dfacc32e2b0af527cafeffe9034b1b0fb4b475dc
+dfacc32e2b0af527cafeffe9034b1b0fb4b475dc df266cdf50ae922965acd8e9388e8750a96e9b8c 9c6ad3d01afcddc40c2a5bffa971cb9eb1aac84f Merge pull request #883 from ADD-SP/kon-swarm/75036c3e782b4ba58cb1becd09261d21/T-1725
+74d1198e0efc60f70de90d7d597a4d59f6e03486 dfacc32e2b0af527cafeffe9034b1b0fb4b475dc Expose preloaded response media type in early phases
+ crates/modsec/src/fields.rs                  | 18 +++++---------
+ crates/modsec/tests/response_content_type.rs | 36 ++++++++++++++++++++++++++--
+ 2 files changed, 40 insertions(+), 14 deletions(-)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+3.0.17
+Linux x86_64
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+0ac23d7a7a4a846c8bea10e2626280e47e2419cf859b5eb76ec61992723e15fe  /tmp/paired/t1727-native/shared.conf
+37d6fd04e1f32f6b35e91d2d084558c9ee46d4060f40f9ade1d94e5d4993ce43  /tmp/paired/t1727-native/inputs.tsv
+recorded_utc=2026-12-16T10:00:54Z
+rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)
+7a2706bd0c09d5280e784e2bea531aec200e5d9ae7c9f52e4992ddef24d61d4e  /tmp/paired/client.rs
+889c1bdfd6e2b07f31dd896e5d62c94e9abbabfcfe7f699f58970a90ceb527a8  /tmp/paired/compare.py
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/paired/before/Cargo.lock
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/paired/after/Cargo.lock
+before Cargo.lock 3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124
+before crates/modsec/src/fields.rs 8a2492c3c09c87202b224f53c59dcb1254dd2353693864bf2ca65f62283fd1ce
+before crates/modsec/src/evaluate.rs a37a8fd747519c5ff1138f398208deb90cd60fdb682e900e97baef4deeaa255f
+before crates/modsec/src/lib.rs 4cb8f379924f1f67f23430ce5b64a31e3118e628a4af49903219a5b953410f91
+after Cargo.lock 3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124
+after crates/modsec/src/fields.rs 05a3a9aab72ce07b0da272ed23459f2032b86378d9c768c2cab6281c0a758a0f
+after crates/modsec/src/evaluate.rs a37a8fd747519c5ff1138f398208deb90cd60fdb682e900e97baef4deeaa255f
+after crates/modsec/src/lib.rs 4cb8f379924f1f67f23430ce5b64a31e3118e628a4af49903219a5b953410f91

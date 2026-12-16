@@ -1,0 +1,3778 @@
+//! Ordered evaluation of compiled rules, independent of the source frontend.
+
+use crate::{
+    MethodOperator, Outcome, Request, Rule, RuleAction, RuleCondition, RuleEngineMode,
+    TransactionError,
+    collections::{Collection, CollectionStore},
+    state::{StateError, TransactionState},
+};
+
+/// Route the evaluator's compiled built-in list through the same prepared
+/// sequence executor used by registered transformations. Rules still retain
+/// their established built-in representation at this stage.
+fn apply_rule_transformations<'a>(
+    input: &'a [u8],
+    transformations: &[crate::transformations::PreparedTransformation],
+    unicode_map: Option<&crate::UnicodeMap>,
+) -> Result<std::borrow::Cow<'a, [u8]>, TransactionError> {
+    crate::transformations::apply_prepared_sequence_failure(input, transformations, unicode_map)
+        .map_err(crate::extension::TransformationFailure::into_transaction_error)
+}
+
+fn group_bare_argument_candidates<'a>(
+    values: Vec<crate::variables::Value<'a>>,
+) -> Vec<crate::variables::Value<'a>> {
+    let mut names: Vec<&[u8]> = Vec::new();
+    for value in &values {
+        if let Some(name) = value.key
+            && !names.contains(&name)
+        {
+            names.push(name);
+        }
+    }
+    let mut grouped = Vec::with_capacity(values.len());
+    for name in names {
+        grouped.extend(
+            values
+                .iter()
+                .filter(|value| value.key == Some(name))
+                .cloned(),
+        );
+    }
+    grouped.extend(values.into_iter().filter(|value| value.key.is_none()));
+    grouped
+}
+
+pub(super) struct EvaluationStage<'a> {
+    pub phase: u8,
+    /// Borrow the transaction-owned mode instead of copying a phase snapshot.
+    pub mode: &'a mut RuleEngineMode,
+}
+
+/// Iterate grouped predicates in source order. All leaves share the ordinary
+/// condition evaluator below, so captures and candidate contexts are retained.
+type Condition<'a> = (
+    &'a RuleCondition,
+    Option<&'a [crate::transformations::PreparedTransformation]>,
+    Option<bool>,
+    Option<(&'a [crate::RuleAction], crate::RuleId)>,
+);
+
+fn ordinary_tx_tail(expression: &[u8]) -> Option<&[u8]> {
+    let rest = expression
+        .get(..7)
+        .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:"))
+        .map(|_| &expression[7..])?;
+    let rest = rest.strip_prefix(b"!").unwrap_or(rest);
+    rest.get(..3)
+        .filter(|prefix| prefix.eq_ignore_ascii_case(b"TX."))
+        .map(|_| &rest[3..])
+}
+
+fn is_ordinary_tx_setvar(expression: &[u8]) -> bool {
+    ordinary_tx_tail(expression).is_some()
+}
+
+/// Whether a declared template refers to a TX value that is present-empty.
+/// Missing variables also expand to empty text, but do not have native
+/// SecAction's present-empty event omission behavior.
+fn has_present_empty_tx_macro(
+    template: &str,
+    state: &TransactionState,
+) -> Result<bool, TransactionError> {
+    let bytes = template.as_bytes();
+    let mut rest = bytes;
+    while let Some(start) = rest.windows(2).position(|window| window == b"%{") {
+        let Some(end) = rest[start + 2..].iter().position(|byte| *byte == b'}') else {
+            break;
+        };
+        let macro_name = &rest[start + 2..start + 2 + end];
+        let tx_name = macro_name.get(..3).and_then(|prefix| {
+            (prefix.eq_ignore_ascii_case(b"TX:") || prefix.eq_ignore_ascii_case(b"TX."))
+                .then_some(&macro_name[3..])
+        });
+        if let Some(name) = tx_name
+            && let Ok(name) = std::str::from_utf8(name)
+            && state
+                .get(&format!("TX.{name}"))?
+                .is_some_and(<[u8]>::is_empty)
+        {
+            return Ok(true);
+        }
+        rest = &rest[start + 2 + end + 1..];
+    }
+    Ok(false)
+}
+
+fn literal_tx_assignment(expression: &[u8]) -> Option<(&[u8], &[u8])> {
+    let tail = ordinary_tx_tail(expression)?;
+    let separator = tail.iter().position(|byte| *byte == b'=')?;
+    let (name, value) = (&tail[..separator], &tail[separator + 1..]);
+    (!name.is_empty()
+        && name
+            .iter()
+            .all(|byte| byte.is_ascii_alphanumeric() || *byte == b'_')
+        && !value.windows(2).any(|window| window == b"%{"))
+    .then_some((name, value))
+}
+
+/// Common `@rx` execution boundary for every evaluator dispatch site. Returning
+/// capture ranges here keeps the operator backend and byte-offset semantics
+/// centralized while callers retain their existing capture/negation policies.
+fn match_regex(
+    regex: &crate::regex::Regex,
+    subject: &[u8],
+) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
+    Ok(regex.captures(subject)?)
+}
+
+/// Preserve the operator's global-capture mode while sharing regex dispatch.
+fn match_regex_operator(
+    operator: &MethodOperator,
+    regex: &crate::regex::Regex,
+    subject: &[u8],
+) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
+    match operator {
+        MethodOperator::Regex { global: true, .. } => Ok(regex.captures_global(subject)?),
+        _ => match_regex(regex, subject),
+    }
+}
+
+/// Evaluate an `@rx` operand after transaction macro expansion. The compiled
+/// expression on the rule remains the fast path for an unchanged literal.
+fn match_regex_operand(
+    operator: &MethodOperator,
+    compiled: &crate::regex::Regex,
+    original: &[u8],
+    expanded: &[u8],
+    subject: &[u8],
+) -> Result<Option<Vec<Option<std::ops::Range<usize>>>>, TransactionError> {
+    if original == expanded {
+        return match_regex_operator(operator, compiled, subject);
+    }
+    let pattern = String::from_utf8_lossy(expanded);
+    let regex = crate::regex::Regex::new(&pattern)?;
+    match_regex_operator(operator, &regex, subject)
+}
+
+fn conditions(condition: &RuleCondition) -> Box<dyn Iterator<Item = Condition<'_>> + '_> {
+    match condition {
+        RuleCondition::All(children) => Box::new(children.iter().flat_map(conditions)),
+        RuleCondition::ChainMember {
+            condition,
+            transformations,
+            actions,
+            rule_id,
+            multi_match,
+        } => Box::new(conditions(condition).map(move |(leaf, _, _, _)| {
+            (
+                leaf,
+                Some(transformations.as_slice()),
+                Some(*multi_match),
+                Some((actions.as_slice(), *rule_id)),
+            )
+        })),
+        leaf => Box::new(std::iter::once((leaf, None, None, None))),
+    }
+}
+
+fn method_streq_reason(rule: &Rule, method: &[u8]) -> Option<crate::MatchReason> {
+    // Explanations are intentionally limited to a single method leaf and a
+    // literal operand: dynamic operands and arbitrary/custom transforms cannot
+    // safely be reconstructed from the compiled declaration.
+    let mut leaves = conditions(&rule.condition);
+    let (leaf, transformations, _, _) = leaves.next()?;
+    if leaves.next().is_some() {
+        return None;
+    }
+    let transformations = transformations.unwrap_or(&rule.transformations);
+    let transformed = transformations
+        .iter()
+        .try_fold(method.to_vec(), |value, item| match item {
+            crate::transformations::PreparedTransformation::BuiltIn(
+                crate::transformations::Transformation::Uppercase,
+            ) => Some(value.iter().map(u8::to_ascii_uppercase).collect()),
+            _ => None,
+        });
+    match leaf {
+        RuleCondition::RequestVariables {
+            selectors,
+            operator: MethodOperator::String(operator),
+            parameter,
+            negated: false,
+            ..
+        } if selectors.len() == 1 && selectors[0].eq_ignore_ascii_case("REQUEST_METHOD") => {
+            if parameter.contains("%{") {
+                return None;
+            }
+            let transformed = transformed?;
+            if *operator == crate::operators::StringOperator::Streq && transformations.is_empty() {
+                return Some(crate::MatchReason::RequestMethodEquals {
+                    method: method.to_vec(),
+                    expected: parameter.as_bytes().to_vec(),
+                });
+            }
+            let operator = match operator {
+                crate::operators::StringOperator::Streq => "@streq",
+                crate::operators::StringOperator::Contains => "@contains",
+                _ => return None,
+            };
+            Some(crate::MatchReason::RequestMethodMatch {
+                subject_name: "REQUEST_METHOD".into(),
+                original: method.to_vec(),
+                transformed,
+                operator: operator.into(),
+                operand: parameter.as_bytes().to_vec(),
+            })
+        }
+        _ => None,
+    }
+}
+
+fn ordinary_debug_rule(rule: &Rule) -> bool {
+    !rule.chain
+        && !rule.continuation_member
+        && !rule.multi_match
+        && !matches!(
+            rule.condition,
+            RuleCondition::All(_)
+                | RuleCondition::ChainMember { .. }
+                | RuleCondition::Always
+                | RuleCondition::Marker { .. }
+        )
+        && rule
+            .actions
+            .iter()
+            .all(|action| matches!(action, RuleAction::Pass))
+}
+
+/// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
+#[allow(clippy::too_many_arguments)]
+pub(super) fn request_headers(
+    stage: EvaluationStage<'_>,
+    rules: &[Rule],
+    request: &Request<'_>,
+    state: &mut TransactionState,
+    extension_context: &mut crate::ExtensionContext,
+    removed_rule_tags: &mut Vec<String>,
+    removed_rule_ids: &mut Vec<crate::RuleIdRemoval>,
+    removed_targets_by_tag: &mut Vec<(String, String)>,
+    ip_collection_key: &mut Option<String>,
+    resource_collection_key: &mut Option<String>,
+    global_collection_key: &mut Option<String>,
+    request_body_processor: &mut String,
+    parse_xml_into_args: crate::request_body::XmlArgsMode,
+    web_app_id: &str,
+    _request_body_error: bool,
+    request_body_error_message: Option<&str>,
+    request_body_processor_error_message: Option<&str>,
+    audit_override: &mut Option<crate::AuditEngineMode>,
+    audit_parts: &mut Option<Vec<crate::AuditLogPart>>,
+    collections: &CollectionStore,
+    global_binding: &crate::collections::GlobalBinding,
+    unicode_map: Option<&crate::UnicodeMap>,
+    labels: &mut Vec<String>,
+    observer: Option<&dyn crate::Observer>,
+    transaction_id: u64,
+    messages: &mut Vec<crate::RuleMessage>,
+    message_contexts: &mut Vec<crate::RuleMessageContext>,
+    message_logdata_bytes: &mut Vec<Option<Vec<u8>>>,
+    message_text_bytes: &mut Vec<Option<Vec<u8>>>,
+    message_tag_bytes: &mut Vec<Option<Vec<Vec<u8>>>>,
+    message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
+    process_cpu_start: Result<f64, nix::errno::Errno>,
+    mut rule_outcomes: Option<&mut Vec<(u64, bool)>>,
+) -> Result<Outcome, TransactionError> {
+    let EvaluationStage { phase, mode } = stage;
+    if *mode == RuleEngineMode::Off {
+        return Ok(Outcome::Continue);
+    }
+    let mut skip_remaining = 0usize;
+    let mut skip_to_marker: Option<&str> = None;
+    for rule in rules.iter().filter(|rule| {
+        rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
+    }) {
+        if let RuleCondition::Marker { name } = &rule.condition {
+            if skip_to_marker == Some(name.as_str()) {
+                skip_to_marker = None;
+            }
+            continue;
+        }
+        if skip_to_marker.is_some() {
+            continue;
+        }
+        if skip_remaining > 0 {
+            skip_remaining -= 1;
+            continue;
+        }
+        if rule
+            .tags
+            .iter()
+            .any(|tag| removed_rule_tags.iter().any(|excluded| excluded == tag))
+        {
+            continue;
+        }
+        if removed_rule_ids.iter().any(|(ids, ranges)| {
+            ids.iter().any(|id| u64::from(*id) == rule.id)
+                || ranges
+                    .iter()
+                    .any(|(start, end)| (u64::from(*start)..=u64::from(*end)).contains(&rule.id))
+        }) {
+            continue;
+        }
+        let mut captures = None;
+        let is_chain = matches!(rule.condition, RuleCondition::All(_));
+        let mut capture_subject: Option<Vec<u8>> = None;
+        let mut tx_regex_matches = Vec::new();
+        let mut rule_matches = true;
+        let mut matched: Option<(Vec<u8>, Vec<u8>)> = None;
+        // Unlike MATCHED_VAR, MATCHED_VARS observes one match from each
+        // successful chain member. This list is local to this top-level rule,
+        // so an independent rule cannot inherit prior match state.
+        let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        for (
+            member_position,
+            (condition, member_transformations, member_multi_match, member_actions),
+        ) in conditions(&rule.condition).enumerate()
+        {
+            let chain_member = member_actions.is_some();
+            let member_capture = member_actions.map_or_else(
+                || {
+                    rule.actions
+                        .iter()
+                        .any(|action| matches!(action, crate::RuleAction::Capture))
+                },
+                |(actions, _)| {
+                    actions
+                        .iter()
+                        .any(|action| matches!(action, crate::RuleAction::Capture))
+                },
+            );
+            let prior_captures = captures.clone();
+            let prior_capture_subject = capture_subject.clone();
+            if member_capture && chain_member {
+                captures = None;
+                capture_subject = None;
+            }
+            let transformations = member_transformations.unwrap_or(&rule.transformations);
+            let multi_match = member_multi_match.unwrap_or(rule.multi_match);
+            // A collection selector can yield several independently successful
+            // candidates. Keep all of them as chain-link state; `matched` below
+            // intentionally remains the first context for MATCHED_VAR/captures.
+            let mut leaf_matched_contexts = Vec::new();
+            let (leaf_matches, leaf_matched) = match condition {
+                // `conditions` recursively flattens groups, so reaching this arm
+                // would indicate a malformed recursive traversal.
+                RuleCondition::All(_) | RuleCondition::ChainMember { .. } => (false, None),
+                RuleCondition::Always => (true, None),
+                RuleCondition::Marker { .. } => (false, None),
+                RuleCondition::RequestVariables {
+                    selectors,
+                    custom_variables,
+                    custom_exclusions,
+                    compiled_targets,
+                    operator,
+                    parameter,
+                    negated,
+                } => {
+                    // SecRule operator operands for request variables may contain
+                    // transaction macros just like TX-target operands. Expand at
+                    // evaluation time so preceding rules' setvar actions are visible.
+                    let expanded_parameter = if matches!(
+                        operator,
+                        MethodOperator::Regex { .. }
+                            | MethodOperator::String(_)
+                            | MethodOperator::Numeric(_)
+                            | MethodOperator::Custom(_)
+                    ) {
+                        Some(state.expand_operator_operand_with_request(
+                            parameter.as_bytes(),
+                            Some(request.method()),
+                            request,
+                        )?)
+                    } else {
+                        None
+                    };
+                    let operator_parameter = expanded_parameter
+                        .as_deref()
+                        .unwrap_or(parameter.as_bytes());
+                    let mut matched_context = None;
+                    let mut keyed_request_context_selector = None;
+                    let prior_match_context = matched.clone();
+                    let mut any = false;
+                    let mut has_candidate = false;
+                    let selected = compiled_targets
+                        .as_ref()
+                        .map(|targets| targets.select(request))
+                        .transpose()
+                        .map_err(|error| match error {
+                            crate::target_list::SelectionError::Regex(error) => {
+                                TransactionError::Regex(error)
+                            }
+                            _ => TransactionError::InvalidTxSelector(error.to_string()),
+                        })?;
+                    for (selector_index, selector) in selectors.iter().enumerate() {
+                        if selector.eq_ignore_ascii_case("MATCHED_VAR")
+                            || selector.eq_ignore_ascii_case("MATCHED_VAR_NAME")
+                        {
+                            // MATCHED_VAR is scoped to the current rule evaluation.
+                            // In a chain, `matched` carries the preceding member's
+                            // successful context; an independent rule starts with
+                            // no context even though macros retain transaction state.
+                            if let Some((value, name)) = prior_match_context.as_ref() {
+                                let context_name = name.clone();
+                                has_candidate = true;
+                                let target_value =
+                                    if selector.eq_ignore_ascii_case("MATCHED_VAR_NAME") {
+                                        name.as_slice()
+                                    } else {
+                                        value.as_slice()
+                                    };
+                                let transformed = apply_rule_transformations(
+                                    target_value,
+                                    transformations,
+                                    unicode_map,
+                                )?;
+                                let candidate = transformed.as_ref();
+                                let matched = match operator {
+                                    MethodOperator::Custom(op) => op
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
+                                    MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => crate::operators::no_match(),
+                                    MethodOperator::String(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Numeric(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(candidate)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(candidate)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(candidate)
+                                    }
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::DetectSqli => {
+                                        crate::detector::detect_sqli(candidate)?
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        crate::detector::detect_xss(candidate)?
+                                    }
+                                    MethodOperator::Regex { regex, .. } => {
+                                        let found = match_regex_operand(
+                                            operator,
+                                            regex,
+                                            parameter.as_bytes(),
+                                            operator_parameter,
+                                            candidate,
+                                        )?;
+                                        let yes = found.is_some();
+                                        if member_capture
+                                            && yes
+                                            && (chain_member || captures.is_none())
+                                        {
+                                            captures = found;
+                                            capture_subject = Some(candidate.to_vec());
+                                        }
+                                        yes
+                                    }
+                                };
+                                any |= crate::operators::negate(matched, *negated);
+                                if matched {
+                                    matched_context = Some((candidate.to_vec(), context_name));
+                                }
+                            }
+                            continue;
+                        }
+                        let matched_plural = selector.split_once(':').filter(|(family, _)| {
+                            family.eq_ignore_ascii_case("MATCHED_VARS")
+                                || family.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                        });
+                        if selector.eq_ignore_ascii_case("MATCHED_VARS")
+                            || selector.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                            || matched_plural.is_some()
+                        {
+                            // Plural values accumulate across successful links
+                            // in this chain; the singular target above continues
+                            // to use only its existing preceding-link context.
+                            let keyed_name = matched_plural.map(|(_, name)| name.as_bytes());
+                            for (value, name) in &matched_values {
+                                if keyed_name.is_some_and(|key| !name.eq_ignore_ascii_case(key)) {
+                                    continue;
+                                }
+                                let candidate_source = if selector
+                                    .eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                                    || matched_plural.is_some_and(|(family, _)| {
+                                        family.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+                                    }) {
+                                    name.as_slice()
+                                } else {
+                                    value.as_slice()
+                                };
+                                has_candidate = true;
+                                let transformed = apply_rule_transformations(
+                                    candidate_source,
+                                    transformations,
+                                    unicode_map,
+                                )?;
+                                let candidate = transformed.as_ref();
+                                let matched = match operator {
+                                    MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => crate::operators::no_match(),
+                                    MethodOperator::String(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Numeric(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(candidate)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(candidate)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(candidate)
+                                    }
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::DetectSqli => {
+                                        crate::detector::detect_sqli(candidate)?
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        crate::detector::detect_xss(candidate)?
+                                    }
+                                    MethodOperator::Custom(operator) => operator
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
+                                    MethodOperator::Regex { regex, .. } => {
+                                        let found = match_regex_operand(
+                                            operator,
+                                            regex,
+                                            parameter.as_bytes(),
+                                            operator_parameter,
+                                            candidate,
+                                        )?;
+                                        let yes = found.is_some();
+                                        if member_capture
+                                            && yes
+                                            && (chain_member || captures.is_none())
+                                        {
+                                            captures = found;
+                                            capture_subject = Some(candidate.to_vec());
+                                        }
+                                        yes
+                                    }
+                                };
+                                any |= crate::operators::negate(matched, *negated);
+                                if matched {
+                                    matched_context = Some((candidate.to_vec(), name.clone()));
+                                    leaf_matched_contexts.push((candidate.to_vec(), name.clone()));
+                                }
+                            }
+                            continue;
+                        }
+                        if let Some(name) = selector
+                            .strip_prefix("GLOBAL.")
+                            .or_else(|| selector.strip_prefix("GLOBAL:"))
+                        {
+                            if let Some(value) = global_binding
+                                .get_for(
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    &name.to_ascii_lowercase(),
+                                )
+                                .map_err(StateError::from)?
+                            {
+                                has_candidate = true;
+                                let transformed = apply_rule_transformations(
+                                    &value,
+                                    transformations,
+                                    unicode_map,
+                                )?;
+                                let candidate = transformed.as_ref();
+                                let matched = match operator {
+                                    MethodOperator::Custom(op) => op
+                                        .try_evaluate(candidate, operator_parameter)
+                                        .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
+                                    MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => crate::operators::no_match(),
+                                    MethodOperator::String(op) => {
+                                        op.evaluate(candidate, operator_parameter)
+                                    }
+                                    MethodOperator::Numeric(op) => {
+                                        op.evaluate(candidate, parameter.as_bytes())
+                                    }
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(candidate),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(candidate)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(candidate)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(candidate)
+                                    }
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(candidate),
+                                    MethodOperator::DetectSqli => {
+                                        crate::detector::detect_sqli(candidate)?
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        crate::detector::detect_xss(candidate)?
+                                    }
+                                    MethodOperator::Regex { regex, .. } => {
+                                        let found = match_regex_operand(
+                                            operator,
+                                            regex,
+                                            parameter.as_bytes(),
+                                            operator_parameter,
+                                            candidate,
+                                        )?;
+                                        let matched = found.is_some();
+                                        if member_capture
+                                            && matched
+                                            && (chain_member || captures.is_none())
+                                        {
+                                            captures = found;
+                                            capture_subject = Some(candidate.to_vec());
+                                        }
+                                        matched
+                                    }
+                                };
+                                any |= crate::operators::negate(matched, *negated);
+                                if matched && matched_context.is_none() {
+                                    matched_context =
+                                        Some((candidate.to_vec(), selector.as_bytes().to_vec()));
+                                }
+                            }
+                            continue;
+                        }
+                        if removed_targets_by_tag.iter().any(|(tag, target)| {
+                            rule.tags.iter().any(|rule_tag| rule_tag == tag)
+                                && selector.eq_ignore_ascii_case(target)
+                        }) {
+                            continue;
+                        }
+                        if selector.is_empty() {
+                            continue;
+                        }
+                        let custom_resolved = custom_variables
+                            .get(selector_index)
+                            .and_then(|variable| variable.as_ref())
+                            .map(|variable| {
+                                variable
+                                    .try_resolve_borrowed_values_with_context(
+                                        selector.as_bytes(),
+                                        request,
+                                        extension_context,
+                                    )
+                                    .map_err(TransactionError::Variable)
+                            })
+                            .transpose()?
+                            .flatten()
+                            .map(|values| {
+                                let excluded = custom_exclusions
+                                    .get(selector_index)
+                                    .map(Vec::as_slice)
+                                    .unwrap_or_default();
+                                values
+                                    .into_iter()
+                                    .filter(|value| {
+                                        value.key.as_ref().is_none_or(|key| {
+                                            !excluded
+                                                .iter()
+                                                .any(|name| name.eq_ignore_ascii_case(key))
+                                        })
+                                    })
+                                    .collect::<Vec<_>>()
+                            });
+                        let candidate_values = if selector.eq_ignore_ascii_case("RULE:rev")
+                            || selector.eq_ignore_ascii_case("RULE.rev")
+                        {
+                            rule.revision.as_ref().map(|revision| {
+                                vec![crate::variables::Value {
+                                    key: None,
+                                    bytes: std::borrow::Cow::Borrowed(revision.as_bytes()),
+                                }]
+                            })
+                        } else if selector.eq_ignore_ascii_case("RULE:severity") {
+                            rule.severity.as_ref().map(|severity| {
+                                let value = match severity {
+                                    crate::Severity::Emergency => 0,
+                                    crate::Severity::Alert => 1,
+                                    crate::Severity::Critical => 2,
+                                    crate::Severity::Error => 3,
+                                    crate::Severity::Warning => 4,
+                                    crate::Severity::Notice => 5,
+                                    crate::Severity::Info => 6,
+                                    crate::Severity::Debug => 7,
+                                    crate::Severity::Numeric(value) => *value,
+                                };
+                                vec![crate::variables::Value {
+                                    key: Some(b"RULE:severity"),
+                                    bytes: std::borrow::Cow::Owned(value.to_string().into_bytes()),
+                                }]
+                            })
+                        } else if selector.eq_ignore_ascii_case("RULE:logdata") {
+                            rule.logdata
+                                .as_deref()
+                                .map(|value| {
+                                    state
+                                        .expand_message_with_request(
+                                            value.as_bytes(),
+                                            None,
+                                            Some(request.method()),
+                                            request,
+                                        )
+                                        .map(|expanded| crate::variables::Value {
+                                            key: Some(b"RULE:logdata"),
+                                            bytes: std::borrow::Cow::Owned(expanded),
+                                        })
+                                        .map_err(TransactionError::State)
+                                })
+                                .transpose()?
+                                .map(|value| vec![value])
+                        } else if selector.eq_ignore_ascii_case("RULE:msg") {
+                            rule.message
+                                .as_deref()
+                                .map(|value| {
+                                    state
+                                        .expand_message_with_request(
+                                            value.as_bytes(),
+                                            None,
+                                            Some(request.method()),
+                                            request,
+                                        )
+                                        .map(|expanded| crate::variables::Value {
+                                            key: Some(b"RULE:msg"),
+                                            bytes: std::borrow::Cow::Owned(expanded),
+                                        })
+                                        .map_err(TransactionError::State)
+                                })
+                                .transpose()?
+                                .map(|value| vec![value])
+                        } else if selector.eq_ignore_ascii_case("HIGHEST_SEVERITY") {
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Owned(
+                                    state.highest_severity().to_string().into_bytes(),
+                                ),
+                            }])
+                        } else if selector.eq_ignore_ascii_case("REQUEST_BODY_LENGTH") && phase == 1
+                        {
+                            // Native v3.0.17 publishes an empty phase-1 scalar, not
+                            // the decimal representation of the pre-body zero length.
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Borrowed(b""),
+                            }])
+                        } else if selector.eq_ignore_ascii_case("DURATION") {
+                            let start =
+                                process_cpu_start.map_err(TransactionError::ProcessClock)?;
+                            let now = crate::process_clock::process_cpu_seconds()
+                                .map_err(TransactionError::ProcessClock)?;
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Owned(
+                                    format!("{:.6}", now - start).into_bytes(),
+                                ),
+                            }])
+                        } else if selector.eq_ignore_ascii_case("TIME_EPOCH")
+                            || selector.eq_ignore_ascii_case("TIME")
+                            || selector.eq_ignore_ascii_case("TIME_HOUR")
+                            || selector.eq_ignore_ascii_case("TIME_MIN")
+                            || selector.eq_ignore_ascii_case("TIME_SEC")
+                            || selector.eq_ignore_ascii_case("TIME_YEAR")
+                            || selector.eq_ignore_ascii_case("TIME_MON")
+                            || selector.eq_ignore_ascii_case("TIME_DAY")
+                            || selector.eq_ignore_ascii_case("TIME_WDAY")
+                        {
+                            Some(
+                                crate::RequestVariables::try_resolve(request, selector.as_bytes())
+                                    .map_err(TransactionError::VariableResolution)?
+                                    .unwrap_or_default(),
+                            )
+                        } else if selector.eq_ignore_ascii_case("RESPONSE_PROTOCOL")
+                            && phase != 3
+                            && phase != 4
+                            && phase != 5
+                        {
+                            // Scalar response variables are present as an
+                            // empty value before response phases; attached
+                            // future metadata must not leak into the request.
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Borrowed(b""),
+                            }])
+                        } else if custom_variables
+                            .get(selector_index)
+                            .is_some_and(Option::is_some)
+                        {
+                            custom_resolved.as_ref().map(|values| {
+                                values
+                                    .iter()
+                                    .map(|value| crate::variables::Value {
+                                        key: value.key.as_deref(),
+                                        bytes: value.value.clone(),
+                                    })
+                                    .collect()
+                            })
+                        } else if selector
+                            .split(':')
+                            .next()
+                            .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
+                        {
+                            if request_body_processor != "XML"
+                                || parse_xml_into_args == crate::request_body::XmlArgsMode::OnlyArgs
+                            {
+                                None
+                            } else {
+                                let query = selector
+                                    .split_once(':')
+                                    .map(|(_, query)| query)
+                                    .unwrap_or("");
+                                let body = request.request_body().unwrap_or_default();
+                                let source = std::str::from_utf8(body).map_err(|_| {
+                                    TransactionError::State(StateError::PreviousExecutionFailed)
+                                })?;
+                                let values = crate::xml::select(source, query).map_err(|_| {
+                                    TransactionError::State(StateError::PreviousExecutionFailed)
+                                })?;
+                                Some(
+                                    values
+                                        .into_iter()
+                                        .map(|value| crate::variables::Value {
+                                            key: None,
+                                            bytes: std::borrow::Cow::Owned(
+                                                value.value.into_bytes(),
+                                            ),
+                                        })
+                                        .collect(),
+                                )
+                            }
+                        } else if let Some(selected) = &selected {
+                            let family = selector
+                                .split(':')
+                                .next()
+                                .unwrap_or("")
+                                .to_ascii_uppercase();
+                            if family == "ARGS"
+                                || family == "ARGS_GET"
+                                || family == "ARGS_POST"
+                                || family == "ARGS_NAMES"
+                                || family == "ARGS_GET_NAMES"
+                                || family == "ARGS_POST_NAMES"
+                                || family == "REQUEST_HEADERS"
+                                || family == "RESPONSE_HEADERS"
+                                || family == "REQUEST_HEADERS_NAMES"
+                                || family == "RESPONSE_HEADERS_NAMES"
+                                || family == "REQUEST_COOKIES"
+                            {
+                                let mut values = Vec::new();
+                                let candidates = selected
+                                    .iter()
+                                    .filter(|candidate| candidate.position == selector_index)
+                                    .collect::<Vec<_>>();
+                                for candidate in candidates {
+                                    values.push(crate::variables::Value {
+                                        key: Some(candidate.name),
+                                        bytes: std::borrow::Cow::Borrowed(candidate.value),
+                                    });
+                                }
+                                Some(values)
+                            } else {
+                                crate::RequestVariables::resolve_with_web_app_id(
+                                    request,
+                                    selector.as_bytes(),
+                                    crate::variables::RequestVariableContext {
+                                        processor: request_body_processor,
+                                        request_body_error: state.request_body_error(),
+                                        request_body_processor_error: state
+                                            .request_body_processor_error(),
+                                        request_body_error_message,
+                                        request_body_processor_error_message,
+                                        web_app_id,
+                                    },
+                                )
+                            }
+                        } else if selector.eq_ignore_ascii_case("RULE:id") {
+                            // RULE:id is evaluated against the identity of the
+                            // rule whose condition is currently being evaluated.
+                            // Keep it local to this rule; it is not transaction state.
+                            Some(vec![crate::variables::Value {
+                                key: Some(b"RULE:id"),
+                                bytes: std::borrow::Cow::Owned(rule.id.to_string().into_bytes()),
+                            }])
+                        } else if selector.eq_ignore_ascii_case("RULE:msg") {
+                            // Resolve current-rule metadata from its declared template
+                            // against the TX state at the point this predicate runs.
+                            rule.message
+                                .as_deref()
+                                .map(|message| {
+                                    state
+                                        .expand_message_with_request(
+                                            message.as_bytes(),
+                                            None,
+                                            Some(request.method()),
+                                            request,
+                                        )
+                                        .map(|expanded| crate::variables::Value {
+                                            key: Some(b"RULE:msg"),
+                                            bytes: std::borrow::Cow::Owned(expanded),
+                                        })
+                                        .map_err(TransactionError::State)
+                                })
+                                .transpose()?
+                                .map(|value| vec![value])
+                        } else {
+                            crate::RequestVariables::resolve_with_web_app_id(
+                                request,
+                                selector.as_bytes(),
+                                crate::variables::RequestVariableContext {
+                                    processor: request_body_processor,
+                                    request_body_error: state.request_body_error(),
+                                    request_body_processor_error: state
+                                        .request_body_processor_error(),
+                                    request_body_error_message,
+                                    request_body_processor_error_message,
+                                    web_app_id,
+                                },
+                            )
+                        };
+                        if let Some(values) = candidate_values {
+                            // v3.0.17's bare query collection evaluator groups
+                            // repeated names at the first occurrence of each
+                            // name, while preserving values within each group.
+                            // Keep this projection local to rule evaluation: the
+                            // request's stored arguments and host readback remain
+                            // in their original order.
+                            let values = if selector.eq_ignore_ascii_case("ARGS_GET") {
+                                group_bare_argument_candidates(values)
+                            } else {
+                                values
+                            };
+                            for value in values {
+                                has_candidate = true;
+                                let candidates: Vec<Vec<u8>> = if multi_match {
+                                    crate::transformations::prepared_transformation_rounds_with_map(
+                                        &value.bytes,
+                                        transformations,
+                                        unicode_map,
+                                    )
+                                    .map_err(crate::extension::TransformationFailure::into_transaction_error)?
+                                } else {
+                                    vec![
+                                        apply_rule_transformations(
+                                            &combined_size_match_bytes(selector, &value.bytes),
+                                            transformations,
+                                            unicode_map,
+                                        )?
+                                        .into_owned(),
+                                    ]
+                                };
+                                for candidate in &candidates {
+                                    let matched = match operator {
+                                        MethodOperator::Custom(op) => op
+                                            .try_evaluate(candidate, operator_parameter)
+                                            .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
+                                        MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => crate::operators::no_match(),
+                                        MethodOperator::String(op) => {
+                                            op.evaluate(candidate, operator_parameter)
+                                        }
+                                        MethodOperator::Numeric(op) => {
+                                            op.evaluate(candidate, operator_parameter)
+                                        }
+                                        MethodOperator::Phrase(matcher) => {
+                                            matcher.is_match(candidate)
+                                        }
+                                        MethodOperator::ValidateByteRange(range) => {
+                                            range.matches(candidate)
+                                        }
+                                        MethodOperator::ValidateUrlEncoding => {
+                                            crate::validation::invalid_url_encoding(candidate)
+                                        }
+                                        MethodOperator::ValidateUtf8Encoding => {
+                                            crate::validation::invalid_utf8_encoding(candidate)
+                                        }
+                                        MethodOperator::IpMatch(matcher) => {
+                                            matcher.evaluate(candidate)
+                                        }
+                                        MethodOperator::DetectSqli => {
+                                            crate::detector::detect_sqli(candidate)?
+                                        }
+                                        MethodOperator::DetectXss => {
+                                            crate::detector::detect_xss(candidate)?
+                                        }
+                                        MethodOperator::Regex { regex, .. } => {
+                                            let found = match_regex_operand(
+                                                operator,
+                                                regex,
+                                                parameter.as_bytes(),
+                                                operator_parameter,
+                                                candidate,
+                                            )?;
+                                            let matched = found.is_some();
+                                            if member_capture
+                                                && matched
+                                                && (chain_member || captures.is_none())
+                                            {
+                                                captures = found;
+                                                capture_subject = Some(candidate.to_vec());
+                                            }
+                                            matched
+                                        }
+                                    };
+                                    let effective_match =
+                                        if matches!(operator, MethodOperator::Phrase(_)) {
+                                            matched
+                                        } else {
+                                            crate::operators::negate(matched, *negated)
+                                        };
+                                    // Preserve identity for the selected candidate. The
+                                    // ordinary unkeyed REQUEST_HEADERS selector gets its
+                                    // field name from the real request candidate; other
+                                    // built-in families retain their existing projection.
+                                    let matched_name = match value.key {
+                                        Some(key) if custom_resolved.is_some() => {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && selector
+                                                    .eq_ignore_ascii_case("REQUEST_HEADERS") =>
+                                        {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && (selector
+                                                    .eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                                    || selector.eq_ignore_ascii_case(
+                                                        "REQUEST_HEADERS_NAMES",
+                                                    )
+                                                    || selector.eq_ignore_ascii_case(
+                                                        "RESPONSE_HEADERS_NAMES",
+                                                    )) =>
+                                        {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
+                                        Some(_key)
+                                            if selector.split_once(':').is_some_and(
+                                                |(family, _)| {
+                                                    family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                                        || family.eq_ignore_ascii_case(
+                                                            "RESPONSE_HEADERS",
+                                                        )
+                                                        || family.eq_ignore_ascii_case(
+                                                            "REQUEST_HEADERS_NAMES",
+                                                        )
+                                                        || family.eq_ignore_ascii_case(
+                                                            "RESPONSE_HEADERS_NAMES",
+                                                        )
+                                                },
+                                            ) =>
+                                        {
+                                            // A keyed header lookup is case-insensitive, but
+                                            // MATCHED_VAR_NAME describes the retained physical
+                                            // header, not the spelling used in the rule target.
+                                            // `selected` carries the original borrowed name.
+                                            let actual = selected.as_ref().and_then(|items| {
+                                                items.iter().find(|item| {
+                                                    item.position == selector_index
+                                                        && item.value == value.bytes.as_ref()
+                                                        && item.name.eq_ignore_ascii_case(_key)
+                                                })
+                                            });
+                                            let mut name = selector
+                                                .split_once(':')
+                                                .map(|(family, _)| family.as_bytes().to_vec())
+                                                .unwrap_or_default();
+                                            name.push(b':');
+                                            name.extend_from_slice(
+                                                actual.map_or(_key, |item| item.name),
+                                            );
+                                            name
+                                        }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && selector.eq_ignore_ascii_case("ARGS_GET") =>
+                                        {
+                                            key.to_vec()
+                                        }
+                                        _ if !selector.contains(':')
+                                            && selector.eq_ignore_ascii_case("ARGS_NAMES") =>
+                                        {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(candidate);
+                                            name
+                                        }
+                                        Some(key)
+                                            if !selector.contains(':')
+                                                && selector.eq_ignore_ascii_case("ARGS") =>
+                                        {
+                                            let mut name = selector.as_bytes().to_vec();
+                                            name.push(b':');
+                                            name.extend_from_slice(key);
+                                            name
+                                        }
+                                        _ => selector.as_bytes().to_vec(),
+                                    };
+                                    // For a bare header collection, the native
+                                    // evaluator retains the final matching value
+                                    // in its singular match context. This is
+                                    // independent of the order used when applying
+                                    // collection effects below.
+                                    let unkeyed_header_collection = !selector.contains(':')
+                                        && (selector.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                            || selector.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                            || selector
+                                                .eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                                            || selector
+                                                .eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"));
+                                    let ordinary_keyed_request_value =
+                                        selector.split_once(':').is_some_and(|(family, key)| {
+                                            family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                                && !key.is_empty()
+                                        });
+                                    if effective_match
+                                        && (matched_context.is_none()
+                                            || (ordinary_keyed_request_value
+                                                && keyed_request_context_selector
+                                                    .is_none_or(|prior| selector_index > prior))
+                                            || selector.eq_ignore_ascii_case("ARGS_GET")
+                                            || (unkeyed_header_collection && !chain_member))
+                                    {
+                                        matched_context =
+                                            Some((candidate.to_vec(), matched_name.clone()));
+                                        if ordinary_keyed_request_value {
+                                            keyed_request_context_selector = Some(selector_index);
+                                        }
+                                    }
+                                    if effective_match {
+                                        leaf_matched_contexts
+                                            .push((candidate.to_vec(), matched_name));
+                                    }
+                                    // ModSecurity applies regex negation to each candidate
+                                    // before reducing a collection with OR.
+                                    if !matches!(operator, MethodOperator::Phrase(_)) {
+                                        any |= crate::operators::negate(matched, *negated);
+                                    } else {
+                                        any |= matched;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    // The measured native order is a TX-candidate effect, not
+                    // operator traversal, retained singular match metadata, or
+                    // host readback. Reverse effective contexts at this common
+                    // aggregation point so compiled and fallback resolution
+                    // share one projection without double-reversing readback.
+                    let ordinary_keyed_query =
+                        leaf_matched_contexts
+                            .first()
+                            .is_some_and(|(_, matched_name)| {
+                                let Ok(matched_name) = std::str::from_utf8(matched_name) else {
+                                    return false;
+                                };
+                                matched_name.split_once(':').is_some_and(|(family, key)| {
+                                    family.eq_ignore_ascii_case("ARGS_GET")
+                                        && !key.is_empty()
+                                        && !key.starts_with('/')
+                                        && !key.ends_with('/')
+                                        && leaf_matched_contexts.iter().all(|(_, name)| {
+                                            name.eq_ignore_ascii_case(matched_name.as_bytes())
+                                        })
+                                })
+                            });
+                    if ordinary_keyed_query && !chain_member && !multi_match {
+                        leaf_matched_contexts.reverse();
+                    }
+                    let yes = if matches!(operator, MethodOperator::Phrase(_)) {
+                        crate::operators::negate(any, *negated)
+                    } else if matches!(
+                        operator,
+                        MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                    ) && !has_candidate
+                    {
+                        false
+                    } else {
+                        any
+                    };
+                    (yes, if yes { matched_context } else { None })
+                }
+                RuleCondition::TxValue {
+                    name,
+                    operator,
+                    parameter,
+                    negated,
+                } => {
+                    let reference_text = format!("TX:{name}");
+                    let reference = crate::state::TxReference::parse_rule(&reference_text)?;
+                    let value = match state.lookup(reference)?.value {
+                        crate::state::TxValue::Present(value) => Some(value),
+                        crate::state::TxValue::Missing => None,
+                    };
+                    let rhs = state.expand_operator_operand_with_request(
+                        parameter.as_bytes(),
+                        Some(request.method()),
+                        request,
+                    )?;
+                    match value {
+                        None => (false, None),
+                        Some(value) => {
+                            // TX targets are ordinary rule subjects: apply the
+                            // selected member's transformation sequence to the
+                            // comparison view, without mutating transaction state.
+                            let rounds = if multi_match {
+                                crate::transformations::prepared_transformation_rounds_with_map(
+                                    value,
+                                    transformations,
+                                    unicode_map,
+                                )
+                                .map_err(
+                                    crate::extension::TransformationFailure::into_transaction_error,
+                                )?
+                            } else {
+                                vec![
+                                    apply_rule_transformations(
+                                        value,
+                                        transformations,
+                                        unicode_map,
+                                    )?
+                                    .into_owned(),
+                                ]
+                            };
+                            // A scalar TX value is only observed through transformed
+                            // candidates; never write a transformation result back.
+                            let mut successful_subject = None;
+                            let mut matched = false;
+                            for candidate in &rounds {
+                                let subject = candidate.as_slice();
+                                let current = match operator {
+                                    MethodOperator::Custom(op) => op
+                                        .try_evaluate(subject, &rhs)
+                                        .map_err(
+                                        crate::extension::OperatorFailure::into_transaction_error,
+                                    )?,
+                                    MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::NoMatch => crate::operators::no_match(),
+                                    MethodOperator::String(op) => op.evaluate(subject, &rhs),
+                                    MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
+                                    MethodOperator::Phrase(matcher) => matcher.is_match(subject),
+                                    MethodOperator::ValidateByteRange(range) => {
+                                        range.matches(subject)
+                                    }
+                                    MethodOperator::ValidateUrlEncoding => {
+                                        crate::validation::invalid_url_encoding(subject)
+                                    }
+                                    MethodOperator::ValidateUtf8Encoding => {
+                                        crate::validation::invalid_utf8_encoding(subject)
+                                    }
+                                    MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
+                                    MethodOperator::DetectSqli => {
+                                        crate::detector::detect_sqli(subject)?
+                                    }
+                                    MethodOperator::DetectXss => {
+                                        crate::detector::detect_xss(subject)?
+                                    }
+                                    MethodOperator::Regex {
+                                        regex,
+                                        negated: op_negated,
+                                        global: _,
+                                    } => {
+                                        if !op_negated {
+                                            let found = match_regex_operand(
+                                                operator,
+                                                regex,
+                                                parameter.as_bytes(),
+                                                &rhs,
+                                                subject,
+                                            )?;
+                                            let found_matches = found.is_some();
+                                            if member_capture
+                                                && found_matches
+                                                && (chain_member || captures.is_none())
+                                            {
+                                                captures = found;
+                                                capture_subject = Some(subject.to_vec());
+                                            }
+                                            found_matches
+                                        } else {
+                                            crate::operators::negate(
+                                                match_regex_operand(
+                                                    operator,
+                                                    regex,
+                                                    parameter.as_bytes(),
+                                                    &rhs,
+                                                    subject,
+                                                )?
+                                                .is_some(),
+                                                *op_negated,
+                                            )
+                                        }
+                                    }
+                                };
+                                if current {
+                                    matched = true;
+                                    successful_subject = Some(subject.to_vec());
+                                }
+                            }
+                            let yes = if matches!(operator, MethodOperator::Regex { .. }) {
+                                matched
+                            } else {
+                                crate::operators::negate(matched, *negated)
+                            };
+                            (
+                                yes,
+                                yes.then(|| {
+                                    (
+                                        successful_subject.unwrap_or_else(|| value.to_vec()),
+                                        format!("TX:{name}").into_bytes(),
+                                    )
+                                }),
+                            )
+                        }
+                    }
+                }
+                RuleCondition::TxRegex {
+                    regex,
+                    operator,
+                    parameter,
+                    negated,
+                } => {
+                    let rhs = state.expand_bytes(parameter.as_bytes())?;
+                    let mut matched = false;
+                    let mut has_candidate = false;
+                    // Snapshot candidates so setvar mutations cannot alter which names this pass visits.
+                    let candidates: Vec<_> = state
+                        .entries()
+                        .map(|(name, value)| (name.to_owned(), value.to_vec()))
+                        .collect();
+                    for (name, value) in &candidates {
+                        let selector = regex.as_ref().map_err(|pattern| {
+                            TransactionError::InvalidTxSelector(pattern.clone())
+                        })?;
+                        if selector.is_match(name.as_bytes())? {
+                            has_candidate = true;
+                            let transformed =
+                                apply_rule_transformations(value, transformations, unicode_map)?;
+                            let subject = transformed.as_ref();
+                            let current = match operator {
+                                MethodOperator::Custom(op) => op
+                                    .evaluate(subject, &rhs)
+                                    .map_err(crate::TransactionError::Operator)?,
+                                MethodOperator::UnconditionalMatch => true,
+                                MethodOperator::NoMatch => crate::operators::no_match(),
+                                MethodOperator::String(op) => op.evaluate(subject, &rhs),
+                                MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
+                                MethodOperator::Phrase(matcher) => matcher.is_match(subject),
+                                MethodOperator::ValidateByteRange(range) => range.matches(subject),
+                                MethodOperator::ValidateUrlEncoding => {
+                                    crate::validation::invalid_url_encoding(subject)
+                                }
+                                MethodOperator::ValidateUtf8Encoding => {
+                                    crate::validation::invalid_utf8_encoding(subject)
+                                }
+                                MethodOperator::IpMatch(matcher) => matcher.evaluate(subject),
+                                MethodOperator::DetectSqli => {
+                                    crate::detector::detect_sqli(subject)?
+                                }
+                                MethodOperator::DetectXss => crate::detector::detect_xss(subject)?,
+                                MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                    operator,
+                                    regex,
+                                    parameter.as_bytes(),
+                                    &rhs,
+                                    subject,
+                                )?
+                                .is_some(),
+                            };
+                            matched |= current;
+                            if current {
+                                tx_regex_matches
+                                    .push((subject.to_vec(), format!("TX:{name}").into_bytes()));
+                            }
+                        }
+                    }
+                    let yes = if matches!(
+                        operator,
+                        MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                    ) && !has_candidate
+                    {
+                        false
+                    } else {
+                        crate::operators::negate(matched, *negated)
+                    };
+                    (yes, tx_regex_matches.first().cloned())
+                }
+                RuleCondition::TxCount {
+                    name,
+                    operator,
+                    parameter,
+                    negated,
+                    transformations,
+                } => {
+                    let reference_text = format!("&TX:{name}");
+                    let reference = crate::state::TxReference::parse_rule(&reference_text)?;
+                    let count = state.lookup(reference)?.count.to_string();
+                    let transformed =
+                        apply_rule_transformations(count.as_bytes(), transformations, None)?;
+                    let matched = (transformed.into_owned(), format!("TX:{name}").into_bytes());
+                    let rhs = state.expand_operator_operand_with_request(
+                        parameter.as_bytes(),
+                        Some(request.method()),
+                        request,
+                    )?;
+                    let matched_result = match operator {
+                        MethodOperator::Numeric(op) => op.evaluate(&matched.0, &rhs),
+                        MethodOperator::String(op) => op.evaluate(&matched.0, &rhs),
+                        MethodOperator::Regex { regex, negated, .. } => {
+                            // Negation belongs to the condition, just as for
+                            // numeric and string operators below. Applying
+                            // the operator flag here and again to `yes`
+                            // inverted negated regex matches twice.
+                            let _ = negated;
+                            regex.is_match(&matched.0)?
+                        }
+                        _ => false,
+                    };
+                    let yes = crate::operators::negate(matched_result, *negated);
+                    (yes, Some(matched))
+                }
+                RuleCondition::RequestCount {
+                    selector,
+                    custom_provider,
+                    operator,
+                    parameter,
+                    negated,
+                    transformations,
+                } => {
+                    let multipart_key = selector.split_once(':').and_then(|(family, key)| {
+                        family
+                            .eq_ignore_ascii_case("MULTIPART_PART_HEADERS")
+                            .then_some(key)
+                    });
+                    let count = if selector.eq_ignore_ascii_case("RULE:msg") {
+                        usize::from(rule.message.is_some())
+                    } else if selector.eq_ignore_ascii_case("RULE:rev") {
+                        usize::from(rule.revision.is_some())
+                    } else if selector.eq_ignore_ascii_case("RULE:severity") {
+                        usize::from(rule.severity.is_some())
+                    } else if selector.eq_ignore_ascii_case("RULE:logdata") {
+                        usize::from(rule.logdata.is_some())
+                    } else if selector
+                        .get(..6)
+                        .is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
+                        && selector
+                            .as_bytes()
+                            .get(6)
+                            .is_some_and(|separator| *separator == b':' || *separator == b'.')
+                    {
+                        let name = selector
+                            .split_once(':')
+                            .or_else(|| selector.split_once('.'))
+                            .map_or("", |(_, name)| name);
+                        usize::from(
+                            global_binding
+                                .get_for(
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    &name.to_ascii_lowercase(),
+                                )
+                                .map_err(StateError::from)?
+                                .is_some(),
+                        )
+                    } else if let Some(provider) = custom_provider {
+                        provider
+                            .try_resolve_borrowed_values_with_context(
+                                selector.as_bytes(),
+                                request,
+                                extension_context,
+                            )
+                            .map_err(TransactionError::Variable)?
+                            .map_or(0, |values| values.len())
+                    } else {
+                        multipart_key
+                            .and_then(|key| {
+                                crate::RequestVariables::multipart_part_header_count(
+                                    request,
+                                    key.as_bytes(),
+                                )
+                            })
+                            .unwrap_or_else(|| {
+                                crate::RequestVariables::resolve_with_web_app_id(
+                                    request,
+                                    selector.as_bytes(),
+                                    crate::variables::RequestVariableContext {
+                                        processor: request_body_processor,
+                                        request_body_error: state.request_body_error(),
+                                        request_body_processor_error: state
+                                            .request_body_processor_error(),
+                                        request_body_error_message,
+                                        request_body_processor_error_message,
+                                        web_app_id,
+                                    },
+                                )
+                                .map_or(0, |values| values.len())
+                            })
+                    };
+                    let bytes = count.to_string().into_bytes();
+                    let transformed = apply_rule_transformations(&bytes, transformations, None)?;
+                    let rhs = state.expand_operator_operand_with_request(
+                        parameter.as_bytes(),
+                        Some(request.method()),
+                        request,
+                    )?;
+                    let matched = match operator {
+                        MethodOperator::UnconditionalMatch => true,
+                        MethodOperator::Numeric(operator) => operator.evaluate(&transformed, &rhs),
+                        MethodOperator::String(operator) => operator.evaluate(&transformed, &rhs),
+                        MethodOperator::Regex { regex, negated, .. } => {
+                            // Request-count regex uses the same outer
+                            // condition negation as the other operators.
+                            let _ = negated;
+                            regex.is_match(&transformed)?
+                        }
+                        _ => false,
+                    };
+                    let yes = crate::operators::negate(matched, *negated);
+                    (
+                        yes,
+                        Some((transformed.into_owned(), selector.as_bytes().to_vec())),
+                    )
+                }
+                RuleCondition::IpValue {
+                    name,
+                    operator,
+                    parameter,
+                    negated,
+                } => {
+                    // Only textual equality operands on this target expand TX
+                    // macros; other operator operands retain their prior bytes.
+                    let rhs = if matches!(operator, MethodOperator::String(op) if *op == crate::operators::StringOperator::Streq)
+                    {
+                        state.expand_operator_operand_with_request(
+                            parameter.as_bytes(),
+                            Some(request.method()),
+                            request,
+                        )?
+                    } else {
+                        parameter.as_bytes().to_vec()
+                    };
+                    // An unbound IP collection uses the native empty-key namespace.
+                    let key = ip_collection_key.as_deref().unwrap_or("");
+                    let value = collections
+                        .get(
+                            Collection::Ip,
+                            &format!("{key}:{}", name.to_ascii_lowercase()),
+                        )
+                        .map_err(StateError::from)?;
+                    let matched = match value.as_deref() {
+                        None => false,
+                        Some(value) => match operator {
+                            MethodOperator::Custom(op) => op
+                                .evaluate(value, &rhs)
+                                .map_err(crate::TransactionError::Operator)?,
+                            MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::String(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Phrase(matcher) => matcher.is_match(value),
+                            MethodOperator::ValidateByteRange(range) => range.matches(value),
+                            MethodOperator::ValidateUrlEncoding => {
+                                crate::validation::invalid_url_encoding(value)
+                            }
+                            MethodOperator::ValidateUtf8Encoding => {
+                                crate::validation::invalid_utf8_encoding(value)
+                            }
+                            MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
+                            MethodOperator::DetectSqli => crate::detector::detect_sqli(value)?,
+                            MethodOperator::DetectXss => crate::detector::detect_xss(value)?,
+                            MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                operator,
+                                regex,
+                                parameter.as_bytes(),
+                                parameter.as_bytes(),
+                                value,
+                            )?
+                            .is_some(),
+                        },
+                    };
+                    let yes = if matches!(
+                        operator,
+                        MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                    ) && value.is_none()
+                    {
+                        false
+                    } else {
+                        crate::operators::negate(matched, *negated)
+                    };
+                    (
+                        yes,
+                        yes.then(|| {
+                            (
+                                value.unwrap_or_default().to_vec(),
+                                format!("IP:{name}").into_bytes(),
+                            )
+                        }),
+                    )
+                }
+                RuleCondition::ResourceValue {
+                    name,
+                    operator,
+                    parameter,
+                    negated,
+                } => {
+                    let rhs = parameter.as_bytes().to_vec();
+                    let value = resource_collection_key
+                        .as_deref()
+                        .map(|key| collections.get_resource(key, name))
+                        .transpose()
+                        .map_err(StateError::from)?
+                        .flatten();
+                    let matched = match value.as_deref() {
+                        None => false,
+                        Some(value) => match operator {
+                            MethodOperator::Custom(op) => op
+                                .evaluate(value, &rhs)
+                                .map_err(crate::TransactionError::Operator)?,
+                            MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => crate::operators::no_match(),
+                            MethodOperator::String(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
+                            MethodOperator::Phrase(matcher) => matcher.is_match(value),
+                            MethodOperator::ValidateByteRange(range) => range.matches(value),
+                            MethodOperator::ValidateUrlEncoding => {
+                                crate::validation::invalid_url_encoding(value)
+                            }
+                            MethodOperator::ValidateUtf8Encoding => {
+                                crate::validation::invalid_utf8_encoding(value)
+                            }
+                            MethodOperator::IpMatch(matcher) => matcher.evaluate(value),
+                            MethodOperator::DetectSqli => crate::detector::detect_sqli(value)?,
+                            MethodOperator::DetectXss => crate::detector::detect_xss(value)?,
+                            MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                operator,
+                                regex,
+                                parameter.as_bytes(),
+                                &rhs,
+                                value,
+                            )?
+                            .is_some(),
+                        },
+                    };
+                    let yes = crate::operators::negate(matched, *negated);
+                    (
+                        yes,
+                        yes.then(|| {
+                            (
+                                value.unwrap_or_default(),
+                                format!("RESOURCE:{name}").into_bytes(),
+                            )
+                        }),
+                    )
+                }
+            };
+            if !leaf_matches {
+                if member_capture && chain_member {
+                    captures = prior_captures;
+                    capture_subject = prior_capture_subject;
+                }
+                rule_matches = false;
+                break;
+            }
+            if member_capture && chain_member && captures.is_none() {
+                captures = prior_captures;
+                capture_subject = prior_capture_subject;
+            }
+            if leaf_matched_contexts.is_empty() {
+                if let Some(context) = &leaf_matched {
+                    matched_values.push(context.clone());
+                }
+            } else {
+                matched_values.extend(leaf_matched_contexts.iter().cloned());
+            }
+            // Each successful chain member advances the singular match context. A later MATCHED_VAR(_NAME) condition therefore tests the immediately preceding successful member, not the starter.
+            if leaf_matched.is_some() {
+                matched = leaf_matched.clone();
+            }
+            if let Some((actions, member_id)) = member_actions {
+                if actions
+                    .iter()
+                    .any(|action| matches!(action, crate::RuleAction::Capture))
+                    && let Some(captures) = &captures
+                {
+                    for (index, range) in captures.iter().enumerate() {
+                        if let (Some(range), Some(subject)) = (range, capture_subject.as_deref()) {
+                            state.set_bytes(&index.to_string(), subject[range.clone()].to_vec())?;
+                        }
+                    }
+                }
+                if let Some((value, name)) = &leaf_matched {
+                    state.set_matched(value.clone(), name.clone());
+                }
+                for action in actions {
+                    let crate::RuleAction::SetVar { expression } = action else {
+                        continue;
+                    };
+                    // Chain-member collection writes are observable before the
+                    // next member is evaluated (and survive a later link miss).
+                    let global_setvar =
+                        [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
+                            .into_iter()
+                            .find_map(|prefix| {
+                                expression
+                                    .get(..prefix.len())
+                                    .filter(|p| p.eq_ignore_ascii_case(prefix))
+                                    .map(|_| &expression[prefix.len()..])
+                            });
+                    if let Some(rest) = global_setvar {
+                        let separator = rest.iter().position(|b| *b == b'=').ok_or_else(|| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        let name = std::str::from_utf8(&rest[..separator]).map_err(|_| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        if name.is_empty()
+                            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
+                        }
+                        let value = state.expand_global_setvar_value(
+                            &rest[separator + 1..],
+                            matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
+                            Some(request.method()),
+                            Some(request),
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
+                        )?;
+                        global_binding
+                            .set_for(
+                                global_collection_key.as_deref().unwrap_or(""),
+                                name.to_ascii_lowercase(),
+                                value,
+                            )
+                            .map_err(StateError::from)?;
+                        continue;
+                    }
+                    let global_delete = expression
+                        .get(..15)
+                        .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:!GLOBAL."))
+                        .map(|_| &expression[15..]);
+                    if let Some(name) = global_delete {
+                        let name = std::str::from_utf8(name).map_err(|_| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        if name.is_empty()
+                            || !name
+                                .bytes()
+                                .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
+                        }
+                        global_binding
+                            .delete_for(
+                                global_collection_key.as_deref().unwrap_or(""),
+                                &name.to_ascii_lowercase(),
+                            )
+                            .map_err(StateError::from)?;
+                        continue;
+                    }
+                    if !is_ordinary_tx_setvar(expression) {
+                        continue;
+                    }
+                    // Standalone collection selectors retain one rule match, but
+                    // apply scalar TX effects in successful candidate order, retaining the rule's
+                    // first-match truth and singular MATCHED_VAR context.
+                    let header_effects: Vec<_> = if matches!(condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                            if selectors.iter().all(|selector| {
+                                ["REQUEST_HEADERS", "RESPONSE_HEADERS", "REQUEST_HEADERS_NAMES", "RESPONSE_HEADERS_NAMES", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
+                                    selector.eq_ignore_ascii_case(family)
+                                        || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
+                                            prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
+                                                && prefix.get(family.len()) == Some(&b':')
+                                        })
+                                })
+                            })
+                    ) && (!is_chain
+                        || matches!(condition,
+                            RuleCondition::RequestVariables { selectors, .. }
+                                if selectors.iter().all(|selector| {
+                                    selector.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                        || selector.as_bytes().get(..17).is_some_and(|prefix| {
+                                            prefix[..16].eq_ignore_ascii_case(b"REQUEST_HEADERS")
+                                                && prefix[16] == b':'
+                                        })
+                                })
+                        ))
+                        && !leaf_matched_contexts.is_empty()
+                    {
+                        {
+                            let mut contexts = leaf_matched_contexts.iter().collect::<Vec<_>>();
+                            // The keyed RESPONSE_HEADERS selector's candidate projection
+                            // applies scalar TX effects in the order observed in v3.0.17.
+                            // Keep truth and MATCHED_VAR on the ordinary forward result.
+                            let keyed_response_header = matches!(condition,
+                                RuleCondition::RequestVariables { selectors, .. }
+                                    if selectors.iter().all(|selector| {
+                                        selector.as_bytes().get(..17).is_some_and(|prefix| {
+                                            prefix[..16].eq_ignore_ascii_case(b"RESPONSE_HEADERS")
+                                                && prefix[16] == b':'
+                                        })
+                                    })
+                            );
+                            if keyed_response_header {
+                                // Evidence covers duplicate candidates for one key,
+                                // not ordering between different keyed selectors.
+                                // Reverse only the positions belonging to the same
+                                // case-insensitive header name, preserving inter-key slots.
+                                for index in 0..contexts.len() {
+                                    let name = contexts[index].1.as_slice();
+                                    if contexts[..index]
+                                        .iter()
+                                        .any(|(_, prior)| prior.eq_ignore_ascii_case(name))
+                                    {
+                                        continue;
+                                    }
+                                    let positions: Vec<_> = contexts
+                                        .iter()
+                                        .enumerate()
+                                        .filter_map(|(position, (_, candidate_name))| {
+                                            candidate_name
+                                                .eq_ignore_ascii_case(name)
+                                                .then_some(position)
+                                        })
+                                        .collect();
+                                    for pair in 0..positions.len() / 2 {
+                                        contexts.swap(
+                                            positions[pair],
+                                            positions[positions.len() - 1 - pair],
+                                        );
+                                    }
+                                }
+                            }
+                            contexts
+                                .into_iter()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                                .collect()
+                        }
+                    } else {
+                        Vec::new()
+                    };
+                    if header_effects.is_empty() {
+                        if is_empty_tx_member_assignment(expression) {
+                            continue;
+                        }
+                        state.apply_setvar_bytes_with_rule_revision(
+                            expression,
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                            Some(request),
+                            crate::state::AssignmentMacroContext {
+                                allow_rule_hyphen: true,
+                                rule_message: (rule.inventory_kind
+                                    != Some(crate::EnrolledRuleKind::SecAction))
+                                .then(|| rule.message.as_deref().map(str::as_bytes))
+                                .flatten(),
+                                rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                rule_revision: rule.revision.as_deref().map(str::as_bytes),
+                                rule_id: Some(rule.id),
+                                duration_start: Some(process_cpu_start),
+                            },
+                        )?;
+                    } else {
+                        for effect_context in header_effects {
+                            state.apply_setvar_bytes_with_rule_revision(
+                                expression,
+                                Some(effect_context),
+                                Some(request.method()),
+                                Some(request),
+                                crate::state::AssignmentMacroContext {
+                                    allow_rule_hyphen: true,
+                                    rule_message: (rule.inventory_kind
+                                        != Some(crate::EnrolledRuleKind::SecAction))
+                                    .then(|| rule.message.as_deref().map(str::as_bytes))
+                                    .flatten(),
+                                    rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                    rule_revision: rule.revision.as_deref().map(str::as_bytes),
+                                    rule_id: Some(rule.id),
+                                    duration_start: Some(process_cpu_start),
+                                },
+                            )?;
+                        }
+                    }
+                    if let Some(observer) = observer
+                        && let Some((name, _)) = literal_tx_assignment(expression)
+                        && let Ok(name) = std::str::from_utf8(name)
+                        && let Ok(name) = crate::state::normalize_name_for_observer(name)
+                        && let Some(value) = state.get(&name)?
+                    {
+                        let event = crate::ChainTxAssignment {
+                            transaction_id,
+                            phase,
+                            rule_id: Some(member_id),
+                            member_position,
+                            name: &name,
+                            value,
+                        };
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            if is_chain {
+                                observer.on_chain_tx_assignment(event)
+                            } else {
+                                observer.on_tx_assignment(crate::TxAssignment {
+                                    transaction_id,
+                                    phase,
+                                    rule_id: Some(member_id),
+                                    name: &name,
+                                    value,
+                                })
+                            }
+                        }));
+                    }
+                }
+            }
+        }
+        if !rule_matches {
+            if ordinary_debug_rule(rule)
+                && let Some(outcomes) = rule_outcomes.as_deref_mut()
+            {
+                outcomes.push((rule.id, false));
+            }
+            if let Some(observer) = observer {
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_rule_context(crate::RuleObservation {
+                        transaction_id,
+                        phase,
+                        rule: crate::RuleEvent {
+                            rule_id: rule.id,
+                            matched: false,
+                            intervention: None,
+                        },
+                    })
+                }));
+            }
+            continue;
+        }
+        // Keyed RESPONSE_HEADERS unions retain the first successful candidate
+        // from the final declared selector as the singular rule-event context.
+        // TX replay below has its own measured candidate order and must not
+        // overwrite this direct MATCHED_VAR association.
+        if !is_chain
+            && matched_values.len() > 1
+            && let RuleCondition::RequestVariables { selectors, .. } = &rule.condition
+            && let Some(selector) = selectors.last()
+            && let Some((_, key)) = selector.split_once(':')
+            && selectors.iter().all(|selector| {
+                selector.split_once(':').is_some_and(|(family, key)| {
+                    family.eq_ignore_ascii_case("RESPONSE_HEADERS") && !key.is_empty()
+                })
+            })
+            && let Some(context) = matched_values.iter().find(|(_, name)| {
+                name.split(|byte| *byte == b':')
+                    .nth(1)
+                    .is_some_and(|candidate| candidate.eq_ignore_ascii_case(key.as_bytes()))
+            })
+        {
+            matched = Some(context.clone());
+        }
+        if let Some((value, name)) = &matched {
+            state.set_matched(value.clone(), name.clone());
+        }
+        if let Some(severity) = &rule.default_severity {
+            state.update_highest_severity(severity);
+        }
+        if let Some(severity) = &rule.severity {
+            state.update_highest_severity(severity);
+        }
+        for severity in &rule.severity_updates {
+            state.update_highest_severity(severity);
+        }
+        // A runtime message update supplies SecAction's otherwise absent
+        // message metadata, just as it does for an ordinary rule.
+        let mut message_record = if rule.log
+            && (rule.message.is_some()
+                || rule.action_update_message.is_some()
+                || !matches!(rule.condition, RuleCondition::Always))
+        {
+            let expand_message =
+                |text: &Option<String>| -> Result<Option<String>, TransactionError> {
+                    text.as_ref()
+                        .map(|text| {
+                            let with_body_error = text
+                                .replace(
+                                    "%{REQBODY_ERROR_MSG}",
+                                    request_body_error_message.unwrap_or(""),
+                                )
+                                .replace(
+                                    "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                                    request_body_processor_error_message.unwrap_or(""),
+                                );
+                            let with_duration = state.project_duration_text(
+                                with_body_error.as_bytes(),
+                                process_cpu_start,
+                                true,
+                            )?;
+                            let expanded = state.expand_message_with_global(
+                                &with_duration,
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                                global_binding,
+                                global_collection_key.as_deref().unwrap_or(""),
+                            )?;
+                            Ok(String::from_utf8_lossy(&expanded).into_owned())
+                        })
+                        .transpose()
+                };
+            Some(crate::RuleMessage {
+                rule_id: rule.id,
+                message: expand_message(
+                    &rule
+                        .action_update_message
+                        .as_ref()
+                        .or(rule.message.as_ref())
+                        .cloned(),
+                )?,
+                // Keep the starter's metadata available when a chained
+                // terminal rule carries no replacement; ordinary rules
+                // re-project this template after their actions below.
+                logdata: rule
+                    .logdata
+                    .as_ref()
+                    .map(|text| {
+                        if rule.chain {
+                            return Ok(text.clone());
+                        }
+                        let with_body_error = text
+                            .replace(
+                                "%{REQBODY_ERROR_MSG}",
+                                request_body_error_message.unwrap_or(""),
+                            )
+                            .replace(
+                                "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                                request_body_processor_error_message.unwrap_or(""),
+                            );
+                        let with_duration = state.project_duration_text(
+                            with_body_error.as_bytes(),
+                            process_cpu_start,
+                            false,
+                        )?;
+                        state
+                            .expand_logdata_for_rule(
+                                &with_duration,
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                                (
+                                    global_binding,
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    rule.revision.as_deref(),
+                                    collections,
+                                    ip_collection_key.as_deref(),
+                                    resource_collection_key.as_deref(),
+                                ),
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .transpose()?,
+                tags: rule
+                    .tags
+                    .iter()
+                    .map(|tag| {
+                        if rule.chain {
+                            return Ok(tag.clone());
+                        }
+                        state
+                            .expand_message_with_request(
+                                tag.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| String::from_utf8_lossy(&bytes).into_owned())
+                    })
+                    .collect::<Result<Vec<_>, _>>()?,
+                version: rule.version.clone(),
+                revision: rule.revision.clone(),
+                severity: rule
+                    .severity
+                    .clone()
+                    .or_else(|| rule.default_severity.clone()),
+                // The v3.0.17 public RuleMessage fields are integer-valued and
+                // default to zero when the corresponding metadata is absent.
+                accuracy: Some(rule.accuracy.unwrap_or(0)),
+                maturity: Some(rule.maturity.unwrap_or(0)),
+                audit_logging: rule.audit_logging,
+            })
+        } else {
+            None
+        };
+        // Keep initcol deferred until the matched rule's action list finishes.
+        let mut pending_ip_key = None;
+        let mut pending_resource_key = None;
+        let mut pending_global_key = None;
+        // Native v3.0.17 makes regex capture variables available while the
+        // matched rule's setvar actions run, independent of source ordering.
+        // Publish them at the action-scheduling boundary, before any action
+        // can expand a TX macro.
+        if rule
+            .actions
+            .iter()
+            .any(|action| matches!(action, RuleAction::Capture))
+            && let Some(captures) = &captures
+        {
+            for (index, range) in captures.iter().enumerate() {
+                if let (Some(range), Some(subject)) = (range, capture_subject.as_deref()) {
+                    state.set_bytes(&index.to_string(), subject[range.clone()].to_vec())?;
+                }
+            }
+        }
+        // Native v3.0.17 applies each adjacent ordinary TX assignment for each
+        // successful query candidate before proceeding to the next assignment.
+        // Other actions retain their original dispatch slot.
+        let replay_query = !is_chain
+            && matched_values.len() > 1
+            && matches!(rule.condition,
+                RuleCondition::RequestVariables { ref selectors, .. }
+                    if selectors.iter().all(|selector| {
+                        (if phase == 1 && request.form_arguments().is_none() { &["ARGS", "ARGS_GET"][..] } else { &["ARGS_GET"][..] }).iter().any(|family| {
+                            selector.eq_ignore_ascii_case(family)
+                                || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
+                                    prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
+                                        && prefix.get(family.len()) == Some(&b':')
+                                })
+                        })
+                    })
+            );
+        let replayable = |action: &RuleAction| matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression));
+        let mut schedule = Vec::new();
+        let mut action_index = 0;
+        while action_index < rule.actions.len() {
+            let mut end = action_index;
+            if replay_query {
+                while end < rule.actions.len() && replayable(&rule.actions[end]) {
+                    end += 1;
+                }
+            }
+            if end > action_index + 1 {
+                for context in &matched_values {
+                    for action in &rule.actions[action_index..end] {
+                        schedule.push((action, Some(context)));
+                    }
+                }
+                action_index = end;
+            } else {
+                schedule.push((&rule.actions[action_index], None));
+                action_index += 1;
+            }
+        }
+        for (action, replay_context) in schedule {
+            match action {
+                RuleAction::Pass => {}
+                RuleAction::Custom { action, argument } => {
+                    let phase = match phase {
+                        1 => crate::defaults::Phase::RequestHeaders,
+                        2 => crate::defaults::Phase::RequestBody,
+                        3 => crate::defaults::Phase::ResponseHeaders,
+                        4 => crate::defaults::Phase::ResponseBody,
+                        _ => crate::defaults::Phase::Logging,
+                    };
+                    let context = &mut crate::ActionContext::with_extension(
+                        rule.id,
+                        labels,
+                        extension_context,
+                        observer,
+                        transaction_id,
+                        phase as u8,
+                    );
+                    let action_request = if matches!(rule.condition, RuleCondition::Always) {
+                        None
+                    } else {
+                        Some(request)
+                    };
+                    if let Some(argument) = argument {
+                        action.try_execute_with_argument_and_view(
+                            context,
+                            argument,
+                            action_request,
+                            phase,
+                        )
+                    } else {
+                        action.try_execute_with_view(context, action_request, phase)
+                    }
+                    .map_err(crate::ActionFailure::into_transaction_error)?;
+                }
+                // Native 3.0.17 accepts this control as a generic Action; it
+                // has no observable effect on its transaction.
+                RuleAction::ForceRequestBodyVariable => {}
+                RuleAction::RequestBodyProcessorUrlEncoded => {
+                    *request_body_processor = "URLENCODED".to_owned();
+                }
+                RuleAction::RequestBodyProcessorXml => {
+                    *request_body_processor = "XML".to_owned();
+                }
+                RuleAction::RequestBodyProcessorJson => {
+                    *request_body_processor = "JSON".to_owned();
+                }
+                RuleAction::Skip { count } => skip_remaining = *count,
+                RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
+                RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
+                RuleAction::RemoveTargetByTag { tag, target } => {
+                    removed_targets_by_tag.push((tag.clone(), target.clone()))
+                }
+                RuleAction::SetAuditEngine(mode) => *audit_override = Some(*mode),
+                RuleAction::SetRuleEngine(new_mode) => *mode = *new_mode,
+                RuleAction::ModifyAuditPart { part, add } => {
+                    let parts = audit_parts.get_or_insert_with(Vec::new);
+                    if *add {
+                        if !parts.contains(part) {
+                            parts.push(*part);
+                        }
+                    } else {
+                        parts.retain(|candidate| candidate != part);
+                    }
+                }
+                RuleAction::RemoveById { ids, ranges } => {
+                    removed_rule_ids.push((ids.clone(), ranges.clone()))
+                }
+                RuleAction::SetVar { expression } => {
+                    if expression
+                        .get(..7)
+                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"setvar:"))
+                        && is_empty_tx_member_assignment(&expression[7..])
+                    {
+                        continue;
+                    }
+                    // TX scalar assignments may consume the currently selected
+                    // GLOBAL member, as used by ordinary message/readback rules.
+                    if let Some(rest) = expression
+                        .get(..10)
+                        .filter(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
+                        .map(|_| &expression[10..])
+                        && let Some(separator) = rest.iter().position(|b| *b == b'=')
+                    {
+                        let (name, rhs) = (&rest[..separator], &rest[separator + 1..]);
+                        if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL.")) {
+                            let name = std::str::from_utf8(name).map_err(|_| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?;
+                            let value = state.expand_global_setvar_value(
+                                rhs,
+                                matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
+                                Some(request.method()),
+                                Some(request),
+                                global_binding,
+                                global_collection_key.as_deref().unwrap_or(""),
+                            )?;
+                            state.set_bytes(name, value)?;
+                            continue;
+                        }
+                    }
+                    let observed_tx_deletion = if tx_regex_matches.is_empty() && !is_chain {
+                        expression
+                            .get(..11)
+                            .filter(|p| p.eq_ignore_ascii_case(b"setvar:!TX."))
+                            .map(|_| &expression[11..])
+                            .filter(|name| {
+                                !name.is_empty()
+                                    && name.iter().all(|b| b.is_ascii_alphanumeric() || *b == b'_')
+                            })
+                            .and_then(|name| std::str::from_utf8(name).ok())
+                            .and_then(|name| crate::state::normalize_name_for_observer(name).ok())
+                            .map(|name| (name, false))
+                    } else {
+                        None
+                    };
+                    let observed_tx_deletion = if let Some((name, _)) = observed_tx_deletion {
+                        Some((name.clone(), state.get(&name)?.is_some()))
+                    } else {
+                        None
+                    };
+                    // Observe only literal ordinary TX assignments (no macros,
+                    // arithmetic, regex candidates, chains, or other collections).
+                    let observed_tx = if tx_regex_matches.is_empty() && !is_chain {
+                        expression
+                            .get(..7)
+                            .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+                            .map(|_| &expression[7..])
+                            .filter(|tail| {
+                                tail.get(..3)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case(b"TX."))
+                            })
+                            .and_then(|tail| {
+                                tail.iter()
+                                    .position(|b| *b == b'=')
+                                    .map(|sep| (&tail[..sep], &tail[sep + 1..]))
+                            })
+                            .filter(|(_, value)| !value.windows(2).any(|w| w == b"%{"))
+                    } else {
+                        None
+                    };
+                    let global_delete = expression
+                        .get(..15)
+                        .filter(|p| p.eq_ignore_ascii_case(b"setvar:!GLOBAL."))
+                        .map(|_| &expression[15..]);
+                    if let Some(name) = global_delete {
+                        if is_chain {
+                            continue;
+                        }
+                        let name = std::str::from_utf8(name).map_err(|_| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        if name.is_empty()
+                            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
+                        }
+                        global_binding
+                            .delete_for(
+                                global_collection_key.as_deref().unwrap_or(""),
+                                &name.to_ascii_lowercase(),
+                            )
+                            .map_err(StateError::from)?;
+                        continue;
+                    }
+                    let global_setvar =
+                        [b"setvar:GLOBAL.".as_slice(), b"setvar:GLOBAL:".as_slice()]
+                            .into_iter()
+                            .find_map(|prefix| {
+                                expression
+                                    .get(..prefix.len())
+                                    .filter(|p| p.eq_ignore_ascii_case(prefix))
+                                    .map(|_| &expression[prefix.len()..])
+                            });
+                    if let Some(rest) = global_setvar {
+                        if is_chain {
+                            continue;
+                        }
+                        let separator = rest.iter().position(|b| *b == b'=').ok_or_else(|| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        let name = std::str::from_utf8(&rest[..separator]).map_err(|_| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        if name.is_empty()
+                            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
+                        }
+                        let value = state.expand_global_setvar_value(
+                            &rest[separator + 1..],
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                            Some(request),
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
+                        )?;
+                        global_binding
+                            .set_for(
+                                global_collection_key.as_deref().unwrap_or(""),
+                                name.to_ascii_lowercase(),
+                                value,
+                            )
+                            .map_err(StateError::from)?;
+                        continue;
+                    }
+                    // RESOURCE is keyed by the transaction's retained initcol
+                    // binding. Restrict this first increment to a literal member
+                    // and the existing byte-value expansion path.
+                    let resource_setvar = expression
+                        .get(..7)
+                        .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+                        .map(|_| &expression[7..])
+                        .filter(|rest| {
+                            rest.get(..9)
+                                .is_some_and(|p| p.eq_ignore_ascii_case(b"RESOURCE."))
+                        });
+                    if let Some(rest) = resource_setvar {
+                        let tail = &rest[9..];
+                        let separator = tail.iter().position(|b| *b == b'=').ok_or_else(|| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        let (name, operand) = (&tail[..separator], &tail[separator + 1..]);
+                        let name = std::str::from_utf8(name).map_err(|_| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        if name.is_empty()
+                            || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                            .into());
+                        }
+                        // The initcol binding is committed after its action list.
+                        // An assignment in that same list is a native-compatible no-op;
+                        // an actually unbound assignment remains an error.
+                        if resource_collection_key.is_none() && pending_resource_key.is_some() {
+                            continue;
+                        }
+                        let key = resource_collection_key.as_deref().ok_or_else(|| {
+                            StateError::InvalidSetVar(
+                                String::from_utf8_lossy(expression).into_owned(),
+                            )
+                        })?;
+                        let value = state.expand_bytes_with_context(
+                            operand,
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                        )?;
+                        crate::collections::ResourceCollection::from_store(collections.clone())
+                            .bind(key)
+                            .map_err(|_| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?
+                            .set(name.to_ascii_lowercase(), value)
+                            .map_err(StateError::from)?;
+                        continue;
+                    }
+                    if !tx_regex_matches.is_empty() {
+                        for (matched_value, matched_name) in &tx_regex_matches {
+                            let key = ip_collection_key.as_deref().unwrap_or("");
+                            if let Some(rest) = expression
+                                .get(..7)
+                                .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+                                .map(|_| &expression[7..])
+                                && rest
+                                    .get(..3)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case(b"IP."))
+                            {
+                                let tail = &rest[3..];
+                                let separator =
+                                    tail.iter().position(|b| *b == b'=').ok_or_else(|| {
+                                        StateError::InvalidSetVar(
+                                            String::from_utf8_lossy(expression).into_owned(),
+                                        )
+                                    })?;
+                                let (name, operand) = (&tail[..separator], &tail[separator + 1..]);
+                                let context = (matched_value.as_slice(), matched_name.as_slice());
+                                let name = if name.eq_ignore_ascii_case(b"%{MATCHED_VAR}") {
+                                    context.0.to_vec()
+                                } else {
+                                    name.to_vec()
+                                };
+                                let name = std::str::from_utf8(&name).map_err(|_| {
+                                    StateError::InvalidSetVar(
+                                        String::from_utf8_lossy(expression).into_owned(),
+                                    )
+                                })?;
+                                if name.is_empty()
+                                    || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                                {
+                                    return Err(StateError::InvalidSetVar(
+                                        String::from_utf8_lossy(expression).into_owned(),
+                                    )
+                                    .into());
+                                }
+                                let expanded = state.expand_bytes_with_context(
+                                    operand,
+                                    Some(context),
+                                    Some(request.method()),
+                                )?;
+                                collections
+                                    .store_or_update(
+                                        Collection::Ip,
+                                        format!("{key}:{}", name.to_ascii_lowercase()),
+                                        expanded,
+                                    )
+                                    .map_err(StateError::from)?;
+                                continue;
+                            }
+                            state.apply_setvar_bytes_with_rule_revision(
+                                expression,
+                                Some((matched_value.as_slice(), matched_name.as_slice())),
+                                Some(request.method()),
+                                Some(request),
+                                crate::state::AssignmentMacroContext {
+                                    allow_rule_hyphen: true,
+                                    rule_message: (rule.inventory_kind
+                                        != Some(crate::EnrolledRuleKind::SecAction))
+                                    .then(|| rule.message.as_deref().map(str::as_bytes))
+                                    .flatten(),
+                                    rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                    rule_revision: rule.revision.as_deref().map(str::as_bytes),
+                                    rule_id: Some(rule.id),
+                                    duration_start: Some(process_cpu_start),
+                                },
+                            )?;
+                        }
+                        continue;
+                    } else {
+                        let key = ip_collection_key.as_deref().unwrap_or("");
+                        let ip_setvar = expression
+                            .get(..7)
+                            .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
+                            .map(|_| &expression[7..])
+                            .filter(|rest| {
+                                rest.get(..3)
+                                    .is_some_and(|p| p.eq_ignore_ascii_case(b"IP."))
+                            });
+                        if let Some(rest) = ip_setvar {
+                            let tail = &rest[3..];
+                            let separator =
+                                tail.iter().position(|b| *b == b'=').ok_or_else(|| {
+                                    StateError::InvalidSetVar(
+                                        String::from_utf8_lossy(expression).into_owned(),
+                                    )
+                                })?;
+                            let (name, operand) = (&tail[..separator], &tail[separator + 1..]);
+                            let matched_context = matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice()));
+                            let name = if name.eq_ignore_ascii_case(b"%{MATCHED_VAR}") {
+                                matched_context
+                                    .map(|(value, _)| value.to_vec())
+                                    .ok_or_else(|| {
+                                        StateError::MissingVariable("MATCHED_VAR".to_owned())
+                                    })?
+                            } else {
+                                name.to_vec()
+                            };
+                            let name = std::str::from_utf8(&name).map_err(|_| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?;
+                            if name.is_empty()
+                                || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            {
+                                return Err(StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                                .into());
+                            }
+                            let expanded = state.expand_bytes_with_context(
+                                operand,
+                                matched_context,
+                                Some(request.method()),
+                            )?;
+                            collections
+                                .store_or_update(
+                                    Collection::Ip,
+                                    format!("{key}:{}", name.to_ascii_lowercase()),
+                                    expanded,
+                                )
+                                .map_err(StateError::from)?;
+                        } else {
+                            // A standalone argument/header collection is reduced to one rule match,
+                            // while each successful query candidate carries its own TX effect context.
+                            let header_effects: Vec<_> = if let Some((value, name)) = replay_context
+                            {
+                                vec![(value.as_slice(), name.as_slice())]
+                            } else if !is_chain
+                                && is_ordinary_tx_setvar(expression)
+                                && !matched_values.is_empty()
+                                && matches!(rule.condition,
+                                    RuleCondition::RequestVariables { ref selectors, .. }
+                                        if selectors.iter().all(|selector| {
+                                            ["REQUEST_HEADERS", "RESPONSE_HEADERS", "REQUEST_HEADERS_NAMES", "RESPONSE_HEADERS_NAMES", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
+                                                selector.eq_ignore_ascii_case(family)
+                                                    || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
+                                                        prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
+                                                            && prefix.get(family.len()) == Some(&b':')
+                                                    })
+                                            })
+                                        })
+                                )
+                            {
+                                {
+                                    let mut effects: Vec<_> = matched_values
+                                        .iter()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                                        .collect();
+                                    let keyed_response = matches!(rule.condition,
+                                        RuleCondition::RequestVariables { ref selectors, .. }
+                                            if selectors.iter().all(|s| s.split_once(':').is_some_and(|(f,k)| f.eq_ignore_ascii_case("RESPONSE_HEADERS") && !k.is_empty()))
+                                    );
+                                    if keyed_response {
+                                        // Replay duplicate candidates in native order as complete
+                                        // value/name pairs; reversing values alone corrupts the
+                                        // association observed by MATCHED_VAR_NAME macros.
+                                        let mut done = vec![false; effects.len()];
+                                        for start in 0..effects.len() {
+                                            if done[start] {
+                                                continue;
+                                            }
+                                            let key = effects[start].1;
+                                            let indexes: Vec<_> = effects
+                                                .iter()
+                                                .enumerate()
+                                                .filter_map(|(i, (_, name))| {
+                                                    name.eq_ignore_ascii_case(key).then_some(i)
+                                                })
+                                                .collect();
+                                            for pair in 0..indexes.len() / 2 {
+                                                effects.swap(
+                                                    indexes[pair],
+                                                    indexes[indexes.len() - 1 - pair],
+                                                );
+                                            }
+                                            for index in indexes {
+                                                done[index] = true;
+                                            }
+                                        }
+                                    }
+                                    // The native keyed request-header selector
+                                    // retains the normal first match, but TX
+                                    // writes replay candidates in reverse order.
+                                    let keyed_request_header = matches!(rule.condition,
+                                        RuleCondition::RequestVariables { ref selectors, .. }
+                                            if selectors.iter().all(|selector| {
+                                                selector.split_once(':').is_some_and(|(family, key)| {
+                                                    family.eq_ignore_ascii_case("REQUEST_HEADERS") && !key.is_empty()
+                                                })
+                                            })
+                                    );
+                                    if keyed_request_header {
+                                        // Preserve selector/candidate interleaving across
+                                        // different header names. Native replay reverses
+                                        // duplicates within a key, not the flattened union.
+                                        let mut done = vec![false; effects.len()];
+                                        for start in 0..effects.len() {
+                                            if done[start] {
+                                                continue;
+                                            }
+                                            let key = effects[start].1;
+                                            let indexes: Vec<_> = effects
+                                                .iter()
+                                                .enumerate()
+                                                .filter_map(|(i, (_, name))| {
+                                                    name.eq_ignore_ascii_case(key).then_some(i)
+                                                })
+                                                .collect();
+                                            let candidates: Vec<_> =
+                                                indexes.iter().map(|&i| effects[i]).rev().collect();
+                                            for (&i, candidate) in indexes.iter().zip(candidates) {
+                                                effects[i] = candidate;
+                                                done[i] = true;
+                                            }
+                                        }
+                                    }
+                                    effects
+                                }
+                            } else {
+                                Vec::new()
+                            };
+                            if header_effects.is_empty() {
+                                // v3.0.17 accepts an ordinary empty TX member in
+                                // rule setvar syntax, but does not create a TX
+                                // entry for it. Keep this rule-level no-op here:
+                                // the public TransactionState API deliberately
+                                // continues to reject empty names.
+                                if is_empty_tx_member_assignment(expression) {
+                                    continue;
+                                }
+                                state.apply_setvar_bytes_with_rule_revision(
+                                    expression,
+                                    matched
+                                        .as_ref()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                    Some(request.method()),
+                                    Some(request),
+                                    crate::state::AssignmentMacroContext {
+                                        allow_rule_hyphen: true,
+                                        rule_message: (rule.inventory_kind
+                                            != Some(crate::EnrolledRuleKind::SecAction))
+                                        .then(|| rule.message.as_deref().map(str::as_bytes))
+                                        .flatten(),
+                                        rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                        rule_revision: rule.revision.as_deref().map(str::as_bytes),
+                                        rule_id: Some(rule.id),
+                                        duration_start: Some(process_cpu_start),
+                                    },
+                                )?;
+                            } else {
+                                for context in header_effects {
+                                    state.apply_setvar_bytes_with_rule_revision(
+                                        expression,
+                                        Some(context),
+                                        Some(request.method()),
+                                        Some(request),
+                                        crate::state::AssignmentMacroContext {
+                                            allow_rule_hyphen: true,
+                                            rule_message: (rule.inventory_kind
+                                                != Some(crate::EnrolledRuleKind::SecAction))
+                                            .then(|| rule.message.as_deref().map(str::as_bytes))
+                                            .flatten(),
+                                            rule_logdata: rule
+                                                .logdata
+                                                .as_deref()
+                                                .map(str::as_bytes),
+                                            rule_revision: rule
+                                                .revision
+                                                .as_deref()
+                                                .map(str::as_bytes),
+                                            rule_id: Some(rule.id),
+                                            duration_start: Some(process_cpu_start),
+                                        },
+                                    )?;
+                                }
+                            }
+                        }
+                    }
+                    if let (Some((name, _)), Some(observer)) = (observed_tx, observer) {
+                        let name = std::str::from_utf8(name).ok();
+                        if let Some(name) = name
+                            && let Ok(normalized) = crate::state::normalize_name_for_observer(name)
+                        {
+                            // Report the expanded bytes now available in TX state.
+                            if let Some(value) = state.get(&normalized)? {
+                                let event = crate::TxAssignment {
+                                    transaction_id,
+                                    phase,
+                                    rule_id: Some(rule.id),
+                                    name: &normalized,
+                                    value,
+                                };
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        observer.on_tx_assignment(event)
+                                    }));
+                            }
+                        }
+                    }
+                    if let (Some((name, true)), Some(observer)) = (observed_tx_deletion, observer) {
+                        let event = crate::TxDeletion {
+                            transaction_id,
+                            phase,
+                            rule_id: Some(rule.id),
+                            name: &name,
+                        };
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            observer.on_tx_deletion(event)
+                        }));
+                    }
+                }
+                RuleAction::ExpireVar { expression } => {
+                    // Expiry is attached to the exact key/member selected by the
+                    // transaction's successful collection binding.
+                    let invalid = || {
+                        StateError::InvalidSetVar(format!(
+                            "expirevar:{}",
+                            String::from_utf8_lossy(expression)
+                        ))
+                    };
+                    let (namespace, rest) = [
+                        b"ip.".as_slice(),
+                        b"global.".as_slice(),
+                        b"resource.".as_slice(),
+                    ]
+                    .into_iter()
+                    .find_map(|prefix| {
+                        expression
+                            .get(..prefix.len())
+                            .filter(|p| p.eq_ignore_ascii_case(prefix))
+                            .map(|_| (&expression[..prefix.len() - 1], &expression[prefix.len()..]))
+                    })
+                    .ok_or_else(invalid)?;
+                    let separator = rest.iter().position(|b| *b == b'=').ok_or_else(invalid)?;
+                    let (name, seconds) = (&rest[..separator], &rest[separator + 1..]);
+                    if name.is_empty()
+                        || !name.iter().all(|b| b.is_ascii_alphanumeric() || *b == b'_')
+                        || seconds.is_empty()
+                        || !seconds.iter().all(u8::is_ascii_digit)
+                    {
+                        return Err(invalid().into());
+                    }
+                    let seconds = std::str::from_utf8(seconds)
+                        .map_err(|_| invalid())?
+                        .parse::<u64>()
+                        .map_err(|_| invalid())?;
+                    // ModSecurity v3.0.17 recognizes the GLOBAL expiry
+                    // namespace only in lowercase. Other action namespaces
+                    // retain their existing case-insensitive handling.
+                    if !(namespace.eq_ignore_ascii_case(b"global") && namespace != b"global") {
+                        let now = std::time::SystemTime::now();
+                        let member = String::from_utf8_lossy(name).to_ascii_lowercase();
+                        let ttl = std::time::Duration::from_secs(seconds);
+                        if namespace.eq_ignore_ascii_case(b"ip") {
+                            collections
+                                .set_expiry_after(
+                                    Collection::Ip,
+                                    format!(
+                                        "{}:{member}",
+                                        ip_collection_key.as_deref().unwrap_or("")
+                                    ),
+                                    now,
+                                    ttl,
+                                )
+                                .map_err(StateError::from)?;
+                        } else if namespace.eq_ignore_ascii_case(b"global") {
+                            global_binding
+                                .set_expiry_after(
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    &member,
+                                    now,
+                                    ttl,
+                                )
+                                .map_err(StateError::from)?;
+                        } else {
+                            let key = resource_collection_key.as_deref().ok_or_else(invalid)?;
+                            crate::collections::ResourceCollection::from_store(collections.clone())
+                                .bind(key)
+                                .map_err(|_| invalid())?
+                                .set_expiry_after(&member, now, ttl)
+                                .map_err(StateError::from)?;
+                        }
+                    }
+                }
+                RuleAction::Capture => {}
+                RuleAction::InitIp { key } => {
+                    let expanded = match state.expand_bytes_with_request(
+                        key,
+                        None,
+                        Some(request.method()),
+                        Some(request),
+                    ) {
+                        Ok(expanded) => expanded,
+                        Err(StateError::MissingVariable(_)) => continue,
+                        Err(error) => return Err(TransactionError::State(error)),
+                    };
+                    // Native v3.0.17 leaves the current binding unchanged
+                    // when a macro source is absent (empty expansion).
+                    if expanded.is_empty() {
+                        continue;
+                    }
+                    pending_ip_key = Some(
+                        String::from_utf8(expanded)
+                            .map_err(|_| StateError::InvalidCollectionKey)?,
+                    );
+                }
+                RuleAction::InitGlobal { key } => {
+                    let expanded = match state.expand_bytes_with_request(
+                        key,
+                        None,
+                        Some(request.method()),
+                        Some(request),
+                    ) {
+                        Ok(expanded) => expanded,
+                        Err(StateError::MissingVariable(_)) => Vec::new(),
+                        Err(error) => return Err(TransactionError::State(error)),
+                    };
+                    // Initcol changes the selector for following rules in this
+                    // phase. Retain pending state for terminating actions too.
+                    // Native v3.0.17 maps absent/empty macro expansion to the
+                    // empty GLOBAL namespace, unlike the IP initializer.
+                    let key = String::from_utf8(expanded)
+                        .map_err(|_| StateError::InvalidCollectionKey)?
+                        .to_ascii_lowercase();
+                    // Keep this rule's current GLOBAL binding for the rest of
+                    // its action list. The new key becomes active only after
+                    // the matched rule completes; same-action GLOBAL writes
+                    // therefore use the previously selected namespace.
+                    pending_global_key = Some(key);
+                }
+                RuleAction::InitResource { key } => {
+                    let expanded =
+                        state.expand_resource_key(key, Some(request.method()), Some(request))?;
+                    pending_resource_key = Some(
+                        String::from_utf8(expanded)
+                            .map_err(|_| StateError::InvalidCollectionKey)?,
+                    );
+                }
+                RuleAction::Deny { status } => {
+                    if *mode == RuleEngineMode::On {
+                        if let Some(observer) = observer {
+                            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                observer.on_rule_context(crate::RuleObservation {
+                                    transaction_id,
+                                    phase,
+                                    rule: crate::RuleEvent {
+                                        rule_id: rule.id,
+                                        matched: true,
+                                        intervention: Some(*status),
+                                    },
+                                })
+                            }));
+                        }
+                        if let Some(message) = message_record.take() {
+                            message_match_reasons.push(method_streq_reason(rule, request.method()));
+                            messages.push(message);
+                            message_logdata_bytes.push(None);
+                            message_text_bytes.push(None);
+                            message_tag_bytes.push(None);
+                            message_contexts.push(crate::RuleMessageContext {
+                                transaction_id,
+                                phase,
+                                decision: crate::RuleMessageDecision::Deny,
+                                status: Some(*status),
+                                origin: None,
+                            });
+                            if let Some(observer) = observer {
+                                let occurrence = messages.len() - 1;
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        let event = crate::MessageObservation {
+                                            transaction_id,
+                                            phase,
+                                            occurrence,
+                                            decision: message_contexts[occurrence].decision,
+                                            status: message_contexts[occurrence].status,
+                                            message: &messages[occurrence],
+                                        };
+                                        observer.on_message_with_metadata(
+                                            event,
+                                            crate::MessageByteMetadata {
+                                                message: message_text_bytes
+                                                    .get(occurrence)
+                                                    .and_then(Option::as_deref),
+                                                logdata: message_logdata_bytes
+                                                    .get(occurrence)
+                                                    .and_then(Option::as_deref)
+                                                    .map(|bytes| {
+                                                        if bytes.is_empty() {
+                                                            messages[occurrence]
+                                                                .logdata
+                                                                .as_deref()
+                                                                .unwrap_or("")
+                                                                .as_bytes()
+                                                        } else {
+                                                            bytes
+                                                        }
+                                                    }),
+                                                tags: message_tag_bytes
+                                                    .get(occurrence)
+                                                    .and_then(Option::as_deref),
+                                            },
+                                        )
+                                    }));
+                            }
+                        }
+                        if let Some(key) = pending_ip_key.take() {
+                            *ip_collection_key = Some(key);
+                        }
+                        if let Some(key) = pending_resource_key.take() {
+                            *resource_collection_key = Some(key);
+                        }
+                        return Ok(Outcome::Deny {
+                            status: *status,
+                            rule_id: rule.id,
+                        });
+                    }
+                }
+                RuleAction::Redirect { path, status } => {
+                    if *mode == RuleEngineMode::On {
+                        if let Some(observer) = observer {
+                            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                observer.on_redirect(crate::RedirectObservation {
+                                    transaction_id,
+                                    phase,
+                                    rule_id: rule.id,
+                                    status: *status,
+                                    path,
+                                })
+                            }));
+                            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                observer.on_rule_context(crate::RuleObservation {
+                                    transaction_id,
+                                    phase,
+                                    rule: crate::RuleEvent {
+                                        rule_id: rule.id,
+                                        matched: true,
+                                        intervention: Some(*status),
+                                    },
+                                })
+                            }));
+                        }
+                        if let Some(key) = pending_ip_key.take() {
+                            *ip_collection_key = Some(key);
+                        }
+                        return Ok(Outcome::Redirect {
+                            status: *status,
+                            rule_id: rule.id,
+                            path: path.clone(),
+                        });
+                    }
+                }
+            }
+        }
+        // Native v3.0.17 projects TX values after the matched rule's actions:
+        // a setvar on this rule is visible in its own message.
+        let mut retained_logdata_bytes = None;
+        let mut retained_message_bytes = None;
+        let mut retained_tags_bytes = None;
+        let retained_message = if let Some(message) = message_record {
+            let mut message = if let Some(template) = rule
+                .message
+                .as_ref()
+                .or(rule.action_update_message.as_ref())
+            {
+                let with_body_error = template
+                    .replace(
+                        "%{REQBODY_ERROR_MSG}",
+                        request_body_error_message.unwrap_or(""),
+                    )
+                    .replace(
+                        "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                        request_body_processor_error_message.unwrap_or(""),
+                    );
+                let with_duration = state.project_duration_text(
+                    with_body_error.as_bytes(),
+                    process_cpu_start,
+                    true,
+                )?;
+                let expanded = state.expand_message_with_global(
+                    &with_duration,
+                    matched
+                        .as_ref()
+                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                    Some(request.method()),
+                    request,
+                    global_binding,
+                    global_collection_key.as_deref().unwrap_or(""),
+                )?;
+                retained_message_bytes = Some(expanded.clone());
+                crate::RuleMessage {
+                    message: Some(String::from_utf8_lossy(&expanded).into_owned()),
+                    ..message
+                }
+            } else {
+                message
+            };
+            if let Some(template) = rule
+                .action_update_logdata
+                .as_ref()
+                .or(rule.logdata.as_ref())
+            {
+                let with_body_error = template
+                    .replace(
+                        "%{REQBODY_ERROR_MSG}",
+                        request_body_error_message.unwrap_or(""),
+                    )
+                    .replace(
+                        "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                        request_body_processor_error_message.unwrap_or(""),
+                    );
+                // Ordinary retained logdata expands transaction-local body
+                // processor variables from the same state used by SecRule.
+                // In particular, an unset processor-error is empty, whereas
+                // a measured false value is the literal zero.
+                let with_processor =
+                    with_body_error.replace("%{REQBODY_PROCESSOR}", request_body_processor);
+                let processor_error = match state.request_body_processor_error() {
+                    Some(true) => "1",
+                    Some(false) => "0",
+                    None => "",
+                };
+                let with_processor_error =
+                    with_processor.replace("%{REQBODY_PROCESSOR_ERROR}", processor_error);
+                let with_duration = state.project_duration_text(
+                    with_processor_error.as_bytes(),
+                    process_cpu_start,
+                    false,
+                )?;
+                let expanded = state.expand_logdata_for_rule(
+                    &with_duration,
+                    matched
+                        .as_ref()
+                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                    Some(request.method()),
+                    request,
+                    (
+                        global_binding,
+                        global_collection_key.as_deref().unwrap_or(""),
+                        rule.revision.as_deref(),
+                        collections,
+                        ip_collection_key.as_deref(),
+                        resource_collection_key.as_deref(),
+                    ),
+                )?;
+                message.logdata = Some(String::from_utf8_lossy(&expanded).into_owned());
+                // Retain ordinary logdata from every phase. A later phase may
+                // run after the host attaches response data, so its expanded
+                // bytes must remain available through the same occurrence API.
+                // Valid UTF-8 is already represented losslessly by the public
+                // string; retain a marker only to avoid a second allocation.
+                retained_logdata_bytes = Some(if std::str::from_utf8(&expanded).is_ok() {
+                    Vec::new()
+                } else {
+                    expanded
+                });
+            }
+            if !rule.tags.is_empty() {
+                let mut tag_octets = Vec::with_capacity(rule.tags.len());
+                message.tags = rule
+                    .tags
+                    .iter()
+                    .map(|template| {
+                        state
+                            .expand_message_with_request(
+                                template.as_bytes(),
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                            )
+                            .map(|bytes| {
+                                tag_octets.push(bytes.clone());
+                                String::from_utf8_lossy(&bytes).into_owned()
+                            })
+                    })
+                    .collect::<Result<Vec<_>, _>>()?;
+                if phase != 0 {
+                    retained_tags_bytes = Some(tag_octets);
+                }
+            } else if phase != 0 {
+                retained_tags_bytes = Some(Vec::new());
+            }
+            // Native SecAction treats a declared template that expands to
+            // present-empty as no retained event. This differs from an
+            // absent declaration (where an update can create an event) and
+            // from SecRule, whose matched event is retained with an empty
+            // label. Keep this distinction at event admission, not by
+            // rewriting the label or suppressing an ordinary error.
+            if matches!(rule.condition, RuleCondition::Always)
+                && rule.message.is_some()
+                && message.message.as_deref() == Some("")
+                && has_present_empty_tx_macro(rule.message.as_deref().unwrap_or_default(), state)?
+            {
+                None
+            } else {
+                Some(message)
+            }
+        } else {
+            None
+        };
+        if let Some(observer) = observer {
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                observer.on_rule_context(crate::RuleObservation {
+                    transaction_id,
+                    phase,
+                    rule: crate::RuleEvent {
+                        rule_id: rule.id,
+                        matched: true,
+                        intervention: None,
+                    },
+                })
+            }));
+        }
+        if ordinary_debug_rule(rule)
+            && let Some(outcomes) = rule_outcomes.as_deref_mut()
+        {
+            outcomes.push((rule.id, true));
+        }
+        if let Some(message) = retained_message {
+            message_match_reasons.push(method_streq_reason(rule, request.method()));
+            messages.push(message);
+            message_logdata_bytes.push(retained_logdata_bytes);
+            message_text_bytes.push(retained_message_bytes);
+            message_tag_bytes.push(retained_tags_bytes);
+            message_contexts.push(crate::RuleMessageContext {
+                transaction_id,
+                phase,
+                decision: crate::RuleMessageDecision::Ordinary,
+                status: None,
+                origin: None,
+            });
+            if let Some(observer) = observer {
+                let occurrence = messages.len() - 1;
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    let event = crate::MessageObservation {
+                        transaction_id,
+                        phase,
+                        occurrence,
+                        decision: message_contexts[occurrence].decision,
+                        status: message_contexts[occurrence].status,
+                        message: &messages[occurrence],
+                    };
+                    let metadata = crate::MessageByteMetadata {
+                        message: message_text_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref),
+                        logdata: message_logdata_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref)
+                            .map(|bytes| {
+                                if bytes.is_empty() {
+                                    messages[occurrence]
+                                        .logdata
+                                        .as_deref()
+                                        .unwrap_or("")
+                                        .as_bytes()
+                                } else {
+                                    bytes
+                                }
+                            }),
+                        tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
+                    };
+                    observer.on_message_with_metadata(event, metadata)
+                }));
+                if rule.log {
+                    let event = crate::LogDeliveryObservation {
+                        transaction_id,
+                        phase,
+                        rule_id: rule.id,
+                        occurrence,
+                        decision: message_contexts[occurrence].decision,
+                        status: message_contexts[occurrence].status,
+                        message: &messages[occurrence],
+                    };
+                    let metadata = crate::MessageByteMetadata {
+                        message: message_text_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref),
+                        logdata: message_logdata_bytes
+                            .get(occurrence)
+                            .and_then(Option::as_deref)
+                            .map(|bytes| {
+                                if bytes.is_empty() {
+                                    messages[occurrence]
+                                        .logdata
+                                        .as_deref()
+                                        .unwrap_or("")
+                                        .as_bytes()
+                                } else {
+                                    bytes
+                                }
+                            }),
+                        tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
+                    };
+                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                        observer.on_log_delivery_with_metadata(event, metadata)
+                    }));
+                }
+            }
+        }
+        if let Some(key) = pending_ip_key {
+            *ip_collection_key = Some(key);
+        }
+        if let Some(key) = pending_resource_key {
+            *resource_collection_key = Some(key);
+        }
+        if let Some(key) = pending_global_key {
+            *global_collection_key = Some(key);
+        }
+    }
+    Ok(Outcome::Continue)
+}
+
+fn is_empty_tx_member_assignment(expression: &[u8]) -> bool {
+    let Some(rest) = expression
+        .get(..3)
+        .filter(|prefix| prefix.eq_ignore_ascii_case(b"TX."))
+        .map(|_| &expression[3..])
+    else {
+        return false;
+    };
+    rest.first() == Some(&b'=')
+}
+
+fn combined_size_match_bytes<'a>(selector: &str, bytes: &'a [u8]) -> std::borrow::Cow<'a, [u8]> {
+    if !selector.eq_ignore_ascii_case("ARGS_COMBINED_SIZE")
+        || bytes.is_empty()
+        || !bytes.iter().all(u8::is_ascii_digit)
+    {
+        return std::borrow::Cow::Borrowed(bytes);
+    }
+
+    if bytes == b"0" {
+        // Keep the pre-existing zero behavior. The paired evidence establishes
+        // nonzero spelling only; zero-valued source provenance is unresolved.
+        return std::borrow::Cow::Borrowed(&[]);
+    }
+
+    {
+        let mut projected = Vec::with_capacity(bytes.len() + 7);
+        projected.extend_from_slice(bytes);
+        projected.extend_from_slice(b".000000");
+        std::borrow::Cow::Owned(projected)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn empty_store() -> CollectionStore {
+        CollectionStore::default()
+    }
+
+    #[test]
+    fn source_order_and_decline_are_preserved() {
+        let rules = [
+            Rule {
+                condition: RuleCondition::RequestVariables {
+                    custom_variables: vec![None],
+                    custom_exclusions: vec![Vec::new()],
+                    selectors: vec!["REQUEST_METHOD".into()],
+                    compiled_targets: None,
+                    operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+                    parameter: "PUT".into(),
+                    negated: false,
+                },
+                actions: vec![RuleAction::Pass, RuleAction::Deny { status: 401 }],
+                chain: false,
+                continuation_member: false,
+                id: 1,
+                phase: 1,
+                transformations: vec![],
+                multi_match: false,
+                log: true,
+                message: None,
+                action_update_message: None,
+                logdata: None,
+                action_update_logdata: None,
+                tags: Vec::new(),
+                version: None,
+                revision: None,
+                severity: None,
+                severity_updates: Vec::new(),
+                default_severity: None,
+                accuracy: None,
+                maturity: None,
+                audit_logging: None,
+                inventory_kind: None,
+                inventory_declared_id: None,
+                inventory_chained: false,
+            },
+            Rule {
+                condition: RuleCondition::RequestVariables {
+                    custom_variables: vec![None],
+                    custom_exclusions: vec![Vec::new()],
+                    selectors: vec!["REQUEST_METHOD".into()],
+                    compiled_targets: None,
+                    operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+                    parameter: "POST".into(),
+                    negated: false,
+                },
+                actions: vec![RuleAction::Deny { status: 402 }],
+                chain: false,
+                continuation_member: false,
+                id: 2,
+                phase: 1,
+                transformations: vec![],
+                multi_match: false,
+                log: true,
+                message: None,
+                action_update_message: None,
+                logdata: None,
+                action_update_logdata: None,
+                tags: Vec::new(),
+                version: None,
+                revision: None,
+                severity: None,
+                severity_updates: Vec::new(),
+                default_severity: None,
+                accuracy: None,
+                maturity: None,
+                audit_logging: None,
+                inventory_kind: None,
+                inventory_declared_id: None,
+                inventory_chained: false,
+            },
+            Rule {
+                condition: RuleCondition::RequestVariables {
+                    custom_variables: vec![None],
+                    custom_exclusions: vec![Vec::new()],
+                    selectors: vec!["REQUEST_METHOD".into()],
+                    compiled_targets: None,
+                    operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+                    parameter: "POST".into(),
+                    negated: false,
+                },
+                actions: vec![RuleAction::Deny { status: 403 }],
+                chain: false,
+                continuation_member: false,
+                id: 3,
+                phase: 1,
+                transformations: vec![],
+                multi_match: false,
+                log: true,
+                message: None,
+                action_update_message: None,
+                logdata: None,
+                action_update_logdata: None,
+                tags: Vec::new(),
+                version: None,
+                revision: None,
+                severity: None,
+                severity_updates: Vec::new(),
+                default_severity: None,
+                accuracy: None,
+                maturity: None,
+                audit_logging: None,
+                inventory_kind: None,
+                inventory_declared_id: None,
+                inventory_chained: false,
+            },
+        ];
+        assert_eq!(
+            request_headers(
+                EvaluationStage {
+                    phase: 1,
+                    mode: &mut RuleEngineMode::On
+                },
+                &rules,
+                &Request::new("POST"),
+                &mut TransactionState::default(),
+                &mut crate::ExtensionContext::default(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut None,
+                &mut None,
+                &mut None,
+                &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
+                "",
+                false,
+                None,
+                None,
+                &mut None,
+                &mut None,
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
+                &mut Vec::new(),
+                None,
+                0,
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                Ok(0.0),
+                None,
+            )
+            .unwrap(),
+            Outcome::Deny {
+                status: 402,
+                rule_id: 2
+            }
+        );
+        assert_eq!(
+            request_headers(
+                EvaluationStage {
+                    phase: 1,
+                    mode: &mut RuleEngineMode::On
+                },
+                &rules,
+                &Request::new("GET"),
+                &mut TransactionState::default(),
+                &mut crate::ExtensionContext::default(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut None,
+                &mut None,
+                &mut None,
+                &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
+                "",
+                false,
+                None,
+                None,
+                &mut None,
+                &mut None,
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
+                &mut Vec::new(),
+                None,
+                0,
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                Ok(0.0),
+                None,
+            )
+            .unwrap(),
+            Outcome::Continue
+        );
+        assert_eq!(
+            request_headers(
+                EvaluationStage {
+                    phase: 1,
+                    mode: &mut RuleEngineMode::Off
+                },
+                &rules,
+                &Request::new("POST"),
+                &mut TransactionState::default(),
+                &mut crate::ExtensionContext::default(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut None,
+                &mut None,
+                &mut None,
+                &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
+                "",
+                false,
+                None,
+                None,
+                &mut None,
+                &mut None,
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
+                &mut Vec::new(),
+                None,
+                0,
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                Ok(0.0),
+                None,
+            )
+            .unwrap(),
+            Outcome::Continue
+        );
+    }
+
+    #[test]
+    fn matching_rules_run_setvar_in_action_and_source_order_and_propagate_errors() {
+        let make = |id, actions| Rule {
+            condition: RuleCondition::RequestVariables {
+                custom_variables: vec![None],
+                custom_exclusions: vec![Vec::new()],
+                selectors: vec!["REQUEST_METHOD".into()],
+                compiled_targets: None,
+                operator: MethodOperator::String(crate::operators::StringOperator::Streq),
+                parameter: "POST".into(),
+                negated: false,
+            },
+            actions,
+            chain: false,
+            continuation_member: false,
+            id,
+            phase: 1,
+            transformations: vec![],
+            multi_match: false,
+            log: true,
+            message: None,
+            action_update_message: None,
+            logdata: None,
+            action_update_logdata: None,
+            tags: Vec::new(),
+            version: None,
+            revision: None,
+            severity: None,
+            severity_updates: Vec::new(),
+            default_severity: None,
+            accuracy: None,
+            maturity: None,
+            audit_logging: None,
+            inventory_kind: None,
+            inventory_declared_id: None,
+            inventory_chained: false,
+        };
+        let rules = [
+            make(
+                1,
+                vec![
+                    RuleAction::SetVar {
+                        expression: b"setvar:TX.a=first".to_vec(),
+                    },
+                    RuleAction::SetVar {
+                        expression: b"setvar:TX.a=%{TX.a}-second".to_vec(),
+                    },
+                    RuleAction::Pass,
+                ],
+            ),
+            make(
+                2,
+                vec![
+                    RuleAction::SetVar {
+                        expression: b"setvar:TX.b=%{TX.a}".to_vec(),
+                    },
+                    RuleAction::Deny { status: 403 },
+                ],
+            ),
+        ];
+        let mut state = TransactionState::default();
+        let mut messages = Vec::new();
+        assert_eq!(
+            request_headers(
+                EvaluationStage {
+                    phase: 1,
+                    mode: &mut RuleEngineMode::On
+                },
+                &rules,
+                &Request::new("POST"),
+                &mut state,
+                &mut crate::ExtensionContext::default(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut None,
+                &mut None,
+                &mut None,
+                &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
+                "",
+                false,
+                None,
+                None,
+                &mut None,
+                &mut None,
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
+                &mut Vec::new(),
+                None,
+                0,
+                &mut messages,
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                Ok(0.0),
+                None,
+            )
+            .unwrap(),
+            Outcome::Deny {
+                status: 403,
+                rule_id: 2
+            }
+        );
+        assert_eq!(
+            messages,
+            vec![
+                crate::RuleMessage {
+                    rule_id: 1,
+                    message: None,
+                    logdata: None,
+                    tags: Vec::new(),
+                    version: None,
+                    revision: None,
+                    severity: None,
+                    accuracy: Some(0),
+                    maturity: Some(0),
+                    audit_logging: None,
+                },
+                crate::RuleMessage {
+                    rule_id: 2,
+                    message: None,
+                    logdata: None,
+                    tags: Vec::new(),
+                    version: None,
+                    revision: None,
+                    severity: None,
+                    accuracy: Some(0),
+                    maturity: Some(0),
+                    audit_logging: None,
+                },
+            ]
+        );
+        assert_eq!(state.get("a").unwrap(), Some(b"first-second".as_slice()));
+        assert_eq!(state.get("b").unwrap(), Some(b"first-second".as_slice()));
+        let bad = [make(
+            3,
+            vec![RuleAction::SetVar {
+                expression: b"setvar:TX.x=%{TX.absent}".to_vec(),
+            }],
+        )];
+        assert!(matches!(
+            request_headers(
+                EvaluationStage {
+                    phase: 1,
+                    mode: &mut RuleEngineMode::On
+                },
+                &bad,
+                &Request::new("POST"),
+                &mut state,
+                &mut crate::ExtensionContext::default(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut None,
+                &mut None,
+                &mut None,
+                &mut String::new(),
+                crate::request_body::XmlArgsMode::Off,
+                "",
+                false,
+                None,
+                None,
+                &mut None,
+                &mut None,
+                &empty_store(),
+                &crate::collections::GlobalCollection::new().bind(),
+                None,
+                &mut Vec::new(),
+                None,
+                0,
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                &mut Vec::new(),
+                Ok(0.0),
+                None,
+            ),
+            Ok(Outcome::Continue)
+        ));
+        assert_eq!(state.get("x").unwrap(), Some(b"".as_slice()));
+    }
+}

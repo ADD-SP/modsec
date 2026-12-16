@@ -1,0 +1,3 @@
+GET /fruit 1.1
+POST /fruit 1.1
+GET /fruit 1.1

@@ -1,0 +1,15 @@
+step	subject	command/configuration	scope	outcome
+build-before	dfacc32e2b0af527cafeffe9034b1b0fb4b475dc	cargo build -p modsec --example t1727_paired --locked --offline; RUSTFLAGS=-D warnings; CARGO_TARGET_DIR=/tmp/paired/target-before	temporary public API consumer + affected library	exit 0
+build-after	74d1198e0efc60f70de90d7d597a4d59f6e03486	cargo build -p modsec --example t1727_paired --locked --offline; RUSTFLAGS=-D warnings; CARGO_TARGET_DIR=/tmp/paired/target-after	temporary public API consumer + affected library	exit 0
+execute-before	dfacc32e2b0af527cafeffe9034b1b0fb4b475dc	target-before/debug/examples/t1727_paired t1727-native/shared.conf t1727-native/inputs.tsv	49 ordered fresh transactions; phases 1/2/3/5	exit 0
+execute-after	74d1198e0efc60f70de90d7d597a4d59f6e03486	target-after/debug/examples/t1727_paired t1727-native/shared.conf t1727-native/inputs.tsv	49 ordered fresh transactions; phases 1/2/3/5	exit 0
+compare	both endpoints + original v3.0.17	python3 compare.py	all snapshots message/TX + host distinctions	pass; BEFORE 20 cases/140 fields differ, AFTER 0
+comparator-known-input-selftests	comparison script	python3 selftest.py	2 mutated fruit record rejection controls	exit 0, 2/2 rejected
+Clippy-before	dfacc32e2b0af527cafeffe9034b1b0fb4b475dc	cargo clippy -p modsec --example t1727_paired --locked --offline --no-deps -- -D warnings; same RUSTFLAGS/target as build	temporary consumer and affected library	exit 0
+Clippy-after	74d1198e0efc60f70de90d7d597a4d59f6e03486	cargo clippy -p modsec --example t1727_paired --locked --offline --no-deps -- -D warnings; same RUSTFLAGS/target as build	temporary consumer and affected library	exit 0
+formatting	client.rs	rustfmt +nightly --edition 2024 --check client.rs	only temporary consumer	exit 0
+source-endpoints	both endpoint archives	python3 verify_endpoints.py /tmp/paired /workspace	parent, merge-base, selected source/config/lock bytes	exit 0
+workspace-tests	neither endpoint	not run	measurement-only, not product validation	not claimed
+product-formatting	neither endpoint	not run	source-only measurement, no product edits	not claimed
+source-only-reproduction	both endpoints	bash reproduce.sh /workspace	new scratch archives/targets, both builds/runs/Clippy, formatting, comparator/selftests	exit 0; raw Rust results byte-identical to initial runs
+reproduced-endpoints	both reproduced archives	python3 verify_endpoints.py /tmp/t1727-paired.xd52CL /workspace	parent/merge-base/config/source/lock checks	exit 0

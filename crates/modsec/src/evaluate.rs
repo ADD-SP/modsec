@@ -384,6 +384,13 @@ pub(super) fn request_headers(
                             parameter.as_bytes(),
                             Some(request.method()),
                             request,
+                            if matches!(operator, MethodOperator::String(_)) {
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                            } else {
+                                None
+                            },
                         )?)
                     } else {
                         None
@@ -1227,6 +1234,7 @@ pub(super) fn request_headers(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
+                        None,
                     )?;
                     match value {
                         None => (false, None),
@@ -1428,27 +1436,28 @@ pub(super) fn request_headers(
                     let count = state.lookup(reference)?.count.to_string();
                     let transformed =
                         apply_rule_transformations(count.as_bytes(), transformations, None)?;
-                    let matched = (transformed.into_owned(), format!("TX:{name}").into_bytes());
+                    let tx_match = (transformed.into_owned(), format!("TX:{name}").into_bytes());
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
+                        None,
                     )?;
                     let matched_result = match operator {
-                        MethodOperator::Numeric(op) => op.evaluate(&matched.0, &rhs),
-                        MethodOperator::String(op) => op.evaluate(&matched.0, &rhs),
+                        MethodOperator::Numeric(op) => op.evaluate(&tx_match.0, &rhs),
+                        MethodOperator::String(op) => op.evaluate(&tx_match.0, &rhs),
                         MethodOperator::Regex { regex, negated, .. } => {
                             // Negation belongs to the condition, just as for
                             // numeric and string operators below. Applying
                             // the operator flag here and again to `yes`
                             // inverted negated regex matches twice.
                             let _ = negated;
-                            regex.is_match(&matched.0)?
+                            regex.is_match(&tx_match.0)?
                         }
                         _ => false,
                     };
                     let yes = crate::operators::negate(matched_result, *negated);
-                    (yes, Some(matched))
+                    (yes, Some(tx_match))
                 }
                 RuleCondition::RequestCount {
                     selector,
@@ -1543,6 +1552,7 @@ pub(super) fn request_headers(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
+                        None,
                     )?;
                     let mut matched = false;
                     for transformed in &rounds {
@@ -1596,6 +1606,7 @@ pub(super) fn request_headers(
                             parameter.as_bytes(),
                             Some(request.method()),
                             request,
+                            None,
                         )?
                     } else {
                         parameter.as_bytes().to_vec()
@@ -1927,7 +1938,13 @@ pub(super) fn request_headers(
                                     != Some(crate::EnrolledRuleKind::SecAction))
                                 .then(|| rule.message.as_deref().map(str::as_bytes))
                                 .flatten(),
-                                rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                // SecAction's RULE metadata readback differs from an
+                                // ordinary SecRule: its logdata declaration is not
+                                // exposed to setvar RHS expansion.
+                                rule_logdata: (rule.inventory_kind
+                                    != Some(crate::EnrolledRuleKind::SecAction))
+                                .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                .flatten(),
                                 rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                 rule_id: Some(rule.id),
                                 duration_start: Some(process_cpu_start),
@@ -1946,7 +1963,10 @@ pub(super) fn request_headers(
                                         != Some(crate::EnrolledRuleKind::SecAction))
                                     .then(|| rule.message.as_deref().map(str::as_bytes))
                                     .flatten(),
-                                    rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                    rule_logdata: (rule.inventory_kind
+                                        != Some(crate::EnrolledRuleKind::SecAction))
+                                    .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                    .flatten(),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
                                     duration_start: Some(process_cpu_start),
@@ -2124,7 +2144,7 @@ pub(super) fn request_headers(
                         .logdata
                         .as_ref()
                         .map(|text| {
-                            if rule.chain {
+                            if rule.chain || !rule.logdata_variables.is_empty() {
                                 return Ok(text.clone());
                             }
                             let with_body_error = text
@@ -2631,7 +2651,10 @@ pub(super) fn request_headers(
                                             != Some(crate::EnrolledRuleKind::SecAction))
                                         .then(|| rule.message.as_deref().map(str::as_bytes))
                                         .flatten(),
-                                        rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                        rule_logdata: (rule.inventory_kind
+                                            != Some(crate::EnrolledRuleKind::SecAction))
+                                        .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                        .flatten(),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
                                         duration_start: Some(process_cpu_start),
@@ -2818,10 +2841,10 @@ pub(super) fn request_headers(
                                                 != Some(crate::EnrolledRuleKind::SecAction))
                                             .then(|| rule.message.as_deref().map(str::as_bytes))
                                             .flatten(),
-                                            rule_logdata: rule
-                                                .logdata
-                                                .as_deref()
-                                                .map(str::as_bytes),
+                                            rule_logdata: (rule.inventory_kind
+                                                != Some(crate::EnrolledRuleKind::SecAction))
+                                            .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                            .flatten(),
                                             rule_revision: rule
                                                 .revision
                                                 .as_deref()
@@ -2843,10 +2866,10 @@ pub(super) fn request_headers(
                                                     != Some(crate::EnrolledRuleKind::SecAction))
                                                 .then(|| rule.message.as_deref().map(str::as_bytes))
                                                 .flatten(),
-                                                rule_logdata: rule
-                                                    .logdata
-                                                    .as_deref()
-                                                    .map(str::as_bytes),
+                                                rule_logdata: (rule.inventory_kind
+                                                    != Some(crate::EnrolledRuleKind::SecAction))
+                                                .then(|| rule.logdata.as_deref().map(str::as_bytes))
+                                                .flatten(),
                                                 rule_revision: rule
                                                     .revision
                                                     .as_deref()
@@ -3225,21 +3248,29 @@ pub(super) fn request_headers(
                         process_cpu_start,
                         false,
                     )?;
-                    let expanded = state.expand_logdata_for_rule(
+                    let expanded = expand_registered_logdata(
                         &with_duration,
-                        matched
-                            .as_ref()
-                            .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                        Some(request.method()),
+                        &rule.logdata_variables,
                         request,
-                        (
-                            global_binding,
-                            global_collection_key.as_deref().unwrap_or(""),
-                            rule.revision.as_deref(),
-                            collections,
-                            ip_collection_key.as_deref(),
-                            resource_collection_key.as_deref(),
-                        ),
+                        extension_context,
+                        |chunk| {
+                            state.expand_logdata_for_rule(
+                                chunk,
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                request,
+                                (
+                                    global_binding,
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    rule.revision.as_deref(),
+                                    collections,
+                                    ip_collection_key.as_deref(),
+                                    resource_collection_key.as_deref(),
+                                ),
+                            )
+                        },
                     )?;
                     message.logdata = Some(String::from_utf8_lossy(&expanded).into_owned());
                     // Retain ordinary logdata from every phase. A later phase may
@@ -3438,6 +3469,58 @@ fn combined_size_match_bytes<'a>(selector: &str, bytes: &'a [u8]) -> std::borrow
     }
 }
 
+fn expand_registered_logdata(
+    input: &[u8],
+    providers: &std::collections::BTreeMap<String, std::sync::Arc<dyn crate::Variable>>,
+    request: &Request<'_>,
+    context: &crate::ExtensionContext,
+    mut native: impl FnMut(&[u8]) -> Result<Vec<u8>, StateError>,
+) -> Result<Vec<u8>, TransactionError> {
+    if providers.is_empty() {
+        return Ok(native(input)?);
+    }
+    let mut output = Vec::with_capacity(input.len());
+    let mut scan = 0;
+    let mut pending = 0;
+    while let Some(start) = input[scan..].windows(2).position(|w| w == b"%{") {
+        let start = scan + start;
+        let Some(end) = input[start + 2..].iter().position(|b| *b == b'}') else {
+            break;
+        };
+        let end = start + 2 + end;
+        let selector = &input[start + 2..end];
+        if let Some(provider) = std::str::from_utf8(selector)
+            .ok()
+            .and_then(|name| providers.get(&name.to_ascii_uppercase()))
+        {
+            output.extend(native(&input[pending..start])?);
+            let canonical = selector.to_ascii_uppercase();
+            if canonical.contains(&b':') || canonical.contains(&b'.') {
+                return Err(TransactionError::Variable(crate::VariableError::new(
+                    crate::RegisteredLogdataShapeError,
+                )));
+            }
+            if let Some(values) = provider
+                .try_resolve_borrowed_values_with_context(&canonical, request, context)
+                .map_err(TransactionError::Variable)?
+            {
+                if values.len() > 1 || values.iter().any(|value| value.key.is_some()) {
+                    return Err(TransactionError::Variable(crate::VariableError::new(
+                        crate::RegisteredLogdataShapeError,
+                    )));
+                }
+                if let Some(value) = values.first() {
+                    output.extend_from_slice(&value.value);
+                }
+            }
+            pending = end + 1;
+        }
+        scan = end + 1;
+    }
+    output.extend(native(&input[pending..])?);
+    Ok(output)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -3470,6 +3553,7 @@ mod tests {
                 message: None,
                 action_update_message: None,
                 logdata: None,
+                logdata_variables: Default::default(),
                 action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
@@ -3505,6 +3589,7 @@ mod tests {
                 message: None,
                 action_update_message: None,
                 logdata: None,
+                logdata_variables: Default::default(),
                 action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
@@ -3540,6 +3625,7 @@ mod tests {
                 message: None,
                 action_update_message: None,
                 logdata: None,
+                logdata_variables: Default::default(),
                 action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
@@ -3709,6 +3795,7 @@ mod tests {
             message: None,
             action_update_message: None,
             logdata: None,
+            logdata_variables: Default::default(),
             action_update_logdata: None,
             tags: Vec::new(),
             version: None,

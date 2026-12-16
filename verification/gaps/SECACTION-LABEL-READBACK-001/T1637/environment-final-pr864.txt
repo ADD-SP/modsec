@@ -1,0 +1,20 @@
+Wed Dec 16 08:35:16 UTC 2026
+Linux 6d5954d25625 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+g++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+88a355856b866cc67c342306065e2f367595ad234224377f75e96d52a971499f  verification/gaps/SECACTION-LABEL-READBACK-001/T1637/bin/native
+3637a14403864e3cf77cf4d143c2c359a488ea58dbe7012108fecfc6775b7388  verification/gaps/SECACTION-LABEL-READBACK-001/T1637/bin/rust-final
+Engine source:
+11519384784a898bd79ba2a4f6c78c37b934000b
+RUSTFLAGS=-D warnings, locked offline; separate CARGO_TARGET_DIR=target-final-115193

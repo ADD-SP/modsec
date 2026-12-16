@@ -1,0 +1,33 @@
+RUST modsec=0.1.0 revision=40053c237bb0751ea4a1d1b4020f764e2fd68432 route=composed
+INPUT path="fixtures/comments-blanks.conf" origin="fixtures/comments-blanks.conf" bytes=344
+LOAD accept
+RULE id=1745201 label=Rule(RuleLabel { phase: 1, message: Some("before-MANGO"), logdata: Some("%{MATCHED_VAR}"), tags: [], version: None, revision: None }) origin=Some(RuleOrigin { path: "fixtures/comments-blanks.conf", line: 5 })
+RULE id=1745202 label=Rule(RuleLabel { phase: 1, message: Some("after-mango"), logdata: Some("%{MATCHED_VAR}"), tags: [], version: None, revision: None }) origin=Some(RuleOrigin { path: "fixtures/comments-blanks.conf", line: 9 })
+TX 0 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HOST id=1745201 msg="before-MANGO" data="MANGO"
+HOST id=1745202 msg="after-mango" data="mango"
+HEADERS Continue
+COUNTS host=2 retained=2
+RETAINED id=1745201 origin="fixtures/comments-blanks.conf" line=5 msg="before-MANGO" data="MANGO"
+CONTEXT occurrence=0 phase=1 decision=Ordinary status=None
+RETAINED id=1745202 origin="fixtures/comments-blanks.conf" line=9 msg="after-mango" data="mango"
+CONTEXT occurrence=1 phase=1 decision=Ordinary status=None
+TX 1 method=LYCHEE uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HEADERS Continue
+COUNTS host=0 retained=0
+TX 2 method=GUAVA uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HEADERS Continue
+COUNTS host=0 retained=0
+TX 3 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HOST id=1745201 msg="before-MANGO" data="MANGO"
+HOST id=1745202 msg="after-mango" data="mango"
+HEADERS Continue
+COUNTS host=2 retained=2
+RETAINED id=1745201 origin="fixtures/comments-blanks.conf" line=5 msg="before-MANGO" data="MANGO"
+CONTEXT occurrence=0 phase=1 decision=Ordinary status=None
+RETAINED id=1745202 origin="fixtures/comments-blanks.conf" line=9 msg="after-mango" data="mango"
+CONTEXT occurrence=1 phase=1 decision=Ordinary status=None

@@ -1,0 +1,25 @@
+Reference release: v3.0.17; local archive provenance per mission Appendix A.
+Local reference license: Apache-2.0; LICENSE starts:                                  Apache License
+Unmodified archive member src/rule_with_operator.cc ba22f78af3075e4dd4cabcb8c24d125b8b2a7b6ec9941d3763f56a1a82b072a4
+Unmodified archive member src/rule_with_actions.cc 11470c9a9e68fa6ae35cd5586c15138313e67429c06ca2607abf487f12aae8ca
+Unmodified archive member src/transaction.cc c67ae4dd9f4473a2d8c53a3750d850fc418085c1292464ffee4a73f0f765a60b
+Unmodified archive member src/operators/str_eq.cc d94e3d2c6e271b837d898f6ebb8e7824881824c4600206253d1165aeb9d19042
+Unmodified archive member src/run_time_string.cc 891552be5f9cc0d86becd2e48e812d0611cb3b37efb90b2a7817ce7eadf1312a
+Unmodified archive member headers/modsecurity/transaction.h a025c9e233e2fd2f7fefc7bcaaaff62e938095a3f34acdce2859f98323b71691
+Unmodified archive member LICENSE c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+Unmodified archive member CHANGES 18ee0117f63eabd164c684de5235d2eb5df5be03083b8d7bc71b7c11e45c864c
+Offline published advisory identifier check: local release CHANGES only; not a claim of current remote advisory completeness. No network, advisory reproduction, security testing or production dependency added.
+CVE-2025-27110
+CVE-2026-30923
+CVE-2026-42268
+CVE-2026-52747
+CVE-2026-52761
+GHSA-2vqc-36qp-ccmw
+GHSA-4j47-8qcr-jf59
+GHSA-5m93-4h75-3p2w
+GHSA-5pww-8rfg-9crf
+GHSA-cxqf-vgrr-xxrv
+GHSA-jx3r-phvx-2jmj
+GHSA-qrch-pjfr-9g47
+GHSA-vmg8-j66p-vgvw
+No Rust dependency, lockfile or production FFI change; Rust release-age checks are not applicable to this measurement bundle.

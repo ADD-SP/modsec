@@ -1,0 +1,90 @@
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling jobserver v0.1.32
+   Compiling shlex v1.3.0
+   Compiling find-msvc-tools v0.1.5
+   Compiling cc v1.2.40
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling syn v2.0.119
+   Compiling beef v0.5.2
+   Compiling cfg-if v1.0.5
+   Compiling fnv v1.0.7
+   Compiling lazy_static v1.5.1
+   Compiling regex-syntax v0.8.12
+   Compiling cfg_aliases v0.2.2
+   Compiling nix v0.29.0
+   Compiling logos-codegen v0.14.4
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling peg-macros v0.8.4
+   Compiling logos-derive v0.14.4
+   Compiling modsec v0.1.0 (/tmp/modsec-prechain/crates/modsec)
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling cpufeatures v0.3.1
+   Compiling sha1 v0.11.0
+   Compiling pcre2 v0.2.11
+   Compiling peg v0.8.4
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling tz-rs v0.7.3
+   Compiling roxmltree v0.20.0
+   Compiling json-event-parser v0.3.0
+    Finished `test` profile [unoptimized] target(s) in 16.69s
+     Running tests/dynamic_string_operands.rs (/tmp/modsec-prechain-target/debug/build/modsec/e0cef158306bbb6c/out/dynamic_string_operands-e0cef158306bbb6c)
+
+running 11 tests
+test absent_non_tx_operand_reference_still_errors ... ok
+test absent_tx_operand_boundary_matches_explicit_empty_value ... ok
+test absent_tx_operand_expands_empty_only_during_request_matching ... ok
+test chain_matched_name_operand_uses_latest_candidate_name ... FAILED
+test missing_and_empty_tx_macros_follow_byte_expansion_and_negation ... ok
+test chain_operand_uses_latest_transformed_link_and_is_chain_local ... FAILED
+test request_method_macro_expands_in_dynamic_string_operand ... ok
+test public_word_and_strmatch_operators_support_negation_and_dynamic_rhs ... ok
+test request_string_operands_expand_current_transaction_tx_bytes ... ok
+test shared_native_three_link_fixture_runs_unchanged_in_rust ... FAILED
+test successful_chain_continuation_expands_prior_match_value ... FAILED
+
+failures:
+
+---- chain_matched_name_operand_uses_latest_candidate_name stdout ----
+
+thread 'chain_matched_name_operand_uses_latest_candidate_name' (24587) panicked at crates/modsec/tests/dynamic_string_operands.rs:245:49:
+called `Result::unwrap()` on an `Err` value: State(MissingVariable("MATCHED_VAR_NAME"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- chain_operand_uses_latest_transformed_link_and_is_chain_local stdout ----
+
+thread 'chain_operand_uses_latest_transformed_link_and_is_chain_local' (24588) panicked at crates/modsec/tests/dynamic_string_operands.rs:205:5:
+assertion `left == right` failed
+  left: None
+ right: Some([109, 97, 116, 99, 104, 101, 100])
+
+---- shared_native_three_link_fixture_runs_unchanged_in_rust stdout ----
+
+thread 'shared_native_three_link_fixture_runs_unchanged_in_rust' (24593) panicked at crates/modsec/tests/dynamic_string_operands.rs:272:49:
+called `Result::unwrap()` on an `Err` value: State(MissingVariable("MATCHED_VAR"))
+
+---- successful_chain_continuation_expands_prior_match_value stdout ----
+
+thread 'successful_chain_continuation_expands_prior_match_value' (24594) panicked at crates/modsec/tests/dynamic_string_operands.rs:181:45:
+called `Result::unwrap()` on an `Err` value: State(MissingVariable("MATCHED_VAR"))
+
+
+failures:
+    chain_matched_name_operand_uses_latest_candidate_name
+    chain_operand_uses_latest_transformed_link_and_is_chain_local
+    shared_native_three_link_fixture_runs_unchanged_in_rust
+    successful_chain_continuation_expands_prior_match_value
+
+test result: FAILED. 7 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p modsec --test dynamic_string_operands`

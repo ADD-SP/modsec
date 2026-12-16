@@ -1,0 +1,50 @@
+diff --git a/crates/modsec/src/fields.rs b/crates/modsec/src/fields.rs
+index 86207639..3068925a 100644
+--- a/crates/modsec/src/fields.rs
++++ b/crates/modsec/src/fields.rs
+@@ -99,6 +99,7 @@ pub struct Request<'a> {
+     multipart_file_sizes: Option<&'a [(Vec<u8>, usize)]>,
+     request_body: Option<&'a [u8]>,
+     response_headers: Option<&'a [Header<'a>]>,
++    response_content_type: Option<&'a [u8]>,
+     response_body: Option<&'a [u8]>,
+     response_status: Option<u16>,
+     response_protocol: Option<&'a [u8]>,
+@@ -132,6 +133,7 @@ impl<'a> Request<'a> {
+             multipart_file_sizes: None,
+             request_body: None,
+             response_headers: None,
++            response_content_type: None,
+             response_body: None,
+             response_status: None,
+             response_protocol: None,
+@@ -317,6 +319,9 @@ impl<'a> Request<'a> {
+     /// Attach response headers in caller order, preserving duplicate fields.
+     pub fn with_response_headers(mut self, headers: &'a [Header<'a>]) -> Self {
+         self.response_headers = Some(headers);
++        self.response_content_type = headers.iter()
++            .rfind(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
++            .map(|header| header.value.split(|byte| *byte == b';').next().unwrap_or_default());
+         self
+     }
+ 
+@@ -462,18 +467,7 @@ impl<'a> Request<'a> {
+     /// members remain available through `response_headers`; the scalar uses
+     /// the last matching field, as does the v3.0.17 public transaction API.
+     pub(crate) fn response_content_type(&self) -> Option<&'a [u8]> {
+-        self.response_headers.and_then(|headers| {
+-            headers
+-                .iter()
+-                .rfind(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+-                .map(|header| {
+-                    header
+-                        .value
+-                        .split(|byte| *byte == b';')
+-                        .next()
+-                        .unwrap_or_default()
+-                })
+-        })
++        self.response_content_type
+     }
+ 
+     /// Response body bytes, or `None` when not supplied.

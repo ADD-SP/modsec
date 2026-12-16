@@ -1,0 +1,8 @@
+e931c839cc800359b485c5e65353a128b7b7b664b5108040d813e886e3f12b08  /tmp/t1698-native/fixtures/action-empty.conf
+7d86dde851295a773163564a3c647d6e05cb3b21a2a701e789ba9ea82530834e  /tmp/t1698-native/fixtures/action-named.conf
+61664bb876cddfff08618fa3d33f904d0606b5ad159c627d8a985c0e73bffc63  /tmp/t1698-native/fixtures/action-no-assignment.conf
+3220fae9cd70a7c8955a592186fb7d513dbb01f6ea76b8d4e56e6e1f8c70ce94  /tmp/t1698-native/fixtures/conditional-empty.conf
+4889f638535054388f4ea5bd80c2a2d4cfba43462422068d836fbd1efed0f30b  /tmp/t1698-native/fixtures/conditional-named.conf
+3f693de78e4a9ca32b66db0d52159af02c1a9e599604134e138939c6747ee862  /tmp/t1698-native/fixtures/minimal-empty.conf
+69143bba43e5a1c2360e690153f75193f4cca91518730e3a6973422831cebd8e  /tmp/t1698-native/fixtures/public-7764104556-empty.conf
+00e4115f54ba3d8f5be5826849d4612fe2b28eefb77127cc598d85aa38e2195e  /tmp/t1698-native/fixtures/transactions.txt

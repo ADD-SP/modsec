@@ -1,0 +1,27 @@
+RUST modsec=0.1.0 revision=40053c237bb0751ea4a1d1b4020f764e2fd68432 route=composed
+INPUT path="fixtures/no-trailing.conf" origin="fixtures/no-trailing.conf" bytes=140
+INPUT path="fixtures/lowercase.conf" origin="fixtures/lowercase.conf" bytes=48
+LOAD accept
+RULE id=1745601 label=Rule(RuleLabel { phase: 1, message: Some("no-trailing-MANGO"), logdata: Some("%{MATCHED_VAR}"), tags: [], version: None, revision: None }) origin=Some(RuleOrigin { path: "fixtures/no-trailing.conf", line: 2 })
+TX 0 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HOST id=1745601 msg="no-trailing-MANGO" data="MANGO"
+HEADERS Continue
+COUNTS host=1 retained=1
+RETAINED id=1745601 origin="fixtures/no-trailing.conf" line=2 msg="no-trailing-MANGO" data="MANGO"
+CONTEXT occurrence=0 phase=1 decision=Ordinary status=None
+TX 1 method=LYCHEE uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HEADERS Continue
+COUNTS host=0 retained=0
+TX 2 method=GUAVA uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HEADERS Continue
+COUNTS host=0 retained=0
+TX 3 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HOST id=1745601 msg="no-trailing-MANGO" data="MANGO"
+HEADERS Continue
+COUNTS host=1 retained=1
+RETAINED id=1745601 origin="fixtures/no-trailing.conf" line=2 msg="no-trailing-MANGO" data="MANGO"
+CONTEXT occurrence=0 phase=1 decision=Ordinary status=None

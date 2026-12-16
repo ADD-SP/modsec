@@ -1,0 +1,26 @@
+NATIVE ModSecurity v3.0.17 (Linux)
+LOAD path="fixtures/crlf.conf" origin="repeated-fruit.conf" bytes=322 result=2 error=""
+TX 0 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION 1
+URI 1
+HOST id=1745401 origin="repeated-fruit.conf" line=4 msg="crlf-MANGO" data="MANGO"
+HOST id=1745402 origin="repeated-fruit.conf" line=6 msg="crlf-mango" data="mango"
+HEADERS 1 host=2 retained=2
+RETAINED id=1745401 origin="repeated-fruit.conf" line=4 msg="crlf-MANGO" data="MANGO"
+RETAINED id=1745402 origin="repeated-fruit.conf" line=6 msg="crlf-mango" data="mango"
+TX 1 method=LYCHEE uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION 1
+URI 1
+HEADERS 1 host=0 retained=0
+TX 2 method=GUAVA uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION 1
+URI 1
+HEADERS 1 host=0 retained=0
+TX 3 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION 1
+URI 1
+HOST id=1745401 origin="repeated-fruit.conf" line=4 msg="crlf-MANGO" data="MANGO"
+HOST id=1745402 origin="repeated-fruit.conf" line=6 msg="crlf-mango" data="mango"
+HEADERS 1 host=2 retained=2
+RETAINED id=1745401 origin="repeated-fruit.conf" line=4 msg="crlf-MANGO" data="MANGO"
+RETAINED id=1745402 origin="repeated-fruit.conf" line=6 msg="crlf-mango" data="mango"

@@ -1,0 +1,3 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running `/tmp/tx-target-prior/debug/examples/t1698_pair /tmp/tx-pair/paired/../t1698-native/fixtures/minimal-empty.conf /tmp/tx-pair/paired/../t1698-native/fixtures/transactions.txt`
+Error: LoadError { line: 5, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }

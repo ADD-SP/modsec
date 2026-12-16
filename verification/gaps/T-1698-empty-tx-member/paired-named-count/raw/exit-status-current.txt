@@ -1,0 +1,7 @@
+current action-empty exit=0
+current action-named exit=0
+current action-no-assignment exit=0
+current conditional-empty exit=0
+current conditional-named exit=0
+current minimal-empty exit=0
+current public-7764104556-empty exit=0

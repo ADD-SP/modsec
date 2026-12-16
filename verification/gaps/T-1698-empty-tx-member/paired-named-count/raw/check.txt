@@ -1,0 +1,1 @@
+PASS: 7 same-file configs x 3 transactions; corrected Rust/native messages match; prior empty-assignment failures and controls asserted

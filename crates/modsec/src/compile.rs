@@ -563,6 +563,7 @@ pub(super) fn compile(
     let mut explicit_message_ids = std::collections::HashSet::new();
     let mut explicit_severity_ids = std::collections::HashSet::new();
     let mut explicit_logdata_ids = std::collections::HashSet::new();
+    let mut explicit_log_ids = std::collections::HashSet::new();
     let mut ids = std::collections::HashSet::new();
     let mut phase_defaults: [Option<(crate::defaults::DefaultAction, crate::defaults::Metadata)>;
         5] = std::array::from_fn(|_| None);
@@ -647,6 +648,7 @@ pub(super) fn compile(
                     message: None,
                     action_update_message: None,
                     logdata: None,
+                    logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags: Vec::new(),
                     version: None,
@@ -696,7 +698,6 @@ pub(super) fn compile(
                             | "RESPONSE_CONTENT_LENGTH"
                             | "RESPONSE_HEADERS"
                             | "RESPONSE_HEADERS_NAMES"
-                            | "RESPONSE_HEADERS_COUNT"
                             | "UNIQUE_ID"
                             | "REMOTE_ADDR"
                             | "REMOTE_HOST"
@@ -969,6 +970,7 @@ pub(super) fn compile(
                 let mut severity = None;
                 let mut updated_tags = Vec::new();
                 let mut logdata = None;
+                let mut updated_log = None;
                 let mut updated_transformations = Vec::new();
                 let mut reset_updated_transformations = false;
                 for entry in parsed {
@@ -1001,6 +1003,16 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
                         logdata = Some(value.to_owned());
+                    } else if entry.name.eq_ignore_ascii_case("log") {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "log takes no argument"));
+                        }
+                        updated_log = Some(true);
+                    } else if entry.name.eq_ignore_ascii_case("nolog") {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "nolog takes no argument"));
+                        }
+                        updated_log = Some(false);
                     } else if entry.name.eq_ignore_ascii_case("t") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
                         if value.eq_ignore_ascii_case("none") {
@@ -1033,6 +1045,7 @@ pub(super) fn compile(
                     severity,
                     updated_tags,
                     logdata,
+                    updated_log,
                 ));
             }
             Statement::Action { actions, line } => {
@@ -1040,6 +1053,7 @@ pub(super) fn compile(
                 let mut id = None;
                 let mut phase = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
+                let mut explicit_log = false;
                 // Keep the explicitly requested audit policy as message
                 // metadata; audit actions also change message retention below.
                 let mut audit_logging = None;
@@ -1077,19 +1091,23 @@ pub(super) fn compile(
                         // used by SecRule.
                     } else if action == "log" {
                         log = true;
+                        explicit_log = true;
                     } else if action == "nolog" {
                         log = false;
+                        explicit_log = true;
                     } else if action == "auditlog" {
                         if entry.argument.is_some() {
                             return Err(LoadError::new(line, "auditlog takes no argument"));
                         }
                         log = true;
+                        explicit_log = true;
                         audit_logging = Some(true);
                     } else if action == "noauditlog" {
                         if entry.argument.is_some() {
                             return Err(LoadError::new(line, "noauditlog takes no argument"));
                         }
                         log = false;
+                        explicit_log = true;
                         audit_logging = Some(false);
                     } else if action.eq_ignore_ascii_case("msg") {
                         if argument == Some("") {
@@ -1390,12 +1408,29 @@ pub(super) fn compile(
                 // of SecDefaultAction declarations; those defaults affect actions,
                 // not scheduling.
                 let phase = phase.unwrap_or(1);
+                // SecAction does not inherit the default action's executable
+                // actions, but its log decision does inherit unless explicitly
+                // overridden. This mirrors SecRule's declaration-time default
+                // selection while leaving action updates and callbacks intact.
+                if !explicit_log
+                    && let Some((default, _)) = phase_defaults
+                        .get(phase.saturating_sub(1) as usize)
+                        .and_then(Option::as_ref)
+                {
+                    log = default.log;
+                }
                 // v3.0.17 does not apply the SecRule ID uniqueness check to
                 // SecAction declarations. In particular, repeated includes
                 // containing SecAction retain both actions; the `ids` set is
                 // populated and checked only for conditional SecRule entries.
                 if id == 0 || !(0..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
+                }
+                if explicit_log {
+                    explicit_log_ids.insert(id);
+                }
+                if logdata.is_some() {
+                    explicit_logdata_ids.insert(id);
                 }
                 rules.push(Rule {
                     condition: RuleCondition::Always,
@@ -1410,6 +1445,7 @@ pub(super) fn compile(
                     message,
                     action_update_message: None,
                     logdata,
+                    logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags,
                     version,
@@ -2515,7 +2551,6 @@ pub(super) fn compile(
                                     | "RESPONSE_BODY"
                                     | "RESPONSE_HEADERS"
                                     | "RESPONSE_HEADERS_NAMES"
-                                    | "RESPONSE_HEADERS_COUNT"
                                     | "UNIQUE_ID"
                                     | "REMOTE_ADDR"
                                     | "REMOTE_HOST"
@@ -2813,6 +2848,9 @@ pub(super) fn compile(
                 if message.is_some() {
                     explicit_message_ids.insert(id);
                 }
+                if explicit_log {
+                    explicit_log_ids.insert(id);
+                }
                 if severity.is_some() {
                     explicit_severity_ids.insert(id);
                 }
@@ -2843,6 +2881,7 @@ pub(super) fn compile(
                     }),
                     action_update_message: None,
                     logdata,
+                    logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags: effective_tags,
                     version,
@@ -2870,7 +2909,7 @@ pub(super) fn compile(
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata) in
+    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata, log) in
         action_updates
     {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
@@ -2879,6 +2918,13 @@ pub(super) fn compile(
         }
         updated.extend(transformations);
         if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
+            // Declared log/nolog actions take precedence. Updates can change
+            // the default logging setting when no explicit declaration exists.
+            if !explicit_log_ids.contains(&rule_id)
+                && let Some(log) = log
+            {
+                rule.log = log;
+            }
             if let Some(severity) = severity.as_ref() {
                 rule.severity_updates.push(severity.clone());
             }
@@ -3133,6 +3179,38 @@ pub(super) fn compile(
             let mut effective_tags = metadata.tags.clone();
             effective_tags.append(&mut rule.tags);
             rule.tags = effective_tags;
+        }
+    }
+    for rule in &mut grouped {
+        if let Some(text) = rule
+            .action_update_logdata
+            .as_ref()
+            .or(rule.logdata.as_ref())
+        {
+            let mut rest = text.as_str();
+            while let Some(start) = rest.find("%{") {
+                let after = &rest[start + 2..];
+                let Some(end) = after.find('}') else { break };
+                let selector = &after[..end];
+                if let Some(provider) = variables.get(selector) {
+                    if matches!(rule.condition, RuleCondition::All(_)) {
+                        return Err(LoadError::new(
+                            1,
+                            "registered logdata macros do not support chains",
+                        ));
+                    }
+                    rule.logdata_variables
+                        .insert(selector.to_ascii_uppercase(), provider);
+                } else if let Some((base, _)) = selector.split_once([':', '.'])
+                    && let Some(provider) = variables.get(base)
+                {
+                    // Preserve prior compile-time admission for registered keyed forms;
+                    // runtime reports the unsupported consumer shape explicitly.
+                    rule.logdata_variables
+                        .insert(selector.to_ascii_uppercase(), provider);
+                }
+                rest = &after[end + 1..];
+            }
         }
     }
     Ok(CompiledRules {

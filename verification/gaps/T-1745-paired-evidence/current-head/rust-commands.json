@@ -1,0 +1,2306 @@
+[
+  {
+    "key": "before-composed-minimal-shared",
+    "version": "before",
+    "route": "composed",
+    "case": "minimal",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-minimal-path",
+    "version": "before",
+    "route": "composed",
+    "case": "minimal",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-minimal-joined-shared",
+    "version": "before",
+    "route": "composed",
+    "case": "minimal-joined",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/minimal-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-minimal-joined-path",
+    "version": "before",
+    "route": "composed",
+    "case": "minimal-joined",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/minimal-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-early-late-shared",
+    "version": "before",
+    "route": "composed",
+    "case": "early-late",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/early-late.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-early-late-path",
+    "version": "before",
+    "route": "composed",
+    "case": "early-late",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/early-late.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-comments-blanks-shared",
+    "version": "before",
+    "route": "composed",
+    "case": "comments-blanks",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/comments-blanks.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-comments-blanks-path",
+    "version": "before",
+    "route": "composed",
+    "case": "comments-blanks",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/comments-blanks.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-continued-shared",
+    "version": "before",
+    "route": "composed",
+    "case": "continued",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/continued.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-continued-path",
+    "version": "before",
+    "route": "composed",
+    "case": "continued",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/continued.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-crlf-shared",
+    "version": "before",
+    "route": "composed",
+    "case": "crlf",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/crlf.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-crlf-path",
+    "version": "before",
+    "route": "composed",
+    "case": "crlf",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/crlf.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-default-first-shared",
+    "version": "before",
+    "route": "composed",
+    "case": "default-first",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-default-first-path",
+    "version": "before",
+    "route": "composed",
+    "case": "default-first",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-default-last-shared",
+    "version": "before",
+    "route": "composed",
+    "case": "default-last",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-default-last-path",
+    "version": "before",
+    "route": "composed",
+    "case": "default-last",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-defaults-around-shared",
+    "version": "before",
+    "route": "composed",
+    "case": "defaults-around",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-defaults-around-path",
+    "version": "before",
+    "route": "composed",
+    "case": "defaults-around",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-defaults-after-shared",
+    "version": "before",
+    "route": "composed",
+    "case": "defaults-after",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-defaults-after-path",
+    "version": "before",
+    "route": "composed",
+    "case": "defaults-after",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-no-trailing-shared",
+    "version": "before",
+    "route": "composed",
+    "case": "no-trailing",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-no-trailing-path",
+    "version": "before",
+    "route": "composed",
+    "case": "no-trailing",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-duplicate-joined-shared",
+    "version": "before",
+    "route": "composed",
+    "case": "duplicate-joined",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-composed-duplicate-joined-path",
+    "version": "before",
+    "route": "composed",
+    "case": "duplicate-joined",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-minimal-shared",
+    "version": "before",
+    "route": "legacy",
+    "case": "minimal",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-minimal-path",
+    "version": "before",
+    "route": "legacy",
+    "case": "minimal",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-minimal-joined-shared",
+    "version": "before",
+    "route": "legacy",
+    "case": "minimal-joined",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/minimal-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-minimal-joined-path",
+    "version": "before",
+    "route": "legacy",
+    "case": "minimal-joined",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/minimal-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-early-late-shared",
+    "version": "before",
+    "route": "legacy",
+    "case": "early-late",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/early-late.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-early-late-path",
+    "version": "before",
+    "route": "legacy",
+    "case": "early-late",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/early-late.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-comments-blanks-shared",
+    "version": "before",
+    "route": "legacy",
+    "case": "comments-blanks",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/comments-blanks.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-comments-blanks-path",
+    "version": "before",
+    "route": "legacy",
+    "case": "comments-blanks",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/comments-blanks.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-continued-shared",
+    "version": "before",
+    "route": "legacy",
+    "case": "continued",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/continued.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-continued-path",
+    "version": "before",
+    "route": "legacy",
+    "case": "continued",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/continued.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-crlf-shared",
+    "version": "before",
+    "route": "legacy",
+    "case": "crlf",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/crlf.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-crlf-path",
+    "version": "before",
+    "route": "legacy",
+    "case": "crlf",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/crlf.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-default-first-shared",
+    "version": "before",
+    "route": "legacy",
+    "case": "default-first",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-default-first-path",
+    "version": "before",
+    "route": "legacy",
+    "case": "default-first",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-default-last-shared",
+    "version": "before",
+    "route": "legacy",
+    "case": "default-last",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-default-last-path",
+    "version": "before",
+    "route": "legacy",
+    "case": "default-last",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-defaults-around-shared",
+    "version": "before",
+    "route": "legacy",
+    "case": "defaults-around",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-defaults-around-path",
+    "version": "before",
+    "route": "legacy",
+    "case": "defaults-around",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-defaults-after-shared",
+    "version": "before",
+    "route": "legacy",
+    "case": "defaults-after",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-defaults-after-path",
+    "version": "before",
+    "route": "legacy",
+    "case": "defaults-after",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-no-trailing-shared",
+    "version": "before",
+    "route": "legacy",
+    "case": "no-trailing",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-no-trailing-path",
+    "version": "before",
+    "route": "legacy",
+    "case": "no-trailing",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-duplicate-joined-shared",
+    "version": "before",
+    "route": "legacy",
+    "case": "duplicate-joined",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-legacy-duplicate-joined-path",
+    "version": "before",
+    "route": "legacy",
+    "case": "duplicate-joined",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-minimal-shared",
+    "version": "before",
+    "route": "stream",
+    "case": "minimal",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-minimal-path",
+    "version": "before",
+    "route": "stream",
+    "case": "minimal",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-minimal-joined-shared",
+    "version": "before",
+    "route": "stream",
+    "case": "minimal-joined",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/minimal-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-minimal-joined-path",
+    "version": "before",
+    "route": "stream",
+    "case": "minimal-joined",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/minimal-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-early-late-shared",
+    "version": "before",
+    "route": "stream",
+    "case": "early-late",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/early-late.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-early-late-path",
+    "version": "before",
+    "route": "stream",
+    "case": "early-late",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/early-late.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-comments-blanks-shared",
+    "version": "before",
+    "route": "stream",
+    "case": "comments-blanks",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/comments-blanks.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-comments-blanks-path",
+    "version": "before",
+    "route": "stream",
+    "case": "comments-blanks",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/comments-blanks.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-continued-shared",
+    "version": "before",
+    "route": "stream",
+    "case": "continued",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/continued.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-continued-path",
+    "version": "before",
+    "route": "stream",
+    "case": "continued",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/continued.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-crlf-shared",
+    "version": "before",
+    "route": "stream",
+    "case": "crlf",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/crlf.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-crlf-path",
+    "version": "before",
+    "route": "stream",
+    "case": "crlf",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/crlf.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-default-first-shared",
+    "version": "before",
+    "route": "stream",
+    "case": "default-first",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-default-first-path",
+    "version": "before",
+    "route": "stream",
+    "case": "default-first",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-default-last-shared",
+    "version": "before",
+    "route": "stream",
+    "case": "default-last",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-default-last-path",
+    "version": "before",
+    "route": "stream",
+    "case": "default-last",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-defaults-around-shared",
+    "version": "before",
+    "route": "stream",
+    "case": "defaults-around",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-defaults-around-path",
+    "version": "before",
+    "route": "stream",
+    "case": "defaults-around",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-defaults-after-shared",
+    "version": "before",
+    "route": "stream",
+    "case": "defaults-after",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-defaults-after-path",
+    "version": "before",
+    "route": "stream",
+    "case": "defaults-after",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-no-trailing-shared",
+    "version": "before",
+    "route": "stream",
+    "case": "no-trailing",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-no-trailing-path",
+    "version": "before",
+    "route": "stream",
+    "case": "no-trailing",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-duplicate-joined-shared",
+    "version": "before",
+    "route": "stream",
+    "case": "duplicate-joined",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "before-stream-duplicate-joined-path",
+    "version": "before",
+    "route": "stream",
+    "case": "duplicate-joined",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-before/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-minimal-shared",
+    "version": "after",
+    "route": "composed",
+    "case": "minimal",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-minimal-path",
+    "version": "after",
+    "route": "composed",
+    "case": "minimal",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-minimal-joined-shared",
+    "version": "after",
+    "route": "composed",
+    "case": "minimal-joined",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/minimal-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-minimal-joined-path",
+    "version": "after",
+    "route": "composed",
+    "case": "minimal-joined",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/minimal-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-early-late-shared",
+    "version": "after",
+    "route": "composed",
+    "case": "early-late",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/early-late.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-early-late-path",
+    "version": "after",
+    "route": "composed",
+    "case": "early-late",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/early-late.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-comments-blanks-shared",
+    "version": "after",
+    "route": "composed",
+    "case": "comments-blanks",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/comments-blanks.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-comments-blanks-path",
+    "version": "after",
+    "route": "composed",
+    "case": "comments-blanks",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/comments-blanks.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-continued-shared",
+    "version": "after",
+    "route": "composed",
+    "case": "continued",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/continued.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-continued-path",
+    "version": "after",
+    "route": "composed",
+    "case": "continued",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/continued.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-crlf-shared",
+    "version": "after",
+    "route": "composed",
+    "case": "crlf",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/crlf.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-crlf-path",
+    "version": "after",
+    "route": "composed",
+    "case": "crlf",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/crlf.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-default-first-shared",
+    "version": "after",
+    "route": "composed",
+    "case": "default-first",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-default-first-path",
+    "version": "after",
+    "route": "composed",
+    "case": "default-first",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-default-last-shared",
+    "version": "after",
+    "route": "composed",
+    "case": "default-last",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-default-last-path",
+    "version": "after",
+    "route": "composed",
+    "case": "default-last",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-defaults-around-shared",
+    "version": "after",
+    "route": "composed",
+    "case": "defaults-around",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-defaults-around-path",
+    "version": "after",
+    "route": "composed",
+    "case": "defaults-around",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-defaults-after-shared",
+    "version": "after",
+    "route": "composed",
+    "case": "defaults-after",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-defaults-after-path",
+    "version": "after",
+    "route": "composed",
+    "case": "defaults-after",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-no-trailing-shared",
+    "version": "after",
+    "route": "composed",
+    "case": "no-trailing",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-no-trailing-path",
+    "version": "after",
+    "route": "composed",
+    "case": "no-trailing",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-duplicate-joined-shared",
+    "version": "after",
+    "route": "composed",
+    "case": "duplicate-joined",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "composed",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-composed-duplicate-joined-path",
+    "version": "after",
+    "route": "composed",
+    "case": "duplicate-joined",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "composed",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-minimal-shared",
+    "version": "after",
+    "route": "legacy",
+    "case": "minimal",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-minimal-path",
+    "version": "after",
+    "route": "legacy",
+    "case": "minimal",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-minimal-joined-shared",
+    "version": "after",
+    "route": "legacy",
+    "case": "minimal-joined",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/minimal-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-minimal-joined-path",
+    "version": "after",
+    "route": "legacy",
+    "case": "minimal-joined",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/minimal-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-early-late-shared",
+    "version": "after",
+    "route": "legacy",
+    "case": "early-late",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/early-late.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-early-late-path",
+    "version": "after",
+    "route": "legacy",
+    "case": "early-late",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/early-late.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-comments-blanks-shared",
+    "version": "after",
+    "route": "legacy",
+    "case": "comments-blanks",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/comments-blanks.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-comments-blanks-path",
+    "version": "after",
+    "route": "legacy",
+    "case": "comments-blanks",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/comments-blanks.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-continued-shared",
+    "version": "after",
+    "route": "legacy",
+    "case": "continued",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/continued.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-continued-path",
+    "version": "after",
+    "route": "legacy",
+    "case": "continued",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/continued.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-crlf-shared",
+    "version": "after",
+    "route": "legacy",
+    "case": "crlf",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/crlf.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-crlf-path",
+    "version": "after",
+    "route": "legacy",
+    "case": "crlf",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/crlf.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-default-first-shared",
+    "version": "after",
+    "route": "legacy",
+    "case": "default-first",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-default-first-path",
+    "version": "after",
+    "route": "legacy",
+    "case": "default-first",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-default-last-shared",
+    "version": "after",
+    "route": "legacy",
+    "case": "default-last",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-default-last-path",
+    "version": "after",
+    "route": "legacy",
+    "case": "default-last",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-defaults-around-shared",
+    "version": "after",
+    "route": "legacy",
+    "case": "defaults-around",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-defaults-around-path",
+    "version": "after",
+    "route": "legacy",
+    "case": "defaults-around",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-defaults-after-shared",
+    "version": "after",
+    "route": "legacy",
+    "case": "defaults-after",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-defaults-after-path",
+    "version": "after",
+    "route": "legacy",
+    "case": "defaults-after",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-no-trailing-shared",
+    "version": "after",
+    "route": "legacy",
+    "case": "no-trailing",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-no-trailing-path",
+    "version": "after",
+    "route": "legacy",
+    "case": "no-trailing",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-duplicate-joined-shared",
+    "version": "after",
+    "route": "legacy",
+    "case": "duplicate-joined",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "legacy",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-legacy-duplicate-joined-path",
+    "version": "after",
+    "route": "legacy",
+    "case": "duplicate-joined",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "legacy",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-minimal-shared",
+    "version": "after",
+    "route": "stream",
+    "case": "minimal",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-minimal-path",
+    "version": "after",
+    "route": "stream",
+    "case": "minimal",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/minimal-rule.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-minimal-joined-shared",
+    "version": "after",
+    "route": "stream",
+    "case": "minimal-joined",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/minimal-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-minimal-joined-path",
+    "version": "after",
+    "route": "stream",
+    "case": "minimal-joined",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/minimal-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-early-late-shared",
+    "version": "after",
+    "route": "stream",
+    "case": "early-late",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/early-late.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-early-late-path",
+    "version": "after",
+    "route": "stream",
+    "case": "early-late",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/early-late.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-comments-blanks-shared",
+    "version": "after",
+    "route": "stream",
+    "case": "comments-blanks",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/comments-blanks.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-comments-blanks-path",
+    "version": "after",
+    "route": "stream",
+    "case": "comments-blanks",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/comments-blanks.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-continued-shared",
+    "version": "after",
+    "route": "stream",
+    "case": "continued",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/continued.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-continued-path",
+    "version": "after",
+    "route": "stream",
+    "case": "continued",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/continued.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-crlf-shared",
+    "version": "after",
+    "route": "stream",
+    "case": "crlf",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/crlf.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-crlf-path",
+    "version": "after",
+    "route": "stream",
+    "case": "crlf",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/crlf.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-default-first-shared",
+    "version": "after",
+    "route": "stream",
+    "case": "default-first",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-default-first-path",
+    "version": "after",
+    "route": "stream",
+    "case": "default-first",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-default-last-shared",
+    "version": "after",
+    "route": "stream",
+    "case": "default-last",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-default-last-path",
+    "version": "after",
+    "route": "stream",
+    "case": "default-last",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-defaults-around-shared",
+    "version": "after",
+    "route": "stream",
+    "case": "defaults-around",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-defaults-around-path",
+    "version": "after",
+    "route": "stream",
+    "case": "defaults-around",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-defaults-after-shared",
+    "version": "after",
+    "route": "stream",
+    "case": "defaults-after",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-defaults-after-path",
+    "version": "after",
+    "route": "stream",
+    "case": "defaults-after",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/on.conf",
+      "fixtures/rule-unit.conf",
+      "fixtures/lowercase.conf",
+      "fixtures/trim.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-no-trailing-shared",
+    "version": "after",
+    "route": "stream",
+    "case": "no-trailing",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-no-trailing-path",
+    "version": "after",
+    "route": "stream",
+    "case": "no-trailing",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/no-trailing.conf",
+      "fixtures/lowercase.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-duplicate-joined-shared",
+    "version": "after",
+    "route": "stream",
+    "case": "duplicate-joined",
+    "mode": "shared",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "shared",
+      "stream",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  },
+  {
+    "key": "after-stream-duplicate-joined-path",
+    "version": "after",
+    "route": "stream",
+    "case": "duplicate-joined",
+    "mode": "path",
+    "argv": [
+      "/tmp/t1745-current/target-after/debug/examples/t1745_measure",
+      "path",
+      "stream",
+      "fixtures/duplicate-joined.conf"
+    ],
+    "cwd": "/tmp/t1745-current/t1745-native",
+    "exit": 0
+  }
+]

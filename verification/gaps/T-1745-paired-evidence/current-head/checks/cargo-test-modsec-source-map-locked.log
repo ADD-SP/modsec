@@ -1,0 +1,13 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.62s
+     Running tests/source_map.rs (target/debug/build/modsec/d0985852c01dcba9/out/source_map-d0985852c01dcba9)
+
+running 5 tests
+test maps_combined_ranges_across_continued_physical_lines ... ok
+test generated_statement_and_target_parsers_keep_spans_and_typed_failures ... ok
+test maps_crlf_and_utf8_positions_by_byte ... ok
+test maps_continued_logical_ranges_to_physical_source ... ok
+test validates_bad_ranges_and_non_utf8_boundaries_and_supports_eof ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

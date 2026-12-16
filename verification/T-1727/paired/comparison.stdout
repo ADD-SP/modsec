@@ -1,0 +1,12 @@
+before cases= 49 rule_TX_differing_cases= 20 rule_TX_differences= 140 host_differences= 60 retention_errors= 0
+ phase 1 differing_cases 10 fields 20
+ phase 2 differing_cases 20 fields 40
+ phase 3 differing_cases 20 fields 40
+ phase 5 differing_cases 20 fields 40
+after cases= 49 rule_TX_differing_cases= 0 rule_TX_differences= 0 host_differences= 60 retention_errors= 0
+ phase 1 differing_cases 0 fields 0
+ phase 2 differing_cases 0 fields 0
+ phase 3 differing_cases 0 fields 0
+ phase 5 differing_cases 0 fields 0
+Known-input controls passed: genuine BEFORE detects 20 cases / 140 fields; AFTER 0; later scalar/match controls unchanged; all retained prefixes stable; 60 host null/present-empty distinctions explicitly excluded.
+All physical ordered header counts/timing, mango misses, and retained native return codes checked.
