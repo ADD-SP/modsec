@@ -160,6 +160,21 @@
 //! ```
 
 use operators::{NumericOperator, StringOperator};
+
+fn map_expanded_source_error(error: LoadError, lines: &[sources::SourceLine]) -> SourceError {
+    match lines.get(error.line.saturating_sub(1)) {
+        Some(line) => SourceError::RuleAt {
+            path: line.path.clone(),
+            source: LoadError {
+                line: line.line,
+                diagnostic_range: physical_diagnostic_range(&error, line),
+                parse_cause: error.parse_cause,
+                ..error
+            },
+        },
+        None => SourceError::Rule(error),
+    }
+}
 pub mod clock;
 mod transformations;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -2332,22 +2347,7 @@ impl Engine {
             &config.transformations,
             None,
         )
-        .map_err(|error| {
-            let line = lines.get(error.line.saturating_sub(1));
-            match line {
-                Some(line) => SourceError::RuleAt {
-                    path: line.path.clone(),
-                    source: LoadError {
-                        line: line.line,
-                        diagnostic_range: physical_diagnostic_range(&error, line),
-                        parse_cause: error.parse_cause,
-                        web_app_id_cause: error.web_app_id_cause,
-                        ..error
-                    },
-                },
-                None => SourceError::Rule(error),
-            }
-        })
+        .map_err(|error| map_expanded_source_error(error, &lines))
     }
 
     /// Load one memory root with local Includes and return only successfully
@@ -2404,7 +2404,7 @@ impl Engine {
                 &config.transformations,
                 None,
             )
-            .map_err(SourceError::Rule)?;
+            .map_err(|error| map_expanded_source_error(error, &lines))?;
         Ok((rules, reads))
     }
 
@@ -2461,22 +2461,7 @@ impl Engine {
             &config.transformations,
             None,
         )
-        .map_err(|error| {
-            let line = lines.get(error.line.saturating_sub(1));
-            match line {
-                Some(line) => SourceError::RuleAt {
-                    path: line.path.clone(),
-                    source: LoadError {
-                        line: line.line,
-                        diagnostic_range: physical_diagnostic_range(&error, line),
-                        parse_cause: error.parse_cause,
-                        web_app_id_cause: error.web_app_id_cause,
-                        ..error
-                    },
-                },
-                None => SourceError::Rule(error),
-            }
-        })
+        .map_err(|error| map_expanded_source_error(error, &lines))
     }
 
     /// Load rules with configured custom variables, resolved synchronously at evaluation time.
