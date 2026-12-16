@@ -51,29 +51,55 @@ class SyntheticAggregationTests(unittest.TestCase):
             compare_position(self.receipt, self.declaration(n, r), n, r, ["status"])
 
     def test_binding_source_index_mutation_stages_and_repeated_ordinal(self):
-        n, r = self.position("n", "apple", source_index=1), self.position("r", "apple", source_index=1)
-        n = SyntheticPosition(n.path, n.digest, n.ordinal, n.stage, n.transaction, 1,
-                              n.fields, stages=((n.stage, "tx-1", (("status", "apple"),)),))
-        r = SyntheticPosition(r.path, r.digest, r.ordinal, r.stage, r.transaction, 1,
-                              r.fields, stages=((r.stage, "tx-1", (("status", "apple"),)),))
+        n, r = self.position("n", "apple"), self.position("r", "apple")
         self.assertEqual(compare_position(self.receipt, self.declaration(n, r), n, r,
                                           ["status"])["actual_fields"][0]["disposition"], "equal")
         wrong = self.declaration(n, r)
-        wrong["bindings"]["native"]["source_index"] = 0
+        wrong["bindings"]["native"]["source_index"] = 1
         with self.assertRaisesRegex(ValueError, "binding_mismatch"):
             compare_position(self.receipt, wrong, n, r, ["status"])
-        repeated = SyntheticPosition(n.path, n.digest, n.ordinal, n.stage, n.transaction, 2,
-                                     n.fields, stages=n.stages + ((n.stage, n.transaction, n.fields),))
+        repeated = SyntheticPosition(n.path, n.digest, n.ordinal, n.stage, n.transaction, 0,
+                                     n.fields, stages=(("request_body", n.transaction, n.fields),))
         self.assertEqual(compare_position(self.receipt, self.declaration(repeated, r), repeated, r,
                                           ["status"])["actual_fields"][0]["disposition"], "equal")
         mutable = ["apple"]
         captured = SyntheticPosition("fruit/apple", "a" * 64, 0, "request_headers", "tx-1", 0,
                                      (("status", mutable),))
         mutable.append("banana")
-        self.assertEqual(captured.fields[0][1], ("apple",))
+        self.assertEqual(captured.fields[0][1], ("__synthetic_array__", ("apple",)))
         changed = compare_position(self.receipt, self.declaration(captured), captured,
                                    self.position("r", "apple"), ["status"])
         self.assertEqual(changed["actual_fields"][0]["disposition"], "invalid_or_missing")
+
+    def test_duplicate_missing_stage_and_repeated_ordinal_controls(self):
+        n, r = self.position("n", "apple"), self.position("r", "apple")
+        duplicate = SyntheticPosition(n.path, n.digest, n.ordinal, n.stage, n.transaction, 0,
+                                      n.fields, stages=((n.stage, n.transaction, n.fields),))
+        with self.assertRaisesRegex(ValueError, "duplicate_stage"):
+            compare_position(self.receipt, self.declaration(duplicate, r), duplicate, r, ["status"])
+        missing = SyntheticPosition(n.path, n.digest, n.ordinal, "response_body", n.transaction, 1,
+                                    n.fields, stages=(("request_body", n.transaction, n.fields),))
+        with self.assertRaisesRegex(ValueError, "stage_binding"):
+            compare_position(self.receipt, self.declaration(missing, r), missing, r, ["status"])
+        wrong_ordinal = SyntheticPosition(n.path, n.digest, 1, n.stage, n.transaction, 0, n.fields)
+        with self.assertRaisesRegex(ValueError, "identity_mismatch"):
+            compare_position(self.receipt, self.declaration(n, r), wrong_ordinal, r, ["status"])
+
+    def test_snapshot_container_kinds_and_false_vs_missing(self):
+        captured = SyntheticPosition("fruit/apple", "a" * 64, 0, "request_headers", "tx-1", 0,
+                                     (("empty_array", []), ("empty_object", {}),
+                                      ("pairs", [["a", "b"]])))
+        self.assertEqual(captured.fields[0][1], ("__synthetic_array__", ()))
+        self.assertEqual(captured.fields[1][1], ("__synthetic_object__", ()))
+        n = SyntheticPosition("fruit/apple", "a" * 64, 0, "request_headers", "tx-1", 0,
+                              (("status", "apple"), ("intervention", False)))
+        r = SyntheticPosition("fruit/apple", "a" * 64, 0, "request_headers", "tx-1", 0,
+                              (("status", "apple"), ("intervention", False)))
+        result = compare_position(self.receipt, self.declaration(n, r), n, r, ["intervention"])
+        self.assertEqual(result["actual_fields"][0]["disposition"], "equal")
+        absent = self.position("n", "apple")
+        result = compare_position(self.receipt, self.declaration(absent, r), absent, r, ["intervention"])
+        self.assertNotEqual(result["actual_fields"][0]["disposition"], "equal")
 
     def test_missing_binding_and_stage_are_rejected(self):
         n, r = self.position("n", "apple"), self.position("r", "apple")

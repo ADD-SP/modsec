@@ -14,17 +14,17 @@ def _snapshot(value):
     if value is None or type(value) in (str, int, float, bool):
         return value
     if isinstance(value, dict) and all(type(k) is str for k in value):
-        return tuple((k, _snapshot(v)) for k, v in value.items())
+        return ("__synthetic_object__", tuple((k, _snapshot(v)) for k, v in value.items()))
     if isinstance(value, (tuple, list)):
-        return tuple(_snapshot(v) for v in value)
+        return ("__synthetic_array__", tuple(_snapshot(v) for v in value))
     raise ValueError("synthetic_value_not_json_like")
 
 
 def _thaw(value):
-    if isinstance(value, tuple):
-        if all(isinstance(x, tuple) and len(x) == 2 and type(x[0]) is str for x in value):
-            return {k: _thaw(v) for k, v in value}
-        return [_thaw(v) for v in value]
+    if isinstance(value, tuple) and len(value) == 2 and value[0] == "__synthetic_object__":
+        return {k: _thaw(v) for k, v in value[1]}
+    if isinstance(value, tuple) and len(value) == 2 and value[0] == "__synthetic_array__":
+        return [_thaw(v) for v in value[1]]
     return copy.deepcopy(value)
 
 
@@ -63,6 +63,9 @@ def compare_position(admission, declaration, native, rust, fields):
         if type(item.source_index) is not int or item.source_index < 0:
             raise ValueError("invalid_source_index")
         stage_rows = [(item.stage, item.transaction, item.fields), *item.stages]
+        keys = [(stage, transaction) for stage, transaction, _ in stage_rows]
+        if len(set(keys)) != len(keys):
+            raise ValueError("synthetic_duplicate_stage")
         payload = [{"stage": s, "transaction": t, **dict((k, _thaw(v)) for k, v in values)}
                    for s, t, values in stage_rows]
         selected = stage_rows[item.source_index] if item.source_index < len(stage_rows) else None
