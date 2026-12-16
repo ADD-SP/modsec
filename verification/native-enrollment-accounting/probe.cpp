@@ -56,6 +56,16 @@ bool check(bool condition, const char* name) {
 }
 
 int run() {
+  // Cross-language canonical multiset KAT: identical records and byte format
+  // are asserted in verification/enrollment-readback/src/lib.rs.
+  const std::string shared_bytes = "1:9\n1:100\n2:10\n2:10\n";
+  unsigned char shared_digest[SHA256_DIGEST_LENGTH];
+  SHA256(reinterpret_cast<const unsigned char*>(shared_bytes.data()), shared_bytes.size(), shared_digest);
+  static constexpr char shared_expected[] = "8b7a6b62d9a2a0fb18e7d94348644d31de4429e8ec2e9382464566bf47a079c9";
+  static constexpr char hex_digits[] = "0123456789abcdef";
+  std::string shared_hash;
+  for (unsigned char byte : shared_digest) { shared_hash += hex_digits[byte >> 4]; shared_hash += hex_digits[byte & 15]; }
+  if (!check(shared_hash == shared_expected, "cross-language numeric multiset digest")) return 1;
   modsecurity::RulesSet empty;
   const int empty_loaded = empty.load("");
   if (!check(empty_loaded == 0, "empty load return")) return 1;

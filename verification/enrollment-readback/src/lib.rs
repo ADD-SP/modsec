@@ -65,6 +65,22 @@ pub struct AggregateComparison {
     pub unavailable_fields: Vec<&'static str>,
 }
 
+/// Canonical identity bytes shared with the C++17 probe: numeric `(phase, id)`
+/// pairs sorted numerically, one `phase:id\n` record per occurrence.
+/// Repeated records are intentionally retained (multiset semantics).
+pub fn canonical_identity_bytes(records: &[(u8, u64)]) -> Vec<u8> {
+    let mut sorted = records.to_vec();
+    sorted.sort_unstable();
+    let mut bytes = Vec::new();
+    for (phase, id) in sorted {
+        bytes.extend_from_slice(phase.to_string().as_bytes());
+        bytes.push(b':');
+        bytes.extend_from_slice(id.to_string().as_bytes());
+        bytes.push(b'\n');
+    }
+    bytes
+}
+
 pub fn compare_aggregates(
     left: Option<&FixedProfileSummary>,
     right: Option<&FixedProfileSummary>,
@@ -244,6 +260,17 @@ fn sha256(input: &[u8]) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shared_numeric_multiset_kat_keeps_duplicates_and_sorts_numerically() {
+        let records = [(2, 10), (1, 9), (2, 10), (1, 100)];
+        let expected = b"1:9\n1:100\n2:10\n2:10\n";
+        assert_eq!(canonical_identity_bytes(&records), expected);
+        assert_eq!(sha256(expected).as_deref(), Some("8b7a6b62d9a2a0fb18e7d94348644d31de4429e8ec2e9382464566bf47a079c9"));
+        assert_eq!(canonical_identity_bytes(&records), canonical_identity_bytes(&[(2,10),(1,100),(1,9),(2,10)]));
+        assert_ne!(canonical_identity_bytes(&records), canonical_identity_bytes(&[(2,10),(1,100),(1,9)]));
+        assert_ne!(canonical_identity_bytes(&records), b"1:100\n1:9\n2:10\n2:10\n");
+    }
 
     #[test]
     fn empty_kat_loads_with_defaults_and_no_enrollments() {
