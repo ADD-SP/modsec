@@ -177,9 +177,19 @@ fn unavailable_response_body_macro_expands_empty_in_message_and_logdata() {
         Outcome::Continue
     );
     assert_eq!(transaction.process_logging().unwrap(), Outcome::Continue);
-    assert_eq!(transaction.messages().len(), 1);
-    assert_eq!(transaction.messages()[0].message.as_deref(), Some("P5<>"));
-    assert_eq!(transaction.messages()[0].logdata.as_deref(), Some("D<>"));
+    assert_eq!(transaction.messages().len(), 2);
+    let macro_message = transaction
+        .messages()
+        .iter()
+        .find(|message| message.message.as_deref() == Some("P5<>"))
+        .unwrap();
+    assert_eq!(macro_message.logdata.as_deref(), Some("D<>"));
+    assert!(
+        transaction
+            .messages()
+            .iter()
+            .any(|message| message.message.as_deref() == Some("EMPTY_BODY_TARGET"))
+    );
     assert_eq!(transaction.response_body(), Some(&b"pear"[..]));
     assert_eq!(transaction.retained_response_body(), Some(&b""[..]));
 
@@ -298,7 +308,7 @@ fn logging_macro_uses_retained_body_for_submission_and_legacy_attachment() {
 }
 
 #[test]
-fn phase_five_direct_body_selectors_use_submitted_view_when_phase_four_is_skipped() {
+fn phase_five_direct_body_selectors_are_empty_when_phase_four_is_skipped() {
     let rules = Engine
         .load(
             "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 5\nSecRule RESPONSE_BODY \"@streq pear\" \"id:990601,phase:5,pass,log,msg:'PEAR'\"\nSecRule RESPONSE_BODY \"@rx ^$\" \"id:990604,phase:5,pass,log,msg:'EMPTY'\"\nSecRule RESPONSE_BODY \"!@streq pear\" \"id:990605,phase:5,pass,log,msg:'NOT_PEAR'\"\n",
@@ -308,10 +318,7 @@ fn phase_five_direct_body_selectors_use_submitted_view_when_phase_four_is_skippe
         name: b"Content-Type",
         value: b"text/plain",
     }];
-    for (body, expected) in [
-        (&b"pear"[..], &["PEAR"][..]),
-        (&b""[..], &["EMPTY", "NOT_PEAR"][..]),
-    ] {
+    for body in [&b"pear"[..], &b""[..]] {
         let mut tx = rules.transaction(
             Request::new("GET")
                 .with_response_status(200)
@@ -319,14 +326,15 @@ fn phase_five_direct_body_selectors_use_submitted_view_when_phase_four_is_skippe
         );
         tx.process_response_headers().unwrap();
         tx.submit_response_body(body).unwrap();
-        // Deliberately skip phase four: phase five still gets the selected submitted snapshot.
+        // Deliberately omit phase four: host retention does not make the body
+        // available to phase-five direct selectors.
         tx.process_logging().unwrap();
         let got: Vec<_> = tx
             .messages()
             .iter()
             .filter_map(|m| m.message.as_deref())
             .collect();
-        assert_eq!(got, expected);
+        assert_eq!(got, ["EMPTY", "NOT_PEAR"]);
     }
     let mut absent = rules.transaction(
         Request::new("GET")
@@ -340,7 +348,7 @@ fn phase_five_direct_body_selectors_use_submitted_view_when_phase_four_is_skippe
         .iter()
         .filter_map(|m| m.message.as_deref())
         .collect();
-    assert!(got.is_empty());
+    assert_eq!(got, ["EMPTY", "NOT_PEAR"]);
 
     let unselected = [Header {
         name: b"Content-Type",
@@ -350,8 +358,12 @@ fn phase_five_direct_body_selectors_use_submitted_view_when_phase_four_is_skippe
     tx.process_response_headers().unwrap();
     tx.submit_response_body(b"pear").unwrap();
     tx.process_logging().unwrap();
-    assert!(
-        tx.messages().is_empty(),
-        "unselected media must not become a direct phase-five body view"
-    );
+    let got: Vec<_> = tx
+        .messages()
+        .iter()
+        .filter_map(|m| m.message.as_deref())
+        .collect();
+    assert_eq!(got, ["EMPTY", "NOT_PEAR"]);
+    assert_eq!(tx.response_body(), Some(&b"pear"[..]));
+    assert_eq!(tx.retained_response_body(), Some(&b""[..]));
 }
