@@ -2815,7 +2815,7 @@ pub(super) fn request_headers(
                                             .collect();
                                         let keyed_response = matches!(rule.condition,
                                             RuleCondition::RequestVariables { ref selectors, .. }
-                                                if selectors.iter().all(|s| s.split_once(':').is_some_and(|(f,k)| f.eq_ignore_ascii_case("RESPONSE_HEADERS") && !k.is_empty()))
+                                                if selectors.iter().all(|s| s.split_once(':').is_some_and(|(f,k)| f.eq_ignore_ascii_case("RESPONSE_HEADERS") && !k.is_empty() && !(k.starts_with('/') && k.ends_with('/'))))
                                         );
                                         if keyed_response {
                                             // Replay duplicate candidates in native order as complete
