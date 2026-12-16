@@ -1499,6 +1499,60 @@ pub struct FinalizedAuditRecord<'a> {
     /// Whether the logging phase has finalized eligibility.
     pub logging_processed: bool,
 }
+
+/// Caller-supplied framing context for the bounded native-text serializer.
+/// `transaction_id` is rendered as ASCII and `boundary` must be a nonempty
+/// printable ASCII token (no whitespace or delimiter dashes).
+///
+/// The serializer is opt-in; the host supplies framing values and receives
+/// bytes directly. This example emits only the current A/Z subset after an
+/// eligible transaction has reached logging finalization:
+///
+/// ```
+/// use modsec::{AuditTextContext, Engine, Request};
+///
+/// let rules = Engine.load(r#"
+/// SecAuditEngine On
+/// SecAuditLogType Serial
+/// SecAuditLog /synthetic/audit.log
+/// SecAuditLogParts AZ
+/// SecRuleEngine On
+/// SecAction "id:991,phase:1,auditlog,pass"
+/// "#).unwrap();
+/// let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+/// tx.process_request_headers().unwrap();
+/// tx.process_logging().unwrap();
+/// let bytes = tx.serialize_audit_text(AuditTextContext {
+///     transaction_id: "fruit-tx-1",
+///     boundary: "fruit-boundary",
+///     timestamp: "20261216-120000",
+/// }).unwrap().expect("eligible audit record");
+/// assert!(bytes.windows(4).any(|part| part == b"-A--"));
+/// assert!(bytes.ends_with(b"--fruit-boundary-Z--\n"));
+/// ```
+///
+/// This narrow API does not provide complete ModSecurity v3 audit-format
+/// compatibility; sections other than A and Z fail explicitly.
+#[derive(Debug, Clone, Copy)]
+pub struct AuditTextContext<'a> {
+    pub transaction_id: &'a str,
+    pub boundary: &'a str,
+    /// Timestamp in the ordinary audit header's `YYYYMMDD-HHMMSS` form.
+    pub timestamp: &'a str,
+}
+
+/// Failure to serialize the intentionally narrow A/Z-only audit format.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditTextError {
+    InvalidContext,
+    UnsupportedSection(AuditLogPart),
+}
+impl fmt::Display for AuditTextError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "audit text serialization failed: {self:?}")
+    }
+}
+impl Error for AuditTextError {}
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
@@ -4740,6 +4794,64 @@ impl<'s, 'r> Transaction<'s, 'r> {
             response_headers_processed: self.response_headers_processed,
             logging_processed: self.logging_processed,
         })
+    }
+
+    /// Serialize the selected record as in-memory bytes, without routing or I/O.
+    /// This first increment supports only selected A/Z framing and the caller's
+    /// timestamp/transaction association; any other selected part is an explicit
+    /// error. Invoke after logging finalization. It deliberately does not claim
+    /// the complete v3 serial A-section metadata layout. Context identifiers
+    /// and boundary are limited to 128 ASCII graphic bytes each, bounding
+    /// context-derived output allocation (apart from engine facts).
+    pub fn serialize_audit_text(
+        &self,
+        context: AuditTextContext<'_>,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        // This initial serializer contract excludes transactions for which the
+        // request-header phase already requested host intervention. Audit
+        // selection alone does not make an intervened transaction eligible.
+        if self.request_headers_intervened || self.processing_failed {
+            return Ok(None);
+        }
+        let Some(facts) = self.finalized_audit_record() else {
+            return Ok(None);
+        };
+        let valid_id =
+            |s: &str| !s.is_empty() && s.len() <= 128 && s.bytes().all(|b| b.is_ascii_graphic());
+        let valid_boundary = valid_id(context.boundary) && !context.boundary.contains("--");
+        if !valid_boundary
+            || !valid_id(context.transaction_id)
+            || context.timestamp.len() != 15
+            || !context.timestamp.bytes().enumerate().all(|(i, b)| {
+                if i == 8 {
+                    b == b'-'
+                } else {
+                    b.is_ascii_digit()
+                }
+            })
+        {
+            return Err(AuditTextError::InvalidContext);
+        }
+        if let Some(part) = facts
+            .sections
+            .iter()
+            .map(|s| s.part)
+            .find(|p| !matches!(p, AuditLogPart::A | AuditLogPart::Z))
+        {
+            return Err(AuditTextError::UnsupportedSection(part));
+        }
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"--");
+        bytes.extend_from_slice(context.boundary.as_bytes());
+        bytes.extend_from_slice(b"-A--\n");
+        bytes.extend_from_slice(context.timestamp.as_bytes());
+        bytes.push(b' ');
+        bytes.extend_from_slice(context.transaction_id.as_bytes());
+        bytes.push(b'\n');
+        bytes.extend_from_slice(b"--");
+        bytes.extend_from_slice(context.boundary.as_bytes());
+        bytes.extend_from_slice(b"-Z--\n");
+        Ok(Some(bytes))
     }
 
     /// Synchronously hand selected engine facts to a host sink. Returns `None`
