@@ -1,0 +1,1 @@
+CHECKED: 19 identical physical file reads at current 7f2a862; 17 ordinary known-macro fixtures agree with native on phase success, events, TX for all PATCH/GET/fresh PATCH; 2 unknown controls retain divergence.

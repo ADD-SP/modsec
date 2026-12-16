@@ -1,0 +1,1 @@
+CHECKED: 19 identical physical fixture reads per side; 56 completed fixture executions (18 native + 19 before + 19 after), 168 transactions; fresh repeats/misses valid; exact mismatch and 7 agreeing controls asserted.

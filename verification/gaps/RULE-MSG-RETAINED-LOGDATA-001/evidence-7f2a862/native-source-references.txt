@@ -1,0 +1,83 @@
+
+src/actions/log_data.cc
+35:     return true;
+36: }
+37: 
+38: std::string LogData::data(Transaction *transaction) {
+39:     std::string a(m_string->evaluate(transaction));
+40:     return a;
+41: }
+42: 
+43: 
+44: }  // namespace actions
+45: }  // namespace modsecurity
+
+src/run_time_string.cc
+48: 
+49: std::string RunTimeString::evaluate(Transaction *t) {
+50:     return evaluate(t, NULL);
+51: }
+52: 
+53: 
+54: std::string RunTimeString::evaluate(Transaction *t, Rule *r) {
+55:     std::string s;
+56:     for (auto &z : m_elements) {
+57:         if (z->m_string.size() > 0) {
+58:             s.append(z->m_string);
+59:         } else if (z->m_var != NULL && t != NULL) {
+60:             std::vector<const VariableValue *> l;
+61:             // FIXME: This cast should be removed.
+62:             RuleWithOperator *rr = dynamic_cast<RuleWithOperator *>(r);
+63:             z->m_var->evaluate(t, rr, &l);
+64:             if (l.size() > 0) {
+65:                 s.append(l[0]->getValue());
+66:             }
+67:             for (auto &i : l) {
+68:                 delete i;
+69:             }
+70:         }
+71:     }
+72:     return s;
+73: }
+74: 
+75: }  // namespace modsecurity
+
+src/variables/rule.h
+104:     static void msg(Transaction *t,
+105:         RuleWithActions *rule,
+106:         std::vector<const VariableValue *> *l) {
+107:         RuleWithActions *r = rule;
+108: 
+109:         while (r && !r->hasMsg()) {
+110:             r = r->m_chainedRuleParent;
+111:         }
+112: 
+113:         if (r && r->hasMsg()) {
+114:             addVariableOrigin(m_rule_msg, r->msg(t), l);
+115:         }
+116:     }
+117: 
+118:     void evaluate(Transaction *t,
+119:         RuleWithActions *rule,
+120:         std::vector<const VariableValue *> *l) override {
+121:         if (m_dictElement == m_rule_id) {
+122:             id(t, rule, l);
+123:             return;
+124:         }
+125:         if (rule && m_dictElement == m_rule_rev) {
+126:             rev(t, rule, l);
+127:             return;
+128:         }
+129:         if (rule && m_dictElement == m_rule_severity) {
+130:             severity(t, rule, l);
+131:             return;
+132:         }
+133:         if (m_dictElement == m_rule_logdata) {
+134:             logData(t, rule, l);
+135:             return;
+136:         }
+137:         if (m_dictElement == m_rule_msg) {
+138:             msg(t, rule, l);
+139:             return;
+140:         }
+141:     }
