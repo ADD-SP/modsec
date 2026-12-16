@@ -3601,11 +3601,22 @@ fn apply_assignment(
                 .map_err(TransactionError::Variable)?;
             let selected_key = selector.split_once(':').map(|(_, key)| key.as_bytes());
             let value = match values {
-                Some(values) if let Some(key) = selected_key => values
-                    .into_iter()
-                    .find(|v| v.key.as_deref() == Some(key))
-                    .map(|v| v.value.into_owned())
-                    .unwrap_or_default(),
+                Some(values) if let Some(key) = selected_key => {
+                    let selected: Vec<_> = values
+                        .iter()
+                        .filter(|v| v.key.as_deref().is_some_and(|candidate| {
+                            candidate.eq_ignore_ascii_case(key)
+                        }))
+                        .collect();
+                    if selected.len() > 1 {
+                        return Err(TransactionError::Variable(crate::VariableError::new(
+                            crate::RegisteredLogdataShapeError,
+                        )));
+                    }
+                    selected.first()
+                        .map(|v| v.value.to_vec())
+                        .unwrap_or_default()
+                }
                 Some(values) if values.len() > 1 || values.iter().any(|v| v.key.is_some()) => {
                     return Err(TransactionError::Variable(crate::VariableError::new(
                         crate::RegisteredAssignmentShapeError,
