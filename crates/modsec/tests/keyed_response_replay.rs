@@ -129,20 +129,22 @@ fn assert_phase5_readback(tx: &modsec::Transaction<'static, '_>, name: &str, val
 }
 
 fn assert_candidate_message(tx: &modsec::Transaction<'static, '_>, name: &str, value: &str) {
+    let mut candidates = tx.messages().iter().filter(|m| m.rule_id == 976501);
+    let candidate = candidates
+        .next()
+        .expect("candidate rule must emit a message");
     assert!(
-        tx.messages()
-            .iter()
-            .filter(|m| m.rule_id == 976501)
-            .any(|m| {
-                m.message
-                    .as_deref()
-                    .unwrap_or_default()
-                    .contains(&format!("name={name} value={value}"))
-                    && m.logdata
-                        .as_deref()
-                        .unwrap_or_default()
-                        .contains(&format!("direct name={name} value={value}"))
-            }),
-        "candidate name/value association mismatch"
+        candidates.next().is_none(),
+        "candidate rule emits once per rule"
+    );
+    assert_eq!(
+        candidate.message.as_deref(),
+        Some(format!("candidate name={name} value={value}").as_str()),
+        "direct retained MATCHED_VAR_NAME/VALUE mismatch"
+    );
+    assert_eq!(
+        candidate.logdata.as_deref(),
+        Some(format!("direct name={name} value={value}").as_str()),
+        "direct retained name/value data mismatch"
     );
 }
