@@ -2744,9 +2744,11 @@ impl Engine {
                             let quoted = value.strip_prefix('"').ok_or_else(|| {
                                 reject(WebAppIdError::UnclosedQuote, operand_start..text.len())
                             })?;
-                            let end = quoted.find('"').ok_or_else(|| {
-                                reject(WebAppIdError::UnclosedQuote, text.len()..text.len())
-                            })?;
+                            let end = statement::web_app_id_double_quoted_end(value)
+                                .map(|offset| offset - 1)
+                                .ok_or_else(|| {
+                                    reject(WebAppIdError::UnclosedQuote, text.len()..text.len())
+                                })?;
                             // A trailing configuration comment is outside the literal;
                             // a hash within it remains part of the configured bytes.
                             let suffix = quoted[end + 1..].trim();
