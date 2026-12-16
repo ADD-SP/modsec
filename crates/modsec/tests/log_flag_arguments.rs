@@ -2,7 +2,7 @@ use modsec::{Engine, Outcome, Request};
 
 #[test]
 fn ordinary_log_flags_reject_arguments_without_publishing_configuration() {
-    let engine = Engine::default();
+    let engine = Engine;
     let good = engine
         .load("SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:978100,phase:1,pass,log,msg:'fruit ok'\"\n")
         .unwrap();
@@ -22,7 +22,7 @@ fn ordinary_log_flags_reject_arguments_without_publishing_configuration() {
 
 #[test]
 fn valid_bare_flags_and_value_taking_neighbors_load_and_execute() {
-    let rules = Engine::default()
+    let rules = Engine
         .load("SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:978102,phase:1,pass,log,msg:'fruit label',logdata:'fruit=pear'\"\nSecRule REQUEST_METHOD @streq POST \"id:978103,phase:1,pass,nolog\"\n")
         .unwrap();
     let mut logged = rules.transaction(Request::new("GET"));
