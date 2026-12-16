@@ -1,0 +1,34 @@
+ab-lowercase rows 160 differences 9 ids {'95710': 9}
+ab-match-lowercase rows 155 differences 6 ids {'95710': 6}
+ab-match-none rows 140 differences 6 ids {'95710': 6}
+ab-none rows 146 differences 9 ids {'95710': 9}
+ba-lowercase rows 163 differences 9 ids {'95710': 9}
+ba-match-lowercase rows 157 differences 6 ids {'95710': 6}
+ba-match-none rows 140 differences 6 ids {'95710': 6}
+ba-none rows 146 differences 9 ids {'95710': 9}
+legacy-ab rows 5 differences 3 ids {'14656': 3}
+legacy-ba rows 5 differences 3 ids {'14656': 3}
+single-lowercase rows 163 differences 0 ids {}
+single-none rows 146 differences 0 ids {}
+
+ab-none
+{'case': 'dual', 'id': '95710', 'native': ['direct n=REQUEST_HEADERS:X-Pomelo;v=Salak', 'n=REQUEST_HEADERS:X-Pomelo;v=Salak'], 'rust': ['direct n=REQUEST_HEADERS:X-Guava;v=Rambutan', 'n=REQUEST_HEADERS:X-Guava;v=Rambutan']}
+{'case': 'dual-reverse', 'id': '95710', 'native': ['direct n=REQUEST_HEADERS:x-POMELO;v=Longan', 'n=REQUEST_HEADERS:x-POMELO;v=Longan'], 'rust': ['direct n=REQUEST_HEADERS:x-GUAVA;v=Soursop', 'n=REQUEST_HEADERS:x-GUAVA;v=Soursop']}
+{'case': 'unique-dual', 'id': '95710', 'native': ['direct n=REQUEST_HEADERS:X-Pomelo;v=Jujube', 'n=REQUEST_HEADERS:X-Pomelo;v=Jujube'], 'rust': ['direct n=REQUEST_HEADERS:X-Guava;v=Feijoa', 'n=REQUEST_HEADERS:X-Guava;v=Feijoa']}
+{'case': 'unique-dual-reverse', 'id': '95710', 'native': ['direct n=REQUEST_HEADERS:X-Pomelo;v=Jujube', 'n=REQUEST_HEADERS:X-Pomelo;v=Jujube'], 'rust': ['direct n=REQUEST_HEADERS:X-Guava;v=Feijoa', 'n=REQUEST_HEADERS:X-Guava;v=Feijoa']}
+
+ba-none
+{'case': 'dual', 'id': '95710', 'native': ['direct n=REQUEST_HEADERS:X-Guava;v=Rambutan', 'n=REQUEST_HEADERS:X-Guava;v=Rambutan'], 'rust': ['direct n=REQUEST_HEADERS:X-Pomelo;v=Salak', 'n=REQUEST_HEADERS:X-Pomelo;v=Salak']}
+{'case': 'dual-reverse', 'id': '95710', 'native': ['direct n=REQUEST_HEADERS:x-GUAVA;v=Soursop', 'n=REQUEST_HEADERS:x-GUAVA;v=Soursop'], 'rust': ['direct n=REQUEST_HEADERS:x-POMELO;v=Longan', 'n=REQUEST_HEADERS:x-POMELO;v=Longan']}
+{'case': 'unique-dual', 'id': '95710', 'native': ['direct n=REQUEST_HEADERS:X-Guava;v=Feijoa', 'n=REQUEST_HEADERS:X-Guava;v=Feijoa'], 'rust': ['direct n=REQUEST_HEADERS:X-Pomelo;v=Jujube', 'n=REQUEST_HEADERS:X-Pomelo;v=Jujube']}
+{'case': 'unique-dual-reverse', 'id': '95710', 'native': ['direct n=REQUEST_HEADERS:X-Guava;v=Feijoa', 'n=REQUEST_HEADERS:X-Guava;v=Feijoa'], 'rust': ['direct n=REQUEST_HEADERS:X-Pomelo;v=Jujube', 'n=REQUEST_HEADERS:X-Pomelo;v=Jujube']}
+
+legacy-ab
+{'case': 'both-unique', 'id': '14656', 'native': ['REQUEST_HEADERS:X-Fruit-B=apple', 'REQUEST_HEADERS:X-Fruit-B=apple'], 'rust': ['REQUEST_HEADERS:X-Fruit-A=apple', 'REQUEST_HEADERS:X-Fruit-A=apple']}
+{'case': 'both-interleaved', 'id': '14656', 'native': ['REQUEST_HEADERS:X-Fruit-B=apple', 'REQUEST_HEADERS:X-Fruit-B=apple'], 'rust': ['REQUEST_HEADERS:X-Fruit-A=apple', 'REQUEST_HEADERS:X-Fruit-A=apple']}
+{'case': 'both-interleaved-reverse', 'id': '14656', 'native': ['REQUEST_HEADERS:X-Fruit-B=apple', 'REQUEST_HEADERS:X-Fruit-B=apple'], 'rust': ['REQUEST_HEADERS:X-Fruit-A=apple', 'REQUEST_HEADERS:X-Fruit-A=apple']}
+
+legacy-ba
+{'case': 'both-unique', 'id': '14656', 'native': ['REQUEST_HEADERS:X-Fruit-A=apple', 'REQUEST_HEADERS:X-Fruit-A=apple'], 'rust': ['REQUEST_HEADERS:X-Fruit-B=apple', 'REQUEST_HEADERS:X-Fruit-B=apple']}
+{'case': 'both-interleaved', 'id': '14656', 'native': ['REQUEST_HEADERS:X-Fruit-A=apple', 'REQUEST_HEADERS:X-Fruit-A=apple'], 'rust': ['REQUEST_HEADERS:X-Fruit-B=apple', 'REQUEST_HEADERS:X-Fruit-B=apple']}
+{'case': 'both-interleaved-reverse', 'id': '14656', 'native': ['REQUEST_HEADERS:X-Fruit-A=apple', 'REQUEST_HEADERS:X-Fruit-A=apple'], 'rust': ['REQUEST_HEADERS:X-Fruit-B=apple', 'REQUEST_HEADERS:X-Fruit-B=apple']}
