@@ -2278,10 +2278,10 @@ impl Engine {
     /// fs::create_dir_all(&dir)?;
     /// fs::create_dir_all(dir.join("a"))?;
     /// fs::create_dir_all(dir.join("b"))?;
-    /// fs::write(dir.join("a/fruit.conf"), "SecRuleEngine On\\n")?;
-    /// fs::write(dir.join("b/fruit.conf"), "# second root child\\n")?;
-    /// let roots = [("Include fruit.conf\\n", dir.join("a/root.conf")),
-    ///              ("# pear root\\nInclude fruit.conf\\n", dir.join("b/root.conf"))];
+    /// fs::write(dir.join("a/fruit.conf"), "SecRuleEngine On\n")?;
+    /// fs::write(dir.join("b/fruit.conf"), "# second root child\n")?;
+    /// let roots = [("Include \"fruit.conf\"\n", dir.join("a/root.conf")),
+    ///              ("# pear root\nInclude \"fruit.conf\"\n", dir.join("b/root.conf"))];
     /// let rules = Engine.load_with_sources_and_includes(&roots)?;
     /// let _ = rules;
     /// fs::remove_dir_all(dir)?;
