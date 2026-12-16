@@ -1,6 +1,31 @@
 use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
+fn response_header_count_alias_is_not_a_rule_target_or_update_target() {
+    assert!(Engine
+        .load("SecRuleEngine On\nSecRule RESPONSE_HEADERS_COUNT \"@eq 0\" \"id:31990,phase:3,pass\"\n")
+        .is_err());
+    assert!(Engine
+        .load("SecRuleEngine On\nSecRule &RESPONSE_HEADERS_COUNT \"@eq 0\" \"id:31991,phase:3,pass\"\n")
+        .is_err());
+    assert!(Engine
+        .load("SecRuleEngine On\nSecRule TX:fruit \"@streq x\" \"id:31992,phase:1,pass,msg:'fruit label'\"\nSecRuleUpdateTargetByMsg 'fruit label' RESPONSE_HEADERS_COUNT\n")
+        .is_err());
+    assert!(Engine
+        .load("SecRuleEngine On\nSecRule TX:fruit \"@streq x\" \"id:31993,phase:1,pass,msg:'fruit label'\"\nSecRuleUpdateTargetByMsg 'fruit label' &RESPONSE_HEADERS_COUNT\n")
+        .is_err());
+    // Stock count targets continue to compile; the host scalar is deliberately
+    // not projected into the rule target namespace.
+    assert!(
+        Engine
+            .load(
+                "SecRuleEngine On\nSecRule &RESPONSE_HEADERS \"@eq 0\" \"id:31994,phase:3,pass\"\n"
+            )
+            .is_ok()
+    );
+}
+
+#[test]
 fn message_target_update_adds_header_to_exact_message_matches_only() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
