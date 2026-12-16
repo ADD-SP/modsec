@@ -200,7 +200,8 @@ fn attachment_lifecycle_keeps_phase_three_fresh_and_failed_ordering_stable() {
     assert_eq!(fresh.tx_get("saved").unwrap(), None);
     fresh.process_response_headers().unwrap();
     assert_eq!(fresh.tx_get("phase3").unwrap(), Some(b"seen".as_slice()));
-    assert_eq!(fresh.tx_get("saved").unwrap(), Some(b"green".as_slice()));
+    // The phase-1 rule ran before attachment and must not be replayed later.
+    assert_eq!(fresh.tx_get("saved").unwrap(), None);
     assert_eq!(
         fresh.readback(b"RESPONSE_HEADERS:/^X-Note$/").unwrap().unwrap()[0]
             .bytes.as_ref(),

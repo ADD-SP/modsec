@@ -5021,9 +5021,35 @@ impl<'s, 'r> Transaction<'s, 'r> {
             let Some(headers) = self.request.response_headers() else {
                 return Ok(None);
             };
+            // Response collection selectors accept the same slash-delimited
+            // name patterns as rule evaluation. Compile once per readback and
+            // apply it to header names (not values); exact selectors retain
+            // their historical ASCII-case-insensitive comparison.
+            let name_pattern = name
+                .filter(|name| name.starts_with(b"/") && name.ends_with(b"/") && name.len() >= 2)
+                .map(|name| {
+                    std::str::from_utf8(&name[1..name.len() - 1])
+                        .ok()
+                        .and_then(|pattern| crate::regex::Regex::new(pattern).ok())
+                });
+            if name_pattern.as_ref().is_some_and(Option::is_none) {
+                return Err(TransactionReadError::UnsupportedSelector(selector.to_vec()));
+            }
+            let name_matches = |candidate: &[u8]| {
+                name.is_none_or(|name| {
+                    if name_pattern.is_some() {
+                        name_pattern
+                            .as_ref()
+                            .and_then(Option::as_ref)
+                            .is_some_and(|regex| regex.is_match(candidate).unwrap_or(false))
+                    } else {
+                        candidate.eq_ignore_ascii_case(name)
+                    }
+                })
+            };
             let selected = headers
                 .iter()
-                .filter(|header| name.is_none_or(|name| header.name.eq_ignore_ascii_case(name)))
+                .filter(|header| name_matches(header.name))
                 .map(|header| VariableValue {
                     key: Some(header.name),
                     bytes: std::borrow::Cow::Borrowed(if is_response_name {
