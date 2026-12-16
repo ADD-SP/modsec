@@ -435,7 +435,6 @@ fn composed_default_message_origins_follow_each_source_unit_not_synthetic_order(
         let origin = context.origin.as_ref().unwrap();
         assert_eq!(origin.path, std::path::Path::new("fruit.conf"));
         assert_eq!(origin.line, 3);
-
     }
 }
 
