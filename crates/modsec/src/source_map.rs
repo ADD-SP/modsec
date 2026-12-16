@@ -236,6 +236,10 @@ impl LogicalLine {
     pub fn ends_at_source_eof(&self, source_len: usize) -> bool {
         self.eof_origin == source_len
     }
+    /// Byte offset immediately after this logical line's source content.
+    pub fn content_end_byte(&self) -> usize {
+        self.eof_origin
+    }
     /// Whether this logical line was assembled across physical lines.
     pub fn is_continued(&self) -> bool {
         self.origins.windows(2).any(|pair| pair[1] > pair[0] + 1)

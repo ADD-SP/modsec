@@ -216,8 +216,17 @@ fn terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_
 #[test]
 fn terminal_message_recovery_does_not_apply_with_a_final_newline_or_following_rule() {
     let terminal = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98641,phase:1,pass,log,msg:'kiwi\"";
-    let with_newline = format!("{terminal}\n");
-    assert!(Engine.load(&with_newline).is_err());
+    for ending in ["", "\n", "\r\n"] {
+        let rules = Engine.load(&format!("{terminal}{ending}"))
+            .expect("terminal message recovery accepts exact physical EOF suffix");
+        let mut matched = rules.transaction(Request::new("GET"));
+        matched.process_request_headers().unwrap();
+        assert_eq!(matched.messages()[0].message.as_deref(), Some(&format!("kiwi\"{ending}")[..]));
+    }
+    let followed_by_declaration = format!(
+        "{terminal}\nSecRule REQUEST_METHOD \"@streq POST\" \"id:98643,phase:1,pass,log\""
+    );
+    assert!(Engine.load(&followed_by_declaration).is_err());
 
     let complete = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98641,phase:1,pass,log,msg:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:98642,phase:1,pass,log,msg:'pear'\"";
     let rules = Engine
