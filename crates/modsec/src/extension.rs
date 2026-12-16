@@ -97,6 +97,11 @@ pub trait Variable: Send + Sync + fmt::Debug {
 
     /// Resolve values with optional observable collection keys. Existing scalar
     /// providers need only implement `resolve`; collection providers may override.
+    /// A registered scalar can also be used by a direct matching rule's retained
+    /// `logdata` via `%{NAME}`. That route accepts at most one unkeyed value;
+    /// missing/known-empty values render as empty bytes and provider failures
+    /// remain typed transaction errors. This support does not apply to chains or
+    /// response/assignment consumers.
     fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
         self.resolve(selector).map(|values| {
             values
@@ -190,6 +195,17 @@ pub trait Variable: Send + Sync + fmt::Debug {
             }))
     }
 }
+
+/// A registered variable used in retained logdata returned a non-scalar shape.
+/// The retained-logdata route supports at most one unkeyed value.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RegisteredLogdataShapeError;
+impl fmt::Display for RegisteredLogdataShapeError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("registered logdata requires at most one unkeyed value")
+    }
+}
+impl Error for RegisteredLogdataShapeError {}
 
 /// An operational failure reported by a custom variable provider.
 #[derive(Debug)]

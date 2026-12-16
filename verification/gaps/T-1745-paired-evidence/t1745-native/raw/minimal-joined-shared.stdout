@@ -1,0 +1,22 @@
+NATIVE ModSecurity v3.0.17 (Linux)
+LOAD path="fixtures/minimal-joined.conf" origin="repeated-fruit.conf" bytes=185 result=1 error=""
+TX 0 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION 1
+URI 1
+HOST id=1739101 origin="repeated-fruit.conf" line=2 msg="minimal-MANGO" data="MANGO"
+HEADERS 1 host=1 retained=1
+RETAINED id=1739101 origin="repeated-fruit.conf" line=2 msg="minimal-MANGO" data="MANGO"
+TX 1 method=LYCHEE uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION 1
+URI 1
+HEADERS 1 host=0 retained=0
+TX 2 method=GUAVA uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION 1
+URI 1
+HEADERS 1 host=0 retained=0
+TX 3 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION 1
+URI 1
+HOST id=1739101 origin="repeated-fruit.conf" line=2 msg="minimal-MANGO" data="MANGO"
+HEADERS 1 host=1 retained=1
+RETAINED id=1739101 origin="repeated-fruit.conf" line=2 msg="minimal-MANGO" data="MANGO"
