@@ -261,6 +261,9 @@ pub(super) fn request_headers(
     for rule in rules.iter().filter(|rule| {
         rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
     }) {
+        // Plural textual macro context is per top-level rule, unlike the
+        // transaction's retained singular MATCHED_VAR state.
+        state.set_plural_matched_name(None);
         if let RuleCondition::Marker { name } = &rule.condition {
             if skip_to_marker == Some(name.as_str()) {
                 skip_to_marker = None;
@@ -1904,6 +1907,9 @@ pub(super) fn request_headers(
         if let Some((value, name)) = &matched {
             state.set_matched(value.clone(), name.clone());
         }
+        // Native retained metadata reads the collection projection, which
+        // can differ from the scalar context selected by the final candidate.
+        state.set_plural_matched_name(matched_values.first().map(|(_, name)| name.clone()));
         if let Some(severity) = &rule.default_severity {
             state.update_highest_severity(severity);
         }
@@ -2037,6 +2043,9 @@ pub(super) fn request_headers(
         } else {
             None
         };
+        // The plural collection projection belongs to retained metadata only;
+        // action macro expansion continues to use its replay-specific context.
+        state.set_plural_matched_name(None);
         // Keep initcol deferred until the matched rule's action list finishes.
         let mut pending_ip_key = None;
         let mut pending_resource_key = None;

@@ -282,7 +282,7 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
         (
             "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-A",
             "REQUEST_HEADERS:X-Fruit-A",
-            "REQUEST_HEADERS:X-Fruit-A",
+            "REQUEST_HEADERS:X-Fruit-B",
             "apple",
         ),
     ] {
@@ -291,8 +291,8 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
                 "SecRuleEngine On\nSecRule {targets} \"@streq apple\" \"id:14658,phase:1,pass,log,msg:'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VARS_NAMES}}|%{{MATCHED_VARS}}',logdata:'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VARS_NAMES}}|%{{MATCHED_VARS}}',setvar:TX.copy=%{{MATCHED_VARS_NAMES}}\"\nSecAction \"id:14659,phase:1,pass,log,msg:'copy=%{{TX.copy}}'\"\n"
             ))
             .unwrap();
-        // Both request targets match. Direct and plural readbacks represent
-        // the selected candidate; a later rule has no direct match context,
+        // Both request targets match. The direct macro is the final selected
+        // candidate; the plural macro is the first-success projection. A later rule has no direct match context,
         // while the explicitly copied TX value survives.
         let both = [a, b];
         let mut tx = rules.transaction(Request::new("GET").with_headers(&both));
