@@ -1,0 +1,8 @@
+LOAD accepted
+URI /miss P1 Ok(Continue)
+LOG 274104 MSG Some("observation") DATA Some("label=[],after=[]")
+TX label None
+TX after None
+URI /hit P1 Err(State(InvalidName("'GLOBAL.label")))
+TX label None
+TX after None

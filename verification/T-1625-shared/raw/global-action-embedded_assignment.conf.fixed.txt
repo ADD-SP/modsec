@@ -1,0 +1,7 @@
+LOAD accepted
+URI /miss P1 Err(State(InvalidName("'GLOBAL.label")))
+TX label None
+TX after None
+URI /hit P1 Err(State(InvalidName("'GLOBAL.label")))
+TX label None
+TX after None
