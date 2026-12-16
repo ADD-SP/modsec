@@ -212,11 +212,14 @@ fn named_count_multimatch_retains_each_registered_logdata_expansion() {
         .filter(|message| message.rule_id == 175208)
         .map(|message| message.logdata.as_deref())
         .collect();
-    assert_eq!(data, [
-        Some("round=1,fruit=pear"),
-        Some("round=2,fruit=pear"),
-        Some("round=3,fruit=pear"),
-    ]);
+    assert_eq!(
+        data,
+        [
+            Some("round=1,fruit=pear"),
+            Some("round=2,fruit=pear"),
+            Some("round=3,fruit=pear"),
+        ]
+    );
 
     let mut broken = EngineConfig::new();
     broken
