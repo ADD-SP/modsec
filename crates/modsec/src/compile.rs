@@ -1636,23 +1636,31 @@ pub(super) fn compile(
                     .and_then(|a| a.argument)
                     .and_then(|v| crate::defaults::Phase::parse(v.trim_matches(['\'', '"'])))
                     .map(|phase| phase as u8);
-                // Phase-scoped defaults are selected independently from rule
-                // scheduling: an implicit rule may inherit the latest declared
-                // phase default, but remains scheduled in request headers.
-                let effective_phase = requested_phase
+                // Keep the engine's existing default-action selection for
+                // non-log semantics. Logging itself follows the rule's
+                // effective phase: implicit rules use phase 1; explicit or
+                // chained rules use their declared/parent phase.
+                let effective_log_phase = requested_phase
                     .or_else(|| parent.map(|(_, parent_phase)| parent_phase))
-                    .or_else(|| {
-                        phase_defaults
-                            .iter()
-                            .rev()
-                            .position(Option::is_some)
-                            .map(|offset| (5 - offset) as u8)
-                    });
+                    .or(Some(1));
+                let effective_phase = phase_defaults
+                    .iter()
+                    .rev()
+                    .position(Option::is_some)
+                    .map(|offset| (5 - offset) as u8);
                 let inherited_default = effective_phase
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
                     .or_else(|| phase_defaults[0].as_ref())
                     .or_else(|| {
                         (requested_phase.is_none() && parent.is_none())
+                            .then(|| future_phase_defaults[0].as_ref())
+                            .flatten()
+                    });
+                let effective_log_default = effective_log_phase
+                    .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
+                    .or_else(|| phase_defaults[0].as_ref())
+                    .or_else(|| {
+                        (effective_log_phase == Some(1))
                             .then(|| future_phase_defaults[0].as_ref())
                             .flatten()
                     });
@@ -2372,10 +2380,10 @@ pub(super) fn compile(
                         .or_else(|| inherited.as_ref().map(|d| d.status))
                         .unwrap_or(403)
                 };
-                if let Some(default) = inherited.as_ref()
+                if let Some(default) = effective_log_default
                     && !explicit_log
                 {
-                    log = default.log;
+                    log = default.0.log;
                 }
                 if !(100..=599).contains(&status) {
                     return Err(LoadError::new(line, "status must be between 100 and 599"));
@@ -3011,7 +3019,13 @@ pub(super) fn compile(
                     phase,
                     transformations,
                     multi_match,
-                    log: inherited.as_ref().map_or(log, |d| d.log),
+                    log: if explicit_log {
+                        log
+                    } else if audit_logging.is_some() {
+                        inherited.as_ref().map_or(log, |d| d.log)
+                    } else {
+                        effective_log_default.map_or(log, |d| d.0.log)
+                    },
                     message: message.or_else(|| {
                         inherited.as_ref().and_then(|_| {
                             inherited_default.and_then(|default| default.1.message.clone())
