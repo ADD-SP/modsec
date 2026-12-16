@@ -90,3 +90,21 @@ assertion-valid expectations. Synthetic KATs do not read official fixture data.
 它保留稀疏显式序号及已知数组位置的原始文件摘要（包括不支持的兄弟元素）；
 元素数量未知的文件仍作为未解析文件，不会推造用例。分母摘要分别统计测量有效性
 和预期断言有效性。合成 KAT 不读取官方夹具数据。
+
+### Transformation expectation denominator correction
+
+For transformation rows, `expected_assertion_valid` is computed only from the
+immutable declared source (`output` present and deterministically convertible).
+Producer-echo agreement is recorded separately as `producer_assertion_valid`;
+it cannot promote missing or malformed source expectations. Independently
+authenticated measured bytes remain available for paired comparison, including
+when the expectation is absent or malformed. The earlier transformation
+assertability denominator observations from the pre-fix projection are
+invalidated; regenerate those projection summaries before reuse. Historical
+paired actual comparisons are not invalidated solely by this accounting fix.
+
+针对转换记录，`expected_assertion_valid` 仅根据不可变的源声明计算（存在 `output`
+且可确定转换）。生产端回显的一致性另记为 `producer_assertion_valid`，不能把缺失或
+畸形的源预期升级为可断言。独立认证的测量字节仍可用于配对比较，即使预期缺失或
+畸形。修复前投影产生的转换可断言分母证据失效；复用前须重新生成投影摘要。此账目
+修复本身不使历史配对实际值比较失效。
