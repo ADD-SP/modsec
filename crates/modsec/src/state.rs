@@ -1162,13 +1162,7 @@ impl TransactionState {
         request: Option<&crate::Request<'_>>,
         macro_context: AssignmentMacroContext<'_>,
     ) -> Result<(), StateError> {
-        self.apply_setvar_bytes_impl(
-            action,
-            matched,
-            request_method,
-            request,
-            macro_context,
-        )
+        self.apply_setvar_bytes_impl(action, matched, request_method, request, macro_context)
     }
 
     fn apply_setvar_bytes_impl(
