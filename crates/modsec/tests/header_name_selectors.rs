@@ -407,3 +407,59 @@ fn unkeyed_header_name_match_context_keeps_selected_spelling_and_tx_snapshot() {
         Some("[REQUEST_HEADERS_NAMES:Fruit-Pear]/[Fruit-Pear]")
     );
 }
+
+#[test]
+fn native_study_shared_rules_reproduce_paired_header_case() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/t1523-unkeyed-names/native/rules.conf"
+        ))
+        .unwrap();
+    let request = [
+        Header {
+            name: b"Fruit-Pear",
+            value: b"Apple",
+        },
+        Header {
+            name: b"fruit-pear",
+            value: b"Banana",
+        },
+    ];
+    let response = [
+        Header {
+            name: b"Fruit-Pear",
+            value: b"Apple",
+        },
+        Header {
+            name: b"fruit-pear",
+            value: b"Banana",
+        },
+    ];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_headers(&request)
+            .with_response_headers(&response),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let direct = tx.messages().iter().find(|m| m.rule_id == 71130).unwrap();
+    assert_eq!(
+        direct.message.as_deref(),
+        Some("direct=[REQUEST_HEADERS_NAMES:fruit-pear]/[fruit-pear]")
+    );
+    let later = tx.messages().iter().find(|m| m.rule_id == 71131).unwrap();
+    assert_eq!(
+        later.message.as_deref(),
+        Some("later=[REQUEST_HEADERS_NAMES:fruit-pear]/[fruit-pear]")
+    );
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    let direct = tx.messages().iter().find(|m| m.rule_id == 71330).unwrap();
+    assert_eq!(
+        direct.message.as_deref(),
+        Some("direct=[RESPONSE_HEADERS_NAMES:fruit-pear]/[fruit-pear]")
+    );
+    let later = tx.messages().iter().find(|m| m.rule_id == 71331).unwrap();
+    assert_eq!(
+        later.message.as_deref(),
+        Some("later=[RESPONSE_HEADERS_NAMES:fruit-pear]/[fruit-pear]")
+    );
+}
