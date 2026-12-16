@@ -165,12 +165,12 @@ fn keyed_response_header_name_macro_is_retained_and_assignable_only_in_phase_thr
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule RESPONSE_HEADERS_NAMES:X-Fruit \"@streq X-Fruit\" \"id:63808,phase:3,pass,log,msg:'response name',logdata:'name=%{RESPONSE_HEADERS_NAMES:X-Fruit}',setvar:TX.response_name=%{RESPONSE_HEADERS_NAMES:X-Fruit}\"\n",
-            "SecRule TX:response_name \"@streq X-Fruit\" \"id:63809,phase:3,pass,logdata:'tx=%{TX.response_name}'\"\n",
+            "SecRule RESPONSE_HEADERS_NAMES:x-fRuIt \"@streq X-FRUIT\" \"id:63808,phase:3,pass,log,msg:'response name',logdata:'name=%{RESPONSE_HEADERS_NAMES:X-Fruit}',setvar:TX.response_name=%{RESPONSE_HEADERS_NAMES:X-Fruit}\"\n",
+            "SecRule TX:response_name \"@streq X-FRUIT\" \"id:63809,phase:3,pass,logdata:'tx=%{TX.response_name}'\"\n",
         ))
         .unwrap();
     let fruit = [Header {
-        name: b"X-Fruit",
+        name: b"X-FRUIT",
         value: b"plum",
     }];
     let mut hit = rules
@@ -180,8 +180,8 @@ fn keyed_response_header_name_macro_is_retained_and_assignable_only_in_phase_thr
     assert_eq!(hit.process_response_headers().unwrap(), Outcome::Continue);
     assert_eq!(hit.messages().len(), 2);
     assert_eq!(hit.messages()[0].rule_id, 63808);
-    assert_eq!(hit.message_logdata_bytes(0), Some(b"name=X-Fruit".as_slice()));
-    assert_eq!(hit.message_logdata_bytes(1), Some(b"tx=X-Fruit".as_slice()));
+    assert_eq!(hit.message_logdata_bytes(0), Some(b"name=X-FRUIT".as_slice()));
+    assert_eq!(hit.message_logdata_bytes(1), Some(b"tx=X-FRUIT".as_slice()));
 
     // A different key whose value happens to look like the requested name must not
     // provide the selected key; absent and different-key transactions stay isolated.
@@ -200,6 +200,6 @@ fn keyed_response_header_name_macro_is_retained_and_assignable_only_in_phase_thr
     let mut fresh = rules
         .transaction(Request::new("GET").with_response_headers(&fruit));
     assert_eq!(fresh.process_response_headers().unwrap(), Outcome::Continue);
-    assert_eq!(fresh.message_logdata_bytes(0), Some(b"name=X-Fruit".as_slice()));
-    assert_eq!(fresh.message_logdata_bytes(1), Some(b"tx=X-Fruit".as_slice()));
+    assert_eq!(fresh.message_logdata_bytes(0), Some(b"name=X-FRUIT".as_slice()));
+    assert_eq!(fresh.message_logdata_bytes(1), Some(b"tx=X-FRUIT".as_slice()));
 }
