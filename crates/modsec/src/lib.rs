@@ -3545,9 +3545,7 @@ impl Engine {
                         start.path == terminal.path
                             && std::sync::Arc::ptr_eq(&start.source, &terminal.source)
                     });
-                    starts_in_same_file.then(|| {
-                        let mut suffix = terminal_suffix(&terminal.source, terminal.bytes.end)
-                            .unwrap_or_default();
+                    starts_in_same_file.then(|| terminal_suffix(&terminal.source, terminal.bytes.end)).flatten().map(|mut suffix| {
                         // Include expansion retains an empty origin record for
                         // each directive. Native's terminal scanner observes
                         // that directive's physical line ending after the
