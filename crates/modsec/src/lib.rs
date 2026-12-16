@@ -319,8 +319,17 @@ pub struct LoadError {
 }
 /// Typed reason a `SecWebAppId` operand was rejected.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum WebAppIdError { EmptyValue, UnclosedQuote, EmptyQuotedValue, TrailingOperand }
-impl fmt::Display for WebAppIdError { fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "invalid SecWebAppId operand: {self:?}") } }
+pub enum WebAppIdError {
+    EmptyValue,
+    UnclosedQuote,
+    EmptyQuotedValue,
+    TrailingOperand,
+}
+impl fmt::Display for WebAppIdError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "invalid SecWebAppId operand: {self:?}")
+    }
+}
 impl Error for WebAppIdError {}
 /// Stable category for a rule-loading failure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -397,7 +406,12 @@ impl Error for LoadError {
                 self.parse_cause
                     .as_ref()
                     .map(|e| e as &(dyn Error + 'static))
-            }).or_else(|| self.web_app_id_cause.as_ref().map(|e| e as &(dyn Error + 'static)))
+            })
+            .or_else(|| {
+                self.web_app_id_cause
+                    .as_ref()
+                    .map(|e| e as &(dyn Error + 'static))
+            })
     }
 }
 
@@ -2606,7 +2620,8 @@ impl Engine {
                         let reject = |cause, span: std::ops::Range<usize>| {
                             let mut error = LoadError::new(line, "invalid SecWebAppId value");
                             error.web_app_id_cause = Some(cause);
-                            error.diagnostic_range = logical.map_span(span, &source_map).ok().map(Box::new);
+                            error.diagnostic_range =
+                                logical.map_span(span, &source_map).ok().map(Box::new);
                             error
                         };
                         let body_start = directive.body.as_ptr() as usize - text.as_ptr() as usize;
@@ -2617,19 +2632,28 @@ impl Engine {
                         // Preserve that observed behavior; the opening quote is
                         // not included in the configured value.
                         let value = if value.starts_with('"') {
-                            let quoted = value
-                                .strip_prefix('"')
-                                .ok_or_else(|| reject(WebAppIdError::UnclosedQuote, operand_start..text.len()))?;
-                            let end = quoted
-                                .find('"')
-                                .ok_or_else(|| reject(WebAppIdError::UnclosedQuote, text.len()..text.len()))?;
+                            let quoted = value.strip_prefix('"').ok_or_else(|| {
+                                reject(WebAppIdError::UnclosedQuote, operand_start..text.len())
+                            })?;
+                            let end = quoted.find('"').ok_or_else(|| {
+                                reject(WebAppIdError::UnclosedQuote, text.len()..text.len())
+                            })?;
                             // A trailing configuration comment is outside the literal;
                             // a hash within it remains part of the configured bytes.
                             let suffix = quoted[end + 1..].trim();
                             if end == 0 || (!suffix.is_empty() && !suffix.starts_with('#')) {
-                                let cause = if end == 0 { WebAppIdError::EmptyQuotedValue } else { WebAppIdError::TrailingOperand };
-                                let suffix_offset = quoted[end + 1..].len() - quoted[end + 1..].trim_start().len();
-                                let range = if end == 0 { operand_start..(operand_start + 2).min(text.len()) } else { operand_start + end + 2 + suffix_offset..text.len() };
+                                let cause = if end == 0 {
+                                    WebAppIdError::EmptyQuotedValue
+                                } else {
+                                    WebAppIdError::TrailingOperand
+                                };
+                                let suffix_offset =
+                                    quoted[end + 1..].len() - quoted[end + 1..].trim_start().len();
+                                let range = if end == 0 {
+                                    operand_start..(operand_start + 2).min(text.len())
+                                } else {
+                                    operand_start + end + 2 + suffix_offset..text.len()
+                                };
                                 return Err(reject(cause, range));
                             }
                             if directive
@@ -2654,7 +2678,10 @@ impl Engine {
                                 value
                             }
                         } else if value.is_empty() {
-                            return Err(reject(WebAppIdError::EmptyValue, operand_start..operand_start));
+                            return Err(reject(
+                                WebAppIdError::EmptyValue,
+                                operand_start..operand_start,
+                            ));
                         } else {
                             value
                         };
@@ -3387,7 +3414,7 @@ impl Engine {
                             // remain unavailable rather than implying a false range.
                             diagnostic_range: error.diagnostic_range,
                             parse_cause: error.parse_cause,
-                        web_app_id_cause: error.web_app_id_cause,
+                            web_app_id_cause: error.web_app_id_cause,
                             ..error
                         },
                     },
