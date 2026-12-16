@@ -168,11 +168,12 @@ mod tests {
             let source = format!("id:1,phase:1,setvar:GLOBAL.label={literal},pass");
             let parsed = parse(&source).unwrap();
             assert_eq!(parsed[2].name, "setvar");
-            assert_eq!(parsed[2].argument, Some(format!("GLOBAL.label={literal}").as_str()));
+            assert_eq!(
+                parsed[2].argument,
+                Some(format!("GLOBAL.label={literal}").as_str())
+            );
         }
-        for malformed in [
-            "setvar:TX.label=unfinished'",
-        ] {
+        for malformed in ["setvar:TX.label=unfinished'", "setvar:TX.label='unfinished"] {
             assert!(parse(malformed).is_err(), "accepted {malformed:?}");
         }
         assert!(parse("msg:can't").is_err());

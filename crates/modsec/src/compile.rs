@@ -879,6 +879,7 @@ pub(super) fn compile(
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
                 for entry in parsed {
                     let action = entry.name;
+                    let raw_argument = entry.argument;
                     let argument = entry.argument.map(|v| v.trim_matches(['\'', '"']));
                     if action.eq_ignore_ascii_case("id") {
                         let v = argument.unwrap_or("");
@@ -1077,7 +1078,7 @@ pub(super) fn compile(
                             .is_some_and(|prefix| prefix.eq_ignore_ascii_case("setvar:"))
                     {
                         let raw = if action.eq_ignore_ascii_case("setvar") {
-                            argument.unwrap_or("")
+                            raw_argument.unwrap_or("")
                         } else {
                             &action[7..]
                         };
@@ -1793,7 +1794,7 @@ pub(super) fn compile(
                             ));
                         }
                     } else if action.eq_ignore_ascii_case("setvar") {
-                        let expression = strip_matching_action_quotes(value.unwrap_or(""));
+                        let expression = strip_matching_action_quotes(raw_value.unwrap_or(""));
                         if expression.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
