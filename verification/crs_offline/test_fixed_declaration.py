@@ -51,7 +51,11 @@ class FixedDeclarationTests(unittest.TestCase):
         result = fd.verify(self.profile, self.inventory, {"generated_profile_sha256": "f" * 64})
         self.assertIn("unavailable", result["provenance"]["availability"])
         self.assertNotEqual(result["profile"]["sha256"], result["other_declarations"]["generated_root"]["sha256"])
+        self.assertTrue(result["other_declarations"]["generated_root"]["distinct_from_measured_fixed_profile"])
         self.assertEqual(result["actual_load"], "not established")
+        self.assertEqual(fd.verify(self.profile, self.inventory)["other_declarations"]["generated_root"]["distinct_from_measured_fixed_profile"], "unavailable")
+        with self.assertRaisesRegex(ValueError, "misattributes"):
+            fd.verify(self.profile, self.inventory, {"generated_profile_sha256": fd.EXPECTED_SHA256})
 
     def test_public_cli_rejects_selectable_paths(self):
         # A caller must not redirect the production entry point to arbitrary files.

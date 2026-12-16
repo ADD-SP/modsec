@@ -20,6 +20,9 @@ SETTINGS = ["SecRuleEngine On", "SecRequestBodyAccess On",
 def verify(profile: Path, inventory: dict, generated: dict | None = None) -> dict:
     raw = profile.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
+    generated_digest = (generated or {}).get("generated_profile_sha256")
+    if generated_digest is not None and generated_digest == digest:
+        raise ValueError("generated-root declaration misattributes the measured fixed profile")
     lines = raw.decode("utf-8").splitlines()
     includes, settings = lines[:-5], lines[-5:]
     declared = inventory.get("sources", {})
@@ -50,8 +53,9 @@ def verify(profile: Path, inventory: dict, generated: dict | None = None) -> dic
         "provenance": {"upstream_revision": inventory.get("upstream_commit"),
             "availability": "declared only; checkout provenance unavailable"},
         "other_declarations": {"generated_root": {
-            "sha256": (generated or {}).get("generated_profile_sha256", "unavailable"),
-            "distinct_from_measured_fixed_profile": True},
+            "sha256": generated_digest or "unavailable",
+            "distinct_from_measured_fixed_profile": (
+                generated_digest != digest if generated_digest else "unavailable")},
             "harness": inventory.get("official_harness_configuration", {}),
             "distinct_from_measured_fixed_profile": True},
         "native_source_reads": "unavailable", "actual_load": "not established",
