@@ -5096,6 +5096,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(TransactionError::RequestBodyUnavailable(error));
         }
         self.request = self.request.with_request_body(body);
+        self.observe_host_state(HostStateChange::RequestBody {
+            present: true,
+            byte_len: body.len(),
+        });
         Ok(())
     }
 

@@ -1,6 +1,7 @@
 use modsec::{
     Engine, HostStateChange, HostStateObservation, Observer, Outcome, Request,
-    ResponseAttachmentError,
+    RequestBodyAttachError, RequestBodyBuffer, RequestBodySegments, ResponseAttachmentError,
+    TransactionError,
 };
 use std::sync::{Arc, Mutex};
 
@@ -132,6 +133,72 @@ fn request_body_constructor_input_is_summarized_without_exposing_bytes() {
         HostStateChange::RequestBody {
             present: true,
             byte_len: body.len()
+        }
+    );
+}
+
+#[test]
+fn deferred_request_body_attachment_reports_only_successful_commits() {
+    let events = Events::default();
+    let rules = Engine
+        .load("SecRuleEngine On\n")
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let body = b"pear";
+    let mut tx = rules.transaction(Request::new("POST"));
+
+    assert!(matches!(
+        tx.set_request_body(body),
+        Err(TransactionError::RequestBodyUnavailable(
+            RequestBodyAttachError::HeadersNotProcessed
+        ))
+    ));
+    assert!(events.0.lock().unwrap().is_empty());
+    tx.process_request_headers().unwrap();
+    tx.set_request_body(body).unwrap();
+    assert_eq!(tx.request_body(), Some(&body[..]));
+    assert!(matches!(
+        tx.set_request_body(b"again"),
+        Err(TransactionError::RequestBodyUnavailable(
+            RequestBodyAttachError::AlreadyPresent
+        ))
+    ));
+
+    let observed = events.0.lock().unwrap();
+    assert_eq!(observed.len(), 1);
+    assert_eq!(observed[0].transaction_id, tx.observer_transaction_id());
+    assert_eq!(observed[0].ordinal, 1);
+    assert_eq!(
+        observed[0].state,
+        HostStateChange::RequestBody {
+            present: true,
+            byte_len: body.len()
+        }
+    );
+}
+
+#[test]
+fn segmented_request_body_completion_reports_attachment() {
+    let events = Events::default();
+    let rules = Engine
+        .load("SecRuleEngine On\n")
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    let mut segments = RequestBodySegments::new();
+    segments.append(b"fruit=").unwrap();
+    segments.append(b"pear").unwrap();
+    let mut storage = RequestBodyBuffer::new();
+    tx.set_request_body_segments(&segments, &mut storage).unwrap();
+    assert_eq!(tx.request_body(), Some(&b"fruit=pear"[..]));
+    let observed = events.0.lock().unwrap();
+    assert_eq!(observed.len(), 1);
+    assert_eq!(
+        observed[0].state,
+        HostStateChange::RequestBody {
+            present: true,
+            byte_len: 10
         }
     );
 }
