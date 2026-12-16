@@ -284,3 +284,7 @@ python -m unittest discover -s . -p 'test_producer_conversion.py'
 ### 显式提供的可选保留消息标签
 
 `convert_rust(raw, source, retained_messages=...)` 仅接受调用方明确提供的惰性数据记录序列（`stage_ordinal`、`position`、`phase="LOGGING"`、`rule_id`、非空 `label`）。它验证与 transcript ID 的位置完全对应（包括重复 ID），并经加载绑定与配对报告保留独立通道。省略参数表示不可用；提供 `[]` 表示明确观测到空序列（仅在 ID 列表为空时有效）。此通道不会从桥接输出、回调文本、规则消息或引擎执行推导字节，不证明真实性，也不改变仅按 ID 比较。KAT：在此目录运行 `python3 -m unittest test_producer_conversion test_paired_report`。
+
+### 旧报告结构兼容性修正
+
+最初的可选通道实现即使未显式提供保留消息观测，也会给报告观测添加默认键。修正后该路径精确保留原有观测键集合；只有 Rust 转换器收到显式观测参数时才输出保留消息键。独立静态计数确认两个指定模块共有 **11 + 20 = 31** 个测试方法；此前的 11 + 21 说法有误。23 个独立旧格式差分观测中，11 个出现了不应新增的键（并非行为/判断变化），12 个字节级相同。本修正会在通道不可用时移除这些键。历史 discovery 失败原因仍未知且未分类；未重跑，也不计套件成绩。

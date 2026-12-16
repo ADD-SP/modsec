@@ -263,14 +263,18 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any],
                             status = "stored_channel_unavailable"
                         else:
                             status = "stored_channel_malformed"
-                        observations.append({"source_record_index": index, "raw": record, "observation_status": status,
-                                             "load_binding_status": binding,
-                                             "actual_ordered_ids": record.get("actual_ordered_ids") if ready else None,
-                                             "retained_message_observations_available": record.get("retained_message_observations_available", False),
-                                             "retained_message_observations": retained if retained_present else None,
-                                             "callback_observation": record.get("callback_observation"),
-                                             "host_status": record.get("host_status"),
-                                             "assertions": _assertions(stage.get("expectation"), record.get("actual_ordered_ids")) if status == "complete" and ready else []})
+                        observation = {"source_record_index": index, "raw": record, "observation_status": status,
+                                       "load_binding_status": binding,
+                                       "actual_ordered_ids": record.get("actual_ordered_ids") if ready else None,
+                                       "callback_observation": record.get("callback_observation"),
+                                       "host_status": record.get("host_status"),
+                                       "assertions": _assertions(stage.get("expectation"), record.get("actual_ordered_ids")) if status == "complete" and ready else []}
+                        # Preserve the historical report schema unless this optional
+                        # observation channel was explicitly supplied.
+                        if retained_present:
+                            observation["retained_message_observations_available"] = True
+                            observation["retained_message_observations"] = retained
+                        observations.append(observation)
                     paired[producer] = observations
                 comparable = (len(paired["native"]) == 1 and len(paired["rust"]) == 1 and
                               paired["native"][0]["observation_status"] == "complete" and

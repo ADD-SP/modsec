@@ -84,12 +84,25 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(observed["retained_message_observations"][0]["label"], "apple")
         self.assertEqual(observed["actual_ordered_ids"], [41, 41])
         self.assertEqual(report["rows"][0]["actual_ids_comparison"], "unavailable")
+        self.assertEqual(observed["retained_message_observations_available"], True)
         for bad in (observations[:1], [dict(observations[0], rule_id=42), observations[1]],
                     [observations[0], dict(observations[1], position=0)],
                     [observations[0], dict(observations[1], label="")],
                     [dict(observations[0], phase="BODY"), observations[1]]):
             with self.assertRaises(ValueError):
                 convert_rust(rust(ids), SOURCE, bad)
+
+    def test_legacy_rust_report_schema_is_unchanged_without_opt_in_channel(self):
+        inv = inventory()
+        inv["files"][0]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
+        rows = bind_synthetic_load_receipts(convert_rust(rust([[41], []]), SOURCE), inv)
+        report = paired_report(inv, [], rows)
+        observed = report["rows"][0]["rust"][0]
+        self.assertEqual(set(observed), {"source_record_index", "raw", "observation_status",
+            "load_binding_status", "actual_ordered_ids", "callback_observation", "host_status", "assertions"})
+        self.assertNotIn("retained_message_observations_available", observed)
+        self.assertNotIn("retained_message_observations", observed)
 
     def test_external_load_binding_is_positioned_fail_closed_and_keeps_legacy_unknown(self):
         inv = inventory()
