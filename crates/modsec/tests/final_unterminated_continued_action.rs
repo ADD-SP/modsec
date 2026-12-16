@@ -67,6 +67,150 @@ fn historical_continued_unterminated_action_loads_and_takes_effect_from_include(
 }
 
 #[test]
+fn final_continued_action_is_consistent_between_memory_and_file_sources() {
+    let fixture = Fixture::new();
+    let path = fixture.0.join("rules.conf");
+    for ending in ["", "\n", "\r\n"] {
+        let source = HISTORICAL.trim_end_matches('\n').to_owned() + ending;
+        fs::write(&path, source.as_bytes()).unwrap();
+        let memory = Engine.load(&source).expect("memory source loads");
+        let file = Engine.load_file(&path).expect("file source loads");
+        assert_effect(&memory);
+        assert_effect(&file);
+    }
+}
+
+#[test]
+fn continued_terminal_messages_match_for_file_and_memory_eof_endings() {
+    let labels = ["quince-8!#2", "pomelo.note_6!", "rambutan", "guava,durian"];
+    let fixture = Fixture::new();
+    let path = fixture.0.join("rules.conf");
+
+    for prefix_ending in ["\n", "\r\n"] {
+        for ending in ["", "\n", "\r\n"] {
+            for label in labels {
+                let id = 87421;
+                let source = format!(
+                    "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq PATCH\" \"id:87501,phase:1,pass,log,msg:'apple',setvar:tx.fruit=pear\"\nSecRule REQUEST_URI \"@streq /orchard\" \"id:87502,phase:1,pass,log,msg:'plum'\"\nSecRule TX:fruit \"@streq pear\" \"id:87503,phase:1,pass,log,msg:'readback'\"\nSecRule REQUEST_METHOD \\{prefix_ending}  \"@streq PATCH\" \"id:{id},phase:1,pass,log,msg:'{label}\"{ending}",
+                );
+                fs::write(&path, source.as_bytes()).unwrap();
+                for rules in [
+                    Engine.load(&source).expect("continued memory rule loads"),
+                    Engine.load_file(&path).unwrap_or_else(|error| {
+                        panic!(
+                            "continued file rule loads for {label:?}, prefix={prefix_ending:?}, ending={ending:?}: {error}"
+                        )
+                    }),
+                ] {
+                    let terminal_message = format!("{label}\"{ending}");
+                    let mut matched = rules.transaction(Request::with_uri(b"PATCH", b"/orchard"));
+                    assert_eq!(matched.process_request_headers().unwrap(), Outcome::Continue);
+                    assert_eq!(
+                        matched.messages().iter().map(|m| (m.rule_id, m.message.as_deref())).collect::<Vec<_>>(),
+                        [
+                            (87501, Some("apple")),
+                            (87502, Some("plum")),
+                            (87503, Some("readback")),
+                            (id, Some(terminal_message.as_str())),
+                        ]
+                    );
+                    assert!(matched.messages().iter().all(|message| message.logdata.is_none()));
+
+                    let mut missed = rules.transaction(Request::with_uri(b"GET", b"/orchard"));
+                    assert_eq!(missed.process_request_headers().unwrap(), Outcome::Continue);
+                    assert_eq!(missed.messages().iter().map(|m| (m.rule_id, m.message.as_deref())).collect::<Vec<_>>(), [(87502, Some("plum"))]);
+
+                    let mut fresh = rules.transaction(Request::with_uri(b"PATCH", b"/orchard"));
+                    fresh.process_request_headers().unwrap();
+                    assert_eq!(
+                        fresh.messages().iter().map(|m| (m.rule_id, m.message.as_deref())).collect::<Vec<_>>(),
+                        [
+                            (87501, Some("apple")),
+                            (87502, Some("plum")),
+                            (87503, Some("readback")),
+                            (id, Some(terminal_message.as_str())),
+                        ]
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn public_minimal_continued_message_loads_and_reads_back_from_both_sources() {
+    const SOURCE: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq PATCH\" \"id:87421,phase:1,pass,log,msg:'quince-8!#2\"";
+    let fixture = Fixture::new();
+    let path = fixture.0.join("public-minimal.conf");
+    fs::write(&path, SOURCE.as_bytes()).unwrap();
+
+    for rules in [
+        Engine
+            .load(SOURCE)
+            .expect("public minimal memory rule loads"),
+        Engine
+            .load_file(&path)
+            .expect("public minimal file rule loads"),
+    ] {
+        for method in ["PATCH", "GET", "PATCH"] {
+            let mut transaction = rules.transaction(Request::new(method));
+            assert_eq!(
+                transaction.process_request_headers().unwrap(),
+                Outcome::Continue
+            );
+            if method == "PATCH" {
+                assert_eq!(transaction.messages().len(), 1);
+                assert_eq!(transaction.messages()[0].rule_id, 87421);
+                assert_eq!(
+                    transaction.messages()[0].message.as_deref(),
+                    Some("quince-8!#2\"")
+                );
+                assert!(transaction.messages()[0].logdata.is_none());
+            } else {
+                assert!(transaction.messages().is_empty());
+            }
+        }
+    }
+}
+
+#[test]
+fn continued_terminal_message_remains_eligible_at_included_file_eof() {
+    let fixture = Fixture::new();
+    let child = fixture.0.join("child.conf");
+    let root = fixture.0.join("root.conf");
+    fs::write(
+        &child,
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq GET\" \"id:76210,phase:1,pass,log,msg:'quince-8!#2\"",
+    )
+    .unwrap();
+    fs::write(&root, "Include child.conf\n").unwrap();
+
+    let rules = Engine.load_file(&root).expect("included file rule loads");
+    let mut matched = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(matched.messages().len(), 1);
+    assert_eq!(
+        matched.messages()[0].message.as_deref(),
+        Some("quince-8!#2\"")
+    );
+
+    let malformed = fixture.0.join("malformed.conf");
+    fs::write(
+        &malformed,
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq GET\" \"id:76211,phase:1,pass,log,unknown:1,msg:'quince-8!#2\"",
+    )
+    .unwrap();
+    let error = Engine
+        .load_file(&malformed)
+        .expect_err("unknown action rejected");
+    assert!(error.to_string().contains("malformed.conf"));
+    assert!(error.to_string().contains("unsupported action `unknown`"));
+}
+
+#[test]
 fn continued_unterminated_action_preserves_message_and_tag_effects() {
     let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq POST\" \"id:76126,phase:1,deny,status:403,msg:'ripe pear',tag:'fruit:pear'\n";
     let rules = Engine.load(source).expect("labeled continued rule loads");

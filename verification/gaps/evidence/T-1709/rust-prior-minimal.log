@@ -1,0 +1,22 @@
+   Compiling modsec v0.1.0 (/tmp/t1709-prior/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.95s
+     Running tests/final_unterminated_continued_action.rs (/tmp/t1709-prior-target/debug/build/modsec/bba5a6f25277410a/out/final_unterminated_continued_action-bba5a6f25277410a)
+
+running 1 test
+test public_minimal_continued_message_loads_and_reads_back_from_both_sources ... FAILED
+
+failures:
+
+---- public_minimal_continued_message_loads_and_reads_back_from_both_sources stdout ----
+
+thread 'public_minimal_continued_message_loads_and_reads_back_from_both_sources' (39035) panicked at crates/modsec/tests/final_unterminated_continued_action.rs:153:14:
+public minimal file rule loads: RuleAt { path: "/tmp/modsec-final-action-39034-1797413225931748900/public-minimal.conf", source: LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    public_minimal_continued_message_loads_and_reads_back_from_both_sources
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --test final_unterminated_continued_action`

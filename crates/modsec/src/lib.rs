@@ -3450,16 +3450,23 @@ impl Engine {
                 let suffix = document.get(end..)?;
                 matches!(suffix, "" | "\n" | "\r\n").then(|| suffix.to_owned())
             };
-            let physical_ending = origins.map_or_else(
-                || terminal_suffix(source, logical.content_end_byte()),
-                |_| {
-                    source_line.and_then(|origin| {
-                        (line == origins.map_or(0, |items| items.len()))
-                            .then(|| terminal_suffix(&origin.source, origin.bytes.end))
-                            .flatten()
-                    })
-                },
-            );
+            let physical_ending = if let Some(origins) = origins {
+                let terminal_line = source_map
+                    .position(logical.content_end_byte())
+                    .ok()
+                    .and_then(|position| origins.get(position.line.saturating_sub(1)));
+                terminal_line.and_then(|terminal| {
+                    let starts_in_same_file = source_line.is_some_and(|start| {
+                        start.path == terminal.path
+                            && std::sync::Arc::ptr_eq(&start.source, &terminal.source)
+                    });
+                    starts_in_same_file
+                        .then(|| terminal_suffix(&terminal.source, terminal.bytes.end))
+                        .flatten()
+                })
+            } else {
+                terminal_suffix(source, logical.content_end_byte())
+            };
             let terminal_action_eof = parsed.actions_closed && physical_ending.is_some();
             let terminal_physical_ending = physical_ending.unwrap_or_default();
             let actions_omitted = parsed.actions.is_empty();
