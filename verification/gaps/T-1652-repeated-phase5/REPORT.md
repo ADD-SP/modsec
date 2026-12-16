@@ -1,6 +1,30 @@
 # T-1652 — repeated phase-five evaluation and finalization
 
-Status: measured semantic difference; no opt-in replay API in this change. Category: semantic difference. Rust baseline: `75a8e1e6d22da64bcfe926b8b135505ea3266735`.
+Status: measured native/Rust finalization difference; this PR adds an opt-in pre-finalization repeated-evaluation API, while preserving once-only ordinary finalization. Category: semantic difference. Original Rust baseline: `75a8e1e6d22da64bcfe926b8b135505ea3266735`.
+
+## T-1685 paired follow-up (author-side; not independent verification)
+
+The source-only `t1685-paired/` directory contains the paired reproduction, shared physical rule/input fixtures, native and before/after Rust client sources, separate stdout/stderr captures, commands, environment/build metadata, source/lock/license provenance checks and a bilingual report. Its recorded actual AFTER endpoint is `be7ed70c73605805d6d86be58c5ce584b653830b`; BEFORE is the task base `8542d81c6971b4cd43e867de4ac31a9d497157fb`. The later current PR head `9fa6afb49d6fabae8ff7677053617ff6a1aaacc4` changes regressions and docs after that paired run; it is not represented as an endpoint run in the archive. The latest changes do not alter the evaluator/API implementation.
+
+The native client confirms repeated ordinary phase-five calls and ordered message/state readbacks for the original apple rule plus a later ordinary pear-labelled TX observer rule, a no-message state control, fresh miss/hit transactions, and already selected phase-four body bytes. Rust explicitly opts into `evaluate_logging()` twice, then calls ordinary `process_logging()`; three evaluations are observed. Default Rust remains once-only. A subsequent native call still evaluates, while post-finalization Rust returns a typed lifecycle error. This does **not** claim all native finalization behavior is fixed or that native finalization has Rust's typed lifecycle contract. No audit/sink dispatch, network traffic, intervention or security test was exercised.
+
+The repeated evaluator expands reachability of the existing header-index and detector FFI wrappers/extern calls; their bodies/contracts are unchanged, and there is no new unsafe impl. The paired report is not §6.4 Safety evidence. Current-head per-object Safety evidence and the FFI reviewer gate remain required before merge. See the paired report for exact commands, raw observations and limitations.
+
+## Seguimiento pareado T-1685 (evidencia del autor; no es verificación independiente)
+
+El directorio `t1685-paired/` conserva una reproducción con solo fuentes: fixtures físicos compartidos de reglas/entrada, clientes nativo y Rust antes/después, capturas separadas stdout/stderr, comandos, metadatos del entorno/construcción, comprobaciones de procedencia de fuentes/bloqueo/licencias e informe bilingüe. El endpoint AFTER realmente ejecutado es `be7ed70c73605805d6d86be58c5ce584b653830b`; BEFORE es la base de tarea `8542d81c6971b4cd43e867de4ac31a9d497157fb`. El head actual del PR `9fa6afb49d6fabae8ff7677053617ff6a1aaacc4` añade regresiones y documentación después de esa ejecución pareada; el archivo no afirma haber ejecutado ese endpoint. Esos cambios posteriores no modifican la implementación del evaluador/API.
+
+El cliente nativo confirma llamadas ordinarias repetidas de fase cinco y lecturas ordenadas de mensajes/estado para la regla original de manzana y una regla posterior ordinaria de pera que observa TX, un control con estado pero sin mensajes, transacciones nuevas de miss/hit y bytes de cuerpo ya seleccionados en fase cuatro. Rust usa explícitamente `evaluate_logging()` dos veces y después la finalización ordinaria `process_logging()`, observando tres evaluaciones. El flujo Rust predeterminado sigue siendo de una sola evaluación. Una llamada nativa posterior vuelve a evaluar; Rust devuelve un error tipado de ciclo de vida tras finalizar. Esto **no** afirma que se haya corregido toda la semántica nativa de finalización ni que la finalización nativa tenga el contrato de error tipado de Rust. No se probaron dispatch de auditoría/sink, tráfico de red, intervenciones ni seguridad.
+
+El evaluador repetido amplía la alcanzabilidad de wrappers/extern existentes de índices de cabecera y detectores FFI; cuerpos/contratos no cambian y no hay nuevos `unsafe impl`. El informe pareado no constituye evidencia Safety §6.4. Antes de merge siguen siendo necesarios informes Safety por objeto para el head actual y la revisión FFI requerida. El informe pareado contiene comandos exactos, observaciones originales y limitaciones.
+
+## T-1685 配对补充（作者侧证据；非独立验证）
+
+`t1685-paired/` 保存仅含源文件的配对复现：共享的物理规则/输入夹具、原生与 Rust 前后版本客户端、分离的 stdout/stderr 原始捕获、命令、环境/构建元数据、源码/锁文件/许可证来源检查及中英双语报告。实际执行的 AFTER 为 `be7ed70c73605805d6d86be58c5ce584b653830b`；BEFORE 为任务基线 `8542d81c6971b4cd43e867de4ac31a9d497157fb`。当前 PR head `9fa6afb49d6fabae8ff7677053617ff6a1aaacc4` 是该配对运行后增加回归和文档的版本；归档没有声称运行过此 head。这些后续改动不影响 evaluator/API 实现。
+
+原生客户端证实了普通 phase-five 重复调用及有序消息/状态读取：原始 apple 规则、后续普通 pear 标签读取 TX 的规则、无消息但状态变化的控制、新事务 miss/hit，以及已由 phase 4 选定的 body 字节。Rust 显式调用两次 `evaluate_logging()`，再调用普通 `process_logging()`，观察到三次求值；默认 Rust 流程仍只求值一次。原生后续调用仍执行，Rust 在最终化后返回类型化生命周期错误。**这不表示已修复原生全部最终化行为，也不声称原生最终化具有 Rust 的类型化生命周期契约。** 未测试审计/sink dispatch、网络流量、干预或安全行为。
+
+重复 evaluator 扩大了既有 header-index 与 detector FFI wrapper/extern 调用的可达性；其实现/契约未改动，且没有新增 `unsafe impl`。此配对报告不是 §6.4 Safety 证据。合并前仍须针对当前 head 提供逐对象 Safety 证据及 FFI reviewer gate。精确命令、原始观测和局限见配对报告。
 
 ## Design decision and evidence
 
