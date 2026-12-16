@@ -523,33 +523,29 @@ impl RequestVariables {
                 }),
             // v3.0.17's STATUS and STATUS_LINE variables both use the same
             // numeric response-status collection as RESPONSE_STATUS.
-            b"RESPONSE_STATUS" | b"STATUS" | b"STATUS_LINE" => {
-                request.response_status().map(|status| {
-                    vec![Value {
-                        key: None,
-                        bytes: Cow::Owned(status.to_string().into_bytes()),
-                    }]
-                })
-            }
-            b"RESPONSE_PROTOCOL" => request.response_protocol().map(|protocol| {
-                vec![Value {
-                    key: None,
-                    bytes: Cow::Borrowed(protocol),
-                }]
-            }),
+            b"RESPONSE_STATUS" | b"STATUS" | b"STATUS_LINE" => Some(vec![Value {
+                key: None,
+                bytes: request.response_status().map_or_else(
+                    || Cow::Borrowed(&[][..]),
+                    |status| Cow::Owned(status.to_string().into_bytes()),
+                ),
+            }]),
+            b"RESPONSE_PROTOCOL" => Some(vec![Value {
+                key: None,
+                bytes: Cow::Borrowed(request.response_protocol().unwrap_or_default()),
+            }]),
             // v3.0.17 exposes the pre-parameter media type token without
             // trimming its bytes. Whitespace around the token is observable.
-            b"RESPONSE_CONTENT_TYPE" => request.response_headers().map(|headers| {
-                let value = headers
-                    .iter()
-                    .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
-                    .map_or(&[][..], |header| header.value);
-                let token = value.split(|byte| *byte == b';').next().unwrap_or_default();
-                vec![Value {
-                    key: None,
-                    bytes: Cow::Borrowed(token),
-                }]
-            }),
+            b"RESPONSE_CONTENT_TYPE" => Some(vec![Value {
+                key: None,
+                bytes: Cow::Borrowed(request.response_headers().map_or(&[][..], |headers| {
+                    let value = headers
+                        .iter()
+                        .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                        .map_or(&[][..], |header| header.value);
+                    value.split(|byte| *byte == b';').next().unwrap_or_default()
+                })),
+            }]),
             // This is the length of the response body supplied for inspection,
             // not the potentially unrelated Content-Length response header.
             b"RESPONSE_CONTENT_LENGTH" => request.response_body().map(|body| {
