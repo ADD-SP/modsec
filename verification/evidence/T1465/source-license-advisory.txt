@@ -1,0 +1,37 @@
+Local upstream license/source/advisory metadata review only; no package changes.
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+Existing published-advisory records (metadata only):
+Offline advisory/source/license inspection:
+/opt/modsecurity-3.0.17/CHANGES
+/opt/modsecurity-3.0.17/LICENSE
+/opt/modsecurity-3.0.17/README.md
+/opt/modsecurity-3.0.17/SECURITY.md
+/opt/modsecurity-3.0.17/CHANGES:1:v3.0.17 - 2026-Sep-29
+/opt/modsecurity-3.0.17/CHANGES:32:    [PR from private repo - @airween; fixed CVE-2026-52761]
+/opt/modsecurity-3.0.17/CHANGES:34:    [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+/opt/modsecurity-3.0.17/CHANGES:48:    [PR from private repo - @fumfel, @airween; fixed CVE-2026-42268]
+/opt/modsecurity-3.0.17/CHANGES:50:    [PR from private repo - @EsadCetiner, @fumfel, @airween; fixed CVE-2026-30923]
+/opt/modsecurity-3.0.17/CHANGES:142:    [PR from private repo - @theseion,@airween; fixed CVE-2025-27110]
+/opt/modsecurity-3.0.17/CHANGES:161:  - Fix modsecurity-regression-test-secremoterules.txt URL in example
+/opt/modsecurity-3.0.17/CHANGES:181:  - Adjust reference to modsecurity::utils::string::VALID_HEX
+/opt/modsecurity-3.0.17/CHANGES:215:  - Do not assume ModSecurityIntervention argument to
+/opt/modsecurity-3.0.17/CHANGES:256:  - Add support to build libModSecurity v3 on Windows
+/opt/modsecurity-3.0.17/CHANGES:264:  - Deleted redundant code in 'ModSecurity::serverLog(...)'.
+/opt/modsecurity-3.0.17/CHANGES:290:  - Set the minimum security protocol version for SecRemoteRules
+/opt/modsecurity-3.0.17/CHANGES:291:    [Issue security/code-scanning/2 - @airween]
+/opt/modsecurity-3.0.17/CHANGES:378:  - Adjust parser activation rules in modsecurity.conf-recommended
+/opt/modsecurity-3.0.17/CHANGES:396:  - Add SecArgumentsLimit, 200007 to modsecurity.conf-recommended
+/opt/modsecurity-3.0.17/CHANGES:426:  - Add SecRequestBodyJsonDepthLimit to modsecurity.conf-recommended
+/opt/modsecurity-3.0.17/CHANGES:482:  - modsecurity.pc.in: add Libs.private
+/opt/modsecurity-3.0.17/CHANGES:490: - Fix: ModSecurity 3.x inspectFile operator does not pass
+/opt/modsecurity-3.0.17/CHANGES:530:   security numbers.
+/opt/modsecurity-3.0.17/CHANGES:572: - Regression: Sets MODSECURITY env var during the tests execution
+/opt/modsecurity-3.0.17/CHANGES:582: - Correct the usage of modsecurity::Phases::NUMBER_OF_PHASES
+/opt/modsecurity-3.0.17/CHANGES:698: - Use rvalue reference in ModSecurity::serverLog
+/opt/modsecurity-3.0.17/CHANGES:720: - Fix memory leak in modsecurity::utils::expandEnv()
+/opt/modsecurity-3.0.17/README.md:8:![Quality Assurance](https://github.com/owasp-modsecurity/ModSecurity/workflows/Quality%20Assurance/badge.svg)
+/opt/modsecurity-3.0.17/README.md:9:[![Build Status](https://sonarcloud.io/api/project_badges/measure?project=owasp-modsecurity_ModSecurity&metric=alert_status)](https://sonarcloud.io/dashboard?id=owasp-modsecurity_ModSecurity)

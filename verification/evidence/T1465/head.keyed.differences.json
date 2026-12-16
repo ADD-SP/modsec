@@ -1,0 +1,1218 @@
+[
+  {
+    "native": [
+      "AB",
+      "1",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB",
+      "1",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB",
+      "1",
+      "4011",
+      "later-name=REQUEST_HEADERS:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB",
+      "1",
+      "4011",
+      "later-name=REQUEST_HEADERS:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS:x-Fruit-Stand"
+    ]
+  },
+  {
+    "native": [
+      "AB",
+      "1",
+      "4012",
+      "later-value=apple",
+      "stored=apple"
+    ],
+    "rust": [
+      "AB",
+      "1",
+      "4012",
+      "later-value=pear",
+      "stored=pear"
+    ]
+  },
+  {
+    "native": [
+      "AB",
+      "3",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB",
+      "3",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB",
+      "3",
+      "4011",
+      "later-name=REQUEST_HEADERS:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB",
+      "3",
+      "4011",
+      "later-name=REQUEST_HEADERS:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS:x-Fruit-Stand"
+    ]
+  },
+  {
+    "native": [
+      "AB",
+      "3",
+      "4012",
+      "later-value=apple",
+      "stored=apple"
+    ],
+    "rust": [
+      "AB",
+      "3",
+      "4012",
+      "later-value=pear",
+      "stored=pear"
+    ]
+  },
+  {
+    "native": [
+      "AB",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB",
+      "3",
+      "4014",
+      "phase3-name=REQUEST_HEADERS:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB",
+      "3",
+      "4014",
+      "phase3-name=REQUEST_HEADERS:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS:x-Fruit-Stand"
+    ]
+  },
+  {
+    "native": [
+      "AB",
+      "3",
+      "4020",
+      "candidate=X-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB",
+      "3",
+      "4020",
+      "candidate=X-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=RESPONSE_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:x-fruit-stand",
+      "stored=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA",
+      "1",
+      "4000",
+      "candidate=x-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA",
+      "1",
+      "4000",
+      "candidate=x-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA",
+      "1",
+      "4011",
+      "later-name=REQUEST_HEADERS:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA",
+      "1",
+      "4011",
+      "later-name=REQUEST_HEADERS:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS:X-Fruit-Stand"
+    ]
+  },
+  {
+    "native": [
+      "BA",
+      "1",
+      "4012",
+      "later-value=pear",
+      "stored=pear"
+    ],
+    "rust": [
+      "BA",
+      "1",
+      "4012",
+      "later-value=apple",
+      "stored=apple"
+    ]
+  },
+  {
+    "native": [
+      "BA",
+      "3",
+      "4000",
+      "candidate=x-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA",
+      "3",
+      "4000",
+      "candidate=x-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA",
+      "3",
+      "4011",
+      "later-name=REQUEST_HEADERS:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA",
+      "3",
+      "4011",
+      "later-name=REQUEST_HEADERS:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS:X-Fruit-Stand"
+    ]
+  },
+  {
+    "native": [
+      "BA",
+      "3",
+      "4012",
+      "later-value=pear",
+      "stored=pear"
+    ],
+    "rust": [
+      "BA",
+      "3",
+      "4012",
+      "later-value=apple",
+      "stored=apple"
+    ]
+  },
+  {
+    "native": [
+      "BA",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA",
+      "3",
+      "4014",
+      "phase3-name=REQUEST_HEADERS:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA",
+      "3",
+      "4014",
+      "phase3-name=REQUEST_HEADERS:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS:X-Fruit-Stand"
+    ]
+  },
+  {
+    "native": [
+      "BA",
+      "3",
+      "4020",
+      "candidate=x-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA",
+      "3",
+      "4020",
+      "candidate=x-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:x-Fruit-Stand",
+      "stored=RESPONSE_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:x-fruit-stand",
+      "stored=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB_reverse_values",
+      "1",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB_reverse_values",
+      "1",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB_reverse_values",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB_reverse_values",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB_reverse_values",
+      "1",
+      "4011",
+      "later-name=REQUEST_HEADERS:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB_reverse_values",
+      "1",
+      "4011",
+      "later-name=REQUEST_HEADERS:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS:x-Fruit-Stand"
+    ]
+  },
+  {
+    "native": [
+      "AB_reverse_values",
+      "1",
+      "4012",
+      "later-value=pear",
+      "stored=pear"
+    ],
+    "rust": [
+      "AB_reverse_values",
+      "1",
+      "4012",
+      "later-value=apple",
+      "stored=apple"
+    ]
+  },
+  {
+    "native": [
+      "AB_reverse_values",
+      "3",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB_reverse_values",
+      "3",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB_reverse_values",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB_reverse_values",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB_reverse_values",
+      "3",
+      "4011",
+      "later-name=REQUEST_HEADERS:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB_reverse_values",
+      "3",
+      "4011",
+      "later-name=REQUEST_HEADERS:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS:x-Fruit-Stand"
+    ]
+  },
+  {
+    "native": [
+      "AB_reverse_values",
+      "3",
+      "4012",
+      "later-value=pear",
+      "stored=pear"
+    ],
+    "rust": [
+      "AB_reverse_values",
+      "3",
+      "4012",
+      "later-value=apple",
+      "stored=apple"
+    ]
+  },
+  {
+    "native": [
+      "AB_reverse_values",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB_reverse_values",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB_reverse_values",
+      "3",
+      "4014",
+      "phase3-name=REQUEST_HEADERS:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB_reverse_values",
+      "3",
+      "4014",
+      "phase3-name=REQUEST_HEADERS:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS:x-Fruit-Stand"
+    ]
+  },
+  {
+    "native": [
+      "AB_reverse_values",
+      "3",
+      "4020",
+      "candidate=X-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB_reverse_values",
+      "3",
+      "4020",
+      "candidate=X-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "AB_reverse_values",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=RESPONSE_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "AB_reverse_values",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:x-fruit-stand",
+      "stored=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA_reverse_values",
+      "1",
+      "4000",
+      "candidate=x-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA_reverse_values",
+      "1",
+      "4000",
+      "candidate=x-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA_reverse_values",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA_reverse_values",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA_reverse_values",
+      "1",
+      "4011",
+      "later-name=REQUEST_HEADERS:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA_reverse_values",
+      "1",
+      "4011",
+      "later-name=REQUEST_HEADERS:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS:X-Fruit-Stand"
+    ]
+  },
+  {
+    "native": [
+      "BA_reverse_values",
+      "1",
+      "4012",
+      "later-value=apple",
+      "stored=apple"
+    ],
+    "rust": [
+      "BA_reverse_values",
+      "1",
+      "4012",
+      "later-value=pear",
+      "stored=pear"
+    ]
+  },
+  {
+    "native": [
+      "BA_reverse_values",
+      "3",
+      "4000",
+      "candidate=x-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA_reverse_values",
+      "3",
+      "4000",
+      "candidate=x-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA_reverse_values",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA_reverse_values",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA_reverse_values",
+      "3",
+      "4011",
+      "later-name=REQUEST_HEADERS:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA_reverse_values",
+      "3",
+      "4011",
+      "later-name=REQUEST_HEADERS:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS:X-Fruit-Stand"
+    ]
+  },
+  {
+    "native": [
+      "BA_reverse_values",
+      "3",
+      "4012",
+      "later-value=apple",
+      "stored=apple"
+    ],
+    "rust": [
+      "BA_reverse_values",
+      "3",
+      "4012",
+      "later-value=pear",
+      "stored=pear"
+    ]
+  },
+  {
+    "native": [
+      "BA_reverse_values",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA_reverse_values",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA_reverse_values",
+      "3",
+      "4014",
+      "phase3-name=REQUEST_HEADERS:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA_reverse_values",
+      "3",
+      "4014",
+      "phase3-name=REQUEST_HEADERS:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS:X-Fruit-Stand"
+    ]
+  },
+  {
+    "native": [
+      "BA_reverse_values",
+      "3",
+      "4020",
+      "candidate=x-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA_reverse_values",
+      "3",
+      "4020",
+      "candidate=x-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "BA_reverse_values",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:x-Fruit-Stand",
+      "stored=RESPONSE_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "BA_reverse_values",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:x-fruit-stand",
+      "stored=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_A",
+      "1",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "only_A",
+      "1",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_A",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "only_A",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_A",
+      "3",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "only_A",
+      "3",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_A",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "only_A",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_A",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "only_A",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_A",
+      "3",
+      "4020",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "only_A",
+      "3",
+      "4020",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_A",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=RESPONSE_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "only_A",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:x-fruit-stand",
+      "stored=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_B",
+      "1",
+      "4000",
+      "candidate=x-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "only_B",
+      "1",
+      "4000",
+      "candidate=x-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_B",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "only_B",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_B",
+      "3",
+      "4000",
+      "candidate=x-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "only_B",
+      "3",
+      "4000",
+      "candidate=x-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_B",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "only_B",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_B",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:x-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "only_B",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_B",
+      "3",
+      "4020",
+      "candidate=x-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "only_B",
+      "3",
+      "4020",
+      "candidate=x-Fruit-Stand;scalar=x-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "only_B",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:x-Fruit-Stand",
+      "stored=RESPONSE_HEADERS_NAMES:x-Fruit-Stand"
+    ],
+    "rust": [
+      "only_B",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:x-fruit-stand",
+      "stored=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "empty_value",
+      "1",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "empty_value",
+      "1",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "empty_value",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "empty_value",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "empty_value",
+      "3",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "empty_value",
+      "3",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "empty_value",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "empty_value",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "empty_value",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "empty_value",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "empty_value",
+      "3",
+      "4020",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "empty_value",
+      "3",
+      "4020",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "empty_value",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=RESPONSE_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "empty_value",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:x-fruit-stand",
+      "stored=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "fresh",
+      "1",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "fresh",
+      "1",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "fresh",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "fresh",
+      "1",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "fresh",
+      "3",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "fresh",
+      "3",
+      "4000",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "fresh",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "fresh",
+      "3",
+      "4001",
+      "later-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "fresh",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=REQUEST_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "fresh",
+      "3",
+      "4004",
+      "phase3-name=REQUEST_HEADERS_NAMES:x-fruit-stand",
+      "stored=REQUEST_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "fresh",
+      "3",
+      "4020",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "fresh",
+      "3",
+      "4020",
+      "candidate=X-Fruit-Stand;scalar=X-Fruit-Stand",
+      "name=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  },
+  {
+    "native": [
+      "fresh",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:X-Fruit-Stand",
+      "stored=RESPONSE_HEADERS_NAMES:X-Fruit-Stand"
+    ],
+    "rust": [
+      "fresh",
+      "3",
+      "4021",
+      "later-name=RESPONSE_HEADERS_NAMES:x-fruit-stand",
+      "stored=RESPONSE_HEADERS_NAMES:x-fruit-stand"
+    ]
+  }
+]
