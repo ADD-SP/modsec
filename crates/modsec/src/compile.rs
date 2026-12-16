@@ -1082,12 +1082,17 @@ pub(super) fn compile(
                         } else {
                             &action[7..]
                         };
+                        // Quote decoration belongs to the setvar item only
+                        // when its value begins with that quote. After a
+                        // comma terminates a quoted setvar, the next item can
+                        // end in the still-open outer quote; that trailing
+                        // apostrophe is literal data in the native scanner.
                         let raw = if raw.starts_with('\'') && !raw.ends_with('\'') {
-                            // The native action scanner removes an opening
-                            // single quote when a comma terminates setvar.
                             &raw[1..]
-                        } else {
+                        } else if raw.starts_with(['\'', '"']) {
                             strip_matching_action_quotes(raw)
+                        } else {
+                            raw
                         };
                         let normalized = format!("setvar:{raw}");
                         if normalized.ends_with('=') {
