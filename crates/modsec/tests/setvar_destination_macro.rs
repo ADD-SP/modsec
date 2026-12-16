@@ -119,22 +119,31 @@ fn missing_tx_macros_in_ordinary_assignment_rhs_expand_to_empty() {
 
 #[test]
 fn current_rule_metadata_is_expanded_in_assignment_rhs_at_read_time() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:99831,phase:1,pass,nolog,setvar:TX.kind=apple,msg:'fruit=%{TX.kind}',logdata:'picked=%{TX.kind}',setvar:TX.message=%{RULE:msg},setvar:TX.data=%{RULE:logdata}\"\n",
-        "SecAction \"id:99832,phase:1,pass,nolog,setvar:TX.kind=changed\"\n",
-        "SecRule TX:message \"@streq fruit=apple\" \"id:99833,phase:1,pass,log,msg:'readback',logdata:'%{TX.message}|%{TX.data}'\"\n",
-    )).unwrap();
+    // This is the exact physical fixture consumed by the paired v3.0.17 C++ client.
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/T1460-rule-metadata-rhs/rules.conf"
+        ))
+        .unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 452,
+            rule_id: 99835,
+        }
+    );
     assert_eq!(
         tx.tx_get("message").unwrap(),
         Some(b"fruit=apple".as_slice())
     );
     assert_eq!(tx.tx_get("data").unwrap(), Some(b"picked=apple".as_slice()));
     let message = tx.messages().iter().find(|m| m.rule_id == 99833).unwrap();
-    assert_eq!(message.message.as_deref(), Some("readback"));
-    assert_eq!(message.logdata.as_deref(), Some("fruit=apple|picked=apple"));
+    assert_eq!(message.message.as_deref(), Some("message-readback"));
+    assert_eq!(message.logdata.as_deref(), Some("fruit=apple"));
+    let logdata = tx.messages().iter().find(|m| m.rule_id == 99834).unwrap();
+    assert_eq!(logdata.message.as_deref(), Some("logdata-readback"));
+    assert_eq!(logdata.logdata.as_deref(), Some("picked=apple"));
 }
 
 #[test]
