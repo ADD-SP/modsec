@@ -1,0 +1,48 @@
+zero
+original 1 1
+intermediate 1 1
+final 1 1
+miss 0 0
+off-original 0 0
+off-intermediate 0 0
+off-final 1 1
+reset 1 1
+none 1 1
+unchanged 1 1
+repeat 3 3
+single
+original 1 1
+intermediate 1 1
+final 1 1
+miss 0 0
+off-original 0 0
+off-intermediate 0 0
+off-final 1 1
+reset 1 1
+none 1 1
+unchanged 1 1
+repeat 3 3
+duplicate
+original 1 1
+intermediate 1 1
+final 1 1
+miss 0 0
+off-original 0 0
+off-intermediate 0 0
+off-final 1 1
+reset 1 1
+none 1 1
+unchanged 1 1
+repeat 3 3
+fresh-zero
+original 1 1
+intermediate 1 1
+final 1 1
+miss 0 0
+off-original 0 0
+off-intermediate 0 0
+off-final 1 1
+reset 1 1
+none 1 1
+unchanged 1 1
+repeat 3 3

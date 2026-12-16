@@ -1527,28 +1527,59 @@ pub(super) fn request_headers(
                             })
                     };
                     let bytes = count.to_string().into_bytes();
-                    let transformed = apply_rule_transformations(&bytes, transformations, None)?;
+                    let rounds = if multi_match {
+                        crate::transformations::prepared_transformation_rounds_with_map(
+                            &bytes,
+                            transformations,
+                            unicode_map,
+                        )
+                        .map_err(crate::extension::TransformationFailure::into_transaction_error)?
+                    } else {
+                        vec![
+                            apply_rule_transformations(&bytes, transformations, None)?.into_owned(),
+                        ]
+                    };
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
                     )?;
-                    let matched = match operator {
-                        MethodOperator::UnconditionalMatch => true,
-                        MethodOperator::Numeric(operator) => operator.evaluate(&transformed, &rhs),
-                        MethodOperator::String(operator) => operator.evaluate(&transformed, &rhs),
-                        MethodOperator::Regex { regex, negated, .. } => {
-                            // Request-count regex uses the same outer
-                            // condition negation as the other operators.
-                            let _ = negated;
-                            regex.is_match(&transformed)?
+                    let mut matched = false;
+                    for transformed in &rounds {
+                        let current = match operator {
+                            MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::Numeric(operator) => {
+                                operator.evaluate(transformed, &rhs)
+                            }
+                            MethodOperator::String(operator) => {
+                                operator.evaluate(transformed, &rhs)
+                            }
+                            MethodOperator::Regex { regex, negated, .. } => {
+                                let _ = negated;
+                                regex.is_match(transformed)?
+                            }
+                            _ => false,
+                        };
+                        matched |= current;
+                        if current
+                            && multi_match
+                            && !chain_member
+                            && matches!(operator, MethodOperator::String(_))
+                            && leaf_matched_contexts
+                                .iter()
+                                .all(|(prior, _)| prior != transformed)
+                        {
+                            leaf_matched_contexts
+                                .push((transformed.clone(), selector.as_bytes().to_vec()));
                         }
-                        _ => false,
-                    };
+                    }
                     let yes = crate::operators::negate(matched, *negated);
                     (
                         yes,
-                        Some((transformed.into_owned(), selector.as_bytes().to_vec())),
+                        Some((
+                            rounds.last().cloned().unwrap_or_default(),
+                            selector.as_bytes().to_vec(),
+                        )),
                     )
                 }
                 RuleCondition::IpValue {
@@ -2168,20 +2199,33 @@ pub(super) fn request_headers(
         // Native v3.0.17 applies each adjacent ordinary TX assignment for each
         // successful query candidate before proceeding to the next assignment.
         // Other actions retain their original dispatch slot.
+        let replay_count = matches!(
+            &rule.condition,
+            RuleCondition::RequestCount { selector, .. }
+                if rule.multi_match
+                    && ["ARGS_GET", "ARGS_POST"].iter().any(|family| {
+                        selector.eq_ignore_ascii_case(family)
+                            || selector
+                                .get(..family.len())
+                                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(family))
+                                && selector.as_bytes().get(family.len()) == Some(&b':')
+                    })
+        );
         let replay_query = !is_chain
             && matched_values.len() > 1
-            && matches!(rule.condition,
-                RuleCondition::RequestVariables { ref selectors, .. }
-                    if selectors.iter().all(|selector| {
-                        (if phase == 1 && request.form_arguments().is_none() { &["ARGS", "ARGS_GET"][..] } else { &["ARGS_GET"][..] }).iter().any(|family| {
-                            selector.eq_ignore_ascii_case(family)
-                                || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
-                                    prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
-                                        && prefix.get(family.len()) == Some(&b':')
-                                })
+            && (replay_count
+                || matches!(rule.condition,
+                    RuleCondition::RequestVariables { ref selectors, .. }
+                        if selectors.iter().all(|selector| {
+                            (if phase == 1 && request.form_arguments().is_none() { &["ARGS", "ARGS_GET"][..] } else { &["ARGS_GET"][..] }).iter().any(|family| {
+                                selector.eq_ignore_ascii_case(family)
+                                    || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
+                                        prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
+                                            && prefix.get(family.len()) == Some(&b':')
+                                    })
+                            })
                         })
-                    })
-            );
+                ));
         let replayable = |action: &RuleAction| matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression));
         let mut schedule = Vec::new();
         let mut action_index = 0;
@@ -2629,18 +2673,19 @@ pub(super) fn request_headers(
                             } else if !is_chain
                                 && is_ordinary_tx_setvar(expression)
                                 && !matched_values.is_empty()
-                                && matches!(rule.condition,
-                                    RuleCondition::RequestVariables { ref selectors, .. }
-                                        if selectors.iter().all(|selector| {
-                                            ["REQUEST_HEADERS", "RESPONSE_HEADERS", "REQUEST_HEADERS_NAMES", "RESPONSE_HEADERS_NAMES", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
-                                                selector.eq_ignore_ascii_case(family)
-                                                    || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
-                                                        prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
-                                                            && prefix.get(family.len()) == Some(&b':')
-                                                    })
+                                && (replay_count
+                                    || matches!(rule.condition,
+                                        RuleCondition::RequestVariables { ref selectors, .. }
+                                            if selectors.iter().all(|selector| {
+                                                ["REQUEST_HEADERS", "RESPONSE_HEADERS", "REQUEST_HEADERS_NAMES", "RESPONSE_HEADERS_NAMES", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
+                                                    selector.eq_ignore_ascii_case(family)
+                                                        || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
+                                                            prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
+                                                                && prefix.get(family.len()) == Some(&b':')
+                                                        })
+                                                })
                                             })
-                                        })
-                                )
+                                    ))
                             {
                                 {
                                     let mut effects: Vec<_> = matched_values
@@ -3210,84 +3255,91 @@ pub(super) fn request_headers(
             outcomes.push((rule.id, true));
         }
         if let Some(message) = retained_message {
-            message_match_reasons.push(method_streq_reason(rule, request.method()));
-            messages.push(message);
-            message_logdata_bytes.push(retained_logdata_bytes);
-            message_text_bytes.push(retained_message_bytes);
-            message_tag_bytes.push(retained_tags_bytes);
-            message_contexts.push(crate::RuleMessageContext {
-                transaction_id,
-                phase,
-                decision: crate::RuleMessageDecision::Ordinary,
-                status: None,
-                origin: None,
-            });
-            if let Some(observer) = observer {
-                let occurrence = messages.len() - 1;
-                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    let event = crate::MessageObservation {
-                        transaction_id,
-                        phase,
-                        occurrence,
-                        decision: message_contexts[occurrence].decision,
-                        status: message_contexts[occurrence].status,
-                        message: &messages[occurrence],
-                    };
-                    let metadata = crate::MessageByteMetadata {
-                        message: message_text_bytes
-                            .get(occurrence)
-                            .and_then(Option::as_deref),
-                        logdata: message_logdata_bytes
-                            .get(occurrence)
-                            .and_then(Option::as_deref)
-                            .map(|bytes| {
-                                if bytes.is_empty() {
-                                    messages[occurrence]
-                                        .logdata
-                                        .as_deref()
-                                        .unwrap_or("")
-                                        .as_bytes()
-                                } else {
-                                    bytes
-                                }
-                            }),
-                        tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
-                    };
-                    observer.on_message_with_metadata(event, metadata)
-                }));
-                if rule.log {
-                    let event = crate::LogDeliveryObservation {
-                        transaction_id,
-                        phase,
-                        rule_id: rule.id,
-                        occurrence,
-                        decision: message_contexts[occurrence].decision,
-                        status: message_contexts[occurrence].status,
-                        message: &messages[occurrence],
-                    };
-                    let metadata = crate::MessageByteMetadata {
-                        message: message_text_bytes
-                            .get(occurrence)
-                            .and_then(Option::as_deref),
-                        logdata: message_logdata_bytes
-                            .get(occurrence)
-                            .and_then(Option::as_deref)
-                            .map(|bytes| {
-                                if bytes.is_empty() {
-                                    messages[occurrence]
-                                        .logdata
-                                        .as_deref()
-                                        .unwrap_or("")
-                                        .as_bytes()
-                                } else {
-                                    bytes
-                                }
-                            }),
-                        tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
-                    };
+            let repeat_count = if replay_count {
+                matched_values.len().max(1)
+            } else {
+                1
+            };
+            for _ in 0..repeat_count {
+                message_match_reasons.push(method_streq_reason(rule, request.method()));
+                messages.push(message.clone());
+                message_logdata_bytes.push(retained_logdata_bytes.clone());
+                message_text_bytes.push(retained_message_bytes.clone());
+                message_tag_bytes.push(retained_tags_bytes.clone());
+                message_contexts.push(crate::RuleMessageContext {
+                    transaction_id,
+                    phase,
+                    decision: crate::RuleMessageDecision::Ordinary,
+                    status: None,
+                    origin: None,
+                });
+                if let Some(observer) = observer {
+                    let occurrence = messages.len() - 1;
                     let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                        observer.on_log_delivery_with_metadata(event, metadata)
+                        let event = crate::MessageObservation {
+                            transaction_id,
+                            phase,
+                            occurrence,
+                            decision: message_contexts[occurrence].decision,
+                            status: message_contexts[occurrence].status,
+                            message: &messages[occurrence],
+                        };
+                        let metadata = crate::MessageByteMetadata {
+                            message: message_text_bytes
+                                .get(occurrence)
+                                .and_then(Option::as_deref),
+                            logdata: message_logdata_bytes
+                                .get(occurrence)
+                                .and_then(Option::as_deref)
+                                .map(|bytes| {
+                                    if bytes.is_empty() {
+                                        messages[occurrence]
+                                            .logdata
+                                            .as_deref()
+                                            .unwrap_or("")
+                                            .as_bytes()
+                                    } else {
+                                        bytes
+                                    }
+                                }),
+                            tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
+                        };
+                        observer.on_message_with_metadata(event, metadata)
                     }));
+                    if rule.log {
+                        let event = crate::LogDeliveryObservation {
+                            transaction_id,
+                            phase,
+                            rule_id: rule.id,
+                            occurrence,
+                            decision: message_contexts[occurrence].decision,
+                            status: message_contexts[occurrence].status,
+                            message: &messages[occurrence],
+                        };
+                        let metadata = crate::MessageByteMetadata {
+                            message: message_text_bytes
+                                .get(occurrence)
+                                .and_then(Option::as_deref),
+                            logdata: message_logdata_bytes
+                                .get(occurrence)
+                                .and_then(Option::as_deref)
+                                .map(|bytes| {
+                                    if bytes.is_empty() {
+                                        messages[occurrence]
+                                            .logdata
+                                            .as_deref()
+                                            .unwrap_or("")
+                                            .as_bytes()
+                                    } else {
+                                        bytes
+                                    }
+                                }),
+                            tags: message_tag_bytes.get(occurrence).and_then(Option::as_deref),
+                        };
+                        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                            observer.on_log_delivery_with_metadata(event, metadata)
+                        }));
+                    }
                 }
             }
         }
