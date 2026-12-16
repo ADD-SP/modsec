@@ -1,0 +1,45 @@
+version=ModSecurity v3.0.17 (Linux)
+load=accepted
+load-count=9
+case=hit
+connection=1
+uri=1
+p1=1
+p2=1
+p3=1
+p4=1
+p5=1
+message=995200:readback trace=[] label=[lychee] seed=[] count=[] fruit=[]|trace=[]
+tx=trace:<absent>
+tx=label:lychee
+tx=seed:<absent>
+tx=count:<absent>
+tx=fruit:<absent>
+case=miss
+connection=1
+uri=1
+p1=1
+p2=1
+p3=1
+p4=1
+p5=1
+message=995200:readback trace=[] label=[lychee] seed=[] count=[] fruit=[]|trace=[]
+tx=trace:<absent>
+tx=label:lychee
+tx=seed:<absent>
+tx=count:<absent>
+tx=fruit:<absent>
+case=fresh
+connection=1
+uri=1
+p1=1
+p2=1
+p3=1
+p4=1
+p5=1
+message=995200:readback trace=[] label=[lychee] seed=[] count=[] fruit=[]|trace=[]
+tx=trace:<absent>
+tx=label:lychee
+tx=seed:<absent>
+tx=count:<absent>
+tx=fruit:<absent>

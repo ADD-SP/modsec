@@ -1,0 +1,49 @@
+load=accepted
+case=hit
+p1=Continue
+p2=Continue
+p3=Continue
+p4=Continue
+p5=Continue
+transaction=Ok(())
+message=995100:seed|
+message=995101:fruit|label=guava
+message=995200:readback trace=[start] label=[guava] seed=[lychee] count=[] fruit=[]|trace=[start]
+message=995210:readback exact trace start|
+tx=trace:start
+tx=label:guava
+tx=seed:lychee
+tx=count:<absent>
+tx=fruit:<absent>
+case=miss
+p1=Continue
+p2=Continue
+p3=Continue
+p4=Continue
+p5=Continue
+transaction=Ok(())
+message=995100:seed|
+message=995101:fruit|label=guava
+message=995200:readback trace=[start] label=[guava] seed=[lychee] count=[] fruit=[]|trace=[start]
+message=995210:readback exact trace start|
+tx=trace:start
+tx=label:guava
+tx=seed:lychee
+tx=count:<absent>
+tx=fruit:<absent>
+case=fresh
+p1=Continue
+p2=Continue
+p3=Continue
+p4=Continue
+p5=Continue
+transaction=Ok(())
+message=995100:seed|
+message=995101:fruit|label=guava
+message=995200:readback trace=[start] label=[guava] seed=[lychee] count=[] fruit=[]|trace=[start]
+message=995210:readback exact trace start|
+tx=trace:start
+tx=label:guava
+tx=seed:lychee
+tx=count:<absent>
+tx=fruit:<absent>
