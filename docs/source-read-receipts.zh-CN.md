@@ -10,3 +10,5 @@ let (rules, reads) = modsec::Engine::new().load_file_with_receipt("rules.conf")?
 ```
 
 对于显式内存根并包含本地文件的场景，使用 `load_with_source_and_includes_with_receipt`；其配置版本接受 `EngineConfig`。内存根绝不会被打开或列入回执；祖先链从实际包含它的磁盘文件开始。普通内存根加载仍不捕获回执。
+
+内存根加载失败时，只要源映射能够确定位置，带回执和普通加载器会返回相同的强类型错误及物理源路径/行号。这只是失败加载的诊断上下文，并非部分回执：失败时不会返回回执。对于来源有歧义或不可用的解析错误，可能无法提供物理范围。永久反例及已验证的 API 边界见 `verification/gaps/T1592-receipt-origin.md`。
