@@ -5582,14 +5582,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .response_headers()
                 .unwrap_or_default()
                 .iter()
-                .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                .filter(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                .last()
                 .map(|header| {
                     header
                         .value
                         .split(|byte| *byte == b';')
                         .next()
                         .unwrap_or_default()
-                        .trim_ascii()
                 });
             let allowed = content_type.is_some_and(|value| {
                 let normalized = value.iter().map(u8::to_ascii_lowercase).collect::<Vec<_>>();
