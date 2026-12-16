@@ -47,3 +47,11 @@ environment.txt 与 license-sources.txt 保存 Rust/Cargo/C++ 版本、标志、
 依据实测的直接变量生命周期已在 Rust 事务解析器中实现：正文检查前，`REQBODY_ERROR` 解析为存在但字节为空的标量；事务状态记录正文检查后才返回 `0`/`1`。保留宏展开仍在检查前为空。处理器错误、诊断信息、宿主结果及正文处理后的可见性均未改变。永久回归测试：`crates/modsec/tests/request_fields.rs` 中的 `reqbody_error_direct_scalar_is_present_empty_before_body_inspection`，断言空目标匹配且提前的直接零值不匹配。本目录保留原始与最小配对公开夹具、客户端、命令、原始输出和哈希。独立固定版本的原生复验仍待完成；这是开放的 §5.5 差距，不能视为兼容性问题已关闭。
 
 基于 `5cbed6d56cc6c6214e7654511ae556af2dfcb789` 的工作区检查：`cargo test -p modsec --test request_fields --locked` 通过（90项）；`cargo clippy -p modsec --all-targets --locked -- -D warnings` 通过；`cargo +nightly fmt --all -- --check` 通过。各项分别记录；不代表已完成干净环境构建。
+
+## 区分两种 retained 可观察值（审查后续）
+
+原始请求指的是带字面分隔符的**标量展开**，例如 `body=[%{REQBODY_ERROR}];proc=[%{REQBODY_PROCESSOR_ERROR}]`。现有 Rust 回归对五个用例在 phase 1、2、5 逐一断言完整字符串：phase 1 为 `body=[];proc=[];selected=[JSON]`；三个未超限用例在 phase 2/5 精确为 `body=[0];proc=[0];selected=[JSON]`；17 字节用例精确为 `body=[1];proc=[];selected=[JSON]`。这是 #742 要求的原始可观察值，不使用 count macro。
+
+另行处理 Reviewer 评论 #6363417074 提出的新写法 `%{&REQBODY_ERROR}`。极小的公开 SecLang 探针及两端输出保存在 `delimited-flag-probe.conf` 等文件中。已安装的原生 v3.0.17 在加载时拒绝该规则（原始诊断为 “Expecting a variable, got: &REQBODY_ERROR”）。Rust 接受规则，但执行 `process_request_headers()` 时明确返回 `InvalidMacro("&REQBODY_ERROR")`，并未产生展开/读回值。Rust KAT `delimited_flag_reference_macro_expansion_is_not_the_scalar_readback` 固定此行为；原生对照可用保留的公开 C++17 客户端和配置重现。因此两端均不支持将 `%{&...}` 作为 retained expansion，但失败阶段不同。它与原始证据中受支持的 SecRule selector `&REQBODY_ERROR`（基数）不同。本记录仅说明可用性/行为，不更改 macro 策略，也不声称两端一致。
+
+以上分别回应连续审查意见 #6363291751、#6363340467、#6363417074；最新提出的表达式问题作为独立探针记录，未与原始带分隔符标量读回要求混为一谈。

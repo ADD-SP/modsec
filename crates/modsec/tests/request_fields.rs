@@ -3814,31 +3814,33 @@ fn reqbody_error_visibility_preserves_phase_lifecycle_and_body_controls() {
                 .find(|m| m.rule_id == phase_base)
                 .unwrap();
             let logdata = snapshot.logdata.as_deref().unwrap();
-            if phase_base == 98210 {
-                assert!(
-                    logdata.contains("body=[];proc=[];selected=[JSON]"),
-                    "{label}: {logdata}"
-                );
+            let expected_frame = if phase_base == 98210 {
+                "body=[];proc=[];selected=[JSON]"
+            } else if expect_error {
+                "body=[1];proc=[];selected=[JSON]"
             } else {
-                assert!(
-                    logdata.contains(if expect_error {
-                        "body=[1];proc=[];selected=[JSON]"
-                    } else {
-                        "body=[0];proc=[0];selected=[JSON]"
-                    }),
-                    "{logdata}"
-                );
-            }
-            if phase_base == 98210 {
-                assert!(logdata.contains("proc=[]"), "{logdata}");
-            } else {
-                assert!(
-                    logdata.contains("proc=[]") || logdata.contains("proc=[0]"),
-                    "{logdata}"
-                );
-            }
+                "body=[0];proc=[0];selected=[JSON]"
+            };
+            assert!(
+                logdata.contains(expected_frame),
+                "{label}: expected literal framed value {expected_frame:?}, got {logdata:?}"
+            );
         }
     }
+}
+
+#[test]
+fn delimited_flag_reference_macro_expansion_is_not_the_scalar_readback() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:98250,phase:1,pass,log,msg:'delimited-ref',logdata:'body=[%{&REQBODY_ERROR}];processor=[%{&REQBODY_PROCESSOR_ERROR}]'\n",
+        )
+        .expect("Rust accepts this SecLang rule; this is distinct from native behavior");
+    let mut tx = rules.transaction(Request::new("POST"));
+    let error = tx
+        .process_request_headers()
+        .expect_err("unsupported reference macro must fail visibly");
+    assert!(error.to_string().contains("&REQBODY_ERROR"));
 }
 
 #[test]
