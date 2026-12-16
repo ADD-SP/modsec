@@ -1,11 +1,11 @@
-# T-1698 native-only participating design measurement
+# T-1698 paired author-side and native participating-design measurements
 
 ## Scope and reproduction
 
 Unchanged local public ModSecurity 3.0.17, ordinary offline synthetic pass/log only.
-No repository edits, Rust execution, instrumentation, extensions, private helpers,
-interventions, traffic, or security testing. This is participating design evidence,
-not independent verification or an engine-wide compatibility claim.
+The native and Rust measurements are author/participating-designer evidence, not
+independent verification or an engine-wide compatibility claim. No instrumentation,
+extensions, private helpers, interventions, traffic, or security testing.
 
 From this directory execute:
 
@@ -28,9 +28,15 @@ and `resolveSingleMatch` before processing and after request headers, never writ
 host state, and deletes the returned caller-owned VariableValue copies.
 No processConnection, bodies, response stages or logging phase are exercised.
 
-For the author's Rust pairing, read THESE SAME physical `.conf` and
-`transactions.txt` files. Do not regenerate a second copy per engine. Use separate
-prior/corrected Cargo target directories. This artifact contains no Rust result.
+Native observations are in `raw/`; the first Rust prior/corrected pairing against
+these exact seven files is retained in `paired-bare-tx/`. It shows six files with
+unsupported bare `&TX` count targets rejected at load on both Rust revisions, so
+those six do not provide Rust runtime observations. The public-comment minimal file
+loads on both and demonstrates the corrected ordered continuation. To satisfy the
+both-load condition for conditional/count/nonempty controls, the designer is
+preparing a second shared-file set using supported named `&TX:<key>` counts; its
+native and Rust outcomes will be appended rather than replacing these original
+observations. These reports must not be described as independent verification.
 
 ## Measured results
 
@@ -140,3 +146,10 @@ Tx_DynamicElement 生效。本结论不推广到动态展开空名，不支持�
 原公开评论最小配置按显示文字转录；旧 artifact 不可获取，未宣称原文件字节相同。
 请作者使用本目录同一物理规则和输入文件完成 Rust 前后配对并保存到 Git。
 没有产品 unsafe/FFI 改动；实际 Rust 改动的间接 §6.4 影响仍需作者与 Driver 核对。
+
+首轮 Rust 配对材料保存在 `paired-bare-tx/`：六份包含裸 `&TX` 计数目标的配置在
+两版 Rust 均于加载时因不支持而失败，因此这些文件没有 Rust 运行时观测；公开评论
+最小配置在两版均加载，并显示修复后的有序继续行为。该结果不能代表六项功能兼容。
+为满足两端加载的配对条件，设计者正在制作使用受支持命名计数目标 `&TX:<key>` 的
+共享物理文件组；新增原版和 Rust 结果将追加保存，不覆盖首轮证据。这些都是作者侧
+测量，不是独立复验。
