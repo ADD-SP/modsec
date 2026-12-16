@@ -1698,6 +1698,8 @@ pub(super) fn request_headers(
                             Some(request.method()),
                             Some(request),
                             crate::state::AssignmentMacroContext {
+                                rule_message: rule.message.as_deref().map(str::as_bytes),
+                                rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                 rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                 rule_id: Some(rule.id),
                                 duration_start: Some(process_cpu_start),
@@ -1711,6 +1713,8 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 crate::state::AssignmentMacroContext {
+                                    rule_message: rule.message.as_deref().map(str::as_bytes),
+                                    rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
                                     duration_start: Some(process_cpu_start),
@@ -2251,6 +2255,8 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                                 Some(request),
                                 crate::state::AssignmentMacroContext {
+                                    rule_message: rule.message.as_deref().map(str::as_bytes),
+                                    rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
                                     duration_start: Some(process_cpu_start),
@@ -2352,6 +2358,8 @@ pub(super) fn request_headers(
                                     Some(request.method()),
                                     Some(request),
                                     crate::state::AssignmentMacroContext {
+                                        rule_message: rule.message.as_deref().map(str::as_bytes),
+                                        rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
                                         duration_start: Some(process_cpu_start),
@@ -2365,6 +2373,14 @@ pub(super) fn request_headers(
                                         Some(request.method()),
                                         Some(request),
                                         crate::state::AssignmentMacroContext {
+                                            rule_message: rule
+                                                .message
+                                                .as_deref()
+                                                .map(str::as_bytes),
+                                            rule_logdata: rule
+                                                .logdata
+                                                .as_deref()
+                                                .map(str::as_bytes),
                                             rule_revision: rule
                                                 .revision
                                                 .as_deref()

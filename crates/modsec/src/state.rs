@@ -211,6 +211,8 @@ pub enum StateError {
 pub(crate) struct AssignmentMacroContext<'a> {
     pub(crate) rule_revision: Option<&'a [u8]>,
     pub(crate) rule_id: Option<crate::RuleId>,
+    pub(crate) rule_message: Option<&'a [u8]>,
+    pub(crate) rule_logdata: Option<&'a [u8]>,
     pub(crate) duration_start: Option<Result<f64, nix::errno::Errno>>,
 }
 
@@ -1212,6 +1214,8 @@ impl TransactionState {
                     request_method,
                     request,
                     AssignmentMacroContext {
+                        rule_message: None,
+                        rule_logdata: None,
                         rule_revision,
                         rule_id,
                         duration_start: None,
@@ -1236,6 +1240,8 @@ impl TransactionState {
             request_method,
             request,
             AssignmentMacroContext {
+                rule_message: None,
+                rule_logdata: None,
                 rule_revision,
                 rule_id,
                 duration_start,
@@ -1311,6 +1317,21 @@ impl TransactionState {
             {
                 // The native macro names are case-sensitive: recognized spellings above
                 // read the current rule, while case variants expand to empty.
+            } else if selector == b"RULE:msg" || selector == b"RULE:logdata" {
+                let template = if selector == b"RULE:msg" {
+                    macro_context.rule_message
+                } else {
+                    macro_context.rule_logdata
+                };
+                if let Some(template) = template {
+                    let expanded =
+                        self.expand_bytes_with_request(template, matched, request_method, request)?;
+                    output.extend_from_slice(&expanded);
+                }
+            } else if selector.eq_ignore_ascii_case(b"RULE:msg")
+                || selector.eq_ignore_ascii_case(b"RULE:logdata")
+            {
+                // Current-rule metadata selectors are case-sensitive.
             } else if selector == b"DURATION" {
                 let macro_text =
                     String::from_utf8_lossy(&rest[start..start + 2 + end + 1]).into_owned();
@@ -1447,6 +1468,8 @@ mod tests {
                 None,
                 None,
                 AssignmentMacroContext {
+                    rule_message: None,
+                    rule_logdata: None,
                     rule_revision: None,
                     rule_id: None,
                     duration_start: Some(Err(nix::errno::Errno::EINVAL)),
@@ -1506,6 +1529,8 @@ mod tests {
                 None,
                 None,
                 AssignmentMacroContext {
+                    rule_message: None,
+                    rule_logdata: None,
                     rule_revision: None,
                     rule_id: None,
                     duration_start: None,
@@ -1526,6 +1551,8 @@ mod tests {
                 None,
                 None,
                 AssignmentMacroContext {
+                    rule_message: None,
+                    rule_logdata: None,
                     rule_revision: None,
                     rule_id: None,
                     duration_start: Some(Err(nix::errno::Errno::EINVAL)),
