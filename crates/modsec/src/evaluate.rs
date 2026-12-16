@@ -627,7 +627,7 @@ pub(super) fn request_headers(
                             .and_then(|variable| variable.as_ref())
                             .map(|variable| {
                                 variable
-                                    .try_resolve_values_with_context(
+                                    .try_resolve_borrowed_values_with_context(
                                         selector.as_bytes(),
                                         request,
                                         extension_context,
@@ -754,7 +754,7 @@ pub(super) fn request_headers(
                                     .iter()
                                     .map(|value| crate::variables::Value {
                                         key: value.key.as_deref(),
-                                        bytes: std::borrow::Cow::Borrowed(value.value.as_slice()),
+                                        bytes: value.value.clone(),
                                     })
                                     .collect()
                             })
@@ -1322,7 +1322,7 @@ pub(super) fn request_headers(
                         usize::from(rule.logdata.is_some())
                     } else if let Some(provider) = custom_provider {
                         provider
-                            .try_resolve_values_with_context(
+                            .try_resolve_borrowed_values_with_context(
                                 selector.as_bytes(),
                                 request,
                                 extension_context,
