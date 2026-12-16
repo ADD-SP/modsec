@@ -3710,6 +3710,103 @@ fn reqbody_error_direct_scalar_is_present_empty_before_body_inspection() {
 }
 
 #[test]
+fn reqbody_error_visibility_preserves_phase_lifecycle_and_body_controls() {
+    let mut config = String::from(
+        "SecRuleEngine On\nSecRequestBodyAccess On\nSecRequestBodyLimit 1024\nSecRequestBodyNoFilesLimit 16\n\
+         SecRule REQUEST_HEADERS:Content-Type \"@streq application/json\" \"id:98200,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+    );
+    for (phase, base) in [(1, 98210), (2, 98220), (5, 98230)] {
+        config.push_str(&format!(
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:{base},phase:{phase},pass,log,msg:'snapshot',logdata:'body=[%{{REQBODY_ERROR}}];proc=[%{{REQBODY_PROCESSOR_ERROR}}];selected=[%{{REQBODY_PROCESSOR}}]'\n\
+             SecRule REQBODY_ERROR \"@streq 0\" \"id:{},phase:{phase},pass,log,msg:'body-zero'\"\n\
+             SecRule REQBODY_ERROR \"@streq 1\" \"id:{},phase:{phase},pass,log,msg:'body-one'\"\n\
+             SecRule REQBODY_ERROR \"@streq %{{TX.not_set}}\" \"id:{},phase:{phase},pass,log,msg:'body-empty'\"\n\
+             SecRule &REQBODY_ERROR \"@eq 1\" \"id:{},phase:{phase},pass,log,msg:'body-count-one'\"\n\
+             SecRule REQBODY_PROCESSOR_ERROR \"@streq 0\" \"id:{},phase:{phase},pass,log,msg:'proc-zero'\"\n\
+             SecRule REQBODY_PROCESSOR_ERROR \"@streq 1\" \"id:{},phase:{phase},pass,log,msg:'proc-one'\"\n\
+             SecRule REQBODY_PROCESSOR_ERROR \"@streq %{{TX.not_set}}\" \"id:{},phase:{phase},pass,log,msg:'proc-empty'\"\n\
+             SecRule &REQBODY_PROCESSOR_ERROR \"@eq 1\" \"id:{},phase:{phase},pass,log,msg:'proc-count-one'\"\n",
+            base+1,base+2,base+3,base+4,base+5,base+6,base+7,base+8
+        ));
+    }
+    let rules = Engine.load(&config).unwrap();
+    for (body, expect_error) in [
+        (&br#"{"peach":"fig"}"#[..], false),
+        (&br#"{"peach":"pear"}"#[..], false),
+        (&br#"{"peach":"grape"}"#[..], true),
+        (&br#"{"peach":"fig"}"#[..], false),
+        (&br#"{"berry":"fig"}"#[..], false),
+    ] {
+        let len = body.len().to_string();
+        let headers = [
+            Header {
+                name: b"Content-Type",
+                value: b"application/json",
+            },
+            Header {
+                name: b"Content-Length",
+                value: len.as_bytes(),
+            },
+        ];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/fruit?q=plum")
+                .with_protocol(b"HTTP/1.1")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let messages = tx.messages();
+        let ids: Vec<_> = messages.iter().map(|m| m.rule_id).collect();
+        assert!(ids.contains(&98213), "phase-1 direct empty: {ids:?}");
+        assert!(ids.contains(&98217), "phase-1 processor empty: {ids:?}");
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        let final_ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+        for phase_base in [98220, 98230] {
+            let expected = if expect_error {
+                phase_base + 2
+            } else {
+                phase_base + 1
+            };
+            assert!(
+                final_ids.contains(&expected),
+                "body={body:?} expected rule {expected}: {final_ids:?}"
+            );
+            assert!(
+                final_ids.contains(&(phase_base + 8)),
+                "retained processor flag: {final_ids:?}"
+            );
+        }
+        for phase_base in [98210, 98220, 98230] {
+            let snapshot = tx
+                .messages()
+                .iter()
+                .find(|m| m.rule_id == phase_base)
+                .unwrap();
+            let logdata = snapshot.logdata.as_deref().unwrap();
+            if phase_base == 98210 {
+                assert!(logdata.contains("body=[]"), "{logdata}");
+            } else {
+                assert!(
+                    logdata.contains("body=[0]") || logdata.contains("body=[1]"),
+                    "{logdata}"
+                );
+            }
+            if phase_base == 98210 {
+                assert!(logdata.contains("proc=[]"), "{logdata}");
+            } else {
+                assert!(
+                    logdata.contains("proc=[]") || logdata.contains("proc=[0]"),
+                    "{logdata}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn over_cap_selected_json_sets_error_without_automatic_host_rejection() {
     let rules = Engine
         .load(
