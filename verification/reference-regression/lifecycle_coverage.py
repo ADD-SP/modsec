@@ -31,6 +31,7 @@ def adapt_declaration_envelope(inventory: dict[str, Any], native_records: list[A
                     {"side": side, "row": row})
     positions = []
     problems = []
+    declared_sources: set[tuple[Any, Any]] = set()
     for file_index, file in enumerate(inventory.get("files", [])):
         if not isinstance(file, dict):
             problems.append({"status": "malformed_declaration_file", "file_position": file_index})
@@ -39,6 +40,7 @@ def adapt_declaration_envelope(inventory: dict[str, Any], native_records: list[A
         if not isinstance(path, str) or not isinstance(digest, str) or len(digest) != 64:
             problems.append({"status": "source_identity_unavailable", "file": file})
             continue
+        declared_sources.add((path, digest))
         failures = {entry.get("ordinal") for entry in file.get("case_failures", [])
                     if isinstance(entry, dict) and type(entry.get("ordinal")) is int}
         candidates = by_source.get((path, digest), [])
@@ -67,6 +69,15 @@ def adapt_declaration_envelope(inventory: dict[str, Any], native_records: list[A
             if type(row.get("ordinal")) is not int or row["ordinal"] not in expected:
                 problems.append({"status": "orphan_or_inconsistent_position", "side": item["side"],
                                  "path": path, "sha256": digest, "row": row})
+    # A lifecycle row can be perfectly well-formed yet refer to a source absent
+    # from the declaration envelope. Do not silently lose it merely because no
+    # per-file pass could discover it.
+    for (path, digest), candidates in by_source.items():
+        if (path, digest) not in declared_sources:
+            for item in candidates:
+                problems.append({"status": "orphan_source_not_in_declarations",
+                                 "side": item["side"], "path": path,
+                                 "sha256": digest, "row": item["row"]})
     return {"schema": "declaration-lifecycle-bridge-v1", "positions": positions,
             "position_count": len(positions), "problems": problems,
             "stage_schedule": "unavailable_without_explicit_stage_declaration",
