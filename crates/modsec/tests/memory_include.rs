@@ -137,4 +137,10 @@ fn shared_native_physical_fixtures_match_order_and_caller_selected_location() {
         }
         other => panic!("unexpected error: {other}"),
     }
+    let missing_path = fixture.join("missing/parent.conf");
+    let missing_bytes = fs::read_to_string(&missing_path).unwrap();
+    assert!(matches!(
+        Engine.load_with_source_and_includes(&missing_bytes, &missing_path),
+        Err(SourceError::Io { .. })
+    ));
 }
