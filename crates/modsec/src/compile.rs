@@ -95,6 +95,60 @@ fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadErro
     Ok(())
 }
 
+/// Validate references in ordinary GLOBAL assignment values at load time,
+/// matching native action compilation without changing other macro contexts.
+fn validate_global_assignment_rhs(
+    expression: &str,
+    line: usize,
+    variables: &crate::VariableRegistry,
+) -> Result<(), LoadError> {
+    let Some((destination, value)) = expression.split_once('=') else {
+        return Ok(());
+    };
+    if !(destination
+        .get(..7)
+        .is_some_and(|p| p.eq_ignore_ascii_case("GLOBAL."))
+        || destination
+            .get(..7)
+            .is_some_and(|p| p.eq_ignore_ascii_case("GLOBAL:")))
+    {
+        return Ok(());
+    }
+    let mut remaining = value;
+    while let Some(start) = remaining.find("%{") {
+        let after = &remaining[start + 2..];
+        let Some(end) = after.find('}') else {
+            return Err(LoadError::new(line, "unterminated GLOBAL assignment macro"));
+        };
+        let reference = &after[..end];
+        let family = reference.split(['.', ':']).next().unwrap_or("");
+        let known = family.eq_ignore_ascii_case("GLOBAL")
+            || family.eq_ignore_ascii_case("TX")
+            || crate::variables::supports_name(family)
+            || variables.get(family).is_some()
+            || [
+                "MATCHED_VAR",
+                "MATCHED_VAR_NAME",
+                "REQUEST_METHOD",
+                "UNIQUE_ID",
+                "WEBAPPID",
+                "HIGHEST_SEVERITY",
+                "INBOUND_DATA_ERROR",
+                "REQBODY_ERROR",
+            ]
+            .iter()
+            .any(|name| family.eq_ignore_ascii_case(name));
+        if !known || (family.eq_ignore_ascii_case("TX") && reference.len() <= family.len() + 1) {
+            return Err(LoadError::new(
+                line,
+                format!("unknown or malformed GLOBAL assignment macro `%{{{reference}}}`"),
+            ));
+        }
+        remaining = &after[end + 1..];
+    }
+    Ok(())
+}
+
 /// Syntax values emitted by the generated PEG frontend.
 /// Match `std::stoi`'s decimal-prefix behavior used by v3.0.17 accuracy/maturity actions.
 fn parse_stoi_prefix(value: &str) -> Option<i32> {
@@ -968,7 +1022,9 @@ pub(super) fn compile(
                         if let Some(value) = argument {
                             validate_retained_text(value, line)?;
                         }
-                        message = argument.map(str::to_owned);
+                        message = raw_argument
+                            .map(strip_matching_action_quotes)
+                            .map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
                         if argument == Some("") {
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
@@ -1126,8 +1182,20 @@ pub(super) fn compile(
                         } else {
                             &action[7..]
                         };
-                        let raw = strip_matching_action_quotes(raw);
+                        // Quote decoration belongs to the setvar item only
+                        // when its value begins with that quote. After a
+                        // comma terminates a quoted setvar, the next item can
+                        // end in the still-open outer quote; that trailing
+                        // apostrophe is literal data in the native scanner.
+                        let raw = if raw.starts_with('\'') && !raw.ends_with('\'') {
+                            &raw[1..]
+                        } else if raw.starts_with(['\'', '"']) {
+                            strip_matching_action_quotes(raw)
+                        } else {
+                            raw
+                        };
                         let normalized = format!("setvar:{raw}");
+                        validate_global_assignment_rhs(raw, line, variables)?;
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
@@ -1701,7 +1769,9 @@ pub(super) fn compile(
                         if let Some(text) = value {
                             validate_retained_text(text, line)?;
                         }
-                        message = value.map(str::to_owned);
+                        message = raw_value
+                            .map(strip_matching_action_quotes)
+                            .map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
                         if value == Some("") {
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
@@ -1855,11 +1925,19 @@ pub(super) fn compile(
                             ));
                         }
                     } else if action.eq_ignore_ascii_case("setvar") {
-                        let expression = strip_matching_action_quotes(raw_value.unwrap_or(""));
+                        let raw = raw_value.unwrap_or("");
+                        let expression = if raw.starts_with('\'') && !raw.ends_with('\'') {
+                            &raw[1..]
+                        } else if raw.starts_with(['\'', '"']) {
+                            strip_matching_action_quotes(raw)
+                        } else {
+                            raw
+                        };
                         if expression.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
                         let normalized = format!("setvar:{expression}");
+                        validate_global_assignment_rhs(expression, line, variables)?;
                         if ordinary_tx_literal_has_extra_equals(normalized.as_bytes()) {
                             return Err(LoadError::new(
                                 line,

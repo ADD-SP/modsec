@@ -1,0 +1,10 @@
+LOAD accepted
+URI /miss P1 Ok(Continue)
+LOG 274104 MSG Some("observation") DATA Some("label=[],after=[]")
+TX label None
+TX after None
+URI /hit P1 Ok(Continue)
+LOG 274100 MSG None DATA None
+LOG 274104 MSG Some("observation") DATA Some("label=[Quince,setvar:TX.after=Pear],after=[]")
+TX label Some("Quince,setvar:TX.after=Pear")
+TX after None

@@ -1,0 +1,13 @@
+
+running 2 tests
+tx3 method=POST call1=Continue messages=0 counter=None
+tx3 call2=Continue messages=0 counter=None
+tx1 method=GET call1=Continue messages=1 counter=1
+tx1 call2=Continue messages=1 counter=1
+tx2 method=GET call1=Continue messages=1 counter=1
+tx2 call2=Continue messages=1 counter=1
+test repeated_finalization_preserves_rule_miss ... ok
+test finalized_logging_is_once_only_and_fresh_transactions_are_independent ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

@@ -821,6 +821,76 @@ fn message_update_macro_and_split_order_are_transaction_local() {
 }
 
 #[test]
+fn secaction_declared_message_precedes_runtime_updates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 86720 \"msg:'before'\"\n",
+            "SecAction \"id:86720,phase:1,pass,log,msg:'declared-%{REQUEST_METHOD}'\"\n",
+            "SecRuleUpdateActionById 86720 \"msg:'after'\"\n",
+        ))
+        .unwrap();
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.messages()[0].rule_id, 86720);
+        assert_eq!(
+            tx.messages()[0].message.as_deref(),
+            Some(format!("declared-{method}").as_str())
+        );
+    }
+}
+
+#[test]
+fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:86730,phase:1,pass,nolog,setvar:tx.empty=%{RULE:msg}\"\n",
+            "SecRuleUpdateActionById 86731 \"msg:'before'\"\n",
+            "SecAction \"id:86731,phase:1,pass,log,msg:'%{TX:empty}'\"\n",
+            "SecRuleUpdateActionById 86731 \"msg:'after'\"\n",
+            "SecRuleUpdateActionById 86736 \"msg:'before'\"\n",
+            "SecAction \"id:86736,phase:1,pass,log,msg:'%{tx:empty}'\"\n",
+            "SecRuleUpdateActionById 86736 \"msg:'after'\"\n",
+            "SecRuleUpdateActionById 86732 \"msg:'updated'\"\n",
+            "SecAction \"id:86732,phase:1,pass,log\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:86733,phase:1,pass,log,msg:'%{TX:empty}'\"\n",
+            "SecAction \"id:86734,phase:1,pass,nolog,msg:'hidden-%{REQUEST_METHOD}',setvar:tx.hidden=present\"\n",
+            "SecRule TX:hidden \"@streq present\" \"id:86735,phase:1,pass,log,msg:'later-witness'\"\n",
+        ))
+        .unwrap();
+
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert!(!tx.messages().iter().any(|message| message.rule_id == 86731));
+        assert!(!tx.messages().iter().any(|message| message.rule_id == 86736));
+        assert!(!tx.messages().iter().any(|message| message.rule_id == 86734));
+        assert!(tx.messages().iter().any(|message| {
+            message.rule_id == 86735 && message.message.as_deref() == Some("later-witness")
+        }));
+        assert!(tx.messages().iter().any(|message| {
+            message.rule_id == 86732 && message.message.as_deref() == Some("updated")
+        }));
+        assert_eq!(
+            tx.messages().iter().any(|message| message.rule_id == 86733),
+            method == "POST"
+        );
+        if method == "POST" {
+            assert_eq!(
+                tx.messages()
+                    .iter()
+                    .find(|message| message.rule_id == 86733)
+                    .and_then(|message| message.message.as_deref()),
+                Some("")
+            );
+        }
+    }
+}
+
+#[test]
 fn bare_metadata_update_composes_with_unquoted_setvar_apostrophes() {
     let rules = Engine
         .load(concat!(

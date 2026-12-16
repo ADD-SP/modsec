@@ -1,0 +1,12 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD accepted
+URI /miss P1 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `Quince' against variable `GLOBAL:::::label' (Value: `Quince' ) [file "/tmp/t1625-current/T1625-paired/fixtures/global-action-embedded_assignment.conf"] [line "3"] [id "274101"] [rev ""] [msg "Quince"] [data "Quince"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/miss"] [unique_id "179740382912.045290"] [ref ""] [hostname "127.0.0.1"] [uri "/miss"] [unique_id "179740382912.045290"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "/tmp/t1625-current/T1625-paired/fixtures/global-action-embedded_assignment.conf"] [line "6"] [id "274104"] [rev ""] [msg "observation"] [data "label=[],after=[Pear']"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/miss"] [unique_id "179740382912.045290"] [ref ""] [hostname "127.0.0.1"] [uri "/miss"] [unique_id "179740382912.045290"]
+1
+LOG 274101 MSG Quince DATA Quince
+LOG 274104 MSG observation DATA label=[],after=[Pear']
+URI /hit P1 Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `Quince' against variable `GLOBAL:::::label' (Value: `Quince' ) [file "/tmp/t1625-current/T1625-paired/fixtures/global-action-embedded_assignment.conf"] [line "3"] [id "274101"] [rev ""] [msg "Quince"] [data "Quince"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/hit"] [unique_id "179740382934.339469"] [ref ""] [hostname "127.0.0.1"] [uri "/hit"] [unique_id "179740382934.339469"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "/tmp/t1625-current/T1625-paired/fixtures/global-action-embedded_assignment.conf"] [line "6"] [id "274104"] [rev ""] [msg "observation"] [data "label=[],after=[Pear']"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/hit"] [unique_id "179740382934.339469"] [ref ""] [hostname "127.0.0.1"] [uri "/hit"] [unique_id "179740382934.339469"]
+1
+LOG 274101 MSG Quince DATA Quince
+LOG 274104 MSG observation DATA label=[],after=[Pear']

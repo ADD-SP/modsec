@@ -1,0 +1,13 @@
+LOAD accepted
+URI /miss P1 Ok(Continue)
+LOG 274102 MSG Some("apostrophes") DATA Some("''")
+LOG 274103 MSG Some("Pear") DATA Some("Pear")
+LOG 274104 MSG Some("observation") DATA Some("label=[''],after=[Pear]")
+TX label Some("''")
+TX after Some("Pear")
+URI /hit P1 Ok(Continue)
+LOG 274102 MSG Some("apostrophes") DATA Some("''")
+LOG 274103 MSG Some("Pear") DATA Some("Pear")
+LOG 274104 MSG Some("observation") DATA Some("label=[''],after=[Pear]")
+TX label Some("''")
+TX after Some("Pear")

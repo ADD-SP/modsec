@@ -1,0 +1,5 @@
+# T-1625 paired compatibility evidence (participant archive)
+
+This directory preserves the participant-provided, author-side archive `T1625-final-h64-source-only.tar.gz` (SHA-256 `24de7eb4635fdc61a405fd7bcaee28043df2c5b329693a9ee99cb1449d302a45`, artifact `c9e6c280-9d80-4493-9ccd-3b9462f25bfb`). The archive was verified before extraction and inspected as data. The 29 shared physical fixtures and paired raw results are retained; `sources/` contains the supplied Rust public client variants and Rust regression source. `raw/` holds original paired output files. Logs and consumed fixture digest list are kept from the source archive. These are participant measurements, not measurements performed by this author; revision provenance is recorded in the raw filenames/logs. Do not treat `fixed` output as proof against the current PR head.
+
+Scope is benign, offline synthetic fruit-label assignment behavior only. This evidence does not cover other action quoting/escaping or general SecLang compatibility.

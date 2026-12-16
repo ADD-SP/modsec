@@ -1,0 +1,7 @@
+LOAD accepted
+URI /miss P1 Ok(Continue)
+TX label Some("Quince,Fig")
+TX after None
+URI /hit P1 Ok(Continue)
+TX label Some("Quince,Fig")
+TX after None
