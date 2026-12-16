@@ -1,0 +1,89 @@
+version=ModSecurity v3.0.17 (Linux) mode=separate path=/tmp/action-boundary-native/fixtures/open-phase2-readback.conf
+ separate_load=0 line=[SecRuleEngine On]
+ separate_load=1 line=[SecRule REQUEST_HEADERS:X-Fruit1 "@streq pear" "id:981100,phase:1,pass,log,msg:'pear-starter',setvar:tx.a=pear,chain"]
+ separate_load=1 line=[SecAction "id:981101,phase:1,pass,log,msg:'lemon-action',setvar:tx.c=lemon,logdata:'a=%{tx.a};b=%{tx.b};c=%{tx.c}'"]
+ separate_load=1 line=[SecAction "id:981105,phase:1,pass,log,msg:'fig-readback',logdata:'a=%{tx.a};b=%{tx.b};c=%{tx.c}'"]
+ separate_load=1 line=[SecAction "id:981103,phase:2,pass,log,msg:'date-phase2',logdata:'a=%{tx.a};b=%{tx.b};c=%{tx.c}'"]
+load=1 error=[]
+group phase=2 id=981100 members=1
+group phase=2 id=981101 members=1
+group phase=2 id=981105 members=1
+group phase=3 id=981103 members=1
+tx=0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=2
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ phase2=1
+ snapshot=phase2 count=3
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]
+tx=1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=2
+ message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]
+ phase2=1
+ snapshot=phase2 count=3
+ message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]
+ message id=981103 msg=[date-phase2] data=[a=;b=;c=lemon]
+tx=2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=2
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ phase2=1
+ snapshot=phase2 count=3
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]
+tx=3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=2
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ phase2=1
+ snapshot=phase2 count=3
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]
+tx=4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=2
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ phase2=1
+ snapshot=phase2 count=3
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]
+tx=5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=2
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ phase2=1
+ snapshot=phase2 count=3
+ message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=;c=lemon]

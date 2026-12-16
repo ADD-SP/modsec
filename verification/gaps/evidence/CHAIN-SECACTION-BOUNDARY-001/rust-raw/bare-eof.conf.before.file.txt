@@ -1,0 +1,51 @@
+mode=file path=/tmp/t1722-pair/action-boundary-native/fixtures/bare-eof.conf
+load=accepted
+group EnrolledRule { kind: SecRule, declared_id: Some(981100), phase: 1, chained: true, chain_starter: true, member_count: 1 }
+tx=0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=0
+ txvar a=Some("pear")
+ txvar b=None
+ txvar c=None
+ phase2=Ok(Continue)
+ snapshot=phase2 count=0
+tx=1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=0
+ txvar a=None
+ txvar b=None
+ txvar c=None
+ phase2=Ok(Continue)
+ snapshot=phase2 count=0
+tx=2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=0
+ txvar a=Some("pear")
+ txvar b=None
+ txvar c=None
+ phase2=Ok(Continue)
+ snapshot=phase2 count=0
+tx=3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=0
+ txvar a=Some("pear")
+ txvar b=None
+ txvar c=None
+ phase2=Ok(Continue)
+ snapshot=phase2 count=0
+tx=4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum
+ phase1=Ok(Continue)
+ snapshot=phase1 count=0
+ txvar a=Some("pear")
+ txvar b=None
+ txvar c=None
+ phase2=Ok(Continue)
+ snapshot=phase2 count=0
+tx=5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=0
+ txvar a=Some("pear")
+ txvar b=None
+ txvar c=None
+ phase2=Ok(Continue)
+ snapshot=phase2 count=0

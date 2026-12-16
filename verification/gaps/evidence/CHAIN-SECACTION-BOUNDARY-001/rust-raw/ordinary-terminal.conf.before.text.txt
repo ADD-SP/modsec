@@ -1,0 +1,77 @@
+mode=text path=/tmp/t1722-pair/action-boundary-native/fixtures/ordinary-terminal.conf
+load=accepted
+group EnrolledRule { kind: SecRule, declared_id: Some(981100), phase: 1, chained: true, chain_starter: true, member_count: 2 }
+group EnrolledRule { kind: SecRule, declared_id: Some(981102), phase: 1, chained: false, chain_starter: false, member_count: 1 }
+group EnrolledRule { kind: SecAction, declared_id: Some(981103), phase: 2, chained: false, chain_starter: false, member_count: 1 }
+tx=0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=2
+ message id=981100 msg=[pear-starter] data=[]
+ message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]
+ txvar a=Some("pear")
+ txvar b=Some("quince")
+ txvar c=None
+ phase2=Ok(Continue)
+ snapshot=phase2 count=3
+ message id=981100 msg=[pear-starter] data=[]
+ message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]
+tx=1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=1
+ message id=981102 msg=[fig-downstream] data=[a=;b=;c=]
+ txvar a=None
+ txvar b=None
+ txvar c=None
+ phase2=Ok(Continue)
+ snapshot=phase2 count=2
+ message id=981102 msg=[fig-downstream] data=[a=;b=;c=]
+ message id=981103 msg=[date-phase2] data=[a=;b=;c=]
+tx=2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=1
+ message id=981100 msg=[pear-starter] data=[]
+ txvar a=Some("pear")
+ txvar b=Some("quince")
+ txvar c=None
+ phase2=Ok(Continue)
+ snapshot=phase2 count=2
+ message id=981100 msg=[pear-starter] data=[]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]
+tx=3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=1
+ message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=]
+ txvar a=Some("pear")
+ txvar b=None
+ txvar c=None
+ phase2=Ok(Continue)
+ snapshot=phase2 count=2
+ message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=;c=]
+tx=4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum
+ phase1=Ok(Continue)
+ snapshot=phase1 count=2
+ message id=981100 msg=[pear-starter] data=[]
+ message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]
+ txvar a=Some("pear")
+ txvar b=Some("quince")
+ txvar c=None
+ phase2=Ok(Continue)
+ snapshot=phase2 count=3
+ message id=981100 msg=[pear-starter] data=[]
+ message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]
+tx=5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ phase1=Ok(Continue)
+ snapshot=phase1 count=2
+ message id=981100 msg=[pear-starter] data=[]
+ message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]
+ txvar a=Some("pear")
+ txvar b=Some("quince")
+ txvar c=None
+ phase2=Ok(Continue)
+ snapshot=phase2 count=3
+ message id=981100 msg=[pear-starter] data=[]
+ message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]
+ message id=981103 msg=[date-phase2] data=[a=pear;b=quince;c=]

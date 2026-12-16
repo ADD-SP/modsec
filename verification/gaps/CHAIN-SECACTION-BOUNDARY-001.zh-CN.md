@@ -8,7 +8,7 @@
 
 ## 观察与证据
 
-参与测量使用未修改的本地公开客户端（不是独立验证）。共享输入为同一物理文件，由双方整文件 API 和 Rust 的 `load_file`/`load(text)` 读取；30 个合成水果标签夹具分别以文件和文本模式运行。共执行 90 次原生调用、120 次 Rust 前后版本调用；每个成功规则集使用六个全新事务，并读取真实有序宿主返回值、公开规则组、保留消息/数据和 TX。可复现源代码及证据见 artifact `0977902f-1247-48f7-b7cb-c86e94560274`（83,467 字节；SHA-256 `c73b1ffddff7b82834e0ada209ce471fea7fa026b8a6e204f464f991d0798893`），含 `PAIRED-REPORT.md`、源码、原始输出、摘要及脚本。精确命令、源码版本和限制见报告；从其根目录运行 `./reproduce.sh /path/to/local/modsec-checkout` 复现。原生环境/源码来源记录在其中的 `action-boundary-native/REPORT.md`；通过 pkg-config 与运行时确认 `/usr/local` 为未修改 v3.0.17。未使用插桩、安全测试输入、真实流量，也未更改依赖。
+参与测量使用未修改的本地公开客户端（不是独立验证）。共享输入为同一物理文件，由双方整文件 API 和 Rust 的 `load_file`/`load(text)` 读取；30 个合成水果标签夹具分别以文件和文本模式运行。共执行 90 次原生调用、120 次 Rust 前后版本调用；每个成功规则集使用六个全新事务，并读取真实有序宿主返回值、公开规则组、保留消息/数据和 TX。完整的文本源代码、实际共享规则文件、复现脚本、锁定依赖与工具链记录、摘要及原始输出已纳入版本控制：`verification/gaps/evidence/CHAIN-SECACTION-BOUNDARY-001/`。原始不可变归档为 artifact `0977902f-1247-48f7-b7cb-c86e94560274`（SHA-256 `c73b1ffddff7b82834e0ada209ce471fea7fa026b8a6e204f464f991d0798893`）。精确命令、源码版本和限制见报告；从其根目录运行 `./reproduce.sh /path/to/local/modsec-checkout` 复现。原生环境/源码来源记录在其中的 `action-boundary-native/REPORT.md`；通过 pkg-config 与运行时确认 `/usr/local` 为未修改 v3.0.17。未使用插桩、安全测试输入、真实流量，也未更改依赖。
 
 对于精确的 `interrupted.conf`，原生文件与文本加载均成功，产生两个独立的单成员组（ID 976900/976901）；六个事务仅保留消息 976901 / `lemon`。在 `open-readback.conf` 中，原生可观察到真实前缀效果：起始规则命中时，后续 SecAction 读取 `a=pear;b=;c=lemon`；水果未命中时读取 `a=;b=;c=lemon`。即使命中，起始规则消息也不出现；独立 SecAction 在命中与未命中时都执行。方法与参数读回明确区分命中/未命中；新事务无 TX 泄漏。普通子规则与转换子规则控制实际测得命中/未命中时的 `a`/`b`/`c`。完整链控制测量了起始规则/动作/无关规则的执行顺序及转换差异。起始规则与动作间有注释/空行时行为不变。悬空 EOF 没有同一文件内的后续读回，因此不能据此推断 EOF 时 TX 值。
 
@@ -25,3 +25,8 @@
 ## §5.5 生命周期
 
 原始输入及测得的原生/Rust 观察保存在关联的不可变 artifact 中；本记录有稳定编号，并关联反例、根因与实现。目标差异已在本地修复，仍须独立审查后才能关闭。永久保留回归。artifact 另保留九项未等价变体及原始证据；不得关闭那些更广泛差异，也不得暗示参与者重放独立验证了本 PR。未来修复须记录精确 SHA、命令、结果、限制及独立结论，并为不同根因单独建立关联反例，禁止静默扩大范围。
+
+
+### 可复现证据归档
+
+完整的文本源代码、实际共享规则文件、复现脚本、锁定依赖与工具链记录、汇总及原始输出已纳入版本控制：`verification/gaps/evidence/CHAIN-SECACTION-BOUNDARY-001/`。原始不可变归档为 artifact `0977902f-1247-48f7-b7cb-c86e94560274`（SHA-256 `c73b1ffddff7b82834e0ada209ce471fea7fa026b8a6e204f464f991d0798893`）。在附录 A 所述环境中，从归档根目录运行 `./reproduce.sh /path/to/local/modsec-checkout`；具体命令、结果及局限见 `PAIRED-REPORT.md` 和 `action-boundary-native/REPORT.md`。
