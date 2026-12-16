@@ -1,0 +1,17 @@
+CASES 60 before_equal 44 after_equal 60
+sibling-lf-child-eof-earlier-lf False True
+sibling-lf-child-eof-earlier-crlf False True
+sibling-lf-child-lf-earlier-lf False True
+sibling-lf-child-lf-earlier-crlf False True
+sibling-lf-child-crlf-earlier-lf False True
+sibling-lf-child-crlf-earlier-crlf False True
+sibling-crlf-child-eof-earlier-lf False True
+sibling-crlf-child-eof-earlier-crlf False True
+sibling-crlf-child-lf-earlier-lf False True
+sibling-crlf-child-lf-earlier-crlf False True
+sibling-crlf-child-crlf-earlier-lf False True
+sibling-crlf-child-crlf-earlier-crlf False True
+exact-harmless-lf False True
+exact-ordinary-lf False True
+exact-harmless-crlf False True
+exact-ordinary-crlf False True
