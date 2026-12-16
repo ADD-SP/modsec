@@ -207,6 +207,49 @@ fn message_target_update_adds_named_get_argument_and_keeps_original_candidate() 
 }
 
 #[test]
+fn named_target_updates_by_identity_tag_and_message_cover_ordinary_argument_families() {
+    // Public-API execution controls: the update is an additional candidate, not
+    // a replacement. Duplicate fields and duplicate update declarations retain
+    // candidate semantics, and each transaction starts with isolated TX state.
+    for (index, selector) in ["ARGS", "ARGS_GET", "ARGS_POST"].into_iter().enumerate() {
+        let id = 32000 + index as u32;
+        for (update, label) in [
+            (format!("SecRuleUpdateTargetById {id} \"{selector}:added\""), "by-id"),
+            (format!("SecRuleUpdateTargetByTag 'fruit-tag' \"{selector}:added\""), "by-tag"),
+            (format!("SecRuleUpdateTargetByMsg 'fruit-message' \"{selector}:added\""), "by-msg"),
+        ] {
+            let source = format!(
+                "SecRuleEngine On\n{update}\nSecRule {selector}:original|{selector}:original \"@streq fruit\" \"id:{id},phase:1,pass,nolog,tag:'fruit-tag',msg:'fruit-message',t:lowercase,setvar:TX.label=hit\"\n{update}\n"
+            );
+            let rules = Engine.load(&source).unwrap();
+            let added_args = [Argument { name: b"added", value: b"FRUIT" }, Argument { name: b"original", value: b"plain" }];
+            let mut added_only = rules.transaction(Request::new("GET").with_argument_sources(Some(&added_args), Some(&added_args)));
+            assert_eq!(added_only.process_request_headers().unwrap(), Outcome::Continue, "{label}/{selector}");
+            assert_eq!(added_only.readback(b"TX:label").unwrap().unwrap()[0].bytes.as_ref(), b"hit");
+            let original_args = [Argument { name: b"added", value: b"plain" }, Argument { name: b"original", value: b"FRUIT" }];
+            let mut original_only = rules.transaction(Request::new("GET").with_argument_sources(Some(&original_args), Some(&original_args)));
+            original_only.process_request_headers().unwrap();
+            assert_eq!(original_only.readback(b"TX:label").unwrap().unwrap()[0].bytes.as_ref(), b"hit");
+            let miss_args = [Argument { name: b"added", value: b"plain" }, Argument { name: b"original", value: b"plain" }];
+            let mut miss = rules.transaction(Request::new("GET").with_argument_sources(Some(&miss_args), Some(&miss_args)));
+            miss.process_request_headers().unwrap();
+            assert_eq!(miss.readback(b"TX:label").unwrap(), None, "{label}/{selector}");
+            // Repeated matching values and a fresh transaction remain safe.
+            let repeated_args = [
+                Argument { name: b"added", value: b"fruit" },
+                Argument { name: b"added", value: b"fruit" },
+            ];
+            let mut repeated = rules.transaction(Request::new("GET").with_argument_sources(Some(&repeated_args), Some(&repeated_args)));
+            repeated.process_request_headers().unwrap();
+            assert_eq!(repeated.readback(b"TX:label").unwrap().unwrap()[0].bytes.as_ref(), b"hit");
+            let mut fresh = rules.transaction(Request::new("GET").with_argument_sources(Some(&miss_args), Some(&miss_args)));
+            fresh.process_request_headers().unwrap();
+            assert_eq!(fresh.readback(b"TX:label").unwrap(), None);
+        }
+    }
+}
+
+#[test]
 fn tag_target_updates_match_exact_tag_and_preserve_appended_candidate_order() {
     use modsec::{Observer, PhaseEvent, RuleObservation};
     use std::sync::{Arc, Mutex};
