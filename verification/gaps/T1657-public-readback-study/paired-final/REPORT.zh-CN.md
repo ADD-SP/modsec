@@ -29,8 +29,11 @@ Rust 保存有序原始头、标量、TX 宿主读取；原生通过公开体读
 
 §6.4 范围清单：安全函数 process_response_body；间接调用链包括 submit_response_body、
 response_body_is_selected、选择标志/体快照、process_logging、保留体和变量/TX 读取。
-call-sites.txt 列出调用点；lib.rs/fields.rs 无自写 unsafe，对本次有限安全切片变更未识别
-受影响 unsafe 契约。这不是专职 Safety 结论；最终差异仍须由作者复核。
+call-sites.txt 列出调用点。选择变化可能使正常 phase-4 规则求值新可达，并依赖规则到达
+detector.rs 检测器 FFI 和 variables.rs header-index FFI，故间接受影响对象清单不能视为空。
+当前 PR 讨论 #7763531552 提供 detector SQLi 路径有限证据，#7763428070 提供 header-index
+路径证据；未证明覆盖所有潜在可达对象，包括 XSS detector 路径。此报告不是全面安全结论；
+未覆盖对象仍须独立 §6.4 评估。
 
 适配初始错误均如实保留：额外 &RESPONSE_CONTENT_TYPE 计数规则显式 Unsupported；
 点式 RESPONSE_HEADERS.Content-Type 宏显式 InvalidMacro。通用比较改为受支持的头字段
@@ -63,8 +66,9 @@ Ok(None) 是合法缺省 TX 值，不是错误；初次检查器误将其当失�
 
 最终两个选择路径均改为末 Content-Type 字段且不修剪分号前空白。
 fixed-product.diff、fixed-call-sites.txt 和 fixed-unsafe-inventory.txt 保存最终
-差异和调用范围。有限源码清单未识别新增自写 unsafe 或受影响 unsafe 契约；
-这不能代替如有实际受影响对象所需的独立 §6.4 报告。
+差异和调用范围。没有直接修改 unsafe 代码，但 phase-4 可间接到达既有 detector 和
+header-index FFI。上引当前 head 证据范围有限，未覆盖所有潜在可达 detector 对象；
+仍需对未覆盖的受影响对象提供独立 §6.4 报告。
 未修改产品、永久回归或 GitHub；作者仍负责永久中英文 §5.5、回归及测试。
 本轮仅构建/运行与证据后处理，未运行工作区测试、Clippy、格式化或随机验证。
 结论仅限这些普通本地事务，不含早附加或未测 API；后续控制事务使用 marigold、

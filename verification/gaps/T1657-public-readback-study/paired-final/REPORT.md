@@ -58,10 +58,16 @@ path: submit_response_body -> response_body_is_selected -> submission_selected
 and response_body_snapshot -> process_response_body and process_logging.
 Other readbacks: retained_response_body, response_body, RequestVariables and
 TX macro/state through ordinary safe slices. call-sites.txt inventories current
-project callers/tests/examples. No project-authored unsafe block/function/impl
-in lib.rs/fields.rs and no affected unsafe contract identified by this scoped
-source inventory. This is NOT a dedicated Safety result or blanket safety
-claim; author must reassess actual final delta including indirect effects.
+project callers/tests/examples. No unsafe code is changed directly in
+lib.rs/fields.rs. However selection can newly enter normal phase-4 rule
+evaluation; depending on configured rules, this may reach detector FFI in
+detector.rs and header-index FFI in variables.rs. These indirect paths are not
+an empty affected-object inventory. Current-head per-object evidence and its
+bounded conclusions are in PR discussion #7763531552 (detector SQLi path) and
+#7763428070 (header-index path); the present report does not establish coverage
+of every potentially reachable object (including XSS detector paths). This is
+NOT a blanket safety claim; remaining coverage requires independent §6.4
+assessment.
 
 ## Adaptation errors and boundaries
 
@@ -123,9 +129,11 @@ order, scalar/list distinction and replay remain untouched in the measured
 delta. fixed-product.diff and fixed-call-sites.txt document the actual current
 implementation and callers. fixed-unsafe-inventory.txt records the final scoped
 inventory (safe helper and safe body method, snapshots/readback/logging indirect
-paths); no new project-authored unsafe or affected unsafe contract was identified
-in this limited source assessment. This does not replace independent §6.4 work
-if a separately identified affected object exists. No product source edits,
+paths). It identifies no directly changed unsafe code, but phase-4 evaluation
+can indirectly reach existing detector and header-index FFI as noted above.
+The cited current-head evidence is bounded and does not cover every potentially
+reachable detector object. Independent §6.4 work remains necessary for any
+uncovered affected object. No product source edits,
 permanent test changes or GitHub writes were made by this Designer.
 
 Build/run: native, before, required exact, corrected fixed all completed.
