@@ -42,4 +42,11 @@ class SameLoadTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             same_load(self.profile, self.inventory, "kat-run", self.receipts * 2)
 
+    def test_rejects_unverifiable_native_receipt_claim(self):
+        rows = copy.deepcopy(self.receipts)
+        rows[0]["native_read_receipts"] = [{"receipt_count": 29,
+            "root_read_matches_declaration": True}]
+        with self.assertRaisesRegex(ValueError, "native source-read receipt unavailable"):
+            same_load(self.profile, self.inventory, "kat-run", rows)
+
 if __name__ == "__main__": unittest.main()

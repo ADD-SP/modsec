@@ -50,13 +50,12 @@ def main():
     declaration = "0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165"
     root = str(Path(inventory["source_root"]).resolve(strict=True))
     receipts = []
-    for producer, instance, observations, read_receipts in (
-        ("rust", rust_id, rust_observations, [{"receipt_count": 29,
-          "root_read_matches_declaration": True}]),
-        ("native", native_id, native_observations, None)):
+    for producer, instance, observations in (
+        ("rust", rust_id, rust_observations),
+        ("native", native_id, native_observations)):
         receipts.append({"producer": producer, "run_id": run_id, "root": root,
             "declaration_sha256": declaration, "load_instance": instance,
-            "observations": [observations], "native_read_receipts": read_receipts})
+            "observations": [observations], "native_read_receipts": None})
     report = same_load(profile, inventory, run_id, receipts)
     print(json.dumps({"schema": report["schema"], "run_id": report["run_id"],
         "declaration_sha256": declaration,

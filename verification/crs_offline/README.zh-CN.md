@@ -221,7 +221,7 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 
 ### 固定配置的同次加载元数据关联
 
-`same_load.py` 提供 `same_load(profile, inventory, run_id, receipts)`，仅将不可变固定声明与外部采集的逐实现加载回执进行报告关联。回执须包含运行标识、规范源根目录、固定声明 SHA-256、实现方、实测加载实例 ID 和观测。同一配置字节的不同实例仍分别记录。`native_read_receipts` 仅可填写真实回执；缺失时明确为 `unavailable`，不会从清单伪造。除非另行实测，有效设置和来源信息仍不可用。本工具不关联事务、不证明源文件读取，也不声称多次加载是同一次加载。仅接受固定配置（2165 字节，SHA-256 `0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`）。
+`same_load.py` 提供 `same_load(profile, inventory, run_id, receipts)`，仅将不可变固定声明与外部采集的逐实现加载回执进行报告关联。回执须包含运行标识、规范源根目录、固定声明 SHA-256、实现方、实测加载实例 ID 和观测。同一配置字节的不同实例仍分别记录。`native_read_receipts` 在加入经过验证的回执模式前会被拒绝；现有客户端不提供此类回执，因此原生源读取证据明确为 `unavailable`，不会从清单伪造。除非另行实测，有效设置和来源信息仍不可用。本工具不关联事务、不证明源文件读取，也不声称多次加载是同一次加载。仅接受固定配置（2165 字节，SHA-256 `0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`）。
 
 运行元数据 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`。测试使用合成回执和实际固定配置声明，只验证关联逻辑，不证明引擎加载或 CRS 兼容性；不会输出规则语料。
 运行 `python3 verification/crs_offline/actual_same_load.py` 可执行有界的真实仅加载演示：分别调用现有固定配置 Rust 与 native 客户端各一次，记录进程级加载实例标识及允许的汇总观测，并关联到固定声明。Rust 客户端报告现有的 29 次读取计数和根文件字节匹配结果；此适配器不暴露逐文件字节。Native 源文件读取收据及事务来源仍不可用。这是两次独立加载，并非同一次共享加载。报告仅输出汇总元数据和摘要。

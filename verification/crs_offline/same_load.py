@@ -40,14 +40,15 @@ def same_load(profile: Path, inventory: dict[str, Any], run_id: str,
         if (not isinstance(observations, list) or not observations or
                 any(not isinstance(item, dict) or not item for item in observations)):
             raise ValueError("partial observations")
+        # Existing clients have no authenticated source-read receipt schema.
+        # Never promote arbitrary caller dictionaries to source-read evidence.
         native_reads = row.get("native_read_receipts")
-        if native_reads is not None and (not isinstance(native_reads, list) or
-              any(not isinstance(x, dict) for x in native_reads)):
-            raise ValueError("invalid read receipts")
+        if native_reads is not None:
+            raise ValueError("native source-read receipt unavailable from existing clients")
         instances[key] = {"load_instance": instance, "observations": observations,
-            "native_source_reads": native_reads if native_reads else "unavailable",
+            "native_source_reads": "unavailable",
             "effective_settings": row.get("effective_settings", "unavailable"),
-            "read_receipts": native_reads or "unavailable"}
+            "read_receipts": "unavailable"}
     return {"schema":"crs-fixed-same-load-v1", "declaration":declaration,
             "run_id":run_id, "source_root":str(root), "instances":instances,
             "join_limit":"observations joined only to their producer load instance; no transaction attribution"}
