@@ -1,0 +1,102 @@
+Wed Dec 16 05:45:33 UTC 2026
+Linux 5d89e7b227d6 6.8.0-155-generic #155-Ubuntu SMP PREEMPT_DYNAMIC Wed Dec  2 12:32:28 UTC 2026 x86_64 GNU/Linux
+g++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+	linux-vdso.so.1 (0x00007ffeb71ca000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000074de128b8000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000074de1264e000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000074de12621000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000074de1242d000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000074de1233b000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000074de122fd000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000074de12145000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000074de12101000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000074de12052000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000074de1204b000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000074de12042000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000074de12036000)
+	/lib64/ld-linux-x86-64.so.2 (0x000074de12b3a000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000074de11f46000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000074de11f1c000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000074de11eea000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000074de11eb5000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000074de11e97000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000074de11e4e000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000074de11e3a000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000074de11d2a000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000074de116ec000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000074de11694000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000074de11630000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000074de1161f000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000074de11555000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000074de11547000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000074de11527000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000074de114f4000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000074de1130c000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000074de110e3000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000074de11098000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000074de11042000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000074de10fb6000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000074de10ede000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000074de10eb0000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000074de10eaa000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000074de10e9c000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000074de10e7e000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000074de10e5b000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000074de10cba000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000074de10ca4000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000074de10c9d000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000074de10c8a000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000074de10c7d000)
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+88863a4476d395494a0afb3c0085b0284651caaf63afa9d4a79b0deab15b7966  raw-client
+b066695821b1dfa0aa939c7051446eadaa3248a633763160406df2788410ad22  file-client
+3a802a5d459e44d113fea7fdf107776b765e27e8fc63cdfa78cffbc5862d7487  client.cpp
+4e593acf165a0e1b3d2100b91df9feeb9306e6d0b9d10d02671db2d4f42a9a88  transactions.tsv
+bbc0f7d9c427bbbf1fb2da142cd2f7e97f391814d5633d1b3f4c02e6fb5b9abc  fixtures/01-absent-update.conf
+3552d302407db953b3277b29c392d2b0b48ceab5d9d7b15eec0fd88acfb50b9b  fixtures/02-declared-copy.conf
+515d987e9d21667a12ee8d84fa18144e92467c1ec042ad57e20391d31f55a31d  fixtures/03-present-empty.conf
+edb7606dd3764829ae8ff748919864f3a4317c1e24b960b94d5224736ebcb823  fixtures/04-absent.conf
+29d256bc1922a468ee74b616cc63730740c405da6cc69685603dbaf383733543  fixtures/05-explicit-empty.conf
+b5154fa9d9285c722d7635e0335f04f622135bc90fbbff840c93caf843876f61  fixtures/06-declared-updates.conf
+4ddf87f54d2b1becedf2463daec0265a21a9d56ff29bc8c4d50b0ba2a56cb789  fixtures/07-declared-updates-nolog.conf
+5bcfa826e9cc3bed132718308d6a3808ef01894e4752b624c7ba6eb8c5771272  fixtures/08-absent-updates.conf
+ded7a197bfaaf02d7e37ca883693ed6b640c60922a07feb4fe9b8c32e93ec96a  fixtures/09-empty-updates.conf
+b71a7907f03a2085941de9bb28739e06d49457701547b69e4cae2b1c1404892f  fixtures/10-declared-nolog.conf
+b9326b6c6aa5827791309b28463b08d7d37926fb2682bc11a5103eee70d070dd  fixtures/11-empty-witness.conf
+ea4e364b77ee9aebe3a057fd5dc6f786a69c66df8cf86e82c3377a802fa82a8b  fixtures/12-rule-control.conf
+51fe0a25f1bb083a6e17dee3750750e180ea9cb4f0f560c107e3da214e317e2e  fixtures/13-invalid-phase.conf
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.8
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+LD_LIBRARY_PATH=/usr/local/lib
