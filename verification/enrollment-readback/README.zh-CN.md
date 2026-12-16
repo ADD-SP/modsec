@@ -21,6 +21,8 @@ cargo run -p enrollment-readback --locked
 
 输出仅包含聚合值：读取收据数、保留组数、已登记 `(phase, 声明的数字 ID)` 桶数、缺失 ID 数、链起始规则数，以及从返回的同一 `RuleSet` 读取的五项有效设置。ID 多重集摘要为排序后的 `phase:id:multiplicity` 行（每行 LF 结尾）UTF-8 拼接字节的 SHA-256；不输出任何单个 ID。源文件不可用、身份/收据不符、加载失败或摘要不可用均为不可用并非零退出，绝不能将失败观察视为相等。本模式仅是加载观察，不证明完整配置行为兼容性。
 
-阶段直方图涵盖数值 phase 0–6 的所有保留登记；`invalid_phase` 单列，直方图与无效数之和必须等于总组数。不得假定原生与 Rust 阶段编号相同，应比较记录中的有效数值阶段。目前固定 profile 实测两端均有 637 组、57 链、零缺失 ID、五项设置相同，原生完整 phase bins 为 `0,0,182,294,43,105,13`，但摘要不同（Rust `037e76fe…f270f6`，原生 `85aa0bed…acadf9`）。保留这一实测差异；合成记录相同序列化的 KAT 独立验证。不得推断原生源读取回执。
+当前固定 profile 对照使用获准的仅加载客户端重新运行。`actual_same_load.py` 输出中每个生产者的 `raw_aggregates` 保留精确发出的汇总词元：Rust 为 `load=success receipts=29 id_buckets=637 groups=637 groups_by_phase=[0, 182, 294, 43, 105, 13, 0] invalid_phase=0 id_multiset_sha256=037e76feca9702e36f1c9085ebf21ddb539c3317f7432cb24f241bbb01f270f6`；native 为 `profile_loaded=854 marker_placements=217 unique_nonmarkers=637 groups_by_phase=0,182,294,43,105,13,0 invalid_phase=0 ids_sha256=037e76feca9702e36f1c9085ebf21ddb539c3317f7432cb24f241bbb01f270f6`。共同字段还包括 57 链、零缺失 ID 和相同五项有效设置。直方图只统计有效 phase，`invalid_phase` 统计被排除的 phase，因此 `sum(bins)+invalid_phase=groups`。当前 native 源码将有效 phase 2–6 映射至 `effective-1` 桶，摘要键也使用相同映射（`verification/native-enrollment-accounting/probe.cpp`）；Rust 使用 0–6 规则 phase 桶。Native 读取回执仍不可用。
+
+早期版本的历史证据（`0,0,182,294,43,105,13` 及 native 摘要 `85aa0bed…acadf9`）仍保留为旧 native probe 实现的独立观测，不归于本次调用。标准化前的 probe 以 native 生命周期 phase 直接索引八桶直方图及摘要；提交 `eb6b1ef8` 将其改为共同规则 phase 映射。因此旧布局和摘要不是对当前源码/运行的矛盾观测。合成规范化 KAT 独立验证；本加载对照不构成完整 profile 行为兼容性结论。
 
 §5.5 验证故障：摘要/阶段表示不兼容属于验证故障，不是引擎兼容性结论。修复后的重跑范围仅限合成规范化 KAT 与固定 profile 仅加载聚合；不运行事务，也不据此推断行为。

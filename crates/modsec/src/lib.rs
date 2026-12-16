@@ -1916,10 +1916,11 @@ impl<'a> ConfigSource<'a> {
 #[derive(Debug, Default, Clone, Copy)]
 pub struct Engine;
 impl Engine {
-    /// Compile an engine-mode unit followed by an ordinary method-rule unit.
+    /// Compile an engine-mode unit followed by an ordinary method or labeled
+    /// query-argument text rule unit.
     ///
     /// This deliberately narrow composition API accepts `SecRuleEngine` and
-    /// ordinary `REQUEST_METHOD` `SecRule` directives in either unit. Other directives
+    /// ordinary `REQUEST_METHOD` or `ARGS_GET:name` `SecRule` directives in either unit. Other directives
     /// and split/chained rule syntax are rejected, never discarded. If both
     /// units set a mode, the first explicit mode controls the compiled set;
     /// otherwise the second mode (or DetectionOnly default) applies. Rules are
@@ -1946,8 +1947,12 @@ impl Engine {
         self.load_method_sources(&[mode_unit, method_unit])
     }
 
-    /// Compile an ordered collection of labeled units in the bounded method-rule subset.
-    /// Each unit may contain one simple engine mode and ordinary REQUEST_METHOD rules.
+    /// Compile an ordered collection of labeled units in a bounded rule subset.
+    /// Each unit may contain one simple engine mode and ordinary `REQUEST_METHOD`
+    /// rules or `ARGS_GET:name` text equality rules. For the latter, use `@streq`
+    /// and the existing `trim`/`lowercase` transformations as needed. This is a
+    /// single immutable compilation, not repeated mutation of a native RulesSet;
+    /// it does not merge shared configuration or update an existing ruleset.
     /// The first explicit mode wins; rules compile once in input order and retain origins.
     /// This does not model repeated native RulesSet loads or permit other directives.
     pub fn load_method_sources(&self, units: &[ConfigSource<'_>]) -> Result<RuleSet, SourceError> {
@@ -1999,12 +2004,18 @@ impl Engine {
                     }
                 } else if allowed_rules && lower.starts_with("secrule ") {
                     let rest = s.get(8..).unwrap_or("");
-                    if !rest.to_ascii_lowercase().starts_with("request_method ") {
+                    let target = rest.split_ascii_whitespace().next().unwrap_or("");
+                    let method_target = target.eq_ignore_ascii_case("REQUEST_METHOD");
+                    let arg_target = target
+                        .get(..9)
+                        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("ARGS_GET:"))
+                        && target.len() > 9;
+                    if !method_target && !arg_target {
                         return Err(SourceError::RuleAt {
                             path: path.to_owned(),
                             source: LoadError::unsupported(
                                 index + 1,
-                                "composition accepts only ordinary REQUEST_METHOD rules",
+                                "composition accepts only ordinary REQUEST_METHOD or named ARGS_GET rules",
                             ),
                         });
                     }
@@ -3165,12 +3176,20 @@ impl Engine {
                 continue;
             }
             if text.trim_start().starts_with("SecRuleUpdateActionById") {
-                let update = statement::parse_action_update(text).map_err(|cause| {
+                let update = statement::parse_action_update_with_boundary(
+                    text,
+                    logical.reaches_source_eof(source_map.source()),
+                )
+                .map_err(|cause| {
                     declaration_parse_error(line, text, cause, &source_map, source_line)
                 })?;
+                let mut actions = update.actions.trim_matches('"').to_owned();
+                if !update.actions.starts_with('"') {
+                    actions.push_str(logical.terminal_ending(source_map.source()));
+                }
                 statements.push(compile::Statement::ActionUpdate {
                     rule_id: update.rule_id,
-                    actions: update.actions.trim_matches('"').to_owned(),
+                    actions,
                     line,
                 });
                 continue;
@@ -5476,6 +5495,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
         result
     }
 
+    /// Explicitly re-evaluate response-header rules against the transaction's
+    /// existing immutable response inputs. Ordinary phase calls remain once-only;
+    /// this opt-in is useful when a host intentionally invokes the native phase
+    /// API more than once. Response attachment remains closed after the first call.
+    pub fn reprocess_response_headers(&mut self) -> Result<Outcome, TransactionError> {
+        let was_processed = self.response_headers_processed;
+        self.response_headers_processed = false;
+        let result = self.process_response_headers();
+        self.response_headers_processed |= was_processed;
+        result
+    }
+
     /// Evaluate response-body phase rules once.
     pub fn process_response_body(&mut self) -> Result<Outcome, TransactionError> {
         self.response_body_call_count = self.response_body_call_count.saturating_add(1);
@@ -5885,6 +5916,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self.generated_unique_id.as_ref().map_or(request, |id| {
             request.with_effective_unique_id(id.as_bytes())
         });
+        let mut rule_outcomes = (phase == 2 && self.ruleset.debug_log.is_some()).then(Vec::new);
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -5921,11 +5953,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
             &mut self.message_tag_bytes,
             &mut self.message_match_reasons,
             self.process_cpu_start,
-            None,
+            rule_outcomes.as_mut(),
         );
         self.enrich_message_context_origins(first_new_message);
+        let mut debug_write_error = None;
+        if let Some(outcomes) = rule_outcomes {
+            for (rule_id, matched) in outcomes {
+                if let Err(error) = self.write_debug_event(&format!(
+                    "rule_evaluated:phase:{phase}:rule:{rule_id}:matched:{matched}"
+                )) {
+                    debug_write_error = Some(error);
+                    break;
+                }
+            }
+        }
         match evaluated {
             Ok(outcome) => {
+                if let Some(error) = debug_write_error {
+                    self.processing_failed = true;
+                    return Err(error);
+                }
                 if phase != 2 && phase < 4 {
                     self.observe_phase_number(
                         phase,

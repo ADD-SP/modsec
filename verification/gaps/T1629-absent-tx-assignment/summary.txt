@@ -1,0 +1,14 @@
+checked-in-exact.conf               before=False after=True
+global-absent.conf                  before=False after=True
+global-bare.conf                    before=False after=True
+global-embedded.conf                before=False after=True
+global-empty-literal-rejected.conf  before=True after=True
+global-empty.conf                   before=True after=True
+global-miss-fresh.conf              before=True after=True
+global-present.conf                 before=True after=True
+tx-absent.conf                      before=True after=True
+tx-embedded.conf                    before=True after=True
+tx-empty-literal-rejected.conf      before=True after=True
+tx-empty.conf                       before=True after=True
+tx-miss-fresh.conf                  before=True after=True
+tx-present.conf                     before=True after=True

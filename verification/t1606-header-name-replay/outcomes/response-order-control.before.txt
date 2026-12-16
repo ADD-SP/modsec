@@ -1,0 +1,18 @@
+LOAD accepted
+CASE p824-positive
+INPUT - z-Pantry=quince;A-Crate=fig;Z-PANTRY=date;z-Pantry=
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 825332 MSG "known-GET" DATA ""
+LOG 825333 MSG "RESPONSE_HEADERS_NAMES:z-Pantry=z-Pantry" DATA "RESPONSE_HEADERS_NAMES:z-Pantry=z-Pantry"
+LOG 825533 MSG "RESPONSE_HEADERS_NAMES:z-Pantry=z-Pantry" DATA "RESPONSE_HEADERS_NAMES:z-Pantry=z-Pantry"
+TX hits None
+TX trace None
+TX label None
+TX val None
+HOST_REQUEST []
+HOST_RESPONSE Some([Header { name: [122, 45, 80, 97, 110, 116, 114, 121], value: [113, 117, 105, 110, 99, 101] }, Header { name: [65, 45, 67, 114, 97, 116, 101], value: [102, 105, 103] }, Header { name: [90, 45, 80, 65, 78, 84, 82, 89], value: [100, 97, 116, 101] }, Header { name: [122, 45, 80, 97, 110, 116, 114, 121], value: [] }])
+HOST_UNCHANGED true true

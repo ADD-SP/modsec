@@ -5,6 +5,27 @@ use crate::{
     StringOperator,
 };
 
+/// The native action lexer treats an unquoted second equals sign as the start
+/// of another action. Keep this check scoped to literal ordinary TX values;
+/// macro-expanded values are parsed by a different runtime grammar.
+fn ordinary_tx_literal_has_extra_equals(expression: &[u8]) -> bool {
+    let Some(tail) = expression
+        .get(..10)
+        .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))
+        .map(|_| &expression[10..])
+    else {
+        return false;
+    };
+    let Some(separator) = tail.iter().position(|byte| *byte == b'=') else {
+        return false;
+    };
+    let value = &tail[separator + 1..];
+    !value.windows(2).any(|window| window == b"%{")
+        && value.contains(&b'=')
+        && !value.contains(&b'\'')
+        && !value.contains(&b'"')
+}
+
 /// Remove only a matching pair of action-level delimiters. Apostrophes in an
 /// unquoted setvar operand are value bytes, not decoration to trim away.
 fn strip_matching_action_quotes(value: &str) -> &str {
@@ -31,6 +52,26 @@ fn is_plain_string_count_family(selector: &str) -> bool {
     ]
     .iter()
     .any(|name| family.eq_ignore_ascii_case(name))
+}
+
+/// ModSecurity counts the underlying collection for named exclusions: the
+/// exclusion list affects ordinary value selection, but not `&ARGS` cardinality.
+/// Keep this deliberately limited to built-in ARGS selectors and same-family,
+/// non-empty named exclusions; other target-list shapes use normal handling.
+fn argument_count_family(selector: &str) -> Option<&str> {
+    let mut targets = selector.split('|');
+    let family = targets.next()?;
+    if !family.eq_ignore_ascii_case("ARGS") {
+        return None;
+    }
+    for target in targets {
+        let excluded = target.strip_prefix('!')?;
+        let (excluded_family, key) = excluded.split_once(':')?;
+        if !excluded_family.eq_ignore_ascii_case(family) || key.is_empty() {
+            return None;
+        }
+    }
+    Some(family)
 }
 
 /// Reject malformed GLOBAL initcol macro syntax observed to fail at native
@@ -790,7 +831,9 @@ pub(super) fn compile(
                 actions,
                 line,
             } => {
-                let parsed = crate::action_list::parse(&actions)
+                let ending_len = actions.len() - actions.trim_end_matches(['\r', '\n']).len();
+                let ending = &actions[actions.len() - ending_len..];
+                let parsed = crate::action_list::parse(actions.trim_end_matches(['\r', '\n']))
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
                 let mut message = None;
                 let mut severity = None;
@@ -804,7 +847,7 @@ pub(super) fn compile(
                         if value.is_empty() {
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
-                        message = Some(value.to_owned());
+                        message = Some(format!("{value}{ending}"));
                     } else if entry.name.eq_ignore_ascii_case("severity") {
                         let value = entry.argument.unwrap_or("");
                         severity = Some(match value.to_ascii_lowercase().as_str() {
@@ -844,7 +887,7 @@ pub(super) fn compile(
                         if tag.is_empty() {
                             return Err(LoadError::new(line, "tag requires a non-empty value"));
                         }
-                        updated_tags.push(tag.to_owned());
+                        updated_tags.push(format!("{tag}{ending}"));
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -1088,6 +1131,12 @@ pub(super) fn compile(
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
+                        if ordinary_tx_literal_has_extra_equals(normalized.as_bytes()) {
+                            return Err(LoadError::new(
+                                line,
+                                "unquoted equals in ordinary TX setvar literal value",
+                            ));
+                        }
                         compiled.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
@@ -1322,10 +1371,14 @@ pub(super) fn compile(
                     .or_else(|| variable.strip_prefix("&tx:"));
                 // Preserve keyed selectors for the shared resolver, including multipart headers.
                 let request_count = variable.strip_prefix('&').filter(|selector| {
-                    let family = selector
-                        .split_once(':')
-                        .or_else(|| selector.split_once('.'))
-                        .map_or(*selector, |(family, _)| family);
+                    let family = if let Some(family) = argument_count_family(selector) {
+                        family
+                    } else {
+                        selector
+                            .split_once(':')
+                            .or_else(|| selector.split_once('.'))
+                            .map_or(*selector, |(family, _)| family)
+                    };
                     [
                         "ARGS",
                         "ARGS_NAMES",
@@ -1807,6 +1860,12 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
                         let normalized = format!("setvar:{expression}");
+                        if ordinary_tx_literal_has_extra_equals(normalized.as_bytes()) {
+                            return Err(LoadError::new(
+                                line,
+                                "unquoted equals in ordinary TX setvar literal value",
+                            ));
+                        }
                         compiled_actions.push(RuleAction::SetVar {
                             expression: normalized.into_bytes(),
                         });
@@ -2043,7 +2102,11 @@ pub(super) fn compile(
                         }
                     };
                     RuleCondition::RequestCount {
-                        selector: family.to_owned(),
+                        selector: argument_count_family(
+                            variable.strip_prefix('&').unwrap_or(&variable),
+                        )
+                        .unwrap_or(family)
+                        .to_owned(),
                         custom_provider: variables.get(family.split(':').next().unwrap_or("")),
                         operator: count_operator,
                         parameter: parameter.to_owned(),

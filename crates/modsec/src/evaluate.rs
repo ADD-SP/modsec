@@ -1814,7 +1814,7 @@ pub(super) fn request_headers(
                     let header_effects: Vec<_> = if matches!(condition,
                         RuleCondition::RequestVariables { selectors, .. }
                             if selectors.iter().all(|selector| {
-                                ["REQUEST_HEADERS", "RESPONSE_HEADERS", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
+                                ["REQUEST_HEADERS", "RESPONSE_HEADERS", "REQUEST_HEADERS_NAMES", "RESPONSE_HEADERS_NAMES", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
                                     selector.eq_ignore_ascii_case(family)
                                         || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
                                             prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
@@ -1835,14 +1835,55 @@ pub(super) fn request_headers(
                         ))
                         && !leaf_matched_contexts.is_empty()
                     {
-                        let effects: Vec<_> = leaf_matched_contexts
-                            .iter()
-                            .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                            .collect();
-                        // Candidate contexts already carry the native
-                        // evaluation order. Preserve it for TX side effects;
-                        // the singular match context is intentionally separate.
-                        effects
+                        {
+                            let mut contexts = leaf_matched_contexts.iter().collect::<Vec<_>>();
+                            // The keyed RESPONSE_HEADERS selector's candidate projection
+                            // applies scalar TX effects in the order observed in v3.0.17.
+                            // Keep truth and MATCHED_VAR on the ordinary forward result.
+                            let keyed_response_header = matches!(condition,
+                                RuleCondition::RequestVariables { selectors, .. }
+                                    if selectors.iter().all(|selector| {
+                                        selector.as_bytes().get(..17).is_some_and(|prefix| {
+                                            prefix[..16].eq_ignore_ascii_case(b"RESPONSE_HEADERS")
+                                                && prefix[16] == b':'
+                                        })
+                                    })
+                            );
+                            if keyed_response_header {
+                                // Evidence covers duplicate candidates for one key,
+                                // not ordering between different keyed selectors.
+                                // Reverse only the positions belonging to the same
+                                // case-insensitive header name, preserving inter-key slots.
+                                for index in 0..contexts.len() {
+                                    let name = contexts[index].1.as_slice();
+                                    if contexts[..index]
+                                        .iter()
+                                        .any(|(_, prior)| prior.eq_ignore_ascii_case(name))
+                                    {
+                                        continue;
+                                    }
+                                    let positions: Vec<_> = contexts
+                                        .iter()
+                                        .enumerate()
+                                        .filter_map(|(position, (_, candidate_name))| {
+                                            candidate_name
+                                                .eq_ignore_ascii_case(name)
+                                                .then_some(position)
+                                        })
+                                        .collect();
+                                    for pair in 0..positions.len() / 2 {
+                                        contexts.swap(
+                                            positions[pair],
+                                            positions[positions.len() - 1 - pair],
+                                        );
+                                    }
+                                }
+                            }
+                            contexts
+                                .into_iter()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                                .collect()
+                        }
                     } else {
                         Vec::new()
                     };
@@ -1856,7 +1897,10 @@ pub(super) fn request_headers(
                             Some(request),
                             crate::state::AssignmentMacroContext {
                                 allow_rule_hyphen: true,
-                                rule_message: rule.message.as_deref().map(str::as_bytes),
+                                rule_message: (rule.inventory_kind
+                                    != Some(crate::EnrolledRuleKind::SecAction))
+                                .then(|| rule.message.as_deref().map(str::as_bytes))
+                                .flatten(),
                                 rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                 rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                 rule_id: Some(rule.id),
@@ -1872,7 +1916,10 @@ pub(super) fn request_headers(
                                 Some(request),
                                 crate::state::AssignmentMacroContext {
                                     allow_rule_hyphen: true,
-                                    rule_message: rule.message.as_deref().map(str::as_bytes),
+                                    rule_message: (rule.inventory_kind
+                                        != Some(crate::EnrolledRuleKind::SecAction))
+                                    .then(|| rule.message.as_deref().map(str::as_bytes))
+                                    .flatten(),
                                     rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
@@ -1932,6 +1979,28 @@ pub(super) fn request_headers(
                 }));
             }
             continue;
+        }
+        // Keyed RESPONSE_HEADERS unions retain the first successful candidate
+        // from the final declared selector as the singular rule-event context.
+        // TX replay below has its own measured candidate order and must not
+        // overwrite this direct MATCHED_VAR association.
+        if !is_chain
+            && matched_values.len() > 1
+            && let RuleCondition::RequestVariables { selectors, .. } = &rule.condition
+            && let Some(selector) = selectors.last()
+            && let Some((_, key)) = selector.split_once(':')
+            && selectors.iter().all(|selector| {
+                selector.split_once(':').is_some_and(|(family, key)| {
+                    family.eq_ignore_ascii_case("RESPONSE_HEADERS") && !key.is_empty()
+                })
+            })
+            && let Some(context) = matched_values.iter().find(|(_, name)| {
+                name.split(|byte| *byte == b':')
+                    .nth(1)
+                    .is_some_and(|candidate| candidate.eq_ignore_ascii_case(key.as_bytes()))
+            })
+        {
+            matched = Some(context.clone());
         }
         if let Some((value, name)) = &matched {
             state.set_matched(value.clone(), name.clone());
@@ -2466,7 +2535,10 @@ pub(super) fn request_headers(
                                 Some(request),
                                 crate::state::AssignmentMacroContext {
                                     allow_rule_hyphen: true,
-                                    rule_message: rule.message.as_deref().map(str::as_bytes),
+                                    rule_message: (rule.inventory_kind
+                                        != Some(crate::EnrolledRuleKind::SecAction))
+                                    .then(|| rule.message.as_deref().map(str::as_bytes))
+                                    .flatten(),
                                     rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
@@ -2543,7 +2615,7 @@ pub(super) fn request_headers(
                                 && matches!(rule.condition,
                                     RuleCondition::RequestVariables { ref selectors, .. }
                                         if selectors.iter().all(|selector| {
-                                            ["REQUEST_HEADERS", "RESPONSE_HEADERS", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
+                                            ["REQUEST_HEADERS", "RESPONSE_HEADERS", "REQUEST_HEADERS_NAMES", "RESPONSE_HEADERS_NAMES", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
                                                 selector.eq_ignore_ascii_case(family)
                                                     || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
                                                         prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
@@ -2558,9 +2630,41 @@ pub(super) fn request_headers(
                                         .iter()
                                         .map(|(value, name)| (value.as_slice(), name.as_slice()))
                                         .collect();
-                                    // Native keyed request-header TX replay
-                                    // reverses the complete candidate effect:
-                                    // name and value remain associated.
+                                    let keyed_response = matches!(rule.condition,
+                                        RuleCondition::RequestVariables { ref selectors, .. }
+                                            if selectors.iter().all(|s| s.split_once(':').is_some_and(|(f,k)| f.eq_ignore_ascii_case("RESPONSE_HEADERS") && !k.is_empty()))
+                                    );
+                                    if keyed_response {
+                                        // Replay duplicate candidates in native order as complete
+                                        // value/name pairs; reversing values alone corrupts the
+                                        // association observed by MATCHED_VAR_NAME macros.
+                                        let mut done = vec![false; effects.len()];
+                                        for start in 0..effects.len() {
+                                            if done[start] {
+                                                continue;
+                                            }
+                                            let key = effects[start].1;
+                                            let indexes: Vec<_> = effects
+                                                .iter()
+                                                .enumerate()
+                                                .filter_map(|(i, (_, name))| {
+                                                    name.eq_ignore_ascii_case(key).then_some(i)
+                                                })
+                                                .collect();
+                                            for pair in 0..indexes.len() / 2 {
+                                                effects.swap(
+                                                    indexes[pair],
+                                                    indexes[indexes.len() - 1 - pair],
+                                                );
+                                            }
+                                            for index in indexes {
+                                                done[index] = true;
+                                            }
+                                        }
+                                    }
+                                    // The native keyed request-header selector
+                                    // retains the normal first match, but TX
+                                    // writes replay candidates in reverse order.
                                     let keyed_request_header = matches!(rule.condition,
                                         RuleCondition::RequestVariables { ref selectors, .. }
                                             if selectors.iter().all(|selector| {
@@ -2609,7 +2713,10 @@ pub(super) fn request_headers(
                                     Some(request),
                                     crate::state::AssignmentMacroContext {
                                         allow_rule_hyphen: true,
-                                        rule_message: rule.message.as_deref().map(str::as_bytes),
+                                        rule_message: (rule.inventory_kind
+                                            != Some(crate::EnrolledRuleKind::SecAction))
+                                        .then(|| rule.message.as_deref().map(str::as_bytes))
+                                        .flatten(),
                                         rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
@@ -2625,10 +2732,10 @@ pub(super) fn request_headers(
                                         Some(request),
                                         crate::state::AssignmentMacroContext {
                                             allow_rule_hyphen: true,
-                                            rule_message: rule
-                                                .message
-                                                .as_deref()
-                                                .map(str::as_bytes),
+                                            rule_message: (rule.inventory_kind
+                                                != Some(crate::EnrolledRuleKind::SecAction))
+                                            .then(|| rule.message.as_deref().map(str::as_bytes))
+                                            .flatten(),
                                             rule_logdata: rule
                                                 .logdata
                                                 .as_deref()

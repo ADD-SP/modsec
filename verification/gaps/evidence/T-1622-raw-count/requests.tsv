@@ -1,0 +1,13 @@
+apple	/fruit?apricot=orange&guava=melon&fig=kiwi&fig=lime
+apricot	/fruit?apricot=orange&guava=melon
+fig	/fruit?fig=kiwi
+guava	/fruit?apricot=orange&guava=melon&fig=kiwi&fig=lime
+lime	/fruit
+melon	/fruit?peach=plum
+kiwi	/fruit?fig=kiwi&fig=lime
+orange	/fruit?apricot=orange
+peach	/fruit?guava=melon
+plum	/fruit?apricot=&guava=&fig=
+pear	/fruit?apricot=orange&apricot=melon&guava=plum&fig=kiwi
+grape	/fruit?apricot=orange&guava=melon&fig=kiwi&fig=lime
+berry	/fruit

@@ -1,0 +1,456 @@
+LOAD	fixtures/bare-absent-msg-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/bare-absent-msg-lf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/bare-absent-msg-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/bare-absent-tag-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/bare-absent-tag-lf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/bare-absent-tag-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/bare-before-declaration-crlf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-before-declaration-crlf.conf", source: LoadError { line: 2, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 58, line: 2, column: 41 }, end: Position { byte: 58, line: 2, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/bare-before-declaration-lf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-before-declaration-lf.conf", source: LoadError { line: 2, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 57, line: 2, column: 41 }, end: Position { byte: 57, line: 2, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/bare-before-declaration-noeol.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-before-declaration-noeol.conf", source: LoadError { line: 2, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 57, line: 2, column: 41 }, end: Position { byte: 57, line: 2, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/bare-declared-crlf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-declared-crlf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 146, line: 3, column: 41 }, end: Position { byte: 146, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/bare-declared-lf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-declared-lf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 144, line: 3, column: 41 }, end: Position { byte: 144, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/bare-declared-noeol.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-declared-noeol.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 144, line: 3, column: 41 }, end: Position { byte: 144, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/bare-empty-crlf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-empty-crlf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 123, line: 3, column: 41 }, end: Position { byte: 123, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/bare-empty-lf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-empty-lf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 121, line: 3, column: 41 }, end: Position { byte: 121, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/bare-empty-noeol.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-empty-noeol.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 121, line: 3, column: 41 }, end: Position { byte: 121, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/bare-repeated-absent-crlf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-repeated-absent-crlf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 122, line: 3, column: 40 }, end: Position { byte: 122, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }
+LOAD	fixtures/bare-repeated-absent-lf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-repeated-absent-lf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 120, line: 3, column: 40 }, end: Position { byte: 120, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }
+LOAD	fixtures/bare-repeated-absent-noeol.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-repeated-absent-noeol.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 120, line: 3, column: 40 }, end: Position { byte: 120, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }
+LOAD	fixtures/bare-repeated-msg-crlf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-repeated-msg-crlf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 122, line: 3, column: 40 }, end: Position { byte: 122, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }
+LOAD	fixtures/bare-repeated-msg-lf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-repeated-msg-lf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 120, line: 3, column: 40 }, end: Position { byte: 120, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }
+LOAD	fixtures/bare-repeated-msg-noeol.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-repeated-msg-noeol.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 120, line: 3, column: 40 }, end: Position { byte: 120, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }
+LOAD	fixtures/bare-repeated-tag-crlf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-repeated-tag-crlf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 122, line: 3, column: 40 }, end: Position { byte: 122, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }
+LOAD	fixtures/bare-repeated-tag-lf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-repeated-tag-lf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 120, line: 3, column: 40 }, end: Position { byte: 120, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }
+LOAD	fixtures/bare-repeated-tag-noeol.conf	error	RuleAt { path: "/tmp/paired805/fixtures/bare-repeated-tag-noeol.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 120, line: 3, column: 40 }, end: Position { byte: 120, line: 3, column: 40 } }), parse_cause: Some(ParseError { offset: 39 }) } }
+LOAD	fixtures/baseline-declared-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/baseline-declared-lf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/baseline-declared-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/baseline-empty-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	""	""	[]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	""	""	[]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/baseline-empty-lf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	""	""	[]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	""	""	[]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/baseline-empty-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	""	""	[]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	""	""	[]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/missing-eof-crlf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/missing-eof-crlf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 83, line: 3, column: 1 }, end: Position { byte: 83, line: 3, column: 1 } }), parse_cause: Some(ParseError { offset: 0 }) } }
+LOAD	fixtures/missing-eof-lf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/missing-eof-lf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 81, line: 3, column: 1 }, end: Position { byte: 81, line: 3, column: 1 } }), parse_cause: Some(ParseError { offset: 0 }) } }
+LOAD	fixtures/missing-eof-noeol.conf	error	RuleAt { path: "/tmp/paired805/fixtures/missing-eof-noeol.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 81, line: 3, column: 1 }, end: Position { byte: 81, line: 3, column: 1 } }), parse_cause: Some(ParseError { offset: 0 }) } }
+LOAD	fixtures/missing-followed-crlf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/missing-followed-crlf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 112, line: 3, column: 30 }, end: Position { byte: 112, line: 3, column: 30 } }), parse_cause: Some(ParseError { offset: 29 }) } }
+LOAD	fixtures/missing-followed-lf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/missing-followed-lf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 110, line: 3, column: 30 }, end: Position { byte: 110, line: 3, column: 30 } }), parse_cause: Some(ParseError { offset: 29 }) } }
+LOAD	fixtures/missing-followed-noeol.conf	error	RuleAt { path: "/tmp/paired805/fixtures/missing-followed-noeol.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 110, line: 3, column: 30 }, end: Position { byte: 110, line: 3, column: 30 } }), parse_cause: Some(ParseError { offset: 29 }) } }
+LOAD	fixtures/quoted-before-declaration-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-before-declaration-lf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-before-declaration-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-declared-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum", "date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum", "date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-declared-lf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum", "date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum", "date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-declared-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum", "date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum", "date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-empty-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-empty-lf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-empty-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-repeated-absent-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date", "date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date", "date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-repeated-absent-lf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date", "date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date", "date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-repeated-absent-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date", "date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	["date", "date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-declared-bare-followed-crlf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/single-msg-declared-bare-followed-crlf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 146, line: 3, column: 41 }, end: Position { byte: 146, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/single-msg-declared-bare-followed-lf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/single-msg-declared-bare-followed-lf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 144, line: 3, column: 41 }, end: Position { byte: 144, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/single-msg-declared-bare-followed-noeol.conf	error	RuleAt { path: "/tmp/paired805/fixtures/single-msg-declared-bare-followed-noeol.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 144, line: 3, column: 41 }, end: Position { byte: 144, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/single-msg-declared-bare-terminal-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/single-msg-declared-bare-terminal-lf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/single-msg-declared-bare-terminal-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/single-msg-declared-quoted-followed-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-declared-quoted-followed-lf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-declared-quoted-followed-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-declared-quoted-terminal-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/single-msg-declared-quoted-terminal-lf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/single-msg-declared-quoted-terminal-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/single-msg-empty-bare-followed-crlf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/single-msg-empty-bare-followed-crlf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 123, line: 3, column: 41 }, end: Position { byte: 123, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/single-msg-empty-bare-followed-lf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/single-msg-empty-bare-followed-lf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 121, line: 3, column: 41 }, end: Position { byte: 121, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/single-msg-empty-bare-followed-noeol.conf	error	RuleAt { path: "/tmp/paired805/fixtures/single-msg-empty-bare-followed-noeol.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 121, line: 3, column: 41 }, end: Position { byte: 121, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/single-msg-empty-bare-terminal-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"cherry\r\n"	""	[]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"cherry\r\n"	""	[]
+LOAD	fixtures/single-msg-empty-bare-terminal-lf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"cherry\n"	""	[]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"cherry\n"	""	[]
+LOAD	fixtures/single-msg-empty-bare-terminal-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"cherry"	""	[]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"cherry"	""	[]
+LOAD	fixtures/single-msg-empty-quoted-followed-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	[]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	[]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-empty-quoted-followed-lf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	[]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	[]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-empty-quoted-followed-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	[]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"cherry"	""	[]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-empty-quoted-terminal-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"cherry"	""	[]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"cherry"	""	[]
+LOAD	fixtures/single-msg-empty-quoted-terminal-lf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"cherry"	""	[]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"cherry"	""	[]
+LOAD	fixtures/single-msg-empty-quoted-terminal-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"cherry"	""	[]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"cherry"	""	[]
+LOAD	fixtures/single-tag-declared-bare-followed-crlf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/single-tag-declared-bare-followed-crlf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 146, line: 3, column: 41 }, end: Position { byte: 146, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/single-tag-declared-bare-followed-lf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/single-tag-declared-bare-followed-lf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 144, line: 3, column: 41 }, end: Position { byte: 144, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/single-tag-declared-bare-followed-noeol.conf	error	RuleAt { path: "/tmp/paired805/fixtures/single-tag-declared-bare-followed-noeol.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 144, line: 3, column: 41 }, end: Position { byte: 144, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/single-tag-declared-bare-terminal-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum", "cherry\r\n"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum", "cherry\r\n"]
+LOAD	fixtures/single-tag-declared-bare-terminal-lf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum", "cherry\n"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum", "cherry\n"]
+LOAD	fixtures/single-tag-declared-bare-terminal-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+LOAD	fixtures/single-tag-declared-quoted-followed-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum", "cherry"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum", "cherry"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-tag-declared-quoted-followed-lf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum", "cherry"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum", "cherry"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-tag-declared-quoted-followed-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum", "cherry"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	"apple"	""	["plum", "cherry"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-tag-declared-quoted-terminal-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+LOAD	fixtures/single-tag-declared-quoted-terminal-lf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+LOAD	fixtures/single-tag-declared-quoted-terminal-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+LOAD	fixtures/single-tag-empty-bare-followed-crlf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/single-tag-empty-bare-followed-crlf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 123, line: 3, column: 41 }, end: Position { byte: 123, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/single-tag-empty-bare-followed-lf.conf	error	RuleAt { path: "/tmp/paired805/fixtures/single-tag-empty-bare-followed-lf.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 121, line: 3, column: 41 }, end: Position { byte: 121, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/single-tag-empty-bare-followed-noeol.conf	error	RuleAt { path: "/tmp/paired805/fixtures/single-tag-empty-bare-followed-noeol.conf", source: LoadError { line: 3, message: "invalid declaration syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 121, line: 3, column: 41 }, end: Position { byte: 121, line: 3, column: 41 } }), parse_cause: Some(ParseError { offset: 40 }) } }
+LOAD	fixtures/single-tag-empty-bare-terminal-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	""	""	["cherry\r\n"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	""	""	["cherry\r\n"]
+LOAD	fixtures/single-tag-empty-bare-terminal-lf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	""	""	["cherry\n"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	""	""	["cherry\n"]
+LOAD	fixtures/single-tag-empty-bare-terminal-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	""	""	["cherry"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	""	""	["cherry"]
+LOAD	fixtures/single-tag-empty-quoted-followed-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	""	""	["cherry"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	""	""	["cherry"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-tag-empty-quoted-followed-lf.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	""	""	["cherry"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	""	""	["cherry"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-tag-empty-quoted-followed-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	2
+MSG	42380	""	""	["cherry"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	2
+MSG	42380	""	""	["cherry"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-tag-empty-quoted-terminal-crlf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	""	""	["cherry"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	""	""	["cherry"]
+LOAD	fixtures/single-tag-empty-quoted-terminal-lf.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	""	""	["cherry"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	""	""	["cherry"]
+LOAD	fixtures/single-tag-empty-quoted-terminal-noeol.conf	ok
+TX	positive	GET	Ok(Continue)	1
+MSG	42380	""	""	["cherry"]
+TX	miss	POST	Ok(Continue)	0
+TX	fresh	GET	Ok(Continue)	1
+MSG	42380	""	""	["cherry"]

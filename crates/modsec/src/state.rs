@@ -444,6 +444,13 @@ impl TransactionState {
                 break;
             };
             let selector = &after[..end];
+            if selector == b"RULE:msg" {
+                // A retained logdata macro is expanded independently of the
+                // event's message metadata; v3.0.17 yields an empty value for
+                // RULE:msg in this context.
+                rest = &after[end + 1..];
+                continue;
+            }
             // v3.0.17's dictionary selector consumes only through the first
             // closing brace. A nested-looking selector is therefore a
             // literal (missing) collection member, not recursive expansion;
@@ -622,7 +629,7 @@ impl TransactionState {
             matched,
             request_method,
             request,
-            false,
+            true,
             Some((global, scope)),
         )
     }
@@ -1292,7 +1299,11 @@ impl TransactionState {
                 rule_id,
                 duration_start,
             },
-            allow_rule_hyphen,
+            // An unset TX macro in a setvar value is an empty interpolation
+            // in ModSecurity's ordinary assignment semantics. This applies
+            // to all destinations (including GLOBAL), not just TX targets;
+            // the flag above remains specific to TX target-name expansion.
+            true,
         )?;
         if let Some(sign) = operator {
             // ModSecurity's relative setvar operand uses C-style integer

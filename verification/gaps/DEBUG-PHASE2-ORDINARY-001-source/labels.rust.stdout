@@ -1,0 +1,15 @@
+LOAD accepted
+CALL tx=1 phase=1 result=Ok(Continue)
+HOST tx=1 phase=2 rule=731201 msg=Some("apple retained") data=Some("fruit data")
+HOST tx=1 phase=2 rule=731202 msg=Some("pear retained") data=Some("method data")
+CALL tx=1 phase=2 result=Ok(Continue) retained=2
+RETAIN tx=1 rule=731201 msg=Some("apple retained") data=Some("fruit data")
+RETAIN tx=1 rule=731202 msg=Some("pear retained") data=Some("method data")
+CALL tx=2 phase=1 result=Ok(Continue)
+CALL tx=2 phase=2 result=Ok(Continue) retained=0
+CALL tx=3 phase=1 result=Ok(Continue)
+HOST tx=3 phase=2 rule=731201 msg=Some("apple retained") data=Some("fruit data")
+HOST tx=3 phase=2 rule=731202 msg=Some("pear retained") data=Some("method data")
+CALL tx=3 phase=2 result=Ok(Continue) retained=2
+RETAIN tx=3 rule=731201 msg=Some("apple retained") data=Some("fruit data")
+RETAIN tx=3 rule=731202 msg=Some("pear retained") data=Some("method data")

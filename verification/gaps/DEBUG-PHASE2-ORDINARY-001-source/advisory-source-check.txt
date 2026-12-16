@@ -1,0 +1,10 @@
+Offline published advisory-reference metadata check only; NOT vulnerability testing.
+Source: official v3.0.17 CHANGES, archive-identical=True
+SHA256=18ee0117f63eabd164c684de5235d2eb5df5be03083b8d7bc71b7c11e45c864c
+32: [PR from private repo - @airween; fixed CVE-2026-52761]
+34: [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+48: [PR from private repo - @fumfel, @airween; fixed CVE-2026-42268]
+50: [PR from private repo - @EsadCetiner, @fumfel, @airween; fixed CVE-2026-30923]
+142: [PR from private repo - @theseion,@airween; fixed CVE-2025-27110]
+Limit: release changelog references only, not a current comprehensive Rust/native advisory database assessment. No new dependency or admission decision.
+License: official reference LICENSE Apache-2.0; source/license hashes in accompanying provenance.

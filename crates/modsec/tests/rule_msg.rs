@@ -79,3 +79,26 @@ fn dynamic_rule_message_predicate_uses_current_tx_metadata() {
         assert_eq!(ids, expected, "fresh {method} transaction");
     }
 }
+
+#[test]
+fn sec_action_declared_message_readback_is_distinct_from_event_label() {
+    let source = include_str!(
+        "../../../verification/gaps/SECACTION-LABEL-READBACK-001/native/fixtures/02-declared-copy.conf"
+    );
+    let rules = Engine.load(source).unwrap();
+    for method in ["GET", "POST", "PATCH", "GET"] {
+        let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), b"/quince"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let ids: Vec<_> = tx
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect();
+        assert_eq!(ids, [89441, 89442, 89443]);
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("quince-solid"));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("kept=[]"));
+        assert_eq!(tx.messages()[1].logdata.as_deref(), Some("picked=[]"));
+        assert_eq!(tx.tx_get("picked").unwrap(), Some(b"".as_slice()));
+        assert_eq!(tx.messages()[2].message.as_deref(), Some("picked-empty"));
+    }
+}

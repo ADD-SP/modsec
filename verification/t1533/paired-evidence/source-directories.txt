@@ -1,0 +1,10 @@
+/tmp/native805-original
+/tmp/native805-original/modsecurity-v3.0.17
+/tmp/native805-original/modsecurity-v3.0.17/examples
+/tmp/native805-original/modsecurity-v3.0.17/test
+/tmp/native805-original/modsecurity-v3.0.17/bindings
+/tmp/native805-original/modsecurity-v3.0.17/headers
+/tmp/native805-original/modsecurity-v3.0.17/src
+/tmp/native805-original/modsecurity-v3.0.17/others
+/tmp/native805-original/modsecurity-v3.0.17/.github
+/tmp/native805-original/modsecurity-v3.0.17/build

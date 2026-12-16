@@ -1,5 +1,130 @@
 use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 
+const NAMED_EXCLUSION_RULES: &str =
+    include_str!("../../../verification/gaps/evidence/T-1622-raw-count/rules.conf");
+const NAMED_EXCLUSION_REQUESTS: &str =
+    include_str!("../../../verification/gaps/evidence/T-1622-raw-count/requests.tsv");
+const NAMED_EXCLUSION_SUMMARY: &str =
+    include_str!("../../../verification/gaps/evidence/T-1622-raw-count/summary.tsv");
+
+#[test]
+fn named_argument_exclusions_count_raw_members_but_still_filter_values() {
+    let rules = Engine.load(NAMED_EXCLUSION_RULES).unwrap();
+    println!("RUST\tmodsec {}", env!("CARGO_PKG_VERSION"));
+    println!("LOAD\t35");
+    let count_ids = [1001, 1004, 1007, 1010, 1013, 1016, 1019, 1022, 1025];
+    let summaries: std::collections::HashMap<_, _> = NAMED_EXCLUSION_SUMMARY
+        .lines()
+        .skip(1)
+        .map(|line| {
+            let mut fields = line.split('\t');
+            (fields.next().unwrap(), fields.nth(3).unwrap())
+        })
+        .collect();
+    for row in NAMED_EXCLUSION_REQUESTS.lines() {
+        let (label, uri) = row.split_once('\t').unwrap();
+        let (_, query) = uri.split_once('?').unwrap_or((uri, ""));
+        let args: Vec<Argument<'_>> = query
+            .split('&')
+            .filter(|pair| !pair.is_empty())
+            .map(|pair| {
+                let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
+                Argument {
+                    name: name.as_bytes(),
+                    value: value.as_bytes(),
+                }
+            })
+            .collect();
+        let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+        tx.process_request_headers().unwrap();
+        println!("REQUEST\t{label}\t{uri}");
+        println!("RETURNS\t1");
+        for message in tx.messages() {
+            println!(
+                "MESSAGE\t{}\t{}\t{}",
+                message.rule_id,
+                message.message.as_deref().unwrap_or(""),
+                message.logdata.as_deref().unwrap_or("")
+            );
+        }
+        let observed: Vec<_> = count_ids
+            .iter()
+            .map(|id| {
+                tx.messages()
+                    .iter()
+                    .find(|message| message.rule_id == *id)
+                    .and_then(|message| message.logdata.as_deref())
+                    .unwrap()
+            })
+            .collect();
+        let expected = args.len().to_string();
+        assert!(
+            observed.iter().all(|value| *value == expected),
+            "{label}: {observed:?}"
+        );
+        for id in [1002, 1005, 1008, 1011, 1014, 1017, 1020, 1023, 1026] {
+            let message = tx
+                .messages()
+                .iter()
+                .find(|message| message.rule_id == id)
+                .unwrap();
+            assert_eq!(
+                message.logdata.as_deref(),
+                Some(expected.as_str()),
+                "{label}, rule {id}"
+            );
+        }
+        for id in [1003, 1006, 1009, 1012, 1015, 1018, 1021, 1024, 1027] {
+            let message = tx
+                .messages()
+                .iter()
+                .find(|message| message.rule_id == id)
+                .unwrap();
+            assert_eq!(message.logdata.as_deref(), Some("1"), "{label}, rule {id}");
+        }
+        let expected_controls = summaries[label]
+            .split(',')
+            .filter(|control| !control.is_empty())
+            .map(|control| {
+                let (id, data) = control.split_once(':').unwrap();
+                (id.parse::<u64>().unwrap(), data)
+            })
+            .collect::<Vec<_>>();
+        let observed_controls = tx
+            .messages()
+            .iter()
+            .filter(|message| (1101..=1202).contains(&message.rule_id))
+            .filter_map(|message| {
+                message
+                    .logdata
+                    .as_deref()
+                    .map(|data| (message.rule_id, data))
+            })
+            .collect::<Vec<_>>();
+        assert_eq!(observed_controls, expected_controls, "{label}");
+    }
+}
+
+#[test]
+fn named_argument_count_exclusions_reject_mixed_or_empty_targets() {
+    for selector in [
+        "&ARGS|REQUEST_HEADERS:X-Fruit",
+        "&ARGS|!REQUEST_HEADERS:X-Fruit",
+        "&ARGS|!ARGS:",
+    ] {
+        let error = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {selector} \"@eq 1\" \"id:99101,phase:1,pass,nolog\""
+            ))
+            .unwrap_err();
+        assert_eq!(
+            error.kind(),
+            LoadErrorKind::Unsupported,
+            "{selector}: {error}"
+        );
+    }
+}
+
 fn run(rule: &str, request: Request<'_>) -> Outcome {
     Engine
         .load(&format!("SecRuleEngine On\n{rule}\n"))

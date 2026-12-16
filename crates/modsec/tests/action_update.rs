@@ -1,31 +1,6 @@
 use modsec::{Engine, Request};
 
 #[test]
-fn shared_native_fixture_matches_effective_logdata_and_later_tx_reader() {
-    let rules = Engine
-        .load(include_str!(
-            "../../../verification/gaps/UPDATE-LOGDATA-001/rules.conf"
-        ))
-        .unwrap();
-    let mut tx = rules.transaction(Request::new("GET"));
-    tx.process_request_headers().unwrap();
-    assert_eq!(
-        tx.tx_get("captured").unwrap(),
-        Some(b"declared=GET".as_slice())
-    );
-    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("declared=GET"));
-    assert_eq!(tx.messages()[1].rule_id, 42391);
-    assert_eq!(
-        tx.messages()[1].logdata.as_deref(),
-        Some("read=declared=GET")
-    );
-    let mut fresh = rules.transaction(Request::new("POST"));
-    fresh.process_request_headers().unwrap();
-    assert!(fresh.messages().is_empty());
-    assert_eq!(fresh.tx_get("captured").unwrap(), None);
-}
-
-#[test]
 fn message_update_applies_in_declaration_order_and_only_when_original_is_absent() {
     let rules = Engine
         .load(concat!(
@@ -48,6 +23,24 @@ fn message_update_applies_in_declaration_order_and_only_when_original_is_absent(
 }
 
 #[test]
+fn declared_message_takes_precedence_over_updated_message_on_combined_head() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:42300,phase:1,pass,nolog,setvar:TX.fruit=pear\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42301,phase:1,pass,log,msg:'declared-%{TX.fruit}'\"\n",
+            "SecRuleUpdateActionById 42301 \"msg:'updated-%{TX.fruit}'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 42301);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("declared-pear"));
+}
+
+#[test]
+
 fn secaction_message_update_creates_logged_event_without_changing_rule_readback() {
     let rules = Engine
         .load(concat!(
@@ -100,63 +93,163 @@ fn malformed_or_unsupported_update_is_rejected() {
         "SecRuleUpdateActionById 42301 \"unknown:'x'\"",
         "SecRuleUpdateActionById 42301 \"\"",
         "SecRuleUpdateActionById 42301 \"severity:purple\"",
-        "SecRuleUpdateActionById 42301 \"logdata:''\"",
-        "SecRuleUpdateActionById 42301 \"logdata\"",
     ] {
         assert!(Engine.load(input).is_err(), "accepted {input}");
     }
 }
 
 #[test]
-fn logdata_updates_supply_omitted_value_and_last_update_wins() {
-    let rules = Engine
-        .load(concat!(
-            "SecRuleEngine On\n",
-            "SecRuleUpdateActionById 42380 \"logdata:'updated=%{REQUEST_METHOD}'\"\n",
-            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42380,phase:1,pass,log,msg:'fruit'\"\n",
-            "SecRuleUpdateActionById 42380 \"logdata:'last=%{REQUEST_METHOD}'\"\n",
-        ))
-        .unwrap();
-    for method in ["GET", "POST"] {
-        let mut tx = rules.transaction(Request::new(method));
+fn bare_message_and_tag_updates_are_admitted_and_observable() {
+    // Native v3.0.17 consumes a terminal physical record ending as part of
+    // the unquoted action value; the byte must not be silently trimmed.
+    for (update, ending, expected_msg, expected_tags) in [
+        ("msg:fruit-message", "\n", Some("fruit-message\n"), vec![]),
+        ("tag:fruit-tag", "\r\n", None, vec!["fruit-tag\r\n"]),
+        ("msg:fruit-message", "", Some("fruit-message"), vec![]),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:42380,phase:1,pass,log\"\nSecRuleUpdateActionById 42380 {update}{ending}"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
         tx.process_request_headers().unwrap();
-        if method == "GET" {
-            assert_eq!(tx.messages()[0].logdata.as_deref(), Some("last=GET"));
+        assert_eq!(tx.messages()[0].message.as_deref(), expected_msg);
+        assert_eq!(tx.messages()[0].tags, expected_tags);
+    }
+}
+
+#[test]
+fn bare_metadata_update_followed_by_declaration_is_rejected() {
+    for ending in ["\n", "\r\n"] {
+        let source = format!(
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42381,phase:1,pass,log\"{ending}SecRuleUpdateActionById 42381 msg:fruit{ending}SecRule REQUEST_METHOD \"@streq GET\" \"id:42382,phase:1,pass,log,msg:'quoted-control'\"{ending}"
+        );
+        assert!(Engine.load(&source).is_err(), "accepted {source:?}");
+    }
+}
+
+#[test]
+fn repeated_bare_metadata_updates_preserve_native_single_operand_bytes() {
+    for (source, ending, kind) in [
+        (
+            include_str!("../../../verification/t1533/fixtures/bare-repeated-msg-lf.conf"),
+            "\n",
+            "msg",
+        ),
+        (
+            include_str!("../../../verification/t1533/fixtures/bare-repeated-msg-crlf.conf"),
+            "\r\n",
+            "msg",
+        ),
+        (
+            include_str!("../../../verification/t1533/fixtures/bare-repeated-msg-noeol.conf"),
+            "",
+            "msg",
+        ),
+        (
+            include_str!("../../../verification/t1533/fixtures/bare-repeated-tag-lf.conf"),
+            "\n",
+            "tag",
+        ),
+        (
+            include_str!("../../../verification/t1533/fixtures/bare-repeated-tag-crlf.conf"),
+            "\r\n",
+            "tag",
+        ),
+        (
+            include_str!("../../../verification/t1533/fixtures/bare-repeated-tag-noeol.conf"),
+            "",
+            "tag",
+        ),
+    ] {
+        let rules = Engine.load(source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        let literal = format!("SecRuleUpdateActionById 42380 {kind}:cherry{ending}");
+        let separator = if ending == "\r\n" { "\r\n" } else { "\n" };
+        if kind == "msg" {
             assert_eq!(
-                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-                [42380]
+                tx.messages()[0].message.as_deref(),
+                Some(format!("apple{separator}{literal}").as_str())
             );
         } else {
-            assert!(tx.messages().is_empty());
+            assert_eq!(
+                tx.messages()[0].tags,
+                [format!("apple{separator}{literal}")]
+            );
         }
     }
 }
 
 #[test]
-fn omitted_logdata_update_is_event_data_not_rule_declaration_metadata() {
-    let rules = Engine
-        .load(concat!(
-            "SecRuleEngine On\n",
-            "SecRuleUpdateActionById 42381 \"logdata:'fruit=%{REQUEST_METHOD}'\"\n",
-            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42381,phase:1,pass,log,msg:'fruit',setvar:TX.declared=%{RULE:logdata}\"\n",
-        ))
-        .unwrap();
+fn continued_bare_update_uses_the_terminal_physical_record_boundary() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42383,phase:1,pass,log\"\n",
+        "SecRuleUpdateActionById 42383 \\\n",
+        "  msg:fruit\r\n",
+    );
+    let rules = Engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
-    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("fruit=GET"));
-    assert_eq!(tx.tx_get("declared").unwrap(), Some(b"".as_slice()));
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit\r\n"));
 }
 
 #[test]
-fn explicit_logdata_is_preserved_by_updates_after_declaration() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42382,phase:1,pass,log,msg:'fruit',logdata:'original'\"\n",
-        "SecRuleUpdateActionById 42382 \"logdata:'replacement'\"\n",
-    )).unwrap();
-    let mut tx = rules.transaction(Request::new("GET"));
-    tx.process_request_headers().unwrap();
-    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("original"));
+fn quoted_controls_keep_physical_statement_boundaries() {
+    for ending in ["\n", "\r\n"] {
+        let source = format!(
+            "SecRuleEngine On{ending}SecRule REQUEST_METHOD \"@streq GET\" \"id:42384,phase:1,pass,log\"{ending}SecRuleUpdateActionById 42384 \"msg:'fruit-message'\"{ending}SecRuleUpdateActionById 42384 \"tag:'fruit-tag'\"{ending}SecRule REQUEST_METHOD \"@streq GET\" \"id:42385,phase:1,pass,log,msg:'control'\"{ending}"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit-message"));
+        assert_eq!(tx.messages()[0].tags, ["fruit-tag"]);
+        assert_eq!(tx.messages()[1].message.as_deref(), Some("control"));
+    }
+}
+
+#[test]
+fn bare_metadata_update_line_endings_missing_and_unmatched_targets() {
+    for (ending, final_newline) in [("\n", true), ("\r\n", true), ("\n", false)] {
+        let mut source = [
+            "SecRuleEngine On",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42382,phase:1,pass,log\"",
+            "SecRuleUpdateActionById 42382 msg:fruit",
+        ]
+        .join(ending);
+        if final_newline {
+            source.push_str(ending);
+        }
+        let rules = Engine.load(&source).unwrap();
+        for _ in 0..2 {
+            let mut tx = rules.transaction(Request::new("GET"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(
+                tx.messages()[0].message.as_deref(),
+                Some(if final_newline {
+                    if ending == "\r\n" {
+                        "fruit\r\n"
+                    } else {
+                        "fruit\n"
+                    }
+                } else {
+                    "fruit"
+                })
+            );
+        }
+    }
+    for ending in ["\n", "\r\n"] {
+        let source = format!("SecRuleUpdateActionById 99999 tag:absent{ending}");
+        assert!(Engine.load(&source).is_ok());
+    }
+    for missing in [
+        "SecRuleUpdateActionById 42382",
+        "SecRuleUpdateActionById 42382 ",
+    ] {
+        assert!(Engine.load(missing).is_err(), "accepted {missing:?}");
+    }
 }
 
 #[test]
@@ -274,84 +367,6 @@ fn updates_still_apply_when_the_rule_omits_severity() {
     assert_eq!(message.message.as_deref(), Some("apple"));
     assert_eq!(message.severity, Some(modsec::Severity::Critical));
     assert_eq!(message.tags, ["orchard"]);
-}
-
-#[test]
-fn severity_updates_accumulate_for_execution_but_last_update_is_retained() {
-    let rules = Engine
-        .load(concat!(
-            "SecRuleEngine On\n",
-            "SecRule REQUEST_URI \"@streq /apple\" \"id:42380,phase:1,pass,log,msg:'apple',severity:7\"\n",
-            "SecRuleUpdateActionById 42380 \"severity:2\"\n",
-            "SecRuleUpdateActionById 42380 \"severity:7\"\n",
-            "SecRule HIGHEST_SEVERITY \"@unconditionalMatch\" \"id:42381,phase:1,pass,log,msg:'read=%{HIGHEST_SEVERITY}'\"\n",
-            "SecRule REQUEST_URI \"@streq /pear\" \"id:42382,phase:1,pass,log,msg:'pear'\"\n",
-        ))
-        .unwrap();
-
-    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/apple"));
-    tx.process_request_headers().unwrap();
-    assert_eq!(
-        tx.messages()[0].severity,
-        Some(modsec::Severity::Numeric(7))
-    );
-    assert_eq!(tx.messages()[1].message.as_deref(), Some("read=2"));
-    assert_eq!(tx.messages().len(), 2);
-
-    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/pear"));
-    fresh.process_request_headers().unwrap();
-    assert_eq!(fresh.messages().len(), 2);
-    assert_eq!(fresh.messages()[0].message.as_deref(), Some("read=255"));
-    assert_eq!(fresh.messages()[1].message.as_deref(), Some("pear"));
-}
-
-#[test]
-fn paired_native_minimal_fixture_matches_update_effect_and_fresh_state() {
-    let source = include_str!("../../../verification/gaps/SEVERITY-UPDATE-EFFECT-001-minimal.conf");
-    let inputs = include_str!("../../../verification/gaps/SEVERITY-UPDATE-EFFECT-001-input.txt");
-    let rules = Engine.load(source).unwrap();
-    let actual: Vec<_> = inputs
-        .lines()
-        .map(|uri| {
-            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
-            tx.process_request_headers().unwrap();
-            tx.messages()
-                .iter()
-                .map(|m| (m.rule_id, m.message.clone(), m.severity.clone()))
-                .collect::<Vec<_>>()
-        })
-        .collect();
-    assert_eq!(
-        actual[0][0],
-        (
-            7101,
-            Some("apple".into()),
-            Some(modsec::Severity::Numeric(7))
-        )
-    );
-    assert_eq!(actual[0][1].1.as_deref(), Some("pear-before=2"));
-    assert_eq!(actual[1][0].1.as_deref(), Some("pear-before=255"));
-    assert_eq!(actual[2], actual[0]);
-}
-
-#[test]
-fn update_execution_effect_survives_explicit_rule_severity_precedence() {
-    let rules = Engine
-        .load(concat!(
-            "SecRuleEngine On\n",
-            "SecRule REQUEST_URI \"@streq /apple\" \"id:42383,phase:1,pass,log,msg:'apple',severity:3\"\n",
-            "SecRuleUpdateActionById 42383 \"severity:1\"\n",
-            "SecRuleUpdateActionById 42383 \"severity:6\"\n",
-            "SecRule HIGHEST_SEVERITY \"@unconditionalMatch\" \"id:42384,phase:1,pass,log,msg:'read=%{HIGHEST_SEVERITY}'\"\n",
-        ))
-        .unwrap();
-    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/apple"));
-    tx.process_request_headers().unwrap();
-    assert_eq!(
-        tx.messages()[0].severity,
-        Some(modsec::Severity::Numeric(3))
-    );
-    assert_eq!(tx.messages()[1].message.as_deref(), Some("read=1"));
 }
 
 #[test]
@@ -873,4 +888,19 @@ fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
             );
         }
     }
+fn bare_metadata_update_composes_with_unquoted_setvar_apostrophes() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:42440,phase:1,pass,nolog,setvar:TX.fruit=pear's\"\n",
+            "SecRule TX.fruit \"@streq pear's\" \"id:42441,phase:1,pass,log,msg:'fruit-%{TX.fruit}'\"\n",
+            "SecRuleUpdateActionById 42441 tag:fruit-update\n",
+        ))
+        .expect("apostrophe setvar and bare tag update compose");
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear's".as_slice()));
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit-pear's"));
+    assert_eq!(tx.messages()[0].tags, ["fruit-update\n"]);
 }

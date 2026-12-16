@@ -1,0 +1,5 @@
+f2d15b0a636b298a4d179b6310ed348d49e5af3a6c3066c463299cbf6a25f9f6  verification/gaps/TX-ASSIGNMENT-EXTRA-EQUALS-001/argument-value-quoted.conf
+385a87e665bdec617cff3cc36e1476ef302b130c88c012a90681c05612fd8ff3  verification/gaps/TX-ASSIGNMENT-EXTRA-EQUALS-001/ordinary-extra-equals.conf
+f73b42e1074c32bff0b5eda18b068c01110aac718cc5d2eeda0b3fa2e6fdda40  verification/gaps/TX-ASSIGNMENT-EXTRA-EQUALS-001/quoted-action-colon.conf
+2f32b3e1c7219f8472d0ee76651b7826c09b679d7dd514be55abdbcadd16e272  verification/gaps/TX-ASSIGNMENT-EXTRA-EQUALS-001/whole-quoted-extra.conf
+86a8992879bd6e3dc0a7660b9a44023b1da482c62ac074848aa184b2f3dc613f  verification/gaps/TX-ASSIGNMENT-EXTRA-EQUALS-001/whole-quoted-simple.conf

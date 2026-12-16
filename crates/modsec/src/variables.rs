@@ -614,16 +614,7 @@ impl RequestVariables {
                 bytes: Cow::Borrowed(request.uri_query().unwrap_or_default()),
             }]),
             b"REQUEST_HEADERS" => Some(headers(request.headers())),
-            b"REQUEST_HEADERS_NAMES" => Some(
-                request
-                    .headers()
-                    .iter()
-                    .map(|h| Value {
-                        key: Some(h.name),
-                        bytes: Cow::Borrowed(h.name),
-                    })
-                    .collect(),
-            ),
+            b"REQUEST_HEADERS_NAMES" => Some(header_names(request.headers())),
             b"REQUEST_HEADERS_COUNT" => Some(vec![count_value(request.headers().len())]),
             b"REQUEST_COOKIES" => Some(cookie_values(request, None)),
             b"REQUEST_COOKIES_NAMES" => Some(cookie_names(request)),
@@ -743,14 +734,7 @@ impl RequestVariables {
             }
             b"RESPONSE_BODY" => request.response_body().and_then(one),
             b"RESPONSE_HEADERS" => request.response_headers().map(headers),
-            b"RESPONSE_HEADERS_NAMES" => request.response_headers().map(|hs| {
-                hs.iter()
-                    .map(|h| Value {
-                        key: Some(h.name),
-                        bytes: Cow::Borrowed(h.name),
-                    })
-                    .collect()
-            }),
+            b"RESPONSE_HEADERS_NAMES" => request.response_headers().map(header_names),
             b"RESPONSE_HEADERS_COUNT" => request
                 .response_headers()
                 .map(|hs| vec![count_value(hs.len())]),
@@ -917,6 +901,25 @@ fn combined_arguments_view<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
 }
 
 unsafe extern "C" {
+    /// Returns the native dictionary iteration order as indices into `names`.
+    ///
+    /// The function copies the supplied names into call-local C++ storage and
+    /// does not retain any Rust pointer. A return value of `1` means exactly
+    /// `count` output indices were written; other values mean the result must
+    /// be ignored. With `count == 0`, no array element is accessed or written.
+    ///
+    /// # Safety
+    ///
+    /// For nonzero `count`, `names` and `lengths` must each point to readable
+    /// arrays of `count` elements, and `output` must point to `count` writable
+    /// `usize` elements. Each `names[i]` must point to at least `lengths[i]`
+    /// readable bytes for the duration of the call. All pointers must be
+    /// properly aligned for their respective element types. The input arrays
+    /// and pointed-to bytes must remain live and unmodified during the call.
+    /// `output` may be written during the call and its contents must be
+    /// ignored unless the function returns `1`. The implementation is
+    /// synchronous, retains no input pointer, and accesses no elements when
+    /// `count` is zero.
     fn modsec_header_indices(
         names: *const *const u8,
         lengths: *const usize,
@@ -925,12 +928,27 @@ unsafe extern "C" {
     ) -> i32;
 }
 
+// Empty borrowed slices may expose a non-dereferenceable sentinel pointer. The
+// C++ ABI accepts a pointer/length pair, but provide a real static address for
+// zero-length names rather than relying on the representation of `&[]`.
+static EMPTY_HEADER_NAME: u8 = 0;
+
 fn header_indices(headers: &[Header<'_>]) -> Option<Vec<usize>> {
-    let names: Vec<*const u8> = headers.iter().map(|header| header.name.as_ptr()).collect();
+    let names: Vec<*const u8> = headers
+        .iter()
+        .map(|header| {
+            if header.name.is_empty() {
+                &EMPTY_HEADER_NAME as *const u8
+            } else {
+                header.name.as_ptr()
+            }
+        })
+        .collect();
     let lengths: Vec<usize> = headers.iter().map(|header| header.name.len()).collect();
     let mut output = vec![0; headers.len()];
-    // SAFETY: each name pointer and length comes from a live borrowed header
-    // slice, the three arrays remain alive for the call, and output has exactly
+    // SAFETY: nonempty names point into live borrowed headers; zero-length
+    // names use a live static byte. Lengths match each pointer, the three arrays
+    // remain alive for the call, and output has exactly
     // `count` writable elements. The C++ helper copies names and does not retain
     // any pointer. It catches exceptions and reports failure as zero.
     let completed = unsafe {
@@ -960,6 +978,24 @@ fn headers<'a>(headers: &[Header<'a>]) -> Vec<Value<'a>> {
         })
         .collect()
 }
+
+fn header_names<'a>(headers: &[Header<'a>]) -> Vec<Value<'a>> {
+    // The native name collections share the same dictionary iteration order
+    // as the corresponding header-value collection. Preserve that order for
+    // candidate evaluation while retaining the caller's original name bytes.
+    let order = header_indices(headers).unwrap_or_else(|| (0..headers.len()).collect());
+    order
+        .into_iter()
+        .map(|index| {
+            let name = headers[index].name;
+            Value {
+                key: Some(name),
+                bytes: Cow::Borrowed(name),
+            }
+        })
+        .collect()
+}
+
 fn arguments<'a>(args: &[Argument<'a>]) -> Vec<Value<'a>> {
     args.iter()
         .map(|a| Value {

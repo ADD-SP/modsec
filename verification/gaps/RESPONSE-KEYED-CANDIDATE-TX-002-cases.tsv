@@ -1,0 +1,10 @@
+pair	X-Req=plum;x-rEQ=plum	X-Basket=plum;x-bASKET=plum
+triple	X-Req=plum;x-rEQ=plum;X-Peach=plum	X-Basket=plum;x-bASKET=plum;X-Peach=plum
+reverse	x-rEQ=plum;X-Req=plum	x-bASKET=plum;X-Basket=plum
+unique	X-Peach=plum	X-Peach=plum
+miss	X-Req=fig	X-Basket=fig
+transform	X-Req=PLUM;x-rEQ=plum	X-Basket=PLUM;x-bASKET=plum
+distinct	X-Req=plum;X-Peach=fig	X-Basket=fig;X-Peach=plum
+interleaved	X-Req=plum;X-Peach=plum;x-rEQ=plum	X-Basket=plum;X-Peach=plum;x-bASKET=plum
+retention	X-Req=plum;x-rEQ=fig	X-Basket=plum;x-bASKET=fig
+fresh	X-Req=plum;x-rEQ=plum	X-Basket=plum;x-bASKET=plum

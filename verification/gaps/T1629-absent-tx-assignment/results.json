@@ -1,0 +1,3085 @@
+{
+  "role": "participating author evidence; not independent verification",
+  "before": "70b67677794283ddb61deb30f851e4f80b63e4b0",
+  "after": "27e5693adf0db832eaf7e3f6e2248fa21067128d",
+  "native": "unmodified public local v3.0.17",
+  "normalization": "Only native request_headers=1 vs Rust Ok(Continue) and load acceptance mapped; message bytes, readbacks, order retained. No assertion of universal equivalence. Official stderr unnormalized in raw/.",
+  "cases": [
+    {
+      "fixture": "fixtures/checked-in-exact.conf",
+      "sha256": "c024ec2de2e995c65756dcda3efba4f2dec53cfe93ee71da98f6fbcba511ad3e",
+      "bytes": 402,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=5 error=",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162392,
+                  "message": "raw=1;scalar=",
+                  "data": ""
+                },
+                {
+                  "id": 162393,
+                  "message": "later-observed",
+                  "data": ""
+                },
+                {
+                  "id": 162394,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=7261772d2d7461696c TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162392,
+                  "message": "raw=1;scalar=",
+                  "data": ""
+                },
+                {
+                  "id": 162394,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=7261772d2d7461696c TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162392,
+                  "message": "raw=1;scalar=",
+                  "data": ""
+                },
+                {
+                  "id": 162393,
+                  "message": "later-observed",
+                  "data": ""
+                },
+                {
+                  "id": 162394,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=7261772d2d7461696c TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            }
+          ]
+        },
+        "rust-before": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Err(State(MissingVariable(\"unset\")))"
+            },
+            {
+              "method": "POST",
+              "events": [],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Err(State(MissingVariable(\"unset\")))"
+            },
+            {
+              "method": "GET",
+              "events": [],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Err(State(MissingVariable(\"unset\")))"
+            }
+          ]
+        },
+        "rust-after": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162392,
+                  "message": "raw=1;scalar=",
+                  "data": ""
+                },
+                {
+                  "id": 162393,
+                  "message": "later-observed",
+                  "data": ""
+                },
+                {
+                  "id": 162394,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=7261772d2d7461696c TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162392,
+                  "message": "raw=1;scalar=",
+                  "data": ""
+                },
+                {
+                  "id": 162394,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=7261772d2d7461696c TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162392,
+                  "message": "raw=1;scalar=",
+                  "data": ""
+                },
+                {
+                  "id": 162393,
+                  "message": "later-observed",
+                  "data": ""
+                },
+                {
+                  "id": 162394,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=7261772d2d7461696c TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        }
+      },
+      "rust-before_matches_native_measured": false,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/global-absent.conf",
+      "sha256": "bb9fbc0a971e2416117eb2571f674f9e2f93aedcee27d9b07b8353998ed1d010",
+      "bytes": 572,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=6 error=",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            }
+          ]
+        },
+        "rust-before": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Err(State(MissingVariable(\"apple\")))"
+            },
+            {
+              "method": "POST",
+              "events": [],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Err(State(MissingVariable(\"apple\")))"
+            },
+            {
+              "method": "GET",
+              "events": [],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Err(State(MissingVariable(\"apple\")))"
+            }
+          ]
+        },
+        "rust-after": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        }
+      },
+      "rust-before_matches_native_measured": false,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/global-bare.conf",
+      "sha256": "e670c233b0c8807275b0ff790351ee46229701ff32afa30182f57ae8694aa206",
+      "bytes": 393,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=5 error=",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162392,
+                  "message": "raw=1;scalar=",
+                  "data": ""
+                },
+                {
+                  "id": 162393,
+                  "message": "later-observed",
+                  "data": ""
+                },
+                {
+                  "id": 162394,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162392,
+                  "message": "raw=1;scalar=",
+                  "data": ""
+                },
+                {
+                  "id": 162394,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162392,
+                  "message": "raw=1;scalar=",
+                  "data": ""
+                },
+                {
+                  "id": 162393,
+                  "message": "later-observed",
+                  "data": ""
+                },
+                {
+                  "id": 162394,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            }
+          ]
+        },
+        "rust-before": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Err(State(MissingVariable(\"unset\")))"
+            },
+            {
+              "method": "POST",
+              "events": [],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Err(State(MissingVariable(\"unset\")))"
+            },
+            {
+              "method": "GET",
+              "events": [],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Err(State(MissingVariable(\"unset\")))"
+            }
+          ]
+        },
+        "rust-after": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162392,
+                  "message": "raw=1;scalar=",
+                  "data": ""
+                },
+                {
+                  "id": 162393,
+                  "message": "later-observed",
+                  "data": ""
+                },
+                {
+                  "id": 162394,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162392,
+                  "message": "raw=1;scalar=",
+                  "data": ""
+                },
+                {
+                  "id": 162394,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162392,
+                  "message": "raw=1;scalar=",
+                  "data": ""
+                },
+                {
+                  "id": 162393,
+                  "message": "later-observed",
+                  "data": ""
+                },
+                {
+                  "id": 162394,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        }
+      },
+      "rust-before_matches_native_measured": false,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/global-embedded.conf",
+      "sha256": "1e8d2bd94c468203e5d2f9554f71fd0df1666a38cdb0fefab2f3a192b9f9220e",
+      "bytes": 581,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=6 error=",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=7261772d2d7461696c TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=7261772d2d7461696c TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=7261772d2d7461696c TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            }
+          ]
+        },
+        "rust-before": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Err(State(MissingVariable(\"apple\")))"
+            },
+            {
+              "method": "POST",
+              "events": [],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Err(State(MissingVariable(\"apple\")))"
+            },
+            {
+              "method": "GET",
+              "events": [],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Err(State(MissingVariable(\"apple\")))"
+            }
+          ]
+        },
+        "rust-after": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=7261772d2d7461696c TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=7261772d2d7461696c TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=7261772d2d7461696c TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        }
+      },
+      "rust-before_matches_native_measured": false,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/global-empty-literal-rejected.conf",
+      "sha256": "ae2573a2449e0f5a5001ceff508340dc96ba7f0942cfd93124c017b8817d4618",
+      "bytes": 630,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=-1 error=Rules error. File: <<reference missing or not informed>>. Line: 4. Column: 9. syntax error, unexpected CONFIG_DIR_SEC_ACTION ",
+          "load_accepted": false,
+          "transactions": []
+        },
+        "rust-before": {
+          "load_raw": "LOAD Err(LoadError { line: 3, message: \"empty setvar assignment value\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None })",
+          "load_accepted": false,
+          "transactions": []
+        },
+        "rust-after": {
+          "load_raw": "LOAD Err(LoadError { line: 3, message: \"empty setvar assignment value\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None })",
+          "load_accepted": false,
+          "transactions": []
+        }
+      },
+      "rust-before_matches_native_measured": true,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/global-empty.conf",
+      "sha256": "6c3177bba2cdea8670799c8bf3b6584159878f37d5d9c96e22a4f46361a1fbc6",
+      "bytes": 640,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=7 error=",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            }
+          ]
+        },
+        "rust-before": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        },
+        "rust-after": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        }
+      },
+      "rust-before_matches_native_measured": true,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/global-miss-fresh.conf",
+      "sha256": "4b44ed06c97875ca92854f7a17114ccc28da96cf10c0225ece05c41086d56826",
+      "bytes": 661,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=7 error=",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162414,
+                  "message": "immediate-zero",
+                  "data": ""
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            }
+          ]
+        },
+        "rust-before": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162414,
+                  "message": "immediate-zero",
+                  "data": ""
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        },
+        "rust-after": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162414,
+                  "message": "immediate-zero",
+                  "data": ""
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        }
+      },
+      "rust-before_matches_native_measured": true,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/global-present.conf",
+      "sha256": "8f4735b593746ab65629f578ce57130e8d5ef32a395ba9e07835c77e609f9dae",
+      "bytes": 634,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=7 error=",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            }
+          ]
+        },
+        "rust-before": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        },
+        "rust-after": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=1 hex=70656172 TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        }
+      },
+      "rust-before_matches_native_measured": true,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/tx-absent.conf",
+      "sha256": "1dcc4704afcc51262a394c80008b83f8831ff6fef9372a78c25dc94d4e8f307b",
+      "bytes": 486,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=5 error=",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            }
+          ]
+        },
+        "rust-before": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        },
+        "rust-after": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        }
+      },
+      "rust-before_matches_native_measured": true,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/tx-embedded.conf",
+      "sha256": "10ee5b6d7eadc13af5566dc4970a55e9679282f7cafc5baa852fef5306ab6f62",
+      "bytes": 495,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=5 error=",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=7261772d2d7461696c",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=7261772d2d7461696c",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=7261772d2d7461696c",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            }
+          ]
+        },
+        "rust-before": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=7261772d2d7461696c",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=7261772d2d7461696c",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=7261772d2d7461696c",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        },
+        "rust-after": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=7261772d2d7461696c",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=7261772d2d7461696c",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=raw--tail"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=raw--tail;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=7261772d2d7461696c",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=0 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        }
+      },
+      "rust-before_matches_native_measured": true,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/tx-empty-literal-rejected.conf",
+      "sha256": "3f0090121fa350acdb69e78490c4d84a05ffd7911633df9841852cfae1ebdb55",
+      "bytes": 544,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=-1 error=Rules error. File: <<reference missing or not informed>>. Line: 3. Column: 9. syntax error, unexpected CONFIG_DIR_SEC_ACTION ",
+          "load_accepted": false,
+          "transactions": []
+        },
+        "rust-before": {
+          "load_raw": "LOAD Err(LoadError { line: 2, message: \"empty setvar assignment value\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None })",
+          "load_accepted": false,
+          "transactions": []
+        },
+        "rust-after": {
+          "load_raw": "LOAD Err(LoadError { line: 2, message: \"empty setvar assignment value\", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None })",
+          "load_accepted": false,
+          "transactions": []
+        }
+      },
+      "rust-before_matches_native_measured": true,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/tx-empty.conf",
+      "sha256": "5797002122ecdf208c5e3605ebb9c6c4e641c75cc1ac3ae6f13009d92ec075fc",
+      "bytes": 554,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=6 error=",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            }
+          ]
+        },
+        "rust-before": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        },
+        "rust-after": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar="
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source="
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        }
+      },
+      "rust-before_matches_native_measured": true,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/tx-miss-fresh.conf",
+      "sha256": "8beac867901f95cc5f480d5c5397b49a2a06b1259228dad3b87521052120bb6b",
+      "bytes": 575,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=6 error=",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162414,
+                  "message": "immediate-zero",
+                  "data": ""
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=70656172",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162414,
+                  "message": "immediate-zero",
+                  "data": ""
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            }
+          ]
+        },
+        "rust-before": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162414,
+                  "message": "immediate-zero",
+                  "data": ""
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=70656172",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162414,
+                  "message": "immediate-zero",
+                  "data": ""
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        },
+        "rust-after": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162414,
+                  "message": "immediate-zero",
+                  "data": ""
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=70656172",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162414,
+                  "message": "immediate-zero",
+                  "data": ""
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=0 hex=",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        }
+      },
+      "rust-before_matches_native_measured": true,
+      "rust-after_matches_native_measured": true
+    },
+    {
+      "fixture": "fixtures/tx-present.conf",
+      "sha256": "d9f5f47afa93fe070eb277426a943ac3d0e8b608ae03804c14e265d8d9d7080b",
+      "bytes": 548,
+      "clients": {
+        "native": {
+          "load_raw": "LOAD return=6 error=",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=70656172",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=70656172",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=70656172",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=1"
+            }
+          ]
+        },
+        "rust-before": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=70656172",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=70656172",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=70656172",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        },
+        "rust-after": {
+          "load_raw": "LOAD Ok",
+          "load_accepted": true,
+          "transactions": [
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=70656172",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "POST",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=70656172",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            },
+            {
+              "method": "GET",
+              "events": [
+                {
+                  "id": 162413,
+                  "message": "immediate-one",
+                  "data": "raw=1;scalar=pear"
+                },
+                {
+                  "id": 162415,
+                  "message": "later",
+                  "data": "rind=pear;source=pear"
+                },
+                {
+                  "id": 162416,
+                  "message": "count-control",
+                  "data": ""
+                }
+              ],
+              "readbacks": [
+                "READ GLOBAL.rind present=0 hex= TX.rind present=1 hex=70656172",
+                "READ GLOBAL.plum present=0 hex= TX.plum present=0 hex=",
+                "READ GLOBAL.apple present=0 hex= TX.apple present=1 hex=70656172",
+                "READ GLOBAL.copy present=0 hex= TX.copy present=0 hex="
+              ],
+              "phase_raw": "PHASE request_headers=Ok(Continue)"
+            }
+          ]
+        }
+      },
+      "rust-before_matches_native_measured": true,
+      "rust-after_matches_native_measured": true
+    }
+  ]
+}

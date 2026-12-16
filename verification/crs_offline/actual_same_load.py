@@ -35,6 +35,12 @@ def fields(output):
         return value.strip()
 
     instance = one(r"(?:^|\s)load_instance=([A-Za-z0-9_-]+)", "load_instance")
+    raw = {}
+    # Retain only exact, validated allowlisted aggregate lexemes from this
+    # producer record; never retain the complete stdout record.
+    def observed(key, pattern, aliases=None):
+        aliases = aliases or (key,)
+        raw[key] = one(pattern, key, aliases)
     if "engine_on" in output:
         values = {
             "groups": one(r"(?:^|\s)groups=(\d+)", "groups"),
@@ -60,10 +66,24 @@ def fields(output):
             if not values["groups_by_phase"]: raise ValueError("empty phase array")
             for key in ("groups", "invalid_phase", "missing_ids", "chain_starters"):
                 values[key] = int(values[key])
-            if sum(values["groups_by_phase"]) != values["groups"]:
+            if sum(values["groups_by_phase"]) + values["invalid_phase"] != values["groups"]:
                 raise RuntimeError("inconsistent measurement: groups do not equal phase sum")
         except ValueError as exc:
             raise RuntimeError("malformed measurement: numeric aggregate") from exc
+        for key in ("groups", "groups_by_phase", "invalid_phase", "id_multiset_sha256", "missing_ids", "chain_starters",
+                    "engine_on", "request_body_access", "request_body_limit", "request_body_no_files_limit", "response_body_access"):
+            aliases = {"groups": ("groups",), "id_multiset_sha256": ("id_multiset_sha256",), "chain_starters": ("chain_starters",)}.get(key, (key,))
+            pattern = {"groups_by_phase": r"(?:^|\s)groups_by_phase=(\[[0-9, ]+\])",
+                       "engine_on": r"(?:^|\s)engine_on=(Some\([^()]*\))",
+                       "request_body_access": r"(?:^|\s)request_body_access=(Some\([^()]*\))",
+                       "request_body_limit": r"(?:^|\s)request_body_limit=(Some\([^()]*\))",
+                       "request_body_no_files_limit": r"(?:^|\s)request_body_no_files_limit=(Some\([^()]*\))",
+                       "response_body_access": r"(?:^|\s)response_body_access=(Some\([^()]*\))"}.get(key, r"(?:^|\s)"+re.escape(key)+r"=([^\s]+)")
+            observed(key, pattern, aliases)
+        observed("load", r"(?:^|\s)load=(success)")
+        observed("receipts", r"(?:^|\s)receipts=(\d+)")
+        observed("id_buckets", r"(?:^|\s)id_buckets=(\d+)")
+        values["raw_aggregates"] = raw
         return instance, values
     values = {
         "groups": int(one(r"(?:^|\s)unique_nonmarkers=(\d+)", "unique_nonmarkers")),
@@ -78,7 +98,7 @@ def fields(output):
         if not values["groups_by_phase"]: raise ValueError("empty phase array")
         for key in ("groups", "invalid_phase", "missing_ids", "chain_starters"):
             values[key] = int(values[key])
-        if sum(values["groups_by_phase"]) != values["groups"]:
+        if sum(values["groups_by_phase"]) + values["invalid_phase"] != values["groups"]:
             raise RuntimeError("inconsistent measurement: groups do not equal phase sum")
     except ValueError as exc:
         raise RuntimeError("malformed measurement: numeric aggregate") from exc
@@ -90,6 +110,14 @@ def fields(output):
         raise RuntimeError("malformed effective setting")
     values.update(dict(zip(("engine_on", "request_body_access", "request_body_limit",
                            "request_body_no_files_limit", "response_body_access"), settings)))
+    for key in ("groups", "groups_by_phase", "invalid_phase", "id_multiset_sha256", "missing_ids", "chain_starters"):
+        aliases = {"groups": ("unique_nonmarkers",), "id_multiset_sha256": ("ids_sha256",), "chain_starters": ("chains",)}.get(key, (key,))
+        pat = {"groups_by_phase": r"(?:^|\s)groups_by_phase=([0-9, ]+)", "id_multiset_sha256": r"(?:^|\s)ids_sha256=([^\s]+)"}.get(key, r"(?:^|\s)"+re.escape(aliases[0])+r"=([^\s]+)")
+        observed(key, pat, aliases)
+    observed("settings", r"(?:^|\s)settings=([A-Za-z0-9,;]+)")
+    observed("profile_loaded", r"(?:^|\s)profile_loaded=(-?\d+)")
+    observed("marker_placements", r"(?:^|\s)marker_placements=(\d+)")
+    values["raw_aggregates"] = raw
     return instance, values
 
 

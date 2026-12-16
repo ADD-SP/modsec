@@ -1,0 +1,516 @@
+LOAD	fixtures/bare-absent-msg-crlf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/bare-absent-msg-lf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/bare-absent-msg-noeol.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/bare-absent-tag-crlf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/bare-absent-tag-lf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/bare-absent-tag-noeol.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/bare-before-declaration-crlf.conf	-1
+ERROR	"Rules error. File: fixtures/bare-before-declaration-crlf.conf. Line: 2. Column: 149. Invalid input:  @streq GET\" \"id:42380,phase:1,pass,log\"\r"
+LOAD	fixtures/bare-before-declaration-lf.conf	-1
+ERROR	"Rules error. File: fixtures/bare-before-declaration-lf.conf. Line: 2. Column: 146. Invalid input:  @streq GET\" \"id:42380,phase:1,pass,log\""
+LOAD	fixtures/bare-before-declaration-noeol.conf	-1
+ERROR	"Rules error. File: fixtures/bare-before-declaration-noeol.conf. Line: 2. Column: 146. Invalid input:  @streq GET\" \"id:42380,phase:1,pass,log\""
+LOAD	fixtures/bare-declared-crlf.conf	-1
+ERROR	"Rules error. File: fixtures/bare-declared-crlf.conf. Line: 3. Column: 173. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\"\r"
+LOAD	fixtures/bare-declared-lf.conf	-1
+ERROR	"Rules error. File: fixtures/bare-declared-lf.conf. Line: 3. Column: 170. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/bare-declared-noeol.conf	-1
+ERROR	"Rules error. File: fixtures/bare-declared-noeol.conf. Line: 3. Column: 170. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/bare-empty-crlf.conf	-1
+ERROR	"Rules error. File: fixtures/bare-empty-crlf.conf. Line: 3. Column: 173. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\"\r"
+LOAD	fixtures/bare-empty-lf.conf	-1
+ERROR	"Rules error. File: fixtures/bare-empty-lf.conf. Line: 3. Column: 170. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/bare-empty-noeol.conf	-1
+ERROR	"Rules error. File: fixtures/bare-empty-noeol.conf. Line: 3. Column: 170. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/bare-repeated-absent-crlf.conf	-1
+ERROR	"Rules error. File: fixtures/bare-repeated-absent-crlf.conf. Line: 3. Column: 334. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\"\r"
+LOAD	fixtures/bare-repeated-absent-lf.conf	-1
+ERROR	"Rules error. File: fixtures/bare-repeated-absent-lf.conf. Line: 3. Column: 327. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/bare-repeated-absent-noeol.conf	-1
+ERROR	"Rules error. File: fixtures/bare-repeated-absent-noeol.conf. Line: 3. Column: 327. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/bare-repeated-msg-crlf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple\r\nSecRuleUpdateActionById 42380 msg:cherry\r\n"	""	[]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple\r\nSecRuleUpdateActionById 42380 msg:cherry\r\n"	""	[]
+LOAD	fixtures/bare-repeated-msg-lf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple\nSecRuleUpdateActionById 42380 msg:cherry\n"	""	[]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple\nSecRuleUpdateActionById 42380 msg:cherry\n"	""	[]
+LOAD	fixtures/bare-repeated-msg-noeol.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple\nSecRuleUpdateActionById 42380 msg:cherry"	""	[]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple\nSecRuleUpdateActionById 42380 msg:cherry"	""	[]
+LOAD	fixtures/bare-repeated-tag-crlf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	""	""	["apple\r\nSecRuleUpdateActionById 42380 tag:cherry\r\n"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	""	""	["apple\r\nSecRuleUpdateActionById 42380 tag:cherry\r\n"]
+LOAD	fixtures/bare-repeated-tag-lf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	""	""	["apple\nSecRuleUpdateActionById 42380 tag:cherry\n"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	""	""	["apple\nSecRuleUpdateActionById 42380 tag:cherry\n"]
+LOAD	fixtures/bare-repeated-tag-noeol.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	""	""	["apple\nSecRuleUpdateActionById 42380 tag:cherry"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	""	""	["apple\nSecRuleUpdateActionById 42380 tag:cherry"]
+LOAD	fixtures/baseline-declared-crlf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/baseline-declared-lf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/baseline-declared-noeol.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/baseline-empty-crlf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	""	""	[]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	""	""	[]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/baseline-empty-lf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	""	""	[]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	""	""	[]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/baseline-empty-noeol.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	""	""	[]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	""	""	[]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/missing-eof-crlf.conf	-1
+ERROR	"Rules error. File: fixtures/missing-eof-crlf.conf. Line: 4. Column: 0. syntax error, unexpected end of file "
+LOAD	fixtures/missing-eof-lf.conf	-1
+ERROR	"Rules error. File: fixtures/missing-eof-lf.conf. Line: 4. Column: 0. syntax error, unexpected end of file "
+LOAD	fixtures/missing-eof-noeol.conf	-1
+ERROR	"Rules error. File: fixtures/missing-eof-noeol.conf. Line: 3. Column: 29. syntax error, unexpected end of file "
+LOAD	fixtures/missing-followed-crlf.conf	-1
+ERROR	"Rules error. File: fixtures/missing-followed-crlf.conf. Line: 4. Column: 89. Expecting an action, got:  SecRule REQUEST_METHOD \"@streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\"\r"
+LOAD	fixtures/missing-followed-lf.conf	-1
+ERROR	"Rules error. File: fixtures/missing-followed-lf.conf. Line: 4. Column: 88. Expecting an action, got:  SecRule REQUEST_METHOD \"@streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/missing-followed-noeol.conf	-1
+ERROR	"Rules error. File: fixtures/missing-followed-noeol.conf. Line: 4. Column: 88. Expecting an action, got:  SecRule REQUEST_METHOD \"@streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/quoted-before-declaration-crlf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-before-declaration-lf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-before-declaration-noeol.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-declared-crlf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum", "date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum", "date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-declared-lf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum", "date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum", "date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-declared-noeol.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum", "date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum", "date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-empty-crlf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-empty-lf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-empty-noeol.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-repeated-absent-crlf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date", "date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date", "date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-repeated-absent-lf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date", "date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date", "date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/quoted-repeated-absent-noeol.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date", "date"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"cherry"	""	["date", "date"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-declared-bare-followed-crlf.conf	-1
+ERROR	"Rules error. File: fixtures/single-msg-declared-bare-followed-crlf.conf. Line: 3. Column: 133. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\"\r"
+LOAD	fixtures/single-msg-declared-bare-followed-lf.conf	-1
+ERROR	"Rules error. File: fixtures/single-msg-declared-bare-followed-lf.conf. Line: 3. Column: 131. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/single-msg-declared-bare-followed-noeol.conf	-1
+ERROR	"Rules error. File: fixtures/single-msg-declared-bare-followed-noeol.conf. Line: 3. Column: 131. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/single-msg-declared-bare-terminal-crlf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/single-msg-declared-bare-terminal-lf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/single-msg-declared-bare-terminal-noeol.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/single-msg-declared-quoted-followed-crlf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-declared-quoted-followed-lf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-declared-quoted-followed-noeol.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-declared-quoted-terminal-crlf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/single-msg-declared-quoted-terminal-lf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/single-msg-declared-quoted-terminal-noeol.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum"]
+LOAD	fixtures/single-msg-empty-bare-followed-crlf.conf	-1
+ERROR	"Rules error. File: fixtures/single-msg-empty-bare-followed-crlf.conf. Line: 3. Column: 133. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\"\r"
+LOAD	fixtures/single-msg-empty-bare-followed-lf.conf	-1
+ERROR	"Rules error. File: fixtures/single-msg-empty-bare-followed-lf.conf. Line: 3. Column: 131. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/single-msg-empty-bare-followed-noeol.conf	-1
+ERROR	"Rules error. File: fixtures/single-msg-empty-bare-followed-noeol.conf. Line: 3. Column: 131. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/single-msg-empty-bare-terminal-crlf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"cherry\r\n"	""	[]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"cherry\r\n"	""	[]
+LOAD	fixtures/single-msg-empty-bare-terminal-lf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"cherry\n"	""	[]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"cherry\n"	""	[]
+LOAD	fixtures/single-msg-empty-bare-terminal-noeol.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"cherry"	""	[]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"cherry"	""	[]
+LOAD	fixtures/single-msg-empty-quoted-followed-crlf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"cherry"	""	[]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"cherry"	""	[]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-empty-quoted-followed-lf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"cherry"	""	[]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"cherry"	""	[]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-empty-quoted-followed-noeol.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"cherry"	""	[]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"cherry"	""	[]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-msg-empty-quoted-terminal-crlf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"cherry"	""	[]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"cherry"	""	[]
+LOAD	fixtures/single-msg-empty-quoted-terminal-lf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"cherry"	""	[]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"cherry"	""	[]
+LOAD	fixtures/single-msg-empty-quoted-terminal-noeol.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"cherry"	""	[]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"cherry"	""	[]
+LOAD	fixtures/single-tag-declared-bare-followed-crlf.conf	-1
+ERROR	"Rules error. File: fixtures/single-tag-declared-bare-followed-crlf.conf. Line: 3. Column: 133. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\"\r"
+LOAD	fixtures/single-tag-declared-bare-followed-lf.conf	-1
+ERROR	"Rules error. File: fixtures/single-tag-declared-bare-followed-lf.conf. Line: 3. Column: 131. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/single-tag-declared-bare-followed-noeol.conf	-1
+ERROR	"Rules error. File: fixtures/single-tag-declared-bare-followed-noeol.conf. Line: 3. Column: 131. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/single-tag-declared-bare-terminal-crlf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum", "cherry\r\n"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum", "cherry\r\n"]
+LOAD	fixtures/single-tag-declared-bare-terminal-lf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum", "cherry\n"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum", "cherry\n"]
+LOAD	fixtures/single-tag-declared-bare-terminal-noeol.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+LOAD	fixtures/single-tag-declared-quoted-followed-crlf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum", "cherry"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum", "cherry"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-tag-declared-quoted-followed-lf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum", "cherry"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum", "cherry"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-tag-declared-quoted-followed-noeol.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum", "cherry"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	"apple"	""	["plum", "cherry"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-tag-declared-quoted-terminal-crlf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+LOAD	fixtures/single-tag-declared-quoted-terminal-lf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+LOAD	fixtures/single-tag-declared-quoted-terminal-noeol.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	"apple"	""	["plum", "cherry"]
+LOAD	fixtures/single-tag-empty-bare-followed-crlf.conf	-1
+ERROR	"Rules error. File: fixtures/single-tag-empty-bare-followed-crlf.conf. Line: 3. Column: 133. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\"\r"
+LOAD	fixtures/single-tag-empty-bare-followed-lf.conf	-1
+ERROR	"Rules error. File: fixtures/single-tag-empty-bare-followed-lf.conf. Line: 3. Column: 131. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/single-tag-empty-bare-followed-noeol.conf	-1
+ERROR	"Rules error. File: fixtures/single-tag-empty-bare-followed-noeol.conf. Line: 3. Column: 131. Invalid input:  @streq GET\" \"id:42381,phase:1,pass,log,msg:'banana',tag:'pear'\""
+LOAD	fixtures/single-tag-empty-bare-terminal-crlf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	""	""	["cherry\r\n"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	""	""	["cherry\r\n"]
+LOAD	fixtures/single-tag-empty-bare-terminal-lf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	""	""	["cherry\n"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	""	""	["cherry\n"]
+LOAD	fixtures/single-tag-empty-bare-terminal-noeol.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	""	""	["cherry"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	""	""	["cherry"]
+LOAD	fixtures/single-tag-empty-quoted-followed-crlf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	""	""	["cherry"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	""	""	["cherry"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-tag-empty-quoted-followed-lf.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	""	""	["cherry"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	""	""	["cherry"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-tag-empty-quoted-followed-noeol.conf	2
+TX	positive	GET	1,1,1	2
+MSG	42380	""	""	["cherry"]
+MSG	42381	"banana"	""	["pear"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	2
+MSG	42380	""	""	["cherry"]
+MSG	42381	"banana"	""	["pear"]
+LOAD	fixtures/single-tag-empty-quoted-terminal-crlf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	""	""	["cherry"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	""	""	["cherry"]
+LOAD	fixtures/single-tag-empty-quoted-terminal-lf.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	""	""	["cherry"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	""	""	["cherry"]
+LOAD	fixtures/single-tag-empty-quoted-terminal-noeol.conf	1
+TX	positive	GET	1,1,1	1
+MSG	42380	""	""	["cherry"]
+TX	miss	POST	1,1,1	0
+TX	fresh	GET	1,1,1	1
+MSG	42380	""	""	["cherry"]
