@@ -882,16 +882,14 @@ impl TransactionState {
             // textual macro expansion projects its first available name (or
             // empty text when the collection has no members).
             if reference.eq_ignore_ascii_case("ARGS_NAMES") {
-                if let Some(request) = request {
-                    if let Some(values) =
+                if let Some(request) = request
+                    && let Some(values) =
                         crate::RequestVariables::try_resolve(request, b"ARGS_NAMES").map_err(
                             |error| StateError::InvalidMacro(format!("{reference}: {error}")),
                         )?
-                    {
-                        if let Some(value) = values.first() {
-                            output.extend_from_slice(&value.bytes);
-                        }
-                    }
+                    && let Some(value) = values.first()
+                {
+                    output.extend_from_slice(&value.bytes);
                 }
                 remaining = &after[end + 1..];
                 continue;
