@@ -100,7 +100,7 @@ def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
                                          "rust_expectation": rust.get("actual_equals_expected"),
                                          "cross_engine": equal},
                          "availability": "available" if equal is not None else "unavailable"})
-    return {"scope": "fixed synthetic lowercase/none/trim/length fruit transformations only", "rows": rows}
+    return {"scope": "fixed synthetic lowercase/none/trim/trimLeft/trimRight/length fruit transformations only", "rows": rows}
 
 
 def write_report(path, **kwargs):

@@ -5,7 +5,7 @@ import glob
 from pathlib import Path
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from paired_transforms import CASES, paired_report
+from paired_transforms import CASES, paired_report, run_adapter
 
 
 class PairedTransformTests(unittest.TestCase):
@@ -42,6 +42,29 @@ class PairedTransformTests(unittest.TestCase):
         self.assertTrue(row["producer_validity"]["rust"])
         self.assertEqual(row["native"]["actual_hex"], "6170706c65")
         self.assertEqual(row["rust"]["actual_hex"], "6170706c65")
+
+    def test_directional_trim_expectation_and_unavailable_sibling_are_separate(self):
+        wrong = [x[2] for x in CASES]
+        wrong[5] = b"pear"  # trimLeft's true result retains right-side spaces.
+        report = paired_report(expected=wrong)
+        row = report["rows"][5]
+        self.assertEqual(report["scope"], "fixed synthetic lowercase/none/trim/trimLeft/trimRight/length fruit transformations only")
+        self.assertEqual(row["native"]["actual_hex"], b"pear  ".hex())
+        self.assertEqual(row["rust"]["actual_hex"], b"pear  ".hex())
+        self.assertTrue(row["actuals_equal"])
+        self.assertFalse(row["comparisons"]["native_expectation"])
+        self.assertFalse(row["comparisons"]["rust_expectation"])
+
+        def missing_right(request):
+            if request.startswith(b"transform-trimRight\t"):
+                return {"stdout": b"", "stderr": b"synthetic unavailable sibling", "returncode": 9}
+            return run_adapter(request)
+
+        unavailable = paired_report(rust_invoke=missing_right)["rows"][6]
+        self.assertEqual(unavailable["native"]["actual_hex"], b"  pear".hex())
+        self.assertIsNone(unavailable["rust"]["actual_hex"])
+        self.assertIsNone(unavailable["actuals_equal"])
+        self.assertEqual(unavailable["availability"], "unavailable")
 
     def test_transport_failures_are_unavailable_with_evidence(self):
         def fail(_request):
