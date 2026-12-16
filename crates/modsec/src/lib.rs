@@ -1372,6 +1372,9 @@ pub struct EnrolledRule {
     pub chained: bool,
     /// True for an executable chain group starter. Members are represented within this entry.
     pub chain_starter: bool,
+    /// Number of source statements in this completed executable chain, including its starter.
+    /// Standalone statements report one. This is compiler-retained structural metadata only.
+    pub member_count: usize,
 }
 /// Rule severity, either a supported textual name or its numeric CRS level.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1532,6 +1535,7 @@ impl RuleSet {
     /// let entries: Vec<_> = rules.enrolled_rules().collect();
     /// assert_eq!(entries[0].kind, modsec::EnrolledRuleKind::SecRule);
     /// assert_eq!(entries[0].declared_id, Some(7));
+    /// assert_eq!(entries[0].member_count, 1);
     /// ```
     pub fn enrolled_rules(&self) -> impl Iterator<Item = EnrolledRule> + '_ {
         self.rules.iter().filter_map(|rule| {
@@ -1541,6 +1545,10 @@ impl RuleSet {
                 phase: rule.phase,
                 chained: rule.inventory_chained,
                 chain_starter: rule.inventory_chained,
+                member_count: match &rule.condition {
+                    RuleCondition::All(members) => members.len(),
+                    _ => 1,
+                },
             })
         })
     }
