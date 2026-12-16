@@ -13,11 +13,15 @@ input, or other side effect is used.
 
 Run verification/native-enrollment-accounting/test.sh from any directory.
 It builds with pkg-config modsecurity and checks the complete aggregate
-output against a known answer. It reports only aggregate phase-group, chain, missing-ID and marker-placement counts plus five
+output against a known answer. It reports aggregate phase-group, chain, actual retained-member extent, standalone-group, missing-ID and per-phase marker-placement counts plus five
 effective settings (including actual mode, argument limit, separator, and body
 access values); it never prints rule contents or individual IDs.
 
-The expected count is based on unique retained non-marker rule objects and
+For each unique retained non-marker group, chain extent follows the public
+`RuleWithActions::m_chainedRuleChild` links until the actual end of the chain;
+standalone groups contribute one member. The output includes the member total
+and an extent histogram. Marker placements are retained only as aggregate
+counts by phase-vector slot. The expected count is based on unique retained non-marker rule objects and
 their Rule::getPhase() values. Marker placements are counted separately
 because the phase vectors can contain the same marker at multiple offsets;
 vector position is not treated as the rule's effective phase. The load return
@@ -37,7 +41,7 @@ SecAction），并加载空配置。不加载完整配置文件或语料，不�
 
 可从任意目录运行 verification/native-enrollment-accounting/test.sh。
 脚本使用 pkg-config modsecurity 构建，并将完整汇总输出与已知答案比较。
-只输出 phase-group、chain、missing-ID 和 marker placement 汇总计数及五项生效
+只输出 phase-group、chain、实际保留成员长度、独立组、missing-ID 和按 phase-vector slot 汇总的 marker placement 计数及五项生效
 设置（包括实际模式、参数上限、分隔符和请求/响应体访问值）；不会输出规则内容
 或单独规则 ID。
 
@@ -45,7 +49,7 @@ SecAction），并加载空配置。不加载完整配置文件或语料，不�
 （SHA-256：cb2c1224ae9adce0853b507ad1841e1badf75dd2dc393ef5ed29daaeeac2dec8）。
 它包含 marker、链式 SecRule、SecAction 和五项显式配置。
 
-预期计数以唯一保留的非 marker 规则对象及其 Rule::getPhase() 值为依据。
+每个唯一保留的非 marker 组的 chain 长度沿公开 `RuleWithActions::m_chainedRuleChild` 链接计数至实际末端；独立组计一个成员。输出包括成员总数及长度直方图。Marker placements 仅按 phase-vector slot 汇总。预期计数以唯一保留的非 marker 规则对象及其 Rule::getPhase() 值为依据。
 marker placements 单独计数，因为 phase vector 可在多个偏移位置包含同一
 marker；vector 位置不视为规则的有效 phase。加载返回值是库实际返回的
 RulesSet::load 结果。此合成小例并非完整解析器、CRS、一致性或等价性测试。

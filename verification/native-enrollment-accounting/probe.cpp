@@ -86,23 +86,42 @@ int run() {
   size_t invalid_phase = 0;
   std::unordered_set<const modsecurity::Rule*> seen;
   size_t markers = 0, chains = 0, no_id = 0;
+  std::map<size_t, size_t> chain_members;
+  size_t retained_members = 0, standalone_groups = 0;
+  std::array<size_t, modsecurity::Phases::NUMBER_OF_PHASES> marker_phases{};
   for (int phase = 0; phase < modsecurity::Phases::NUMBER_OF_PHASES; ++phase) {
     const auto* group = rules.m_rulesSetPhases.at(phase);
     for (size_t i = 0; i < group->size(); ++i) {
       const auto rule = group->at(static_cast<int>(i));
-      if (rule->isMarker()) { ++markers; continue; }
+      if (rule->isMarker()) { ++markers; ++marker_phases[static_cast<size_t>(phase)]; continue; }
       if (!seen.insert(rule.get()).second) continue;
+      size_t extent = 1;
       if (rule->getPhase() >= 2 && rule->getPhase() <= 6)
         ++phase_counts[static_cast<size_t>(rule->getPhase() - 1)];
       else ++invalid_phase;
       auto* actions = dynamic_cast<modsecurity::RuleWithActions*>(rule.get());
       if (!actions || actions->m_ruleId < 0) ++no_id;
-      if (actions && actions->m_chainedRuleChild) ++chains;
+      if (actions && actions->m_chainedRuleChild) {
+        ++chains;
+        auto child = actions->m_chainedRuleChild;
+        while (child) {
+          ++extent;
+          auto* child_actions = dynamic_cast<modsecurity::RuleWithActions*>(child.get());
+          child = child_actions ? child_actions->m_chainedRuleChild : nullptr;
+        }
+        ++chain_members[extent];
+      } else {
+        ++standalone_groups;
+      }
+      retained_members += extent;
     }
   }
   ok &= check(markers == 7, "marker placement count");
   ok &= check(chains == 1, "chain count");
   ok &= check(no_id == 0, "no-id count");
+  ok &= check(retained_members == 4 && standalone_groups == 2 &&
+              chain_members.size() == 1 && chain_members.at(2) == 1,
+              "actual retained member extents");
   ok &= check(loaded == 10, "load return");
   ok &= check(phase_counts[1] == 1 && phase_counts[2] == 2,
               "effective phase counts by rule phase");
@@ -143,11 +162,22 @@ int run() {
   SHA256(reinterpret_cast<const unsigned char*>(changed.data()), changed.size(), changed_digest);
   if (!check(!std::equal(std::begin(digest), std::end(digest), std::begin(changed_digest)),
              "distinct synthetic digest")) return 1;
-  if (ok) std::cout << "load=" << loaded << " groups_by_phase=0,1,2,0,0 chains="
+  if (ok) {
+    std::cout << "load=" << loaded << " groups_by_phase=0,1,2,0,0 chains="
                     << chains << " missing_ids=" << no_id
                     << " marker_placements=" << markers
-                    << " ids_sha256=" << hash
-                    << " settings=On,77,;,Off,On\n";
+                    << " marker_phase_counts=";
+    for (size_t i = 0; i < marker_phases.size(); ++i)
+      std::cout << (i ? "," : "") << marker_phases[i];
+    std::cout << " retained_members=" << retained_members
+              << " standalone_groups=" << standalone_groups << " chain_members=";
+    bool first = true;
+    for (const auto& [extent, count] : chain_members) {
+      std::cout << (first ? "" : ",") << extent << ':' << count;
+      first = false;
+    }
+    std::cout << " ids_sha256=" << hash << " settings=On,77,;,Off,On\n";
+  }
   return ok ? 0 : 1;
 }
 }  // namespace
