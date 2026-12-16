@@ -82,6 +82,54 @@ class MeasuredFruitBatchKat(unittest.TestCase):
         self.assertEqual([row["assertion"] for row in rows[1:]], ["unavailable", "unavailable"])
         self.assertTrue(all(row["raw_response_base64"] for row in rows[1:]))
 
+    def test_native_projection_keeps_ledger_when_decoder_omits_identity(self):
+        from unittest.mock import patch
+        digest = "b" * 64
+        cases = [{"type": "op", "name": "contains", "input": "apple", "param": "app", "ret": 1},
+                 {"type": "op", "name": "contains", "input": "pear", "param": "e", "ret": 1}]
+        bindings = [{"identity": {"category": "operators", "path": "fruit.json", "ordinal": i},
+                     "source_sha256": digest, "case": case, "input_bytes": case["input"].encode()}
+                    for i, case in enumerate(cases)]
+        ledger = {"source_root": "/tmp", "files": [{"path": "fruit.json", "cases":
+                  [{"ordinal": i, "case": case} for i, case in enumerate(cases)]}]}
+        good = {"identity": {"category": "operators", "source": "fruit.json", "ordinal": 0},
+                "source_sha256": digest, "case": cases[0], "effective_input_hex": "6170706c65",
+                "effective_param_hex": "617070", "status": "pass", "operator_observation": True,
+                "raw_observation": "id\t6170706c65\tMATCH\t"}
+        with patch.object(fruit_operator_batch.Path, "read_bytes", return_value=b"synthetic"), \
+             patch.object(fruit_operator_batch.run_reference, "build_runner"), \
+             patch.object(fruit_operator_batch.run_reference, "replay_cases", return_value=[good]):
+            rows = fruit_operator_batch._native_rows(ledger, bindings)
+        self.assertEqual([row["ordinal"] for row in rows], [0, 1])
+        self.assertEqual(rows[0]["assertion"], "pass")
+        self.assertEqual(rows[1]["assertion"], "unavailable")
+        self.assertIsNone(rows[1]["observation"])
+        self.assertIn("omitted requested identity", rows[1]["adapter_error"])
+
+    def test_native_projection_keeps_ledger_when_decoder_omits_identity(self):
+        from unittest.mock import patch
+        digest = "b" * 64
+        cases = [{"type": "op", "name": "contains", "input": "apple", "param": "app", "ret": 1},
+                 {"type": "op", "name": "contains", "input": "pear", "param": "e", "ret": 1}]
+        bindings = [{"identity": {"category": "operators", "path": "fruit.json", "ordinal": i},
+                     "source_sha256": digest, "case": case, "input_bytes": case["input"].encode()}
+                    for i, case in enumerate(cases)]
+        ledger = {"source_root": "/tmp", "files": [{"path": "fruit.json", "cases":
+                  [{"ordinal": i, "case": case} for i, case in enumerate(cases)]}]}
+        good = {"identity": {"category": "operators", "source": "fruit.json", "ordinal": 0},
+                "source_sha256": digest, "case": cases[0], "effective_input_hex": "6170706c65",
+                "effective_param_hex": "617070", "status": "pass", "operator_observation": True,
+                "raw_observation": "id\t6170706c65\tMATCH\t"}
+        with patch.object(fruit_operator_batch.Path, "read_bytes", return_value=b"synthetic"), \
+             patch.object(fruit_operator_batch.run_reference, "build_runner"), \
+             patch.object(fruit_operator_batch.run_reference, "replay_cases", return_value=[good]):
+            rows = fruit_operator_batch._native_rows(ledger, bindings)
+        self.assertEqual([row["ordinal"] for row in rows], [0, 1])
+        self.assertEqual(rows[0]["assertion"], "pass")
+        self.assertEqual(rows[1]["assertion"], "unavailable")
+        self.assertIsNone(rows[1]["observation"])
+        self.assertIn("omitted requested identity", rows[1]["adapter_error"])
+
     @classmethod
     def setUpClass(cls):
         cls.batch = fruit_operator_batch.measure()
