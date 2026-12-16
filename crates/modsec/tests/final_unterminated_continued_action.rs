@@ -194,7 +194,7 @@ fn continued_terminal_message_remains_eligible_at_included_file_eof() {
     assert_eq!(matched.messages().len(), 1);
     assert_eq!(
         matched.messages()[0].message.as_deref(),
-        Some("quince-8!#2\"")
+        Some("quince-8!#2\"\n")
     );
 
     let malformed = fixture.0.join("malformed.conf");
