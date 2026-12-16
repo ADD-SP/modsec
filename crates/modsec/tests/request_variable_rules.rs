@@ -111,6 +111,100 @@ fn decoded_path_labels_exclude_query_and_keep_raw_uri_path_distinct() {
 }
 
 #[test]
+fn uri_fragment_is_only_in_raw_caller_fields_not_semantic_scalars() {
+    use modsec::RequestVariables;
+    let raw = b"/menu?fruit=pear#harvest";
+    let req = Request::with_uri(b"GET", raw).with_protocol(b"HTTP/1.1");
+    let value = |name: &[u8]| {
+        RequestVariables::resolve(&req, name).unwrap()[0]
+            .bytes
+            .to_vec()
+    };
+    assert_eq!(value(b"REQUEST_URI"), b"/menu?fruit=pear");
+    assert_eq!(value(b"REQUEST_URI_RAW"), raw);
+    assert_eq!(value(b"REQUEST_URI_PATH"), b"/menu");
+    assert_eq!(value(b"REQUEST_FILENAME"), b"/menu");
+    assert_eq!(value(b"REQUEST_BASENAME"), b"menu");
+    assert_eq!(value(b"QUERY_STRING"), b"fruit=pear");
+    assert_eq!(
+        value(b"REQUEST_LINE"),
+        b"GET /menu?fruit=pear#harvest HTTP/1.1"
+    );
+
+    let rules = Engine.load("SecRuleEngine On\nSecAction \"id:14321,phase:1,pass,nolog,setvar:TX.query=%{QUERY_STRING}\"\nSecRule TX:query \"@streq fruit=pear\" \"id:14323,phase:1,deny,status:420\"\n").unwrap();
+    let mut tx = rules.transaction(req);
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 420,
+            rule_id: 14323
+        }
+    );
+}
+
+#[test]
+fn uri_fragment_projection_is_fresh_across_matching_transactions_and_later_phase() {
+    use modsec::RequestVariables;
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecRequestBodyAccess On\n",
+        "SecAction \"id:14331,phase:1,pass,nolog,setvar:TX.uri=%{REQUEST_URI},setvar:TX.query=%{QUERY_STRING},setvar:TX.filename=%{REQUEST_FILENAME},setvar:TX.leaf=%{REQUEST_BASENAME}\"\n",
+        "SecRule REQUEST_URI \"@streq /menu?fruit=pear\" \"id:14332,phase:1,pass,log,msg:'uri=%{REQUEST_URI};query=%{QUERY_STRING};file=%{REQUEST_FILENAME};leaf=%{REQUEST_BASENAME}'\"\n",
+        "SecRule TX:uri \"@streq /menu?fruit=pear\" \"id:14333,phase:2,deny,status:421\"\n",
+    )).unwrap();
+    for (target, uri, query) in [
+        (
+            &b"/menu?fruit=pear#harvest"[..],
+            &b"/menu?fruit=pear"[..],
+            &b"fruit=pear"[..],
+        ),
+        (
+            &b"/menu?fruit=pear"[..],
+            &b"/menu?fruit=pear"[..],
+            &b"fruit=pear"[..],
+        ),
+        (&b"/menu#harvest"[..], &b"/menu"[..], &b""[..]),
+        (&b"/menu"[..], &b"/menu"[..], &b""[..]),
+    ] {
+        let req = Request::with_uri(b"GET", target).with_protocol(b"HTTP/1.1");
+        let fields = |name: &[u8]| {
+            RequestVariables::resolve(&req, name).unwrap()[0]
+                .bytes
+                .clone()
+        };
+        assert_eq!(fields(b"REQUEST_URI"), uri);
+        assert_eq!(fields(b"QUERY_STRING"), query);
+        assert_eq!(fields(b"REQUEST_FILENAME").as_ref(), b"/menu");
+        assert_eq!(fields(b"REQUEST_BASENAME").as_ref(), b"menu");
+        assert_eq!(fields(b"REQUEST_URI_RAW"), target);
+        assert_eq!(
+            fields(b"REQUEST_LINE"),
+            [b"GET ".as_slice(), target, b" HTTP/1.1"].concat()
+        );
+        let mut tx = rules.transaction(req);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("uri").unwrap(), Some(uri));
+        assert_eq!(tx.tx_get("query").unwrap(), Some(query));
+        assert_eq!(tx.tx_get("filename").unwrap(), Some(&b"/menu"[..]));
+        assert_eq!(tx.tx_get("leaf").unwrap(), Some(&b"menu"[..]));
+        if target == b"/menu?fruit=pear#harvest" {
+            assert_eq!(
+                tx.message_text_bytes(0),
+                Some(&b"uri=/menu?fruit=pear;query=fruit=pear;file=/menu;leaf=menu"[..])
+            );
+        }
+        let expected = if uri == b"/menu?fruit=pear" {
+            Outcome::Deny {
+                status: 421,
+                rule_id: 14333,
+            }
+        } else {
+            Outcome::Continue
+        };
+        assert_eq!(tx.process_request_body().unwrap(), expected);
+    }
+}
+
+#[test]
 fn args_combined_size_is_a_numeric_public_rule_variable() {
     use modsec::Argument;
     let query = [
