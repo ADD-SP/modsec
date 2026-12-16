@@ -39,6 +39,17 @@ fn validate_retained_text(value: &str, line: usize) -> Result<(), LoadError> {
             break;
         };
         let variable = &after_open[..end];
+        // Count selectors are SecRule variable selectors, not scalar macro
+        // references. The native v3.0.17 retained-text parser rejects this
+        // spelling during rule loading (rather than failing on a transaction).
+        // Keep the check at retained-text admission only; direct SecRule
+        // cardinality targets continue through their normal selector parser.
+        if variable.starts_with('&') {
+            return Err(LoadError::new(
+                line,
+                "count selectors are not valid retained-text macro references",
+            ));
+        }
         if variable
             .get(..8)
             .is_some_and(|prefix| prefix.eq_ignore_ascii_case("DURATION"))

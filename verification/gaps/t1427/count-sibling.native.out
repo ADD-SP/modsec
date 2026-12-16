@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 Rules error. File: /tmp/t1427/sibling.conf. Line: 2. Column: 86. Expecting a variable, got:  :  &ARGS}'"

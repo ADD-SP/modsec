@@ -55,3 +55,9 @@ environment.txt 与 license-sources.txt 保存 Rust/Cargo/C++ 版本、标志、
 另行处理 Reviewer 评论 #6363417074 提出的新写法 `%{&REQBODY_ERROR}`。极小的公开 SecLang 探针及两端输出保存在 `delimited-flag-probe.conf` 等文件中。已安装的原生 v3.0.17 在加载时拒绝该规则（原始诊断为 “Expecting a variable, got: &REQBODY_ERROR”）。Rust 接受规则，但执行 `process_request_headers()` 时明确返回 `InvalidMacro("&REQBODY_ERROR")`，并未产生展开/读回值。Rust KAT `delimited_flag_reference_macro_expansion_is_not_the_scalar_readback` 固定此行为；原生对照可用保留的公开 C++17 客户端和配置重现。因此两端均不支持将 `%{&...}` 作为 retained expansion，但失败阶段不同。它与原始证据中受支持的 SecRule selector `&REQBODY_ERROR`（基数）不同。本记录仅说明可用性/行为，不更改 macro 策略，也不声称两端一致。
 
 以上分别回应连续审查意见 #6363291751、#6363340467、#6363417074；最新提出的表达式问题作为独立探针记录，未与原始带分隔符标量读回要求混为一谈。
+
+## 保留元数据文本中的计数选择器（引擎后续修复）
+
+保留的 `delimited-flag-probe.conf` 是 `%{&REQBODY_ERROR}` 与 `%{&REQBODY_PROCESSOR_ERROR}` 出现在 `logdata` 时的公开双端复现：未修改的已安装 v3.0.17 C++17 客户端在加载阶段拒绝规则（`Expecting a variable`）；修复前 Rust 客户端则加载成功，并在请求头处理时以 `InvalidMacro` 失败。Rust 现于保留 `msg`/`logdata` 文本的准入阶段拒绝计数选择器语法，使错误阶段与原生一致。同一验证也涵盖兄弟计数元数据引用 `%{&ARGS}`。这不改变受支持的直接选择器形式（`SecRule &ARGS ...`）、标量引用或普通字面文本。永久回归测试为 `crates/modsec/tests/duration_text_admission.rs::count_references_fail_at_load_only_in_retained_text`。修复前双端原始输出和源文件保持不变；该修复不关闭原有直接标量生命周期差距。
+
+兄弟计数探针 `count-sibling.conf` 在 `msg` 中使用 `%{&ARGS}`；同一已安装公开 C++17 客户端在加载时返回 `Expecting a variable`（原始结果见 `count-sibling.native.out`/`.err`）。
