@@ -31,3 +31,31 @@ fn unrelated_valid_action_fields_are_not_rejected_with_duration_text() {
     ));
     assert!(rules.is_ok(), "{rules:?}");
 }
+
+#[test]
+fn count_references_fail_at_load_only_in_retained_text() {
+    for field in ["msg", "logdata"] {
+        for spelling in ["%{&REQBODY_ERROR}", "%{&ARGS}"] {
+            let rules = format!(
+                "SecRuleEngine On\n{}",
+                rule(field, &format!("prefix {spelling} suffix"))
+            );
+            let error = Engine
+                .load(&rules)
+                .expect_err(&format!("{field}: {spelling}"));
+            assert_eq!(error.kind(), LoadErrorKind::Syntax);
+            assert_eq!(error.line(), 2);
+            assert!(error.to_string().contains("count selectors"));
+        }
+    }
+
+    // Count syntax remains supported at its actual variable-selector boundary.
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRule &ARGS \"@eq 0\" \"id:9983,phase:1,pass,nolog\"\n")
+            .is_ok()
+    );
+    for literal in ["plain &ARGS text", "plain %{ARGS} text"] {
+        assert!(Engine.load(&rule("msg", literal)).is_ok(), "{literal}");
+    }
+}

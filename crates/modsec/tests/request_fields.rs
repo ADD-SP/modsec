@@ -1,4 +1,4 @@
-use modsec::{Argument, Engine, Header, Outcome, Request};
+use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 
 #[test]
 fn unqualified_argument_selectors_preserve_member_identity() {
@@ -3830,16 +3830,16 @@ fn reqbody_error_visibility_preserves_phase_lifecycle_and_body_controls() {
 
 #[test]
 fn delimited_flag_reference_macro_expansion_is_not_the_scalar_readback() {
-    let rules = Engine
+    // Historical pre-fix output is retained under verification/gaps/t1427;
+    // paired native output demonstrated that this fails during loading.
+    let error = Engine
         .load(
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:98250,phase:1,pass,log,msg:'delimited-ref',logdata:'body=[%{&REQBODY_ERROR}];processor=[%{&REQBODY_PROCESSOR_ERROR}]'\n",
         )
-        .expect("Rust accepts this SecLang rule; this is distinct from native behavior");
-    let mut tx = rules.transaction(Request::new("POST"));
-    let error = tx
-        .process_request_headers()
-        .expect_err("unsupported reference macro must fail visibly");
-    assert!(error.to_string().contains("&REQBODY_ERROR"));
+        .expect_err("native v3.0.17 rejects count selectors in retained text at load");
+    assert_eq!(error.kind(), LoadErrorKind::Syntax);
+    assert_eq!(error.line(), 2);
+    assert!(error.to_string().contains("count selectors"));
 }
 
 #[test]
