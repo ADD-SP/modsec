@@ -235,6 +235,12 @@ impl LogicalLine {
     pub(crate) fn reaches_source_eof(&self, source: &str) -> bool {
         self.eof_origin == source.len()
     }
+    /// Return the physical record terminator when this logical record ends at
+    /// its physical boundary (including a final LF or CRLF).
+    pub(crate) fn terminal_ending<'s>(&self, source: &'s str) -> &'s str {
+        let content_end = self.origins.last().map_or(self.start, |offset| offset + 1);
+        source.get(content_end..self.eof_origin).unwrap_or("")
+    }
     /// Whether this logical line was assembled across physical lines.
     pub fn is_continued(&self) -> bool {
         self.origins.windows(2).any(|pair| pair[1] > pair[0] + 1)

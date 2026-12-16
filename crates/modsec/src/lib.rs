@@ -2869,9 +2869,13 @@ impl Engine {
                 ).map_err(|cause| {
                     declaration_parse_error(line, text, cause, &source_map, source_line)
                 })?;
+                let mut actions = update.actions.trim_matches('"').to_owned();
+                if !update.actions.starts_with('"') {
+                    actions.push_str(logical.terminal_ending(source_map.source()));
+                }
                 statements.push(compile::Statement::ActionUpdate {
                     rule_id: update.rule_id,
-                    actions: update.actions.trim_matches('"').to_owned(),
+                    actions,
                     line,
                 });
                 continue;

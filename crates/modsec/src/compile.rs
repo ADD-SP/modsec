@@ -736,7 +736,9 @@ pub(super) fn compile(
                 actions,
                 line,
             } => {
-                let parsed = crate::action_list::parse(&actions)
+                let ending_len = actions.len() - actions.trim_end_matches(['\r', '\n']).len();
+                let ending = &actions[actions.len() - ending_len..];
+                let parsed = crate::action_list::parse(actions.trim_end_matches(['\r', '\n']))
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
                 let mut message = None;
                 let mut severity = None;
@@ -749,7 +751,7 @@ pub(super) fn compile(
                         if value.is_empty() {
                             return Err(LoadError::new(line, "msg requires a non-empty value"));
                         }
-                        message = Some(value.to_owned());
+                        message = Some(format!("{value}{ending}"));
                     } else if entry.name.eq_ignore_ascii_case("severity") {
                         let value = entry.argument.unwrap_or("");
                         severity = Some(match value.to_ascii_lowercase().as_str() {
@@ -783,7 +785,7 @@ pub(super) fn compile(
                         if tag.is_empty() {
                             return Err(LoadError::new(line, "tag requires a non-empty value"));
                         }
-                        updated_tags.push(tag.to_owned());
+                        updated_tags.push(format!("{tag}{ending}"));
                     } else {
                         return Err(LoadError::new(
                             line,
