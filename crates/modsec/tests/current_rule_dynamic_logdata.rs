@@ -78,3 +78,24 @@ fn retained_logdata_treats_rule_message_as_empty_in_projection_context() {
         }
     }
 }
+
+#[test]
+fn unknown_rule_member_in_retained_logdata_expands_empty_without_masking_other_errors() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            r#"SecRule REQUEST_METHOD "@streq PATCH" "id:975940,phase:1,pass,log,msg:'apricot',logdata:'self=%{RULE:unknown}tail'"#,
+            "\n",
+        ))
+        .unwrap();
+
+    for method in ["PATCH", "GET", "PATCH"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        if method == "PATCH" {
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some("self=tail"));
+        } else {
+            assert!(tx.messages().is_empty());
+        }
+    }
+}

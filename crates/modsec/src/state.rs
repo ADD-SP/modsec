@@ -451,6 +451,12 @@ impl TransactionState {
                 rest = &after[end + 1..];
                 continue;
             }
+            if selector.starts_with(b"RULE:") {
+                // Unknown members within the recognized RULE family have
+                // native's empty-value behavior. Do not relax unknown families.
+                rest = &after[end + 1..];
+                continue;
+            }
             // v3.0.17's dictionary selector consumes only through the first
             // closing brace. A nested-looking selector is therefore a
             // literal (missing) collection member, not recursive expansion;
@@ -1402,6 +1408,11 @@ impl TransactionState {
                 || selector.eq_ignore_ascii_case(b"RULE:logdata")
             {
                 // Current-rule metadata selectors are case-sensitive.
+            } else if selector.starts_with(b"RULE:") {
+                // ModSecurity expands an unrecognized member of the RULE
+                // family as an empty value. Keep this scoped to that family:
+                // unknown macro families (and malformed references) remain
+                // errors through the ordinary expansion path below.
             } else if selector == b"DURATION" {
                 let macro_text =
                     String::from_utf8_lossy(&rest[start..start + 2 + end + 1]).into_owned();
