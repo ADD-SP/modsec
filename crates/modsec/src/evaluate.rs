@@ -1234,7 +1234,13 @@ pub(super) fn request_headers(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
-                        None,
+                        if matches!(operator, MethodOperator::String(_)) {
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                        } else {
+                            None
+                        },
                     )?;
                     match value {
                         None => (false, None),
