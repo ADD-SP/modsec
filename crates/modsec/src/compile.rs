@@ -2908,6 +2908,20 @@ pub(super) fn compile(
         .iter()
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
+    // SecAction declarations are unconditional standalone rules. Their phase
+    // scheduling is fixed at declaration time, but the phase's final
+    // SecDefaultAction log choice applies retroactively (unlike action
+    // inheritance, which is intentionally not copied to SecAction).
+    for rule in &mut rules {
+        if matches!(rule.condition, RuleCondition::Always)
+            && !explicit_log_ids.contains(&rule.id)
+            && let Some((default, _)) = phase_defaults
+                .get(rule.phase.saturating_sub(1) as usize)
+                .and_then(Option::as_ref)
+        {
+            rule.log = default.log;
+        }
+    }
     let mut transforms_by_id = std::collections::HashMap::new();
     for (rule_id, transformations, reset_transformations, message, severity, tags, logdata, log) in
         action_updates
