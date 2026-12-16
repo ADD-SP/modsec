@@ -7,3 +7,5 @@
 # New endpoint: git rev-parse HEAD
 # Both commands, sequentially, changing only dependency path:
 cargo run --quiet --manifest-path /tmp/t1808-replay/Cargo.toml -- /tmp/t1808-replay/fixtures/000-review-Log.conf
+
+Replay invocation used a scratch manifest and copied client.rs; it ran sequentially with the identical fixture path, changing only the dependency path from /opt/tasks/T-1807/crates/modsec to /workspace/crates/modsec. Both actual endpoints printed by git rev-parse are recorded above.
