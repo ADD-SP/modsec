@@ -1,0 +1,3 @@
+version=ModSecurity v3.0.17 (Linux)
+load=-1
+error=Rules error. File: /tmp/t1664-study/fixtures/rule-assignment_extra_equals.conf. Line: 2. Column: 158. Expecting an action, got:  =%{RULE:guava}/after',logdata:'assigned=%{TX.fruit}'"

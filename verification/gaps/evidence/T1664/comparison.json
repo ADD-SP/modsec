@@ -1,0 +1,186 @@
+{
+  "action-assignment": {
+    "native_pre_equal": false,
+    "native_post_equal": true
+  },
+  "action-assignment_extra_equals": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-case": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-colon": {
+    "native_pre_equal": false,
+    "native_post_equal": true
+  },
+  "action-dot": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-empty": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-empty_dot": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-empty_macro": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-literal": {
+    "native_pre_equal": true,
+    "native_post_equal": true
+  },
+  "action-method": {
+    "native_pre_equal": true,
+    "native_post_equal": true
+  },
+  "action-msg": {
+    "native_pre_equal": true,
+    "native_post_equal": true
+  },
+  "action-omitted": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-original": {
+    "native_pre_equal": false,
+    "native_post_equal": true
+  },
+  "action-rev": {
+    "native_pre_equal": true,
+    "native_post_equal": true
+  },
+  "action-unclosed_empty": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-unclosed_method": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-unclosed_omitted": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-unclosed_unknown": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-unclosed_wrong": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-unknown": {
+    "native_pre_equal": false,
+    "native_post_equal": true
+  },
+  "action-upper": {
+    "native_pre_equal": false,
+    "native_post_equal": true
+  },
+  "action-wrong_context": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "action-wrong_family": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-assignment": {
+    "native_pre_equal": false,
+    "native_post_equal": true
+  },
+  "rule-assignment_extra_equals": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-case": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-colon": {
+    "native_pre_equal": false,
+    "native_post_equal": true
+  },
+  "rule-dot": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-empty": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-empty_dot": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-empty_macro": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-literal": {
+    "native_pre_equal": true,
+    "native_post_equal": true
+  },
+  "rule-method": {
+    "native_pre_equal": true,
+    "native_post_equal": true
+  },
+  "rule-msg": {
+    "native_pre_equal": true,
+    "native_post_equal": true
+  },
+  "rule-omitted": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-original": {
+    "native_pre_equal": false,
+    "native_post_equal": true
+  },
+  "rule-rev": {
+    "native_pre_equal": true,
+    "native_post_equal": true
+  },
+  "rule-unclosed_empty": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-unclosed_method": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-unclosed_omitted": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-unclosed_unknown": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-unclosed_wrong": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-unknown": {
+    "native_pre_equal": false,
+    "native_post_equal": true
+  },
+  "rule-upper": {
+    "native_pre_equal": false,
+    "native_post_equal": true
+  },
+  "rule-wrong_context": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  },
+  "rule-wrong_family": {
+    "native_pre_equal": false,
+    "native_post_equal": false
+  }
+}
