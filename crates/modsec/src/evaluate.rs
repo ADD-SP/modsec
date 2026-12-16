@@ -253,23 +253,31 @@ fn plural_metadata_match(
     rule: &Rule,
     matched_values: &[(Vec<u8>, Vec<u8>)],
 ) -> Option<(Vec<u8>, Vec<u8>)> {
-    let selectors = conditions(&rule.condition)
-        .next()
-        .and_then(|(condition, _, _, _)| match condition {
-            RuleCondition::RequestVariables { selectors, .. } => Some(selectors),
-            _ => None,
-        });
-    selectors
-        .into_iter()
-        .flatten()
-        .flat_map(|selector| selector.split('|'))
-        .find_map(|selector| {
-            matched_values
-                .iter()
-                .find(|(_, name)| name.eq_ignore_ascii_case(selector.as_bytes()))
-                .cloned()
+    let names = matched_values
+        .iter()
+        .map(|(_, name)| name.as_slice())
+        .collect::<Vec<_>>();
+    crate::variables::collection_indices(&names)
+        .and_then(|order| order.first().and_then(|index| matched_values.get(*index)))
+        .cloned()
+        .or_else(|| {
+            conditions(&rule.condition)
+                .next()
+                .and_then(|(condition, _, _, _)| match condition {
+                    RuleCondition::RequestVariables { selectors, .. } => Some(selectors),
+                    _ => None,
+                })
+                .into_iter()
+                .flatten()
+                .flat_map(|selector| selector.split('|'))
+                .find_map(|selector| {
+                    matched_values
+                        .iter()
+                        .find(|(_, name)| name.eq_ignore_ascii_case(selector.as_bytes()))
+                        .cloned()
+                })
+                .or_else(|| matched_values.first().cloned())
         })
-        .or_else(|| matched_values.first().cloned())
 }
 
 fn has_explicit_target_union(rule: &Rule) -> bool {
