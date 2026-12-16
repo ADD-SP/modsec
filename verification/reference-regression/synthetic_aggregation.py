@@ -3,9 +3,29 @@
 This module never invokes a producer and deliberately marks its output synthetic.
 """
 from dataclasses import dataclass
+import copy
 
 from stage_projection import project_pair
 from inventory_report import assemble_summary
+
+
+def _snapshot(value):
+    """Accept JSON-like values only, copying containers at capture time."""
+    if value is None or type(value) in (str, int, float, bool):
+        return value
+    if isinstance(value, dict) and all(type(k) is str for k in value):
+        return tuple((k, _snapshot(v)) for k, v in value.items())
+    if isinstance(value, (tuple, list)):
+        return tuple(_snapshot(v) for v in value)
+    raise ValueError("synthetic_value_not_json_like")
+
+
+def _thaw(value):
+    if isinstance(value, tuple):
+        if all(isinstance(x, tuple) and len(x) == 2 and type(x[0]) is str for x in value):
+            return {k: _thaw(v) for k, v in value}
+        return [_thaw(v) for v in value]
+    return copy.deepcopy(value)
 
 
 @dataclass(frozen=True)
@@ -18,37 +38,58 @@ class SyntheticPosition:
     source_index: int
     fields: tuple[tuple[str, object], ...]
     reliable: bool = True
+    stages: tuple[tuple[str, str, tuple[tuple[str, object], ...]], ...] = ()
+
+    def __post_init__(self):
+        object.__setattr__(self, "fields", tuple((k, _snapshot(v)) for k, v in self.fields))
+        object.__setattr__(self, "stages", tuple(
+            (stage, transaction, tuple((k, _snapshot(v)) for k, v in values))
+            for stage, transaction, values in self.stages))
 
 
 def compare_position(admission, declaration, native, rust, fields):
-    """Compare only a paired retained receipt and exactly bound supplied data."""
+    """Compare supplied observations only when caller declaration binds each side."""
     if not admission.paired:
         raise ValueError("receipt_not_admitted")
     identity = admission.receipt.identity
-    for item in (native, rust):
-        if (item.path, item.digest, item.ordinal) != (identity.path, identity.digest, identity.ordinal):
-            raise ValueError("synthetic_identity_mismatch")
-        if item.source_index < 0:
-            raise ValueError("invalid_source_index")
-    if (native.stage != rust.stage or native.transaction != rust.transaction
-            or native.source_index != rust.source_index):
-        raise ValueError("synthetic_stage_binding_mismatch")
     common = {"suite": "synthetic-fruit", "revision": "hand-authored", "root": "synthetic",
               "relative_path": identity.path, "source_sha256": identity.digest,
-              "ordinal": identity.ordinal, "base": "synthetic", "stage": native.stage,
-              "transaction": native.transaction}
+              "ordinal": identity.ordinal, "base": "synthetic"}
+    if not isinstance(declaration, dict) or any(declaration.get(k) != v for k, v in common.items()):
+        raise ValueError("synthetic_declaration_identity_mismatch")
     def record(item, side):
-        stage = {"stage": item.stage, "transaction": item.transaction,
-                 **dict(item.fields)}
+        if (item.path, item.digest, item.ordinal) != (identity.path, identity.digest, identity.ordinal):
+            raise ValueError("synthetic_identity_mismatch")
+        if type(item.source_index) is not int or item.source_index < 0:
+            raise ValueError("invalid_source_index")
+        stage_rows = [(item.stage, item.transaction, item.fields), *item.stages]
+        payload = [{"stage": s, "transaction": t, **dict((k, _thaw(v)) for k, v in values)}
+                   for s, t, values in stage_rows]
+        selected = stage_rows[item.source_index] if item.source_index < len(stage_rows) else None
+        if selected is None:
+            raise ValueError("synthetic_source_index_missing")
         section = "observation" if side == "native" else "actual"
-        return {**common, "reliability": "reliable" if item.reliable else "unreliable",
-                section: {"stages": [stage]}, "assertion": None, "assertions": []}
-    declaration = {**common, "bindings": {
-        "native": {"ordinal": identity.ordinal, "stage": native.stage,
-                   "transaction": native.transaction, "source_index": 0},
-        "rust": {"ordinal": identity.ordinal, "stage": rust.stage,
-                 "transaction": rust.transaction, "source_index": 0}}}
-    result = project_pair(record(native, "native"), record(rust, "rust"), declaration, fields)
+        row = {**common, "stage": selected[0], "transaction": selected[1],
+               "reliability": "reliable" if item.reliable else "unreliable",
+               section: {"stages": payload}, "assertion": None, "assertions": []}
+        return row
+    nrow, rrow = record(native, "native"), record(rust, "rust")
+    if (native.stage, native.transaction) != (rust.stage, rust.transaction):
+        raise ValueError("synthetic_stage_binding_mismatch")
+    bindings = declaration.get("bindings")
+    if not isinstance(bindings, dict):
+        raise ValueError("synthetic_bindings_missing")
+    for side, item in (("native", native), ("rust", rust)):
+        binding = bindings.get(side)
+        if not isinstance(binding, dict) or binding != {
+                "ordinal": item.ordinal, "stage": item.stage, "transaction": item.transaction,
+                "source_index": item.source_index}:
+            raise ValueError("synthetic_binding_mismatch")
+    declared_stage = bindings["native"]["stage"]
+    declared_transaction = bindings["native"]["transaction"]
+    projection_declaration = {**common, "stage": declared_stage, "transaction": declared_transaction,
+                              "bindings": bindings}
+    result = project_pair(nrow, rrow, projection_declaration, fields)
     result.update({"mode": "synthetic_data_only", "official_compatibility_claim": False,
                    "receipt_is_execution_evidence": False})
     return result
