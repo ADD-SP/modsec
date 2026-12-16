@@ -323,6 +323,25 @@ mod tests {
     }
 
     #[test]
+    fn retained_extents_use_actual_members_across_distinct_chain_lengths() {
+        let source = concat!(
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:712001,phase:1,chain,pass\"\n",
+            "SecRule REQUEST_URI \"@contains /apple\" \"chain\"\n",
+            "SecRule REQUEST_URI \"@contains /pear\" \"\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:712002,phase:1,chain,pass\"\n",
+            "SecRule REQUEST_URI \"@contains /plum\" \"\"\n",
+            "SecAction \"id:712003,phase:1,pass\"\n",
+        );
+        let (_rules, summary) = summarize(source).unwrap();
+        assert_eq!(summary.by_phase[1], 3);
+        assert_eq!(summary.chains, 2);
+        assert_eq!(summary.chain_members.get(&3), Some(&1));
+        assert_eq!(summary.chain_members.get(&2), Some(&1));
+        assert_eq!(summary.members, 6);
+        assert_eq!(summary.standalone_groups, 1);
+    }
+
+    #[test]
     fn malformed_input_returns_a_load_error() {
         assert!(summarize("SecDefinitelyNotARealDirective value").is_err());
     }
