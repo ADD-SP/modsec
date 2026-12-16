@@ -428,6 +428,46 @@ fn reports_redirect_decision_variant() {
 }
 
 #[test]
+fn phase_four_reprocessing_is_opt_in_and_reuses_borrowed_body() {
+    let body = b"apple";
+    let rules = Engine.load("SecRuleEngine On\nSecResponseBodyAccess On\nSecRule RESPONSE_BODY \"@streq apple\" \"id:810,phase:4,pass,setvar:tx.fruit_count=+1\"\nSecRule TX:fruit_count \"@eq 2\" \"id:811,phase:4,pass,msg:'fruit twice'\"\nSecRule TX:fruit_count \"@eq 1\" \"id:812,phase:5,pass,msg:'fruit once'\"").unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_response_body(body));
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.readback(b"TX:fruit_count").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"1"
+    );
+    assert_eq!(
+        tx.process_response_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.readback(b"TX:fruit_count").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"1"
+    );
+    assert_eq!(
+        tx.reprocess_response_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.readback(b"TX:fruit_count").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"2"
+    );
+    assert_eq!(tx.response_body(), Some(&body[..]));
+    assert_eq!(tx.process_logging().unwrap(), modsec::Outcome::Continue);
+    assert!(tx.messages().iter().any(|m| m.rule_id == 811));
+}
+
+#[test]
 fn response_body_and_logging_calls_have_independent_ordinals_and_legacy_events() {
     let events = Both::default();
     let rules = Engine.load("SecRuleEngine On\nSecResponseBodyAccess On\nSecRule RESPONSE_BODY \"@streq apple\" \"id:804,phase:4,deny,status:403\"\nSecRule RESPONSE_BODY \"@streq pear\" \"id:805,phase:5,deny,status:403\"\n")

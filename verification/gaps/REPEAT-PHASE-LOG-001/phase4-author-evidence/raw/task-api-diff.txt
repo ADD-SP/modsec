@@ -1,0 +1,23 @@
+diff --git a/crates/modsec/src/lib.rs b/crates/modsec/src/lib.rs
+index fc875fb6..eb1354d9 100644
+--- a/crates/modsec/src/lib.rs
++++ b/crates/modsec/src/lib.rs
+@@ -5514,6 +5514,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
+         result
+     }
+ 
++    /// Explicitly re-evaluate phase 4 against the transaction's existing
++    /// immutable response inputs. Ordinary phase calls remain once-only.
++    /// This is intended for hosts that deliberately invoke the corresponding
++    /// native phase entry point more than once; response attachments stay closed.
++    pub fn reprocess_response_body(&mut self) -> Result<Outcome, TransactionError> {
++        let was_processed = self.response_body_processed;
++        self.response_body_processed = false;
++        let result = self.process_response_body();
++        self.response_body_processed |= was_processed;
++        result
++    }
++
+     fn process_response_body_inner(&mut self) -> Result<Outcome, TransactionError> {
+         if self.processing_failed {
+             return Err(TransactionError::State(
