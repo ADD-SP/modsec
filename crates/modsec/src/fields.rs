@@ -445,6 +445,25 @@ impl<'a> Request<'a> {
         self.response_headers
     }
 
+    /// Return the effective response media-type token used by scalar
+    /// `RESPONSE_CONTENT_TYPE` resolution. Duplicate header collection
+    /// members remain available through `response_headers`; the scalar uses
+    /// the last matching field, as does the v3.0.17 public transaction API.
+    pub(crate) fn response_content_type(&self) -> Option<&'a [u8]> {
+        self.response_headers.and_then(|headers| {
+            headers
+                .iter()
+                .rfind(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                .map(|header| {
+                    header
+                        .value
+                        .split(|byte| *byte == b';')
+                        .next()
+                        .unwrap_or_default()
+                })
+        })
+    }
+
     /// Response body bytes, or `None` when not supplied.
     pub fn response_body(&self) -> Option<&'a [u8]> {
         self.response_body
