@@ -1,0 +1,15 @@
+{
+  "files": 96,
+  "native_accept": 66,
+  "rust_accept": 60,
+  "load_equal": 90,
+  "metadata_equal_both_accept": 60,
+  "metadata_difference_both_accept": 0,
+  "rust_transactions": 180
+}
+fixtures/bare-repeated-msg-crlf.conf load_equal False metadata_equal None
+fixtures/bare-repeated-msg-lf.conf load_equal False metadata_equal None
+fixtures/bare-repeated-msg-noeol.conf load_equal False metadata_equal None
+fixtures/bare-repeated-tag-crlf.conf load_equal False metadata_equal None
+fixtures/bare-repeated-tag-lf.conf load_equal False metadata_equal None
+fixtures/bare-repeated-tag-noeol.conf load_equal False metadata_equal None
