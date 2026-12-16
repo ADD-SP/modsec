@@ -168,3 +168,23 @@ fn memory_roots_expand_same_child_spelling_from_each_explicit_base_in_order() {
     assert!(Engine.load_with_sources_and_includes(&reversed).is_ok());
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn memory_root_include_empty_single_missing_invalid_and_origin_controls() {
+    use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    let dir = std::env::temp_dir().join(format!("modsec-memory-root-controls-{}", SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos()));
+    fs::create_dir_all(&dir).unwrap();
+    let roots: Vec<(&str, std::path::PathBuf)> = Vec::new();
+    assert!(Engine.load_with_sources_and_includes(&roots).is_ok());
+    let one = [("SecRuleEngine On\n", dir.join("single.conf"))];
+    assert!(Engine.load_with_sources_and_includes(&one).is_ok());
+
+    let missing = [("Include missing.conf\n", dir.join("root.conf"))];
+    assert!(matches!(Engine.load_with_sources_and_includes(&missing), Err(SourceError::Io { ref path, .. }) if path.ends_with("missing.conf")));
+    fs::write(dir.join("invalid.conf"), "NotASecDirective value\n").unwrap();
+    let invalid = [("Include invalid.conf\n", dir.join("root.conf"))];
+    assert!(matches!(Engine.load_with_sources_and_includes(&invalid), Err(SourceError::RuleAt { ref path, .. }) if path.ends_with("invalid.conf")));
+    let bad_root = [("NotASecDirective value\n", dir.join("typed-root.conf"))];
+    assert!(matches!(Engine.load_with_sources_and_includes(&bad_root), Err(SourceError::RuleAt { ref path, .. }) if path.ends_with("typed-root.conf")));
+    fs::remove_dir_all(dir).unwrap();
+}
