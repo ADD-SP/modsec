@@ -1,0 +1,4 @@
+version=ModSecurity v3.0.17 (Linux)
+load=rejected
+load-count=-1
+error=Rules error. File: /tmp/t1656-paired/fixtures/action-last-rhs-original.conf. Line: 5. Column: 126. Expecting an action, got:  =lychee'"
