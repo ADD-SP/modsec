@@ -20,6 +20,6 @@ fn registered_scalar_variable_is_available_in_retained_logdata() {
         &config,
     ).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Pass);
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.messages()[0].logdata.as_deref(), Some("fruit=pear"));
 }
