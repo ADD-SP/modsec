@@ -1,11 +1,11 @@
-# Exact-fixture public API replay
+# Paired public Rust replay: retained native Log fixture
 
-Actual public Rust consumer in `client.rs`; both runs read the same physical `fixture.conf` (SHA-256 `a584939d5e3c0e5ee5559ab7192de7d3e6b597ee11db670c9e0092a8514bd6ed`). Old checkout endpoint was printed programmatically as `1ea7a2698df212c8b26103a1d5bf4cb515a726e3` (`/opt/tasks/T-1807`); current PR endpoint was `d3107617b339816996ea9aa0743f9d6b91264f51` (`/workspace`). The fixture is a synthetic ordinary fruit-label SecRule matching PUT, with mixed-case `LoG`, and `msg`/`logdata` labels. It is not claimed byte-identical to the unavailable original public review fixture.
+The public Rust consumer is `client.rs`. Both executions read the same physical fixture, extracted unchanged from the retained native capture at `../native-capture.tar.gz` (`fixtures/000-review-Log.conf`; SHA-256 `b960530f4f99660dedf3b1cd52b94967c2605616bee046be68766b0a34330c34`). The fixture contains a synthetic ordinary fruit-label SecRule matching PUT, with `Log`, `msg:'case lychee'`, and `logdata:'crate=salak'`. This is not a security scenario.
 
-Commands (from repository root; manifest dependency path switched only):
+The old endpoint was programmatically printed from `/opt/tasks/T-1807`: `1ea7a2698df212c8b26103a1d5bf4cb515a726e3`. The new PR checkout endpoint printed from `/workspace`: `4bab40accf9e19c7c3eae0bd91d4549e81d627ff`. The same standalone Cargo client and manifest were used, changing only the `modsec` dependency path; exact command form:
 
 ```
-cargo run --quiet --manifest-path /tmp/logclient/Cargo.toml -- /tmp/logclient/fixture.conf
+cargo run --quiet --manifest-path /tmp/t1808-replay/Cargo.toml -- /tmp/t1808-replay/fixtures/000-review-Log.conf
 ```
 
-Old endpoint rejected `LoG` as unsupported. Current endpoint loaded; independent fresh transactions yielded the message on matching PUTs and none on PATCH. Scope is this one loading and request-header behavior; it does not establish comprehensive v3.0.17 compatibility, update-action semantics, all flag spellings, or full cross-version parity. Raw outputs are adjacent. Author-side reproduction, not independent review. Native v3.0.17 was not part of this specific replay; prior retained native capture is separate evidence. Test command `cargo test -p modsec --test log_flag_case --locked` passed 5/5 at current endpoint.
+`commands.txt` records extraction, dependency-path values, commands, and fixture hash. `raw-results.txt` preserves both runs. Old Rust rejected `Log` as unsupported; current Rust loaded and returned the message on both fresh PUT transactions and none on intervening PATCH. This establishes only the observed loading/request-header behavior for this one retained fixture and those methods. The fixture was previously captured from native v3.0.17, but this Rust replay itself does not execute native; it is not a fresh native-vs-Rust parity run. It does not establish `nolog`, arbitrary flag capitalization, SecAction/update semantics, ordering combinations, broad compatibility, or equivalence to any differently spelled review fixture.

@@ -1,0 +1,9 @@
+# Fixture was copied without modification from the retained capture:
+# tar -xOzf verification/gaps/ACTION-LOG-FLAG-CASE-001/native-capture.tar.gz ./fixtures/000-review-Log.conf > /tmp/t1808-replay/fixtures/000-review-Log.conf
+# sha256sum: b960530f4f99660dedf3b1cd52b94967c2605616bee046be68766b0a34330c34
+# Old dependency path: /opt/tasks/T-1807/crates/modsec
+# Old endpoint: git -C /opt/tasks/T-1807 rev-parse HEAD
+# New dependency path: /workspace/crates/modsec
+# New endpoint: git rev-parse HEAD
+# Both commands, sequentially, changing only dependency path:
+cargo run --quiet --manifest-path /tmp/t1808-replay/Cargo.toml -- /tmp/t1808-replay/fixtures/000-review-Log.conf
