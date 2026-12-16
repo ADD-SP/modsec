@@ -481,6 +481,34 @@ class RustProducerAdapterTests(unittest.TestCase):
         self.assertEqual(out["native"]["assertion"],"failed")
         self.assertEqual(out["rust"]["assertion"],[{"disposition":"failed"}])
 
+    def test_both_batch_producers_keep_expected_and_actual_verdicts_out_of_measurements(self):
+        from stage_projection import adapt_rust_batch, adapt_native_batch, RUST_BATCH_SCHEMA, NATIVE_BATCH_SCHEMA
+        nrec = {"source_root":"/synthetic", "relative_path":"fruit.json", "source_sha256":"a"*64,
+                "ordinal":0, "execution":"child_result_valid", "child_exit_code":0,
+                "http_assertion":{"disposition":"mismatch","actual":451},
+                "expected_assertions":{"status":{"expected":452,"disposition":"mismatch"}},
+                "assertions":{"status":{"actual":451,"disposition":"mismatch"}},
+                "observation":{"stages":[{"stage":"request_headers","status":451,"intervention":True}],"phase_calls":phase_call_ledger()}}
+        nman={"producer_schema":NATIVE_BATCH_SCHEMA,"suite":"synthetic-fruit","revision":"r1","base":"n","raw_reference":"fruit","source_root":"/synthetic","relative_path":"fruit.json","source_sha256":"a"*64,"ordinal":0,"stage_bindings":[{"source_index":0,"source_stage":"request_headers","stage":"headers","transaction":"pear-tx"}]}
+        rrec={"root":"/synthetic","path":"fruit.json","source_file_sha256":"a"*64,"ordinal":0,
+              "disposition":"all_phases_observed_incomplete","expected":{"status":452},
+              "assertions":[{"field":"status","expected":452,"actual":453,"disposition":"mismatch"}],
+              "actual":{"stages":[{"stage":"request_headers","status":453}]}}
+        rman={"producer_schema":RUST_BATCH_SCHEMA,"suite":"synthetic-fruit","revision":"r1","base":"r","raw_reference":"fruit","root":"/synthetic","relative_path":"fruit.json","source_sha256":"a"*64,"ordinal":0,"stage_bindings":[{"source_index":0,"source_stage":"request_headers","stage":"headers","transaction":"pear-tx"}]}
+        n=adapt_native_batch(nrec,nman); r=adapt_rust_batch(rrec,rman)
+        self.assertEqual(n["actual"]["stages"][0]["status"],451)
+        self.assertEqual(r["actual"]["stages"][0]["status"],453)
+        self.assertEqual(n["assertion"],nrec["http_assertion"])
+        self.assertEqual(n["expected_assertions"],nrec["expected_assertions"])
+        self.assertEqual(n["assertions"],nrec["assertions"])
+        self.assertEqual(r["assertion"],rrec["assertions"])
+        self.assertEqual(r["original"]["expected"],{"status":452})
+        # Mutating verdict data cannot rewrite raw measured stages.
+        rrec["assertions"][0]["actual"] = 999
+        self.assertEqual(r["actual"]["stages"][0]["status"],453)
+        nrec["http_assertion"]["actual"] = 999
+        self.assertEqual(n["actual"]["stages"][0]["status"],451)
+
     def test_producer_to_projection_changed_hash_wrong_ordinal_and_unavailable(self):
         from stage_projection import (adapt_rust_batch, adapt_native_batch,
                                       RUST_BATCH_SCHEMA, NATIVE_BATCH_SCHEMA)
