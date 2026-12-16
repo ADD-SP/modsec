@@ -294,4 +294,48 @@ fn bare_header_name_macros_project_first_name_into_retained_text() {
             .iter()
             .any(|m| m.message.as_deref() == Some("res="))
     );
+
+    // Each transaction gets an independent snapshot. This asserts ordinary text
+    // interpolation only; it does not assert selector candidate ordering.
+    let reversed_req = [
+        Header {
+            name: b"X-Second",
+            value: b"b",
+        },
+        Header {
+            name: b"X-First",
+            value: b"a",
+        },
+    ];
+    let mut reversed = rules.transaction(Request::new("GET").with_headers(&reversed_req));
+    assert_eq!(
+        reversed.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        reversed.messages()[0].message.as_deref(),
+        Some("req=X-Second")
+    );
+    assert_eq!(
+        reversed.message_logdata_bytes(0),
+        Some(b"req=X-Second".as_slice())
+    );
+
+    let fresh_req = [
+        Header {
+            name: b"X-Fresh",
+            value: b"one",
+        },
+        Header {
+            name: b"X-Later",
+            value: b"two",
+        },
+    ];
+    let mut fresh = rules.transaction(Request::new("GET").with_headers(&fresh_req));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.messages()[0].message.as_deref(), Some("req=X-Fresh"));
+    assert_eq!(
+        fresh.message_logdata_bytes(0),
+        Some(b"req=X-Fresh".as_slice())
+    );
 }
