@@ -564,8 +564,11 @@ fn automatic_query_and_explicit_host_form_aggregate_readback_survives_phases_and
         "SecRule ARGS:fruit \"@streq pear\" \"id:91330,phase:2,pass,log,msg:'query'\"\n",
         "SecRule ARGS:fruit \"@streq apple\" \"id:91331,phase:2,pass,log,msg:'host'\"\n",
         "SecRule ARGS:fruit \"@streq plum\" \"id:91332,phase:2,pass,log,msg:'host duplicate'\"\n",
+        "SecRule ARGS \"@contains plum\" \"id:91335,phase:2,pass,log,msg:'aggregate host'\"\n",
         "SecAction \"id:91333,phase:2,pass,nolog,setvar:TX.phase2=%{ARGS:fruit}\"\n",
         "SecRule TX:phase2 \"@streq plum\" \"id:91334,phase:5,pass,log,msg:'phase5'\"\n",
+        "SecRule ARGS:fruit \"@streq plum\" \"id:91336,phase:5,pass,log,msg:'phase5 host'\"\n",
+        "SecRule ARGS \"@contains plum\" \"id:91337,phase:5,pass,log,msg:'phase5 aggregate host'\"\n",
     )).unwrap();
 
     for _ in 0..2 {
@@ -578,7 +581,7 @@ fn automatic_query_and_explicit_host_form_aggregate_readback_survives_phases_and
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
         let phase2_ids = tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>();
-        assert_eq!(phase2_ids, [91330, 91331, 91332]);
+        assert_eq!(phase2_ids, [91330, 91331, 91332, 91335]);
         for selector in [
             b"ARGS".as_slice(),
             b"ARGS:fruit",
@@ -597,7 +600,7 @@ fn automatic_query_and_explicit_host_form_aggregate_readback_survives_phases_and
         tx.process_logging().unwrap();
         assert_eq!(
             tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-            [91330, 91331, 91332, 91334]
+            [91330, 91331, 91332, 91335, 91334, 91336, 91337]
         );
         assert!(matches!(
             tx.readback(b"NOT_A_SELECTOR"),
