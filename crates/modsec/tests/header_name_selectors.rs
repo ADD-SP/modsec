@@ -165,7 +165,7 @@ fn keyed_response_header_name_macro_is_retained_and_assignable_only_in_phase_thr
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule RESPONSE_HEADERS_NAMES:x-fRuIt \"@streq X-FRUIT\" \"id:63808,phase:3,pass,log,msg:'response name',logdata:'name=%{RESPONSE_HEADERS_NAMES:X-Fruit}',setvar:TX.response_name=%{RESPONSE_HEADERS_NAMES:X-Fruit}\"\n",
+            "SecRule RESPONSE_HEADERS_NAMES:x-fRuIt \"@streq X-FRUIT\" \"id:63808,phase:3,pass,log,msg:'response=%{RESPONSE_HEADERS_NAMES:X-Fruit}',logdata:'name=%{RESPONSE_HEADERS_NAMES:X-Fruit}',setvar:TX.response_name=%{RESPONSE_HEADERS_NAMES:X-Fruit}\"\n",
             "SecRule TX:response_name \"@streq X-FRUIT\" \"id:63809,phase:3,pass,logdata:'tx=%{TX.response_name}'\"\n",
         ))
         .unwrap();
@@ -182,6 +182,10 @@ fn keyed_response_header_name_macro_is_retained_and_assignable_only_in_phase_thr
     assert_eq!(hit.process_response_headers().unwrap(), Outcome::Continue);
     assert_eq!(hit.messages().len(), 2);
     assert_eq!(hit.messages()[0].rule_id, 63808);
+    assert_eq!(
+        hit.messages()[0].message.as_deref(),
+        Some("response=X-FRUIT")
+    );
     assert_eq!(
         hit.message_logdata_bytes(0),
         Some(b"name=X-FRUIT".as_slice())
