@@ -2135,7 +2135,11 @@ pub(super) fn compile(
                     let custom_excluded = targets
                         .iter()
                         .filter(|t| {
-                            t.excluded && variables.get(&t.variable.to_ascii_uppercase()).is_some()
+                            t.excluded
+                                && !crate::variables::supports_name(
+                                    &t.variable.to_ascii_uppercase(),
+                                )
+                                && variables.get(&t.variable.to_ascii_uppercase()).is_some()
                         })
                         .collect::<Vec<_>>();
                     if !custom_excluded.is_empty() {
@@ -2151,7 +2155,9 @@ pub(super) fn compile(
                             || targets
                                 .iter()
                                 .any(|t| !t.variable.eq_ignore_ascii_case(&family))
-                            || custom_excluded[0].selector.is_none()
+                            || custom_excluded
+                                .iter()
+                                .any(|target| target.selector.is_none())
                         {
                             return Err(LoadError::unsupported(
                                 line,
@@ -2405,10 +2411,41 @@ pub(super) fn compile(
                                         | "ARGS_GET_NAMES"
                                         | "ARGS_POST_NAMES"
                                         | "REQUEST_COOKIES"
-                                ) && targets.iter().any(|excluded| {
-                                    excluded.excluded
-                                        && excluded.variable.eq_ignore_ascii_case(t.variable)
-                                }) && variables.get(&t.variable.to_ascii_uppercase()).is_none()
+                                ) && (t.excluded
+                                    || targets.iter().any(|excluded| {
+                                        excluded.excluded
+                                            && excluded.variable.eq_ignore_ascii_case(t.variable)
+                                            && (excluded.selector.is_none()
+                                                || excluded.selector.is_some_and(|key| {
+                                                    t.selector.is_some_and(|positive| {
+                                                        positive
+                                                            .trim_matches(['\'', '"'])
+                                                            .eq_ignore_ascii_case(
+                                                                key.trim_matches(['\'', '"']),
+                                                            )
+                                                    })
+                                                }))
+                                    })
+                                    || (!crate::variables::supports_name(
+                                        &t.variable.to_ascii_uppercase(),
+                                    ) && variables
+                                        .get(&t.variable.to_ascii_uppercase())
+                                        .is_some()
+                                        && targets.iter().any(|excluded| {
+                                            excluded.excluded
+                                                && excluded
+                                                    .variable
+                                                    .eq_ignore_ascii_case(t.variable)
+                                                && excluded.selector.is_some_and(|key| {
+                                                    t.selector.is_some_and(|positive| {
+                                                        positive
+                                                            .trim_matches(['\'', '"'])
+                                                            .eq_ignore_ascii_case(
+                                                                key.trim_matches(['\'', '"']),
+                                                            )
+                                                    })
+                                                })
+                                        })))
                                 {
                                     String::new()
                                 } else {
