@@ -370,3 +370,70 @@ fn keyed_union_plural_value_and_name_projection_are_independent_of_scalar_match(
         Some("copy=REQUEST_HEADERS:X-Fruit-Kiwi|kiwi")
     );
 }
+
+#[test]
+fn native_three_label_fixture_matches_public_plural_readback_controls() {
+    const CONFIG: &str =
+        include_str!("../../../verification/gaps/T1576-native/target-order-matrix/triple-abc.conf");
+    let rules = Engine.load(CONFIG).unwrap();
+    for reverse in [false, true] {
+        for mode in ["both", "only-kiwi", "only-papaya", "miss", "absent", "both"] {
+            let fruits = [
+                (b"X-Kiwi".as_slice(), b"kiwi".as_slice()),
+                (b"X-Papaya".as_slice(), b"papaya".as_slice()),
+                (b"X-Mango".as_slice(), b"mango".as_slice()),
+            ];
+            let headers: Vec<_> = if mode == "absent" {
+                Vec::new()
+            } else {
+                let mut selected: Vec<_> = fruits
+                    .iter()
+                    .map(|(name, value)| {
+                        let value = match mode {
+                            "both" => *value,
+                            "only-kiwi" if *name == b"X-Kiwi" => *value,
+                            "only-papaya" if *name == b"X-Papaya" => *value,
+                            _ => b"pear",
+                        };
+                        Header { name, value }
+                    })
+                    .collect();
+                if reverse {
+                    selected.reverse();
+                }
+                selected
+            };
+            let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            if mode == "both" {
+                assert_eq!(tx.messages().len(), 2);
+                let first = "sn=REQUEST_HEADERS:X-Mango;pn=REQUEST_HEADERS:X-Kiwi;sv=mango;pv=kiwi";
+                let second = "sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Mango;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=mango;copy_pv=kiwi";
+                assert_eq!(tx.messages()[0].message.as_deref(), Some(first));
+                assert_eq!(tx.messages()[0].logdata.as_deref(), Some(first));
+                assert_eq!(tx.messages()[1].message.as_deref(), Some(second));
+                assert_eq!(tx.messages()[1].logdata.as_deref(), Some(second));
+            } else if mode == "only-kiwi" || mode == "only-papaya" {
+                assert_eq!(tx.messages().len(), 2);
+                let (name, value) = if mode == "only-kiwi" {
+                    ("REQUEST_HEADERS:X-Kiwi", "kiwi")
+                } else {
+                    ("REQUEST_HEADERS:X-Papaya", "papaya")
+                };
+                let first = format!("sn={name};pn={name};sv={value};pv={value}");
+                let second = format!(
+                    "sn=;pn=;sv=;pv=;copy_sn={name};copy_pn={name};copy_sv={value};copy_pv={value}"
+                );
+                assert_eq!(tx.messages()[0].message.as_deref(), Some(first.as_str()));
+                assert_eq!(tx.messages()[0].logdata.as_deref(), Some(first.as_str()));
+                assert_eq!(tx.messages()[1].message.as_deref(), Some(second.as_str()));
+                assert_eq!(tx.messages()[1].logdata.as_deref(), Some(second.as_str()));
+            } else {
+                assert_eq!(tx.messages().len(), 1);
+                let empty = "sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=";
+                assert_eq!(tx.messages()[0].message.as_deref(), Some(empty));
+                assert_eq!(tx.messages()[0].logdata.as_deref(), Some(empty));
+            }
+        }
+    }
+}
