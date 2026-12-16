@@ -1,5 +1,5 @@
    Compiling modsec v0.1.0 (/tmp/t1709-prior/crates/modsec)
-    Finished `test` profile [unoptimized] target(s) in 2.08s
+    Finished `test` profile [unoptimized] target(s) in 0.54s
      Running tests/final_unterminated_continued_action.rs (/tmp/t1709-prior-target/debug/build/modsec/bba5a6f25277410a/out/final_unterminated_continued_action-bba5a6f25277410a)
 
 running 1 test
@@ -9,14 +9,14 @@ failures:
 
 ---- continued_terminal_messages_match_for_file_and_memory_eof_endings stdout ----
 
-thread 'continued_terminal_messages_match_for_file_and_memory_eof_endings' (29893) panicked at crates/modsec/tests/final_unterminated_continued_action.rs:100:25:
-continued file rule loads for "quince-8!#2", prefix="\n", ending="": /tmp/modsec-final-action-29892-1797412553166983592/rules.conf: line 5: invalid action list
+thread 'continued_terminal_messages_match_for_file_and_memory_eof_endings' (35734) panicked at crates/modsec/tests/final_unterminated_continued_action.rs:105:25:
+continued file rule loads for "quince-8!#2", prefix="\n", ending="": /tmp/modsec-final-action-35733-1797412996657247075/rules.conf: line 5: invalid action list
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 
 
 failures:
     continued_terminal_messages_match_for_file_and_memory_eof_endings
 
-test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.01s
 
 error: test failed, to rerun pass `-p modsec --test final_unterminated_continued_action`

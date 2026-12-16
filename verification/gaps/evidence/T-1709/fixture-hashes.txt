@@ -1,3 +1,9 @@
+46e821a9de680ee9f348d4b30a57c74c75dd047f0efe1f2231343dc77bd242c7  verification/gaps/evidence/T-1709/fixtures/continued-guava,durian-p1-e0.conf
+fb17ffdf060b20bce0b6399f528645d62b32b2f1400db3a940d382a309ed3e7f  verification/gaps/evidence/T-1709/fixtures/continued-guava,durian-p1-e1.conf
+0b41c838f808c2c2d8ecfbe3515eb9ea9a06bacfdb6dc9c17011eb212c76d7a3  verification/gaps/evidence/T-1709/fixtures/continued-guava,durian-p1-e2.conf
+bcc33c22cac4f998ebfa728ac52e8d0e4540d7158dee95f0e4e3b574bbee7344  verification/gaps/evidence/T-1709/fixtures/continued-guava,durian-p2-e0.conf
+2d9278b4b8dbf0e18adb2d58b48d2d08b0cfd36b68055cd1b77543b7d83bbfb0  verification/gaps/evidence/T-1709/fixtures/continued-guava,durian-p2-e1.conf
+e49bb4c9358cef1119895f0b73b31f2971312dd6229aefc8e1e117c167a6e36b  verification/gaps/evidence/T-1709/fixtures/continued-guava,durian-p2-e2.conf
 31fc47278ea1393f63489bd69580cc77c7c3553b3f555e6f46bfacf8d4aa5957  verification/gaps/evidence/T-1709/fixtures/continued-pomelo.note_6!-p1-e0.conf
 74271af0bb6a5b97f820cfcadf12b7258d6a7a0b2345127bd6d11b90014e2e5b  verification/gaps/evidence/T-1709/fixtures/continued-pomelo.note_6!-p1-e1.conf
 f2ef4b393dad532ace42ebe71418e74106583771f12442b54aa6424ecc80e8c7  verification/gaps/evidence/T-1709/fixtures/continued-pomelo.note_6!-p1-e2.conf
@@ -16,3 +22,4 @@ bbabdc1ebac10f4ecf5d8f76794d2b88c95686986c6cb870577d226f5387544c  verification/g
 e92e86435994c9d5b817f6e39f0e24eb82fdb89eaa41c7813c5ca75e78af3040  verification/gaps/evidence/T-1709/fixtures/continued-rambutan-p2-e0.conf
 396551e7857d80197d1c268e0ed3cb15bae6fd396c20ec30976521a11b196ec4  verification/gaps/evidence/T-1709/fixtures/continued-rambutan-p2-e1.conf
 e302092620f65bd95a8cbe4f15c2ef20c0d4203536f1058b77f09a50a599412d  verification/gaps/evidence/T-1709/fixtures/continued-rambutan-p2-e2.conf
+9339f30cfc4be769e6f505f593b70e9f2c7826a431017766e5073407832adb65  verification/gaps/evidence/T-1709/fixtures/public-minimal.conf
