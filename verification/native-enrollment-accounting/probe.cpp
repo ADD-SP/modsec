@@ -1,6 +1,7 @@
 // Synthetic-only public C++ API accounting probe for ModSecurity v3.0.17.
 #include <array>
 #include <algorithm>
+#include <numeric>
 #include <cstddef>
 #include <cstdlib>
 #include <fstream>
@@ -77,7 +78,11 @@ int run() {
   if (!check(invalid.load("SecRuleEngine NotARealMode\n") < 0,
              "invalid configuration rejected")) return 1;
 
-  std::array<size_t, 8> phase_counts{};
+  // Native public phases are lifecycle enum values: 2=request headers,
+  // 3=request body, ... 6=logging. Rust's rule phase numbering starts at 1.
+  // Report a common rule-phase axis by subtracting two from native values >=2.
+  std::array<size_t, 7> phase_counts{};
+  size_t invalid_phase = 0;
   std::unordered_set<const modsecurity::Rule*> seen;
   size_t markers = 0, chains = 0, no_id = 0;
   for (int phase = 0; phase < modsecurity::Phases::NUMBER_OF_PHASES; ++phase) {
@@ -86,9 +91,9 @@ int run() {
       const auto rule = group->at(static_cast<int>(i));
       if (rule->isMarker()) { ++markers; continue; }
       if (!seen.insert(rule.get()).second) continue;
-      if (rule->getPhase() >= 0 &&
-          static_cast<size_t>(rule->getPhase()) < phase_counts.size())
-        ++phase_counts[static_cast<size_t>(rule->getPhase())];
+      if (rule->getPhase() >= 2 && rule->getPhase() <= 6)
+        ++phase_counts[static_cast<size_t>(rule->getPhase() - 1)];
+      else ++invalid_phase;
       auto* actions = dynamic_cast<modsecurity::RuleWithActions*>(rule.get());
       if (!actions || actions->m_ruleId < 0) ++no_id;
       if (actions && actions->m_chainedRuleChild) ++chains;
@@ -98,7 +103,7 @@ int run() {
   ok &= check(chains == 1, "chain count");
   ok &= check(no_id == 0, "no-id count");
   ok &= check(loaded == 10, "load return");
-  ok &= check(phase_counts[2] == 1 && phase_counts[3] == 2,
+  ok &= check(phase_counts[1] == 1 && phase_counts[2] == 2,
               "effective phase counts by rule phase");
   ok &= check(rules.m_secRuleEngine == modsecurity::RulesSetProperties::EnabledRuleEngine,
               "mode effective value");
@@ -109,14 +114,15 @@ int run() {
   ok &= check(rules.m_secResponseBodyAccess == modsecurity::RulesSetProperties::TrueConfigBoolean,
               "response body effective value");
   std::map<std::pair<int, long>, size_t> identities;
+  seen.clear();
   for (int phase = 0; phase < modsecurity::Phases::NUMBER_OF_PHASES; ++phase) {
     const auto* group = rules.m_rulesSetPhases.at(phase);
     for (size_t i = 0; i < group->size(); ++i) {
       const auto rule = group->at(static_cast<int>(i));
-      if (rule->isMarker()) continue;
+      if (rule->isMarker() || !seen.insert(rule.get()).second) continue;
       auto* actions = dynamic_cast<modsecurity::RuleWithActions*>(rule.get());
       if (actions && actions->m_ruleId >= 0)
-        ++identities[{rule->getPhase(), actions->m_ruleId}];
+        ++identities[{rule->getPhase() - 1, actions->m_ruleId}];
     }
   }
   std::ostringstream canonical;
@@ -129,7 +135,7 @@ int run() {
   static constexpr char hex[] = "0123456789abcdef";
   std::string hash;
   for (unsigned char byte : digest) { hash += hex[byte >> 4]; hash += hex[byte & 15]; }
-  if (!check(hash == "aed98cac14c1a9ac601bf0e5d620ba9e41d0f367644e2765a6645b178cf469e1",
+  if (!check(hash == "ea811b0506f68591d8d41ac8a88db38d4e8fc3b0833b888812efe5e4fef03045",
              "synthetic canonical digest")) return 1;
   const std::string changed = canonical_bytes + "2:999999\n";
   unsigned char changed_digest[SHA256_DIGEST_LENGTH];
@@ -161,7 +167,8 @@ int main(int argc, char **argv) {
     std::cerr << "trusted profile load failed: " << rules.getParserError() << '\n';
     return 1;
   }
-  std::array<size_t, 8> phase_counts{};
+  std::array<size_t, 7> phase_counts{};
+  size_t invalid_phase = 0;
   std::unordered_set<const modsecurity::Rule*> seen;
   std::map<std::pair<int, long>, size_t> identities;
   size_t chains = 0, no_id = 0, markers = 0;
@@ -172,11 +179,12 @@ int main(int argc, char **argv) {
       if (rule->isMarker()) { ++markers; continue; }
       if (!seen.insert(rule.get()).second) continue;
       const int effective = rule->getPhase();
-      if (effective >= 0 && static_cast<size_t>(effective) < phase_counts.size())
-        ++phase_counts[static_cast<size_t>(effective)];
+      if (effective >= 2 && effective <= 6)
+        ++phase_counts[static_cast<size_t>(effective - 1)];
+      else ++invalid_phase;
       auto* actions = dynamic_cast<modsecurity::RuleWithActions*>(rule.get());
       if (!actions || actions->m_ruleId < 0) { ++no_id; continue; }
-      identities[{effective, actions->m_ruleId}]++;
+      identities[{effective - 1, actions->m_ruleId}]++;
       if (actions->m_chainedRuleChild) ++chains;
     }
   }
@@ -190,7 +198,8 @@ int main(int argc, char **argv) {
   static constexpr char hex[] = "0123456789abcdef";
   std::string hash;
   for (unsigned char byte : digest) { hash += hex[byte >> 4]; hash += hex[byte & 15]; }
-  const bool ok = loaded >= 0 && no_id == 0 &&
+  const size_t phase_total = std::accumulate(phase_counts.begin(), phase_counts.end(), size_t{0});
+  const bool ok = loaded >= 0 && no_id == 0 && phase_total + invalid_phase == seen.size() &&
       rules.m_secRuleEngine == modsecurity::RulesSetProperties::EnabledRuleEngine &&
       rules.m_secRequestBodyAccess == modsecurity::RulesSetProperties::TrueConfigBoolean &&
       rules.m_requestBodyLimit.m_value == 13107200 &&
@@ -202,6 +211,7 @@ int main(int argc, char **argv) {
             << " marker_placements=" << markers << " groups_by_phase=";
   for (size_t i = 0; i < modsecurity::Phases::NUMBER_OF_PHASES; ++i)
     std::cout << (i ? "," : "") << phase_counts[i];
-  std::cout << " ids_sha256=" << hash << " settings=On,On,13107200,131072,On\n";
+  std::cout << " invalid_phase=" << invalid_phase << " ids_sha256=" << hash
+            << " settings=On,On,13107200,131072,On\n";
   return 0;
 }
