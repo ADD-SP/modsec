@@ -14,6 +14,33 @@ import extract
 
 
 class MeasuredFruitBatchKat(unittest.TestCase):
+    def test_native_projection_never_reparses_unreliable_verdicts(self):
+        from unittest.mock import patch
+        digest = "a" * 64
+        bindings = []
+        for i, ret in enumerate((1, 0, 1)):
+            case = {"type": "op", "name": "contains", "input": f"v{i}", "param": "v", "ret": ret}
+            bindings.append({"identity": {"category": "operators", "path": "synthetic.json", "ordinal": i},
+                             "source_sha256": digest, "case": case, "input_bytes": case["input"].encode()})
+        ledger = {"source_root": "/tmp", "files": [{"path": "synthetic.json", "cases": [
+            {"ordinal": i, "case": item["case"]} for i, item in enumerate(bindings)]}]}
+        observations = []
+        for i, item in enumerate(bindings):
+            observations.append({"identity": {"category":"operators", "source":"synthetic.json", "ordinal":i},
+                "source_sha256":digest,"case":item["case"],"effective_input_hex":item["input_bytes"].hex(),
+                "effective_param_hex":"76", "raw_observation":"wrong-id\\t00\\tMATCH\\t", "judgment":"pass",
+                "status":"unreliable-not-run" if i in (1,2) else "fail",
+                "error":"response ID/input correlation mismatch" if i in (1,2) else None,
+                "operator_observation":False if i == 0 else True})
+        with patch.object(fruit_operator_batch.Path, "read_bytes", return_value=b"synthetic"), \
+             patch.object(fruit_operator_batch.run_reference, "build_runner"), \
+             patch.object(fruit_operator_batch.run_reference, "replay_cases", return_value=observations):
+            rows = fruit_operator_batch._native_rows(ledger, bindings)
+        self.assertEqual([row["observation"] for row in rows], [False, None, None])
+        self.assertEqual(rows[0]["assertion"], "fail")  # measured failure survives
+        self.assertEqual([row["assertion"] for row in rows[1:]], ["unavailable", "unavailable"])
+        self.assertTrue(all(row["raw_response_base64"] for row in rows[1:]))
+
     @classmethod
     def setUpClass(cls):
         cls.batch = fruit_operator_batch.measure()

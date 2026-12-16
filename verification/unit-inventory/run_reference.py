@@ -227,6 +227,8 @@ def replay_cases(case_groups, invoke):
                 row.update(status="unreliable-not-run", error="malformed byte payload")
                 continue
             row["actual"] = actual_bytes.hex()
+            if row["type"] == "op":
+                row["operator_observation"] = verdict == "MATCH"
             if row["type"] == "op": row["capture_payload"] = actual_bytes.hex()
             if row["expectation_state"] == "declared":
                 if row["type"] == "op": row["comparison"] = (verdict == "MATCH") == (row["expected"] == 1)
