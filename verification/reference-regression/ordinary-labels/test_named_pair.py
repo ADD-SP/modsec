@@ -13,6 +13,69 @@ spec.loader.exec_module(coordinator)
 
 
 class CoordinatorValidation(unittest.TestCase):
+    def test_native_call_ledger_requires_real_ordered_records_and_retains_position(self):
+        valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=286 "
+                 f"bytes_hex={coordinator.EXPECTED.hex()}\n")
+        # The public v3.0.17 methods used by this KAT return true (1), including
+        # processConnection, processURI, addRequestHeader and processRequestHeaders.
+        calls = [("post", stage, code) for stage, code in
+                 (("connection", 1), ("uri", 1), ("header", 1), ("request_headers", 1))]
+        calls += [("fresh_get", stage, code) for stage, code in
+                  (("connection", 1), ("uri", 1), ("request_headers", 1))]
+        raw = "".join(f"CALL transaction={tx} stage={stage} state=called return_code={code}\n"
+                      for tx, stage, code in calls)
+        raw += ("KAT method=POST expected_outcome=Continue phase_return=1 host_effect=continue messages=1 id=6501 msg=fruit method data=method-data tags=fruit:synthetic,fruit:ordered\n"
+                "NONMATCH method=GET expected_outcome=Continue phase_return=1 host_effect=continue messages=0\n")
+        observation = coordinator.parse_client("native", (valid + raw).encode(), b"", 0,
+                                               coordinator.EXPECTED_SHA256, 286)
+        record = observation.stage_record("native", {"suite": "kat"})
+        ledger = record["observation"]["lifecycle_calls"]
+        self.assertEqual([item["source_index"] for item in ledger], list(range(7)))
+        self.assertEqual([item["return_code"] for item in ledger], [1] * 7)
+        with self.assertRaises(SystemExit):
+            coordinator.parse_client("native", (valid + raw.replace("stage=uri", "stage=header", 1)).encode(),
+                                     b"", 0, coordinator.EXPECTED_SHA256, 286)
+
+    def test_synthetic_partial_failure_ledger_survives_stage_accounting(self):
+        """A synthetic native failure ledger retains calls and omits unissued suffixes."""
+        from stage_projection import project_pair
+        identity = {"suite": "ordinary-labels", "revision": "local-kat-v1",
+                    "root": str(PATH.parent), "relative_path": "fixtures.rules",
+                    "source_sha256": coordinator.EXPECTED_SHA256, "ordinal": 0,
+                    "base": "native-rust", "stage": "named_post_kat", "transaction": "post"}
+        calls = [
+            {"source_index": 0, "transaction": "post", "stage": "connection",
+             "state": "called", "return_code": 1, "return_code_availability": "available"},
+            {"source_index": 1, "transaction": "post", "stage": "uri",
+             "state": "called", "return_code": -1, "return_code_availability": "available"},
+        ]
+        native = coordinator.ClientObservation(
+            "native", 3, b"synthetic failure fixture", b"INVOCATION_ERROR",
+            coordinator.Binding("ordinary-labels/explicit-named-kat", 286,
+                                coordinator.EXPECTED_SHA256),
+            coordinator.KatObservation("POST", None, "Continue", 0, 0, "", "", (),
+                                       None, None, "unavailable"),
+            coordinator.NonmatchObservation("GET", None, "Continue", 0, None, None,
+                                            "unavailable"), tuple(calls))
+        rust = coordinator.parse_client("rust", (
+            "READ binding=ordinary-labels/explicit-named-kat bytes=286 "
+            f"bytes_hex={coordinator.EXPECTED.hex()}\n"
+            "KAT method=POST outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=0 id=0 msg= data=synthetic tags=fruit:synthetic,fruit:ordered\n"
+            "NONMATCH method=GET outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=0\n"
+        ).encode(), b"", 0, coordinator.EXPECTED_SHA256, 286)
+        report = project_pair(native.stage_record("native", identity),
+                              rust.stage_record("rust", identity),
+                              {"suite": "ordinary-labels", "revision": "local-kat-v1",
+                               "base": "native-rust", "root": str(PATH.parent),
+                               "relative_path": "fixtures.rules", "source_sha256": coordinator.EXPECTED_SHA256,
+                               "ordinal": 0, "stage": "named_post_kat", "transaction": "post",
+                               "bindings": []}, ["message_count"])
+        self.assertEqual([(c["stage"], c["return_code"]) for c in
+                          report["native"]["record"]["observation"]["lifecycle_calls"]],
+                         [("connection", 1), ("uri", -1)])
+        self.assertEqual(report["native"]["record"]["original"]["returncode"], 3)
+        self.assertEqual(report["mapping"]["reliability"], "unavailable_or_unreliable")
+
     def test_expected_bytes_are_independent_and_exact(self):
         self.assertEqual(len(coordinator.EXPECTED), 286)
         self.assertEqual(hashlib.sha256(coordinator.EXPECTED).hexdigest(),
