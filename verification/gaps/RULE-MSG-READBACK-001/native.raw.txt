@@ -1,0 +1,24 @@
+load=ok
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "verification/gaps/RULE-MSG-READBACK-001/fruit.conf"] [line "2"] [id "159601"] [rev ""] [msg "fruit-"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783027.943397"] [ref "v0,3"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783027.943397"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `fruit-' against variable `TX:read' (Value: `fruit-' ) [file "verification/gaps/RULE-MSG-READBACK-001/fruit.conf"] [line "3"] [id "159602"] [rev ""] [msg "read=fruit-"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783027.943397"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783027.943397"]
+transaction=GET
+159601|fruit-|
+159602|read=fruit-|
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "verification/gaps/RULE-MSG-READBACK-001/fruit.conf"] [line "4"] [id "159603"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783099.147786"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783099.147786"]
+transaction=POST
+159603||
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "verification/gaps/RULE-MSG-READBACK-001/fruit.conf"] [line "5"] [id "159605"] [rev ""] [msg "declared-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973978306.066716"] [ref "v0,3"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973978306.066716"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `declared-control' against variable `TX:declared' (Value: `declared-control' ) [file "verification/gaps/RULE-MSG-READBACK-001/fruit.conf"] [line "6"] [id "159606"] [rev ""] [msg "declared-present"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973978306.066716"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17973978306.066716"]
+transaction=PUT
+159605|declared-control|
+159606|declared-present|
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `DELETE' against variable `REQUEST_METHOD' (Value: `DELETE' ) [file "verification/gaps/RULE-MSG-READBACK-001/fruit.conf"] [line "7"] [id "159607"] [rev ""] [msg "fruit-apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783014.072535"] [ref "v0,6"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783014.072535"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `fruit-apple' against variable `TX:nonempty' (Value: `fruit-apple' ) [file "verification/gaps/RULE-MSG-READBACK-001/fruit.conf"] [line "8"] [id "159608"] [rev ""] [msg "nonempty-present"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783014.072535"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783014.072535"]
+transaction=DELETE
+159607|fruit-apple|
+159608|nonempty-present|
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "verification/gaps/RULE-MSG-READBACK-001/fruit.conf"] [line "2"] [id "159601"] [rev ""] [msg "fruit-"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783011.552434"] [ref "v0,3"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783011.552434"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `fruit-' against variable `TX:read' (Value: `fruit-' ) [file "verification/gaps/RULE-MSG-READBACK-001/fruit.conf"] [line "3"] [id "159602"] [rev ""] [msg "read=fruit-"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783011.552434"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179739783011.552434"]
+transaction=GET
+159601|fruit-|
+159602|read=fruit-|
