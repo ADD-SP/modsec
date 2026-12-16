@@ -1,10 +1,10 @@
 AB	X-Fruit-Stand=apple	x-Fruit-Stand=pear
 BA	x-Fruit-Stand=pear	X-Fruit-Stand=apple
 AB_reverse_values	X-Fruit-Stand=pear	x-Fruit-Stand=apple
-BA_reverse_values	x-Fruit-Stand=apple	X-Fruit-Stand=pear
+ABA	X-Fruit-Stand=apple	x-Fruit-Stand=pear	X-Fruit-Stand=plum
+AA	X-Fruit-Stand=apple	X-Fruit-Stand=pear
+AA_reverse	X-Fruit-Stand=pear	X-Fruit-Stand=apple
+interleaved	X-Fruit-Stand=apple	X-Fruit-Basket=banana	x-Fruit-Stand=pear
 missing
-only_A	X-Fruit-Stand=apple
-only_B	x-Fruit-Stand=pear
-empty_value	X-Fruit-Stand=
-value_only	X-Orchard=X-Fruit-Stand
 fresh	X-Fruit-Stand=apple
+unique	X-Fruit-Basket=plum
