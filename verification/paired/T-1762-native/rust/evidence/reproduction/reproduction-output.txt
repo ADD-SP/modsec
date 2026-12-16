@@ -1,0 +1,20 @@
+{
+  "transactions": 144,
+  "equivalent_for_compared_fields": 120,
+  "different_transactions": {
+    "independent": 8,
+    "protected_count": 8,
+    "standalone": 8
+  },
+  "different_fields": 128,
+  "native_unavailable": [
+    "TX keys other than fruit,hit,later,observed,unexpected,readback",
+    "rule evaluation observer trace incl nonmatches",
+    "msg/logdata Option presence",
+    "rule phase contexts (native messages do not carry phase in saved records)"
+  ],
+  "rust_unavailable": [
+    "MATCHED_VAR and MATCHED_VAR_NAME host readback (unsupported public selectors)",
+    "processURI return (metadata attached by Request)"
+  ]
+}

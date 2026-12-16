@@ -1,0 +1,736 @@
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling jobserver v0.1.32
+   Compiling shlex v1.3.0
+   Compiling find-msvc-tools v0.1.5
+   Compiling cc v1.2.40
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling syn v2.0.119
+   Compiling cfg-if v1.0.5
+   Compiling cfg_aliases v0.2.2
+   Compiling fnv v1.0.7
+   Compiling beef v0.5.2
+   Compiling regex-syntax v0.8.12
+   Compiling lazy_static v1.5.1
+   Compiling nix v0.29.0
+   Compiling logos-codegen v0.14.4
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling logos-derive v0.14.4
+   Compiling peg-macros v0.8.4
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+   Compiling log v0.4.35
+   Compiling cpufeatures v0.3.1
+   Compiling bitflags v2.13.2
+   Compiling sha1 v0.11.0
+   Compiling pcre2 v0.2.11
+   Compiling peg v0.8.4
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling json-event-parser v0.3.0
+   Compiling roxmltree v0.20.0
+   Compiling tz-rs v0.7.3
+   Compiling enrollment-readback v0.1.0 (/workspace/verification/enrollment-readback)
+   Compiling modsec-unit-replay v0.1.0 (/workspace/verification/unit-replay)
+   Compiling modsec-reference-regression-replay v0.1.0 (/workspace/verification/reference-regression/rust-replay)
+   Compiling ordinary-labels-rust v0.1.0 (/workspace/verification/reference-regression/ordinary-labels)
+    Finished `test` profile [unoptimized] target(s) in 1m 11s
+     Running unittests src/lib.rs (target/debug/build/enrollment-readback/9fefdb4920c6c6a6/out/enrollment_readback-9fefdb4920c6c6a6)
+
+running 7 tests
+test tests::aggregate_compare_requires_both_sides_and_counts_differences ... ok
+test tests::empty_kat_loads_with_defaults_and_no_enrollments ... ok
+test tests::invalid_phase_counts_remain_visible_but_make_coverage_unavailable ... ok
+test tests::fruit_kat_reports_retained_groups_and_effective_settings ... ok
+test tests::malformed_input_returns_a_load_error ... ok
+test tests::retained_extents_use_actual_members_across_distinct_chain_lengths ... ok
+test tests::shared_numeric_multiset_kat_keeps_duplicates_and_sorts_numerically ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running unittests src/main.rs (target/debug/build/enrollment-readback/69a3349ef4893c4b/out/enrollment_readback-69a3349ef4893c4b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/lib.rs (target/debug/build/modsec/0431903355dca021/out/modsec-0431903355dca021)
+
+running 269 tests
+test action_list::tests::handles_action_boundaries_and_multiline_whitespace ... ok
+test action_list::tests::accepts_escaped_apostrophes_but_rejects_dangling_escapes_and_controls ... ok
+test action_list::tests::malformed_lists_have_error_offsets ... ok
+test action_list::tests::setvar_accepts_unquoted_inner_apostrophes_without_weakening_other_actions ... ok
+test action_list::tests::setvar_quoted_comma_remains_an_action_delimiter ... ok
+test action_list::tests::syntax_error_offsets_are_utf8_bytes_and_multiline_aware ... ok
+test action_list::tests::terminal_message_recovery_accepts_the_source_justified_unicode_subset ... ok
+test body_declaration_case_tests::malformed_option_and_misspelled_keyword_keep_typed_load_errors ... ok
+test body_declaration_case_tests::mixed_case_body_declarations_and_options_load_with_effective_values ... ok
+test clock::tests::civil_date_rejects_years_outside_public_representation ... ok
+test clock::tests::civil_dates_cover_epoch_leap_day_rollover_and_iso_weekdays ... ok
+test clock::tests::deterministic_local_components_cover_minute_and_second_boundaries ... ok
+test clock::tests::explicit_zones_project_boundaries_and_reject_invalid_input ... ok
+test clock::tests::fixed_instants_assert_every_civil_component_across_year_rollover ... ok
+test collections::global_binding_tests::literal_scopes_isolate_the_same_variable_in_one_runtime_store ... ok
+test collections::global_binding_tests::scoped_and_legacy_names_with_nul_never_alias ... ok
+test collections::global_binding_tests::scoped_crud_preserves_empty_values_and_legacy_namespace ... ok
+test collections::resource_binding_tests::literal_binding_shares_members_but_isolates_keys_and_applications ... ok
+test collections::tests::clones_share_across_transactions_but_instances_are_isolated ... ok
+test collections::tests::concurrent_atomic_operations_are_visible ... ok
+
+running 1 test
+test collections::tests::expiry_boundary_mutation_deletion_and_recreation ... ok
+test collections::tests::expiry_can_be_set_before_value_and_overflow_is_reported ... ok
+test clock::tests::child_process_timezone_projection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 268 filtered out; finished in 0.00s
+
+test collections::tests::global_binding_reads_creates_updates_and_deletes_exact_variables_across_transactions ... ok
+test collections::tests::round_trips_isolates_collection_and_key_and_handles_empty_bytes ... ok
+test collections::tests::store_update_delete_edge_and_error_paths ... ok
+
+running 1 test
+test defaults::tests::default_phase_is_one_and_last_phase_action_wins ... ok
+test clock::tests::child_process_timezone_projection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 268 filtered out; finished in 0.01s
+
+test defaults::tests::lowers_pinned_crs_default_lines ... ok
+test defaults::tests::lowers_separate_leading_phase_operand_without_relaxing_neighbors ... ok
+test defaults::tests::native_named_phase_spellings_and_numeric_phases_are_distinct ... ok
+test defaults::tests::omitted_continuation_actions_preserve_defaults_and_malformed_controls_reject ... ok
+test defaults::tests::rejects_default_none_and_resolves_repeated_phase_actions_in_order ... ok
+test defaults::tests::rejects_malformed_and_unsupported ... ok
+test defaults::tests::rule_none_resets_inherited_transforms_at_its_position ... ok
+test defaults::tests::rule_override_is_ordered_and_phase_local_value_is_retained ... ok
+test defaults::tests::severity_accepts_native_names_and_numeric_literals_but_rejects_non_values ... ok
+test detector::tests::every_result_category_is_classified_without_calling_foreign_code ... ok
+test empty_literal_message_tests::nonempty_and_interpolated_message_forms_remain_loadable ... ok
+test empty_literal_message_tests::rejects_empty_literal_message_metadata_for_rule_and_action ... ok
+test evaluate::tests::matching_rules_run_setvar_in_action_and_source_order_and_propagate_errors ... ok
+test evaluate::tests::source_order_and_decline_are_preserved ... ok
+test extension::action_registration_tests::validates_action_registration_and_duplicate_names ... ok
+test extension::compiler_lookup_tests::borrowed_provider_is_used_by_count_target ... ok
+test extension::compiler_lookup_tests::borrowed_provider_values_reach_rule_consumer_without_copying_request_bytes ... ok
+test extension::compiler_lookup_tests::configured_collection_preserves_order_keys_empty_and_absent ... ok
+
+running 1 test
+test clock::tests::child_process_timezone_projection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 268 filtered out; finished in 0.00s
+
+test clock::tests::child_process_timezone_projection ... ok
+test extension::compiler_lookup_tests::configured_variable_is_resolved_during_rule_execution ... ok
+test extension::compiler_lookup_tests::custom_operator_nonmatch_and_runtime_error_are_observable ... ok
+test extension::compiler_lookup_tests::custom_operator_preserves_chain_and_multi_match_behavior ... ok
+test extension::compiler_lookup_tests::header_values_borrow_scoped_data_and_operator_registries_are_isolated ... ok
+test extension::compiler_lookup_tests::configured_loader_executes_registered_operator_and_unregistered_loader_rejects_it ... ok
+test extension::compiler_lookup_tests::keyed_custom_match_exposes_exact_member_identity ... ok
+test extension::tests::built_in_names_are_rejected_without_reserving_unknown_names ... ok
+test extension::compiler_lookup_tests::request_aware_provider_is_shared_safely_and_reads_borrowed_value_in_later_phase ... ok
+test extension::tests::public_engine_custom_operator_matches_fruit_label_and_misses_other_values ... ok
+test extension::tests::registration_validates_and_is_per_registry ... ok
+test extension::tests::transformation_registration_validates_duplicate_and_keeps_bytes ... ok
+test extension::variable_registration_tests::typed_registration_rejects_duplicate_and_invalid_names ... ok
+test extension::variable_registration_tests::native_resolver_names_cannot_be_shadowed ... ok
+test lexer::tests::lexes_ascii_mixed_case_include_without_changing_source_text ... ok
+test lexer::tests::lexes_secaction_keyword_for_parser_lowering ... ok
+test lexer::tests::lexical_errors_are_standard_errors_with_byte_location ... ok
+test lexer::tests::malformed_quote_and_unknown_byte_are_errors ... ok
+test multipart::tests::accepts_quoted_boundary_containing_semicolon ... ok
+test multipart::tests::parses_plain_duplicate_and_empty_fields_without_copying ... ok
+test multipart::tests::reports_missing_boundary_and_malformed_body ... ok
+test operators::tests::byte_strings_include_non_utf8_and_empty_parameters ... ok
+test operators::tests::no_match_uses_the_shared_constant_false_predicate ... ok
+test operators::tests::numeric_comparison_and_negation ... ok
+test operators::tests::numeric_conversion_accepts_leading_vertical_tab ... ok
+test operators::tests::numeric_conversion_handles_invalid_and_nul_bytes ... ok
+test operators::tests::numeric_conversion_uses_reference_fallbacks ... ok
+test operators::tests::raw_strings_preserve_nul_bytes ... ok
+test operators::tests::strmatch_is_a_byte_substring_search ... ok
+test operators::tests::within_uses_substring_semantics ... ok
+test operators::tests::word_search_uses_ascii_letter_boundaries_and_raw_bytes ... ok
+test persistent_collection_integration_tests::conditional_initcol_effect_is_visible_to_later_transaction_not_same_rule_chain ... ok
+test persistent_collection_integration_tests::connection_phase_preserves_tag_byte_observation_and_transaction_isolation ... ok
+test persistent_collection_integration_tests::cookie_format_accepts_observed_values_and_rejects_unsupported_values ... ok
+test persistent_collection_integration_tests::declaration_keyword_case_variants_preserve_payloads ... ok
+test persistent_collection_integration_tests::elapsed_cpu_is_transaction_local_and_can_be_observed_after_thread_transfer ... ok
+test persistent_collection_integration_tests::engine_ip_selector_reads_shared_value_across_transactions ... ok
+test persistent_collection_integration_tests::expirevar_execution_missing_member_is_not_created_and_order_is_observable ... ok
+test persistent_collection_integration_tests::expirevar_execution_reports_invalid_inputs_as_typed_errors ... ok
+test persistent_collection_integration_tests::expirevar_expires_bound_global_and_resource_members_across_transactions ... ok
+test persistent_collection_integration_tests::expirevar_overwrite_replaces_expiry_and_alternate_key_is_isolated ... ok
+test persistent_collection_integration_tests::expirevar_zero_expires_only_the_bound_ip_member ... ok
+test persistent_collection_integration_tests::gap_0002_sec_rule_literal_initcol_historical_fixture_loads_and_runs ... ok
+test lexer::tests::lexes_directives_and_quoted_inputs_as_whole_tokens ... ok
+test persistent_collection_integration_tests::ip_selector_works_with_positive_and_negative_regex_operators ... ok
+test persistent_collection_integration_tests::ip_setvar_missing_match_context_is_an_error_not_a_literal_or_empty_value ... ok
+test persistent_collection_integration_tests::ip_setvar_expands_match_and_request_context_but_preserves_literals ... ok
+test persistent_collection_integration_tests::ip_setvar_mutates_shared_store_and_isolates_keys ... ok
+test persistent_collection_integration_tests::late_response_attachment_is_borrowed_and_phase_scoped ... ok
+test persistent_collection_integration_tests::keyed_header_name_targets_keep_original_candidate_spelling ... ok
+test persistent_collection_integration_tests::later_initcol_does_not_discard_ip_write_to_previously_active_key ... ok
+test persistent_collection_integration_tests::matched_rule_can_change_ip_key_and_reader_sees_new_key_only ... ok
+test persistent_collection_integration_tests::matched_plural_literal_keys_select_chain_values_and_names ... ok
+test persistent_collection_integration_tests::matched_var_absence_and_nonmatching_rules_do_not_invent_context ... ok
+test persistent_collection_integration_tests::matched_rule_initcol_precedes_setvar_and_following_ip_reader ... ok
+test persistent_collection_integration_tests::matched_var_advances_to_each_successful_chain_link ... ok
+test persistent_collection_integration_tests::matched_var_in_chain_child_uses_parent_match_context ... ok
+test persistent_collection_integration_tests::matched_var_chain_order_and_missing_or_invalid_links ... ok
+test persistent_collection_integration_tests::matched_var_name_target_matches_multibyte_argument_label ... ok
+test persistent_collection_integration_tests::matched_var_is_scoped_to_chain_and_does_not_leak_between_rules_or_transactions ... ok
+test persistent_collection_integration_tests::matched_var_name_target_rejects_empty_selector ... ok
+test persistent_collection_integration_tests::matched_var_target_is_absent_in_independent_later_phase_rules ... ok
+test persistent_collection_integration_tests::matched_var_name_target_uses_chain_match_name_and_resets ... ok
+test persistent_collection_integration_tests::matched_vars_accumulates_distinct_successful_chain_links_and_resets ... ok
+test persistent_collection_integration_tests::matched_vars_names_bare_target_distinguishes_names_and_cleans_up ... ok
+test persistent_collection_integration_tests::matched_vars_names_reads_chain_target_names_not_values ... ok
+test persistent_collection_integration_tests::method_gated_reader_control_executes_for_post ... ok
+test persistent_collection_integration_tests::matched_vars_reads_plural_chain_match_values_without_leaking_context ... ok
+test persistent_collection_integration_tests::relevant_audit_status_matches_quoted_regex_operand ... ok
+test persistent_collection_integration_tests::observer_panics_do_not_change_evaluation_or_result ... ok
+test persistent_collection_integration_tests::request_body_observer_brackets_disabled_inspection_early_return ... ok
+test persistent_collection_integration_tests::repeated_and_pre_failed_header_invocations_are_observed_without_re_evaluation ... ok
+test persistent_collection_integration_tests::request_body_observer_reports_rejection_and_processing_error ... ok
+test persistent_collection_integration_tests::request_header_observer_reports_evaluation_error ... ok
+test persistent_collection_integration_tests::request_header_observer_reports_ordered_success_and_intervention ... ok
+test persistent_collection_integration_tests::response_body_and_logging_observe_early_returns_and_repeated_calls ... ok
+test persistent_collection_integration_tests::same_rule_initcol_is_not_visible_to_setvar_until_the_next_rule ... ok
+test persistent_collection_integration_tests::secaction_initcol_ip_binds_a_transaction_local_literal_key ... ok
+test persistent_collection_integration_tests::transactions_share_ruleset_store_but_not_other_rulesets_or_tx_state ... ok
+test persistent_collection_integration_tests::secaction_resource_member_assignment_is_shared_and_key_scoped ... ok
+test persistent_collection_integration_tests::unsupported_load_features_have_stable_kind ... ok
+test phrase::tests::matches_case_insensitive_bytes_and_boundaries ... ok
+test persistent_collection_integration_tests::tx_member_dot_and_colon_select_same_rule_variable ... ok
+test phrase::tests::reads_pattern_lines_and_reports_missing_file ... ok
+test phrase::tests::rejects_empty_sources_and_phrases ... ok
+test phrase::tests::resolves_relative_files_from_rule_source_and_separates_same_names ... ok
+test process_clock::tests::errno_display_and_source_are_preserved ... ok
+test process_clock::tests::process_clock_is_finite_and_non_decreasing ... ok
+test processor_error_message_state_tests::processor_message_scalar_is_empty_on_success_and_published_on_eof_error ... ok
+test regex::tests::byte_ranges_include_unmatched_groups_and_are_reusable ... ok
+test regex::tests::cloning_keeps_expression_usable_independently ... ok
+test regex::tests::compile_and_match_errors_are_fallible ... ok
+test regex::tests::compiled_expression_is_send_and_sync ... ok
+test regex::tests::iteration_handles_empty_and_zero_width_matches_finitely ... ok
+test regex::tests::iteration_returns_distinct_offsets_and_unmatched_groups ... ok
+test request_body::tests::access_off_still_enforces_limit_but_engine_off_does_not ... ok
+test request_body::tests::boundary_and_unlimited_are_exact ... ok
+test request_body::tests::json_arrays_project_container_and_nested_indexes ... ok
+test request_body::tests::json_parser_extracts_flat_object_scalars_and_checks_depth ... ok
+test request_body::tests::json_root_array_projects_indexes_and_continues_after_nested_values ... ok
+test request_body::tests::reject_and_partial_match_host_effect_and_detection_only ... ok
+test source_map::tests::component_signature_framing_preserves_raw_newline_and_other_lines ... ok
+test phrase::tests::receipt_is_the_successful_read_not_a_later_file_state ... ok
+test sources::tests::continuation_error_maps_to_original_physical_line ... ok
+test sources::tests::expands_absolute_nested_wildcard_in_sorted_rule_order_and_logs_ids ... ok
+test sources::tests::expands_absolute_leaf_wildcard_in_sorted_rule_order_and_logs_ids ... ok
+test sources::tests::expands_in_memory_root_include_without_materializing_root ... ok
+test sources::tests::expands_relative_include_at_its_position ... ok
+test sources::tests::expands_local_filename_globs_in_sorted_order ... ok
+test sources::tests::file_diagnostics_slice_original_lf_and_crlf_bytes_after_multibyte_prefix ... ok
+test sources::tests::expands_wildcard_directory_and_leaf_in_sorted_order_and_repeats_direct_include ... ok
+test sources::tests::final_line_and_empty_file_load_without_fabricating_ranges ... ok
+test sources::tests::in_memory_root_include_reports_missing_and_invalid_child_origin ... ok
+test sources::tests::included_error_after_multibyte_parent_never_reports_expanded_offset_as_child_offset ... ok
+test sources::tests::malformed_target_update_fails_through_public_loader_at_its_source_line ... ok
+test sources::tests::malformed_nested_include_reports_its_origin_and_line ... ok
+test sources::tests::nested_expansion_retains_each_origin_and_line ... ok
+test sources::tests::nested_rule_errors_report_included_file_line ... ok
+test sources::tests::ordinary_file_parse_error_keeps_its_source_range ... ok
+test sources::tests::public_errors_after_include_keep_parent_and_child_physical_locations ... ok
+test sources::tests::public_load_error_kind_survives_file_mapping_and_causes_remain_chained ... ok
+test sources::tests::public_load_file_accepts_indented_rule_and_preserves_error_line ... ok
+test sources::tests::public_receipt_load_errors_do_not_return_partial_receipts ... ok
+test sources::tests::public_receipts_preserve_order_paths_ancestry_bytes_and_snapshot ... ok
+test sources::tests::records_leaf_physical_line_byte_ranges_for_lf_and_crlf_in_nested_files ... ok
+test sources::tests::public_load_file_executes_relative_absolute_and_digit_paths ... ok
+test sources::tests::reports_missing_files_and_cycles ... ok
+test sources::tests::relative_include_prefers_working_directory_then_falls_back_to_parent ... ok
+test sources::tests::target_update_for_missing_rule_is_accepted_by_public_loader ... ok
+test sources::tests::unsupported_include_prefix_is_not_treated_as_include ... ok
+test state::tests::arbitrary_bytes_round_trip_through_lookup_and_macro_expansion ... ok
+test state::tests::assignment_macro_and_removal_are_transaction_local ... ok
+test state::tests::byte_setvar_expands_arbitrary_byte_values_and_preserves_empty ... ok
+test state::tests::crs_901_initialization_sequence_is_ordered_present_aware_and_local ... ok
+test state::tests::duration_assignment_preserves_typed_clock_error_without_mutation ... ok
+test state::tests::empty_keyed_argument_macros_are_invalid ... ok
+test state::tests::lookup_observes_assignment_order_and_macro_assignment ... ok
+test state::tests::mixed_case_prefixes_and_names_are_case_insensitive ... ok
+test state::tests::processor_error_state_is_independent_and_transaction_local ... ok
+test state::tests::rejects_unknown_macros_and_malformed_actions ... ok
+test state::tests::relative_setvar_converts_existing_value_by_decimal_prefix ... ok
+test state::tests::relative_setvar_expands_macro_and_coerces_nonnumeric_operand ... ok
+test state::tests::retained_logdata_projects_ip_members_for_colon_and_dot_syntax ... ok
+test state::tests::retained_logdata_resource_projection_rejects_invalid_member_and_preserves_other_macro ... ok
+test state::tests::retained_logdata_treats_nested_collection_selector_as_literal_missing_member ... ok
+test state::tests::rule_tx_names_allow_hyphens_without_relaxing_host_state_api ... ok
+test state::tests::typed_lookup_distinguishes_missing_empty_and_present_and_retains_name ... ok
+test statement::tests::accepts_native_final_unterminated_action_only_at_eof ... ok
+test statement::tests::declaration_grammar_rejects_unknown_or_missing_parameters ... ok
+test statement::tests::directive_keyword_prefixes_are_disambiguated ... ok
+test statement::tests::dispatches_other_declarations_without_semantic_lowering ... ok
+test statement::tests::legacy_directives_require_nonempty_operands ... ok
+test statement::tests::malformed_and_trailing_syntax_is_rejected ... ok
+test statement::tests::mixed_case_declaration_keeps_original_separator_bytes ... ok
+test statement::tests::parses_action_update_ids_and_rejects_malformed_syntax ... ok
+test statement::tests::parses_chained_rule_continuation_without_actions ... ok
+test statement::tests::parses_outer_quoted_targets_without_claiming_operator_envelopes ... ok
+test statement::tests::parses_real_crs_startup_statement_shapes ... ok
+test statement::tests::parses_static_tag_target_update_and_rejects_invalid_forms ... ok
+test statement::tests::parses_typed_target_update_and_rejects_malformed_forms ... ok
+test statement::tests::parses_unmodified_secaction_startup_form ... ok
+test statement::tests::sec_rule_errors_keep_peg_byte_offsets_after_utf8_and_line_endings ... ok
+test target_list::tests::accepts_quoted_key_and_rejects_malformed_lists ... ok
+test target_list::tests::actual_crs_901120_and_901125_operands_are_single_collection_targets ... ok
+test target_list::tests::combined_selection_includes_generated_json_members_without_query_label ... ok
+test target_list::tests::comma_separates_targets_but_not_selector_or_regex_contents ... ok
+test target_list::tests::parses_real_crs_target_list_with_order_exclusion_and_selectors ... ok
+test target_list::tests::regex_alternation_is_not_a_target_separator_and_lists_still_split ... ok
+test target_list::tests::syntax_error_offsets_are_utf8_bytes_and_multiline_aware ... ok
+test transformations::prepared_extension_tests::prepared_custom_transformation_produces_bytes_and_preserves_typed_failure ... ok
+test transformations::prepared_extension_tests::prepared_sequence_composes_in_order_resets_and_borrows_without_changes ... ok
+test transformations::prepared_extension_tests::public_fallible_paths_preserve_custom_source_and_stop_at_first_error ... ok
+test transformations::prepared_extension_tests::registry_prepares_custom_and_builtin_but_returns_typed_unknown_name ... ok
+test transformations::tests::base64_decode_accepts_line_folds_and_trailing_spaces_only ... ok
+test transformations::tests::base64_decode_ext_is_forgiving_and_distinct_from_strict_decode ... ok
+test transformations::tests::byte_conversion_transformations_cover_known_answers_and_invalid_hex ... ok
+test transformations::tests::cmd_line_composes_in_transformation_order ... ok
+test transformations::tests::cmd_line_matches_label_byte_normalization ... ok
+test transformations::tests::compose_transforms_in_order_and_process_arbitrary_bytes ... ok
+test transformations::tests::composes_common_crs_url_decode_null_removal_and_case_normalization ... ok
+test transformations::tests::compress_whitespace_collapses_ascii_runs_and_preserves_bytes ... ok
+test transformations::tests::compress_whitespace_replays_official_v3017_language_fixture ... ok
+test transformations::tests::css_decode_handles_escapes_bytes_and_borrowing ... ok
+test transformations::tests::escape_seq_decode_covers_escapes_malformed_bytes_and_borrowing ... ok
+test transformations::tests::hex_encode_and_unicode_decode_match_reference_vectors_and_compose_in_order ... ok
+test transformations::tests::html_entity_and_js_decode_support_common_vectors_and_preserve_invalid_input ... ok
+test transformations::tests::length_counts_bytes_and_observes_pipeline_order_and_reset ... ok
+test transformations::tests::md5_matches_standard_vectors_as_raw_bytes ... ok
+test transformations::tests::path_normalization_edge_and_platform_cases ... ok
+test transformations::tests::remove_whitespace_matches_reference_vectors_and_composes_in_order ... ok
+test transformations::tests::reset_discards_prior_actions_and_malformed_escapes_survive ... ok
+test transformations::tests::seven_bit_parity_transforms_cover_every_byte_and_borrow_unchanged_inputs ... ok
+test transformations::tests::sha1_matches_standard_vectors_and_returns_raw_bytes ... ok
+test transformations::tests::trim_family_is_byte_oriented_and_preserves_interior_and_unchanged_values ... ok
+test transformations::tests::trim_handles_all_whitespace_and_url_decode_is_single_pass ... ok
+test transformations::tests::unchanged_and_empty_inputs_remain_borrowed ... ok
+test transformations::tests::uppercase_directional_trim_and_replace_nulls_are_byte_oriented ... ok
+test transformations::tests::utf8_to_unicode_converts_codepoints_and_preserves_invalid_bytes ... ok
+test transformations::unicode_map_loader_tests::configured_decode_distinguishes_unmapped_nul_and_punctuation ... ok
+test transformations::unicode_map_loader_tests::loads_mapping_relative_to_source_directory ... ok
+test sources::tests::unmatched_glob_and_shell_forms_fail_at_include_source ... ok
+test transformations::unicode_map_loader_tests::parses_selected_code_page_and_rejects_bad_inputs ... ok
+test unsigned_body_limit_tests::body_limit_values_use_unsigned_decimal_tokens ... ok
+test validation::tests::byte_ranges_cover_endpoints_and_reject_bad_parameters ... ok
+test validation::tests::url_encoding_checks_empty_valid_and_malformed ... ok
+test validation::tests::utf8_encoding_checks_boundaries_and_invalid_sequences ... ok
+test variables::tests::aggregate_arguments_merge_query_then_form_without_flattening_sources ... ok
+test variables::tests::cookies_are_borrowed_ordered_and_distinguish_empty_values ... ok
+test variables::tests::distinguishes_absent_from_empty_and_counts_entries ... ok
+test variables::tests::files_combined_size_is_numeric_and_sums_multipart_file_bytes ... ok
+test variables::tests::get_and_post_argument_families_are_source_specific ... ok
+test variables::tests::headers_preserve_multiplicity_case_and_non_utf8_borrow ... ok
+test variables::tests::keyed_collections_preserve_all_matching_occurrences ... ok
+test variables::tests::processor_error_variable_is_a_distinct_supported_scalar ... ok
+test variables::tests::scalar_selectors_are_case_insensitive_and_byte_preserving ... ok
+test variables::tests::source_aware_arguments_distinguish_empty_and_missing_sources ... ok
+test variables::tests::uploaded_metadata_is_borrowed_ordered_and_distinguishes_field_from_filename ... ok
+test variables::tests::whole_header_collection_projects_native_unordered_multimap_iteration ... ok
+test variables::tests::whole_header_collections_group_case_insensitive_duplicates_stably ... ok
+test xml::tests::element_value_includes_nested_descendant_text ... ok
+test xml::tests::extracts_repeated_leaf_arguments_in_order ... ok
+test xml::tests::rejects_malformed_dtd_and_unknown_selector ... ok
+test xml::tests::root_and_attributes_preserve_document_order ... ok
+test xml::tests::selects_named_attributes_and_returns_empty_for_absence ... ok
+test transformations::unicode_map_loader_tests::loads_supplied_reference_map ... ok
+
+test result: ok. 269 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/action_failure_observer.rs (target/debug/build/modsec/0cd5b40ca50be81c/out/action_failure_observer-0cd5b40ca50be81c)
+
+running 2 tests
+test miss_and_disabled_observer_work ... ok
+test second_rule_failure_is_attributed_and_preserves_error_and_prior_effects ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/action_typed_failure.rs (target/debug/build/modsec/f5533336021ef533/out/action_typed_failure-f5533336021ef533)
+
+running 4 tests
+test failure_preserves_prior_action_effect_and_stops_later_rules ... ok
+test miss_then_hit_on_reused_ruleset_has_no_stale_cause ... ok
+test parameterized_typed_view_error_preserves_source_occurrences_and_isolation ... ok
+test typed_cause_survives_actual_loaded_rule_execution ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/action_update.rs (target/debug/build/modsec/138934ebf42539fa/out/action_update-138934ebf42539fa)
+
+running 45 tests
+test bare_metadata_update_composes_with_unquoted_setvar_apostrophes ... ok
+test bare_message_and_tag_updates_are_admitted_and_observable ... ok
+test bare_metadata_update_followed_by_declaration_is_rejected ... ok
+test chained_member_empty_tx_assignment_is_a_noop ... ok
+test bare_metadata_update_line_endings_missing_and_unmatched_targets ... ok
+test continued_bare_update_uses_the_terminal_physical_record_boundary ... ok
+test declared_message_takes_precedence_over_updated_message_on_combined_head ... ok
+test conditional_empty_tx_assignment_miss_hit_and_nonempty_control ... ok
+test empty_tx_assignment_continues_without_creating_a_member ... ok
+test empty_expanded_secaction_omits_only_its_event_and_keeps_label_readbacks ... ok
+test explicit_message_wins_and_unmatched_update_is_ineffective ... ok
+test explicit_severity_wins_updates_while_message_and_other_metadata_are_preserved ... ok
+test log_and_logdata_updates_apply_when_the_target_uses_defaults ... ok
+test log_controls_still_apply_to_sec_rule_targets_in_either_order ... ok
+test log_controls_with_arguments_are_rejected_as_typed_load_errors ... ok
+test log_controls_on_action_updates_do_not_change_secaction_event_retention ... ok
+test malformed_or_unsupported_update_is_rejected ... ok
+test matching_collection_rule_empty_tx_assignment_is_a_noop ... ok
+test measured_omitted_update_has_event_data_but_rule_logdata_readback_is_present_empty ... ok
+test message_update_applies_in_declaration_order_and_only_when_original_is_absent ... ok
+test message_update_macro_and_split_order_are_transaction_local ... ok
+test measured_logdata_update_order_and_target_controls_match_native_fixtures ... ok
+test missing_id_transformation_update_is_a_noop ... ok
+test nolog_updated_message_is_not_an_event_but_rule_readback_is_still_empty ... ok
+test omitted_log_uses_default_logging_and_default_nolog_suppresses_update_event ... ok
+test quoted_controls_keep_physical_statement_boundaries ... ok
+test repeated_action_update_directives_preserve_sec_rule_declared_logging ... ok
+test repeated_split_message_updates_are_last_write_wins_but_rule_msg_stays_declared ... ok
+test repeated_bare_metadata_updates_preserve_native_single_operand_bytes ... ok
+test secaction_declared_message_precedes_runtime_updates ... ok
+test secaction_message_update_creates_logged_event_without_changing_rule_readback ... ok
+test severity_update_without_message_preserves_original_message_and_missing_id_is_noop ... ok
+test tag_update_is_a_noop_for_missing_id_and_rejects_empty_or_missing_values ... ok
+test secaction_present_empty_declared_template_omits_event_even_after_updates ... ok
+test transformation_update_before_rule_is_applied ... ok
+test tag_updates_append_after_declared_and_inherited_tags_and_expand_per_event ... ok
+test transformation_update_none_resets_only_prior_update_transformations ... ok
+test transformation_update_none_resets_update_layer_and_keeps_rule_transform ... ok
+test transformation_updates_change_operator_input_and_compose_in_order ... ok
+test transformations_compose_default_then_original_then_repeated_updates ... ok
+test unknown_transformation_update_is_rejected ... ok
+test transformed_match_is_retained_and_its_label_is_consumable_downstream ... ok
+test updated_runtime_message_does_not_become_rule_msg_metadata ... ok
+test updated_tags_expand_after_rule_actions_and_nolog_hides_the_record ... ok
+test updates_still_apply_when_the_rule_omits_severity ... ok
+
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/action_variable_context.rs (target/debug/build/modsec/45a3003d5c448149/out/action_variable_context-45a3003d5c448149)
+
+running 3 tests
+test absent_is_known_empty_and_fallible_errors_propagate ... ok
+test present_empty_action_value_is_distinct_from_missing_label ... ok
+test action_values_are_visible_same_phase_and_later_phase_without_transaction_leaks ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/action_view.rs (target/debug/build/modsec/c0ff27dc894fc863/out/action_view-c0ff27dc894fc863)
+
+running 4 tests
+test custom_action_receives_borrowed_request_and_phase_without_state_leakage ... ok
+test borrowed_view_is_available_in_later_phase_and_scoped_threads ... ok
+test view_action_errors_keep_existing_action_error_path ... ok
+test view_handles_absent_headers_raw_bytes_misses_failed_chains_and_unconditional_rules ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/args_names_json_probe.rs (target/debug/build/modsec/242609475eff7b82/out/args_names_json_probe-242609475eff7b82)
+
+running 1 test
+test json_argument_name_selector_and_prefix_observation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/args_names_text_macro.rs (target/debug/build/modsec/299659c1847a134a/out/args_names_text_macro-299659c1847a134a)
+
+running 3 tests
+test empty_form_body_does_not_create_names ... ok
+test retained_macro_with_form_names_and_query_precedence ... ok
+test retained_macro_tracks_first_name_for_empty_ordered_and_duplicate_queries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/argument_numeric.rs (target/debug/build/modsec/3c7f9ba7dcbca9da/out/argument_numeric-3c7f9ba7dcbca9da)
+
+running 5 tests
+test malformed_argument_selector_is_rejected ... ok
+test numeric_candidates_preserve_duplicates_sources_and_empty_values ... ok
+test numeric_comparison_operates_on_each_argument_value_and_name ... ok
+test numeric_operator_is_not_enabled_for_other_collection_families ... ok
+test numeric_comparison_reuses_transformations_and_collection_union ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/audit_destination.rs (target/debug/build/modsec/86113c691bf32c88/out/audit_destination-86113c691bf32c88)
+
+running 3 tests
+test serial_dispatch_uses_native_policy_not_a_mandatory_rule_match ... ok
+test invalid_and_missing_destination_are_explicit_and_isolated ... ok
+test serial_route_and_quoted_destination_dispatch_only_for_eligible_records ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/audit_log_parts.rs (target/debug/build/modsec/f8783c6feef4c74b/out/audit_log_parts-f8783c6feef4c74b)
+
+running 7 tests
+test audit_parts_select_ordered_host_visible_facts_only_when_audit_enabled ... ok
+test audit_parts_reject_unknown_and_empty_values_and_distinguish_default_from_recommended ... ok
+test body_sections_follow_native_access_and_processed_prefix_behavior ... ok
+test ctl_audit_log_parts_applies_two_matching_modifiers_in_order ... ok
+test repeated_audit_parts_replace_selection_and_missing_facts_stay_empty ... ok
+test selected_body_sections_borrow_attached_bodies_without_exposing_unselected_facts ... ok
+test ctl_audit_log_parts_changes_only_matching_transaction_projection ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bare_id_target.rs (target/debug/build/modsec/e6d94ac0374b96c9/out/bare_id_target-e6d94ac0374b96c9)
+
+running 2 tests
+test bare_operand_applies_and_preserves_following_declaration_and_fresh_transactions ... ok
+test target_update_operand_profiles_keep_error_and_quoted_behavior ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bare_streq_native_matrix.rs (target/debug/build/modsec/71f111281eceabed/out/bare_streq_native_matrix-71f111281eceabed)
+
+running 2 tests
+test quoted_operator_and_incomplete_controls ... ok
+test text_file_and_labeled_source_observations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/bare_tx_setvar.rs (target/debug/build/modsec/1d93f66c7bbe4dcc/out/bare_tx_setvar-1d93f66c7bbe4dcc)
+
+running 1 test
+test bare_tx_setvar_assigns_one_for_later_rules_and_is_transaction_local ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/body_configuration_readback.rs (target/debug/build/modsec/330404626570b424/out/body_configuration_readback-330404626570b424)
+
+running 4 tests
+test explicit_values_equal_to_defaults_retain_declaration_provenance ... ok
+test effective_body_access_setting_drives_downstream_fruit_label_rule ... ok
+test ordered_sources_last_setting_wins_and_repeated_declarations_are_not_reparsed ... ok
+test omitted_and_explicit_body_settings_are_read_back_as_effective_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/body_fields_later_phases.rs (target/debug/build/modsec/2d9480876cd15485/out/body_fields_later_phases-2d9480876cd15485)
+
+running 4 tests
+test json_fields_are_retained_for_later_phases ... ok
+test later_phase_retention_preserves_repeats_order_isolation_and_host_precedence ... ok
+test later_json_projection_remains_combined_only_not_form_membership ... ok
+test urlencoded_fields_are_available_after_phase_two_without_losing_query_controls ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/body_length_t1323.rs (target/debug/build/modsec/bcb1a967ceb8cc2f/out/body_length_t1323-bcb1a967ceb8cc2f)
+
+running 1 test
+test phase_two_length_candidate_is_measured_after_body_processing ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/borrowed_lifecycle_rule_versions.rs (target/debug/build/modsec/6db88f6fd934dfa9/out/borrowed_lifecycle_rule_versions-6db88f6fd934dfa9)
+
+running 1 test
+test active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/capture.rs (target/debug/build/modsec/4446ae79de032949/out/capture-4446ae79de032949)
+
+running 7 tests
+test capture_action_exports_byte_groups_for_following_rules_and_is_transaction_local ... ok
+test args_before_headers_preserves_capture_source_order ... ok
+test capture_assignment_keeps_seed_on_no_match_and_isolated_across_transactions ... ok
+test capture_is_visible_to_same_rule_setvar_before_or_after_capture_action ... ok
+test capture_preserves_non_utf8_and_rejects_malformed_pattern ... ok
+test tx_capture_uses_matched_bytes_even_if_an_earlier_action_mutates_tx ... ok
+test mixed_collection_targets_preserve_capture_source_order ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/chain_dynamic_metadata.rs (target/debug/build/modsec/51a145dd7f5f2605/out/chain_dynamic_metadata-51a145dd7f5f2605)
+
+running 1 test
+test completed_chain_retains_dynamic_child_metadata_on_starter_identity ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/chained_rules.rs (target/debug/build/modsec/5f1093e91d39ce07/out/chained_rules-5f1093e91d39ce07)
+
+running 29 tests
+test actionless_final_continuation_terminates_explicit_chain ... ok
+test borrowed_non_static_request_and_chain_observer_are_sendable_in_scoped_thread ... ok
+test chain_continuation_cannot_cross_a_directive ... ok
+test chain_observer_reports_only_performed_writes_and_preserves_member_context ... ok
+test chain_message_uses_effective_literal_metadata_without_changing_starter_identity ... ok
+test chain_write_observation_is_ordered_opt_in_and_transaction_local ... ok
+test chained_member_capture_is_owned_by_the_matching_member ... ok
+test disruptive_actions_on_chain_children_are_rejected ... ok
+test each_chain_member_uses_its_own_transformation_policy ... ok
+test grouped_conditions_capture_only_on_complete_match ... ok
+test interrupted_or_unterminated_chains_are_rejected ... ok
+test later_matching_chain_member_replaces_prior_member_capture ... ok
+test completed_chain_before_action_and_later_rule_keeps_ordered_effects ... ok
+test multiple_chain_members_keep_starter_identity_and_ordered_actions ... ok
+test observer_keeps_documented_non_chain_assignment_scope ... ok
+test omitted_action_terminal_chain_link_rejects_a_later_rule_but_empty_list_does_not ... ok
+test omitted_action_boundary_distinguishes_a_blank_line_from_comment_or_eof ... ok
+test opt_in_observes_successful_chain_writes_before_later_miss_only ... ok
+test ordinary_open_chain_before_sec_action_is_independent_and_suppressed ... ok
+test ordinary_tx_delete_runs_on_matching_chain_member_even_if_chain_later_misses ... ok
+test reported_x_fruit_omitted_continuation_and_controls ... ok
+test seeded_child_value_controls_chain_continuation ... ok
+test starter_disruption_and_metadata_are_conditional_on_complete_chain ... ok
+test starter_setvar_runs_before_child_and_terminal_setvar_runs_after_full_match ... ok
+test starter_assignment_is_visible_to_child_and_to_later_rules_after_child_miss ... ok
+test terminal_actions_run_only_when_all_chain_members_match ... ok
+test target_update_between_chain_members_does_not_break_chain ... ok
+test terminal_chain_actions_keep_ordered_setvar_and_skip_behavior ... ok
+test tx_chain_child_assignment_is_visible_after_a_later_link_misses ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/combined_extensions.rs (target/debug/build/modsec/d7c7f1174df7cbac/out/combined_extensions-d7c7f1174df7cbac)
+
+running 1 test
+test configured_loader_combines_custom_variables_and_operators ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/comment_transformations.rs (target/debug/build/modsec/250ab21f974cc5a4/out/comment_transformations-250ab21f974cc5a4)
+
+running 3 tests
+test comment_transforms_match_byte_semantics_and_preserve_no_change_borrows ... ok
+test comments_transforms_compose_reset_and_match_phase_one_public_results ... ok
+test remove_comments_builtin_handles_ordinary_fruit_labels_and_boundaries ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/component_signature.rs (target/debug/build/modsec/ece8935a82bd321e/out/component_signature-ece8935a82bd321e)
+
+running 8 tests
+test component_signature_keyword_is_ascii_case_insensitive ... ok
+test effective_component_values_include_native_closing_quote_byte ... ok
+test component_signature_continuation_is_allowed_only_inside_the_quoted_value ... ok
+test raw_lf_and_crlf_are_retained_and_unknown_directive_is_not_swallowed ... ok
+test reads_ordered_effective_component_signatures ... ok
+test rejects_malformed_or_empty_component_signatures ... ok
+test selected_audit_h_exposes_ordered_components_without_inventing_values ... ok
+test selected_h_with_zero_declarations_is_present_empty_but_unselected_is_absent ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/configured_extensions.rs (target/debug/build/modsec/cecc7b484a3c708e/out/configured_extensions-cecc7b484a3c708e)
+
+running 6 tests
+test configured_failure_and_unknown_custom_names_are_explicit ... ok
+test custom_operator_receives_empty_operand_for_missing_tx_macro ... ok
+test custom_operator_receives_expanded_operand_for_tx_value_and_regex_candidates ... ok
+test custom_operator_receives_expanded_tx_operand_for_ordinary_request_variable ... ok
+test configured_action_and_operator_dispatch_order_is_transaction_local_and_concurrent ... ok
+test file_loader_uses_the_same_combined_configuration ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/connection_phase.rs (target/debug/build/modsec/ae3e36052c6ecda6/out/connection_phase-ae3e36052c6ecda6)
+
+running 3 tests
+test omitted_secaction_phase_remains_request_headers ... ok
+test connection_secaction_sets_transaction_local_tx_before_request_headers ... ok
+test phase_zero_is_only_admitted_for_secaction_and_connection_is_ordered ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cookie_format.rs (target/debug/build/modsec/d2d822fae15e06c4/out/cookie_format-d2d822fae15e06c4)
+
+running 4 tests
+test malformed_and_unsupported_values_are_load_errors ... ok
+test accepted_formats_resolve_the_same_borrowed_cookie_collection ... ok
+test numeric_cookie_format_subset_and_leading_zero_are_retained ... ok
+test sequential_transactions_on_one_ruleset_do_not_leak_cookie_values ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cookies.rs (target/debug/build/modsec/f9067eabef81e75a/out/cookies-f9067eabef81e75a)
+
+running 2 tests
+test handles_empty_headers_and_malformed_fragments ... ok
+test preserves_order_duplicates_and_bytes_across_cookie_headers ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/crs_regex_compile.rs (target/debug/build/modsec/f5a51f20b8b507c5/out/crs_regex_compile-f5a51f20b8b507c5)
+
+running 1 test
+test compile_static_crs_regex_declarations_when_requested ... ignored, requires the pinned §A CRS checkout; set MODSEC_CRS_ROOT and pass --ignored
+
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/crs_startup_syntax.rs (target/debug/build/modsec/1f512a2988c7511b/out/crs_startup_syntax-1f512a2988c7511b)
+
+running 9 tests
+test compiles_pinned_crs_phrase_sources_with_rule_file_context ... ignored, requires /opt/owasp-crs-4.31.0; run cargo test -p modsec --test crs_startup_syntax -- --ignored --nocapture
+test intact_request_999_common_exceptions_after_public_load_diagnostic ... ignored, requires pinned /opt/owasp-crs-4.31.0
+test parses_actual_crs_900990_secaction_with_physical_spans ... ignored, requires the pinned §A CRS checkout; run with cargo test --test crs_startup_syntax -- --ignored
+test parses_actual_crs_901120_and_901125_rules_end_to_end ... ignored, requires the pinned §A CRS checkout; run with cargo test --test crs_startup_syntax -- --ignored
+test public_loader_smoke_for_intact_request_922 ... ignored, requires configured /opt/owasp-crs-4.31.0 fixtures
+test public_loader_smoke_for_intact_request_949 ... ignored, requires configured /opt/owasp-crs-4.31.0 fixtures
+test public_loader_smoke_for_intact_setup_and_lexically_included_rules ... ignored, requires configured /opt/owasp-crs-4.31.0 fixtures
+test reports_full_pinned_crs_syntax_coverage ... ignored, requires /opt/owasp-crs-4.31.0; run cargo test -p modsec --test crs_startup_syntax -- --ignored --nocapture
+test parsers_reject_malformed_statement_target_and_action_forms ... ok
+
+test result: ok. 1 passed; 0 failed; 8 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ctl_rule_engine.rs (target/debug/build/modsec/b6a90eaa16d4020b/out/ctl_rule_engine-b6a90eaa16d4020b)
+
+running 4 tests
+test repeated_and_interleaved_transactions_keep_the_shared_ruleset_unchanged ... ok
+test phase_one_ctl_applies_to_later_actions_and_phase_invocations ... ok
+test rule_engine_ctl_outside_sec_action_remains_unsupported ... ok
+test unsupported_rule_engine_ctl_values_remain_load_errors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/current_rule_dynamic_logdata.rs (target/debug/build/modsec/f570cb128e82aaf1/out/current_rule_dynamic_logdata-f570cb128e82aaf1)
+
+running 11 tests
+test dotted_rule_logdata_assignment_keeps_missing_match_strict ... FAILED
+test current_rule_logdata_expands_tx_for_ordinary_rules_and_preserves_controls ... ok
+test dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation ... ok
+test dotted_rule_message_assignment_is_distinct_from_retained_logdata_projection ... ok
+test guarded_fruit_assignment_dotted_logdata_flows_to_later_rule ... ok
+test inherited_parent_logdata_is_expanded_when_later_chain_member_selects_it ... ok
+test measured_rule_message_assignment_alias_spellings_keep_member_case_local ... ok
+test retained_logdata_rejects_unknown_families_and_empty_rule_selectors_at_load ... ok
+test retained_logdata_rule_member_family_is_case_and_delimiter_insensitive ... ok
+test retained_logdata_treats_rule_message_as_empty_in_projection_context ... ok
+test unknown_rule_member_in_retained_logdata_expands_empty_without_masking_other_errors ... ok
+
+failures:
+
+---- dotted_rule_logdata_assignment_keeps_missing_match_strict stdout ----
+
+thread 'dotted_rule_logdata_assignment_keeps_missing_match_strict' (19493) panicked at crates/modsec/tests/current_rule_dynamic_logdata.rs:159:46:
+called `Result::unwrap_err()` on an `Ok` value: Continue
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    dotted_rule_logdata_assignment_keeps_missing_match_strict
+
+test result: FAILED. 10 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p modsec --test current_rule_dynamic_logdata`
