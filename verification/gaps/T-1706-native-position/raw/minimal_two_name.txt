@@ -1,0 +1,72 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1 ERROR ""
+TX 1 URI "/fruit?a=ApPlE&b=PeAr&c=pear&n=ARGS:b&later=pear&empty="
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+TX 2 URI "/fruit?a=ApPlE&b=PeAr&c=apple&n=ARGS:a&later=pear&empty="
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HOST id=100 msg="apple" data="apple-data"
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="kiwi" TX:later="<absent>" TX:observed="<absent>"
+RETAINED_HEADERS id=100 msg="apple" data="apple-data"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="kiwi" TX:later="<absent>" TX:observed="<absent>"
+RETAINED_BODY id=100 msg="apple" data="apple-data"
+TX 3 URI "/fruit?a=ApPlE&b=APPLE&c=pear&n=ARGS:a&later=apple&empty="
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HOST id=100 msg="apple" data="apple-data"
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="kiwi" TX:later="<absent>" TX:observed="<absent>"
+RETAINED_HEADERS id=100 msg="apple" data="apple-data"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="kiwi" TX:later="<absent>" TX:observed="<absent>"
+RETAINED_BODY id=100 msg="apple" data="apple-data"
+TX 4 URI "/fruit?a=ApPlE&b=PeAr&c=ARGS:b&n=pear&later=pear&empty="
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+TX 5 URI "/fruit?a=banana&b=PeAr&c=pear&n=ARGS:b&later=pear&empty="
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+TX 6 URI "/fruit?empty="
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+TX 7 URI "/fruit?a=ApPlE&b=PeAr&c=pear&n=ARGS:b&later=&empty="
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+TX 8 URI "/fruit?a=ApPlE&b=PeAr&c=pear&n=ARGS:b&later=pear&empty="
+READ fresh MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+CONNECTION 1
+URI_RESULT 1
+HEADERS_RESULT 1
+READ headers MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"
+BODY_RESULT 1
+READ body MATCHED_VAR="<absent>" MATCHED_VAR_NAME="<absent>" TX:hit="<absent>" TX:later="<absent>" TX:observed="<absent>"

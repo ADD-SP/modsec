@@ -1,0 +1,1 @@
+load=error error=LoadError { line: 6, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }

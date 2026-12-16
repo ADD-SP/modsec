@@ -1,0 +1,67 @@
+NATIVE ModSecurity v3.0.17 (Linux)
+LOAD path=fixtures/engine.conf origin=fixtures/engine.conf bytes=17 result=0 error=""
+LOAD path=fixtures/before.conf origin=fixtures/before.conf bytes=7000 result=48 error=""
+LOAD path=fixtures/hex.conf origin=fixtures/hex.conf bytes=48 result=0 error=""
+LOAD path=fixtures/between.conf origin=fixtures/between.conf bytes=7048 result=48 error=""
+LOAD path=fixtures/hex.conf origin=fixtures/hex.conf bytes=48 result=0 error=""
+LOAD path=fixtures/after.conf origin=fixtures/after.conf bytes=6952 result=48 error=""
+TX 0 uri=/fruit?fruit=%20PEAR%20 method=PEAR version=1.1
+CONNECTION 1
+URI 1
+HOST id=710005 msg="before:REQUEST_METHOD:default:3530343534313532" data="3530343534313532"
+HOST id=710013 msg="before:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=710035 msg="before:ARGS:fruit:default:323035303435343135323230" data="323035303435343135323230"
+HOST id=710043 msg="before:ARGS:fruit:reset: PEAR " data=" PEAR "
+HOST id=720005 msg="between:REQUEST_METHOD:default:3530343534313532" data="3530343534313532"
+HOST id=720013 msg="between:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=720035 msg="between:ARGS:fruit:default:323035303435343135323230" data="323035303435343135323230"
+HOST id=720043 msg="between:ARGS:fruit:reset: PEAR " data=" PEAR "
+HOST id=730005 msg="after:REQUEST_METHOD:default:3530343534313532" data="3530343534313532"
+HOST id=730013 msg="after:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=730035 msg="after:ARGS:fruit:default:323035303435343135323230" data="323035303435343135323230"
+HOST id=730043 msg="after:ARGS:fruit:reset: PEAR " data=" PEAR "
+HEADERS 1 retained=12 host=12
+RETAINED id=710005 msg="before:REQUEST_METHOD:default:3530343534313532" data="3530343534313532"
+RETAINED id=710013 msg="before:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=710035 msg="before:ARGS:fruit:default:323035303435343135323230" data="323035303435343135323230"
+RETAINED id=710043 msg="before:ARGS:fruit:reset: PEAR " data=" PEAR "
+RETAINED id=720005 msg="between:REQUEST_METHOD:default:3530343534313532" data="3530343534313532"
+RETAINED id=720013 msg="between:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=720035 msg="between:ARGS:fruit:default:323035303435343135323230" data="323035303435343135323230"
+RETAINED id=720043 msg="between:ARGS:fruit:reset: PEAR " data=" PEAR "
+RETAINED id=730005 msg="after:REQUEST_METHOD:default:3530343534313532" data="3530343534313532"
+RETAINED id=730013 msg="after:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=730035 msg="after:ARGS:fruit:default:323035303435343135323230" data="323035303435343135323230"
+RETAINED id=730043 msg="after:ARGS:fruit:reset: PEAR " data=" PEAR "
+TX 1 uri=/fruit?fruit=PLUM method=PLUM version=1.1
+CONNECTION 1
+URI 1
+HEADERS 1 retained=0 host=0
+TX 2 uri=/fruit?fruit=%20PEAR%20 method=PEAR version=1.1
+CONNECTION 1
+URI 1
+HOST id=710005 msg="before:REQUEST_METHOD:default:3530343534313532" data="3530343534313532"
+HOST id=710013 msg="before:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=710035 msg="before:ARGS:fruit:default:323035303435343135323230" data="323035303435343135323230"
+HOST id=710043 msg="before:ARGS:fruit:reset: PEAR " data=" PEAR "
+HOST id=720005 msg="between:REQUEST_METHOD:default:3530343534313532" data="3530343534313532"
+HOST id=720013 msg="between:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=720035 msg="between:ARGS:fruit:default:323035303435343135323230" data="323035303435343135323230"
+HOST id=720043 msg="between:ARGS:fruit:reset: PEAR " data=" PEAR "
+HOST id=730005 msg="after:REQUEST_METHOD:default:3530343534313532" data="3530343534313532"
+HOST id=730013 msg="after:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=730035 msg="after:ARGS:fruit:default:323035303435343135323230" data="323035303435343135323230"
+HOST id=730043 msg="after:ARGS:fruit:reset: PEAR " data=" PEAR "
+HEADERS 1 retained=12 host=12
+RETAINED id=710005 msg="before:REQUEST_METHOD:default:3530343534313532" data="3530343534313532"
+RETAINED id=710013 msg="before:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=710035 msg="before:ARGS:fruit:default:323035303435343135323230" data="323035303435343135323230"
+RETAINED id=710043 msg="before:ARGS:fruit:reset: PEAR " data=" PEAR "
+RETAINED id=720005 msg="between:REQUEST_METHOD:default:3530343534313532" data="3530343534313532"
+RETAINED id=720013 msg="between:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=720035 msg="between:ARGS:fruit:default:323035303435343135323230" data="323035303435343135323230"
+RETAINED id=720043 msg="between:ARGS:fruit:reset: PEAR " data=" PEAR "
+RETAINED id=730005 msg="after:REQUEST_METHOD:default:3530343534313532" data="3530343534313532"
+RETAINED id=730013 msg="after:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=730035 msg="after:ARGS:fruit:default:323035303435343135323230" data="323035303435343135323230"
+RETAINED id=730043 msg="after:ARGS:fruit:reset: PEAR " data=" PEAR "

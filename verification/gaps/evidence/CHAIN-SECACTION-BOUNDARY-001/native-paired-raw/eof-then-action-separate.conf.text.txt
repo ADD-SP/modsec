@@ -1,0 +1,64 @@
+version=ModSecurity v3.0.17 (Linux) mode=text path=/tmp/t1722-pair/action-boundary-native/fixtures/eof-then-action-separate.conf
+load=2 error=[]
+group phase=2 id=981100 members=1
+group phase=2 id=981105 members=1
+tx=0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=1
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]
+ phase2=1
+ snapshot=phase2 count=1
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]
+tx=1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=1
+ message id=981105 msg=[fig-readback] data=[a=;b=;c=]
+ phase2=1
+ snapshot=phase2 count=1
+ message id=981105 msg=[fig-readback] data=[a=;b=;c=]
+tx=2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=1
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]
+ phase2=1
+ snapshot=phase2 count=1
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]
+tx=3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=1
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]
+ phase2=1
+ snapshot=phase2 count=1
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]
+tx=4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=1
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]
+ phase2=1
+ snapshot=phase2 count=1
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]
+tx=5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear
+ connection=1
+ uri=1
+ header_host=1 header_fruit=1 header_child=1
+ phase1=1
+ snapshot=phase1 count=1
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]
+ phase2=1
+ snapshot=phase2 count=1
+ message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]

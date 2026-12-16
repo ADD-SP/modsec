@@ -1,0 +1,7 @@
+action-empty: 3 fresh transactions, exact ordered ID/msg/data and named counts/readbacks checked
+action-named: 3 fresh transactions, exact ordered ID/msg/data and named counts/readbacks checked
+action-no-assignment: 3 fresh transactions, exact ordered ID/msg/data and named counts/readbacks checked
+conditional-empty: 3 fresh transactions, exact ordered ID/msg/data and named counts/readbacks checked
+conditional-named: 3 fresh transactions, exact ordered ID/msg/data and named counts/readbacks checked
+minimal-empty: 3 fresh transactions, exact ordered ID/msg/data and named counts/readbacks checked
+public-7764104556-empty: 3 fresh transactions, exact ordered ID/msg/data and named counts/readbacks checked

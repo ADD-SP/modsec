@@ -147,6 +147,24 @@ fn dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation() {
 }
 
 #[test]
+fn dotted_rule_logdata_assignment_keeps_missing_match_strict() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:975987,phase:1,pass,nolog,logdata:'%{MATCHED_VAR}',setvar:TX.copy=%{RULE.logdata}\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::new("GET"));
+    let error = tx.process_request_headers().unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("missing TX variable `MATCHED_VAR`")
+    );
+}
+
+#[test]
 fn unknown_rule_member_in_retained_logdata_expands_empty_without_masking_other_errors() {
     let rules = Engine
         .load(concat!(
@@ -197,4 +215,39 @@ fn retained_logdata_rejects_unknown_families_and_empty_rule_selectors_at_load() 
         assert_eq!(error.line(), 2, "{macro_text}");
         assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax, "{macro_text}");
     }
+}
+
+#[test]
+fn guarded_fruit_assignment_dotted_logdata_flows_to_later_rule() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:975990,phase:1,pass,nolog,logdata:'fruit=%{TX.fruit}',setvar:TX.copy=%{RULE.logdata}\"\n",
+            "SecRule TX:copy \"@streq fruit=pear\" \"id:975991,phase:1,pass,log,msg:'retained-copy',logdata:'downstream=%{TX.copy}'\"\n",
+        ))
+        .unwrap();
+
+    let mut missing = rules.transaction(Request::new("PATCH"));
+    assert_eq!(
+        missing.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(missing.messages().is_empty());
+
+    let mut present = rules.transaction(Request::new("PATCH"));
+    present.tx_set("fruit", b"pear").unwrap();
+    assert_eq!(
+        present.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(present.messages().len(), 1);
+    assert_eq!(present.messages()[0].rule_id, 975991);
+    assert_eq!(
+        present.messages()[0].message.as_deref(),
+        Some("retained-copy")
+    );
+    assert_eq!(
+        present.messages()[0].logdata.as_deref(),
+        Some("downstream=fruit=pear")
+    );
 }

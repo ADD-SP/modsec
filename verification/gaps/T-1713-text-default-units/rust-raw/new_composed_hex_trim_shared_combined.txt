@@ -1,0 +1,2 @@
+INPUT path=fixtures/combined_hex_trim.conf origin=fruit-unit.conf bytes=21108
+LOAD rejected debug=RuleAt { path: "fruit-unit.conf", source: LoadError { line: 50, message: "composed defaults support only phase:1, pass, log, and lowercase/trim transformations", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=fruit-unit.conf: line 50: composed defaults support only phase:1, pass, log, and lowercase/trim transformations

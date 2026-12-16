@@ -1,0 +1,30 @@
+NATIVE	ModSecurity v3.0.17 (Linux)
+LOAD	3
+INPUT	single	POST	/fruit?apple=pear	apple=pear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	content-type	1
+RETURN	request-headers	1
+SNAPSHOT	request-headers
+MESSAGE	2002	apple	pear	o0,1	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	2002	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	2002	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	2003	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:apple' (Value: `3' )
+TX	apple	3
+RETURN	append-request-body	1
+RETURN	request-body	1
+SNAPSHOT	request-body
+MESSAGE	2002	apple	pear	o0,1	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	2002	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	2002	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	2003	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:apple' (Value: `3' )
+TX	apple	3
+RETURN	response-headers	1
+RETURN	response-body	1
+RETURN	logging	1
+SNAPSHOT	logging
+MESSAGE	2002	apple	pear	o0,1	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	2002	apple	pear	o1,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	2002	apple	pear	o3,1t:hexEncode	Matched "Operator `Contains' with parameter `1' against variable `ARGS_GET:apple' (Value: `1' )
+MESSAGE	2003	plum	3		Matched "Operator `Ge' with parameter `0' against variable `TX:apple' (Value: `3' )
+TX	apple	3

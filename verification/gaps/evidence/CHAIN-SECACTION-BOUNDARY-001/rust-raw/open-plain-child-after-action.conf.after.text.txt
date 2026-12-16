@@ -1,0 +1,2 @@
+mode=text path=/tmp/t1722-pair/action-boundary-native/fixtures/open-plain-child-after-action.conf
+load=rejected error=LoadError { line: 5, message: "missing id", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }

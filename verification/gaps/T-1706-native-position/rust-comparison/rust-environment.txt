@@ -1,0 +1,12 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+RUSTFLAGS=-D warnings
+CARGO_TARGET_DIR=/tmp/t1706-target-{before,after}
+CARGO_NET_OFFLINE=true via --offline
+BUILD=debug default features --locked
+SOURCE_BEFORE=2ffe881383ac63e88028a931505c3ae095dae9bf
+SOURCE_AFTER=740c33acc01b4ed860ee20a0f6e7f40b474c674c
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/t1706-before/Cargo.lock
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/t1706-after/Cargo.lock

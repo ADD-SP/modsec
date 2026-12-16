@@ -50,7 +50,10 @@ const std::string kRules =
     "SecAction \"id:711001,phase:1,pass\"\n"
     "SecRule REQUEST_METHOD \"@streq GET\" \"id:711002,phase:2,chain,pass\"\n"
     "SecRule REQUEST_URI \"@contains /fruit\" \"\"\n"
-    "SecRule REQUEST_URI \"@contains /pear\" \"id:711003,phase:2,pass\"\n";
+    "SecRule REQUEST_URI \"@contains /pear\" \"id:711003,phase:2,pass\"\n"
+    "SecRule REQUEST_METHOD \"@streq POST\" \"id:711004,phase:2,chain,pass\"\n"
+    "SecRule REQUEST_URI \"@contains /fruit\" \"chain\"\n"
+    "SecRule REQUEST_URI \"@contains /pear\" \"\"\n";
 
 bool check(bool condition, const char* name) {
   if (!condition) std::cerr << "FAIL " << name << '\n';
@@ -86,25 +89,44 @@ int run() {
   size_t invalid_phase = 0;
   std::unordered_set<const modsecurity::Rule*> seen;
   size_t markers = 0, chains = 0, no_id = 0;
+  std::map<size_t, size_t> chain_members;
+  size_t retained_members = 0, standalone_groups = 0;
+  std::array<size_t, modsecurity::Phases::NUMBER_OF_PHASES> marker_phases{};
   for (int phase = 0; phase < modsecurity::Phases::NUMBER_OF_PHASES; ++phase) {
     const auto* group = rules.m_rulesSetPhases.at(phase);
     for (size_t i = 0; i < group->size(); ++i) {
       const auto rule = group->at(static_cast<int>(i));
-      if (rule->isMarker()) { ++markers; continue; }
+      if (rule->isMarker()) { ++markers; ++marker_phases[static_cast<size_t>(phase)]; continue; }
       if (!seen.insert(rule.get()).second) continue;
+      size_t extent = 1;
       if (rule->getPhase() >= 2 && rule->getPhase() <= 6)
         ++phase_counts[static_cast<size_t>(rule->getPhase() - 1)];
       else ++invalid_phase;
       auto* actions = dynamic_cast<modsecurity::RuleWithActions*>(rule.get());
       if (!actions || actions->m_ruleId < 0) ++no_id;
-      if (actions && actions->m_chainedRuleChild) ++chains;
+      if (actions && actions->m_chainedRuleChild) {
+        ++chains;
+        auto child = actions->m_chainedRuleChild;
+        while (child) {
+          ++extent;
+          auto* child_actions = dynamic_cast<modsecurity::RuleWithActions*>(child.get());
+          child = child_actions ? child_actions->m_chainedRuleChild : nullptr;
+        }
+        ++chain_members[extent];
+      } else {
+        ++standalone_groups;
+      }
+      retained_members += extent;
     }
   }
   ok &= check(markers == 7, "marker placement count");
-  ok &= check(chains == 1, "chain count");
+  ok &= check(chains == 2, "chain count");
   ok &= check(no_id == 0, "no-id count");
-  ok &= check(loaded == 10, "load return");
-  ok &= check(phase_counts[1] == 1 && phase_counts[2] == 2,
+  ok &= check(retained_members == 7 && standalone_groups == 2 &&
+              chain_members.size() == 2 && chain_members.at(2) == 1 && chain_members.at(3) == 1,
+              "actual retained member extents");
+  ok &= check(loaded == 11, "load return");
+  ok &= check(phase_counts[1] == 1 && phase_counts[2] == 3,
               "effective phase counts by rule phase");
   ok &= check(rules.m_secRuleEngine == modsecurity::RulesSetProperties::EnabledRuleEngine,
               "mode effective value");
@@ -136,18 +158,29 @@ int run() {
   static constexpr char hex[] = "0123456789abcdef";
   std::string hash;
   for (unsigned char byte : digest) { hash += hex[byte >> 4]; hash += hex[byte & 15]; }
-  if (!check(hash == "ea811b0506f68591d8d41ac8a88db38d4e8fc3b0833b888812efe5e4fef03045",
+  if (!check(hash == "4396a0e3ba0c2853f4ee42a2e8863c0f4254aef8e6bb947ce64b04c249fd1b47",
              "synthetic canonical digest")) return 1;
   const std::string changed = canonical_bytes + "2:999999\n";
   unsigned char changed_digest[SHA256_DIGEST_LENGTH];
   SHA256(reinterpret_cast<const unsigned char*>(changed.data()), changed.size(), changed_digest);
   if (!check(!std::equal(std::begin(digest), std::end(digest), std::begin(changed_digest)),
              "distinct synthetic digest")) return 1;
-  if (ok) std::cout << "load=" << loaded << " groups_by_phase=0,1,2,0,0 chains="
+  if (ok) {
+    std::cout << "load=" << loaded << " groups_by_phase=0,1,3,0,0 chains="
                     << chains << " missing_ids=" << no_id
                     << " marker_placements=" << markers
-                    << " ids_sha256=" << hash
-                    << " settings=On,77,;,Off,On\n";
+                    << " marker_phase_counts=";
+    for (size_t i = 0; i < marker_phases.size(); ++i)
+      std::cout << (i ? "," : "") << marker_phases[i];
+    std::cout << " retained_members=" << retained_members
+              << " standalone_groups=" << standalone_groups << " chain_members=";
+    bool first = true;
+    for (const auto& [extent, count] : chain_members) {
+      std::cout << (first ? "" : ",") << extent << ':' << count;
+      first = false;
+    }
+    std::cout << " ids_sha256=" << hash << " settings=On,77,;,Off,On\n";
+  }
   return ok ? 0 : 1;
 }
 }  // namespace

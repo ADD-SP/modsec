@@ -1,0 +1,7 @@
+INPUT path=fixtures/engine.conf origin=fruit-unit.conf bytes=17
+INPUT path=fixtures/before.conf origin=fruit-unit.conf bytes=7192
+INPUT path=fixtures/lower.conf origin=fruit-unit.conf bytes=48
+INPUT path=fixtures/between.conf origin=fruit-unit.conf bytes=7240
+INPUT path=fixtures/invalid.conf origin=fruit-unit.conf bytes=51
+INPUT path=fixtures/after.conf origin=fruit-unit.conf bytes=7144
+LOAD rejected debug=RuleAt { path: "fruit-unit.conf", source: LoadError { line: 1, message: "composed defaults support only phase:1, pass, log, and lowercase/trim transformations", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=fruit-unit.conf: line 1: composed defaults support only phase:1, pass, log, and lowercase/trim transformations

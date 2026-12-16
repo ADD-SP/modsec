@@ -1,0 +1,1402 @@
+{
+  "bare-eof.conf": {
+    "load": "load=1 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=0"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=0"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=0"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=0"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=0"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=0"
+        ]
+      }
+    ]
+  },
+  "comments-eof.conf": {
+    "load": "load=1 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=0"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=0"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=0"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=0"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=0"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=0"
+        ]
+      }
+    ]
+  },
+  "comments.conf": {
+    "load": "load=-1 error=[Disruptive actions can only be specified by chain starter rules.]",
+    "groups": [],
+    "transactions": []
+  },
+  "eof-then-action-separate.conf": {
+    "load": "load=2 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=1",
+      "group phase=2 id=981105 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=1",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=]"
+        ]
+      }
+    ]
+  },
+  "interrupted-effects.conf": {
+    "load": "load=-1 error=[Disruptive actions can only be specified by chain starter rules.]",
+    "groups": [],
+    "transactions": []
+  },
+  "interrupted.conf": {
+    "load": "load=2 error=[]",
+    "groups": [
+      "group phase=2 id=976900 members=1",
+      "group phase=2 id=976901 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=976901 msg=[lemon] data=[]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=976901 msg=[lemon] data=[]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=976901 msg=[lemon] data=[]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=976901 msg=[lemon] data=[]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=1",
+          " message id=976901 msg=[lemon] data=[]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=976901 msg=[lemon] data=[]"
+        ]
+      }
+    ]
+  },
+  "literal-argument.conf": {
+    "load": "load=-1 error=[Disruptive actions can only be specified by chain starter rules.]",
+    "groups": [],
+    "transactions": []
+  },
+  "literal-method.conf": {
+    "load": "load=-1 error=[Disruptive actions can only be specified by chain starter rules.]",
+    "groups": [],
+    "transactions": []
+  },
+  "malformed-child.conf": {
+    "load": "load=-1 error=[Disruptive actions can only be specified by chain starter rules.]",
+    "groups": [],
+    "transactions": []
+  },
+  "nonchain.conf": {
+    "load": "load=4 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=1",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981102 members=1",
+      "group phase=3 id=981103 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-argument-child-after-action.conf": {
+    "load": "load=5 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=2",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1",
+      "group phase=2 id=981102 members=1",
+      "group phase=3 id=981103 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-argument-readback.conf": {
+    "load": "load=3 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=1",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-child-after-action.conf": {
+    "load": "load=5 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=2",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1",
+      "group phase=2 id=981102 members=1",
+      "group phase=3 id=981103 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-comments-child-after-action.conf": {
+    "load": "load=5 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=2",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1",
+      "group phase=2 id=981102 members=1",
+      "group phase=3 id=981103 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-comments-readback.conf": {
+    "load": "load=3 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=1",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-method-child-after-action.conf": {
+    "load": "load=5 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=2",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1",
+      "group phase=2 id=981102 members=1",
+      "group phase=3 id=981103 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-method-readback.conf": {
+    "load": "load=3 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=1",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-original-plus-readback.conf": {
+    "load": "load=3 error=[]",
+    "groups": [
+      "group phase=2 id=976900 members=1",
+      "group phase=2 id=976901 members=1",
+      "group phase=2 id=981105 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=976901 msg=[lemon] data=[a=]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=976901 msg=[lemon] data=[a=]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=976901 msg=[lemon] data=[a=]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=976901 msg=[lemon] data=[a=]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=2",
+          " message id=976901 msg=[lemon] data=[a=]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=976901 msg=[lemon] data=[a=]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=]"
+        ]
+      }
+    ]
+  },
+  "open-phase2-readback.conf": {
+    "load": "load=4 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=1",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1",
+      "group phase=3 id=981103 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-plain-child-after-action.conf": {
+    "load": "load=5 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=3",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1",
+      "group phase=2 id=981102 members=1",
+      "group phase=3 id=981103 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=4",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-plain-readback.conf": {
+    "load": "load=3 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=2",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=quince;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-readback.conf": {
+    "load": "load=3 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=1",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-transform-child-after-action.conf": {
+    "load": "load=5 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=3",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1",
+      "group phase=2 id=981102 members=1",
+      "group phase=3 id=981103 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "open-transform-readback.conf": {
+    "load": "load=3 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=2",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981105 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981105 msg=[fig-readback] data=[a=pear;b=;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "ordinary-terminal.conf": {
+    "load": "load=3 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=2",
+      "group phase=2 id=981102 members=1",
+      "group phase=3 id=981103 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=981102 msg=[fig-downstream] data=[a=;b=;c=]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=981100 msg=[pear-starter] data=[]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=2",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=]"
+        ]
+      }
+    ]
+  },
+  "plain-completed.conf": {
+    "load": "load=4 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=2",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981102 members=1",
+      "group phase=3 id=981103 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "plain-lowercase-no-transform.conf": {
+    "load": "load=4 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=2",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981102 members=1",
+      "group phase=3 id=981103 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=1",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "plain-open-action.conf": {
+    "load": "load=-1 error=[Disruptive actions can only be specified by chain starter rules.]",
+    "groups": [],
+    "transactions": []
+  },
+  "transform-completed.conf": {
+    "load": "load=4 error=[]",
+    "groups": [
+      "group phase=2 id=981100 members=2",
+      "group phase=2 id=981101 members=1",
+      "group phase=2 id=981102 members=1",
+      "group phase=3 id=981103 members=1"
+    ],
+    "transactions": [
+      {
+        "input": "0 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "1 method=PATCH fruit=plum child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "2 method=GET fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "3 method=PATCH fruit=pear child=plum uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=2",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=;c=lemon]"
+        ]
+      },
+      {
+        "input": "4 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=plum",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      },
+      {
+        "input": "5 method=PATCH fruit=pear child=QUINCE uri=/fruit?fruit=pear",
+        "phase1": [
+          "count=3",
+          " message id=981100 msg=[pear-starter] data=[]",
+          " message id=981101 msg=[lemon-action] data=[a=pear;b=quince;c=lemon]",
+          " message id=981102 msg=[fig-downstream] data=[a=pear;b=quince;c=lemon]"
+        ]
+      }
+    ]
+  },
+  "transform-open-action.conf": {
+    "load": "load=-1 error=[Disruptive actions can only be specified by chain starter rules.]",
+    "groups": [],
+    "transactions": []
+  }
+}

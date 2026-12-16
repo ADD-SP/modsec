@@ -2181,6 +2181,91 @@ impl Engine {
         rules.mode = selected_mode.unwrap_or(RuleEngineMode::DetectionOnly);
         Ok(rules)
     }
+
+    /// Compile method/named-argument rule units while composing their phase-1
+    /// default transformation vectors in unit order. Unlike
+    /// [`Engine::load_method_sources`], this explicitly permits one supported
+    /// default declaration per source unit. The declarations must each be
+    /// phase-1 `pass,log` with only `lowercase` and/or `trim`; repetitions and
+    /// order are retained. All other subset and validation rules are unchanged.
+    ///
+    /// This is an immutable compilation route, not repeated mutation of a
+    /// ruleset. The ordinary loader APIs retain their combined-stream duplicate
+    /// declaration behavior.
+    pub fn load_method_sources_composed(
+        &self,
+        units: &[ConfigSource<'_>],
+    ) -> Result<RuleSet, SourceError> {
+        let mut transforms = Vec::new();
+        let mut rewritten = Vec::with_capacity(units.len());
+        let mut default_origin: Option<std::path::PathBuf> = None;
+        for unit in units {
+            let mut kept = Vec::new();
+            let mut unit_has_default = false;
+            for (index, line) in unit.text.lines().enumerate() {
+                let trimmed = line.trim();
+                if trimmed.to_ascii_lowercase().starts_with("secdefaultaction") {
+                    if std::mem::replace(&mut unit_has_default, true) {
+                        return Err(SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "only one phase-1 SecDefaultAction per composed source unit is supported",
+                            ),
+                        });
+                    }
+                    let body = trimmed.get("SecDefaultAction".len()..).unwrap_or("").trim();
+                    let default =
+                        crate::defaults::lower(body).map_err(|error| SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::new(index + 1, error.to_string()),
+                        })?;
+                    if default.phase != crate::defaults::Phase::RequestHeaders
+                        || default.disruptive != crate::defaults::DisruptiveAction::Pass
+                        || !default.log
+                        || default.audit_log
+                        || default
+                            .transformations
+                            .iter()
+                            .any(|name| !matches!(name.as_str(), "lowercase" | "trim"))
+                    {
+                        return Err(SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "composed defaults support only phase:1, pass, log, and lowercase/trim transformations",
+                            ),
+                        });
+                    }
+                    default_origin.get_or_insert_with(|| unit.path.clone());
+                    transforms.extend(default.transformations);
+                } else {
+                    kept.push(line);
+                }
+            }
+            rewritten.push((unit.path.clone(), kept.join("\n")));
+        }
+        if let Some(origin) = default_origin {
+            let mut default = String::from("SecDefaultAction \"phase:1,pass,log");
+            for name in transforms {
+                default.push_str(",t:");
+                default.push_str(&name);
+            }
+            default.push_str("\"\n");
+            if let Some((_, text)) = rewritten.iter_mut().find(|(path, _)| *path == origin) {
+                text.insert_str(0, &default);
+            } else if let Some((_, text)) = rewritten.first_mut() {
+                text.insert_str(0, &default);
+            } else {
+                rewritten.push((origin, default));
+            }
+        }
+        let sources: Vec<_> = rewritten
+            .iter()
+            .map(|(path, text)| ConfigSource::new(path, text))
+            .collect();
+        self.load_method_sources(&sources)
+    }
     /// Load several in-memory rule units in order as one compilation.
     ///
     /// Each unit retains its own diagnostic origin, but directives are parsed
@@ -3450,16 +3535,23 @@ impl Engine {
                 let suffix = document.get(end..)?;
                 matches!(suffix, "" | "\n" | "\r\n").then(|| suffix.to_owned())
             };
-            let physical_ending = origins.map_or_else(
-                || terminal_suffix(source, logical.content_end_byte()),
-                |_| {
-                    source_line.and_then(|origin| {
-                        (line == origins.map_or(0, |items| items.len()))
-                            .then(|| terminal_suffix(&origin.source, origin.bytes.end))
-                            .flatten()
-                    })
-                },
-            );
+            let physical_ending = if let Some(origins) = origins {
+                let terminal_line = source_map
+                    .position(logical.content_end_byte())
+                    .ok()
+                    .and_then(|position| origins.get(position.line.saturating_sub(1)));
+                terminal_line.and_then(|terminal| {
+                    let starts_in_same_file = source_line.is_some_and(|start| {
+                        start.path == terminal.path
+                            && std::sync::Arc::ptr_eq(&start.source, &terminal.source)
+                    });
+                    starts_in_same_file
+                        .then(|| terminal_suffix(&terminal.source, terminal.bytes.end))
+                        .flatten()
+                })
+            } else {
+                terminal_suffix(source, logical.content_end_byte())
+            };
             let terminal_action_eof = parsed.actions_closed && physical_ending.is_some();
             let terminal_physical_ending = physical_ending.unwrap_or_default();
             let actions_omitted = parsed.actions.is_empty();

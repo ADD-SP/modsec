@@ -1,0 +1,1058 @@
+{
+  "action-empty": {
+    "native": {
+      "load": "runtime=ModSecurity v3.0.17 (Linux)\nload=9 error=\"\"",
+      "transactions": [
+        {
+          "input": "1 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-assignment",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed=pear"
+            },
+            {
+              "order": 4,
+              "id": 9106,
+              "msg": "peach-count-one",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "2 method=POST uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-assignment",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed=pear"
+            },
+            {
+              "order": 4,
+              "id": 9106,
+              "msg": "peach-count-one",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "3 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-assignment",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed=pear"
+            },
+            {
+              "order": 4,
+              "id": 9106,
+              "msg": "peach-count-one",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        }
+      ]
+    },
+    "prior": {
+      "load": "load=error error=LoadError { line: 6, message: \"unsupported count target\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }",
+      "transactions": []
+    },
+    "corrected": {
+      "load": "load=error error=LoadError { line: 6, message: \"unsupported count target\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }",
+      "transactions": []
+    },
+    "comparison": "both Rust revisions reject at load; native accepts; no Rust transaction silently skipped or counted as compatible"
+  },
+  "action-named": {
+    "native": {
+      "load": "runtime=ModSecurity v3.0.17 (Linux)\nload=9 error=\"\"",
+      "transactions": [
+        {
+          "input": "1 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-assignment",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=apple;seed=pear"
+            },
+            {
+              "order": 4,
+              "id": 9105,
+              "msg": "peach-count-two",
+              "data": "pear-count"
+            },
+            {
+              "order": 5,
+              "id": 9107,
+              "msg": "apple-value-visible",
+              "data": "pear-count"
+            },
+            {
+              "order": 6,
+              "id": 9108,
+              "msg": "apple-named-visible",
+              "data": "fruit=apple"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=1 value=\"apple\" count=1",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "2 method=POST uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-assignment",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=apple;seed=pear"
+            },
+            {
+              "order": 4,
+              "id": 9105,
+              "msg": "peach-count-two",
+              "data": "pear-count"
+            },
+            {
+              "order": 5,
+              "id": 9107,
+              "msg": "apple-value-visible",
+              "data": "pear-count"
+            },
+            {
+              "order": 6,
+              "id": 9108,
+              "msg": "apple-named-visible",
+              "data": "fruit=apple"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=1 value=\"apple\" count=1",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "3 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-assignment",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=apple;seed=pear"
+            },
+            {
+              "order": 4,
+              "id": 9105,
+              "msg": "peach-count-two",
+              "data": "pear-count"
+            },
+            {
+              "order": 5,
+              "id": 9107,
+              "msg": "apple-value-visible",
+              "data": "pear-count"
+            },
+            {
+              "order": 6,
+              "id": 9108,
+              "msg": "apple-named-visible",
+              "data": "fruit=apple"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=1 value=\"apple\" count=1",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        }
+      ]
+    },
+    "prior": {
+      "load": "load=error error=LoadError { line: 6, message: \"unsupported count target\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }",
+      "transactions": []
+    },
+    "corrected": {
+      "load": "load=error error=LoadError { line: 6, message: \"unsupported count target\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }",
+      "transactions": []
+    },
+    "comparison": "both Rust revisions reject at load; native accepts; no Rust transaction silently skipped or counted as compatible"
+  },
+  "action-no-assignment": {
+    "native": {
+      "load": "runtime=ModSecurity v3.0.17 (Linux)\nload=9 error=\"\"",
+      "transactions": [
+        {
+          "input": "1 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-control",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed=pear"
+            },
+            {
+              "order": 4,
+              "id": 9106,
+              "msg": "peach-count-one",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "2 method=POST uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-control",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed=pear"
+            },
+            {
+              "order": 4,
+              "id": 9106,
+              "msg": "peach-count-one",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "3 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-control",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed=pear"
+            },
+            {
+              "order": 4,
+              "id": 9106,
+              "msg": "peach-count-one",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        }
+      ]
+    },
+    "prior": {
+      "load": "load=error error=LoadError { line: 6, message: \"unsupported count target\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }",
+      "transactions": []
+    },
+    "corrected": {
+      "load": "load=error error=LoadError { line: 6, message: \"unsupported count target\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }",
+      "transactions": []
+    },
+    "comparison": "both Rust revisions reject at load; native accepts; no Rust transaction silently skipped or counted as compatible"
+  },
+  "conditional-empty": {
+    "native": {
+      "load": "runtime=ModSecurity v3.0.17 (Linux)\nload=9 error=\"\"",
+      "transactions": [
+        {
+          "input": "1 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed=pear"
+            },
+            {
+              "order": 3,
+              "id": 9106,
+              "msg": "peach-count-one",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "2 method=POST uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-assignment",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed=pear"
+            },
+            {
+              "order": 4,
+              "id": 9106,
+              "msg": "peach-count-one",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "3 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed=pear"
+            },
+            {
+              "order": 3,
+              "id": 9106,
+              "msg": "peach-count-one",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        }
+      ]
+    },
+    "prior": {
+      "load": "load=error error=LoadError { line: 6, message: \"unsupported count target\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }",
+      "transactions": []
+    },
+    "corrected": {
+      "load": "load=error error=LoadError { line: 6, message: \"unsupported count target\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }",
+      "transactions": []
+    },
+    "comparison": "both Rust revisions reject at load; native accepts; no Rust transaction silently skipped or counted as compatible"
+  },
+  "conditional-named": {
+    "native": {
+      "load": "runtime=ModSecurity v3.0.17 (Linux)\nload=9 error=\"\"",
+      "transactions": [
+        {
+          "input": "1 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed=pear"
+            },
+            {
+              "order": 3,
+              "id": 9106,
+              "msg": "peach-count-one",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "2 method=POST uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-assignment",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=apple;seed=pear"
+            },
+            {
+              "order": 4,
+              "id": 9105,
+              "msg": "peach-count-two",
+              "data": "pear-count"
+            },
+            {
+              "order": 5,
+              "id": 9107,
+              "msg": "apple-value-visible",
+              "data": "pear-count"
+            },
+            {
+              "order": 6,
+              "id": 9108,
+              "msg": "apple-named-visible",
+              "data": "fruit=apple"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=1 value=\"apple\" count=1",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "3 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed=pear"
+            },
+            {
+              "order": 3,
+              "id": 9106,
+              "msg": "peach-count-one",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=1 value=\"pear\" count=1"
+          ],
+          "processURI": "1"
+        }
+      ]
+    },
+    "prior": {
+      "load": "load=error error=LoadError { line: 6, message: \"unsupported count target\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }",
+      "transactions": []
+    },
+    "corrected": {
+      "load": "load=error error=LoadError { line: 6, message: \"unsupported count target\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }",
+      "transactions": []
+    },
+    "comparison": "both Rust revisions reject at load; native accepts; no Rust transaction silently skipped or counted as compatible"
+  },
+  "minimal-empty": {
+    "native": {
+      "load": "runtime=ModSecurity v3.0.17 (Linux)\nload=8 error=\"\"",
+      "transactions": [
+        {
+          "input": "1 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-assignment",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed="
+            },
+            {
+              "order": 4,
+              "id": 9109,
+              "msg": "peach-count-zero",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=0 value=\"\" count=0"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "2 method=POST uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-assignment",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed="
+            },
+            {
+              "order": 4,
+              "id": 9109,
+              "msg": "peach-count-zero",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=0 value=\"\" count=0"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "3 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 9101,
+              "msg": "pear-before",
+              "data": "pear-count"
+            },
+            {
+              "order": 2,
+              "id": 9103,
+              "msg": "apple-assignment",
+              "data": "apple-data"
+            },
+            {
+              "order": 3,
+              "id": 9104,
+              "msg": "plum-after",
+              "data": "pear-count;fruit=;seed="
+            },
+            {
+              "order": 4,
+              "id": 9109,
+              "msg": "peach-count-zero",
+              "data": "pear-count"
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=0 value=\"\" count=0"
+          ],
+          "processURI": "1"
+        }
+      ]
+    },
+    "prior": {
+      "load": "load=error error=LoadError { line: 5, message: \"unsupported count target\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }",
+      "transactions": []
+    },
+    "corrected": {
+      "load": "load=error error=LoadError { line: 5, message: \"unsupported count target\", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }",
+      "transactions": []
+    },
+    "comparison": "both Rust revisions reject at load; native accepts; no Rust transaction silently skipped or counted as compatible"
+  },
+  "public-7764104556-empty": {
+    "native": {
+      "load": "runtime=ModSecurity v3.0.17 (Linux)\nload=2 error=\"\"",
+      "transactions": [
+        {
+          "input": "1 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 916980,
+              "msg": "candidate",
+              "data": ""
+            },
+            {
+              "order": 2,
+              "id": 916981,
+              "msg": "continued",
+              "data": ""
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=0 value=\"\" count=0"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "2 method=POST uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 916980,
+              "msg": "candidate",
+              "data": ""
+            },
+            {
+              "order": 2,
+              "id": 916981,
+              "msg": "continued",
+              "data": ""
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=0 value=\"\" count=0"
+          ],
+          "processURI": "1"
+        },
+        {
+          "input": "3 method=GET uri=/fruit version=1.1",
+          "phase": "1",
+          "messages": [
+            {
+              "order": 1,
+              "id": 916980,
+              "msg": "candidate",
+              "data": ""
+            },
+            {
+              "order": 2,
+              "id": 916981,
+              "msg": "continued",
+              "data": ""
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" present=0 value=\"\" count=0",
+            "readback fresh key=\"fruit\" present=0 value=\"\" count=0",
+            "readback fresh key=\"seed\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\" count=0",
+            "readback after-request-headers key=\"seed\" present=0 value=\"\" count=0"
+          ],
+          "processURI": "1"
+        }
+      ]
+    },
+    "prior": {
+      "load": "load=ok",
+      "transactions": [
+        {
+          "input": "1 method=GET uri=/fruit version=1.1",
+          "phase": "Err(State(InvalidName(\"\")))",
+          "messages": [],
+          "host_readbacks": [
+            "readback fresh key=\"\" error=InvalidName(\"\")",
+            "readback fresh key=\"TX.\" error=InvalidName(\"\")",
+            "readback fresh key=\"fruit\" present=0 value=\"\"",
+            "readback fresh key=\"seed\" present=0 value=\"\"",
+            "readback after-request-headers key=\"\" error=InvalidName(\"\")",
+            "readback after-request-headers key=\"TX.\" error=InvalidName(\"\")",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\"",
+            "readback after-request-headers key=\"seed\" present=0 value=\"\""
+          ],
+          "request_construction": "ok; no separate processURI API"
+        },
+        {
+          "input": "2 method=POST uri=/fruit version=1.1",
+          "phase": "Err(State(InvalidName(\"\")))",
+          "messages": [],
+          "host_readbacks": [
+            "readback fresh key=\"\" error=InvalidName(\"\")",
+            "readback fresh key=\"TX.\" error=InvalidName(\"\")",
+            "readback fresh key=\"fruit\" present=0 value=\"\"",
+            "readback fresh key=\"seed\" present=0 value=\"\"",
+            "readback after-request-headers key=\"\" error=InvalidName(\"\")",
+            "readback after-request-headers key=\"TX.\" error=InvalidName(\"\")",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\"",
+            "readback after-request-headers key=\"seed\" present=0 value=\"\""
+          ],
+          "request_construction": "ok; no separate processURI API"
+        },
+        {
+          "input": "3 method=GET uri=/fruit version=1.1",
+          "phase": "Err(State(InvalidName(\"\")))",
+          "messages": [],
+          "host_readbacks": [
+            "readback fresh key=\"\" error=InvalidName(\"\")",
+            "readback fresh key=\"TX.\" error=InvalidName(\"\")",
+            "readback fresh key=\"fruit\" present=0 value=\"\"",
+            "readback fresh key=\"seed\" present=0 value=\"\"",
+            "readback after-request-headers key=\"\" error=InvalidName(\"\")",
+            "readback after-request-headers key=\"TX.\" error=InvalidName(\"\")",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\"",
+            "readback after-request-headers key=\"seed\" present=0 value=\"\""
+          ],
+          "request_construction": "ok; no separate processURI API"
+        }
+      ]
+    },
+    "corrected": {
+      "load": "load=ok",
+      "transactions": [
+        {
+          "input": "1 method=GET uri=/fruit version=1.1",
+          "phase": "Ok(Continue)",
+          "messages": [
+            {
+              "order": 1,
+              "id": 916980,
+              "msg": "candidate",
+              "data": ""
+            },
+            {
+              "order": 2,
+              "id": 916981,
+              "msg": "continued",
+              "data": ""
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" error=InvalidName(\"\")",
+            "readback fresh key=\"TX.\" error=InvalidName(\"\")",
+            "readback fresh key=\"fruit\" present=0 value=\"\"",
+            "readback fresh key=\"seed\" present=0 value=\"\"",
+            "readback after-request-headers key=\"\" error=InvalidName(\"\")",
+            "readback after-request-headers key=\"TX.\" error=InvalidName(\"\")",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\"",
+            "readback after-request-headers key=\"seed\" present=0 value=\"\""
+          ],
+          "request_construction": "ok; no separate processURI API"
+        },
+        {
+          "input": "2 method=POST uri=/fruit version=1.1",
+          "phase": "Ok(Continue)",
+          "messages": [
+            {
+              "order": 1,
+              "id": 916980,
+              "msg": "candidate",
+              "data": ""
+            },
+            {
+              "order": 2,
+              "id": 916981,
+              "msg": "continued",
+              "data": ""
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" error=InvalidName(\"\")",
+            "readback fresh key=\"TX.\" error=InvalidName(\"\")",
+            "readback fresh key=\"fruit\" present=0 value=\"\"",
+            "readback fresh key=\"seed\" present=0 value=\"\"",
+            "readback after-request-headers key=\"\" error=InvalidName(\"\")",
+            "readback after-request-headers key=\"TX.\" error=InvalidName(\"\")",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\"",
+            "readback after-request-headers key=\"seed\" present=0 value=\"\""
+          ],
+          "request_construction": "ok; no separate processURI API"
+        },
+        {
+          "input": "3 method=GET uri=/fruit version=1.1",
+          "phase": "Ok(Continue)",
+          "messages": [
+            {
+              "order": 1,
+              "id": 916980,
+              "msg": "candidate",
+              "data": ""
+            },
+            {
+              "order": 2,
+              "id": 916981,
+              "msg": "continued",
+              "data": ""
+            }
+          ],
+          "host_readbacks": [
+            "readback fresh key=\"\" error=InvalidName(\"\")",
+            "readback fresh key=\"TX.\" error=InvalidName(\"\")",
+            "readback fresh key=\"fruit\" present=0 value=\"\"",
+            "readback fresh key=\"seed\" present=0 value=\"\"",
+            "readback after-request-headers key=\"\" error=InvalidName(\"\")",
+            "readback after-request-headers key=\"TX.\" error=InvalidName(\"\")",
+            "readback after-request-headers key=\"fruit\" present=0 value=\"\"",
+            "readback after-request-headers key=\"seed\" present=0 value=\"\""
+          ],
+          "request_construction": "ok; no separate processURI API"
+        }
+      ]
+    },
+    "comparison": "corrected continuation/messages match native; prior runtime divergence confirmed; host empty-name validation is not native API parity"
+  }
+}

@@ -1,0 +1,41 @@
+UTC=2026-12-16T08:46:22Z
+PKG_CONFIG_MODSECURITY_VERSION=3.0.17
+PKG_CONFIG_MODSECURITY_CFLAGS_LIBS=-I/usr/local/include -lmodsecurity 
+g++ (Debian 14.2.0-19) 14.2.0
+Linux x86_64
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+prefix=/usr/local
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+Version: 3.0.17
+Cflags: -I${prefix}/include
+Libs: -L${exec_prefix}/lib -lmodsecurity
+Libs.private: -lcurl  -lGeoIP  -lmaxminddb  -lrt   -lxml2   -llua5.4   -lpcre2-8  -lfuzzy -lyajl 
+2:running configure, to aid debugging if configure makes a mistake.
+4:It was created by modsecurity configure 3.0, which was
+7:  $ ./configure --prefix=/usr/local --disable-static

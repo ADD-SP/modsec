@@ -3,21 +3,23 @@
 This isolated C++17 conformance helper uses only the public C++ API from the
 locally installed ModSecurity **v3.0.17**. Authority is the unmodified
 v3.0.17 library and its public headers; it does not inspect the Rust engine.
-The original test configuration is the exact 340-byte UTF-8 synthetic sequence
-(SHA-256 cb2c1224ae9adce0853b507ad1841e1badf75dd2dc393ef5ed29daaeeac2dec8)
-coordinated with the separate T-1343 helper. It includes a marker, chained
-SecRules, a SecAction, and five explicitly set properties. The empty
-configuration is also
-loaded. No profile/corpus is loaded and no transaction, network traffic, file
+The fixed UTF-8 synthetic configuration includes a marker, two chained
+SecRule groups with actual extents 2 and 3, two standalone groups, a SecAction,
+and five explicitly set properties. The empty configuration is also loaded.
+No trusted profile/corpus is loaded and no transaction, network traffic, file
 input, or other side effect is used.
 
 Run verification/native-enrollment-accounting/test.sh from any directory.
 It builds with pkg-config modsecurity and checks the complete aggregate
-output against a known answer. It reports only aggregate phase-group, chain, missing-ID and marker-placement counts plus five
+output against a known answer. It reports aggregate phase-group, chain, actual retained-member extent, standalone-group, missing-ID and per-phase marker-placement counts plus five
 effective settings (including actual mode, argument limit, separator, and body
 access values); it never prints rule contents or individual IDs.
 
-The expected count is based on unique retained non-marker rule objects and
+For each unique retained non-marker group, chain extent follows the public
+`RuleWithActions::m_chainedRuleChild` links until the actual end of the chain;
+standalone groups contribute one member. The output includes the member total
+and an extent histogram. Marker placements are retained only as aggregate
+counts by phase-vector slot. The expected count is based on unique retained non-marker rule objects and
 their Rule::getPhase() values. Marker placements are counted separately
 because the phase vectors can contain the same marker at multiple offsets;
 vector position is not treated as the rule's effective phase. The load return
@@ -31,21 +33,18 @@ https://github.com/ADD-SP/modsec/pull/711#issuecomment-7752752619
 
 此隔离的 C++17 一致性辅助程序仅使用本机安装的 ModSecurity **v3.0.17**
 公开 C++ API。依据是未经修改的 v3.0.17 库及其公开头文件；不检查 Rust
-引擎。测试配置仅为内嵌合成文本（包含 marker、链式 SecRule 和
-SecAction），并加载空配置。不加载完整配置文件或语料，不创建事务、不
+引擎。固定 UTF-8 合成配置包含 marker、实际长度为 2 和 3 的两个链式
+SecRule 组、两个独立组、SecAction 及五项显式设置，并加载空配置。不加载可信
+profile 或语料，不创建事务、不
 发送网络流量、不读取文件输入，也无其他副作用。
 
 可从任意目录运行 verification/native-enrollment-accounting/test.sh。
 脚本使用 pkg-config modsecurity 构建，并将完整汇总输出与已知答案比较。
-只输出 phase-group、chain、missing-ID 和 marker placement 汇总计数及五项生效
+只输出 phase-group、chain、实际保留成员长度、独立组、missing-ID 和按 phase-vector slot 汇总的 marker placement 计数及五项生效
 设置（包括实际模式、参数上限、分隔符和请求/响应体访问值）；不会输出规则内容
 或单独规则 ID。
 
-测试文本为与独立 T-1343 辅助程序协调的同一 340 字节 UTF-8 合成序列
-（SHA-256：cb2c1224ae9adce0853b507ad1841e1badf75dd2dc393ef5ed29daaeeac2dec8）。
-它包含 marker、链式 SecRule、SecAction 和五项显式配置。
-
-预期计数以唯一保留的非 marker 规则对象及其 Rule::getPhase() 值为依据。
+每个唯一保留的非 marker 组的 chain 长度沿公开 `RuleWithActions::m_chainedRuleChild` 链接计数至实际末端；独立组计一个成员。输出包括成员总数及长度直方图。Marker placements 仅按 phase-vector slot 汇总。预期计数以唯一保留的非 marker 规则对象及其 Rule::getPhase() 值为依据。
 marker placements 单独计数，因为 phase vector 可在多个偏移位置包含同一
 marker；vector 位置不视为规则的有效 phase。加载返回值是库实际返回的
 RulesSet::load 结果。此合成小例并非完整解析器、CRS、一致性或等价性测试。
@@ -55,7 +54,8 @@ https://github.com/ADD-SP/modsec/pull/711#issuecomment-7752752619
 ## Fixed trusted profile load (English)
 
 `--trusted-profile` is an opt-in fixed-name mode; it accepts no URI or path
-argument. It first checks the exact fixed profile's 2,165 bytes and SHA-256
+argument. This opt-in mode is separate from the synthetic KAT; the KAT script
+does not invoke it. It first checks the exact fixed profile's 2,165 bytes and SHA-256
 `0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`, then
 loads that path using public `RulesSet::loadFromUri`. The profile preserves the
 2,036-byte legacy setup and appends engine On, request body access On, the
@@ -72,7 +72,8 @@ claim.
 
 ## 固定可信配置预检（中文）
 
-`--trusted-profile` 是固定名称的可选预检，不接受 URI 或路径参数。生成的替代
+`--trusted-profile` 是固定名称的可选预检，不接受 URI 或路径参数，且与合成 KAT
+分开；KAT 脚本不会调用该模式。生成的替代
 配置为 2,165 字节，SHA-256 为
 `0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`。它保留
 2,036 字节旧配置，并按顺序追加引擎 On、请求体访问 On、13,107,200 与 131,072
@@ -80,7 +81,7 @@ claim.
 加载固定路径。汇总唯一保留的非 marker 数量（按 `Rule::getPhase()`）、chain 和缺失 ID
 计数、marker placements，以及保留 multiplicity 的规范排序 `phase:numeric-id\n`
 条目的 SHA-256，并报告同一 RulesSet 的五项生效设置。不会打印单条规则或 ID，也不声称
-存在读取回执。该 profile load 是本地作者自测，不是独立对照。
+存在读取回执。该模式不属于本次合成 KAT，也未在本次任务中运行；独立验证尚待安排。
 
 The synthetic-only KAT also verifies invalid-configuration rejection and that a
 changed canonical identity produces a distinct digest. The script deliberately

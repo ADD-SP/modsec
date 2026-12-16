@@ -1,0 +1,2 @@
+mode=file path=/tmp/t1722-pair/action-boundary-native/fixtures/malformed-child.conf
+load=rejected error=RuleAt { path: "/tmp/t1722-pair/action-boundary-native/fixtures/malformed-child.conf", source: LoadError { line: 3, message: "disruptive action is not allowed on a chain continuation", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }

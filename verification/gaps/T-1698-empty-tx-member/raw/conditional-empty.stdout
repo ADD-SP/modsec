@@ -1,0 +1,42 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=9 error=""
+transaction=1 method=GET uri=/fruit version=1.1
+readback fresh key="" present=0 value="" count=0
+readback fresh key="fruit" present=0 value="" count=0
+readback fresh key="seed" present=0 value="" count=0
+processURI=1
+processRequestHeaders=1
+message order=1 id=9101 msg="pear-before" data="pear-count"
+message order=2 id=9104 msg="plum-after" data="pear-count;fruit=;seed=pear"
+message order=3 id=9106 msg="peach-count-one" data="pear-count"
+readback after-request-headers key="" present=0 value="" count=0
+readback after-request-headers key="fruit" present=0 value="" count=0
+readback after-request-headers key="seed" present=1 value="pear" count=1
+entry key="seed" value="pear"
+transaction=2 method=POST uri=/fruit version=1.1
+readback fresh key="" present=0 value="" count=0
+readback fresh key="fruit" present=0 value="" count=0
+readback fresh key="seed" present=0 value="" count=0
+processURI=1
+processRequestHeaders=1
+message order=1 id=9101 msg="pear-before" data="pear-count"
+message order=2 id=9103 msg="apple-assignment" data="apple-data"
+message order=3 id=9104 msg="plum-after" data="pear-count;fruit=;seed=pear"
+message order=4 id=9106 msg="peach-count-one" data="pear-count"
+readback after-request-headers key="" present=0 value="" count=0
+readback after-request-headers key="fruit" present=0 value="" count=0
+readback after-request-headers key="seed" present=1 value="pear" count=1
+entry key="seed" value="pear"
+transaction=3 method=GET uri=/fruit version=1.1
+readback fresh key="" present=0 value="" count=0
+readback fresh key="fruit" present=0 value="" count=0
+readback fresh key="seed" present=0 value="" count=0
+processURI=1
+processRequestHeaders=1
+message order=1 id=9101 msg="pear-before" data="pear-count"
+message order=2 id=9104 msg="plum-after" data="pear-count;fruit=;seed=pear"
+message order=3 id=9106 msg="peach-count-one" data="pear-count"
+readback after-request-headers key="" present=0 value="" count=0
+readback after-request-headers key="fruit" present=0 value="" count=0
+readback after-request-headers key="seed" present=1 value="pear" count=1
+entry key="seed" value="pear"
