@@ -77,7 +77,7 @@ pub fn parse(source: &str) -> Result<Vec<Target<'_>>, ParseError> {
         .collect()
 }
 
-use crate::{Argument, Request};
+use crate::Request;
 
 /// A selected borrowed request member. No name or value bytes are copied.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -436,6 +436,7 @@ fn combined_argument_name_candidates<'a>(request: &'a crate::Request<'_>) -> Vec
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Argument;
 
     #[test]
     fn combined_selection_includes_generated_json_members_without_query_label() {
