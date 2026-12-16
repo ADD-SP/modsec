@@ -88,10 +88,10 @@ fn continued_terminal_messages_match_for_file_and_memory_eof_endings() {
 
     for prefix_ending in ["\n", "\r\n"] {
         for ending in ["", "\n", "\r\n"] {
-            for (index, label) in labels.into_iter().enumerate() {
+            for label in labels {
+                let id = 87421;
                 let source = format!(
-                    "SecRuleEngine On{prefix_ending}SecRule REQUEST_METHOD \\{prefix_ending}  \"@streq GET\" \"id:{id},phase:1,pass,log,msg:'{label}\"{ending}",
-                    id = 76200 + index as u64,
+                    "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq PATCH\" \"id:87501,phase:1,pass,log,msg:'apple',setvar:tx.fruit=pear\"\nSecRule REQUEST_URI \"@streq /orchard\" \"id:87502,phase:1,pass,log,msg:'plum'\"\nSecRule TX:fruit \"@streq pear\" \"id:87503,phase:1,pass,log,msg:'readback'\"\nSecRule REQUEST_METHOD \\{prefix_ending}  \"@streq PATCH\" \"id:{id},phase:1,pass,log,msg:'{label}\"{ending}",
                 );
                 fs::write(&path, source.as_bytes()).unwrap();
                 for rules in [
@@ -102,30 +102,34 @@ fn continued_terminal_messages_match_for_file_and_memory_eof_endings() {
                         )
                     }),
                 ] {
-                    let expected = format!("{label}\"{ending}");
-                    let mut matched = rules.transaction(Request::new("GET"));
+                    let terminal_message = format!("{label}\"{ending}");
+                    let mut matched = rules.transaction(Request::with_uri(b"PATCH", b"/orchard"));
+                    assert_eq!(matched.process_request_headers().unwrap(), Outcome::Continue);
                     assert_eq!(
-                        matched.process_request_headers().unwrap(),
-                        Outcome::Continue
+                        matched.messages().iter().map(|m| (m.rule_id, m.message.as_deref())).collect::<Vec<_>>(),
+                        [
+                            (87501, Some("apple")),
+                            (87502, Some("plum")),
+                            (87503, Some("readback")),
+                            (id, Some(terminal_message.as_str())),
+                        ]
                     );
-                    assert_eq!(matched.messages().len(), 1);
-                    assert_eq!(
-                        matched.messages()[0].message.as_deref(),
-                        Some(expected.as_str())
-                    );
+                    assert!(matched.messages().iter().all(|message| message.logdata.is_none()));
 
-                    let mut missed = rules.transaction(Request::new("POST"));
-                    assert_eq!(
-                        missed.process_request_headers().unwrap(),
-                        Outcome::Continue
-                    );
-                    assert!(missed.messages().is_empty());
+                    let mut missed = rules.transaction(Request::with_uri(b"GET", b"/orchard"));
+                    assert_eq!(missed.process_request_headers().unwrap(), Outcome::Continue);
+                    assert_eq!(missed.messages().iter().map(|m| (m.rule_id, m.message.as_deref())).collect::<Vec<_>>(), [(87502, Some("plum"))]);
 
-                    let mut fresh = rules.transaction(Request::new("GET"));
+                    let mut fresh = rules.transaction(Request::with_uri(b"PATCH", b"/orchard"));
                     fresh.process_request_headers().unwrap();
                     assert_eq!(
-                        fresh.messages()[0].message.as_deref(),
-                        Some(expected.as_str())
+                        fresh.messages().iter().map(|m| (m.rule_id, m.message.as_deref())).collect::<Vec<_>>(),
+                        [
+                            (87501, Some("apple")),
+                            (87502, Some("plum")),
+                            (87503, Some("readback")),
+                            (id, Some(terminal_message.as_str())),
+                        ]
                     );
                 }
             }
