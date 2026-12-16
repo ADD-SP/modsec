@@ -1205,7 +1205,9 @@ pub(super) fn request_headers(
                                         }
                                     }
                                     if effective_match {
-                                        if updated_target_indices.contains(&selector_index) {
+                                        if !*negated
+                                            && updated_target_indices.contains(&selector_index)
+                                        {
                                             updated_target_context =
                                                 Some((candidate.to_vec(), matched_name.clone()));
                                         }
