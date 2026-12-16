@@ -84,6 +84,41 @@ fn keyed_get_and_post_assignment_macros_feed_later_rules_and_reset_per_transacti
 }
 
 #[test]
+fn dotted_keyed_get_and_post_assignment_macros_are_source_specific() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:91330,phase:1,pass,log,msg:'projection',logdata:'get=%{ARGS_GET.json.fruit};post=%{ARGS_POST.json.color}',setvar:TX.get=%{ARGS_GET.json.fruit},setvar:TX.post=%{ARGS_POST.json.color}\"\n",
+        "SecRule TX:get \"@streq pear\" \"id:91331,phase:1,deny,status:431\"\n",
+        "SecRule TX:post \"@streq blue\" \"id:91332,phase:1,deny,status:432\"\n",
+    )).unwrap();
+    let form = [Argument {
+        name: b"json.color",
+        value: b"blue",
+    }];
+    let mut both = rules.transaction(
+        Request::with_uri(b"POST", b"/?json.fruit=pear").with_argument_sources(None, Some(&form)),
+    );
+    assert_eq!(
+        both.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 431,
+            rule_id: 91331
+        }
+    );
+    assert_eq!(both.tx_get("get").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(both.tx_get("post").unwrap(), Some(b"blue".as_slice()));
+    assert_eq!(
+        both.messages()[0].logdata.as_deref(),
+        Some("get=pear;post=blue")
+    );
+
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("get").unwrap(), Some(b"".as_slice()));
+    assert_eq!(fresh.tx_get("post").unwrap(), Some(b"".as_slice()));
+}
+
+#[test]
 fn keyed_argument_macros_are_case_insensitive_and_preserve_non_utf8_values() {
     let rules = Engine.load("SecRuleEngine On\nSecAction \"id:91304,phase:1,pass,nolog,setvar:TX.value=%{ARGS_GET:FRUIT}\"\n").unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=%FF"));
@@ -407,7 +442,8 @@ fn combined_size_rhs_uses_framed_nonzero_labels_for_assignment_predicates() {
         value: b"",
     }];
     let mut with_form = rules.transaction(
-        Request::with_uri(b"POST", b"/?fruit=pear").with_argument_sources(Some(&args), Some(&form)),
+        Request::with_uri(b"POST", b"/?json.fruit=pear")
+            .with_argument_sources(Some(&args), Some(&form)),
     );
     assert_eq!(
         with_form.process_request_headers().unwrap(),

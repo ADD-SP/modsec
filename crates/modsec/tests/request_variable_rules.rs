@@ -1469,6 +1469,7 @@ fn generated_json_members_flow_through_phase_two_tx_and_later_phase_five_readers
         "SecRule ARGS_NAMES:json.fruit \"@streq json.fruit\" \"id:14473,phase:2,pass,log,msg:'generated name'\"\n",
         "SecRule ARGS_COUNT \"@eq 2\" \"id:14474,phase:2,pass,log,msg:'combined count'\"\n",
         "SecRule ARGS_GET:json.fruit \"@streq pear\" \"id:14475,phase:2,pass,log,msg:'source-specific control'\"\n",
+        "SecAction \"id:14476,phase:2,pass,log,msg:'source macro control',logdata:'get=<%{ARGS_GET.json.fruit}>;post=<%{ARGS_POST.json.fruit}>'\"\n",
         "SecRule TX:fruit \"@streq pear\" \"id:14472,phase:5,pass,log,msg:'phase5=%{TX.fruit}'\"\n",
     )).unwrap();
     let mut tx = rules.transaction(request);
@@ -1476,10 +1477,11 @@ fn generated_json_members_flow_through_phase_two_tx_and_later_phase_five_readers
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
     assert_eq!(
         tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-        [14471, 14473, 14474]
+        [14471, 14473, 14474, 14476]
     );
+    assert_eq!(tx.messages()[3].logdata.as_deref(), Some("get=<>;post=<>"));
     assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"pear"[..]));
     assert_eq!(tx.message_text_bytes(0), Some(&b"phase2=pear"[..]));
     assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
-    assert_eq!(tx.message_text_bytes(3), Some(&b"phase5=pear"[..]));
+    assert_eq!(tx.message_text_bytes(4), Some(&b"phase5=pear"[..]));
 }
