@@ -1,4 +1,4 @@
-use modsec::{Argument, Engine, Header, Outcome, Request};
+use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 
 #[test]
 fn unqualified_argument_selectors_preserve_member_identity() {
@@ -3837,7 +3837,7 @@ fn delimited_flag_reference_macro_expansion_is_not_the_scalar_readback() {
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:98250,phase:1,pass,log,msg:'delimited-ref',logdata:'body=[%{&REQBODY_ERROR}];processor=[%{&REQBODY_PROCESSOR_ERROR}]'\n",
         )
         .expect_err("native v3.0.17 rejects count selectors in retained text at load");
-    assert_eq!(error.kind(), crate::LoadErrorKind::Syntax);
+    assert_eq!(error.kind(), LoadErrorKind::Syntax);
     assert_eq!(error.line(), 2);
     assert!(error.to_string().contains("count selectors"));
 }
