@@ -255,6 +255,31 @@ SecRule ARGS:c "@streq %{MATCHED_VAR_NAME}" "setvar:TX.chain=matched"
 }
 
 #[test]
+fn chain_context_is_not_propagated_to_tx_count_or_ip_operands() {
+    // The measured behavior is limited to ordinary request-variable string
+    // comparisons. These other targets must retain their no-context behavior.
+    let continuations = [
+        // These paths used to receive chain context along with request
+        // variables; they are deliberately not part of this compatibility fix.
+        r#"SecRule TX:fruit "@streq %{MATCHED_VAR}" "setvar:TX.unexpected=value""#,
+        r#"SecRule &TX:fruit "@streq %{MATCHED_VAR}" "setvar:TX.unexpected=value""#,
+        r#"SecRule &ARGS "@streq %{MATCHED_VAR}" "setvar:TX.unexpected=value""#,
+        r#"SecRule IP:fruit "@streq %{MATCHED_VAR}" "setvar:TX.unexpected=value""#,
+    ];
+
+    for continuation in continuations {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecAction \"id:911029,phase:1,pass,nolog,setvar:TX.fruit=pear\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:911030,phase:1,pass,chain\"\n{continuation}\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert!(tx.process_request_headers().is_err(), "{continuation}");
+        assert_eq!(tx.tx_get("unexpected").unwrap(), None, "{continuation}");
+    }
+}
+
+#[test]
 fn shared_native_three_link_fixture_runs_unchanged_in_rust() {
     let rules = Engine
         .load(include_str!(

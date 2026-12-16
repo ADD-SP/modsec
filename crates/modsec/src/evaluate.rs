@@ -1239,13 +1239,7 @@ pub(super) fn request_headers(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
-                        if matches!(operator, MethodOperator::String(_)) {
-                            matched
-                                .as_ref()
-                                .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                        } else {
-                            None
-                        },
+                        None,
                     )?;
                     match value {
                         None => (false, None),
@@ -1452,13 +1446,7 @@ pub(super) fn request_headers(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
-                        if matches!(operator, MethodOperator::String(_)) {
-                            matched
-                                .as_ref()
-                                .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                        } else {
-                            None
-                        },
+                        None,
                     )?;
                     let matched_result = match operator {
                         MethodOperator::Numeric(op) => op.evaluate(&tx_match.0, &rhs),
@@ -1558,13 +1546,7 @@ pub(super) fn request_headers(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
-                        if matches!(operator, MethodOperator::String(_)) {
-                            matched
-                                .as_ref()
-                                .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                        } else {
-                            None
-                        },
+                        None,
                     )?;
                     let matched = match operator {
                         MethodOperator::UnconditionalMatch => true,
@@ -1598,9 +1580,7 @@ pub(super) fn request_headers(
                             parameter.as_bytes(),
                             Some(request.method()),
                             request,
-                            matched
-                                .as_ref()
-                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            None,
                         )?
                     } else {
                         parameter.as_bytes().to_vec()
