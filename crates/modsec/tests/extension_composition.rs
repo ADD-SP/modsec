@@ -212,6 +212,37 @@ fn custom_exclusion_rejects_unknown_provider_and_unsupported_mixing() {
 }
 
 #[test]
+fn every_custom_exclusion_must_name_a_member_in_any_position() {
+    use modsec::LoadErrorKind;
+
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", FruitCollection).unwrap();
+    let engine = Engine;
+    for target in [
+        "FRUIT|!FRUIT:fig|!FRUIT",
+        "!FRUIT|!FRUIT:fig|FRUIT",
+        "FRUIT|!FRUIT|!FRUIT:fig",
+        "FRUIT|!FRUIT:fig|!FRUIT|!FRUIT:plum",
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule {target} \"@streq pear\" \"id:9986,phase:1,pass,nolog\"\n"
+        );
+        let error = engine.load_with_config(&source, &config).unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Unsupported, "{target}");
+    }
+    for target in [
+        "FRUIT|!FRUIT:fig|!FRUIT:fig",
+        "!FRUIT:fig|FRUIT",
+        "FRUIT|!FRUIT:missing",
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule {target} \"@streq pear\" \"id:9986,phase:1,pass,nolog\"\n"
+        );
+        assert!(engine.load_with_config(&source, &config).is_ok(), "{target}");
+    }
+}
+
+#[test]
 fn multiple_custom_named_exclusions_remove_all_matching_keys_and_keep_repeats() {
     let values = vec![
         fruit_value(Some(b"First"), b"pear"),
