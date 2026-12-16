@@ -209,6 +209,7 @@ pub enum StateError {
 
 #[derive(Clone, Copy)]
 pub(crate) struct AssignmentMacroContext<'a> {
+    pub(crate) allow_rule_hyphen: bool,
     pub(crate) rule_revision: Option<&'a [u8]>,
     pub(crate) rule_id: Option<crate::RuleId>,
     pub(crate) rule_message: Option<&'a [u8]>,
@@ -1140,8 +1141,14 @@ impl TransactionState {
             matched,
             request_method,
             request,
-            (None, None, false),
-            None,
+            AssignmentMacroContext {
+                allow_rule_hyphen: false,
+                rule_message: None,
+                rule_logdata: None,
+                rule_revision: None,
+                rule_id: None,
+                duration_start: None,
+            },
         )
     }
 
@@ -1160,8 +1167,7 @@ impl TransactionState {
             matched,
             request_method,
             request,
-            (macro_context.rule_revision, macro_context.rule_id, true),
-            macro_context.duration_start,
+            macro_context,
         )
     }
 
@@ -1171,10 +1177,12 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
-        rule_context: (Option<&[u8]>, Option<crate::RuleId>, bool),
-        duration_start: Option<Result<f64, nix::errno::Errno>>,
+        macro_context: AssignmentMacroContext<'_>,
     ) -> Result<(), StateError> {
-        let (rule_revision, rule_id, allow_rule_hyphen) = rule_context;
+        let rule_revision = macro_context.rule_revision;
+        let rule_id = macro_context.rule_id;
+        let duration_start = macro_context.duration_start;
+        let allow_rule_hyphen = macro_context.allow_rule_hyphen;
         let display_action = || String::from_utf8_lossy(action).into_owned();
         let Some(expression) = action
             .get(..7)
@@ -1214,8 +1222,9 @@ impl TransactionState {
                     request_method,
                     request,
                     AssignmentMacroContext {
-                        rule_message: None,
-                        rule_logdata: None,
+                        allow_rule_hyphen,
+                        rule_message: macro_context.rule_message,
+                        rule_logdata: macro_context.rule_logdata,
                         rule_revision,
                         rule_id,
                         duration_start: None,
@@ -1240,8 +1249,9 @@ impl TransactionState {
             request_method,
             request,
             AssignmentMacroContext {
-                rule_message: None,
-                rule_logdata: None,
+                allow_rule_hyphen,
+                rule_message: macro_context.rule_message,
+                rule_logdata: macro_context.rule_logdata,
                 rule_revision,
                 rule_id,
                 duration_start,
@@ -1468,6 +1478,7 @@ mod tests {
                 None,
                 None,
                 AssignmentMacroContext {
+                    allow_rule_hyphen: true,
                     rule_message: None,
                     rule_logdata: None,
                     rule_revision: None,
@@ -1529,6 +1540,7 @@ mod tests {
                 None,
                 None,
                 AssignmentMacroContext {
+                    allow_rule_hyphen: true,
                     rule_message: None,
                     rule_logdata: None,
                     rule_revision: None,
@@ -1551,6 +1563,7 @@ mod tests {
                 None,
                 None,
                 AssignmentMacroContext {
+                    allow_rule_hyphen: true,
                     rule_message: None,
                     rule_logdata: None,
                     rule_revision: None,
