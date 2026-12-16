@@ -157,12 +157,13 @@ configuration-presence readback remains unavailable; no FNV observation is
 promoted to SHA-256. Raw phase records are retained. This limited trial does not
 prove engine file-read provenance or full profile admission.
 
-The generic `paired_report` consumer validates that receipt when an inventory
-stage declares `load_identity`: the producer's load instance and logical profile
-identity must match exactly, and startup observations must be present. Missing or
-cross-profile receipts make the observation unusable for IDs and predicates.
-Stages without a declared load identity retain legacy reporting behavior and
-report the binding as unavailable. Effective measurements and declaration
+The generic `paired_report` consumer requires an inventory `load_identity` and
+an explicit transaction association receipt for every comparable observation:
+producer load instance and logical profile identity must match exactly, and
+startup observations must be present. Missing, undeclared, or cross-profile
+receipts make the observation unusable for IDs, predicates, and comparison.
+There is no unbound legacy-comparable mode; older records remain visible but
+unavailable. Effective measurements and declaration
 presence remain separate evidence; absent, explicitly unset, unknown, and a
 measured false value must not be collapsed.
 
