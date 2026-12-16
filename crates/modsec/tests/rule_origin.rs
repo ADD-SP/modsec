@@ -202,3 +202,104 @@ fn terminal_unclosed_tag_is_retained_only_at_physical_rule_end() {
     assert!(engine.load("SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97604,phase:1,pass,log,tag:'basket.note-68!'\"\n").is_ok());
     assert!(engine.load("SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97605,phase:1,pass,log,tag:'basket note\"").is_err());
 }
+
+#[cfg(test)]
+mod terminal_tag_text_matrix {
+    use super::*;
+    use modsec::{Outcome, Request};
+
+    const ORIGINAL: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n \"@streq PATCH\" \"id:97603,phase:1,pass,log,tag:'basket.note-68!\"";
+
+    fn assert_rule(source: &str, id: u64, tags: &[String]) {
+        let rules = Engine.load(source).unwrap();
+        assert!(matches!(rules.rule_label(id), RuleLabelLookup::Rule(label) if label.tags == tags));
+        for method in ["PATCH", "POST", "PATCH"] {
+            let mut tx = rules.transaction(Request::new(method));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            if method == "PATCH" {
+                assert_eq!(tx.messages().len(), 1);
+                assert_eq!(tx.messages()[0].rule_id, id);
+                assert_eq!(tx.messages()[0].tags, tags);
+                assert_eq!(tx.messages()[0].message, None);
+                assert_eq!(tx.messages()[0].logdata, None);
+            } else {
+                assert!(tx.messages().is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn exact_public_original_and_physical_line_endings() {
+        assert_rule(ORIGINAL, 97603, &["basket.note-68!\"".into()]);
+        for continuation in ["\n", "\r\n"] {
+            for final_ending in ["", "\n", "\r\n"] {
+                let source = format!(
+                    "SecRuleEngine On\nSecRule REQUEST_METHOD \\{continuation} \"@streq PATCH\" \"id:97603,phase:1,pass,log,tag:'basket.note-68!\"{final_ending}"
+                );
+                let expected = format!("basket.note-68!\"{final_ending}");
+                assert_rule(&source, 97603, &[expected]);
+            }
+        }
+    }
+
+    #[test]
+    fn preserves_closed_duplicate_tag_order_and_rejects_nearby_errors() {
+        let source = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97607,phase:1,pass,log,tag:'apple',tag:'pear'\"\n";
+        assert_rule(source, 97607, &["apple".into(), "pear".into()]);
+        for suffix in ["tag:'pear extra", "tag:'pear%", "fruitaction:'pear'"] {
+            let src = format!(
+                "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97608,phase:1,pass,log,{suffix}\""
+            );
+            assert!(Engine.load(&src).is_err(), "{src}");
+        }
+    }
+
+    #[test]
+    fn nested_file_endings_keep_containing_text_order() {
+        let dir = std::env::temp_dir().join(format!(
+            "modsec-tag-text-{}",
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        for child in ["", "\n", "\r\n"] {
+            for middle in ["", "\n", "\r\n"] {
+                for root in ["", "\n", "\r\n"] {
+                    fs::write(dir.join("child.conf"), format!("{ORIGINAL}{child}")).unwrap();
+                    fs::write(
+                        dir.join("middle.conf"),
+                        format!("Include child.conf{middle}"),
+                    )
+                    .unwrap();
+                    fs::write(dir.join("root.conf"), format!("Include middle.conf{root}")).unwrap();
+                    let rules = Engine.load_file(dir.join("root.conf")).unwrap();
+                    let expected = format!("basket.note-68!\"{child}{middle}{root}");
+                    assert!(
+                        matches!(rules.rule_label(97603), RuleLabelLookup::Rule(label) if label.tags == [expected.as_str()])
+                    );
+                }
+            }
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn unrelated_prior_sibling_does_not_enter_terminal_tag() {
+        let dir = std::env::temp_dir().join(format!(
+            "modsec-tag-sibling-{}",
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("sibling.conf"), "# fruit comment\r\n").unwrap();
+        fs::write(dir.join("child.conf"), ORIGINAL).unwrap();
+        fs::write(
+            dir.join("root.conf"),
+            "Include sibling.conf\r\nInclude child.conf\n",
+        )
+        .unwrap();
+        let rules = Engine.load_file(dir.join("root.conf")).unwrap();
+        assert!(
+            matches!(rules.rule_label(97603), RuleLabelLookup::Rule(label) if label.tags == ["basket.note-68!\"\n"])
+        );
+        fs::remove_dir_all(dir).unwrap();
+    }
+}

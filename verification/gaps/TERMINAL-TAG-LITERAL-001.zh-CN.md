@@ -1,0 +1,17 @@
+# 终止位置普通文本 tag 字面量的加载
+
+- 状态：本 PR 已实现；独立审查及集成主线复验待完成。
+- 类别：加载/保留文本兼容性差异。范围仅限符合物理终止边界条件、位于末尾且缺少闭合单引号的普通文本 `tag:'label`。这不是对一般带引号动作的宽松处理。
+- 首次公开报告：PR #937 评论 7780515251；公开复现记录列出集成端点 `08b492a0ae3730a224f4b44a91793a8619e6b618` 及两个更早端点，并记录 34 个相应的 Rust 加载拒绝。精确原始输入如下：
+
+```apache
+SecRuleEngine On
+SecRule REQUEST_METHOD \
+ "@streq PATCH" "id:97603,phase:1,pass,log,tag:'basket.note-68!"
+```
+
+- 原始来源及结果：上面的输入逐字保存在公开评论中，本记录并未重构它。评论报告未修改的 v3.0.17 原生实现接受该规则，保留规则 ID 97603 及 tag 字节 `6261736b65742e6e6f74652d36382122`（`basket.note-68!"`）；并观察 PATCH 命中、POST 未命中及新的 PATCH 命中。原 Rust 结果为加载拒绝（`invalid action list`）。作者提供的纯源码原型重放保存在 artifact `0b21507f-64bd-40e8-8bfa-667760575ea0`；其 `baseline-original.log` 记录该拒绝。本 PR 的永久回归通过 `Engine.load` 重放原例，并检查静态标签及事务读取。
+- 实现：生成 PEG 的 `terminal_tag` 识别完整普通动作前缀后的末尾 tag；仅当标准动作解析失败时，编译器才尝试此窄解析器，并沿用既有物理结束条件；恢复的 tag 按顺序追加在先前 tag 之后。没有针对规则 ID、期望标签或测试名的特殊处理。复用既有 lexer/parser 和编译/元数据路径。
+- 重构变体（并非存档原例的一部分）：直接续行 LF/CRLF、终止 EOF/LF/CRLF；child/middle/root 三层 EOF/LF/CRLF 组合；前置无关 sibling；重复且闭合 tag 及其顺序；相邻畸形动作/标签控制。回归检查静态元数据/读取、全新 PATCH/POST/PATCH 事务及 pass/log 行为。共享集成目标 `final_unterminated_continued_action` 保留 #937 的未终止 message 控制。
+- 修复前后自测：指定修复前版本上的 `cargo test -p modsec --test rule_origin --locked` 尚无该 tag 矩阵；修复前原 Rust 拒绝见上文。本实现运行该命令共 9 项测试（含 4 个新矩阵测试），全部通过。精确命令：`cargo test -p modsec --test rule_origin --locked`。本轮未新跑原生配对对照；原生字节与结果归属公开评论 #937 评论 7780515251，不作为本轮新测量。完整 workspace、Clippy、格式检查本轮尚未完成。
+- 局限：不能据此推定其他动作形式、空白/转义/带引号标签变体、拼接文件后缀行为、全部加载错误或完整 v3.0.17 兼容性。未修改 unsafe 或 FFI 生产对象；§6.4 受影响对象为空。
