@@ -2729,7 +2729,11 @@ pub(super) fn compile(
         }
         updated.extend(transformations);
         if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
-            if let Some(log) = log {
+            // v3.0.17 accepts these actions on SecAction, but they do not
+            // change SecAction event retention. Keep the update effective for
+            // ordinary SecRule declarations only.
+            let updates_sec_rule = rule.inventory_kind != Some(crate::EnrolledRuleKind::SecAction);
+            if updates_sec_rule && let Some(log) = log {
                 rule.log = log;
             }
             if let Some(severity) = severity.as_ref() {
@@ -2746,7 +2750,7 @@ pub(super) fn compile(
             {
                 rule.severity = Some(severity);
             }
-            if let Some(logdata) = logdata {
+            if updates_sec_rule && let Some(logdata) = logdata {
                 // Action-update logdata is a runtime overlay: declaration-time
                 // values retain precedence, while an omitted value is supplied
                 // by the last matching update.
