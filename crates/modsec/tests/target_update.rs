@@ -398,6 +398,36 @@ fn nonmatching_added_selector_preserves_projected_metadata_for_multiple_original
         Some("ARGS_GET:fruit|apple")
     );
 
+    // A present, matching addition takes the added-candidate path and retains
+    // its own name/value; the miss above instead projects both original hits.
+    let mut added_hit = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?fruit=pear&fruit=apple&added=apple",
+    ));
+    added_hit.process_request_headers().unwrap();
+    added_hit.process_request_body().unwrap();
+    assert_eq!(
+        added_hit.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET:added|apple")
+    );
+
+    // An update whose named field is absent follows the same unchanged
+    // original-only projection; a present nonmatching field is not required.
+    let mut absent_added =
+        rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=pear&fruit=apple"));
+    absent_added.process_request_headers().unwrap();
+    absent_added.process_request_body().unwrap();
+    assert_eq!(
+        absent_added.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET:fruit|apple")
+    );
+
+    let mut no_match =
+        rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=plum&added=plum"));
+    no_match.process_request_headers().unwrap();
+    no_match.process_request_body().unwrap();
+    assert!(no_match.messages().is_empty());
+
     // With two original matches, the projection retains the last value rather
     // than source-first; the added selector is present but nonmatching.
     let control = Engine
