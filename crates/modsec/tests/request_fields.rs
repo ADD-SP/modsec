@@ -3730,12 +3730,12 @@ fn reqbody_error_visibility_preserves_phase_lifecycle_and_body_controls() {
         ));
     }
     let rules = Engine.load(&config).unwrap();
-    for (body, expect_error) in [
-        (&br#"{"peach":"fig"}"#[..], false),
-        (&br#"{"peach":"pear"}"#[..], false),
-        (&br#"{"peach":"grape"}"#[..], true),
-        (&br#"{"peach":"fig"}"#[..], false),
-        (&br#"{"berry":"fig"}"#[..], false),
+    for (label, body, expect_error) in [
+        ("15-byte fig", &br#"{"peach":"fig"}"#[..], false),
+        ("16-byte pear", &br#"{"peach":"pear"}"#[..], false),
+        ("17-byte grape", &br#"{"peach":"grape"}"#[..], true),
+        ("fresh 15-byte fig", &br#"{"peach":"fig"}"#[..], false),
+        ("berry control", &br#"{"berry":"fig"}"#[..], false),
     ] {
         let len = body.len().to_string();
         let headers = [
@@ -3757,27 +3757,29 @@ fn reqbody_error_visibility_preserves_phase_lifecycle_and_body_controls() {
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         let messages = tx.messages();
         let ids: Vec<_> = messages.iter().map(|m| m.rule_id).collect();
-        assert!(ids.contains(&98213), "phase-1 direct empty: {ids:?}");
-        assert!(ids.contains(&98217), "phase-1 processor empty: {ids:?}");
+        assert!(ids.contains(&98213), "{label}: phase-1 direct empty: {ids:?}");
+        assert!(ids.contains(&98217), "{label}: phase-1 processor empty: {ids:?}");
+        assert!(ids.contains(&98214), "{label}: phase-1 body count is one: {ids:?}");
+        assert!(ids.contains(&98218), "{label}: phase-1 processor count is one: {ids:?}");
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
         assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
         assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
         let final_ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
-        for phase_base in [98220, 98230] {
-            let expected = if expect_error {
-                phase_base + 2
-            } else {
-                phase_base + 1
-            };
+        for (phase_base, body_rule, processor_rule) in [
+            (98220, if expect_error { 98222 } else { 98221 }, if expect_error { 98227 } else { 98225 }),
+            (98230, if expect_error { 98232 } else { 98231 }, if expect_error { 98237 } else { 98235 }),
+        ] {
             assert!(
-                final_ids.contains(&expected),
-                "body={body:?} expected rule {expected}: {final_ids:?}"
+                final_ids.contains(&body_rule),
+                "{label}: phase {phase_base} direct flag rule {body_rule}: {final_ids:?}"
             );
             assert!(
-                final_ids.contains(&(phase_base + 8)),
-                "retained processor flag: {final_ids:?}"
+                final_ids.contains(&(phase_base + 4)),
+                "{label}: phase {phase_base} retained direct-value cardinality is one: {final_ids:?}"
             );
+            assert!(final_ids.contains(&processor_rule), "{label}: phase {phase_base} processor direct value: {final_ids:?}");
+            assert!(final_ids.contains(&(phase_base + 8)), "{label}: phase {phase_base} retained processor cardinality is one: {final_ids:?}");
         }
         for phase_base in [98210, 98220, 98230] {
             let snapshot = tx
@@ -3787,10 +3789,10 @@ fn reqbody_error_visibility_preserves_phase_lifecycle_and_body_controls() {
                 .unwrap();
             let logdata = snapshot.logdata.as_deref().unwrap();
             if phase_base == 98210 {
-                assert!(logdata.contains("body=[]"), "{logdata}");
+                assert!(logdata.contains("body=[];proc=[];selected=[JSON]"), "{label}: {logdata}");
             } else {
                 assert!(
-                    logdata.contains("body=[0]") || logdata.contains("body=[1]"),
+                    logdata.contains(if expect_error { "body=[1];proc=[];selected=[JSON]" } else { "body=[0];proc=[0];selected=[JSON]" }),
                     "{logdata}"
                 );
             }
