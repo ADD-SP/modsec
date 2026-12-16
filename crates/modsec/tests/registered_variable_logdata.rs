@@ -298,3 +298,29 @@ fn keyed_projection_rejects_multiple_selected_values_with_typed_cause() {
             .is::<modsec::RegisteredLogdataShapeError>()
     );
 }
+
+#[derive(Debug)]
+struct DotSelector;
+impl Variable for DotSelector {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        None
+    }
+    fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        (selector == b"FRUIT.PEAR").then(|| vec![keyed_value(Some(b"pear"), b"plum")])
+    }
+}
+
+#[test]
+fn dot_delimiter_binds_provider_and_member_at_the_first_boundary() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", DotSelector).unwrap();
+    let rules = Engine
+        .load_with_config(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175209,phase:1,pass,log,msg:'fruit',logdata:'%{FRUIT.PEAR}'\"",
+            &config,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("plum"));
+}
