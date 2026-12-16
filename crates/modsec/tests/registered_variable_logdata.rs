@@ -382,3 +382,322 @@ fn dot_delimiter_binds_provider_and_member_at_the_first_boundary() {
     tx.process_request_headers().unwrap();
     assert_eq!(tx.messages()[0].logdata.as_deref(), Some("plum"));
 }
+
+mod assignment_prototype {
+    use super::*;
+    use std::borrow::Cow;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    #[derive(Debug)]
+    struct BorrowedFruit(Arc<AtomicUsize>);
+    impl Variable for BorrowedFruit {
+        fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+            None
+        }
+        fn try_resolve_borrowed_values_with_context<'a>(
+            &self,
+            selector: &[u8],
+            request: &'a Request<'_>,
+            _: &modsec::ExtensionContext,
+        ) -> Result<Option<Vec<modsec::CustomVariableValueRef<'a>>>, modsec::VariableError>
+        {
+            assert_eq!(selector, b"FRUIT");
+            self.0.fetch_add(1, Ordering::SeqCst);
+            Ok(Some(vec![modsec::CustomVariableValueRef {
+                key: None,
+                value: Cow::Borrowed(request.method()),
+            }]))
+        }
+    }
+
+    #[test]
+    fn borrowed_bytes_are_retained_without_second_expansion_and_lookup_is_lazy() {
+        let calls = Arc::new(AtomicUsize::new(0));
+        let mut c = EngineConfig::new();
+        c.variables_mut()
+            .register("FRUIT", BorrowedFruit(calls.clone()))
+            .unwrap();
+        let rules = Engine.load_with_config(
+            "SecRule REQUEST_URI @streq /basket \"id:175250,phase:1,pass,log,setvar:tx.fruit=%{fRuIt},logdata:'fruit=%{TX.fruit}'\"",
+            &c).unwrap();
+        let bytes = b"+pear\xff%{TX.missing}=plum".to_vec();
+        let mut no = rules.transaction(Request::with_uri(&bytes, b"/other"));
+        no.process_request_headers().unwrap();
+        assert_eq!(calls.load(Ordering::SeqCst), 0);
+        let mut tx = rules.transaction(Request::with_uri(&bytes, b"/basket"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(bytes.as_slice()));
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        let mut fresh = rules.transaction(Request::with_uri(b"plum", b"/other"));
+        fresh.process_request_headers().unwrap();
+        assert_eq!(fresh.tx_get("fruit").unwrap(), None);
+    }
+
+    #[test]
+    fn typed_failure_leaves_old_destination_and_prior_writes_untouched() {
+        let mut c = EngineConfig::new();
+        c.variables_mut().register("FRUIT", BrokenFruit).unwrap();
+        let rules = Engine.load_with_config(
+            "SecAction \"id:175251,phase:1,pass,nolog,setvar:tx.fruit=pear,setvar:tx.earlier=plum,setvar:tx.fruit=%{FRUIT},setvar:tx.later=apple\"",
+            &c).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        let error = tx.process_request_headers().unwrap_err();
+        let modsec::TransactionError::Variable(error) = error else {
+            panic!("{error:?}")
+        };
+        assert!(error.source().unwrap().is::<FruitFailure>());
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+        assert_eq!(tx.tx_get("earlier").unwrap(), Some(b"plum".as_slice()));
+        assert_eq!(tx.tx_get("later").unwrap(), None);
+    }
+
+    #[test]
+    fn missing_and_known_empty_store_empty_and_unknown_is_rejected() {
+        for value in [None, Some(Vec::new())] {
+            let calls = Arc::new(Mutex::new(Vec::new()));
+            let mut c = EngineConfig::new();
+            c.variables_mut()
+                .register("FRUIT", Observed(calls.clone(), value))
+                .unwrap();
+            let rules = Engine.load_with_config(
+                "SecAction \"id:175252,phase:1,pass,log,msg:fruit,setvar:tx.fruit=%{FRUIT},logdata:'[%{TX.fruit}]'\"",
+                &c).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"".as_slice()));
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some("[]"));
+            assert_eq!(*calls.lock().unwrap(), [b"FRUIT".to_vec()]);
+        }
+        // Preserve the preexisting load/runtime boundary for unknown bare
+        // native names: they are not registered-missing values.
+        let unknown = Engine
+            .load("SecAction \"id:175253,phase:1,pass,setvar:tx.fruit=%{UNKNOWN}\"")
+            .unwrap();
+        assert!(matches!(
+            unknown
+                .transaction(Request::new("GET"))
+                .process_request_headers(),
+            Err(modsec::TransactionError::State(_))
+        ));
+    }
+
+    #[test]
+    fn effective_defaults_updates_and_repeated_query_slots_resolve_at_execution() {
+        let calls = Arc::new(AtomicUsize::new(0));
+        let mut c = EngineConfig::new();
+        c.variables_mut()
+            .register("FRUIT", BorrowedFruit(calls.clone()))
+            .unwrap();
+        let rules = Engine.load_with_config(
+            "SecDefaultAction \"phase:1,pass,log,setvar:tx.default=%{FRUIT}\"\nSecRule ARGS_GET:guava @streq pear \"id:175254,phase:1,pass,log,setvar:tx.fruit=apple\"\nSecRuleUpdateActionById 175254 \"setvar:tx.fruit=%{FRUIT}\"",
+            &c).unwrap();
+        let mut tx =
+            rules.transaction(Request::with_uri(b"plum", b"/basket?guava=pear&guava=pear"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"plum".as_slice()));
+        assert_eq!(tx.tx_get("default").unwrap(), Some(b"plum".as_slice()));
+        assert_eq!(calls.load(Ordering::SeqCst), 4);
+    }
+
+    #[derive(Debug)]
+    struct Many;
+    impl Variable for Many {
+        fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+            Some(vec![b"pear".to_vec(), b"plum".to_vec()])
+        }
+    }
+
+    #[test]
+    fn ambiguous_values_do_not_partially_overwrite() {
+        let mut c = EngineConfig::new();
+        c.variables_mut().register("FRUIT", Many).unwrap();
+        let rules = Engine.load_with_config(
+            "SecAction \"id:175255,phase:1,pass,setvar:tx.fruit=apple,setvar:tx.fruit=%{FRUIT}\"",
+            &c).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        let modsec::TransactionError::Variable(error) = tx.process_request_headers().unwrap_err()
+        else {
+            panic!("expected variable error")
+        };
+        assert!(
+            error
+                .source()
+                .unwrap()
+                .is::<modsec::RegisteredAssignmentShapeError>()
+        );
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"apple".as_slice()));
+    }
+    #[test]
+    fn unsupported_provider_forms_are_rejected_not_inert() {
+        let mut c = EngineConfig::new();
+        c.variables_mut().register("FRUIT", Fruit).unwrap();
+        for operand in [
+            "setvar:tx.fruit=%{FRUIT:pear}",
+            "setvar:tx.fruit=prefix%{FRUIT}",
+            "setvar:tx.fruit=+%{FRUIT}",
+            "setvar:tx.%{FRUIT}=pear",
+            "setvar:tx.%{TX.name}=%{FRUIT}",
+        ] {
+            let rule = format!("SecAction \"id:175256,phase:1,pass,{operand}\"");
+            assert!(Engine.load_with_config(&rule, &c).is_err(), "{operand}");
+        }
+        let chain = "SecRule REQUEST_METHOD @streq GET \"id:175257,phase:1,pass,chain\"\nSecRule REQUEST_METHOD @streq GET \"setvar:tx.fruit=%{FRUIT}\"";
+        assert!(Engine.load_with_config(chain, &c).is_err());
+    }
+
+    #[test]
+    fn count_multimatch_resolves_each_round() {
+        let calls = Arc::new(AtomicUsize::new(0));
+        let mut c = EngineConfig::new();
+        c.variables_mut()
+            .register("FRUIT", BorrowedFruit(calls.clone()))
+            .unwrap();
+        let rules = Engine.load_with_config(
+            "SecRule &ARGS_GET:guava \"@contains 3\" \"id:175258,phase:1,pass,log,multiMatch,t:none,t:hexEncode,t:hexEncode,msg:fruit,setvar:tx.fruit=%{FRUIT},logdata:'%{TX.fruit}'\"",
+            &c).unwrap();
+        let mut tx = rules.transaction(Request::with_uri(
+            b"pear",
+            b"/basket?guava=green&guava=gold&guava=pink",
+        ));
+        tx.process_request_headers().unwrap();
+        assert_eq!(calls.load(Ordering::SeqCst), 3);
+        assert_eq!(tx.messages().len(), 3);
+        assert!(
+            tx.messages()
+                .iter()
+                .all(|m| m.logdata.as_deref() == Some("pear"))
+        );
+    }
+
+    #[derive(Debug)]
+    struct StoreFruit;
+    impl modsec::Action for StoreFruit {
+        fn execute(
+            &self,
+            context: &mut modsec::ActionContext<'_>,
+        ) -> Result<(), modsec::ActionError> {
+            context.set_extension_values(b"basket", vec![b"plum".to_vec()]);
+            Ok(())
+        }
+    }
+    #[derive(Debug)]
+    struct ContextFruit;
+    impl Variable for ContextFruit {
+        fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+            None
+        }
+        fn try_resolve_values_with_context(
+            &self,
+            _: &[u8],
+            _: &Request<'_>,
+            context: &modsec::ExtensionContext,
+        ) -> Result<Option<Vec<CustomVariableValue>>, modsec::VariableError> {
+            Ok(context.values(b"basket").map(|values| {
+                values
+                    .iter()
+                    .map(|v| CustomVariableValue {
+                        key: None,
+                        value: v.clone(),
+                    })
+                    .collect()
+            }))
+        }
+    }
+    #[test]
+    fn assignment_uses_current_action_context_and_fresh_transaction_context() {
+        let mut c = EngineConfig::new();
+        c.variables_mut().register("FRUIT", ContextFruit).unwrap();
+        c.actions_mut().register("storefruit", StoreFruit).unwrap();
+        let rules = Engine.load_with_config(
+            "SecRule REQUEST_METHOD @streq pear \"id:175259,phase:1,pass,storefruit,setvar:tx.fruit=%{FRUIT}\"\nSecAction \"id:175260,phase:1,pass,setvar:tx.after=%{FRUIT}\"",
+            &c).unwrap();
+        let mut tx = rules.transaction(Request::new("pear"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"plum".as_slice()));
+        assert_eq!(tx.tx_get("after").unwrap(), Some(b"plum".as_slice()));
+        let mut fresh = rules.transaction(Request::new("apple"));
+        fresh.process_request_headers().unwrap();
+        assert_eq!(fresh.tx_get("fruit").unwrap(), None);
+        assert_eq!(fresh.tx_get("after").unwrap(), Some(b"".as_slice()));
+    }
+    #[derive(Debug)]
+    struct KeyedFruit;
+    impl Variable for KeyedFruit {
+        fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+            None
+        }
+        fn resolve_values(&self, _: &[u8]) -> Option<Vec<CustomVariableValue>> {
+            Some(vec![CustomVariableValue {
+                key: Some(b"pear".to_vec()),
+                value: b"plum".to_vec(),
+            }])
+        }
+    }
+    #[test]
+    fn keyed_result_is_not_a_scalar_and_preserves_destination() {
+        let mut c = EngineConfig::new();
+        c.variables_mut().register("FRUIT", KeyedFruit).unwrap();
+        let rules = Engine.load_with_config(
+            "SecAction \"id:175261,phase:1,pass,setvar:tx.fruit=apple,setvar:tx.fruit=%{FRUIT}\"",
+            &c).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        let modsec::TransactionError::Variable(error) = tx.process_request_headers().unwrap_err()
+        else {
+            panic!("expected variable error")
+        };
+        assert!(
+            error
+                .source()
+                .unwrap()
+                .is::<modsec::RegisteredAssignmentShapeError>()
+        );
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"apple".as_slice()));
+    }
+    #[test]
+    fn header_candidate_replay_invokes_provider_for_each_match() {
+        let calls = Arc::new(AtomicUsize::new(0));
+        let mut c = EngineConfig::new();
+        c.variables_mut()
+            .register("FRUIT", BorrowedFruit(calls.clone()))
+            .unwrap();
+        let rules = Engine.load_with_config(
+            "SecRule REQUEST_HEADERS:X-Fruit @streq pear \"id:175262,phase:1,pass,setvar:tx.fruit=%{FRUIT}\"",
+            &c).unwrap();
+        let headers = [
+            modsec::Header {
+                name: b"X-Fruit",
+                value: b"pear",
+            },
+            modsec::Header {
+                name: b"X-Fruit",
+                value: b"pear",
+            },
+        ];
+        let mut tx = rules.transaction(Request::new("plum").with_headers(&headers));
+        tx.process_request_headers().unwrap();
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"plum".as_slice()));
+    }
+
+    #[derive(Debug)]
+    struct EmptyList;
+    impl Variable for EmptyList {
+        fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+            Some(Vec::new())
+        }
+    }
+    #[test]
+    fn known_empty_list_is_empty_scalar_interpolation() {
+        let mut c = EngineConfig::new();
+        c.variables_mut().register("FRUIT", EmptyList).unwrap();
+        let rules = Engine
+            .load_with_config(
+                "SecAction \"id:175263,phase:1,pass,setvar:tx.fruit=%{FRUIT}\"",
+                &c,
+            )
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("pear"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"".as_slice()));
+    }
+}

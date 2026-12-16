@@ -309,6 +309,20 @@ impl TransactionState {
         Ok(())
     }
 
+    /// Store an already resolved ordinary RHS without interpreting its data.
+    pub(crate) fn set_resolved_rule_bytes(
+        &mut self,
+        name: &str,
+        value: Vec<u8>,
+    ) -> Result<(), StateError> {
+        if name.eq_ignore_ascii_case("TX.") {
+            return Ok(());
+        }
+        let key = normalize_assignment_name(name, true)?;
+        self.values.insert(key, value);
+        Ok(())
+    }
+
     /// Read arbitrary bytes by case-insensitive name, borrowing stored memory.
     pub fn get_bytes(&self, name: &str) -> Result<Option<&[u8]>, StateError> {
         self.get(name)

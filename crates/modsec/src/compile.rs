@@ -686,6 +686,7 @@ pub(super) fn compile(
                     message: None,
                     action_update_message: None,
                     logdata: None,
+                    assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags: Vec::new(),
@@ -1540,6 +1541,7 @@ pub(super) fn compile(
                     message,
                     action_update_message: None,
                     logdata,
+                    assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags,
@@ -2985,6 +2987,7 @@ pub(super) fn compile(
                     }),
                     action_update_message: None,
                     logdata,
+                    assignment_variables: Default::default(),
                     logdata_variables: Default::default(),
                     action_update_logdata: None,
                     tags: effective_tags,
@@ -3329,6 +3332,108 @@ pub(super) fn compile(
             let mut effective_tags = metadata.tags.clone();
             effective_tags.append(&mut rule.tags);
             rule.tags = effective_tags;
+        }
+    }
+    fn reject_chain_assignment_providers(
+        condition: &RuleCondition,
+        variables: &crate::VariableRegistry,
+    ) -> Result<(), LoadError> {
+        match condition {
+            RuleCondition::All(members) => {
+                for member in members {
+                    reject_chain_assignment_providers(member, variables)?;
+                }
+            }
+            RuleCondition::ChainMember {
+                actions, condition, ..
+            } => {
+                for action in actions {
+                    let RuleAction::SetVar { expression } = action else {
+                        continue;
+                    };
+                    let Ok(text) = std::str::from_utf8(expression) else {
+                        continue;
+                    };
+                    let mut rest = text;
+                    while let Some(start) = rest.find("%{") {
+                        let after = &rest[start + 2..];
+                        let Some(end) = after.find('}') else { break };
+                        if variables
+                            .get(after[..end].split([':', '.']).next().unwrap_or(""))
+                            .is_some()
+                        {
+                            return Err(LoadError::unsupported(
+                                1,
+                                "registered TX assignment does not support chains",
+                            ));
+                        }
+                        rest = &after[end + 1..];
+                    }
+                }
+                reject_chain_assignment_providers(condition, variables)?;
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+    for rule in &grouped {
+        reject_chain_assignment_providers(&rule.condition, variables)?;
+    }
+    // Bind after action updates and phase defaults: only effective ordinary
+    // TX actions are admitted. The prototype deliberately supports a whole
+    // scalar RHS and static destination, not provider collections or templates.
+    for rule in &mut grouped {
+        for action in &rule.actions {
+            let RuleAction::SetVar { expression } = action else {
+                continue;
+            };
+            let Ok(text) = std::str::from_utf8(expression) else {
+                continue;
+            };
+            let Some((destination, rhs)) = text.split_once('=') else {
+                continue;
+            };
+            if !destination
+                .get(..10)
+                .is_some_and(|p| p.eq_ignore_ascii_case("setvar:TX."))
+            {
+                continue;
+            }
+            let mut target = destination;
+            while let Some(start) = target.find("%{") {
+                let after = &target[start + 2..];
+                let Some(end) = after.find('}') else { break };
+                let family = after[..end].split([':', '.']).next().unwrap_or("");
+                if variables.get(family).is_some() {
+                    return Err(LoadError::unsupported(
+                        1,
+                        "registered assignment destination macros are unsupported",
+                    ));
+                }
+                target = &after[end + 1..];
+            }
+            let mut rest = rhs;
+            while let Some(start) = rest.find("%{") {
+                let after = &rest[start + 2..];
+                let Some(end) = after.find('}') else { break };
+                let selector = &after[..end];
+                let family = selector.split([':', '.']).next().unwrap_or("");
+                if let Some(provider) = variables.get(family) {
+                    if rhs != format!("%{{{selector}}}")
+                        || selector != family
+                        || destination.contains("%{")
+                        || matches!(rule.condition, RuleCondition::All(_))
+                    {
+                        return Err(LoadError::unsupported(
+                            1,
+                            "registered TX assignment requires an unkeyed scalar whole RHS, static destination and non-chain rule",
+                        ));
+                    }
+                    rule.assignment_variables
+                        .insert(selector.to_ascii_uppercase(), provider);
+                }
+                rest = &after[end + 1..];
+            }
         }
     }
     for rule in &mut grouped {
