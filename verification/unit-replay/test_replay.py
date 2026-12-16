@@ -29,6 +29,8 @@ class ExpectationTests(unittest.TestCase):
                     {"name": "contains", "input": "pear", "param": "pea"},
                     {"name": "contains", "input": "plum", "param": "plu"},
                     {"name": "contains", "input": "fig", "param": "f", "ret": "1"},
+                    {"name": "contains", "input": "date", "param": "dat", "ret": 2},
+                    {"name": "contains", "input": "lime", "param": "lim", "ret": [1]},
                 ]
                 raw = json.dumps({"cases": cases}, separators=(",", ":")).encode()
                 digest = hashlib.sha256(raw).hexdigest()
@@ -53,8 +55,12 @@ class ExpectationTests(unittest.TestCase):
                     replay.main()
                 actual_rows = [json.loads(line) for line in output.read_text().splitlines()]
                 self.assertEqual([r["assertion"] for r in actual_rows],
-                                 ["pass", "invalid_expectation", "invalid_expectation", "invalid_expectation"])
-                self.assertEqual([r["observation"] for r in actual_rows], [True, True, True, True])
+                                 ["pass", "invalid_expectation", "invalid_expectation", "invalid_expectation",
+                                  "invalid_expectation", "invalid_expectation"])
+                self.assertEqual([r["observation"] for r in actual_rows], [True] * 6)
+                self.assertEqual([r["expected_raw"] for r in actual_rows], [1, None, None, "1", 2, [1]])
+                self.assertEqual([r["expected_state"] for r in actual_rows],
+                                 ["declared", "missing", "missing", "unsupported", "malformed", "malformed"])
                 discovery = {"cases": [{"category": "operators", "source": source["source"],
                     "ordinal": i, "sha256": digest, "case": case} for i, case in enumerate(cases)]}
                 stream = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
@@ -63,10 +69,11 @@ class ExpectationTests(unittest.TestCase):
                           "source_sha256": digest, "rows": actual_rows}
                 result = paired_report.report(discovery, native, stream)
                 ledger = result["accounting"]["declared_case_ledger"]
-                self.assertEqual([r["native_observations"][0]["operator_comparison"]["observation"] for r in ledger], [True] * 4)
+                self.assertEqual([r["native_observations"][0]["operator_comparison"]["observation"] for r in ledger], [True] * 6)
                 self.assertEqual([r["expectation_availability"] for r in ledger],
-                                 ["assertable", "invalid", "invalid", "invalid"])
-                self.assertEqual([r["actuals_equal"] for r in result["comparisons"]], [True, None, None, None])
+                                 ["assertable", "invalid", "invalid", "invalid", "invalid", "invalid"])
+                self.assertEqual([r["actuals_equal"] for r in result["comparisons"]],
+                                 [True, None, None, None, None, None])
 
     def test_snapshot_to_report_uses_zero_based_ordinals_and_real_component(self):
         """Exercise trusted adapter results through source binding and report emission."""
