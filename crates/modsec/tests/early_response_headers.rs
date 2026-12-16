@@ -141,8 +141,8 @@ fn attachment_lifecycle_keeps_phase_three_fresh_and_failed_ordering_stable() {
         value: b"green",
     }];
 
-    // The transaction API borrows the host bytes; evaluated TX data is an owned
-    // snapshot and remains stable if the host subsequently changes its buffer.
+    // The attachment borrows host bytes for the transaction lifetime; the rule's
+    // TX assignment is separately owned and remains readable in later phases.
     let mut tx = rules.transaction(Request::new("GET"));
     tx.attach_response_headers(&headers).unwrap();
     tx.process_request_headers().unwrap();
@@ -153,6 +153,7 @@ fn attachment_lifecycle_keeps_phase_three_fresh_and_failed_ordering_stable() {
     tx.process_request_body().unwrap();
     assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("phase3").unwrap(), Some(b"seen".as_slice()));
+    assert_eq!(tx.tx_get("saved").unwrap(), Some(b"green".as_slice()));
     assert_eq!(
         tx.readback(b"RESPONSE_HEADERS:X-Note").unwrap().unwrap()[0]
             .bytes
