@@ -154,3 +154,11 @@ Native v3.0.17 retains literal phase defaults on ordinary matching SecRule messa
 
 ### 字面量 logdata 默认值
 原生 v3.0.17 会将字面量 phase 默认值保留在匹配的普通 SecRule 消息中，包括默认声明之前的规则；规则显式数据优先，不匹配则不产生记录。详见 verification/gaps/T803-default-logdata-native.md 及原始探针输出。
+
+## Runtime TX macro RHS evidence
+
+The engine accepts ordinary runtime TX expressions in `SecDefaultAction` and evaluates them for matching SecRules/SecActions using transaction-local state and ordinary setvar semantics. A paired native/Rust synthetic reproduction, shared physical fixture, clients, commands, raw outputs, versions and scope limits are retained in [`verification/gaps/default-action-tx-runtime-pair/README.md`](verification/gaps/default-action-tx-runtime-pair/README.md). This evidence covers RHS copying from `TX.seed`, an ordinary matching SecRule, SecAction, downstream TX reader and missing-value-to-empty behavior. It does not imply support for every expression form.
+
+### 中文：运行时 TX 宏 RHS 证据
+
+引擎支持 `SecDefaultAction` 中普通运行时 TX 表达式，并按事务局部状态及普通 setvar 语义对匹配的 SecRule/SecAction 求值。配对原版与 Rust 的合成复现、相同物理夹具、客户端、命令、原始输出、版本及范围限制见 [`verification/gaps/default-action-tx-runtime-pair/README.md`](verification/gaps/default-action-tx-runtime-pair/README.md)。证据覆盖从 `TX.seed` 复制 RHS、匹配的普通 SecRule、SecAction、后续 TX 读取及缺失值转为空值；不代表支持所有表达式形式。
