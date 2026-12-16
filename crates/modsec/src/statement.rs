@@ -415,9 +415,20 @@ pub(crate) fn parse_action_update_with_boundary(
     source: &str,
     at_physical_eof: bool,
 ) -> Result<RuleActionUpdate<'_>, ParseError> {
+    // Give the generated parser the physical record terminator when this is
+    // the final record. Bare metadata values in the native grammar consume
+    // that terminator as part of their operand; it must remain distinct from
+    // a logical statement boundary (where a following declaration exists).
+    let terminated;
+    let input = if at_physical_eof {
+        terminated = format!("{source}\n");
+        terminated.as_str()
+    } else {
+        source
+    };
     let (id_start, id_end, action_start, action_end) =
-        statement::action_update(source).map_err(|e| ParseError {
-            offset: parser_byte_offset(source, e.location.column),
+        statement::action_update(input).map_err(|e| ParseError {
+            offset: parser_byte_offset(input, e.location.column).min(source.len()),
         })?;
     let action = &source[action_start..action_end];
     if !at_physical_eof && !action.starts_with('"') {
