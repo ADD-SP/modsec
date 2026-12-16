@@ -7392,3 +7392,32 @@ enum ParsedArgumentOrigin {
     Json,
     Xml,
 }
+
+#[cfg(test)]
+mod empty_literal_message_tests {
+    use super::{Engine, LoadErrorKind};
+
+    #[test]
+    fn rejects_empty_literal_message_metadata_for_rule_and_action() {
+        for source in [
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:992801,phase:1,pass,log,msg:''\"",
+            "SecAction \"id:992802,phase:1,pass,msg:''\"",
+        ] {
+            let error = Engine.load(source).unwrap_err();
+            assert_eq!(error.kind(), LoadErrorKind::Syntax, "{source}: {error}");
+        }
+    }
+
+    #[test]
+    fn nonempty_and_interpolated_message_forms_remain_loadable() {
+        for (id, message) in [
+            (992803, "msg:'pear'"),
+            (992804, "msg:'%{REQUEST_METHOD}'"),
+            (992805, "msg:'prefix-%{REQUEST_METHOD}'"),
+        ] {
+            let source =
+                format!("SecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,{message}\"");
+            assert!(Engine.load(&source).is_ok(), "{source}");
+        }
+    }
+}

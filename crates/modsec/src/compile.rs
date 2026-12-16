@@ -1624,6 +1624,9 @@ pub(super) fn compile(
                         }
                         audit_logging = Some(false);
                     } else if action.eq_ignore_ascii_case("msg") {
+                        if value == Some("") {
+                            return Err(LoadError::new(line, "msg requires a non-empty value"));
+                        }
                         if let Some(text) = value {
                             validate_retained_text(text, line)?;
                         }
