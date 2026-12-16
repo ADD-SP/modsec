@@ -3487,7 +3487,12 @@ fn expand_registered_logdata(
                 let selected: Vec<_> = if let Some(member) = keyed_member {
                     values
                         .iter()
-                        .filter(|value| value.key.as_deref().is_some_and(|key| key.eq_ignore_ascii_case(member)))
+                        .filter(|value| {
+                            value
+                                .key
+                                .as_deref()
+                                .is_some_and(|key| key.eq_ignore_ascii_case(member))
+                        })
                         .collect()
                 } else {
                     if values.len() > 1 || values.iter().any(|value| value.key.is_some()) {
