@@ -1,0 +1,34 @@
+Allowlisted environment only; no full environment capture.
+Linux x86_64
+g++ (Debian 14.2.0-19) 14.2.0
+Python 3.13.5
+3.0.17
+-I/usr/local/include -lmodsecurity 
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x0000719e98df7000)
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+CURL_DISPLAY='-lcurl , -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1 '
+CURL_FOUND='1'
+CURL_VERSION='8.14.1'
+GEOIP_DISPLAY='-lGeoIP , -I/usr/include/ '
+GEOIP_FOUND='1'
+GEOIP_VERSION='1.6.12'
+LIBINJECTION_VERSION=''
+LIBXML2_DISPLAY='-lxml2 , -I/usr/include/libxml2 '
+LIBXML2_FOUND='1'
+LIBXML2_VERSION='2.9.14'
+LMDB_DISPLAY=''
+LMDB_FOUND='2'
+LMDB_VERSION='0.9.31'
+LUA_DISPLAY='-llua5.4  , -DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 '
+LUA_FOUND='1'
+LUA_VERSION='5.4.7'
+PCRE2_DISPLAY='-lpcre2-8 , '
+PCRE2_FOUND='1'
+PCRE2_VERSION='10.46'
+SSDEEP_DISPLAY='/usr/lib/x86_64-linux-gnu/libfuzzy.so, /usr/include'
+SSDEEP_FOUND='1'
+SSDEEP_VERSION='unknown'
+YAJL_DISPLAY='-lyajl ,  -DWITH_YAJL -I/usr/include'
+YAJL_FOUND='1'
+YAJL_VERSION='2.1.0'
