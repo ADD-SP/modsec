@@ -10,6 +10,6 @@
 
 ## 复现与证据
 
-参与设计的成员记录了原版测量，工件为 `3402e0cf-4082-4163-bf0f-e0565452f860`（SHA-256 `68046aefebda4f1466fa2f9d49fb8787ce5266141016f02b3e51c566c8e6805a`）。归档包含源码/夹具、命令、允许记录的环境与构建来源及原始输出；这是设计证据，并非独立验证。恢复工件后可运行 `/tmp/t1695-families/reproduce.sh`。原版 v3.0.17 在 action 和 rule 保留文本中均于第 3 行、事务开始前拒绝两种错误引用，提示为 “Expecting a variable”。控制项接受 `RULE`、`RULE:rind`、`RULE.rind`、`RULE.id`、`REQUEST_BASENAME` 和缺失的 `TX.rind`；规则/事务观测及限制见工件。
+参与设计的成员记录原版测量，工件为 `3402e0cf-4082-4163-bf0f-e0565452f860`（SHA-256 `68046aefebda4f1466fa2f9d49fb8787ce5266141016f02b3e51c566c8e6805a`）。另一份作者侧配对工件 `056d4e28-cd66-4c3b-8b65-20b49863b4cc`（SHA-256 `1e98cd8d024d711afa937a24d65e12218fd0c72def39788d38842402b02629ae`）使用 24 份共享物理夹具，对照原版 v3.0.17 和 Rust 修复前后版本，使用独立锁定目标目录，并记录有序读回、命令、来源/构建信息及原始和规范化结果。这些均为参与实现者的证据，不是独立验证。原版对 SecAction 和普通 SecRule 均在加载阶段拒绝错误引用；Rust 基线则接受，修复版本在加载时拒绝。原版亦于第 4 行拒绝空 `RULE:`/`RULE.`（原始 18 个夹具的拒绝行号为第 4 行，而非第 3 行）；接受非空、裸形式及缺失的 `TX`。配对运行还记录了永不命中的错误引用和报错前规则效果。完整夹具、原始观测、`bash reproduce-pair.sh /workspace`、环境白名单及限制见工件。
 
-作者回归：`cargo test -p modsec --test duration_text_admission --locked`。相同物理夹具上的 Rust 修复前后配对执行、完整有序事务读回及独立验证仍未完成。不宣称完全兼容。
+作者回归：`cargo test -p modsec --test duration_text_admission --locked`（6 项通过）。Rust 修复前后配对执行已有作者侧证据；独立验证仍待完成。实现的类型化语法错误在适用时提供行/路径，但该证据未确认精确字节或诊断源码范围。不宣称完全兼容。
