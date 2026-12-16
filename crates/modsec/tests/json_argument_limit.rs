@@ -185,21 +185,15 @@ fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
         .iter()
         .find(|m| m.rule_id == 982731)
         .unwrap();
-    assert!(
-        diagnostic
-            .message
-            .as_deref()
-            .unwrap()
-            .starts_with("processor=JSON parsing error:"),
+    assert_eq!(
+        diagnostic.message.as_deref(),
+        Some("processor=JSON parsing error: parse error: premature EOF\n"),
         "{:?}",
         diagnostic.message
     );
-    assert!(
-        diagnostic
-            .logdata
-            .as_deref()
-            .unwrap()
-            .starts_with("body=Parser error at line 1")
+    assert_eq!(
+        diagnostic.logdata.as_deref(),
+        Some("body=JSON parsing error: parse error: premature EOF\n")
     );
     assert_eq!(malformed.request_body_processor_error(), Some(true));
     assert!(malformed.request_body_error());

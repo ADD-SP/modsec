@@ -4524,9 +4524,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 Err(error) => {
                     self.state.set_request_body_processor_error(true);
                     self.request_body_error = true;
-                    self.request_body_processor_error_message =
-                        Some(format!("JSON parsing error: {error}\n"));
-                    self.request_body_error_message = Some(error);
+                    // serde_json labels incomplete input differently from the
+                    // native parser. Preserve the measured v3.0.17 diagnostic
+                    // for its EOF class without conflating it with policy errors.
+                    let parser_message = if error.ends_with("Unexpected end of file") {
+                        "parse error: premature EOF".to_owned()
+                    } else {
+                        error.to_string()
+                    };
+                    let message = format!("JSON parsing error: {parser_message}\n");
+                    self.request_body_processor_error_message = Some(message.clone());
+                    self.request_body_error_message = Some(message);
                 }
             }
         }
