@@ -113,3 +113,25 @@ fn legacy_observer_implementation_remains_valid() {
     tx.attach_response_body(b"pear").unwrap();
     assert_eq!(tx.response_body(), Some(&b"pear"[..]));
 }
+
+#[test]
+fn request_body_constructor_input_is_summarized_without_exposing_bytes() {
+    let events = Events::default();
+    let rules = Engine
+        .load("SecRuleEngine On\n")
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let body = b"pear";
+    let tx = rules.transaction(Request::new("POST").with_request_body(body));
+    assert_eq!(tx.request_body(), Some(&body[..]));
+    let events = events.0.lock().unwrap();
+    assert_eq!(events.len(), 1);
+    assert_eq!(events[0].transaction_id, tx.observer_transaction_id());
+    assert_eq!(
+        events[0].state,
+        HostStateChange::RequestBody {
+            present: true,
+            byte_len: body.len()
+        }
+    );
+}
