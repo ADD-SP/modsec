@@ -1,18 +1,19 @@
    Compiling modsec v0.1.0 (/workspace/crates/modsec)
-    Finished `test` profile [unoptimized] target(s) in 0.59s
-     Running tests/final_unterminated_continued_action.rs (target/debug/build/modsec/bba5a6f25277410a/out/final_unterminated_continued_action-bba5a6f25277410a)
+    Finished `test` profile [unoptimized] target(s) in 1.90s
+     Running tests/final_unterminated_continued_action.rs (/tmp/t1709-corrected-target/debug/build/modsec/bba5a6f25277410a/out/final_unterminated_continued_action-bba5a6f25277410a)
 
-running 10 tests
+running 11 tests
 test continued_terminal_message_remains_eligible_at_included_file_eof ... ok
 test continued_unterminated_action_does_not_accept_an_unknown_action ... ok
 test continued_unterminated_action_preserves_message_and_tag_effects ... ok
 test final_continued_action_is_consistent_between_memory_and_file_sources ... ok
 test historical_continued_unterminated_action_loads_and_takes_effect_directly ... ok
 test historical_continued_unterminated_action_loads_and_takes_effect_from_include ... ok
+test public_minimal_continued_message_loads_and_reads_back_from_both_sources ... ok
 test single_and_continued_final_action_delimiter_variants_load_and_take_effect ... ok
 test terminal_message_recovery_does_not_apply_with_a_final_newline_or_following_rule ... ok
-test terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_sources ... ok
 test continued_terminal_messages_match_for_file_and_memory_eof_endings ... ok
+test terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_sources ... ok
 
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
 

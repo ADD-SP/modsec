@@ -13,5 +13,5 @@ c++ -std=c++17 -Wall -Wextra -Werror verification/gaps/evidence/T-1709/native.cp
 Native run:
 /tmp/t1709-native > verification/gaps/evidence/T-1709/native.stdout 2> verification/gaps/evidence/T-1709/native.stderr
 Rust pre-fix source revision: 2ffe881383ac63e88028a931505c3ae095dae9bf
-Rust corrected source revision: 8950702bacdcf8f4ee633e723490a9083924a70c
+Rust corrected source revision: 8662770db4462982e7398d70f8c1a4cbaf4b7603
 Prior source was exported from `git archive`; identical regression test source was copied into the isolated export and run with CARGO_TARGET_DIR=/tmp/t1709-prior-target. Corrected run used CARGO_TARGET_DIR=/tmp/t1709-corrected-target. Only allowlisted versions, paths and commands are recorded; no complete process environment was collected.
