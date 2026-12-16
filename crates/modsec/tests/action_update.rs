@@ -865,6 +865,10 @@ fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
     for method in ["GET", "POST"] {
         let mut tx = rules.transaction(Request::new(method));
         tx.process_request_headers().unwrap();
+        // The declared template expands through a present-empty TX value and
+        // suppresses only its own SecAction event. Its ordinary setvar effect
+        // remains visible, including to rules later in this same phase.
+        assert_eq!(tx.tx_get("empty").unwrap(), Some(b"".as_slice()));
         assert!(!tx.messages().iter().any(|message| message.rule_id == 86731));
         assert!(!tx.messages().iter().any(|message| message.rule_id == 86736));
         assert!(!tx.messages().iter().any(|message| message.rule_id == 86734));
@@ -887,7 +891,25 @@ fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
                 Some("")
             );
         }
+        let ids = tx.messages().iter().map(|message| message.rule_id).collect::<Vec<_>>();
+        let expected = if method == "POST" {
+            vec![86732, 86733, 86735]
+        } else {
+            vec![86732, 86735]
+        };
+        assert_eq!(ids, expected, "retained event order for {method}");
     }
+
+    // A fresh transaction starts without the previous request's TX value;
+    // the empty-event omission must not leak transaction-local state.
+    let mut fresh = rules.transaction(Request::new("PATCH"));
+    assert_eq!(fresh.tx_get("empty").unwrap(), None);
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.tx_get("empty").unwrap(), Some(b"".as_slice()));
+    assert_eq!(
+        fresh.messages().iter().map(|message| message.rule_id).collect::<Vec<_>>(),
+        [86732, 86735]
+    );
 }
 
 #[test]
