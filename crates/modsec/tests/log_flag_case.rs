@@ -41,12 +41,12 @@ fn inherited_default_flags_and_mixed_case_order_are_effective() {
 }
 
 #[test]
-fn update_action_by_id_accepts_ascii_mixed_case_log_flags() {
+fn update_action_by_id_accepts_ascii_mixed_case_nolog_without_changing_metadata() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule REQUEST_METHOD @streq GET \"id:178730,phase:1,pass,log,msg:'original'\"\n",
-            "SecRuleUpdateActionById 178730 \"NoLoG,msg:'updated'\"\n",
+            "SecRuleUpdateActionById 178730 \"NoLoG\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
@@ -66,7 +66,8 @@ fn unknown_action_still_rejected_and_mixed_case_flag_operand_rejected() {
 }
 
 #[derive(Debug, Clone, Default)]
-struct LogEvents(std::sync::Arc<std::sync::Mutex<Vec<(u64, u8, &'static str)>>>);
+struct LogEvents(std::sync::Arc<std::sync::Mutex<Vec<LogEvent>>>);
+type LogEvent = (u64, u8, &'static str);
 impl modsec::Observer for LogEvents {
     fn on_phase(&self, _: modsec::PhaseEvent) {}
     fn on_message(&self, event: modsec::MessageObservation<'_>) {
