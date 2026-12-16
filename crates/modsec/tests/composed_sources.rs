@@ -203,3 +203,65 @@ fn composed_route_rejects_unsupported_default_and_keeps_origin() {
         matches!(error, modsec::SourceError::RuleAt { path, .. } if path.ends_with("bad.conf"))
     );
 }
+
+#[test]
+fn composed_routes_reject_default_metadata_instead_of_dropping_it() {
+    let sources = [
+        ConfigSource::new(
+            "first.conf",
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:995030,phase:1,pass,log,msg:'local label'\"\n",
+        ),
+        ConfigSource::new(
+            "defaults.conf",
+            "SecDefaultAction \"phase:1,pass,log,msg:'inherited label'\"\n",
+        ),
+        ConfigSource::new(
+            "last.conf",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:995031\"\n",
+        ),
+    ];
+
+    for result in [
+        Engine.load_sources_composed(&sources),
+        Engine.load_sources_composed_with_config(&sources, &modsec::EngineConfig::default()),
+    ] {
+        let error = result.expect_err("metadata must not be silently discarded");
+        match error {
+            modsec::SourceError::RuleAt { path, source } => {
+                assert!(path.ends_with("defaults.conf"));
+                assert_eq!(source.line(), 1);
+                assert_eq!(source.kind(), modsec::LoadErrorKind::Unsupported);
+            }
+            other => panic!("expected source-attributed unsupported error, got {other:?}"),
+        }
+    }
+
+    // The ordinary combined-stream loader continues to preserve default labels.
+    let ordinary = Engine.load_sources(&sources).unwrap();
+    let mut tx = ordinary.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| { m.rule_id == 995030 && m.message.as_deref() == Some("local label") })
+    );
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| { m.rule_id == 995031 && m.message.as_deref() == Some("inherited label") })
+    );
+
+    let joined = sources
+        .iter()
+        .map(|source| source.text)
+        .collect::<Vec<_>>()
+        .join("\n");
+    let combined = Engine.load(&joined).unwrap();
+    let mut tx = combined.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| { m.rule_id == 995031 && m.message.as_deref() == Some("inherited label") })
+    );
+}

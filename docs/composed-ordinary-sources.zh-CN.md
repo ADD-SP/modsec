@@ -1,6 +1,6 @@
 # 组合普通配置源单元
 
-`Engine::load_sources_composed` 是面向带标签内存源的显式、有限范围编译入口。它通过普通引擎解析并编译所有单元，保留给定规则顺序和来源标签。每个单元最多声明一个 `SecDefaultAction`；当前仅支持 `phase:1,pass,log` 及按序重复的 `t:lowercase`、`t:uppercase`、`t:trim`、`t:hexEncode`。这些转换列表按源单元顺序连接，并作用于普通 phase-1 规则，包括 `REQUEST_HEADERS` 和 `TX` 使用方。规则级显式 `t:none` 会重置继承转换。`load_sources` 保持不变，仍会在一个组合流中拒绝重复默认动作。本 API 不展开 Include，也不模拟任意重复原生规则集加载。
+`Engine::load_sources_composed` 是面向带标签内存源的显式、有限范围编译入口。它通过普通引擎解析并编译所有单元，保留给定规则顺序和来源标签。每个单元最多声明一个 `SecDefaultAction`；当前仅支持 `phase:1,pass,log` 及按序重复的 `t:lowercase`、`t:uppercase`、`t:trim`、`t:hexEncode`。这些转换列表按源单元顺序连接，并作用于普通 phase-1 规则，包括 `REQUEST_HEADERS` 和 `TX` 使用方。带有 message/logdata/tag/severity/setvar 元数据或非默认 status 的默认动作会返回带来源位置的“不支持”错误；组合入口不会静默丢弃这些元数据。规则级显式 `t:none` 会重置继承转换。`load_sources` 保持不变，仍会在一个组合流中拒绝重复默认动作。本 API 不展开 Include，也不模拟任意重复原生规则集加载。
 
 配置版本接受普通 `EngineConfig`，包括规则局部动作中注册的 Rust 转换；默认动作不允许调用自定义转换。空单元有效；单元内重复默认动作及不支持的默认策略会携带单元标签和物理行号报错。规则 ID、来源诊断、解析/编译错误及不支持的指令仍经普通引擎路径处理。
 

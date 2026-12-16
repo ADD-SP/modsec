@@ -2370,15 +2370,23 @@ impl Engine {
                         .get("SecDefaultAction".len()..)
                         .unwrap_or("")
                         .trim();
-                    let default =
-                        crate::defaults::lower(body).map_err(|error| SourceError::RuleAt {
-                            path: unit.path.clone(),
-                            source: LoadError::new(index + 1, error.to_string()),
+                    let (default, metadata) =
+                        crate::defaults::lower_with_metadata(body).map_err(|error| {
+                            SourceError::RuleAt {
+                                path: unit.path.clone(),
+                                source: LoadError::new(index + 1, error.to_string()),
+                            }
                         })?;
                     if default.phase != crate::defaults::Phase::RequestHeaders
                         || default.disruptive != crate::defaults::DisruptiveAction::Pass
                         || !default.log
                         || default.audit_log
+                        || default.status != 403
+                        || metadata.message.is_some()
+                        || metadata.logdata.is_some()
+                        || !metadata.tags.is_empty()
+                        || !metadata.setvars.is_empty()
+                        || metadata.severity.is_some()
                         || default.transformations.iter().any(|name| {
                             !matches!(
                                 name.as_str(),
