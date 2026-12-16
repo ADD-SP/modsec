@@ -1,0 +1,166 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 4 ERROR ""
+LOADED phase_index=2 order=0 id=996000 phase=1
+LOADED phase_index=4 order=0 id=996001 phase=3
+LOADED phase_index=4 order=1 id=996002 phase=3
+LOADED phase_index=4 order=2 id=996003 phase=3
+TX n=0 original_match=0
+STAGE connection rc=1 messages=0
+STAGE uri rc=1 messages=0
+STAGE request_headers rc=1 messages=0
+STAGE request_body rc=1 messages=0
+CALLBACK id=996002 msg="pear" data="effects=0 last_name=TX:fruit last_value=0"
+CALLBACK id=996003 msg="apple" data="total=0 protocol=HTTP/1.1 status=200"
+STAGE response_headers rc=1 messages=2
+RULE 996002 phase=3 msg="pear" data="effects=0 last_name=TX:fruit last_value=0" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `0' )"
+RULE 996003 phase=3 msg="apple" data="total=0 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `0' )"
+STAGE response_body rc=1 messages=2
+RULE 996002 phase=3 msg="pear" data="effects=0 last_name=TX:fruit last_value=0" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `0' )"
+RULE 996003 phase=3 msg="apple" data="total=0 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `0' )"
+STAGE logging rc=1 messages=2
+RULE 996002 phase=3 msg="pear" data="effects=0 last_name=TX:fruit last_value=0" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `0' )"
+RULE 996003 phase=3 msg="apple" data="total=0 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `0' )"
+TX n=0 original_match=1
+STAGE connection rc=1 messages=0
+STAGE uri rc=1 messages=0
+STAGE request_headers rc=1 messages=0
+STAGE request_body rc=1 messages=0
+CALLBACK id=996002 msg="pear" data="effects=0 last_name=TX:fruit last_value=0"
+CALLBACK id=996003 msg="apple" data="total=0 protocol=HTTP/1.1 status=200"
+STAGE response_headers rc=1 messages=2
+RULE 996002 phase=3 msg="pear" data="effects=0 last_name=TX:fruit last_value=0" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `0' )"
+RULE 996003 phase=3 msg="apple" data="total=0 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `0' )"
+STAGE response_body rc=1 messages=2
+RULE 996002 phase=3 msg="pear" data="effects=0 last_name=TX:fruit last_value=0" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `0' )"
+RULE 996003 phase=3 msg="apple" data="total=0 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `0' )"
+STAGE logging rc=1 messages=2
+RULE 996002 phase=3 msg="pear" data="effects=0 last_name=TX:fruit last_value=0" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `0' )"
+RULE 996003 phase=3 msg="apple" data="total=0 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `0' )"
+TX n=1 original_match=0
+STAGE connection rc=1 messages=0
+STAGE uri rc=1 messages=0
+STAGE request_headers rc=1 messages=0
+STAGE request_body rc=1 messages=0
+ADD X-Apple rc=1
+CALLBACK id=996002 msg="pear" data="effects=0 last_name=TX:fruit last_value=0"
+CALLBACK id=996003 msg="apple" data="total=1 protocol=HTTP/1.1 status=200"
+STAGE response_headers rc=1 messages=2
+RULE 996002 phase=3 msg="pear" data="effects=0 last_name=TX:fruit last_value=0" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `0' )"
+RULE 996003 phase=3 msg="apple" data="total=1 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `1' )"
+STAGE response_body rc=1 messages=2
+RULE 996002 phase=3 msg="pear" data="effects=0 last_name=TX:fruit last_value=0" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `0' )"
+RULE 996003 phase=3 msg="apple" data="total=1 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `1' )"
+STAGE logging rc=1 messages=2
+RULE 996002 phase=3 msg="pear" data="effects=0 last_name=TX:fruit last_value=0" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `0' )"
+RULE 996003 phase=3 msg="apple" data="total=1 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `1' )"
+TX n=1 original_match=1
+STAGE connection rc=1 messages=0
+STAGE uri rc=1 messages=0
+STAGE request_headers rc=1 messages=0
+STAGE request_body rc=1 messages=0
+ADD X-Apple rc=1
+CALLBACK id=996001 msg="peach" data="name=RESPONSE_HEADERS:X-Apple value=3 count=1"
+CALLBACK id=996002 msg="pear" data="effects=1 last_name=TX:fruit last_value=1"
+CALLBACK id=996003 msg="apple" data="total=1 protocol=HTTP/1.1 status=200"
+STAGE response_headers rc=1 messages=3
+RULE 996001 phase=3 msg="peach" data="name=RESPONSE_HEADERS:X-Apple value=3 count=1" match="Matched \"Operator `StrEq' with parameter `3' against variable `RESPONSE_HEADERS:X-Apple' (Value: `3' )"
+RULE 996002 phase=3 msg="pear" data="effects=1 last_name=TX:fruit last_value=1" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `1' )"
+RULE 996003 phase=3 msg="apple" data="total=1 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `1' )"
+STAGE response_body rc=1 messages=3
+RULE 996001 phase=3 msg="peach" data="name=RESPONSE_HEADERS:X-Apple value=3 count=1" match="Matched \"Operator `StrEq' with parameter `3' against variable `RESPONSE_HEADERS:X-Apple' (Value: `3' )"
+RULE 996002 phase=3 msg="pear" data="effects=1 last_name=TX:fruit last_value=1" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `1' )"
+RULE 996003 phase=3 msg="apple" data="total=1 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `1' )"
+STAGE logging rc=1 messages=3
+RULE 996001 phase=3 msg="peach" data="name=RESPONSE_HEADERS:X-Apple value=3 count=1" match="Matched \"Operator `StrEq' with parameter `3' against variable `RESPONSE_HEADERS:X-Apple' (Value: `3' )"
+RULE 996002 phase=3 msg="pear" data="effects=1 last_name=TX:fruit last_value=1" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `1' )"
+RULE 996003 phase=3 msg="apple" data="total=1 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `1' )"
+TX n=3 original_match=0
+STAGE connection rc=1 messages=0
+STAGE uri rc=1 messages=0
+STAGE request_headers rc=1 messages=0
+STAGE request_body rc=1 messages=0
+ADD X-Apple rc=1
+ADD X-Pear rc=1
+ADD X-Plum rc=1
+CALLBACK id=996001 msg="peach" data="name=RESPONSE_HEADERS value=3 count=1"
+CALLBACK id=996002 msg="pear" data="effects=1 last_name=TX:fruit last_value=1"
+CALLBACK id=996003 msg="apple" data="total=3 protocol=HTTP/1.1 status=200"
+STAGE response_headers rc=1 messages=3
+RULE 996001 phase=3 msg="peach" data="name=RESPONSE_HEADERS value=3 count=1" match="Matched \"Operator `StrEq' with parameter `3' against variable `RESPONSE_HEADERS' (Value: `3' )"
+RULE 996002 phase=3 msg="pear" data="effects=1 last_name=TX:fruit last_value=1" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `1' )"
+RULE 996003 phase=3 msg="apple" data="total=3 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `3' )"
+STAGE response_body rc=1 messages=3
+RULE 996001 phase=3 msg="peach" data="name=RESPONSE_HEADERS value=3 count=1" match="Matched \"Operator `StrEq' with parameter `3' against variable `RESPONSE_HEADERS' (Value: `3' )"
+RULE 996002 phase=3 msg="pear" data="effects=1 last_name=TX:fruit last_value=1" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `1' )"
+RULE 996003 phase=3 msg="apple" data="total=3 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `3' )"
+STAGE logging rc=1 messages=3
+RULE 996001 phase=3 msg="peach" data="name=RESPONSE_HEADERS value=3 count=1" match="Matched \"Operator `StrEq' with parameter `3' against variable `RESPONSE_HEADERS' (Value: `3' )"
+RULE 996002 phase=3 msg="pear" data="effects=1 last_name=TX:fruit last_value=1" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `1' )"
+RULE 996003 phase=3 msg="apple" data="total=3 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `3' )"
+TX n=3 original_match=1
+STAGE connection rc=1 messages=0
+STAGE uri rc=1 messages=0
+STAGE request_headers rc=1 messages=0
+STAGE request_body rc=1 messages=0
+ADD X-Apple rc=1
+ADD X-Pear rc=1
+ADD X-Plum rc=1
+CALLBACK id=996001 msg="peach" data="name=RESPONSE_HEADERS value=3 count=2"
+CALLBACK id=996002 msg="pear" data="effects=2 last_name=TX:fruit last_value=2"
+CALLBACK id=996003 msg="apple" data="total=3 protocol=HTTP/1.1 status=200"
+STAGE response_headers rc=1 messages=3
+RULE 996001 phase=3 msg="peach" data="name=RESPONSE_HEADERS value=3 count=2" match="Matched \"Operator `StrEq' with parameter `3' against variable `RESPONSE_HEADERS' (Value: `3' )"
+RULE 996002 phase=3 msg="pear" data="effects=2 last_name=TX:fruit last_value=2" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `2' )"
+RULE 996003 phase=3 msg="apple" data="total=3 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `3' )"
+STAGE response_body rc=1 messages=3
+RULE 996001 phase=3 msg="peach" data="name=RESPONSE_HEADERS value=3 count=2" match="Matched \"Operator `StrEq' with parameter `3' against variable `RESPONSE_HEADERS' (Value: `3' )"
+RULE 996002 phase=3 msg="pear" data="effects=2 last_name=TX:fruit last_value=2" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `2' )"
+RULE 996003 phase=3 msg="apple" data="total=3 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `3' )"
+STAGE logging rc=1 messages=3
+RULE 996001 phase=3 msg="peach" data="name=RESPONSE_HEADERS value=3 count=2" match="Matched \"Operator `StrEq' with parameter `3' against variable `RESPONSE_HEADERS' (Value: `3' )"
+RULE 996002 phase=3 msg="pear" data="effects=2 last_name=TX:fruit last_value=2" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `2' )"
+RULE 996003 phase=3 msg="apple" data="total=3 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `3' )"
+TX n=4 original_match=0
+STAGE connection rc=1 messages=0
+STAGE uri rc=1 messages=0
+STAGE request_headers rc=1 messages=0
+STAGE request_body rc=1 messages=0
+ADD X-Apple rc=1
+ADD X-Pear rc=1
+ADD X-Plum rc=1
+ADD X-Peach rc=1
+CALLBACK id=996002 msg="pear" data="effects=0 last_name=TX:fruit last_value=0"
+CALLBACK id=996003 msg="apple" data="total=4 protocol=HTTP/1.1 status=200"
+STAGE response_headers rc=1 messages=2
+RULE 996002 phase=3 msg="pear" data="effects=0 last_name=TX:fruit last_value=0" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `0' )"
+RULE 996003 phase=3 msg="apple" data="total=4 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `4' )"
+STAGE response_body rc=1 messages=2
+RULE 996002 phase=3 msg="pear" data="effects=0 last_name=TX:fruit last_value=0" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `0' )"
+RULE 996003 phase=3 msg="apple" data="total=4 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `4' )"
+STAGE logging rc=1 messages=2
+RULE 996002 phase=3 msg="pear" data="effects=0 last_name=TX:fruit last_value=0" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `0' )"
+RULE 996003 phase=3 msg="apple" data="total=4 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `4' )"
+TX n=4 original_match=1
+STAGE connection rc=1 messages=0
+STAGE uri rc=1 messages=0
+STAGE request_headers rc=1 messages=0
+STAGE request_body rc=1 messages=0
+ADD X-Apple rc=1
+ADD X-Pear rc=1
+ADD X-Plum rc=1
+ADD X-Peach rc=1
+CALLBACK id=996001 msg="peach" data="name=RESPONSE_HEADERS:X-Apple value=3 count=1"
+CALLBACK id=996002 msg="pear" data="effects=1 last_name=TX:fruit last_value=1"
+CALLBACK id=996003 msg="apple" data="total=4 protocol=HTTP/1.1 status=200"
+STAGE response_headers rc=1 messages=3
+RULE 996001 phase=3 msg="peach" data="name=RESPONSE_HEADERS:X-Apple value=3 count=1" match="Matched \"Operator `StrEq' with parameter `3' against variable `RESPONSE_HEADERS:X-Apple' (Value: `3' )"
+RULE 996002 phase=3 msg="pear" data="effects=1 last_name=TX:fruit last_value=1" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `1' )"
+RULE 996003 phase=3 msg="apple" data="total=4 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `4' )"
+STAGE response_body rc=1 messages=3
+RULE 996001 phase=3 msg="peach" data="name=RESPONSE_HEADERS:X-Apple value=3 count=1" match="Matched \"Operator `StrEq' with parameter `3' against variable `RESPONSE_HEADERS:X-Apple' (Value: `3' )"
+RULE 996002 phase=3 msg="pear" data="effects=1 last_name=TX:fruit last_value=1" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `1' )"
+RULE 996003 phase=3 msg="apple" data="total=4 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `4' )"
+STAGE logging rc=1 messages=3
+RULE 996001 phase=3 msg="peach" data="name=RESPONSE_HEADERS:X-Apple value=3 count=1" match="Matched \"Operator `StrEq' with parameter `3' against variable `RESPONSE_HEADERS:X-Apple' (Value: `3' )"
+RULE 996002 phase=3 msg="pear" data="effects=1 last_name=TX:fruit last_value=1" match="Matched \"Operator `Ge' with parameter `0' against variable `TX:fruit' (Value: `1' )"
+RULE 996003 phase=3 msg="apple" data="total=4 protocol=HTTP/1.1 status=200" match="Matched \"Operator `Ge' with parameter `0' against variable `RESPONSE_HEADERS' (Value: `4' )"

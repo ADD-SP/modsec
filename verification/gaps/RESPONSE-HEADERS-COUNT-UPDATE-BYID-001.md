@@ -1,0 +1,10 @@
+# RESPONSE-HEADERS-COUNT-UPDATE-BYID-001: added total response count target
+
+- Category: compatibility feature / semantic discrepancy.
+- Status: implemented; participating-design native v3.0.17 paired measurements recorded; independent §5.1 confirmation and §6.4 evidence remain outstanding.
+- Scope: ordinary `SecRuleUpdateTargetById` adding positive `&RESPONSE_HEADERS` to a supported simple existing selector and comparison. Does not alter preloaded target timing, repeated phase behavior, ByMsg, or generic update policy.
+- Discovery: assignment gap #886, public reference #7767060142, Rust base `0a4edc479a111fee9bc0b127197811b139048082`.
+- Regression: `crates/modsec/tests/count_addition_prototype.rs` tests independent original/additional candidate matches and misses, empty and fresh transactions, ordered duplicate additions, downstream TX observation, and direct support. `target_update.rs` retains alias rejection tests.
+- Semantics: per the participating native measurements, candidate evaluation is OR; each matching candidate executes per-match target actions; one retained rule message/callback has last-match metadata. Original candidate precedes additions, appended targets follow declaration order, and duplicates are not deduplicated. Native and Rust-after raw ordered observations and the primary fruit-label fixture are retained in [`RESPONSE-HEADERS-COUNT-UPDATE-BYID-001/`](RESPONSE-HEADERS-COUNT-UPDATE-BYID-001/).
+- Unsupported aliases: `RESPONSE_HEADERS_COUNT` and `&RESPONSE_HEADERS_COUNT` remain rejected with typed Rust `LoadErrorKind::Syntax` errors for target additions; regressions assert the type. Direct `&RESPONSE_HEADERS` remains available.
+- Limitations: only the stated tested forms and observations are claimed. Several other forms accepted natively (including added keyed selectors and some count/union combinations) remain unsupported. Independent §5.1 confirmation, §6.4 per-object evidence, and further cases remain outstanding. No security testing, policies, interventions, attack inputs, instrumentation, or live traffic.

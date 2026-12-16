@@ -1,0 +1,193 @@
+LOAD accepted
+LOADED EnrolledRule { kind: SecAction, declared_id: Some(996000), phase: 1, chained: false, chain_starter: false, member_count: 1 }
+LOADED EnrolledRule { kind: SecRule, declared_id: Some(996001), phase: 3, chained: false, chain_starter: false, member_count: 1 }
+LOADED EnrolledRule { kind: SecRule, declared_id: Some(996002), phase: 3, chained: false, chain_starter: false, member_count: 1 }
+LOADED EnrolledRule { kind: SecRule, declared_id: Some(996003), phase: 3, chained: false, chain_starter: false, member_count: 1 }
+TX n=0 original_match=0
+STAGE request_headers rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+STAGE request_body rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+ATTACH headers=Ok(())
+ATTACH status=Ok(())
+ATTACH protocol=Ok(())
+STAGE response_headers rc=Ok(Continue) messages=2
+HOST a=None b=None fruit=Some("0") response_count=Some(0) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996002 msg=Some("pear") data=Some("effects=0 last_name=TX:fruit last_value=0")
+RULE 996003 msg=Some("apple") data=Some("total=0 protocol=HTTP/1.1 status=200")
+STAGE response_body rc=Ok(Continue) messages=2
+HOST a=None b=None fruit=Some("0") response_count=Some(0) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996002 msg=Some("pear") data=Some("effects=0 last_name=TX:fruit last_value=0")
+RULE 996003 msg=Some("apple") data=Some("total=0 protocol=HTTP/1.1 status=200")
+STAGE logging rc=Ok(Continue) messages=2
+HOST a=None b=None fruit=Some("0") response_count=Some(0) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996002 msg=Some("pear") data=Some("effects=0 last_name=TX:fruit last_value=0")
+RULE 996003 msg=Some("apple") data=Some("total=0 protocol=HTTP/1.1 status=200")
+TX n=0 original_match=1
+STAGE request_headers rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+STAGE request_body rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+ATTACH headers=Ok(())
+ATTACH status=Ok(())
+ATTACH protocol=Ok(())
+STAGE response_headers rc=Ok(Continue) messages=2
+HOST a=None b=None fruit=Some("0") response_count=Some(0) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996002 msg=Some("pear") data=Some("effects=0 last_name=TX:fruit last_value=0")
+RULE 996003 msg=Some("apple") data=Some("total=0 protocol=HTTP/1.1 status=200")
+STAGE response_body rc=Ok(Continue) messages=2
+HOST a=None b=None fruit=Some("0") response_count=Some(0) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996002 msg=Some("pear") data=Some("effects=0 last_name=TX:fruit last_value=0")
+RULE 996003 msg=Some("apple") data=Some("total=0 protocol=HTTP/1.1 status=200")
+STAGE logging rc=Ok(Continue) messages=2
+HOST a=None b=None fruit=Some("0") response_count=Some(0) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996002 msg=Some("pear") data=Some("effects=0 last_name=TX:fruit last_value=0")
+RULE 996003 msg=Some("apple") data=Some("total=0 protocol=HTTP/1.1 status=200")
+TX n=1 original_match=0
+STAGE request_headers rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+STAGE request_body rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+ADD X-Apple value="plum"
+ATTACH headers=Ok(())
+ATTACH status=Ok(())
+ATTACH protocol=Ok(())
+STAGE response_headers rc=Ok(Continue) messages=2
+HOST a=None b=None fruit=Some("0") response_count=Some(1) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996002 msg=Some("pear") data=Some("effects=0 last_name=TX:fruit last_value=0")
+RULE 996003 msg=Some("apple") data=Some("total=1 protocol=HTTP/1.1 status=200")
+STAGE response_body rc=Ok(Continue) messages=2
+HOST a=None b=None fruit=Some("0") response_count=Some(1) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996002 msg=Some("pear") data=Some("effects=0 last_name=TX:fruit last_value=0")
+RULE 996003 msg=Some("apple") data=Some("total=1 protocol=HTTP/1.1 status=200")
+STAGE logging rc=Ok(Continue) messages=2
+HOST a=None b=None fruit=Some("0") response_count=Some(1) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996002 msg=Some("pear") data=Some("effects=0 last_name=TX:fruit last_value=0")
+RULE 996003 msg=Some("apple") data=Some("total=1 protocol=HTTP/1.1 status=200")
+TX n=1 original_match=1
+STAGE request_headers rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+STAGE request_body rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+ADD X-Apple value="3"
+ATTACH headers=Ok(())
+ATTACH status=Ok(())
+ATTACH protocol=Ok(())
+STAGE response_headers rc=Ok(Continue) messages=3
+HOST a=None b=None fruit=Some("1") response_count=Some(1) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996001 msg=Some("peach") data=Some("name=RESPONSE_HEADERS:X-Apple value=3 count=1")
+RULE 996002 msg=Some("pear") data=Some("effects=1 last_name=TX:fruit last_value=1")
+RULE 996003 msg=Some("apple") data=Some("total=1 protocol=HTTP/1.1 status=200")
+STAGE response_body rc=Ok(Continue) messages=3
+HOST a=None b=None fruit=Some("1") response_count=Some(1) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996001 msg=Some("peach") data=Some("name=RESPONSE_HEADERS:X-Apple value=3 count=1")
+RULE 996002 msg=Some("pear") data=Some("effects=1 last_name=TX:fruit last_value=1")
+RULE 996003 msg=Some("apple") data=Some("total=1 protocol=HTTP/1.1 status=200")
+STAGE logging rc=Ok(Continue) messages=3
+HOST a=None b=None fruit=Some("1") response_count=Some(1) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996001 msg=Some("peach") data=Some("name=RESPONSE_HEADERS:X-Apple value=3 count=1")
+RULE 996002 msg=Some("pear") data=Some("effects=1 last_name=TX:fruit last_value=1")
+RULE 996003 msg=Some("apple") data=Some("total=1 protocol=HTTP/1.1 status=200")
+TX n=3 original_match=0
+STAGE request_headers rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+STAGE request_body rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+ADD X-Apple value="plum"
+ADD X-Pear value="pear"
+ADD X-Plum value="pear"
+ATTACH headers=Ok(())
+ATTACH status=Ok(())
+ATTACH protocol=Ok(())
+STAGE response_headers rc=Ok(Continue) messages=3
+HOST a=None b=None fruit=Some("1") response_count=Some(3) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996001 msg=Some("peach") data=Some("name=RESPONSE_HEADERS value=3 count=1")
+RULE 996002 msg=Some("pear") data=Some("effects=1 last_name=TX:fruit last_value=1")
+RULE 996003 msg=Some("apple") data=Some("total=3 protocol=HTTP/1.1 status=200")
+STAGE response_body rc=Ok(Continue) messages=3
+HOST a=None b=None fruit=Some("1") response_count=Some(3) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996001 msg=Some("peach") data=Some("name=RESPONSE_HEADERS value=3 count=1")
+RULE 996002 msg=Some("pear") data=Some("effects=1 last_name=TX:fruit last_value=1")
+RULE 996003 msg=Some("apple") data=Some("total=3 protocol=HTTP/1.1 status=200")
+STAGE logging rc=Ok(Continue) messages=3
+HOST a=None b=None fruit=Some("1") response_count=Some(3) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996001 msg=Some("peach") data=Some("name=RESPONSE_HEADERS value=3 count=1")
+RULE 996002 msg=Some("pear") data=Some("effects=1 last_name=TX:fruit last_value=1")
+RULE 996003 msg=Some("apple") data=Some("total=3 protocol=HTTP/1.1 status=200")
+TX n=3 original_match=1
+STAGE request_headers rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+STAGE request_body rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+ADD X-Apple value="3"
+ADD X-Pear value="pear"
+ADD X-Plum value="pear"
+ATTACH headers=Ok(())
+ATTACH status=Ok(())
+ATTACH protocol=Ok(())
+STAGE response_headers rc=Ok(Continue) messages=3
+HOST a=None b=None fruit=Some("2") response_count=Some(3) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996001 msg=Some("peach") data=Some("name=RESPONSE_HEADERS value=3 count=2")
+RULE 996002 msg=Some("pear") data=Some("effects=2 last_name=TX:fruit last_value=2")
+RULE 996003 msg=Some("apple") data=Some("total=3 protocol=HTTP/1.1 status=200")
+STAGE response_body rc=Ok(Continue) messages=3
+HOST a=None b=None fruit=Some("2") response_count=Some(3) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996001 msg=Some("peach") data=Some("name=RESPONSE_HEADERS value=3 count=2")
+RULE 996002 msg=Some("pear") data=Some("effects=2 last_name=TX:fruit last_value=2")
+RULE 996003 msg=Some("apple") data=Some("total=3 protocol=HTTP/1.1 status=200")
+STAGE logging rc=Ok(Continue) messages=3
+HOST a=None b=None fruit=Some("2") response_count=Some(3) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996001 msg=Some("peach") data=Some("name=RESPONSE_HEADERS value=3 count=2")
+RULE 996002 msg=Some("pear") data=Some("effects=2 last_name=TX:fruit last_value=2")
+RULE 996003 msg=Some("apple") data=Some("total=3 protocol=HTTP/1.1 status=200")
+TX n=4 original_match=0
+STAGE request_headers rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+STAGE request_body rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+ADD X-Apple value="plum"
+ADD X-Pear value="pear"
+ADD X-Plum value="pear"
+ADD X-Peach value="pear"
+ATTACH headers=Ok(())
+ATTACH status=Ok(())
+ATTACH protocol=Ok(())
+STAGE response_headers rc=Ok(Continue) messages=2
+HOST a=None b=None fruit=Some("0") response_count=Some(4) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996002 msg=Some("pear") data=Some("effects=0 last_name=TX:fruit last_value=0")
+RULE 996003 msg=Some("apple") data=Some("total=4 protocol=HTTP/1.1 status=200")
+STAGE response_body rc=Ok(Continue) messages=2
+HOST a=None b=None fruit=Some("0") response_count=Some(4) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996002 msg=Some("pear") data=Some("effects=0 last_name=TX:fruit last_value=0")
+RULE 996003 msg=Some("apple") data=Some("total=4 protocol=HTTP/1.1 status=200")
+STAGE logging rc=Ok(Continue) messages=2
+HOST a=None b=None fruit=Some("0") response_count=Some(4) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996002 msg=Some("pear") data=Some("effects=0 last_name=TX:fruit last_value=0")
+RULE 996003 msg=Some("apple") data=Some("total=4 protocol=HTTP/1.1 status=200")
+TX n=4 original_match=1
+STAGE request_headers rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+STAGE request_body rc=Ok(Continue) messages=0
+HOST a=None b=None fruit=Some("0") response_count=None protocol=None status=None
+ADD X-Apple value="3"
+ADD X-Pear value="pear"
+ADD X-Plum value="pear"
+ADD X-Peach value="pear"
+ATTACH headers=Ok(())
+ATTACH status=Ok(())
+ATTACH protocol=Ok(())
+STAGE response_headers rc=Ok(Continue) messages=3
+HOST a=None b=None fruit=Some("1") response_count=Some(4) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996001 msg=Some("peach") data=Some("name=RESPONSE_HEADERS:X-Apple value=3 count=1")
+RULE 996002 msg=Some("pear") data=Some("effects=1 last_name=TX:fruit last_value=1")
+RULE 996003 msg=Some("apple") data=Some("total=4 protocol=HTTP/1.1 status=200")
+STAGE response_body rc=Ok(Continue) messages=3
+HOST a=None b=None fruit=Some("1") response_count=Some(4) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996001 msg=Some("peach") data=Some("name=RESPONSE_HEADERS:X-Apple value=3 count=1")
+RULE 996002 msg=Some("pear") data=Some("effects=1 last_name=TX:fruit last_value=1")
+RULE 996003 msg=Some("apple") data=Some("total=4 protocol=HTTP/1.1 status=200")
+STAGE logging rc=Ok(Continue) messages=3
+HOST a=None b=None fruit=Some("1") response_count=Some(4) protocol=Some("HTTP/1.1") status=Some(200)
+RULE 996001 msg=Some("peach") data=Some("name=RESPONSE_HEADERS:X-Apple value=3 count=1")
+RULE 996002 msg=Some("pear") data=Some("effects=1 last_name=TX:fruit last_value=1")
+RULE 996003 msg=Some("apple") data=Some("total=4 protocol=HTTP/1.1 status=200")
