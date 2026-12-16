@@ -1,7 +1,7 @@
 # DEFAULT-ACTION-TX-SETVAR-001: phase defaults execute scalar TX assignments on matched rules
 
 - Category: semantic difference; completed-phase table behavior implemented, awaiting independent review.
-- Scope: explicit numeric-phase rules/actions; scalar literal `TX` assignment, increment, and deletion only. No omitted-phase selection change.
+- Scope: explicit numeric-phase rules/actions; scalar `TX` assignment, increment, deletion, and ordinary runtime macro RHS expansion. No omitted-phase selection change.
 - Discovered on: T-830 implementation checkout `4d0c6a30885dd7190cbdfcb770eab146ad2e7ec3`.
 
 ## Official observations
@@ -12,12 +12,40 @@ Representative native replay command from the retained corpus: `client fixtures/
 
 ## Rust regression and implementation
 
-`crates/modsec/tests/default_action_setvar.rs` preserves assignment/miss, repeated increment, explicit/default ordering, deletion, phase scope, fresh transactions, late-declared defaults, later TX reader, ordinary unconditional SecAction, phase-2 actual processing, and rejected unsupported target/macro forms. Run with `cargo test --locked -p modsec --test default_action_setvar`.
+`crates/modsec/tests/default_action_setvar.rs` preserves assignment/miss, repeated increment, explicit/default ordering, deletion, phase scope, fresh transactions, late-declared defaults, later TX reader, ordinary unconditional SecAction, phase-2 actual processing, runtime macro RHS, and rejected unsupported/malformed forms. Run with `cargo test --locked -p modsec --test default_action_setvar` (8 tests). The new positive case sets TX.seed only on a matching SecRule, inherits TX.copy=%{TX.seed}, asserts a subsequent TX reader, expanded ordinary message, GET nonmatch, and fresh-transaction isolation. Initial test attempt incorrectly expected default msg macro expansion; it was replaced with an ordinary rule message assertion.
 
-The compiler stores supported literal scalar TX defaults in existing metadata and schedules them as ordinary typed `RuleAction::SetVar` actions after rule actions on the completed phase table, so the existing matched-rule action executor governs application even when the directive appears after the rule. Unsupported targets/macros are rejected rather than silently accepted. Chain/child semantics remain out of scope and are not inferred.
+The compiler stores supported scalar TX defaults in existing metadata and schedules them as ordinary typed `RuleAction::SetVar` actions after rule actions on the completed phase table, so the existing matched-rule action executor governs application even when the directive appears after the rule. Unsupported targets and malformed assignment forms are rejected rather than silently accepted. The new default-macro runtime shape has Rust end-to-end coverage but native runtime conformance remains pending. A bounded installed-native load probe (`pkg-config --modversion modsecurity` => `3.0.17`; `/usr/local/bin/modsec-rules-check /tmp/default-tx-macro.conf`) returned `Loaded 2 rules. Test ok.` This is load acceptance only and does not establish runtime behavior or default-vs-explicit order. Raw config SHA-256 `7f450ded079927569100f31ca072e9ca3b435fd8ea35c4a84aed6a40fd0d810d`; exact config is recorded in the implementer turn log. Chain/child semantics remain out of scope and are not inferred.
 
 ## Reviewer-accessible native evidence
 
 The native probe archive is committed at `verification/evidence/T830-native-evidence.tar.gz` (SHA-256 `ca4fa95df3304e9e1dfaff91a609a2a8c3be7250e1f43b439f9354270c833feb`). It contains the measured fixtures, probe source, environment/version details, configure log, raw output and report. This in-repository copy makes the underlying evidence available to reviewers without artifact-service access.
 
-On the current PR head, `RUSTFLAGS='-D warnings' cargo build --workspace --locked` completed successfully. No new dependencies or unsafe code are part of this evidence-access update.
+On the current PR head, `RUSTFLAGS='-D warnings' cargo build --workspace --locked` completed successfully. No new dependencies or unsafe code are introduced in this increment.
+
+### Macro-default increment probe (bounded)
+
+- Native client: `/usr/local/bin/modsec-rules-check`; command: `modsec-rules-check /tmp/default-tx-macro.conf`.
+- Version: `pkg-config --modversion modsecurity` => `3.0.17`.
+- Raw configuration SHA-256: `7f450ded079927569100f31ca072e9ca3b435fd8ea35c4a84aed6a40fd0d810d`.
+- Raw configuration:
+
+```apache
+SecRuleEngine On
+SecDefaultAction "phase:1,pass,nolog,setvar:TX.copy=%{TX.seed}"
+SecRule REQUEST_METHOD "@streq POST" "id:83031,phase:1,pass,nolog,setvar:TX.seed=pear"
+SecRule TX:copy "@streq pear" "id:83032,phase:1,deny,status:432,log,msg:'observed %{TX.copy}'"
+```
+
+- Raw stdout: ` : /tmp/default-tx-macro.conf  --  Loaded 2 rules.\nTest ok.\n`.
+- This checker establishes syntax/load acceptance only; it does not exercise transactions. Native runtime conformance for this added shape remains open. No default-vs-explicit ordering inference is made from this probe.
+- Rust configuration is the permanent test `default_setvar_supports_runtime_macro_values_and_rejects_unsupported_targets` in the file above. It tests a matching SecRule, miss, subsequent TX reader, message and new transactions.
+
+## Runtime macro/default-destination follow-up (T-1401)
+
+- Category: verified native behavior / Rust regression; bounded ordinary runtime TX expression shapes only. The former load-only claim above is superseded for these measured shapes; this is not broad compatibility proof.
+- Native source: unmodified `/opt/modsecurity-3.0.17`; source tarball SHA-256 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`. Installed runtime `/usr/local/lib/libmodsecurity.so.3.0.17`, SHA-256 `e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0`; `pkg-config --modversion modsecurity` => `3.0.17`. Environment: Linux x86_64, g++ 14.2.0. No instrumentation or network connection.
+- Participating designer agent-3390's native evidence archive SHA-256 `29d31f5a693588e2b65b7272cbe03d1108f8ab34b369d4838e9e438f5ea71a60`, retained as artifact `1b5e470f-e9d6-47ab-9a93-c55451cb234f`. Includes physical `.conf` inputs, C++ public-API client, raw `.conf.raw`/stderr, environment, and assertions. Archive integrity verified with `sha256sum`; contents inspected as text only. Fixture generation was `python3 generate.py`; client build: `g++ -std=c++17 -Wall -Wextra -Werror client.cpp $(pkg-config --cflags --libs modsecurity) -o client`; per-fixture invocation: `./client NAME.conf > NAME.conf.raw 2> NAME.conf.stderr`; assertions: `python3 check.py`. Each trial loads its physical configuration once and runs fresh POST, GET, POST transactions, processes headers and body, reports phase messages/intervention; no HTTP connection is opened. Raw stdout files are retained without normalization.
+- `copy.conf` proves ordinary-rule value copy: matching rule sets seed pear then apple; subsequent ordinary messages read copy pear then apple. Fresh GET messages show empty values. `dynamic.conf` measures computed destination `TX.%{TX.seed}`; subsequent ordinary messages show `TX.pear=plum` (also after seed subsequently changes to apple). `ordinary_vs_action_order.conf` demonstrates the declared explicit update followed by inherited increment and ordinary message for matching SecRule and SecAction: messages show count 2/seed 2 for the rule and count 7/seed 5 for action; GET skips the ordinary rule and action shows count 5. `declared_before.conf` and `declared_after.conf` give same POST copy pear and GET empty observations, with SecAction variant. `nonmatch_only.conf` phase-2 messages distinguish POST `fruit present copy=[pear]` from GET `fruit absent copy`. `empty_missing.conf` observes explicit empty copy exists while GET copy is missing. `phase_isolation.conf` shows phase-2 seed pear with copy empty when only phase-1 default exists; `phase_two_positive.conf` shows body-phase message `fruit phase two copy=[pear]` for POST, none for GET. `rejected_bare_empty.conf` preserves native load rejection (`LOAD -1`) for `setvar:TX.seed=`. The assertion client reports all listed cases passed. Full raw outputs are available in the evidence archive.
+- Representative exact native raw lines (unmodified): `copy.conf.raw`: `MESSAGE phase=1 text=fruit copy=[pear] seed=[pear] ...`; `ordinary_vs_action_order.conf.raw`: `MESSAGE phase=1 text=fruit rule count=[2] seed=[2] data=` and `MESSAGE phase=1 text=fruit action count=[7] seed=[5] data=`; `phase_two_positive.conf.raw`: `MESSAGE phase=2 text=fruit phase two copy=[pear] data=`. Native raw headers identify `ModSecurity v3.0.17 (Linux)` and each fixture's loaded-rule count.
+- Rust side changed on PR head `2b08d8c03ef480e81f4c9bc953d672e0de99120a`, workspace package `modsec 0.1.0`. Permanent test in `crates/modsec/tests/default_action_setvar.rs` checks ordinary macro RHS copying, SecAction inherited execution and message, nonmatch/fresh GET, computed TX destination and subsequent read. Targeted command: `cargo test --locked -p modsec --test default_action_setvar`.
+- Provenance boundary: native-vs-Rust execution was not independently replayed by the designer; author reruns the paired physical cases against Rust. Evidence concerns only the specific ordinary scalar TX runtime expressions described, not chains, persistent state, arbitrary macro language, or general message parity. No conclusion is inferred solely from default-vs-explicit ordering.
