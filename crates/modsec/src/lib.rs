@@ -1949,17 +1949,35 @@ impl Engine {
 
     /// Compile an ordered collection of labeled units in a bounded rule subset.
     /// Each unit may contain one simple engine mode and ordinary `REQUEST_METHOD`
-    /// rules or `ARGS_GET:name` text equality rules. For the latter, use `@streq`
-    /// and the existing `trim`/`lowercase` transformations as needed. This is a
+    /// rules or `ARGS_GET:name` text equality rules. Rules must state `phase:1`.
+    /// A single `SecDefaultAction "phase:1,pass,log,..."` may provide `lowercase`
+    /// and `trim` transformations to rules across this candidate, including
+    /// rules before its declaration. Duplicate defaults and unsupported default
+    /// actions/transforms produce source-labeled typed errors. This is a
     /// single immutable compilation, not repeated mutation of a native RulesSet;
     /// it does not merge shared configuration or update an existing ruleset.
     /// The first explicit mode wins; rules compile once in input order and retain origins.
     /// This does not model repeated native RulesSet loads or permit other directives.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine, Outcome, Request};
+    /// let rules = Engine.load_method_sources(&[
+    ///     ConfigSource::new("defaults.conf", "SecDefaultAction \"phase:1,pass,log,t:lowercase,t:trim\"\n"),
+    ///     ConfigSource::new("method.conf", "SecRule REQUEST_METHOD \"@streq pear\" \"id:82003,phase:1,pass,log,msg:'pear'\"\n"),
+    /// ])?;
+    /// let mut tx = rules.transaction(Request::new(" PEAR "));
+    /// assert_eq!(tx.process_request_headers()?, Outcome::Continue);
+    /// assert_eq!(tx.messages().len(), 1);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn load_method_sources(&self, units: &[ConfigSource<'_>]) -> Result<RuleSet, SourceError> {
         fn mode_of(
             text: &str,
             path: &std::path::Path,
             allowed_rules: bool,
+            has_default: &mut bool,
         ) -> Result<Option<RuleEngineMode>, SourceError> {
             let mut mode = None;
             for (index, line) in text.lines().enumerate() {
@@ -1999,6 +2017,39 @@ impl Engine {
                             source: LoadError::unsupported(
                                 index + 1,
                                 "one SecRuleEngine directive per unit is supported",
+                            ),
+                        });
+                    }
+                } else if allowed_rules && lower.starts_with("secdefaultaction ") {
+                    if std::mem::replace(has_default, true) {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "only one phase-1 SecDefaultAction is supported across method-unit composition",
+                            ),
+                        });
+                    }
+                    let body = s.get("SecDefaultAction".len()..).unwrap_or("").trim();
+                    let default =
+                        crate::defaults::lower(body).map_err(|error| SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::new(index + 1, error.to_string()),
+                        })?;
+                    let supported = default.phase == crate::defaults::Phase::RequestHeaders
+                        && default.disruptive == crate::defaults::DisruptiveAction::Pass
+                        && default.log
+                        && !default.audit_log
+                        && default
+                            .transformations
+                            .iter()
+                            .all(|name| matches!(name.as_str(), "lowercase" | "trim"));
+                    if !supported {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "method-unit SecDefaultAction supports only phase:1, pass, log, and lowercase/trim transformations",
                             ),
                         });
                     }
@@ -2048,9 +2099,10 @@ impl Engine {
             Ok(mode)
         }
         let mut selected_mode = None;
+        let mut has_default = false;
         let mut stripped = Vec::with_capacity(units.len());
         for unit in units {
-            let mode = mode_of(unit.text, &unit.path, true)?;
+            let mode = mode_of(unit.text, &unit.path, true, &mut has_default)?;
             if selected_mode.is_none() {
                 selected_mode = mode;
             }

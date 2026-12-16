@@ -1,0 +1,2 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=fixtures/duplicate-inline.conf rc=-1 mode=3 error=Rules error. File: fixtures/duplicate-inline.conf. Line: 2. Column: 46. SecDefaultActions can only be placed once per phase and configuration context. Phase 1 was informed already. 

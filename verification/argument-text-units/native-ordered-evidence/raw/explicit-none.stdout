@@ -1,0 +1,15 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=fixtures/on.conf rc=0 mode=1 error=
+load=fixtures/default.conf rc=0 mode=1 error=
+load=fixtures/explicit-none.conf rc=4 mode=1 error=
+  retained=1700 native_phase_index=2 origin=fixtures/explicit-none.conf
+  retained=1701 native_phase_index=2 origin=fixtures/explicit-none.conf
+  retained=1702 native_phase_index=2 origin=fixtures/explicit-none.conf
+  retained=1703 native_phase_index=2 origin=fixtures/explicit-none.conf
+tx=0 method=PEAR uri=/fruit?fruit=PEAR connection=1 uri_rc=1 headers_rc=1 messages=2
+  id=1701 origin=fixtures/explicit-none.conf phase=1 message=fruit-1701 data=PEAR reference=v0,4 match=Matched "Operator `StrEq' with parameter `PEAR' against variable `REQUEST_METHOD' (Value: `PEAR' )
+  id=1703 origin=fixtures/explicit-none.conf phase=1 message=fruit-1703 data=PEAR reference=v18,4 match=Matched "Operator `StrEq' with parameter `PEAR' against variable `ARGS_GET:fruit' (Value: `PEAR' )
+tx=1 method=PLUM uri=/fruit?fruit=PLUM connection=1 uri_rc=1 headers_rc=1 messages=0
+tx=2 method=PEAR uri=/fruit?fruit=PEAR connection=1 uri_rc=1 headers_rc=1 messages=2
+  id=1701 origin=fixtures/explicit-none.conf phase=1 message=fruit-1701 data=PEAR reference=v0,4 match=Matched "Operator `StrEq' with parameter `PEAR' against variable `REQUEST_METHOD' (Value: `PEAR' )
+  id=1703 origin=fixtures/explicit-none.conf phase=1 message=fruit-1703 data=PEAR reference=v18,4 match=Matched "Operator `StrEq' with parameter `PEAR' against variable `ARGS_GET:fruit' (Value: `PEAR' )
