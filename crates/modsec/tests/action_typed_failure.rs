@@ -4,6 +4,90 @@ use modsec::{
 };
 use std::sync::{Arc, Mutex};
 use std::{error::Error, fmt};
+
+#[derive(Debug)]
+struct ArgumentCause(&'static str);
+impl fmt::Display for ArgumentCause {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "argument cause: {}", self.0)
+    }
+}
+impl Error for ArgumentCause {}
+
+#[derive(Debug)]
+struct Parameterized(Arc<Mutex<Vec<String>>>);
+impl Action for Parameterized {
+    fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> {
+        Ok(())
+    }
+    fn supports_arguments(&self) -> bool {
+        true
+    }
+    fn execute_with_argument(&self, _: &mut ActionContext<'_>, _: &str) -> Result<(), ActionError> {
+        panic!("typed argument-and-view dispatch must be used")
+    }
+    fn try_execute_with_argument_and_view(
+        &self,
+        context: &mut ActionContext<'_>,
+        argument: &str,
+        request: Option<&Request<'_>>,
+        phase: modsec::defaults::Phase,
+    ) -> Result<(), ActionFailure> {
+        assert_eq!(phase, modsec::defaults::Phase::RequestHeaders);
+        let method = request.map(|r| r.method()).unwrap_or_default();
+        self.0
+            .lock()
+            .unwrap()
+            .push(format!("{argument}:{}", String::from_utf8_lossy(method)));
+        context.add_label(argument);
+        if argument == "bad" {
+            return Err(ActionFailure::new(ArgumentCause("bad")));
+        }
+        Ok(())
+    }
+}
+
+#[test]
+fn parameterized_typed_view_error_preserves_source_occurrences_and_isolation() {
+    let calls = Arc::new(Mutex::new(Vec::new()));
+    let mut actions = ActionRegistry::new();
+    actions
+        .register("typed", Parameterized(calls.clone()))
+        .unwrap();
+    let rules = Engine.load_with_actions(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:779,phase:1,pass,typed:unconditional\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:780,phase:1,pass,typed:first,typed:bad,typed:later\"\n",
+    ), &actions).unwrap();
+    let mut miss = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        miss.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(miss.labels(), ["unconditional"]);
+    let mut hit = rules.transaction(Request::new("GET"));
+    let error = hit.process_request_headers().unwrap_err();
+    assert!(matches!(error, TransactionError::ActionFailure(_)));
+    assert!(
+        error
+            .source()
+            .unwrap()
+            .source()
+            .unwrap()
+            .is::<ArgumentCause>()
+    );
+    assert_eq!(hit.labels(), ["unconditional", "first", "bad"]);
+    assert_eq!(
+        *calls.lock().unwrap(),
+        ["unconditional:", "unconditional:", "first:GET", "bad:GET"]
+    );
+    let mut fresh = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        fresh.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(fresh.labels(), ["unconditional"]);
+}
 #[derive(Debug)]
 struct Cause;
 impl fmt::Display for Cause {
