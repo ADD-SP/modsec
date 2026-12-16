@@ -88,6 +88,36 @@ does not invoke the trusted profile; that run is deferred until comparison glue
 and independent checking are available. English command:
 `verification/native-enrollment-accounting/test.sh`.
 
+## Verification fault note (T-1391)
+
+The former fixed-profile comparison used unlike phase axes: Rust enrollment
+phase 1 means request headers, while the public native `Phases` enum has
+Connection=0, URI=1, RequestHeaders=2 through Logging=6. Native profile bins
+and digest phases are now standardized to logical rule phases by mapping
+native 2..6 to 1..5; native values outside that domain are counted as invalid,
+and the phase bins plus invalid count must cover every unique non-marker
+object. The canonical digest is a numeric-sorted multiset of `phase:id\n`
+records, preserving repetitions. A shared four-record KAT is asserted in both
+C++ and Rust (`8b7a6b...a079c9`). Load return, marker placements and source-read
+receipts remain distinct measures. This closes the phase-axis and shared KAT
+faults; paired executable comparison of actual profile outputs remains pending.
+Rerun scope: native accounting KAT and enrollment-readback unit tests, then
+fixed-profile load-only comparison once comparator glue is available. No
+transactions or corpus tests were run.
+
+## 验证故障说明（T-1391）
+
+先前固定配置比较使用了不同 phase 轴：Rust 登记 phase 1 表示请求头，而
+公开 native `Phases` 枚举依次为 Connection=0、URI=1、RequestHeaders=2 至
+Logging=6。native 配置统计和摘要现通过 native 2..6 映射为逻辑规则 phase
+1..5；其他值计入 invalid，phase 计数与 invalid 计数必须覆盖所有唯一非
+marker 对象。规范摘要按数值排序 `phase:id\n` 多重集并保留重复项。C++ 与
+Rust 均验证相同的四记录 KAT（`8b7a6b...a079c9`）。加载返回值、marker
+位置数和源文件读取回执仍是不同指标。此修复解决 phase 轴及共享 KAT 问题；
+实际配置输出的可执行配对比较器仍待完成。复验范围：native accounting KAT
+和 enrollment-readback 单元测试；比较器就绪后再做固定配置仅加载对照。未运行
+事务或语料测试。
+
 合成 KAT 还验证非法配置会被拒绝，且更改规范身份会产生不同摘要。脚本刻意不调用可信
 配置；待比较胶水和独立核验就绪后再运行。中文命令：
 `verification/native-enrollment-accounting/test.sh`。

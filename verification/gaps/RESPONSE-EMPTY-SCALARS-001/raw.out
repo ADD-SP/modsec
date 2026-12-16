@@ -1,0 +1,117 @@
+ENGINE ModSecurity v3.0.17 (Linux)
+LOAD 44 error=
+CASE absent POST /fruit HTTP/1.1 response=201 HTTP/1.1
+CONNECTION 1
+URI 1
+REQUEST_HEADERS 1
+OBS phase1 total=10
+MESSAGE id=140401 msg="p1_response_status_direct_empty" data="<>"
+MESSAGE id=140404 msg="p1_response_status_assign" data="<>|<>"
+MESSAGE id=140405 msg="p1_response_status_tx_empty" data="<>"
+MESSAGE id=140408 msg="p1_response_protocol_direct_empty" data="<>"
+MESSAGE id=140411 msg="p1_response_protocol_assign" data="<>|<>"
+MESSAGE id=140412 msg="p1_response_protocol_tx_empty" data="<>"
+MESSAGE id=140415 msg="p1_response_content_type_direct_empty" data="<>"
+MESSAGE id=140418 msg="p1_response_content_type_assign" data="<>|<>"
+MESSAGE id=140419 msg="p1_response_content_type_tx_empty" data="<>"
+MESSAGE id=140422 msg="p1_snapshot" data="status=<> protocol=<> type=<>"
+REQUEST_BODY 1
+RESPONSE_HEADERS 1
+OBS phase3 total=20
+MESSAGE id=140401 msg="p1_response_status_direct_empty" data="<>"
+MESSAGE id=140404 msg="p1_response_status_assign" data="<>|<>"
+MESSAGE id=140405 msg="p1_response_status_tx_empty" data="<>"
+MESSAGE id=140408 msg="p1_response_protocol_direct_empty" data="<>"
+MESSAGE id=140411 msg="p1_response_protocol_assign" data="<>|<>"
+MESSAGE id=140412 msg="p1_response_protocol_tx_empty" data="<>"
+MESSAGE id=140415 msg="p1_response_content_type_direct_empty" data="<>"
+MESSAGE id=140418 msg="p1_response_content_type_assign" data="<>|<>"
+MESSAGE id=140419 msg="p1_response_content_type_tx_empty" data="<>"
+MESSAGE id=140422 msg="p1_snapshot" data="status=<> protocol=<> type=<>"
+MESSAGE id=140424 msg="p3_response_status_direct_normal" data="<201>"
+MESSAGE id=140426 msg="p3_response_status_assign" data="<201>|<201>"
+MESSAGE id=140428 msg="p3_response_status_tx_normal" data="<201>"
+MESSAGE id=140431 msg="p3_response_protocol_direct_normal" data="<HTTP/1.1>"
+MESSAGE id=140433 msg="p3_response_protocol_assign" data="<HTTP/1.1>|<HTTP/1.1>"
+MESSAGE id=140435 msg="p3_response_protocol_tx_normal" data="<HTTP/1.1>"
+MESSAGE id=140437 msg="p3_response_content_type_direct_empty" data="<>"
+MESSAGE id=140440 msg="p3_response_content_type_assign" data="<>|<>"
+MESSAGE id=140441 msg="p3_response_content_type_tx_empty" data="<>"
+MESSAGE id=140444 msg="p3_snapshot" data="status=<201> protocol=<HTTP/1.1> type=<>"
+CASE ordinary POST /fruit HTTP/1.1 response=201 HTTP/1.1
+CONNECTION 1
+URI 1
+REQUEST_HEADERS 1
+OBS phase1 total=10
+MESSAGE id=140401 msg="p1_response_status_direct_empty" data="<>"
+MESSAGE id=140404 msg="p1_response_status_assign" data="<>|<>"
+MESSAGE id=140405 msg="p1_response_status_tx_empty" data="<>"
+MESSAGE id=140408 msg="p1_response_protocol_direct_empty" data="<>"
+MESSAGE id=140411 msg="p1_response_protocol_assign" data="<>|<>"
+MESSAGE id=140412 msg="p1_response_protocol_tx_empty" data="<>"
+MESSAGE id=140415 msg="p1_response_content_type_direct_empty" data="<>"
+MESSAGE id=140418 msg="p1_response_content_type_assign" data="<>|<>"
+MESSAGE id=140419 msg="p1_response_content_type_tx_empty" data="<>"
+MESSAGE id=140422 msg="p1_snapshot" data="status=<> protocol=<> type=<>"
+REQUEST_BODY 1
+ADD_TYPE 1
+RESPONSE_HEADERS 1
+OBS phase3 total=20
+MESSAGE id=140401 msg="p1_response_status_direct_empty" data="<>"
+MESSAGE id=140404 msg="p1_response_status_assign" data="<>|<>"
+MESSAGE id=140405 msg="p1_response_status_tx_empty" data="<>"
+MESSAGE id=140408 msg="p1_response_protocol_direct_empty" data="<>"
+MESSAGE id=140411 msg="p1_response_protocol_assign" data="<>|<>"
+MESSAGE id=140412 msg="p1_response_protocol_tx_empty" data="<>"
+MESSAGE id=140415 msg="p1_response_content_type_direct_empty" data="<>"
+MESSAGE id=140418 msg="p1_response_content_type_assign" data="<>|<>"
+MESSAGE id=140419 msg="p1_response_content_type_tx_empty" data="<>"
+MESSAGE id=140422 msg="p1_snapshot" data="status=<> protocol=<> type=<>"
+MESSAGE id=140424 msg="p3_response_status_direct_normal" data="<201>"
+MESSAGE id=140426 msg="p3_response_status_assign" data="<201>|<201>"
+MESSAGE id=140428 msg="p3_response_status_tx_normal" data="<201>"
+MESSAGE id=140431 msg="p3_response_protocol_direct_normal" data="<HTTP/1.1>"
+MESSAGE id=140433 msg="p3_response_protocol_assign" data="<HTTP/1.1>|<HTTP/1.1>"
+MESSAGE id=140435 msg="p3_response_protocol_tx_normal" data="<HTTP/1.1>"
+MESSAGE id=140438 msg="p3_response_content_type_direct_normal" data="<text/plain>"
+MESSAGE id=140440 msg="p3_response_content_type_assign" data="<text/plain>|<text/plain>"
+MESSAGE id=140442 msg="p3_response_content_type_tx_normal" data="<text/plain>"
+MESSAGE id=140444 msg="p3_snapshot" data="status=<201> protocol=<HTTP/1.1> type=<text/plain>"
+CASE fresh_absent POST /fruit HTTP/1.1 response=201 HTTP/1.1
+CONNECTION 1
+URI 1
+REQUEST_HEADERS 1
+OBS phase1 total=10
+MESSAGE id=140401 msg="p1_response_status_direct_empty" data="<>"
+MESSAGE id=140404 msg="p1_response_status_assign" data="<>|<>"
+MESSAGE id=140405 msg="p1_response_status_tx_empty" data="<>"
+MESSAGE id=140408 msg="p1_response_protocol_direct_empty" data="<>"
+MESSAGE id=140411 msg="p1_response_protocol_assign" data="<>|<>"
+MESSAGE id=140412 msg="p1_response_protocol_tx_empty" data="<>"
+MESSAGE id=140415 msg="p1_response_content_type_direct_empty" data="<>"
+MESSAGE id=140418 msg="p1_response_content_type_assign" data="<>|<>"
+MESSAGE id=140419 msg="p1_response_content_type_tx_empty" data="<>"
+MESSAGE id=140422 msg="p1_snapshot" data="status=<> protocol=<> type=<>"
+REQUEST_BODY 1
+RESPONSE_HEADERS 1
+OBS phase3 total=20
+MESSAGE id=140401 msg="p1_response_status_direct_empty" data="<>"
+MESSAGE id=140404 msg="p1_response_status_assign" data="<>|<>"
+MESSAGE id=140405 msg="p1_response_status_tx_empty" data="<>"
+MESSAGE id=140408 msg="p1_response_protocol_direct_empty" data="<>"
+MESSAGE id=140411 msg="p1_response_protocol_assign" data="<>|<>"
+MESSAGE id=140412 msg="p1_response_protocol_tx_empty" data="<>"
+MESSAGE id=140415 msg="p1_response_content_type_direct_empty" data="<>"
+MESSAGE id=140418 msg="p1_response_content_type_assign" data="<>|<>"
+MESSAGE id=140419 msg="p1_response_content_type_tx_empty" data="<>"
+MESSAGE id=140422 msg="p1_snapshot" data="status=<> protocol=<> type=<>"
+MESSAGE id=140424 msg="p3_response_status_direct_normal" data="<201>"
+MESSAGE id=140426 msg="p3_response_status_assign" data="<201>|<201>"
+MESSAGE id=140428 msg="p3_response_status_tx_normal" data="<201>"
+MESSAGE id=140431 msg="p3_response_protocol_direct_normal" data="<HTTP/1.1>"
+MESSAGE id=140433 msg="p3_response_protocol_assign" data="<HTTP/1.1>|<HTTP/1.1>"
+MESSAGE id=140435 msg="p3_response_protocol_tx_normal" data="<HTTP/1.1>"
+MESSAGE id=140437 msg="p3_response_content_type_direct_empty" data="<>"
+MESSAGE id=140440 msg="p3_response_content_type_assign" data="<>|<>"
+MESSAGE id=140441 msg="p3_response_content_type_tx_empty" data="<>"
+MESSAGE id=140444 msg="p3_snapshot" data="status=<201> protocol=<HTTP/1.1> type=<>"
