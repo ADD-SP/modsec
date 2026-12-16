@@ -1260,6 +1260,35 @@ fn inherited_nolog_keeps_secaction_tx_effects_for_fresh_transactions() {
 }
 
 #[test]
+fn inherited_nolog_secaction_empty_label_omits_event_but_keeps_tx_copy() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,nolog\"\n",
+            "SecAction \"id:917440,phase:1,pass,msg:'inherited-label',setvar:TX.fruit=kumquat\"\n",
+            "SecAction \"id:917441,phase:1,pass,log,msg:'explicit-log'\"\n",
+            "SecRule TX:fruit \"@streq kumquat\" \"id:917442,phase:1,pass,log,msg:'copy=%{TX.fruit}'\"\n",
+        ))
+        .unwrap();
+
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"kumquat".as_slice()));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| (message.rule_id, message.message.as_deref()))
+                .collect::<Vec<_>>(),
+            [
+                (917441, Some("explicit-log")),
+                (917442, Some("copy=kumquat"))
+            ]
+        );
+    }
+}
+
+#[test]
 fn message_list_excludes_tag_only_and_keeps_later_messages() {
     let rules = Engine
         .load(concat!(
