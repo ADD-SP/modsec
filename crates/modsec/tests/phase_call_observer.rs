@@ -231,6 +231,87 @@ fn explicit_reprocessing_replays_real_tx_effects_and_retains_misses() {
     );
 }
 
+#[test]
+fn secaction_updated_event_replays_with_phase_three_state_effects() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 964103 \"msg:'updated-%{TX:fruit_label}'\"\n",
+            "SecAction \"id:964103,phase:3,pass,log,setvar:TX.fruit_count=+1,setvar:'TX.fruit_label=%{TX.fruit_label}quince',logdata:'count=%{TX.fruit_count};label=%{TX.fruit_label}'\"\n",
+            "SecAction \"id:964200,phase:5,pass,log,msg:'later-read',logdata:'count=%{TX.fruit_count};label=%{TX.fruit_label}'\"\n",
+        ))
+        .unwrap();
+    let events = Events::default();
+    let rules = rules.with_phase_observer(events.clone());
+    let mut repeated = rules.transaction(Request::new("PATCH"));
+    let mut fresh = rules.transaction(Request::new("PATCH"));
+
+    for tx in [&mut repeated, &mut fresh] {
+        tx.process_request_headers().unwrap();
+        tx.process_response_headers().unwrap();
+    }
+    assert_eq!(repeated.messages().len(), 1);
+    assert_eq!(
+        repeated.messages()[0].message.as_deref(),
+        Some("updated-quince")
+    );
+    assert_eq!(
+        repeated.messages()[0].logdata.as_deref(),
+        Some("count=1;label=quince")
+    );
+
+    // An adjacent ordinary call remains once-only; native-style replay is opt-in.
+    repeated.process_response_headers().unwrap();
+    assert_eq!(repeated.messages().len(), 1);
+    repeated.reprocess_response_headers().unwrap();
+    assert_eq!(repeated.messages().len(), 2);
+    assert_eq!(
+        repeated.messages()[1].message.as_deref(),
+        Some("updated-quincequince")
+    );
+    assert_eq!(
+        repeated.messages()[1].logdata.as_deref(),
+        Some("count=2;label=quincequince")
+    );
+
+    repeated.process_logging().unwrap();
+    fresh.process_logging().unwrap();
+    assert_eq!(
+        repeated.messages().last().unwrap().logdata.as_deref(),
+        Some("count=2;label=quincequince")
+    );
+    assert_eq!(
+        fresh.messages().last().unwrap().logdata.as_deref(),
+        Some("count=1;label=quince")
+    );
+    let calls = events.0.lock().unwrap();
+    let repeated_phase_calls = calls
+        .iter()
+        .filter(|call| {
+            call.transaction_id == repeated.observer_transaction_id()
+                && call.phase == PhaseCall::ResponseHeaders
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(
+        repeated_phase_calls
+            .iter()
+            .map(|call| call.invocation)
+            .collect::<Vec<_>>(),
+        [1, 2, 3]
+    );
+    assert_eq!(
+        calls
+            .iter()
+            .filter(
+                |call| call.transaction_id == fresh.observer_transaction_id()
+                    && call.phase == PhaseCall::ResponseHeaders
+            )
+            .map(|call| call.invocation)
+            .collect::<Vec<_>>(),
+        [1]
+    );
+}
+
 #[derive(Clone, Debug, Default)]
 struct Both {
     typed: Events,
