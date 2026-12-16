@@ -318,11 +318,28 @@ pub struct LoadError {
     web_app_id_cause: Option<WebAppIdError>,
 }
 /// Typed reason a `SecWebAppId` operand was rejected.
+///
+/// The associated [`LoadError::diagnostic_range`] identifies the rejected
+/// operand in UTF-8 bytes; an unclosed quote is reported at physical EOF.
+///
+/// ```
+/// use modsec::{Engine, WebAppIdError};
+/// use std::error::Error;
+/// let error = Engine.load("SecWebAppId \"\"").unwrap_err();
+/// assert_eq!(error.web_app_id_cause(), Some(WebAppIdError::EmptyQuotedValue));
+/// assert_eq!(Error::source(&error).unwrap().downcast_ref::<WebAppIdError>(),
+///            Some(&WebAppIdError::EmptyQuotedValue));
+/// assert_eq!(error.diagnostic_range().unwrap().start.column, 13);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WebAppIdError {
+    /// The unquoted value is empty.
     EmptyValue,
+    /// A double-quoted operand has no closing quote.
     UnclosedQuote,
+    /// A double-quoted operand contains no label bytes.
     EmptyQuotedValue,
+    /// Unexpected non-comment text follows a quoted operand.
     TrailingOperand,
 }
 impl fmt::Display for WebAppIdError {
