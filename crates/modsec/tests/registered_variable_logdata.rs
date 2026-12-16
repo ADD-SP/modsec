@@ -31,6 +31,19 @@ fn registered_scalar_variable_is_available_in_retained_logdata() {
     assert_eq!(tx.messages()[0].logdata.as_deref(), Some("fruit=pear"));
 }
 
+#[test]
+fn registered_scalar_is_expanded_in_ordinary_message() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", Fruit).unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175200,phase:1,pass,log,msg:'fruit=%{FRUIT}'\"",
+        &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit=pear"));
+}
+
 #[derive(Debug)]
 struct Missing;
 impl Variable for Missing {
@@ -313,7 +326,10 @@ impl Variable for DotSelector {
 #[test]
 fn dot_delimiter_binds_provider_and_member_at_the_first_boundary() {
     let mut config = EngineConfig::new();
-    config.variables_mut().register("FRUIT", DotSelector).unwrap();
+    config
+        .variables_mut()
+        .register("FRUIT", DotSelector)
+        .unwrap();
     let rules = Engine
         .load_with_config(
             "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175209,phase:1,pass,log,msg:'fruit',logdata:'%{FRUIT.PEAR}'\"",

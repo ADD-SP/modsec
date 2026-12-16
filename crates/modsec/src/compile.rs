@@ -3275,10 +3275,16 @@ pub(super) fn compile(
         }
     }
     for rule in &mut grouped {
-        if let Some(text) = rule
-            .action_update_logdata
-            .as_ref()
-            .or(rule.logdata.as_ref())
+        for text in [
+            rule.message
+                .as_ref()
+                .or(rule.action_update_message.as_ref()),
+            rule.action_update_logdata
+                .as_ref()
+                .or(rule.logdata.as_ref()),
+        ]
+        .into_iter()
+        .flatten()
         {
             let mut rest = text.as_str();
             while let Some(start) = rest.find("%{") {
@@ -3289,7 +3295,7 @@ pub(super) fn compile(
                     if matches!(rule.condition, RuleCondition::All(_)) {
                         return Err(LoadError::new(
                             1,
-                            "registered logdata macros do not support chains",
+                            "registered message/logdata macros do not support chains",
                         ));
                     }
                     rule.logdata_variables

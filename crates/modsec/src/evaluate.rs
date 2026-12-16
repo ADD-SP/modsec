@@ -2115,6 +2115,9 @@ pub(super) fn request_headers(
         {
             let expand_message =
                 |text: &Option<String>| -> Result<Option<String>, TransactionError> {
+                    if !rule.logdata_variables.is_empty() {
+                        return Ok(text.clone());
+                    }
                     text.as_ref()
                         .map(|text| {
                             let with_body_error = text
@@ -3175,15 +3178,23 @@ pub(super) fn request_headers(
                     process_cpu_start,
                     true,
                 )?;
-                let expanded = state.expand_message_with_global(
+                let expanded = expand_registered_logdata(
                     &with_duration,
-                    matched
-                        .as_ref()
-                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                    Some(request.method()),
+                    &rule.logdata_variables,
                     request,
-                    global_binding,
-                    global_collection_key.as_deref().unwrap_or(""),
+                    extension_context,
+                    |chunk| {
+                        state.expand_message_with_global(
+                            chunk,
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                            request,
+                            global_binding,
+                            global_collection_key.as_deref().unwrap_or(""),
+                        )
+                    },
                 )?;
                 retained_message_bytes = Some(expanded.clone());
                 crate::RuleMessage {
