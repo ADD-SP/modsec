@@ -73,6 +73,34 @@ fn is_ordinary_tx_setvar(expression: &[u8]) -> bool {
     ordinary_tx_tail(expression).is_some()
 }
 
+/// Whether a declared template refers to a TX value that is present-empty.
+/// Missing variables also expand to empty text, but do not have native
+/// SecAction's present-empty event omission behavior.
+fn has_present_empty_tx_macro(
+    template: &str,
+    state: &TransactionState,
+) -> Result<bool, TransactionError> {
+    let bytes = template.as_bytes();
+    let mut rest = bytes;
+    while let Some(start) = rest.windows(2).position(|window| window == b"%{") {
+        let Some(end) = rest[start + 2..].iter().position(|byte| *byte == b'}') else {
+            break;
+        };
+        let macro_name = &rest[start + 2..start + 2 + end];
+        let tx_name = macro_name
+            .strip_prefix(b"TX:")
+            .or_else(|| macro_name.strip_prefix(b"TX."));
+        if let Some(name) = tx_name
+            && let Ok(name) = std::str::from_utf8(name)
+            && state.get(&format!("TX.{name}"))?.is_some_and(<[u8]>::is_empty)
+        {
+            return Ok(true);
+        }
+        rest = &rest[start + 2 + end + 1..];
+    }
+    Ok(false)
+}
+
 fn literal_tx_assignment(expression: &[u8]) -> Option<(&[u8], &[u8])> {
     let tail = ordinary_tx_tail(expression)?;
     let separator = tail.iter().position(|byte| *byte == b'=')?;
@@ -3029,6 +3057,10 @@ pub(super) fn request_headers(
             if matches!(rule.condition, RuleCondition::Always)
                 && rule.message.is_some()
                 && message.message.as_deref() == Some("")
+                && has_present_empty_tx_macro(
+                    rule.message.as_deref().unwrap_or_default(),
+                    &state,
+                )?
             {
                 None
             } else {
