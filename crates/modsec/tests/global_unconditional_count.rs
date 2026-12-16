@@ -1,5 +1,5 @@
-use modsec::{Engine, Outcome, Request};
 use modsec::collections::GlobalCollection;
+use modsec::{Engine, Outcome, Request};
 
 #[test]
 fn unconditional_operator_on_literal_global_counts_checks_presence_and_keeps_effects() {
@@ -27,8 +27,18 @@ fn unconditional_count_distinguishes_absent_from_present_empty_and_populated() {
 
     for (uri, apple, pear, expected) in [
         ("/absent", None, None, vec![160111, 160112]),
-        ("/empty", Some(b"".as_slice()), None, vec![160111, 160112, 160115]),
-        ("/filled", Some(b"red".as_slice()), Some(b"plum".as_slice()), vec![160111, 160112, 160115]),
+        (
+            "/empty",
+            Some(b"".as_slice()),
+            None,
+            vec![160111, 160112, 160115],
+        ),
+        (
+            "/filled",
+            Some(b"red".as_slice()),
+            Some(b"plum".as_slice()),
+            vec![160111, 160112, 160115],
+        ),
     ] {
         let namespace = GlobalCollection::new();
         let binding = namespace.bind();
