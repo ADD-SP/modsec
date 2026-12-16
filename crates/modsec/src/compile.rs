@@ -21,9 +21,7 @@ fn ordinary_tx_literal_has_extra_equals(expression: &[u8]) -> bool {
         return false;
     };
     let value = &tail[separator + 1..];
-    value.contains(&b'=')
-        && !value.contains(&b'\'')
-        && !value.contains(&b'"')
+    value.contains(&b'=') && !value.contains(&b'\'') && !value.contains(&b'"')
 }
 
 /// Remove only a matching pair of action-level delimiters. Apostrophes in an
