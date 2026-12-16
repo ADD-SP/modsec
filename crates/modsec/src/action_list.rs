@@ -104,7 +104,21 @@ pub(crate) fn parse_terminal_message(
         return Ok(None);
     }
     let label = &value[1..];
-    if label.trim().is_empty() || label.contains('"') {
+    // The observed terminal form is one unquoted label token. Keep recovery
+    // narrower than the ordinary quoted action grammar: Unicode letters,
+    // numbers, and symbols are data, while whitespace, punctuation, and
+    // controls can denote a missing action separator or a malformed list.
+    // This accepts both measured ASCII and non-ASCII labels without treating
+    // arbitrary trailing action text as message content.
+    if label.trim().is_empty()
+        || !label.chars().all(|ch| {
+            ch.is_alphanumeric()
+                || matches!(
+                    ch,
+                    '\u{1F300}'..='\u{1FAFF}' | '\u{2600}'..='\u{27BF}'
+                )
+        })
+    {
         return Ok(None);
     }
     let actions = if prefix.is_empty() {
@@ -180,7 +194,7 @@ msg:'piña";
     }
 
     #[test]
-    fn terminal_message_recovery_is_limited_to_a_final_unmatched_label() {
+    fn terminal_message_recovery_is_limited_to_a_final_unquoted_label_token() {
         let parsed = parse_terminal_message("id:98641,phase:1,pass,log,msg:'🥝李").unwrap();
         let (actions, message) = parsed.expect("terminal metadata form");
         assert_eq!(
@@ -189,6 +203,10 @@ msg:'piña";
         );
         assert_eq!(message, "🥝李\"");
         for other in [
+            "id:1,phase:1,pass,msg:'ordinary label",
+            "id:1,phase:1,pass,msg:'label!",
+            "id:1,phase:1,pass,msg:'label:tag",
+            "id:1,phase:1,pass,msg:'label-continued",
             "id:1,phase:1,pass,msg:'label',logdata:'trailing",
             "id:1,phase:1,pass,msg:'label,tag:'fruit",
             "id:1,phase:1,pass,msg:'label\\",
