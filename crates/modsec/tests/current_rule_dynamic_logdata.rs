@@ -152,16 +152,21 @@ fn lower_case_rule_logdata_assignment_aliases_project_declared_value() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:976000,phase:1,pass,nolog,logdata:'fruit=%{TX.fruit}',setvar:TX.dot=%{rule.logdata},setvar:TX.colon=%{rule:logdata},setvar:TX.mixed=%{rUlE.LoGdAtA}\"\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:976000,phase:1,pass,nolog,logdata:'fruit=%{TX.fruit}',setvar:TX.dot=%{rule.logdata},setvar:TX.colon=%{rule:logdata},setvar:TX.mixed=%{rUlE.LoGdAtA},setvar:TX.upper=%{RULE.LOGDATA}\"\n",
             "SecRule TX:dot \"@streq fruit=pear\" \"id:976001,phase:1,pass,log,msg:'dot-readback'\"\n",
             "SecRule TX:colon \"@streq fruit=pear\" \"id:976002,phase:1,pass,log,msg:'colon-readback'\"\n",
             "SecRule &TX:mixed \"@eq 1\" \"id:976003,phase:1,pass,log,msg:'mixed-member-is-empty'\"\n",
+            "SecRule &TX:upper \"@eq 1\" \"id:976004,phase:1,pass,log,msg:'upper-member-is-empty'\"\n",
         ))
         .unwrap();
 
     for (method, fruit, expected) in [
-        ("PATCH", Some(b"pear".as_slice()), vec![976001, 976002, 976003]),
-        ("PATCH", None, vec![976003]),
+        (
+            "PATCH",
+            Some(b"pear".as_slice()),
+            vec![976001, 976002, 976003, 976004],
+        ),
+        ("PATCH", None, vec![976003, 976004]),
         ("GET", Some(b"pear".as_slice()), Vec::new()),
     ] {
         let mut tx = rules.transaction(Request::new(method));
@@ -197,6 +202,24 @@ fn secaction_missing_match_logdata_assignment_continues() {
             .map(|message| message.rule_id)
             .collect::<Vec<_>>(),
         [975988, 975989]
+    );
+}
+
+#[test]
+fn secaction_rule_logdata_assignment_is_empty_even_for_literal_declaration() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:976010,phase:1,pass,nolog,logdata:'plum',setvar:TX.copy=%{RULE.logdata}\"\n",
+            "SecRule &TX:copy \"@eq 1\" \"id:976011,phase:1,pass,log,msg:'copy-present'\"\n",
+            "SecRule TX:copy \"@rx ^$\" \"id:976012,phase:1,pass,log,msg:'copy-empty'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [976011, 976012]
     );
 }
 

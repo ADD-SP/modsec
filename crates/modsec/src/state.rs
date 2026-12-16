@@ -1495,8 +1495,7 @@ impl TransactionState {
                         // message semantics for both documented spellings. SecAction
                         // has no declaration-time RULE metadata in this context.
                         if macro_context.ordinary_rule
-                            && (selector.ends_with(b".logdata")
-                                || selector.ends_with(b":logdata"))
+                            && (selector.ends_with(b".logdata") || selector.ends_with(b":logdata"))
                         {
                             self.expand_bytes_with_context_inner(
                                 template,
