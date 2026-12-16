@@ -649,6 +649,21 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            // In retained message text ModSecurity projects a collection macro
+            // as its first value (rather than the collection's numeric count).
+            // Resolve against the transaction's current request snapshot: query
+            // arguments are available in phase 1, while body arguments appear
+            // only after request-body processing.
+            if reference.eq_ignore_ascii_case("ARGS_NAMES") {
+                if let Some(request) = request
+                    && let Some(value) = crate::RequestVariables::resolve(request, b"ARGS_NAMES")
+                        .and_then(|values| values.into_iter().next())
+                {
+                    output.extend_from_slice(value.bytes.as_ref());
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("WEBAPPID") {
                 let value = self
                     .web_app_id
@@ -897,6 +912,22 @@ impl TransactionState {
                     .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 if let Some(value) = values.first() {
+                    output.extend_from_slice(&value.bytes);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            // ARGS_NAMES is a collection for rule target evaluation, but v3.0.17
+            // textual macro expansion projects its first available name (or
+            // empty text when the collection has no members).
+            if reference.eq_ignore_ascii_case("ARGS_NAMES") {
+                if let Some(request) = request
+                    && let Some(values) =
+                        crate::RequestVariables::try_resolve(request, b"ARGS_NAMES").map_err(
+                            |error| StateError::InvalidMacro(format!("{reference}: {error}")),
+                        )?
+                    && let Some(value) = values.first()
+                {
                     output.extend_from_slice(&value.bytes);
                 }
                 remaining = &after[end + 1..];

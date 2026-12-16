@@ -74,6 +74,8 @@ pub(crate) struct Metadata {
     pub(crate) logdata: Option<String>,
     pub(crate) tags: Vec<String>,
     pub(crate) setvars: Vec<Vec<u8>>,
+    /// Severity supplied by the phase default, kept separate from RULE metadata.
+    pub(crate) severity: Option<crate::Severity>,
 }
 /// Invalid or unsupported default-action declaration.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -175,6 +177,28 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
             }
             ("logdata", Some(v)) => metadata.logdata = Some(unquote(v).to_owned()),
             ("tag", Some(v)) => metadata.tags.push(unquote(v).to_owned()),
+            ("severity", Some(v)) => {
+                let value = unquote(v);
+                metadata.severity = Some(match value.to_ascii_lowercase().as_str() {
+                    "emergency" => crate::Severity::Emergency,
+                    "alert" => crate::Severity::Alert,
+                    "critical" => crate::Severity::Critical,
+                    "error" => crate::Severity::Error,
+                    "warning" => crate::Severity::Warning,
+                    "notice" => crate::Severity::Notice,
+                    "info" => crate::Severity::Info,
+                    "debug" => crate::Severity::Debug,
+                    _ => {
+                        let numeric = value
+                            .parse::<i32>()
+                            .map_err(|_| err(a.span.start, "invalid severity"))?;
+                        if numeric < 0 {
+                            return Err(err(a.span.start, "invalid severity"));
+                        }
+                        crate::Severity::Numeric(numeric)
+                    }
+                });
+            }
             ("setvar", Some(v)) => {
                 let expression = unquote(v);
                 let target = expression.strip_prefix('!').unwrap_or(expression);
@@ -403,6 +427,27 @@ mod tests {
             r#""phase:1,pass"" "t:none" trailing"#,
         ] {
             assert!(lower(s).is_err(), "{s}");
+        }
+    }
+    #[test]
+    fn severity_accepts_native_names_and_numeric_literals_but_rejects_non_values() {
+        for (input, expected) in [
+            ("severity:CRITICAL", crate::Severity::Critical),
+            ("severity:warning", crate::Severity::Warning),
+            ("severity:'4'", crate::Severity::Numeric(4)),
+            ("severity:8", crate::Severity::Numeric(8)),
+        ] {
+            let body = format!("\"phase:1,pass,{input}\"");
+            assert_eq!(
+                lower_with_metadata(&body).unwrap().1.severity,
+                Some(expected)
+            );
+        }
+        for bad in ["severity:-1", "severity:4.0", "severity:apple", "severity:"] {
+            assert!(
+                lower_with_metadata(&format!("\"phase:1,pass,{bad}\"")).is_err(),
+                "{bad}"
+            );
         }
     }
     #[test]

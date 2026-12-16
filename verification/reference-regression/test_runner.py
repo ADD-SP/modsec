@@ -169,6 +169,39 @@ class BatchIntegrationKats(unittest.TestCase):
 
 @unittest.skipUnless(RUNNER.is_file(), "compiled local reference runner is unavailable")
 class NativeMessageTests(unittest.TestCase):
+    def test_real_producer_assertion_mismatch_survives_public_report(self):
+        """A synthetic expectation mismatch remains assertion-only accounting."""
+        from inventory_report import report
+        with tempfile.TemporaryDirectory() as directory:
+            root = pathlib.Path(directory)
+            source = root / "fruit.json"
+            case = {"title": "synthetic fruit controlled assertion failure", "rules": [
+                "SecRuleEngine On", 'SecRule REQUEST_URI "@streq /fruit/pear" "id:998881,phase:1,pass"'],
+                "request": {"method": "GET", "uri": "/fruit/pear", "headers": {}},
+                "response": {"status": 204}, "expected": {"http_code": 418}}
+            source.write_text(json.dumps([case]), encoding="utf-8")
+            env = os.environ.copy()
+            env["MODSEC_REFERENCE_RUNNER"] = str(RUNNER)
+            batch = subprocess.run([sys.executable, str(HERE / "run_batch.py"), str(root)],
+                                   text=True, capture_output=True, env=env)
+            self.assertEqual(batch.returncode, 0, batch.stderr)
+            lines = [json.loads(line) for line in batch.stdout.splitlines()]
+            row, summary = lines
+            self.assertEqual(summary["summary"]["failures"], 1)
+            self.assertEqual(row["category"], "http_code_assertion_mismatch")
+            self.assertEqual(row["expected_key_dispositions"]["http_code"]["assertion"], "mismatch")
+            self.assertTrue(row["observation"]["phase_calls"])
+            identity = {"path": row["relative_path"], "sha256": row["source_sha256"],
+                        "ordinal": row["ordinal"]}
+            inventory = {"files": [{"tests": [{"identity": identity,
+                                                   "raw_case": case}]}]}
+            output = report(inventory, [row], [], {"pairs": {}})
+            matched = output["matches"][0]
+            self.assertEqual(matched["native_count"], 1)
+            self.assertEqual(matched["native"][0]["category"], "http_code_assertion_mismatch")
+            self.assertTrue(matched["native"][0]["observation"]["phase_calls"])
+            self.assertEqual(output["declaration_summary"]["case_position_count"], 1)
+
     def test_native_phase_ledger_from_synthetic_fruit_runs(self):
         # Exercise both ends of the actual producer/consumer boundary. The
         # first transaction has no request-body call; the second supplies a

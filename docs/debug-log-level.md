@@ -18,3 +18,8 @@ See `verification/gaps/T1314-level-four.md` for the evidence and limits. In the 
 仅接受 debug level 0 和 4。`SecDebugLog PATH` 在加载时打开或创建文件；level 4 必须显式配置目标。文件错误以 `LoadErrorKind::Filesystem` 返回。level 0 保持静默，不改变宿主可见的规则消息。level 4 输出有限的请求头阶段开始/结束记录及已保留消息的关联记录，并使用进程内事务标识。对于已完成的普通 phase 1 单规则、非链规则（可执行动作仅为 `pass`），还按求值顺序写入 `rule_evaluated:phase:1:rule:<id>:matched:<bool>`，包括未匹配结果。记录直接来自求值器，不从回调缺失推断，也不重复求值。链、多重匹配、控制/Always、自定义动作及其他复杂规则均省略，不伪造结果。不写入规则输出、请求输入或配置内容；不代表与原生调试日志完全兼容。
 
 永久回归在私有临时目录使用 PUT/GET/PATCH 三个新事务，断言有序正负结果、保留消息标记和事务前缀；level 0 仍静默，level 4 缺少目标仍报加载错误。完整差异仍保持开放，尤其是原生操作符诊断、其他阶段、复杂规则和回调行为均不在此范围。
+# Startup metadata is available through `RuleSet::debug_log_level()` and
+# `RuleSet::debug_log_path()`. The former returns the accepted effective level
+# (default `0`); the latter borrows the configured destination, preserving its
+# path text. These getters are immutable and do not perform filesystem I/O.
+

@@ -259,7 +259,8 @@ pub use extension::{
     OperatorRegistry,
 };
 pub use extension::{
-    CustomVariableValue, Variable, VariableError, VariableRegistrationError, VariableRegistry,
+    CustomVariableValue, CustomVariableValueRef, Variable, VariableError,
+    VariableRegistrationError, VariableRegistry,
 };
 pub use extension::{
     Transformation as CustomTransformation, TransformationError, TransformationFailure,
@@ -1076,6 +1077,8 @@ struct Rule {
     version: Option<String>,
     revision: Option<String>,
     severity: Option<Severity>,
+    /// Default-action severity used for execution state, not RULE metadata.
+    default_severity: Option<Severity>,
     accuracy: Option<i32>,
     maturity: Option<i32>,
     audit_logging: Option<bool>,
@@ -1190,6 +1193,8 @@ pub struct FinalizedAuditRecord<'a> {
 #[derive(Debug, Clone)]
 pub struct RuleSet {
     debug_log: Option<Arc<std::sync::Mutex<std::fs::File>>>,
+    debug_log_level: u8,
+    debug_log_path: Option<std::path::PathBuf>,
     rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     phase_observer: Option<Arc<dyn Observer>>,
     mode: RuleEngineMode,
@@ -1272,6 +1277,19 @@ impl RuleSet {
                 chain_starter: rule.inventory_chained,
             })
         })
+    }
+
+    /// Returns the accepted effective `SecDebugLogLevel` (default `0`).
+    /// This is immutable load-time metadata; reading it performs no I/O.
+    pub fn debug_log_level(&self) -> u8 {
+        self.debug_log_level
+    }
+
+    /// Returns the exact accepted `SecDebugLog` path text, if configured.
+    /// The borrowed path is retained independently of the writer; this getter
+    /// does not open, inspect, or otherwise access the filesystem.
+    pub fn debug_log_path(&self) -> Option<&std::path::Path> {
+        self.debug_log_path.as_deref()
     }
     /// Read the effective body-processing configuration retained at load time.
     /// Effective values reflect the final directive in source order, including defaults;
@@ -2856,6 +2874,8 @@ impl Engine {
             ));
         }
         Ok(RuleSet {
+            debug_log_level,
+            debug_log_path: debug_log_path.clone(),
             debug_log: if debug_log_level == 4 {
                 debug_log_path
                     .map(|path| {
@@ -4525,9 +4545,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .set_inbound_data_error(decision.inbound_data_error());
         if decision.inbound_data_error() {
             self.request_body_error = true;
-            if self.request_body_processor == "JSON" {
-                self.state.set_request_body_processor_error(true);
-            }
             self.request_body_error_message =
                 Some("Request body excluding files is bigger than the maximum expected.".into());
         }
@@ -4626,6 +4643,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         if !decision.inbound_data_error()
             && !self.body_processed
             && self.request_body_processor == "JSON"
+            && !decision.inbound_data_error()
             && self.request.request_body().is_some()
         {
             match request_body::parse_json_arguments(

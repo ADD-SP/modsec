@@ -2,3 +2,5 @@
 ### 增量干预配对
 
 命名配对使用独立的 `paired-intervention.rules`：保留原 ID 6501 pass/log 规则，并在相同 POST 方法匹配上增加 ID 6502 deny/status:418。因此原有普通 pass/log 消费者及夹具保持不变；全新 GET 仍是无干预控制。两个公开 API 客户端均报告宿主可见的干预及状态码：Rust 来源于返回的 `Outcome::Deny`，原生侧来源于 `Transaction::intervention()`。状态码缺失表示不可用，与实测 `continue` 且无干预不同。运行上文相同的命名配对命令；输出解析分别保留断言、观测和原始流。KAT 要求 POST 状态为 418、GET 无状态码；定向消费者测试覆盖状态不匹配、数据缺失、预期状态错误及阶段观测交换。
+
+**负返回值限制：** 此普通水果合成请求不能如实产生原生生命周期 API 的负返回值。已安装的公开 v3.0.17 中，`pkg-config --modversion modsecurity` 为 `3.0.17`，头文件 `MODSECURITY_VERSION_NUM` 为 `30170100`。`/opt/modsecurity-3.0.17/src/transaction.cc` 中本 KAT 调用的实现分别在第 250 行（`processConnection`）、第 443 行（`processURI`）、第 466/471 行（`processRequestHeaders`）返回字面值 `true`，第 597 行（`addRequestHeader`）返回字面值 `1`；实际原生 KAT 的七次调用也都观测到 `1`。负值需要失败条件，不属于普通良性请求；故意诱发失败超出本 KAT 范围。因此既有预期不匹配 KAT 仅表示断言不匹配，绝非负调用返回证据。未来若为部分失败增加解析器/报告覆盖，应使用明确标记的合成 ledger：先记录实际调用前缀，再记录负返回，且其后无调用；该记录必须与原生运行时观测分开。本任务不声称观测到了原生负返回。

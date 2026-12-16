@@ -1,0 +1,41 @@
+ENGINE ModSecurity v3.0.17 (Linux)
+LOAD 3 error=
+CASE absent POST /fruit HTTP/1.1 response=201 HTTP/1.1
+CONNECTION 1
+URI 1
+REQUEST_HEADERS 1
+OBS phase1 total=2
+MESSAGE id=140451 msg="p1_status_empty" data="<>"
+MESSAGE id=140452 msg="p1_protocol_empty" data="<>"
+REQUEST_BODY 1
+RESPONSE_HEADERS 1
+OBS phase3 total=3
+MESSAGE id=140451 msg="p1_status_empty" data="<>"
+MESSAGE id=140452 msg="p1_protocol_empty" data="<>"
+MESSAGE id=140453 msg="p3_type_empty" data="<>"
+CASE ordinary POST /fruit HTTP/1.1 response=201 HTTP/1.1
+CONNECTION 1
+URI 1
+REQUEST_HEADERS 1
+OBS phase1 total=2
+MESSAGE id=140451 msg="p1_status_empty" data="<>"
+MESSAGE id=140452 msg="p1_protocol_empty" data="<>"
+REQUEST_BODY 1
+ADD_TYPE 1
+RESPONSE_HEADERS 1
+OBS phase3 total=2
+MESSAGE id=140451 msg="p1_status_empty" data="<>"
+MESSAGE id=140452 msg="p1_protocol_empty" data="<>"
+CASE fresh_absent POST /fruit HTTP/1.1 response=201 HTTP/1.1
+CONNECTION 1
+URI 1
+REQUEST_HEADERS 1
+OBS phase1 total=2
+MESSAGE id=140451 msg="p1_status_empty" data="<>"
+MESSAGE id=140452 msg="p1_protocol_empty" data="<>"
+REQUEST_BODY 1
+RESPONSE_HEADERS 1
+OBS phase3 total=3
+MESSAGE id=140451 msg="p1_status_empty" data="<>"
+MESSAGE id=140452 msg="p1_protocol_empty" data="<>"
+MESSAGE id=140453 msg="p3_type_empty" data="<>"
