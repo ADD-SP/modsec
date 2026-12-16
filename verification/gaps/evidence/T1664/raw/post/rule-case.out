@@ -1,7 +1,11 @@
 load=ok
 tx=0 method=GET headers=Ok(Continue)
 message=976002|7461696c|706c756d
-tx=1 method=PATCH headers=Err(State(InvalidMacro("rUlE:GuAvA")))
+tx=1 method=PATCH headers=Ok(Continue)
+message=976001|61707269636f74|6265666f72653d2f6166746572
+message=976002|7461696c|706c756d
 tx=2 method=GET headers=Ok(Continue)
 message=976002|7461696c|706c756d
-tx=3 method=PATCH headers=Err(State(InvalidMacro("rUlE:GuAvA")))
+tx=3 method=PATCH headers=Ok(Continue)
+message=976001|61707269636f74|6265666f72653d2f6166746572
+message=976002|7461696c|706c756d

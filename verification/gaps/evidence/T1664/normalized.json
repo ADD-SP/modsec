@@ -335,20 +335,64 @@
       "load": "accept",
       "transactions": [
         {
-          "outcome": "Err(State(InvalidMacro(\"rUlE:GuAvA\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"rUlE:GuAvA\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"rUlE:GuAvA\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"rUlE:GuAvA\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         }
       ]
     }
@@ -597,20 +641,64 @@
       "load": "accept",
       "transactions": [
         {
-          "outcome": "Err(State(InvalidMacro(\"RULE.guava\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"RULE.guava\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"RULE.guava\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"RULE.guava\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         }
       ]
     }
@@ -645,64 +733,20 @@
       "load": "accept",
       "transactions": [
         {
-          "outcome": "Ok(Continue)",
-          "messages": [
-            [
-              976001,
-              "apricot",
-              "before=/after"
-            ],
-            [
-              976002,
-              "tail",
-              "plum"
-            ]
-          ]
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
         },
         {
-          "outcome": "Ok(Continue)",
-          "messages": [
-            [
-              976001,
-              "apricot",
-              "before=/after"
-            ],
-            [
-              976002,
-              "tail",
-              "plum"
-            ]
-          ]
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
         },
         {
-          "outcome": "Ok(Continue)",
-          "messages": [
-            [
-              976001,
-              "apricot",
-              "before=/after"
-            ],
-            [
-              976002,
-              "tail",
-              "plum"
-            ]
-          ]
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
         },
         {
-          "outcome": "Ok(Continue)",
-          "messages": [
-            [
-              976001,
-              "apricot",
-              "before=/after"
-            ],
-            [
-              976002,
-              "tail",
-              "plum"
-            ]
-          ]
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
         }
       ]
     }
@@ -1546,20 +1590,64 @@
       "load": "accept",
       "transactions": [
         {
-          "outcome": "Err(State(InvalidMacro(\"RULE\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"RULE\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"RULE\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"RULE\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         }
       ]
     }
@@ -2898,8 +2986,19 @@
           ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"rUlE:GuAvA\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         },
         {
           "outcome": "Ok(Continue)",
@@ -2912,8 +3011,19 @@
           ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"rUlE:GuAvA\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         }
       ]
     }
@@ -3166,8 +3276,19 @@
           ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"RULE.guava\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         },
         {
           "outcome": "Ok(Continue)",
@@ -3180,8 +3301,19 @@
           ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"RULE.guava\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         }
       ]
     }
@@ -3238,19 +3370,8 @@
           ]
         },
         {
-          "outcome": "Ok(Continue)",
-          "messages": [
-            [
-              976001,
-              "apricot",
-              "before=/after"
-            ],
-            [
-              976002,
-              "tail",
-              "plum"
-            ]
-          ]
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
         },
         {
           "outcome": "Ok(Continue)",
@@ -3263,19 +3384,8 @@
           ]
         },
         {
-          "outcome": "Ok(Continue)",
-          "messages": [
-            [
-              976001,
-              "apricot",
-              "before=/after"
-            ],
-            [
-              976002,
-              "tail",
-              "plum"
-            ]
-          ]
+          "outcome": "Err(State(InvalidMacro(\"RULE:\")))",
+          "messages": []
         }
       ]
     }
@@ -4079,8 +4189,19 @@
           ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"RULE\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         },
         {
           "outcome": "Ok(Continue)",
@@ -4093,8 +4214,19 @@
           ]
         },
         {
-          "outcome": "Err(State(InvalidMacro(\"RULE\")))",
-          "messages": []
+          "outcome": "Ok(Continue)",
+          "messages": [
+            [
+              976001,
+              "apricot",
+              "before=/after"
+            ],
+            [
+              976002,
+              "tail",
+              "plum"
+            ]
+          ]
         }
       ]
     }

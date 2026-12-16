@@ -1,3 +1,3 @@
 version=ModSecurity v3.0.17 (Linux)
 load=-1
-error=Rules error. File: /tmp/t1664-study/fixtures/action-empty_dot.conf. Line: 2. Column: 91. Expecting an action, got:  }/after'"
+error=Rules error. File: /tmp/t1664-a51-study/fixtures/action-empty_dot.conf. Line: 2. Column: 91. Expecting an action, got:  }/after'"
