@@ -115,6 +115,15 @@ fn named_argument_count_multi_match_checks_original_and_ordered_intermediate_rou
     let mut zero = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(zero.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(zero.tx_get("TX.round").unwrap(), None);
+
+    let final_only = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &ARGS_GET \"@streq MQ==\" \"id:12,phase:1,deny,status:411,t:base64Encode,t:lowercase\"\n",
+        ))
+        .unwrap();
+    let mut tx = final_only.transaction(Request::with_uri(b"GET", b"/?fruit=pear"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }
 
 #[test]
