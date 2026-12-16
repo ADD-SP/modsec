@@ -286,7 +286,7 @@ pub(super) fn request_headers(
     if *mode == RuleEngineMode::Off {
         return Ok(Outcome::Continue);
     }
-    let mut skip_remaining = 0usize;
+    let mut skip_remaining = state.skip_remaining();
     let mut skip_to_marker: Option<&str> = None;
     for rule in rules.iter().filter(|rule| {
         rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
@@ -305,6 +305,7 @@ pub(super) fn request_headers(
         }
         if skip_remaining > 0 {
             skip_remaining -= 1;
+            state.set_skip_remaining(skip_remaining);
             continue;
         }
         if rule
@@ -2410,7 +2411,10 @@ pub(super) fn request_headers(
                     RuleAction::RequestBodyProcessorJson => {
                         *request_body_processor = "JSON".to_owned();
                     }
-                    RuleAction::Skip { count } => skip_remaining = *count,
+                    RuleAction::Skip { count } => {
+                        skip_remaining = *count;
+                        state.set_skip_remaining(skip_remaining);
+                    }
                     RuleAction::SkipAfter { marker } => skip_to_marker = Some(marker),
                     RuleAction::RemoveByTag { tag } => removed_rule_tags.push(tag.clone()),
                     RuleAction::RemoveTargetByTag { tag, target } => {

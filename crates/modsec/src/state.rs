@@ -27,6 +27,8 @@ pub struct TransactionState {
     request_body_processor_error: Option<bool>,
     inbound_data_error: Option<bool>,
     request_body_error: Option<bool>,
+    // SecLang skip counts span phase boundaries within this transaction.
+    skip_remaining: usize,
 }
 
 impl Default for TransactionState {
@@ -41,11 +43,20 @@ impl Default for TransactionState {
             request_body_processor_error: None,
             inbound_data_error: None,
             request_body_error: None,
+            skip_remaining: 0,
         }
     }
 }
 
 impl TransactionState {
+    pub(crate) fn skip_remaining(&self) -> usize {
+        self.skip_remaining
+    }
+
+    pub(crate) fn set_skip_remaining(&mut self, count: usize) {
+        self.skip_remaining = count;
+    }
+
     /// Records the body processor outcome independently from REQBODY_ERROR.
     pub(crate) fn set_request_body_processor_error(&mut self, value: bool) {
         self.request_body_processor_error = Some(value);

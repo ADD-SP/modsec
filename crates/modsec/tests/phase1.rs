@@ -56,6 +56,34 @@ fn standalone_skip_accepts_idless_and_explicit_id_and_rejects_bad_counts() {
 }
 
 #[test]
+fn standalone_skip_remaining_count_crosses_phase_boundary_and_is_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"phase:1,pass,skip:2\"\n",
+            "SecAction \"phase:1,pass,log,msg:'fruit-apple'\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-pear',setvar:TX.fruit=pear\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-plum',setvar:TX.fruit=plum\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-kiwi',setvar:TX.fruit=kiwi\"\n",
+        ))
+        .unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages().len(), 0);
+        tx.process_request_body().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter_map(|m| m.message.as_deref())
+                .collect::<Vec<_>>(),
+            vec!["fruit-plum", "fruit-kiwi"]
+        );
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"kiwi"[..]));
+    }
+}
+
+#[test]
 fn ordinary_statement_keywords_accept_ascii_case_variants() {
     for (keyword, body) in [
         (
