@@ -488,14 +488,14 @@ impl TransactionState {
                     .find(|argument| argument.name.eq_ignore_ascii_case(name))
                     .or_else(|| {
                         request
-                            .query_arguments()
+                            .json_arguments()
                             .unwrap_or(&[])
                             .iter()
                             .find(|argument| argument.name.eq_ignore_ascii_case(name))
                     })
                     .or_else(|| {
                         request
-                            .json_arguments()
+                            .query_arguments()
                             .unwrap_or(&[])
                             .iter()
                             .find(|argument| argument.name.eq_ignore_ascii_case(name))

@@ -1,4 +1,4 @@
-use modsec::{Argument, Engine, Outcome, Request};
+use modsec::{Argument, Engine, Header, Outcome, Request};
 
 #[test]
 fn ordinary_get_setvars_interleave_actions_for_each_successful_candidate() {
@@ -205,6 +205,69 @@ fn retained_logdata_combined_key_matches_form_preferred_reference_and_keeps_json
         let later = format!("{expected};");
         assert_eq!(tx.messages()[1].message.as_deref(), Some(later.as_str()));
         assert_eq!(tx.messages()[1].logdata.as_deref(), Some(later.as_str()));
+    }
+}
+
+#[test]
+fn retained_logdata_combined_json_key_precedes_colliding_query_key() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecRequestBodyAccess On\n",
+        "SecAction \"id:91311,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+        "SecAction \"id:91312,phase:2,pass,log,msg:'%{ARGS:json.label}',logdata:'%{ARGS:json.label}',setvar:TX.saved=%{ARGS:json.label}\"\n",
+        "SecAction \"id:91313,phase:2,pass,log,msg:'%{ARGS:json.label};%{TX.saved}',logdata:'%{ARGS:json.label};%{TX.saved}'\"\n",
+        "SecAction \"id:91314,phase:5,pass,log,msg:'%{ARGS:json.label};%{TX.saved}',logdata:'%{ARGS:json.label};%{TX.saved}'\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    for (uri, body, expected) in [
+        (
+            b"/grocer?json.label=quince".as_slice(),
+            br#"{"label":"medlar"}"#.as_slice(),
+            "medlar",
+        ),
+        (
+            b"/grocer?json.label=medlar".as_slice(),
+            br#"{"label":"quince"}"#.as_slice(),
+            "quince",
+        ),
+        (
+            b"/grocer?json.label=quince".as_slice(),
+            br#"{"other":"medlar"}"#.as_slice(),
+            "quince",
+        ),
+        (
+            b"/grocer".as_slice(),
+            br#"{"label":"medlar"}"#.as_slice(),
+            "medlar",
+        ),
+    ] {
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", uri)
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages()[0].message.as_deref(), Some(expected));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
+        assert_eq!(
+            tx.messages()[1].message.as_deref(),
+            Some(format!("{expected};{expected}").as_str())
+        );
+        assert_eq!(
+            tx.messages()[1].logdata.as_deref(),
+            Some(format!("{expected};{expected}").as_str())
+        );
+        assert_eq!(tx.tx_get("saved").unwrap(), Some(expected.as_bytes()));
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        tx.process_logging().unwrap();
+        assert_eq!(
+            tx.messages()[2].logdata.as_deref(),
+            Some(format!("{expected};{expected}").as_str())
+        );
     }
 }
 
