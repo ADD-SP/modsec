@@ -63,7 +63,7 @@ class PairedTransformTests(unittest.TestCase):
             {"name": "lowercase", "input": "PlUm", "output": None},
             {"name": "lowercase", "input": "KiWi", "output": "wrong"},
         ]
-        source_bytes = json.dumps(cases, separators=(",", ":")).encode()
+        source_bytes = json.dumps(cases, separators=(",", ":")).encode() + b"\n"
         digest = hashlib.sha256(source_bytes).hexdigest()
         path = "synthetic/fruit.json"
         discovery = {"cases": [{"category": "transformations", "source": path,
@@ -73,9 +73,17 @@ class PairedTransformTests(unittest.TestCase):
             self.assertEqual(operation, "transform-lowercase")
             return {"stdout": bytes.fromhex(encoded).lower().hex().encode() + b"\n",
                     "stderr": b"", "returncode": 0}
-        replayed_rows = [replay_entry({"source": path, "source_path": "__no_fixture_file__",
-            "ordinal": i, "case": case}, in_memory_adapter) for i, case in enumerate(cases)]
-        self.assertTrue(all(row["source_sha256"] is None for row in replayed_rows))
+        # Supply the actual locally-authored bytes, but omit the final newline
+        # used by the independently declared digest above. This keeps the
+        # positive replay authentication real while exercising a detached
+        # provenance mismatch without any file access.
+        detached_bytes = source_bytes.rstrip(b"\n")
+        self.assertNotEqual(hashlib.sha256(detached_bytes).hexdigest(), digest)
+        replayed_rows = [replay_entry({"source": path,
+            "ordinal": i, "case": case}, in_memory_adapter,
+            trusted_source_bytes=detached_bytes) for i, case in enumerate(cases)]
+        self.assertTrue(all(row["source_sha256"] == hashlib.sha256(detached_bytes).hexdigest()
+                            for row in replayed_rows))
         self.assertEqual([row["actual_output_hex"] for row in replayed_rows],
                          [b"apple".hex(), b"pear".hex(), b"plum".hex(), b"kiwi".hex()])
         # Feed the authentic replay response unchanged; its identity/provenance
