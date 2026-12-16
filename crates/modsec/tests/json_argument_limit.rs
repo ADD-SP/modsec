@@ -250,3 +250,28 @@ fn original_t1318_common_fixture_loads_without_running_phases() {
     let rules = include_str!("../../../verification/gaps/t1318/common.conf");
     assert!(Engine.load(rules).is_ok());
 }
+
+#[test]
+fn retained_logdata_expands_request_processor_state_and_preserves_unset() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n",
+            "SecRule REQUEST_HEADERS:Content-Type \"@streq application/json\" \"id:982729,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:982730,phase:1,pass,log,logdata:'p1:%{REQBODY_PROCESSOR}|%{REQBODY_PROCESSOR_ERROR}'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:982731,phase:2,pass,log,logdata:'p2:%{REQBODY_PROCESSOR}|%{REQBODY_PROCESSOR_ERROR}'\"\n",
+        ))
+        .unwrap();
+    let request = Request::with_uri(b"POST", b"/fruit")
+        .with_headers(&[Header {
+            name: b"Content-Type",
+            value: b"application/json",
+        }])
+        .with_request_body(br#"{"fruit":"fig"}"#);
+    let mut tx = rules.transaction(request);
+    tx.process_request_headers().unwrap();
+    let phase_one = tx.messages().iter().find(|m| m.rule_id == 982730).unwrap();
+    assert_eq!(phase_one.logdata.as_deref(), Some("p1:JSON|"));
+    tx.process_request_body().unwrap();
+    let phase_two = tx.messages().iter().find(|m| m.rule_id == 982731).unwrap();
+    assert_eq!(phase_two.logdata.as_deref(), Some("p2:JSON|0"));
+}

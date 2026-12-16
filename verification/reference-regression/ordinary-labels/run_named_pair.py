@@ -53,6 +53,7 @@ class ClientObservation:
     binding: Binding
     kat: KatObservation
     nonmatch: NonmatchObservation
+    calls: tuple = ()
 
     def stage_record(self, side, identity):
         """Map the two emitted transactions to explicit logical KAT stages.
@@ -82,7 +83,8 @@ class ClientObservation:
                 "original": {"stdout": self.stdout, "stderr": self.stderr,
                              "returncode": self.returncode, "binding": self.binding},
                 "assertion": None,
-                ("observation" if side == "native" else "actual"): {"stages": stages}}
+                ("observation" if side == "native" else "actual"): {"stages": stages,
+                    **({"lifecycle_calls": list(self.calls)} if side == "native" else {})}}
 
 def parse_client(name, stdout, stderr, returncode, digest, size):
     # Keep exact streams at the boundary; decode only for validating the protocol.
@@ -91,8 +93,21 @@ def parse_client(name, stdout, stderr, returncode, digest, size):
     except UnicodeDecodeError as error:
         raise SystemExit(f"UNAVAILABLE {name} output is not UTF-8: {error}")
     lines = output.splitlines()
-    if len(lines) != 3:
+    calls = []
+    for line in lines:
+        match = re.fullmatch(r"CALL transaction=(post|fresh_get) stage=(connection|uri|header|request_headers) state=called return_code=(-?\d+)", line)
+        if match:
+            calls.append({"source_index": len(calls), "transaction": match.group(1), "stage": match.group(2),
+                          "state": "called", "return_code": int(match.group(3)),
+                          "return_code_availability": "available"})
+    lines = [line for line in lines if not line.startswith("CALL ")]
+    if len(lines) != 3 or (name == "native" and calls and len(calls) != 7):
         raise SystemExit(f"UNAVAILABLE {name} output line count: {output!r}")
+    if name == "native" and calls and [(c["transaction"], c["stage"]) for c in calls] != [
+            ("post", "connection"), ("post", "uri"), ("post", "header"),
+            ("post", "request_headers"), ("fresh_get", "connection"),
+            ("fresh_get", "uri"), ("fresh_get", "request_headers")]:
+        raise SystemExit(f"UNAVAILABLE {name} lifecycle call order is malformed")
     binding = f"READ binding=ordinary-labels/explicit-named-kat bytes={size} bytes_hex={EXPECTED.hex()}"
     if lines[0] != binding:
         raise SystemExit(f"UNAVAILABLE {name} read binding/identity mismatch: {lines[0]!r}")
@@ -113,7 +128,7 @@ def parse_client(name, stdout, stderr, returncode, digest, size):
                              KatObservation(method, outcome if name == "rust" else None, outcome if name == "native" else None,
                                             int(count), int(rule_id), message, data, (tag1, tag2), phase_return, rust_result, host_effect, int(status) if status else None),
                              NonmatchObservation("GET", nonmatch.group(2) if name == "rust" else None,
-                                                 nonmatch.group(2) if name == "native" else None, 0, nonmatch.group(3), nonmatch.group(4), nonmatch.group(5), int(nonmatch.group(6)) if nonmatch.group(6) else None))
+                                                 nonmatch.group(2) if name == "native" else None, 0, nonmatch.group(3), nonmatch.group(4), nonmatch.group(5), int(nonmatch.group(6)) if nonmatch.group(6) else None), tuple(calls))
 
 def project_pair(native, rust, fixture):
     """Use the existing report projector with per-client measured output."""

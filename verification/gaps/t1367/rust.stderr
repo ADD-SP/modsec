@@ -1,0 +1,3 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.85s
+     Running `target/debug/examples/t1318_json_cap /opt/tasks/T-1318/verification/gaps/t1318/minimal-rust.conf`
