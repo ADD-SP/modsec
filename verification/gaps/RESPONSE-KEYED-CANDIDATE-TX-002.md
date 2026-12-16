@@ -26,3 +26,17 @@ cargo test --locked -p modsec --test response_header_candidate_setvar
 ```
 
 The paired original reproduction commands and exact source versions are in PR #795 comment 7757841308. The comparison is a synthetic local conformance check, not a claim of broad ordering compatibility. Unique, miss, transform, fresh-transaction, chain, and keyed request controls are outside the new Rust regression's current assertions and remain bounded by the public reproduction's reported controls.
+
+## Retained paired reproduction
+
+The C++17 public-API client and physical fixtures are `RESPONSE-KEYED-CANDIDATE-TX-002-native.cpp`, `RESPONSE-KEYED-CANDIDATE-TX-002-keyed.conf`, and `RESPONSE-KEYED-CANDIDATE-TX-002-cases.tsv`. The lowercase variant is `RESPONSE-KEYED-CANDIDATE-TX-002-keyed-lower.conf`. From the repository root:
+
+```sh
+g++ -std=c++17 verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-native.cpp -o /tmp/native795 $(pkg-config --cflags --libs modsecurity)
+/tmp/native795 verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-keyed.conf verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-cases.tsv
+cargo run --locked -p modsec --example probe795 -- verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-keyed.conf verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-cases.tsv
+/tmp/native795 verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-keyed-lower.conf verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-cases.tsv
+cargo run --locked -p modsec --example probe795 -- verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-keyed-lower.conf verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-cases.tsv
+```
+
+Both clients accepted both configurations and agreed across the shared cases. For the pair, both reported `seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket` and final label `RESPONSE_HEADERS:X-Basket` under both `t:none` and `t:lowercase`; reversing input reversed the retained label. The original fixture also covers triple, fresh, miss, unique, and mixed-value cases. This is the after-fix measurement; before-fix Rust and native observations are retained in PR #795 comment 7757841308.

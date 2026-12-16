@@ -26,3 +26,17 @@ cargo test --locked -p modsec --test response_header_candidate_setvar
 ```
 
 原版配对复现的命令及精确源码版本见 PR #795 评论 7757841308。本对照是合成输入上的本地兼容性检查，不代表广泛顺序兼容性。唯一项、未命中、转换、新事务、规则链及键控请求控制尚未纳入新增 Rust 回归断言；其范围仅限公开复现报告所述控制。
+
+## 保留的配对复现
+
+C++17 公共 API 客户端及物理夹具为 `RESPONSE-KEYED-CANDIDATE-TX-002-native.cpp`、`RESPONSE-KEYED-CANDIDATE-TX-002-keyed.conf` 和 `RESPONSE-KEYED-CANDIDATE-TX-002-cases.tsv`。小写转换版本为 `RESPONSE-KEYED-CANDIDATE-TX-002-keyed-lower.conf`。在仓库根目录执行：
+
+```sh
+g++ -std=c++17 verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-native.cpp -o /tmp/native795 $(pkg-config --cflags --libs modsecurity)
+/tmp/native795 verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-keyed.conf verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-cases.tsv
+cargo run --locked -p modsec --example probe795 -- verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-keyed.conf verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-cases.tsv
+/tmp/native795 verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-keyed-lower.conf verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-cases.tsv
+cargo run --locked -p modsec --example probe795 -- verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-keyed-lower.conf verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-cases.tsv
+```
+
+两端均接受两份配置，且在共同输入案例上一致。pair 输入下，`t:none` 和 `t:lowercase` 均得到 `seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket`，最终标签为 `RESPONSE_HEADERS:X-Basket`；反转输入会反转保留的标签。原夹具还包含三项、全新事务、未命中、唯一项和混合值案例。这是修复后的实测；修复前 Rust 与原版观测保存在 PR #795 评论 7757841308。
