@@ -352,7 +352,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, None, request_method, Some(request), false, None)
+        self.expand_bytes_with_context_inner(input, None, request_method, Some(request), true, None)
     }
 
     /// Expand an ordinary rule message, where an absent TX reference projects
@@ -652,11 +652,7 @@ impl TransactionState {
                 || reference.eq_ignore_ascii_case("MATCHED_VARS")
             {
                 let Some((value, name)) = matched else {
-                    if !missing_tx_is_empty {
-                        return Err(StateError::MissingVariable(reference.to_owned()));
-                    }
-                    remaining = &after[end + 1..];
-                    continue;
+                    return Err(StateError::MissingVariable(reference.to_owned()));
                 };
                 output.extend_from_slice(value);
                 // v3.0.17's textual matched-variable projection formats this
@@ -680,11 +676,7 @@ impl TransactionState {
                 || reference.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
             {
                 let Some((_, value)) = matched else {
-                    if !missing_tx_is_empty {
-                        return Err(StateError::MissingVariable(reference.to_owned()));
-                    }
-                    remaining = &after[end + 1..];
-                    continue;
+                    return Err(StateError::MissingVariable(reference.to_owned()));
                 };
                 output.extend_from_slice(value);
                 remaining = &after[end + 1..];
