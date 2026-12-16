@@ -2236,7 +2236,10 @@ pub(super) fn request_headers(
         // Keep initcol deferred until the matched rule's action list finishes.
         let mut pending_ip_key = None;
         let mut pending_resource_key = None;
-        let mut pending_global_key = None;
+        // Keep the final initcol expression until the rule's actions finish:
+        // native SecAction evaluates a computed GLOBAL label against the
+        // resulting TX state, independent of textual action order.
+        let mut pending_global_key: Option<Vec<u8>> = None;
         // Native v3.0.17 makes regex capture variables available while the
         // matched rule's setvar actions run, independent of source ordering.
         // Publish them at the action-scheduling boundary, before any action
@@ -3013,28 +3016,9 @@ pub(super) fn request_headers(
                     );
                 }
                 RuleAction::InitGlobal { key } => {
-                    let expanded = match state.expand_bytes_with_request(
-                        key,
-                        None,
-                        Some(request.method()),
-                        Some(request),
-                    ) {
-                        Ok(expanded) => expanded,
-                        Err(StateError::MissingVariable(_)) => Vec::new(),
-                        Err(error) => return Err(TransactionError::State(error)),
-                    };
-                    // Initcol changes the selector for following rules in this
-                    // phase. Retain pending state for terminating actions too.
-                    // Native v3.0.17 maps absent/empty macro expansion to the
-                    // empty GLOBAL namespace, unlike the IP initializer.
-                    let key = String::from_utf8(expanded)
-                        .map_err(|_| StateError::InvalidCollectionKey)?
-                        .to_ascii_lowercase();
-                    // Keep this rule's current GLOBAL binding for the rest of
-                    // its action list. The new key becomes active only after
-                    // the matched rule completes; same-action GLOBAL writes
-                    // therefore use the previously selected namespace.
-                    pending_global_key = Some(key);
+                    // Same-rule TX actions can occur before or after initcol;
+                    // both contribute to the label native selects.
+                    pending_global_key = Some(key.clone());
                 }
                 RuleAction::InitResource { key } => {
                     let expanded =
@@ -3428,7 +3412,23 @@ pub(super) fn request_headers(
             *resource_collection_key = Some(key);
         }
         if let Some(key) = pending_global_key {
-            *global_collection_key = Some(key);
+            let expanded = match state.expand_bytes_with_request(
+                &key,
+                None,
+                Some(request.method()),
+                Some(request),
+            ) {
+                Ok(expanded) => expanded,
+                Err(StateError::MissingVariable(_)) => Vec::new(),
+                Err(error) => return Err(TransactionError::State(error)),
+            };
+            // Native v3.0.17 maps absent/empty expansion to the empty GLOBAL
+            // namespace. Binding takes effect only after this rule completes.
+            *global_collection_key = Some(
+                String::from_utf8(expanded)
+                    .map_err(|_| StateError::InvalidCollectionKey)?
+                    .to_ascii_lowercase(),
+            );
         }
     }
     Ok(Outcome::Continue)

@@ -1,6 +1,39 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
+fn same_action_tx_label_is_used_by_global_binding_in_either_order() {
+    use modsec::collections::GlobalCollection;
+
+    for (id, actions) in [
+        (931401, "initcol:global=%{TX.bucket},setvar:TX.bucket=pear"),
+        (931411, "setvar:TX.bucket=pear,initcol:global=%{TX.bucket}"),
+    ] {
+        let globals = GlobalCollection::new();
+        let host = globals.bind();
+        let source = format!(
+            "SecRuleEngine On\nSecAction \"id:{id},phase:1,setvar:TX.bucket=apple,pass,nolog\"\nSecAction \"id:{},phase:1,{actions},pass,nolog\"\nSecAction \"id:{},phase:1,setvar:GLOBAL.fruit=pear,pass,nolog\"\nSecRule GLOBAL.fruit \"@streq pear\" \"id:{},phase:1,pass,nolog\"\n",
+            id + 1,
+            id + 2,
+            id + 3,
+        );
+        let rules = Engine.load(&source).unwrap().with_global_state(&globals);
+        let mut first = rules.transaction(Request::new("GET"));
+        assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            host.get_for("pear", "fruit").unwrap(),
+            Some(b"pear".to_vec())
+        );
+        assert_eq!(host.get_for("apple", "fruit").unwrap(), None);
+        let mut second = rules.transaction(Request::new("GET"));
+        assert_eq!(second.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            host.get_for("pear", "fruit").unwrap(),
+            Some(b"pear".to_vec())
+        );
+    }
+}
+
+#[test]
 fn tx_label_selects_global_bucket_across_transactions_and_switches() {
     use modsec::collections::GlobalCollection;
     let globals = GlobalCollection::new();
