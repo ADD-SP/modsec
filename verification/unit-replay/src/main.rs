@@ -627,7 +627,10 @@ mod tests {
         assert_eq!(process_line("noMatch\t6170706c65\t70656172"), "observed\t0");
         assert_eq!(process_line("noMatch\t\t"), "observed\t0");
         assert_eq!(process_line("noMatch\tzz\t"), "invalid_hex");
-        assert_eq!(process_line("notAnOperator\t70656172\t"), "not_supported_operator");
+        assert_eq!(
+            process_line("notAnOperator\t70656172\t"),
+            "not_supported_operator"
+        );
     }
 
     // Public-API lifecycle smoke test used by the offline CRS adapter.  The
