@@ -1246,15 +1246,23 @@ fn secaction_executes_setvar_in_phase_one_and_exposes_tx() {
 
 #[test]
 fn action_compiler_uses_generated_quoted_action_grammar_and_rejects_unknown_transforms() {
+    assert!(
+        Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecAction \"id:901010,phase:1,t:none,pass,nolog,setvar:'tx.note=one,two'\"\n",
+            ))
+            .is_err()
+    );
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecAction \"id:901010,phase:1,t:none,pass,nolog,setvar:'tx.note=one,two'\"\n",
+            "SecAction \"id:901012,phase:1,t:none,pass,nolog,setvar:'tx.note=one'\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.tx_get("note").unwrap(), Some(b"one,two".as_slice()));
+    assert_eq!(tx.tx_get("note").unwrap(), Some(b"one".as_slice()));
 
     let uni_rules = Engine
         .load(concat!(

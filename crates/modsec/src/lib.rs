@@ -4598,14 +4598,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// their original keys, order, multiplicity, and empty-value distinction.
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
     /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_HEADERS[:name]`,
-    /// and `RESPONSE_HEADERS[:name]` / `RESPONSE_HEADERS_NAMES[:name]`.
+    /// `RESPONSE_CONTENT_TYPE`, and `RESPONSE_HEADERS[:name]` /
+    /// `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
     ///
     /// # Errors
     /// Returns [`TransactionReadError::UnsupportedSelector`] for other selectors.
     /// A supported but unavailable selector returns `None`; an available empty
     /// collection returns `Some(vec![])`. Response headers are available only
-    /// after response headers have been attached; this readback does not run a
+    /// after response headers have been attached; `RESPONSE_CONTENT_TYPE`
+    /// returns the effective content-type token (before `;`), including an
+    /// empty borrowed value when the attached headers have no Content-Type.
+    /// This readback does not run a
     /// phase. Header values and names retain caller-provided bytes and order.
     ///
     /// ```
@@ -4618,6 +4622,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// let headers = [modsec::Header { name: b"X-Fruit", value: b"pear" }];
     /// let tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
     /// assert_eq!(tx.readback(b"RESPONSE_HEADERS:x-fruit")?.unwrap()[0].bytes.as_ref(), b"pear");
+    /// let content_type = [modsec::Header { name: b"Content-Type", value: b"text/plain; charset=utf-8" }];
+    /// let tx = rules.transaction(Request::new("GET").with_response_headers(&content_type));
+    /// let media_type = tx.readback(b"RESPONSE_CONTENT_TYPE")?.unwrap();
+    /// assert_eq!(media_type.len(), 1);
+    /// assert_eq!(media_type[0].key, None);
+    /// assert_eq!(media_type[0].bytes.as_ref(), b"text/plain");
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn readback(
@@ -4625,6 +4635,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
         selector: &[u8],
     ) -> Result<Option<Vec<VariableValue<'_>>>, TransactionReadError> {
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
+        if upper == b"RESPONSE_CONTENT_TYPE" {
+            let Some(_headers) = self.request.response_headers() else {
+                return Ok(None);
+            };
+            let value = self.request.response_content_type().unwrap_or_default();
+            return Ok(Some(vec![VariableValue {
+                key: None,
+                bytes: std::borrow::Cow::Borrowed(value),
+            }]));
+        }
         if upper == b"TX" || upper.starts_with(b"TX:") {
             let key = if upper == b"TX" {
                 b"".as_slice()

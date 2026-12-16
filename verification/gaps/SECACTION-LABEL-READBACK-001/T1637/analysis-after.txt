@@ -1,0 +1,23 @@
+fixtures 134 accepted 131 99
+transactions 524 396
+whole config ordered projection equal 74
+new-action-absent-after-log	91001|quince-first|kept=[]	91001|quince-first|kept=[]
+new-action-absent-before-log	91001|quince-before|kept=[]	91001|quince-before|kept=[]
+new-action-absent-none-log	<absent>	<absent>
+new-action-absent-repeat-log	91001|quince-last|kept=[]	91001|quince-last|kept=[]
+new-action-absent-split-log	91001|quince-last|kept=[]	91001|quince-last|kept=[]
+new-action-empty-after-log	<absent>	<absent>
+new-action-empty-before-log	<absent>	<absent>
+new-action-empty-none-log	<absent>	<absent>
+new-action-empty-repeat-log	<absent>	<absent>
+new-action-empty-split-log	<absent>	<absent>
+new-action-fruit-after-log	91001|quince|kept=[]	91001|quince|kept=[quince]
+new-action-fruit-before-log	91001|quince|kept=[]	91001|quince|kept=[quince]
+new-action-fruit-none-log	91001|quince|kept=[]	91001|quince|kept=[quince]
+new-action-fruit-repeat-log	91001|quince|kept=[]	91001|quince|kept=[quince]
+new-action-fruit-split-log	91001|quince|kept=[]	91001|quince|kept=[quince]
+new-action-literal-after-log	91001|quince-solid|kept=[]	91001|quince-solid|kept=[quince-solid]
+new-action-literal-before-log	91001|quince-solid|kept=[]	91001|quince-solid|kept=[quince-solid]
+new-action-literal-none-log	91001|quince-solid|kept=[]	91001|quince-solid|kept=[quince-solid]
+new-action-literal-repeat-log	91001|quince-solid|kept=[]	91001|quince-solid|kept=[quince-solid]
+new-action-literal-split-log	91001|quince-solid|kept=[]	91001|quince-solid|kept=[quince-solid]

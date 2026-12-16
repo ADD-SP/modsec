@@ -1,0 +1,7 @@
+Source-only bundle was unpacked into /tmp/t1637-reproduce/t1637-pair.
+./prepare.sh /workspace : exit 0, exact SHA exported and Cargo.lock compared.
+./build.sh : exit 0, distinct clean /tmp/t1637-reproduce/t1637-pair/target-before-0c121127, native freshly compiled and Rust RUSTFLAGS=-D warnings --locked --offline.
+./run.sh : exit 0, all 268 client process exits 0; rejection retained as data.
+python3 analyze.py : exit 0, same counts as original run.
+python3 assert_observed.py : exit 0.
+Logs: reproduce-*. No binary or target is included in the shareable source-only bundle.

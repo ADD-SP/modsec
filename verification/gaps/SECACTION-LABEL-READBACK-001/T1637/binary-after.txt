@@ -1,0 +1,5 @@
+Post-fix author-run executable identities (SHA-256):
+native C++ public-client: 88a355856b866cc67c342306065e2f367595ad234224377f75e96d52a971499f
+Rust public-client: 69b8d0406ab3ab7167b800a18cabcb7dec2dbb66e066b17e6fed1abbf3bb399d
+Native pkg-config modsecurity version: 3.0.17
+Rust source export: 8d5f71cb5b8b08c38f49f0d8d31ebf5bd92b6918; Cargo.lock is checked against Cargo.lock.before by prepare-after.sh.

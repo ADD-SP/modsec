@@ -1,0 +1,21 @@
+load=accepted
+tx=1 method=GET uri=/quince phase1=Ok(Continue)
+89445|seed-present|
+89446|seed-empty|
+89447|fruit-control|
+events=3
+tx=2 method=POST uri=/quince phase1=Ok(Continue)
+89445|seed-present|
+89446|seed-empty|
+89447|fruit-control|
+events=3
+tx=3 method=PATCH uri=/quince phase1=Ok(Continue)
+89445|seed-present|
+89446|seed-empty|
+89447|fruit-control|
+events=3
+tx=4 method=GET uri=/quince phase1=Ok(Continue)
+89445|seed-present|
+89446|seed-empty|
+89447|fruit-control|
+events=3

@@ -1,0 +1,1 @@
+PASS: 134 shared configs / 268 exits; 80 core direct-event projections match; 32 update log/nolog admission errors remain explicit; ordered fresh transactions recorded.

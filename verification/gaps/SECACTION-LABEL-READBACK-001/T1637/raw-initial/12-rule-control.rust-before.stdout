@@ -1,0 +1,17 @@
+load=accepted
+tx=1 method=GET uri=/quince phase1=Ok(Continue)
+89600|quince-solid|kept=[quince-solid]
+89601|picked-present|picked=[quince-solid]
+events=2
+tx=2 method=POST uri=/quince phase1=Ok(Continue)
+89600|quince-solid|kept=[quince-solid]
+89601|picked-present|picked=[quince-solid]
+events=2
+tx=3 method=PATCH uri=/quince phase1=Ok(Continue)
+89600|quince-solid|kept=[quince-solid]
+89601|picked-present|picked=[quince-solid]
+events=2
+tx=4 method=GET uri=/quince phase1=Ok(Continue)
+89600|quince-solid|kept=[quince-solid]
+89601|picked-present|picked=[quince-solid]
+events=2

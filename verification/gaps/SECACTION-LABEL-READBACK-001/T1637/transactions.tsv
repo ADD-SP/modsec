@@ -1,0 +1,4 @@
+GET	/quince	1.1
+POST	/quince	1.1
+PATCH	/quince	1.1
+GET	/quince	1.1

@@ -968,7 +968,9 @@ pub(super) fn compile(
                         if let Some(value) = argument {
                             validate_retained_text(value, line)?;
                         }
-                        message = argument.map(str::to_owned);
+                        message = raw_argument
+                            .map(strip_matching_action_quotes)
+                            .map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
                         if argument == Some("") {
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
@@ -1126,7 +1128,18 @@ pub(super) fn compile(
                         } else {
                             &action[7..]
                         };
-                        let raw = strip_matching_action_quotes(raw);
+                        // Quote decoration belongs to the setvar item only
+                        // when its value begins with that quote. After a
+                        // comma terminates a quoted setvar, the next item can
+                        // end in the still-open outer quote; that trailing
+                        // apostrophe is literal data in the native scanner.
+                        let raw = if raw.starts_with('\'') && !raw.ends_with('\'') {
+                            &raw[1..]
+                        } else if raw.starts_with(['\'', '"']) {
+                            strip_matching_action_quotes(raw)
+                        } else {
+                            raw
+                        };
                         let normalized = format!("setvar:{raw}");
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
@@ -1701,7 +1714,9 @@ pub(super) fn compile(
                         if let Some(text) = value {
                             validate_retained_text(text, line)?;
                         }
-                        message = value.map(str::to_owned);
+                        message = raw_value
+                            .map(strip_matching_action_quotes)
+                            .map(str::to_owned);
                     } else if action.eq_ignore_ascii_case("logdata") {
                         if value == Some("") {
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
@@ -1855,7 +1870,14 @@ pub(super) fn compile(
                             ));
                         }
                     } else if action.eq_ignore_ascii_case("setvar") {
-                        let expression = strip_matching_action_quotes(raw_value.unwrap_or(""));
+                        let raw = raw_value.unwrap_or("");
+                        let expression = if raw.starts_with('\'') && !raw.ends_with('\'') {
+                            &raw[1..]
+                        } else if raw.starts_with(['\'', '"']) {
+                            strip_matching_action_quotes(raw)
+                        } else {
+                            raw
+                        };
                         if expression.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
