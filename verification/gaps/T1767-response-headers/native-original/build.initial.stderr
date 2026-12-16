@@ -1,0 +1,20 @@
+client.cc: In function ‘int main(int, char**)’:
+client.cc:33:3: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   33 |   if(mode=="pre"||mode=="empty")attach(); phase(1);
+      |   ^~
+client.cc:33:43: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   33 |   if(mode=="pre"||mode=="empty")attach(); phase(1);
+      |                                           ^~~~~
+client.cc:34:3: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   34 |   if(mode=="between")attach(); phase(2);
+      |   ^~
+client.cc:34:32: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   34 |   if(mode=="between")attach(); phase(2);
+      |                                ^~~~~
+client.cc:35:3: error: this ‘if’ clause does not guard... [-Werror=misleading-indentation]
+   35 |   if(mode=="late")attach(); phase(3);
+      |   ^~
+client.cc:35:29: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+   35 |   if(mode=="late")attach(); phase(3);
+      |                             ^~~~~
+cc1plus: all warnings being treated as errors

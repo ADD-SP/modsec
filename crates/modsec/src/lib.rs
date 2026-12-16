@@ -5282,8 +5282,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         };
         let evaluation_request = evaluation_request
             .without_response_status()
-            .without_response_headers_and_protocol()
-            .without_response_body();
+            .without_response_status_protocol_and_body();
         let first_new_message = self.messages.len();
         let evaluation_request = self
             .generated_unique_id
@@ -6196,10 +6195,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.observe_phase_number(phase, PhaseBoundary::Started, None);
         }
         let request = if phase < 3 {
-            request
-                .without_response_status()
-                .without_response_headers_and_protocol()
-                .without_response_body()
+            request.without_response_status_protocol_and_body()
         } else if phase == 3 {
             request.without_response_body()
         } else if phase == 5
