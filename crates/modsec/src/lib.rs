@@ -630,6 +630,7 @@ pub trait Observer: Send + Sync + fmt::Debug {
     ///     fn on_chain_tx_assignment(&self, e: modsec::ChainTxAssignment<'_>) {
     ///         self.0.lock().unwrap().push((e.member_position, e.value.to_vec()));
     ///     }
+    ///     fn on_phase(&self, _event: modsec::PhaseEvent) {}
     /// }
     /// let seen = Writes::default();
     /// let rules = Engine.load(concat!(
