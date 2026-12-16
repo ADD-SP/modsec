@@ -466,6 +466,48 @@ fn added_selector_projection_keeps_distinct_original_candidate_metadata() {
 }
 
 #[test]
+fn added_selector_projection_is_not_query_source_order() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:fruit|ARGS_GET:citrus \"@rx ^(pear|apple)$\" \"id:32130,phase:2,pass,log,msg:'fruit-label',logdata:'%{MATCHED_VARS_NAMES}|%{MATCHED_VARS}'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-label' \"ARGS_GET:added\"\n",
+        ))
+        .unwrap();
+
+    // The URI order deliberately puts citrus/apple before fruit/pear, while
+    // the declared selector order is fruit then citrus. Both original
+    // candidates match and the added selector is present but misses.
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?citrus=apple&fruit=pear&added=plum",
+    ));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET:fruit|pear")
+    );
+
+    // An original-only fresh ruleset is the control for the retained
+    // projection; it must select the same original candidate.
+    let control = Engine
+        .load("SecRuleEngine On\nSecRule ARGS_GET:fruit|ARGS_GET:citrus \"@rx ^(pear|apple)$\" \"id:32131,phase:2,pass,log,msg:'fruit-label',logdata:'%{MATCHED_VARS_NAMES}|%{MATCHED_VARS}'\"\n")
+        .unwrap();
+    let mut control_tx = control.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?citrus=apple&fruit=pear",
+    ));
+    control_tx.process_request_headers().unwrap();
+    control_tx.process_request_body().unwrap();
+    assert_eq!(
+        control_tx.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET:fruit|pear")
+    );
+}
+
+#[test]
 fn tag_target_updates_match_exact_tag_and_preserve_appended_candidate_order() {
     use modsec::{Observer, PhaseEvent, RuleObservation};
     use std::sync::{Arc, Mutex};
