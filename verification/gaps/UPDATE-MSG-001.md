@@ -44,6 +44,18 @@ c++ -std=c++17 verification/gaps/UPDATE-MSG-001-native.cpp $(pkg-config --cflags
 
 Observed Rust focused test: 1 passed, 0 failed (26 filtered). Native compilation succeeded; native emitted three ordered records as listed above. Native stderr includes its ordinary no-log-callback diagnostic/warning with nondeterministic unique ID; event projection above omits that ID.
 
+## No-log control and review boundary
+
+Review #6364856750 asked whether an updated message remains observable without `log`. The paired control is `UPDATE-MSG-001-nolog.conf`, identical physical rule text except rule 86700 uses `nolog`. Unmodified native 3.0.17, with the same native client, reports only `message=note-present data=note=[]` and `message=note-empty data=`; it does not expose an event for 86700, and downstream confirms TX note is present-empty. Rust regression `nolog_updated_message_is_not_an_event_but_rule_readback_is_still_empty` asserts the same projection. Reproduction commands:
+
+```sh
+c++ -std=c++17 verification/gaps/UPDATE-MSG-001-native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/update-msg-native
+/tmp/update-msg-native verification/gaps/UPDATE-MSG-001-nolog.conf
+cargo test -p modsec --test action_update --locked nolog_updated_message_is_not_an_event_but_rule_readback_is_still_empty
+```
+
+Observed native stdout: `load=4 error=`, followed by the two records above. The warning callback reports 86701 and 86702; 86700 is not logged under `nolog`. Thus message updates do not create events when `nolog` suppresses them; the previous claim applies to logged events, not an event irrespective of logging controls. The `GLOBAL` changes mentioned by review are pre-existing work: the actual task fork base is `31ea36d47fb93e34157cec3e4884525aa57e32cd`; `git diff 31ea36d..HEAD` is limited to the message implementation and evidence files and contains no GLOBAL files/changes. The broader `5500bfd..HEAD` range includes unrelated GLOBAL commits already integrated before this task fork; those are not authored or modified here and were not reverted.
+
 ## Scope and residuals
 
 This record covers a benign synthetic pass/log label and ordinary quoted startup update only. It does not claim exhaustive parity for all update placements, phases, audit sinks, or message transformations. No intervention, filtering, new pattern development, adversarial/vulnerability work, instrumentation, or network traffic was used. The broader #803 matrix and its limitations are recorded in public comment #7759042268 and `verification/gaps/UPDATE-LOGDATA-001/`; its logdata and tags scope remains independently distinct. No FFI, unsafe code or dependency was added.

@@ -674,6 +674,23 @@ fn updated_runtime_message_does_not_become_rule_msg_metadata() {
 }
 
 #[test]
+fn nolog_updated_message_is_not_an_event_but_rule_readback_is_still_empty() {
+    let rules = Engine
+        .load(include_str!("../../../verification/gaps/UPDATE-MSG-001-nolog.conf"))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("HEAD"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| (message.rule_id, message.message.as_deref()))
+            .collect::<Vec<_>>(),
+        [(86701, Some("note-present")), (86702, Some("note-empty"))]
+    );
+}
+
+#[test]
 fn message_update_macro_and_split_order_are_transaction_local() {
     let rules = Engine
         .load(concat!(

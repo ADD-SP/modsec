@@ -44,6 +44,18 @@ c++ -std=c++17 verification/gaps/UPDATE-MSG-001-native.cpp $(pkg-config --cflags
 
 Rust 定向测试结果：1 通过、0 失败（过滤 26 项）。原生编译成功，按上述内容输出三条有序记录。原生 stderr 含常规的未设置日志回调诊断/警告，其中唯一 ID 不确定；以上事件投影未包含该 ID。
 
+## 无 log 对照及审查边界
+
+审查 #6364856750 询问无 `log` 时更新消息是否仍可观察。配对控制文件 `UPDATE-MSG-001-nolog.conf` 与原文件规则完全一致，仅将 86700 改为 `nolog`。未修改的原生 3.0.17 使用同一客户端时仅输出 `message=note-present data=note=[]` 和 `message=note-empty data=`；不暴露 86700 事件，下游规则确认 TX note 为已存在的空值。Rust 回归 `nolog_updated_message_is_not_an_event_but_rule_readback_is_still_empty` 断言相同投影。复现命令：
+
+```sh
+c++ -std=c++17 verification/gaps/UPDATE-MSG-001-native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/update-msg-native
+/tmp/update-msg-native verification/gaps/UPDATE-MSG-001-nolog.conf
+cargo test -p modsec --test action_update --locked nolog_updated_message_is_not_an_event_but_rule_readback_is_still_empty
+```
+
+观察到原生 stdout 为 `load=4 error=`，随后是上述两条记录。warning 回调只报告 86701 和 86702；`nolog` 下不记录 86700。因此 `nolog` 抑制事件时，消息更新不会创建事件；此前表述仅适用于记录的事件，不代表无视日志控制仍生成事件。审查提及的 `GLOBAL` 改动属于既有工作：任务实际 fork base 为 `31ea36d47fb93e34157cec3e4884525aa57e32cd`；`git diff 31ea36d..HEAD` 仅涉及消息实现和证据文件，不含 GLOBAL 改动。更宽的 `5500bfd..HEAD` 范围包含本任务 fork 前已集成的无关 GLOBAL 提交；这些并非本作者新增或修改，也未回退。
+
 ## 范围与剩余事项
 
 本记录仅覆盖无害的合成 pass/log 标签及普通带引号启动更新。不声称所有更新位置、阶段、审计接收端或消息变换均已完全对齐。未使用干预、过滤、新模式开发、对抗/漏洞工作、插桩或网络流量。更广泛的 #803 矩阵及局限见公开评论 #7759042268 和 `verification/gaps/UPDATE-LOGDATA-001/`；其 logdata 与标签范围仍独立。未新增 FFI、unsafe 代码或依赖。
