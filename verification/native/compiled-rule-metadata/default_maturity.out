@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR "Rules error. File: /workspace/verification/native/compiled-rule-metadata/default_maturity.conf. Line: 1. Column: 16. The action 'maturity' is not suitable to be part of the SecDefaultActions "

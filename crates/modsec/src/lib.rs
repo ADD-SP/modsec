@@ -1613,6 +1613,28 @@ pub struct RuleLabel<'a> {
     pub version: Option<&'a str>,
     /// Effective revision label.
     pub revision: Option<&'a str>,
+    /// Severity explicitly declared on this rule; absent when omitted.
+    pub severity: Option<&'a Severity>,
+    /// Effective severity after phase-default inheritance, without erasing
+    /// whether the declaration itself was explicit.
+    pub effective_severity: Option<&'a Severity>,
+    /// Where the effective severity came from.
+    pub severity_origin: RuleSeverityOrigin,
+    /// Numeric accuracy declaration (absence is distinct from runtime default zero).
+    pub accuracy: Option<i32>,
+    /// Numeric maturity declaration (absence is distinct from runtime default zero).
+    pub maturity: Option<i32>,
+}
+
+/// Provenance of the effective severity on a compiled ordinary rule.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RuleSeverityOrigin {
+    /// Neither a rule severity nor a phase default supplied one.
+    Absent,
+    /// The rule declared its own severity.
+    Explicit,
+    /// The rule inherited a severity from its effective phase default.
+    PhaseDefault,
 }
 
 /// Result of inspecting a compiled identifier.
@@ -1733,7 +1755,7 @@ impl RuleSet {
     /// example markers) are reported as [`RuleLabelLookup::Unsupported`].
     ///
     /// ```
-    /// use modsec::{Engine, RuleLabelLookup};
+    /// use modsec::{Engine, RuleLabelLookup, RuleSeverityOrigin};
     /// let rules = Engine.load(r#"SecRule REQUEST_METHOD "@streq GET" "id:7,phase:1,pass,msg:'fruit %{REQUEST_METHOD}',tag:pear,tag:apple""#)?;
     /// match rules.rule_label(7) {
     ///     RuleLabelLookup::Rule(label) => {
@@ -1743,6 +1765,11 @@ impl RuleSet {
     ///     other => panic!("unexpected lookup: {other:?}"),
     /// }
     /// assert_eq!(rules.rule_label(8), RuleLabelLookup::Unknown);
+    /// if let RuleLabelLookup::Rule(label) = rules.rule_label(7) {
+    ///     assert_eq!(label.severity_origin, RuleSeverityOrigin::Absent);
+    ///     assert_eq!(label.severity, None);
+    ///     assert_eq!(label.accuracy, None);
+    /// }
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn rule_label(&self, id: RuleId) -> RuleLabelLookup<'_> {
@@ -1759,6 +1786,17 @@ impl RuleSet {
             tags: &rule.tags,
             version: rule.version.as_deref(),
             revision: rule.revision.as_deref(),
+            severity: rule.severity.as_ref(),
+            effective_severity: rule.severity.as_ref().or(rule.default_severity.as_ref()),
+            severity_origin: if rule.severity.is_some() {
+                RuleSeverityOrigin::Explicit
+            } else if rule.default_severity.is_some() {
+                RuleSeverityOrigin::PhaseDefault
+            } else {
+                RuleSeverityOrigin::Absent
+            },
+            accuracy: rule.accuracy,
+            maturity: rule.maturity,
         })
     }
     /// Return a new immutable ruleset sharing an explicitly selected host GLOBAL namespace.
