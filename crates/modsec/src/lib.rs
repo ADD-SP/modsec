@@ -5582,8 +5582,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .response_headers()
                 .unwrap_or_default()
                 .iter()
-                .filter(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
-                .last()
+                .rev()
+                .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|header| {
                     header
                         .value
