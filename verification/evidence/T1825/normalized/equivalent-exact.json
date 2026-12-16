@@ -1,0 +1,2682 @@
+[
+  {
+    "repeat": 1,
+    "case": "pre-single",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810102,
+        "message": "quince_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810120,
+        "message": "retained-quince-p1-at-p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "quince",
+      "name_p1": "X-Note",
+      "quince_p1": "quince",
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-single",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810102,
+        "message": "quince_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810120,
+        "message": "retained-quince-p1-at-p1",
+        "data": ""
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810220,
+        "message": "retained-quince-p1-at-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "quince",
+      "name_p1": "X-Note",
+      "quince_p1": "quince",
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-single",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810102,
+        "message": "quince_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810120,
+        "message": "retained-quince-p1-at-p1",
+        "data": ""
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810220,
+        "message": "retained-quince-p1-at-p2",
+        "data": ""
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      },
+      {
+        "id": 810302,
+        "message": "quince_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810320,
+        "message": "retained-quince-p1-at-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "quince",
+      "name_p1": "X-Note",
+      "quince_p1": "quince",
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": "quince",
+      "name_p3": "X-Note",
+      "quince_p3": "quince",
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-duplicate",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810102,
+        "message": "quince_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810103,
+        "message": "lychee_p1",
+        "data": "lychee"
+      },
+      {
+        "id": 810120,
+        "message": "retained-quince-p1-at-p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "quince",
+      "name_p1": "X-Note",
+      "quince_p1": "quince",
+      "lychee_p1": "lychee",
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-duplicate",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810102,
+        "message": "quince_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810103,
+        "message": "lychee_p1",
+        "data": "lychee"
+      },
+      {
+        "id": 810120,
+        "message": "retained-quince-p1-at-p1",
+        "data": ""
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810203,
+        "message": "lychee_p2",
+        "data": "lychee"
+      },
+      {
+        "id": 810220,
+        "message": "retained-quince-p1-at-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "quince",
+      "name_p1": "X-Note",
+      "quince_p1": "quince",
+      "lychee_p1": "lychee",
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": "lychee",
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-duplicate",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810102,
+        "message": "quince_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810103,
+        "message": "lychee_p1",
+        "data": "lychee"
+      },
+      {
+        "id": 810120,
+        "message": "retained-quince-p1-at-p1",
+        "data": ""
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810203,
+        "message": "lychee_p2",
+        "data": "lychee"
+      },
+      {
+        "id": 810220,
+        "message": "retained-quince-p1-at-p2",
+        "data": ""
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      },
+      {
+        "id": 810302,
+        "message": "quince_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810303,
+        "message": "lychee_p3",
+        "data": "lychee"
+      },
+      {
+        "id": 810320,
+        "message": "retained-quince-p1-at-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "quince",
+      "name_p1": "X-Note",
+      "quince_p1": "quince",
+      "lychee_p1": "lychee",
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": "lychee",
+      "empty_p2": null,
+      "value_p3": "quince",
+      "name_p3": "X-Note",
+      "quince_p3": "quince",
+      "lychee_p3": "lychee",
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-single",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-single",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-single",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      },
+      {
+        "id": 810302,
+        "message": "quince_p3",
+        "data": "quince"
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": "quince",
+      "name_p3": "X-Note",
+      "quince_p3": "quince",
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-duplicate",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-duplicate",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810203,
+        "message": "lychee_p2",
+        "data": "lychee"
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": "lychee",
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-duplicate",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810203,
+        "message": "lychee_p2",
+        "data": "lychee"
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      },
+      {
+        "id": 810302,
+        "message": "quince_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810303,
+        "message": "lychee_p3",
+        "data": "lychee"
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": "lychee",
+      "empty_p2": null,
+      "value_p3": "quince",
+      "name_p3": "X-Note",
+      "quince_p3": "quince",
+      "lychee_p3": "lychee",
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "missing",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "missing",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "missing",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-empty",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": ""
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810104,
+        "message": "empty_p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "",
+      "name_p1": "X-Note",
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": "",
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-empty",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": ""
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810104,
+        "message": "empty_p1",
+        "data": ""
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": ""
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810204,
+        "message": "empty_p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "",
+      "name_p1": "X-Note",
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": "",
+      "value_p2": "",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": "",
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-empty",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": ""
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810104,
+        "message": "empty_p1",
+        "data": ""
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": ""
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810204,
+        "message": "empty_p2",
+        "data": ""
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": ""
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      },
+      {
+        "id": 810304,
+        "message": "empty_p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "",
+      "name_p1": "X-Note",
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": "",
+      "value_p2": "",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": "",
+      "value_p3": "",
+      "name_p3": "X-Note",
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": ""
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-empty",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-empty",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": ""
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810204,
+        "message": "empty_p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": "",
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-empty",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": ""
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810204,
+        "message": "empty_p2",
+        "data": ""
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": ""
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      },
+      {
+        "id": 810304,
+        "message": "empty_p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": "",
+      "value_p3": "",
+      "name_p3": "X-Note",
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": ""
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-negative",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "durian"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      }
+    ],
+    "tx": {
+      "value_p1": "durian",
+      "name_p1": "X-Note",
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-negative",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "durian"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "durian"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      }
+    ],
+    "tx": {
+      "value_p1": "durian",
+      "name_p1": "X-Note",
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "durian",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-negative",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "durian"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "durian"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": "durian"
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      }
+    ],
+    "tx": {
+      "value_p1": "durian",
+      "name_p1": "X-Note",
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "durian",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": "durian",
+      "name_p3": "X-Note",
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-negative",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-negative",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "durian"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "durian",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-negative",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "durian"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": "durian"
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "durian",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": "durian",
+      "name_p3": "X-Note",
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "fresh-final",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "fresh-final",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "fresh-final",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-single",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810102,
+        "message": "quince_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810120,
+        "message": "retained-quince-p1-at-p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "quince",
+      "name_p1": "X-Note",
+      "quince_p1": "quince",
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-single",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810102,
+        "message": "quince_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810120,
+        "message": "retained-quince-p1-at-p1",
+        "data": ""
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810220,
+        "message": "retained-quince-p1-at-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "quince",
+      "name_p1": "X-Note",
+      "quince_p1": "quince",
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-single",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810102,
+        "message": "quince_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810120,
+        "message": "retained-quince-p1-at-p1",
+        "data": ""
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810220,
+        "message": "retained-quince-p1-at-p2",
+        "data": ""
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      },
+      {
+        "id": 810302,
+        "message": "quince_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810320,
+        "message": "retained-quince-p1-at-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "quince",
+      "name_p1": "X-Note",
+      "quince_p1": "quince",
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": "quince",
+      "name_p3": "X-Note",
+      "quince_p3": "quince",
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-duplicate",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810102,
+        "message": "quince_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810103,
+        "message": "lychee_p1",
+        "data": "lychee"
+      },
+      {
+        "id": 810120,
+        "message": "retained-quince-p1-at-p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "quince",
+      "name_p1": "X-Note",
+      "quince_p1": "quince",
+      "lychee_p1": "lychee",
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-duplicate",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810102,
+        "message": "quince_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810103,
+        "message": "lychee_p1",
+        "data": "lychee"
+      },
+      {
+        "id": 810120,
+        "message": "retained-quince-p1-at-p1",
+        "data": ""
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810203,
+        "message": "lychee_p2",
+        "data": "lychee"
+      },
+      {
+        "id": 810220,
+        "message": "retained-quince-p1-at-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "quince",
+      "name_p1": "X-Note",
+      "quince_p1": "quince",
+      "lychee_p1": "lychee",
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": "lychee",
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-duplicate",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810102,
+        "message": "quince_p1",
+        "data": "quince"
+      },
+      {
+        "id": 810103,
+        "message": "lychee_p1",
+        "data": "lychee"
+      },
+      {
+        "id": 810120,
+        "message": "retained-quince-p1-at-p1",
+        "data": ""
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810203,
+        "message": "lychee_p2",
+        "data": "lychee"
+      },
+      {
+        "id": 810220,
+        "message": "retained-quince-p1-at-p2",
+        "data": ""
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      },
+      {
+        "id": 810302,
+        "message": "quince_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810303,
+        "message": "lychee_p3",
+        "data": "lychee"
+      },
+      {
+        "id": 810320,
+        "message": "retained-quince-p1-at-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "quince",
+      "name_p1": "X-Note",
+      "quince_p1": "quince",
+      "lychee_p1": "lychee",
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": "lychee",
+      "empty_p2": null,
+      "value_p3": "quince",
+      "name_p3": "X-Note",
+      "quince_p3": "quince",
+      "lychee_p3": "lychee",
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-single",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-single",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-single",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      },
+      {
+        "id": 810302,
+        "message": "quince_p3",
+        "data": "quince"
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": "quince",
+      "name_p3": "X-Note",
+      "quince_p3": "quince",
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-duplicate",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-duplicate",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810203,
+        "message": "lychee_p2",
+        "data": "lychee"
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": "lychee",
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-duplicate",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810202,
+        "message": "quince_p2",
+        "data": "quince"
+      },
+      {
+        "id": 810203,
+        "message": "lychee_p2",
+        "data": "lychee"
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      },
+      {
+        "id": 810302,
+        "message": "quince_p3",
+        "data": "quince"
+      },
+      {
+        "id": 810303,
+        "message": "lychee_p3",
+        "data": "lychee"
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "quince",
+      "name_p2": "X-Note",
+      "quince_p2": "quince",
+      "lychee_p2": "lychee",
+      "empty_p2": null,
+      "value_p3": "quince",
+      "name_p3": "X-Note",
+      "quince_p3": "quince",
+      "lychee_p3": "lychee",
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "missing",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "missing",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "missing",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-empty",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": ""
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810104,
+        "message": "empty_p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "",
+      "name_p1": "X-Note",
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": "",
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-empty",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": ""
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810104,
+        "message": "empty_p1",
+        "data": ""
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": ""
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810204,
+        "message": "empty_p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "",
+      "name_p1": "X-Note",
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": "",
+      "value_p2": "",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": "",
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-empty",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": ""
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810104,
+        "message": "empty_p1",
+        "data": ""
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": ""
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810204,
+        "message": "empty_p2",
+        "data": ""
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": ""
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      },
+      {
+        "id": 810304,
+        "message": "empty_p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": "",
+      "name_p1": "X-Note",
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": "",
+      "value_p2": "",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": "",
+      "value_p3": "",
+      "name_p3": "X-Note",
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": ""
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-empty",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-empty",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": ""
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810204,
+        "message": "empty_p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": "",
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-empty",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": ""
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810204,
+        "message": "empty_p2",
+        "data": ""
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": ""
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      },
+      {
+        "id": 810304,
+        "message": "empty_p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": "",
+      "value_p3": "",
+      "name_p3": "X-Note",
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": ""
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-negative",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "durian"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      }
+    ],
+    "tx": {
+      "value_p1": "durian",
+      "name_p1": "X-Note",
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-negative",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "durian"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "durian"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      }
+    ],
+    "tx": {
+      "value_p1": "durian",
+      "name_p1": "X-Note",
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "durian",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-negative",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810100,
+        "message": "value_p1",
+        "data": "durian"
+      },
+      {
+        "id": 810101,
+        "message": "name_p1",
+        "data": "X-Note"
+      },
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "durian"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": "durian"
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      }
+    ],
+    "tx": {
+      "value_p1": "durian",
+      "name_p1": "X-Note",
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "durian",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": "durian",
+      "name_p3": "X-Note",
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-negative",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-negative",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "durian"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "durian",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-negative",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 810200,
+        "message": "value_p2",
+        "data": "durian"
+      },
+      {
+        "id": 810201,
+        "message": "name_p2",
+        "data": "X-Note"
+      },
+      {
+        "id": 810300,
+        "message": "value_p3",
+        "data": "durian"
+      },
+      {
+        "id": 810301,
+        "message": "name_p3",
+        "data": "X-Note"
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": "durian",
+      "name_p2": "X-Note",
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": "durian",
+      "name_p3": "X-Note",
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "fresh-final",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "fresh-final",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "fresh-final",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  }
+]

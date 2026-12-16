@@ -1,0 +1,11 @@
+case	timing	headers
+pre-single	pre	X-Note=quince;Content-Type=persimmon
+pre-duplicate	pre	X-Note=quince;Content-Type=persimmon;X-Note=lychee
+between-single	between	X-Note=quince;Content-Type=persimmon
+between-duplicate	between	X-Note=quince;Content-Type=persimmon;X-Note=lychee
+missing	never	-
+pre-empty	pre	X-Note=;Content-Type=persimmon
+between-empty	between	X-Note=;Content-Type=persimmon
+pre-negative	pre	X-Note=durian;Content-Type=jackfruit
+between-negative	between	X-Note=durian;Content-Type=jackfruit
+fresh-final	never	-

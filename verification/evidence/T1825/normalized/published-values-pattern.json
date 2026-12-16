@@ -1,0 +1,1842 @@
+[
+  {
+    "repeat": 1,
+    "case": "pre-single",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-single",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-single",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-duplicate",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-duplicate",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-duplicate",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-single",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-single",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-single",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-duplicate",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-duplicate",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-duplicate",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "missing",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "missing",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "missing",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-empty",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-empty",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-empty",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-empty",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-empty",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-empty",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-negative",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-negative",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "pre-negative",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-negative",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-negative",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "between-negative",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "fresh-final",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "fresh-final",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 1,
+    "case": "fresh-final",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-single",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-single",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-single",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-duplicate",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-duplicate",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-duplicate",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-single",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-single",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-single",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-duplicate",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-duplicate",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-duplicate",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "missing",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "missing",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "missing",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-empty",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-empty",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-empty",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-empty",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-empty",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-empty",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-negative",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-negative",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "pre-negative",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790001,
+        "message": "regex-values-p1",
+        "data": ""
+      },
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-negative",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-negative",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "between-negative",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [
+      {
+        "id": 790002,
+        "message": "regex-values-p2",
+        "data": ""
+      },
+      {
+        "id": 790003,
+        "message": "regex-values-p3",
+        "data": ""
+      }
+    ],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "fresh-final",
+    "phase": 1,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "fresh-final",
+    "phase": 2,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  },
+  {
+    "repeat": 2,
+    "case": "fresh-final",
+    "phase": 3,
+    "return_code": 1,
+    "messages": [],
+    "tx": {
+      "value_p1": null,
+      "name_p1": null,
+      "quince_p1": null,
+      "lychee_p1": null,
+      "empty_p1": null,
+      "value_p2": null,
+      "name_p2": null,
+      "quince_p2": null,
+      "lychee_p2": null,
+      "empty_p2": null,
+      "value_p3": null,
+      "name_p3": null,
+      "quince_p3": null,
+      "lychee_p3": null,
+      "empty_p3": null
+    }
+  }
+]
