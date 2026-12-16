@@ -5,6 +5,22 @@ use crate::{
     StringOperator,
 };
 
+fn is_plain_string_count_family(selector: &str) -> bool {
+    let family = selector.split(':').next().unwrap_or("");
+    [
+        "ARGS",
+        "ARGS_NAMES",
+        "ARGS_GET",
+        "ARGS_GET_NAMES",
+        "ARGS_POST",
+        "ARGS_POST_NAMES",
+        "RESPONSE_HEADERS",
+        "RESPONSE_HEADERS_NAMES",
+    ]
+    .iter()
+    .any(|name| family.eq_ignore_ascii_case(name))
+}
+
 /// Syntax values emitted by the generated PEG frontend.
 /// Match `std::stoi`'s decimal-prefix behavior used by v3.0.17 accuracy/maturity actions.
 fn parse_stoi_prefix(value: &str) -> Option<i32> {
@@ -1910,7 +1926,11 @@ pub(super) fn compile(
                             | crate::StringOperator::Within
                             | crate::StringOperator::BeginsWith
                             | crate::StringOperator::EndsWith,
-                        ) if family.starts_with("REQUEST_HEADERS") => operator,
+                        ) if family.starts_with("REQUEST_HEADERS")
+                            || is_plain_string_count_family(family) =>
+                        {
+                            operator
+                        }
                         MethodOperator::Regex { global: false, .. }
                             if family.starts_with("REQUEST_HEADERS") =>
                         {

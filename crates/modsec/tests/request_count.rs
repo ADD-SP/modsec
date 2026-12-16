@@ -138,10 +138,19 @@ fn whole_request_collection_count_is_numeric_and_preserves_multiplicity() {
             rule_id: 104
         }
     );
-    assert!(
-        Engine
-            .load("SecRuleEngine On\nSecRule &ARGS \"@streq 2\" \"id:105,phase:1,deny\"\n")
-            .is_err()
+    assert_eq!(
+        run(r#"SecRule &ARGS "@streq 2" "id:105,phase:1,deny""#, req()),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 105
+        }
+    );
+    assert_eq!(
+        run(
+            r#"SecRule &ARGS "@streq 1" "id:106,phase:1,deny""#,
+            Request::new("GET")
+        ),
+        Outcome::Continue
     );
 }
 
