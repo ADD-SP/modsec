@@ -215,6 +215,40 @@ fn ordinary_debug_rule(rule: &Rule) -> bool {
             .all(|action| matches!(action, RuleAction::Pass))
 }
 
+/// Return the name exposed by the plural collection projection for retained
+/// metadata. For an explicit target union, ModSecurity's collection is
+/// populated in target-declaration order; that is distinct from the scalar
+/// match context, which follows candidate evaluation order.
+fn plural_metadata_name(rule: &Rule, matched_values: &[(Vec<u8>, Vec<u8>)]) -> Option<Vec<u8>> {
+    let selectors = conditions(&rule.condition)
+        .next()
+        .and_then(|(condition, _, _, _)| match condition {
+            RuleCondition::RequestVariables { selectors, .. } => Some(selectors),
+            _ => None,
+        });
+    selectors
+        .into_iter()
+        .flatten()
+        .flat_map(|selector| selector.split('|'))
+        .find_map(|selector| {
+            matched_values
+                .iter()
+                .find(|(_, name)| name.eq_ignore_ascii_case(selector.as_bytes()))
+                .map(|(_, name)| name.clone())
+        })
+        .or_else(|| matched_values.first().map(|(_, name)| name.clone()))
+}
+
+fn has_explicit_target_union(rule: &Rule) -> bool {
+    conditions(&rule.condition)
+        .next()
+        .and_then(|(condition, _, _, _)| match condition {
+            RuleCondition::RequestVariables { selectors, .. } => Some(selectors),
+            _ => None,
+        })
+        .is_some_and(|selectors| selectors.len() > 1 || selectors.iter().any(|s| s.contains('|')))
+}
+
 /// Evaluate rules for the requested phase in source order; each matching rule runs until deny.
 #[allow(clippy::too_many_arguments)]
 pub(super) fn request_headers(
@@ -1909,7 +1943,7 @@ pub(super) fn request_headers(
         }
         // Native retained metadata reads the collection projection, which
         // can differ from the scalar context selected by the final candidate.
-        state.set_plural_matched_name(matched_values.first().map(|(_, name)| name.clone()));
+        state.set_plural_matched_name(plural_metadata_name(rule, &matched_values));
         if let Some(severity) = &rule.default_severity {
             state.update_highest_severity(severity);
         }
@@ -2043,9 +2077,12 @@ pub(super) fn request_headers(
         } else {
             None
         };
-        // The plural collection projection belongs to retained metadata only;
-        // action macro expansion continues to use its replay-specific context.
-        state.set_plural_matched_name(None);
+        // Keep collection projection during action expansion for explicit
+        // unions; other selectors retain their existing replay-specific macro
+        // context (notably multi-match TX assignments).
+        if !has_explicit_target_union(rule) {
+            state.set_plural_matched_name(None);
+        }
         // Keep initcol deferred until the matched rule's action list finishes.
         let mut pending_ip_key = None;
         let mut pending_resource_key = None;
