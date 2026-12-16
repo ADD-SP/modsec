@@ -29,3 +29,8 @@ PR #864 前的对照中，134 个配置均分别调用两端（268 个退出状�
 最初尝试旧版 `prepare-after.sh` 因缺少 `Cargo.lock.before` 和 `rust.rs` 失败。现有可复现替代方案会在本地归档精确修复后源码检查点 `11519384784a898bd79ba2a4f6c78c37b934000b`，使用已提交的公共 Rust 客户端 `rust-initial.rs`。`paired-pr864.sh` 在独立 `target-final-115193` 目录中以 `RUSTFLAGS=-D warnings` 锁定离线构建；重建链接未修改的本机原版 v3.0.17 客户端后，两端对相同的 334 个物理配置及有序 GET/POST/PATCH/GET 事务运行（包括原 134 个文件和来自参与者证据包 64ad7736-3343-4923-bac1-464b1cbe481d、SHA-256 为 a8f6d5037ac34f0afb18d6d404e18512c38cd13cb08cb22295d5f4662952d55d 的 200 个缩减变体；原 134 输入逐字节一致）。精确命令、环境、源码/输入哈希、二进制哈希、全部 stdout/stderr/状态及有序比较保存在 `commands-pr864.txt`、`environment-final-pr864.txt`、`input-final-pr864.sha256`、`raw-final-334-115193.sha256`、`raw-final-334-115193/`、`comparison-334-final-pr864.tsv` 和 `ordered-observations-334-final-pr864.json`。
 
 实测：两端均接受 134 个配置中的 131 个，并拒绝相同的另 3 个；两端各运行 524 个有序事务，268 次进程调用全部以 0 退出，134 个配置级保留事件投影全部相同。包括 SecAction 显式/默认日志与 logdata 优先级及 SecRule 显式/默认控制。比较范围仅限这些合成夹具中公共客户端观察到的加载状态与消息记录；不证明一般引擎等价、实际回调送达或审计接收端覆盖。未使用插桩或实时流量。该检查点的 workspace 构建/测试、全目标 Clippy 与 nightly fmt 结果列于 `commands-pr864.txt`；不声称官方/CRS、随机、性能、覆盖率或 unsafe 验收。
+
+
+### 参与设计者 3998 的证据归档
+
+已将获准提供的原始归档 [`participating-3998-774a994c.tar.gz`](participating-3998-774a994c.tar.gz) 保存在本目录，SHA-256 为 `64d1e4388f8ad486b0cebb06acac78b4b25448b5f3590a5db3edb46dda82e1e6`（artifact `774a994c-5ea3-4ab7-99a3-94b07cae284f`）。其中 `current-115193/` 报告、物理夹具、原始 stdout/stderr/状态、顺序比较和重放源码记录了参与者的 334 案例结果：接受 262、拒绝 72，334 个顺序投影全部相同；每端执行 1,048 笔事务。归档分别记录 2,525 条保留消息、2,525 条实际送达回调记录及公开 TX 读取；这些是独立观测通道，不代表审计 sink 覆盖。归档还含先前比较材料。这是参与实现者证据，不是独立验证。归档仅使用本地合成水果标签 pass/log 输入；未使用实时流量、插桩或安全测试。确切范围、规范化方法和局限见归档报告及命令。
