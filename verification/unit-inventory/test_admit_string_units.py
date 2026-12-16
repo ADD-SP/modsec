@@ -19,10 +19,18 @@ class AdmissionTests(unittest.TestCase):
             self.assertTrue(all(row["source_sha256"] for row in rows))
 
     def test_identity_mismatch_fails_before_measurement(self):
+        real_read_bytes = Path.read_bytes
+
+        def substituted_read(path):
+            if path == admission.ROOT / "beginsWith.json":
+                return real_read_bytes(path) + b" "
+            return real_read_bytes(path)
+
         with patch.object(admission, "measure") as measure:
-            report = admission.admit_and_measure(admission.ROOT / "missing")
+            with patch.object(Path, "read_bytes", substituted_read):
+                report = admission.admit_and_measure()
         self.assertEqual(report["status"], "not_admitted")
-        self.assertIn("beginsWith.json", report["reason"])
+        self.assertIn("beginsWith", report["reason"])
         self.assertIsNone(report["results"])
         measure.assert_not_called()
 

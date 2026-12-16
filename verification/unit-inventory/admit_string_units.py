@@ -12,9 +12,8 @@ NAMES = ("beginsWith", "streq", "strmatch", "within", "unconditionalMatch")
 SAFE = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ")
 
 
-def admit_and_measure(root=ROOT):
+def admit_and_measure():
     """Admit all and only the named complete files; never partially measure."""
-    root = Path(root)
     snapshots = {}
     manifest = {}
     try:
@@ -30,7 +29,7 @@ def admit_and_measure(root=ROOT):
                     raise ValueError(f"release member absent: {name}")
                 release_members[name] = member.read()
         for name in NAMES:
-            path = root / f"{name}.json"
+            path = ROOT / f"{name}.json"
             raw = path.read_bytes()
             if raw != release_members[name]:
                 raise ValueError(f"installed source differs from release member: {name}")
