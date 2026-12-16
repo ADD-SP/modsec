@@ -280,6 +280,29 @@ fn negated_regex_selected_tx_retains_the_last_candidate_match_context() {
 }
 
 #[test]
+fn negated_selected_and_literal_tx_metadata_controls_and_fresh_transactions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9273,phase:1,pass,nolog,setvar:TX.fruit_apple=APPLE\"\n",
+            "SecRule TX:/^fruit_apple$/ \"!@streq PEAR\" \"id:9274,phase:1,pass,log,msg:'selected-single',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+            "SecRule TX:fruit_apple \"!@streq PEAR\" \"id:9275,phase:1,pass,log,msg:'literal-single',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+            "SecRule TX:/^fruit_absent$/ \"@streq PEAR\" \"id:9276,phase:1,pass,log,msg:'selected-no-hit'\"\n",
+        ))
+        .unwrap();
+
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 2, "no-hit selector must not log");
+        assert_eq!(tx.messages()[0].rule_id, 9274);
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("TX:fruit_apple|APPLE"));
+        assert_eq!(tx.messages()[1].rule_id, 9275);
+        assert_eq!(tx.messages()[1].logdata.as_deref(), Some("TX:fruit_apple|APPLE"));
+    }
+}
+
+#[test]
 fn pattern_selected_empty_tx_member_is_distinct_from_absent_selector() {
     let empty = Engine
         .load("SecRuleEngine On\nSecRule TX:/^fruit_empty$/ \"@streq %{TX.not_present}\" \"id:9268,phase:1,deny,status:427\"\n")
