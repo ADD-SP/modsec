@@ -64,3 +64,48 @@ fn unknown_action_still_rejected_and_mixed_case_flag_operand_rejected() {
         assert!(Engine.load(source).is_err());
     }
 }
+
+#[derive(Debug, Clone, Default)]
+struct LogEvents(std::sync::Arc<std::sync::Mutex<Vec<(u64, u8, &'static str)>>>);
+impl modsec::Observer for LogEvents {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_message(&self, event: modsec::MessageObservation<'_>) {
+        self.0
+            .lock()
+            .unwrap()
+            .push((event.transaction_id, event.phase, "retained"));
+    }
+    fn on_log_delivery(&self, event: modsec::LogDeliveryObservation<'_>) {
+        self.0
+            .lock()
+            .unwrap()
+            .push((event.transaction_id, event.phase, "delivery"));
+    }
+}
+
+#[test]
+fn fresh_put_patch_put_transactions_retain_and_deliver_only_hits() {
+    let events = LogEvents::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD @streq PUT \"id:178740,phase:1,pass,LoG,msg:'lychee',logdata:'crate=apple'\"\n",
+    )).unwrap().with_phase_observer(events.clone());
+    let mut outcomes = Vec::new();
+    for method in ["PUT", "PATCH", "PUT"] {
+        let mut tx = rules.transaction(Request::new(method));
+        let id = tx.observer_transaction_id();
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let expected = method == "PUT";
+        assert_eq!(tx.messages().len(), usize::from(expected));
+        if expected {
+            assert_eq!(tx.messages()[0].message.as_deref(), Some("lychee"));
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some("crate=apple"));
+            assert!(events.0.lock().unwrap().contains(&(id, 1, "retained")));
+            assert!(events.0.lock().unwrap().contains(&(id, 1, "delivery")));
+        } else {
+            assert!(!events.0.lock().unwrap().iter().any(|e| e.0 == id));
+        }
+        outcomes.push(expected);
+    }
+    assert_eq!(outcomes, [true, false, true]);
+}
