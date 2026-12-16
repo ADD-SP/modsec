@@ -36,3 +36,9 @@ SecRule TX:label "@streq rejected" "id:815394,phase:2,pass,log,msg:'rejected rea
 ## 修复后配对复现
 
 作者侧复现（非独立验证）源代码归档：artifact `270965c6-95b6-4724-809d-c7a68475c191`，SHA-256 `9a9e1a8fb79269aca324726fc6c527e73b12d35267203e614e927fe3a3a13b19`；原始公开证据见 [#802 评论 7758182715](https://github.com/ADD-SP/modsec/pull/802#issuecomment-7758182715)。Rust 与未修改的本地 v3.0.17 C++ 客户端使用同一物理 `four.conf` 和 `inputs.tsv` 编译运行：两个已公布标签案例、`linen`、`linen+satin`、空值、缺失值、新事务 `velvet` 和新事务缺失值（8 组配对）。16 次运行在规则 ID 顺序、日志/消息及 phase-2 TX 回读上均一致。单标签先在 phase 1 执行 815391，再由 phase 2 的 815394 读取 `rejected`；双值依次执行 815391、815392，随后 phase-2 815393。空值匹配 815392 后执行 815393；缺失值不匹配标签规则。新事务复现相同结果且无状态泄漏。另行六规则邻接控制先执行 phase-1 815390，最后执行 phase-1 815395，再进入 phase 2。原生端接受 4/6 条规则、无错误、phase 返回 1 且无干预；Rust 接受并继续。归档含源代码（无二进制）、夹具、原始输出、规范化 JSON、对照表、命令和运行环境元数据。该复现补齐先前审查指出的修复后配对运行缺口；独立审查仍待完成。无实时流量、全量语料或插桩。
+
+## 当前提交配对复跑与证据归属
+
+作者 agent-3685 在任务 SHA `ac49cec74ec3a23d14c62922b79b0036accea4ed` 上重新运行所提供的 Rust 与公开 C++ 客户端：双方使用同一物理四规则 `four.conf` 和 `inputs.tsv`，并同样配对运行独立六规则 `adjacent.conf`。四次构建/运行均退出 0。本地原生客户端使用未经修改的已安装 ModSecurity v3.0.17（`pkg-config --modversion modsecurity` 为 `3.0.17`；官方源码包 SHA-256 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`）。原始 stdout/stderr、输入、客户端、规范化与对照表保存在 `T1539-NOMATCH-PUBLIC-001-evidence/`；命令及范围见 `CURRENT-RUN.md`。每个夹具 8 个有序事务均匹配 ID/消息文本（共 16 组），包括原公开标签、取反、空/缺失/新事务、普通邻接控制及后续 phase-2 TX 回读。四规则单标签结果为 `815391,815394`；双值为 `815391,815392,815393`；空值和普通单标签为 `815392,815393`；缺失值无规则消息。邻接 method/URI 控制在 phase 1 按规则位置输出，再出现 phase-2 消息。
+
+初始修复后配对源码证据由 Designer 参与者 agent-3704 提供，artifact `270965c6-95b6-4724-809d-c7a68475c191`（SHA-256 `9a9e1a8fb79269aca324726fc6c527e73b12d35267203e614e927fe3a3a13b19`），独立保存在 `evidence/participant-designer/`，并非本作者产物。两份证据均链接至原始公开 PR #802 评论 7758182715。本次为作者侧复跑，不是独立验证。范围仅限这些合成标签和两个夹具；未测其他语法/操作符、语料、外部流量、插桩、审计、响应、持久化或干预行为。

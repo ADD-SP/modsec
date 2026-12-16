@@ -1,0 +1,37 @@
+/tmp/t1546-pair/evidence/native.cpp: In function ‘std::string decode(const std::string&)’:
+/tmp/t1546-pair/evidence/native.cpp:14:25: error: ‘tx’ was not declared in this scope; did you mean ‘tm’?
+   14 |             bool active=tx.intervention(&intervention);
+      |                         ^~
+      |                         tm
+/tmp/t1546-pair/evidence/native.cpp:15:46: error: ‘phase’ was not declared in this scope
+   15 |             std::cout << "INTERVENTION\t" << phase << '\t' << active << '\t' << intervention.status << '\t' << intervention.disruptive << '\n';
+      |                                              ^~~~~
+/tmp/t1546-pair/evidence/native.cpp:15:143: error: expected ‘)’ before ‘;’ token
+   15 |             std::cout << "INTERVENTION\t" << phase << '\t' << active << '\t' << intervention.status << '\t' << intervention.disruptive << '\n';
+      |                                                                                                                                               ^
+      |                                                                                                                                               )
+/tmp/t1546-pair/evidence/native.cpp:13:9: note: to match this ‘(’
+   13 |     for (modsecurity::ModSecurityIntervention intervention{};
+      |         ^
+/tmp/t1546-pair/evidence/native.cpp:13:5: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+   13 |     for (modsecurity::ModSecurityIntervention intervention{};
+      |     ^~~
+/tmp/t1546-pair/evidence/native.cpp:16:13: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+   16 |             modsecurity::intervention::free(&intervention);
+      |             ^~~~~~~~~~~
+/tmp/t1546-pair/evidence/native.cpp:16:46: error: ‘intervention’ was not declared in this scope; did you mean ‘modsecurity::intervention’?
+   16 |             modsecurity::intervention::free(&intervention);
+      |                                              ^~~~~~~~~~~~
+      |                                              modsecurity::intervention
+In file included from /usr/local/include/modsecurity/modsecurity.h:84,
+                 from /tmp/t1546-pair/evidence/native.cpp:1:
+/usr/local/include/modsecurity/intervention.h:32:11: note: ‘modsecurity::intervention’ declared here
+   32 | namespace intervention {
+      |           ^~~~~~~~~~~~
+/tmp/t1546-pair/evidence/native.cpp:17:25: warning: value computed is not used [-Wunused-value]
+   17 |             size_t i=0;i<s.size();i+=2) out.push_back(static_cast<char>(std::stoul(s.substr(i,2),nullptr,16)));
+      |                        ~^~~~~~~~~
+/tmp/t1546-pair/evidence/native.cpp:17:39: error: expected ‘;’ before ‘)’ token
+   17 |             size_t i=0;i<s.size();i+=2) out.push_back(static_cast<char>(std::stoul(s.substr(i,2),nullptr,16)));
+      |                                       ^
+      |                                       ;
