@@ -1499,6 +1499,60 @@ pub struct FinalizedAuditRecord<'a> {
     /// Whether the logging phase has finalized eligibility.
     pub logging_processed: bool,
 }
+
+/// Caller-supplied framing context for the bounded native-text serializer.
+/// `transaction_id` is rendered as ASCII and `boundary` must be a nonempty
+/// printable ASCII token (no whitespace or delimiter dashes).
+///
+/// The serializer is opt-in; the host supplies framing values and receives
+/// bytes directly. This example emits only the current A/Z subset after an
+/// eligible transaction has reached logging finalization:
+///
+/// ```
+/// use modsec::{AuditTextContext, Engine, Request};
+///
+/// let rules = Engine.load(r#"
+/// SecAuditEngine On
+/// SecAuditLogType Serial
+/// SecAuditLog /synthetic/audit.log
+/// SecAuditLogParts AZ
+/// SecRuleEngine On
+/// SecAction "id:991,phase:1,auditlog,pass"
+/// "#).unwrap();
+/// let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+/// tx.process_request_headers().unwrap();
+/// tx.process_logging().unwrap();
+/// let bytes = tx.serialize_audit_text(AuditTextContext {
+///     transaction_id: "fruit-tx-1",
+///     boundary: "fruit-boundary",
+///     timestamp: "20261216-120000",
+/// }).unwrap().expect("eligible audit record");
+/// assert!(bytes.windows(4).any(|part| part == b"-A--"));
+/// assert!(bytes.ends_with(b"--fruit-boundary-Z--\n"));
+/// ```
+///
+/// This narrow API does not provide complete ModSecurity v3 audit-format
+/// compatibility; sections other than A and Z fail explicitly.
+#[derive(Debug, Clone, Copy)]
+pub struct AuditTextContext<'a> {
+    pub transaction_id: &'a str,
+    pub boundary: &'a str,
+    /// Timestamp in the ordinary audit header's `YYYYMMDD-HHMMSS` form.
+    pub timestamp: &'a str,
+}
+
+/// Failure to serialize the intentionally narrow A/Z-only audit format.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditTextError {
+    InvalidContext,
+    UnsupportedSection(AuditLogPart),
+}
+impl fmt::Display for AuditTextError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "audit text serialization failed: {self:?}")
+    }
+}
+impl Error for AuditTextError {}
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
@@ -2314,6 +2368,128 @@ impl Engine {
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
         self.load_sources_internal(units, config, None)
+    }
+
+    /// Compile ordinary configuration source units in order, composing their
+    /// phase-one `SecDefaultAction` transformation lists. Each unit may contain
+    /// at most one default, restricted to `phase:1,pass,log` and `t:lowercase`,
+    /// `t:uppercase`, `t:trim`, or `t:hexEncode`. The listed transformations
+    /// are concatenated in source-unit and declaration order and applied to
+    /// rules without explicit transformations. All other directives and rules
+    /// are parsed and compiled normally; this is not a general emulation of
+    /// repeated native ruleset loading. Includes are not expanded.
+    ///
+    /// Ordinary [`Engine::load_sources`] keeps combined-stream semantics,
+    /// including duplicate-default errors. This opt-in route only changes the
+    /// supported defaults; duplicate rule IDs and all other parser/compiler
+    /// behavior remain errors as usual.
+    pub fn load_sources_composed(
+        &self,
+        units: &[ConfigSource<'_>],
+    ) -> Result<RuleSet, SourceError> {
+        self.load_sources_composed_with_config(units, &EngineConfig::default())
+    }
+
+    /// Configured variant of [`Engine::load_sources_composed`].
+    pub fn load_sources_composed_with_config(
+        &self,
+        units: &[ConfigSource<'_>],
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let mut transforms = Vec::new();
+        let mut rewritten = Vec::with_capacity(units.len());
+        let mut origin = None;
+        let mut origin_unit = None;
+        let mut origin_line = None;
+        for unit in units {
+            let mut kept = Vec::new();
+            let mut seen = false;
+            for (index, line) in unit.text.lines().enumerate() {
+                if line
+                    .trim()
+                    .to_ascii_lowercase()
+                    .starts_with("secdefaultaction")
+                {
+                    if std::mem::replace(&mut seen, true) {
+                        return Err(SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "only one SecDefaultAction per source unit is supported",
+                            ),
+                        });
+                    }
+                    let body = line
+                        .trim()
+                        .get("SecDefaultAction".len()..)
+                        .unwrap_or("")
+                        .trim();
+                    let (default, metadata) =
+                        crate::defaults::lower_with_metadata(body).map_err(|error| {
+                            SourceError::RuleAt {
+                                path: unit.path.clone(),
+                                source: LoadError::new(index + 1, error.to_string()),
+                            }
+                        })?;
+                    if default.phase != crate::defaults::Phase::RequestHeaders
+                        || default.disruptive != crate::defaults::DisruptiveAction::Pass
+                        || !default.log
+                        || default.audit_log
+                        || default.status != 403
+                        || metadata.message.is_some()
+                        || metadata.logdata.is_some()
+                        || !metadata.tags.is_empty()
+                        || !metadata.setvars.is_empty()
+                        || metadata.severity.is_some()
+                        || default.transformations.iter().any(|name| {
+                            !matches!(
+                                name.as_str(),
+                                "lowercase" | "uppercase" | "trim" | "hexEncode"
+                            )
+                        })
+                    {
+                        return Err(SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "composed defaults support only phase:1, pass, log, and lowercase/uppercase/trim/hexEncode transformations",
+                            ),
+                        });
+                    }
+                    if origin.is_none() {
+                        origin = Some(unit.path.clone());
+                        origin_unit = Some(rewritten.len());
+                        origin_line = Some(index);
+                    }
+                    transforms.extend(default.transformations);
+                    kept.push(String::new());
+                } else {
+                    kept.push(line.to_owned());
+                }
+            }
+            rewritten.push((unit.path.clone(), kept.join("\n")));
+        }
+        if let Some(path) = origin {
+            let mut default = String::from("SecDefaultAction \"phase:1,pass,log");
+            for transform in transforms {
+                default.push_str(",t:");
+                default.push_str(&transform);
+            }
+            default.push('\"');
+            if let (Some(unit), Some(line)) = (origin_unit, origin_line) {
+                let physical: Vec<_> = rewritten[unit].1.split('\n').map(str::to_owned).collect();
+                let mut physical = physical;
+                physical[line] = default;
+                rewritten[unit].1 = physical.join("\n");
+            } else {
+                rewritten.push((path, default));
+            }
+        }
+        let sources: Vec<_> = rewritten
+            .iter()
+            .map(|(path, text)| ConfigSource::new(path, text))
+            .collect();
+        self.load_sources_internal(&sources, config, None)
     }
 
     /// Compile sources and return receipts for successful phrase-file reads.
@@ -3566,6 +3742,38 @@ impl Engine {
                     starts_in_same_file
                         .then(|| terminal_suffix(&terminal.source, terminal.bytes.end))
                         .flatten()
+                        .map(|mut suffix| {
+                            // Include expansion retains an empty origin record for
+                            // each directive. Native's terminal scanner observes
+                            // that directive's physical line ending after the
+                            // included document's own terminal bytes.
+                            let terminal_index = source_map
+                                .position(logical.content_end_byte())
+                                .ok()
+                                .map(|position| position.line.saturating_sub(1));
+                            if let Some(prior) =
+                                terminal_index.and_then(|index| origins.get(..index))
+                            {
+                                for parent in prior.iter().rev().filter(|line| {
+                                    line.text.is_empty() && line.path != terminal.path
+                                }) {
+                                    let end = parent.bytes.end;
+                                    let after =
+                                        end + usize::from(
+                                            parent.source.as_bytes().get(end) == Some(&b'\r'),
+                                        ) + usize::from(
+                                            parent.source.as_bytes().get(
+                                                end + usize::from(
+                                                    parent.source.as_bytes().get(end)
+                                                        == Some(&b'\r'),
+                                                ),
+                                            ) == Some(&b'\n'),
+                                        );
+                                    suffix.push_str(parent.source.get(end..after).unwrap_or(""));
+                                }
+                            }
+                            suffix
+                        })
                 })
             } else {
                 terminal_suffix(source, logical.content_end_byte())
@@ -4588,6 +4796,64 @@ impl<'s, 'r> Transaction<'s, 'r> {
         })
     }
 
+    /// Serialize the selected record as in-memory bytes, without routing or I/O.
+    /// This first increment supports only selected A/Z framing and the caller's
+    /// timestamp/transaction association; any other selected part is an explicit
+    /// error. Invoke after logging finalization. It deliberately does not claim
+    /// the complete v3 serial A-section metadata layout. Context identifiers
+    /// and boundary are limited to 128 ASCII graphic bytes each, bounding
+    /// context-derived output allocation (apart from engine facts).
+    pub fn serialize_audit_text(
+        &self,
+        context: AuditTextContext<'_>,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        // This initial serializer contract excludes transactions for which the
+        // request-header phase already requested host intervention. Audit
+        // selection alone does not make an intervened transaction eligible.
+        if self.request_headers_intervened || self.processing_failed {
+            return Ok(None);
+        }
+        let Some(facts) = self.finalized_audit_record() else {
+            return Ok(None);
+        };
+        let valid_id =
+            |s: &str| !s.is_empty() && s.len() <= 128 && s.bytes().all(|b| b.is_ascii_graphic());
+        let valid_boundary = valid_id(context.boundary) && !context.boundary.contains("--");
+        if !valid_boundary
+            || !valid_id(context.transaction_id)
+            || context.timestamp.len() != 15
+            || !context.timestamp.bytes().enumerate().all(|(i, b)| {
+                if i == 8 {
+                    b == b'-'
+                } else {
+                    b.is_ascii_digit()
+                }
+            })
+        {
+            return Err(AuditTextError::InvalidContext);
+        }
+        if let Some(part) = facts
+            .sections
+            .iter()
+            .map(|s| s.part)
+            .find(|p| !matches!(p, AuditLogPart::A | AuditLogPart::Z))
+        {
+            return Err(AuditTextError::UnsupportedSection(part));
+        }
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"--");
+        bytes.extend_from_slice(context.boundary.as_bytes());
+        bytes.extend_from_slice(b"-A--\n");
+        bytes.extend_from_slice(context.timestamp.as_bytes());
+        bytes.push(b' ');
+        bytes.extend_from_slice(context.transaction_id.as_bytes());
+        bytes.push(b'\n');
+        bytes.extend_from_slice(b"--");
+        bytes.extend_from_slice(context.boundary.as_bytes());
+        bytes.extend_from_slice(b"-Z--\n");
+        Ok(Some(bytes))
+    }
+
     /// Synchronously hand selected engine facts to a host sink. Returns `None`
     /// until logging finalized an eligible decision or when no destination is configured.
     /// The borrowed view is valid only during this call (and while this transaction
@@ -4841,6 +5107,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// # Errors
     /// Returns [`TransactionReadError::UnsupportedSelector`] for other selectors.
+    /// Bare `TX` returns every currently assigned label as keyed values in
+    /// normalized ASCII case-insensitive key order. Keys are lowercase normalized
+    /// bytes; overwriting a key replaces its value. Keyed `TX:name` remains an
+    /// unkeyed single-value lookup.
     /// A supported but unavailable selector returns `None`; an available empty
     /// collection returns `Some(vec![])`. Response headers are available only
     /// after response headers have been attached; `RESPONSE_CONTENT_TYPE`
@@ -4861,6 +5131,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// let tx = rules.transaction(Request::new("GET").with_arguments(&args));
     /// let values = tx.readback(b"ARGS:q")?.unwrap();
     /// assert_eq!(values[0].bytes.as_ref(), b"fruit");
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.tx_set("Fruit", b"apple")?;
+    /// tx.tx_set("fruit", &[0xff, 0])?;
+    /// let all = tx.readback(b"TX")?.unwrap();
+    /// assert_eq!(all.len(), 1);
+    /// assert_eq!(all[0].key, Some(b"fruit".as_slice()));
+    /// assert_eq!(all[0].bytes.as_ref(), &[0xff, 0]);
     /// let headers = [modsec::Header { name: b"X-Fruit", value: b"pear" }];
     /// let tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
     /// assert_eq!(tx.readback(b"RESPONSE_HEADERS:x-fruit")?.unwrap()[0].bytes.as_ref(), b"pear");
@@ -4914,12 +5191,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 bytes: std::borrow::Cow::Borrowed(value),
             }]));
         }
-        if upper == b"TX" || upper.starts_with(b"TX:") {
-            let key = if upper == b"TX" {
-                b"".as_slice()
-            } else {
-                &selector[3..]
-            };
+        if upper == b"TX" {
+            return Ok(Some(
+                self.state
+                    .entries()
+                    .map(|(name, bytes)| VariableValue {
+                        key: Some(name.as_bytes()),
+                        bytes: std::borrow::Cow::Borrowed(bytes),
+                    })
+                    .collect(),
+            ));
+        }
+        if upper.starts_with(b"TX:") {
+            let key = &selector[3..];
             let name = std::str::from_utf8(key)
                 .map_err(|_| TransactionReadError::UnsupportedSelector(selector.to_vec()))?;
             let value = self

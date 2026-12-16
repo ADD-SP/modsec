@@ -2,13 +2,42 @@
 import unittest
 import sys
 import glob
+import hashlib
+import json
+import tempfile
 from pathlib import Path
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paired_transforms import CASES, paired_report, run_adapter
+import project_outcomes
+from replay_transformations import replay_entry
 
 
 class PairedTransformTests(unittest.TestCase):
+    def test_actual_producer_projection_and_paired_report_vertical_kat(self):
+        case = {"type": "tfn", "name": "lowercase", "input": "ApPlE", "output": "apple"}
+        source_bytes = (json.dumps([case], separators=(",", ":")) + "\n").encode()
+        digest = hashlib.sha256(source_bytes).hexdigest()
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory(dir=root) as tmp:
+            source = Path(tmp) / "synthetic-fruit.json"
+            source.write_bytes(source_bytes)
+            relative = source.relative_to(root).as_posix()
+            producer = replay_entry({"source": relative, "source_path": relative,
+                                     "ordinal": 0, "case": case}, run_adapter)
+            discovery = {"cases": [{"category": "transformations", "source": relative,
+                "ordinal": 0, "sha256": digest, "case": case}]}
+            projected = project_outcomes.project(discovery, [producer])[0]
+            self.assertEqual(projected["status"], "comparable")
+            self.assertEqual(projected["measured_output_hex"], b"apple".hex())
+            self.assertTrue(projected["actual_equality"])
+            # The existing paired native/Rust producer path independently
+            # confirms the same ordinary synthetic lowercase behavior.
+            paired = paired_report()
+            self.assertTrue(any(row["actuals_equal"] is True and
+                row["native"]["actual_hex"] == b"apple".hex() and
+                row["rust"]["actual_hex"] == b"apple".hex() for row in paired["rows"]))
+
     def test_same_fixed_inputs_produce_measured_bytes_including_empty(self):
         report = paired_report()
         rows = report["rows"]

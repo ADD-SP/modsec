@@ -2,7 +2,7 @@
 import unittest
 
 from paired_report import paired_report
-from producer_conversion import convert_native, convert_rust, discover_source
+from producer_conversion import bind_load_observations, convert_native, convert_rust, discover_source
 from test_paired_report import inventory
 
 
@@ -17,15 +17,16 @@ def bind_synthetic_load_receipts(rows, inv):
     """
     stages = inv["files"][0]["tests"][0]["stages"]
     profile = {"logical_profile": "fruit", "sha256": "fruit-profile"}
+    observations = []
     for row in rows:
         producer = row["producer"]
         declaration = stages[row["stage_ordinal"]]["load_identity"][producer]
-        row["transaction_association"] = {
-            "load_instance": declaration["load_instance"],
-            "profile_identity": profile,
+        observations.append({"path": row["path"], "sha256": row["sha256"], "ordinal": row["ordinal"],
+            "stage_ordinal": row["stage_ordinal"], "producer": producer,
+            "load_instance": declaration["load_instance"], "profile_identity": profile,
             "startup_observations": [["ENGINE_STATE", "On"]],
-        }
-    return rows
+            **({"registration_observation": [["log_callback", "registered"]]} if producer == "native" else {})})
+    return bind_load_observations(rows, observations)
 
 
 def native(ids):
@@ -64,6 +65,52 @@ def native_current(ids):
 
 
 class ProducerConversionTests(unittest.TestCase):
+    def test_external_load_binding_is_positioned_fail_closed_and_keeps_legacy_unknown(self):
+        inv = inventory()
+        inv["files"][0]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
+        rows = convert_rust(rust([[41], [42]]), discover_source(inv, "fruit.yaml", 0))
+        self.assertNotIn("startup_observations", rows[0])
+        bound = bind_synthetic_load_receipts(rows, inv)
+        self.assertEqual([r["stage_ordinal"] for r in bound], [0, 1])
+        self.assertEqual([r["actual_ordered_ids"] for r in bound], [[41], [42]])
+        observations = []
+        for row in rows:
+            observations.append({"path": row["path"], "sha256": row["sha256"], "ordinal": row["ordinal"],
+                "stage_ordinal": row["stage_ordinal"], "producer": "rust", "load_instance": "same-label",
+                "profile_identity": {"logical_profile": "fruit", "sha256": "fruit-profile"},
+                "startup_observations": [["ENGINE_STATE", "On"]]})
+        with self.assertRaises(ValueError): bind_load_observations(rows, observations[:1])
+        with self.assertRaises(ValueError): bind_load_observations(rows, observations + [observations[0]])
+        shifted = [dict(x, stage_ordinal=x["stage_ordinal"] + 1) for x in observations]
+        with self.assertRaises(ValueError): bind_load_observations(rows, shifted)
+
+    def test_separate_declared_load_input_is_bound_by_full_stage_position(self):
+        inv = inventory()
+        inv["files"][0]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
+        declarations = {"entries": []}
+        for stage in range(2):
+            declarations["entries"].append({
+                "path": "fruit.yaml", "sha256": SOURCE["sha256"], "ordinal": 0,
+                "stage_ordinal": stage,
+                "producers": {p: {"load_instance": f"{p}:fruit:load-0",
+                    "profile_identity": {"logical_profile": "fruit", "sha256": "fruit-profile"}}
+                    for p in ("native", "rust")}})
+        n = bind_synthetic_load_receipts(convert_native(native([[41], [42]]), SOURCE), inv)
+        r = bind_synthetic_load_receipts(convert_rust(rust([[41], [42]]), SOURCE), inv)
+        for stage in inv["files"][0]["tests"][0]["stages"]:
+            stage.pop("load_identity", None)
+        report = paired_report(inv, n, r, load_declarations=declarations)
+        self.assertEqual([x["actual_ids_comparison"] for x in report["rows"]], ["equal", "equal"])
+        shifted = {"entries": declarations["entries"][:1]}
+        rejected = paired_report(inv, n, r, load_declarations=shifted)
+        self.assertEqual([x["actual_ids_comparison"] for x in rejected["rows"]],
+                         ["equal", "unavailable"])
+        duplicate = {"entries": declarations["entries"] + [declarations["entries"][0]]}
+        rejected = paired_report(inv, n, r, load_declarations=duplicate)
+        self.assertEqual(rejected["rows"][0]["native"][0]["observation_status"], "load_evidence_unavailable")
+
     def test_native_and_rust_measured_outputs_join_end_to_end(self):
         # Replace expected source digest with the explicitly discovered binding.
         inv = inventory()
@@ -97,9 +144,57 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(report["rows"][1]["actual_ids_comparison"], "different")
         self.assertEqual([p["disposition"] for p in report["rows"][0]["native"][0]["assertions"]], ["failed", "failed"])
 
+    def test_current_native_conversion_then_pair_report_preserves_stage_labels_and_receipt_mismatch(self):
+        inv = inventory()
+        inv["files"][0]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["stages"][0]["load_identity"]["native"] = {
+            "load_instance": "native:fruit:load-0",
+            "profile_identity": {"logical_profile": "fruit", "sha256": "fruit-profile"}}
+        rows = convert_native(native_current([[41, 41], [42, 42]]), SOURCE)
+        # Bind only the caller-provided effective-load receipt; measured startup
+        # observations remain those emitted by conversion and must agree.
+        for row in rows:
+            row["transaction_association"] = {
+                "load_instance": "native:fruit:load-0",
+                "profile_identity": {"logical_profile": "fruit", "sha256": "fruit-profile"},
+                "startup_observations": row["startup_observations"]}
+        report = paired_report(inv, rows, [])
+        self.assertEqual([row["actual_ordered_ids"] for row in rows], [[41, 41], [42, 42]])
+        self.assertEqual(report["rows"][0]["native"][0]["assertions"][0]["disposition"], "passed")
+        # A receipt altered after observation cannot produce a complete pair or
+        # a passing assertion, even though both stages have the same label shape.
+        rows[1]["transaction_association"]["startup_observations"] = [["ENGINE_STATE", "Disabled"]]
+        negative = paired_report(inv, rows, [])
+        self.assertEqual(negative["rows"][1]["native"][0]["observation_status"], "load_identity_mismatch")
+        self.assertEqual(negative["rows"][1]["native"][0]["assertions"], [])
+        self.assertEqual(negative["rows"][1]["actual_ids_comparison"], "unavailable")
+
+    def test_late_startup_transcript_cannot_reach_paired_report_as_complete(self):
+        inv = inventory()
+        inv["files"][0]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
+        good = native_current([[41, 41], [42]])
+        startup = ("TX\t1\tnative.m_id\tfruit1\t2f\n"
+                   "ENGINE_STATE\t1\tinitial\tnative.getRuleEngineState\t1\tEnabled\n"
+                   "BIND\t1\tinitial\tnative.getRuleEngineState\tfruit1\t1\tEnabled\n")
+        malformed = good.replace(startup, "") + startup
+        # The converter rejects the contradictory event chronology. Treating
+        # rejection as absent native evidence leaves both comparisons unavailable.
+        with self.assertRaises(ValueError):
+            convert_native(malformed, SOURCE)
+        rust_rows = bind_synthetic_load_receipts(convert_rust(rust([[41, 41], [42]]), SOURCE), inv)
+        report = paired_report(inv, [], rust_rows)
+        self.assertEqual(report["run_status"], "incomplete")
+        self.assertEqual([row["actual_ids_comparison"] for row in report["rows"]],
+                         ["unavailable", "unavailable"])
+        self.assertTrue(all(not row["native"] for row in report["rows"]))
+
     def test_native_current_emissions_and_association_rejections(self):
         rows=convert_native(native_current([[41], []]), SOURCE)
         self.assertEqual([r["actual_ordered_ids"] for r in rows], [[41], []])
+        self.assertEqual(rows[0]["startup_observations"],
+                         [["ENGINE_STATE", "Enabled"], ["BOUND_ENGINE_STATE", "Enabled"]])
         callback = native_current([[41]]).replace("load\t0\n", "load\t0\nlog\t41\tphase=1\ttx=fruit1\tbytes=6672756974\n")
         row = convert_native(callback, SOURCE)[0]
         self.assertEqual(row["callback_logs"], [{"rule_id":41,"phase":1,"transaction_id":"fruit1","message_hex":"6672756974"}])
@@ -118,6 +213,45 @@ class ProducerConversionTests(unittest.TestCase):
                     good + good[good.index("BOUND\t1\tHEADERS"):good.index("BOUND\t1\tHEADERS")+good[good.index("BOUND\t1\tHEADERS"):].index("\n")+1],
                     good + good[good.index("request\t0"):good.index("request\t0")+good[good.index("request\t0"):].index("\n")+1]):
             with self.assertRaises(ValueError): convert_native(bad, SOURCE)
+
+        # Phase records must remain attached to the invocation chronology, not
+        # merely form a complete set that can be reordered after conversion.
+        phase_uri = "PHASE\t1\tnative.m_id\tfruit1\tURI\t0\n"
+        phase_conn = "PHASE\t1\tnative.m_id\tfruit1\tCONNECTION\t0\n"
+        with self.assertRaises(ValueError):
+            convert_native(good.replace(phase_conn + phase_uri, phase_uri + phase_conn), SOURCE)
+        retain = "RETAIN\t1\tLOGGING\tnative.RuleMessage.m_transaction.m_id\tfruit1\t41\t1\t66\n"
+        with self.assertRaises(ValueError):
+            convert_native(good.replace(retain, "") + retain, SOURCE)
+        startup = "TX\t1\tnative.m_id\tfruit1\t2f\nENGINE_STATE\t1\tinitial\tnative.getRuleEngineState\t1\tEnabled\nBIND\t1\tinitial\tnative.getRuleEngineState\tfruit1\t1\tEnabled\n"
+        moved_startup = good.replace(startup, "") + startup
+        duplicated_startup = good.replace(startup, "") + startup + startup
+        header = "BOUND\t1\tHEADERS\tnative.m_id\tfruit1\t0\tintervention=0\tstatus=0\n"
+        early_header = good.replace(header, "").replace("TX\t1\tnative.m_id", header + "TX\t1\tnative.m_id")
+        for malformed in (moved_startup, duplicated_startup, early_header):
+            with self.assertRaises(ValueError):
+                convert_native(malformed, SOURCE)
+
+    def test_retained_message_bytes_are_preserved_as_distinct_channel(self):
+        raw = native_current([[41, 41], [41]])
+        raw = raw.replace("\t41\t1\t66\n", "\t41\t1\t00ff\n", 1)
+        rows = convert_native(raw, SOURCE)
+        self.assertEqual(rows[0]["actual_ordered_ids"], [41, 41])
+        self.assertEqual(rows[0]["stored_messages"][0], {
+            "rule_id": 41, "transaction_id": "fruit1", "phase": 1, "message_hex": "00ff"})
+        self.assertEqual(rows[0]["stored_messages"][1]["message_hex"], "66")
+        self.assertEqual(rows[1]["stored_messages"][0]["transaction_id"], "fruit2")
+        callback = raw.replace("load\t0\n", "load\t0\nlog\t41\tphase=1\ttx=fruit1\tbytes=aa\n")
+        self.assertEqual(convert_native(callback, SOURCE)[0]["callback_logs"][0]["message_hex"], "aa")
+        self.assertNotEqual(convert_native(callback, SOURCE)[0]["stored_messages"][0]["message_hex"], "aa")
+        # Empty stored bytes are valid; malformed hex and mutated identity/phase are not.
+        empty = raw.replace("\t41\t1\t66\n", "\t41\t1\t\n", 1)
+        self.assertEqual(convert_native(empty, SOURCE)[0]["stored_messages"][1]["message_hex"], "")
+        for bad in (raw.replace("\t41\t1\t00ff", "\t41\t1\t0gff"),
+                    raw.replace("fruit1\t41\t1", "wrong\t41\t1"),
+                    raw.replace("\t41\t1\t00ff", "\t41\t-1\t00ff")):
+            with self.assertRaises(ValueError):
+                convert_native(bad, SOURCE)
 
     def test_rejects_truncated_or_malformed_native_and_rust_framing(self):
         for transcript in (native([[41]]).rstrip("\n"), "log_callback\tregistered\nload\t0\nstage\tx\tresult=0\n"):

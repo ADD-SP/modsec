@@ -1,0 +1,1 @@
+PASS: 175 configurations; 1400 complete transactions; all 5 phase returns; fresh state; interventions; ordered callback/retained messages; selected TX/log/control and repeat assertions.
