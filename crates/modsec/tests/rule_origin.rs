@@ -255,6 +255,40 @@ mod terminal_tag_text_matrix {
     }
 
     #[test]
+    fn earlier_complete_tag_prefixes_remain_ordered_before_terminal_literal() {
+        for prefix in ["tag:'apple',", "tag:'apple',tag:'apple',"] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \\\n \"@streq PATCH\" \"id:97603,phase:1,pass,log,{prefix}tag:'basket.note-68!\""
+            );
+            let mut expected: Vec<String> = prefix
+                .matches("tag:'apple'")
+                .map(|_| "apple".to_owned())
+                .collect();
+            expected.push("basket.note-68!\"".to_owned());
+            assert_rule(&source, 97603, &expected);
+        }
+    }
+
+    #[test]
+    fn designer_measured_53_synthetic_configurations_load_from_fresh_source() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../verification/gaps/terminal-tag-literal-001");
+        let manifest = fs::read_to_string(root.join("manifest.txt")).unwrap()
+            + &fs::read_to_string(root.join("supplement-manifest.txt")).unwrap();
+        let mut count = 0;
+        for row in manifest.lines() {
+            let (input, _) = row.split_once('|').unwrap();
+            let case = std::path::Path::new(input).parent().unwrap().file_name().unwrap();
+            let path = root.join("inputs").join(case).join("root.conf");
+            Engine.load_file(&path).unwrap_or_else(|error| {
+                panic!("measured native-accepted fixture {case:?} failed: {error}")
+            });
+            count += 1;
+        }
+        assert_eq!(count, 53);
+    }
+
+    #[test]
     fn nested_file_endings_keep_containing_text_order() {
         let dir = std::env::temp_dir().join(format!(
             "modsec-tag-text-{}",

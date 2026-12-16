@@ -187,19 +187,35 @@ pub(crate) fn parse_terminal_tag<'a>(
         .strip_suffix("\r\n")
         .or_else(|| source.strip_suffix('\n'))
         .unwrap_or(source);
-    let Ok((label_start, label_end, prefix_len)) = actions::terminal_tag(candidate) else {
-        return Ok(None);
-    };
-    let prefix = &candidate[..prefix_len];
-    let mut tag = candidate[label_start..label_end].to_owned();
-    tag.push('"');
-    tag.push_str(physical_ending);
-    let actions = if prefix.is_empty() {
-        Vec::new()
-    } else {
-        parse(prefix)?
-    };
-    Ok(Some((actions, tag)))
+    // PEG repetition cannot backtrack across an earlier complete tag: its
+    // prefix stops at the first `,tag:` even when that candidate is closed.
+    // Try each literal tag boundary in source order; only a candidate whose
+    // suffix is the terminal ordinary unterminated spelling and whose prefix
+    // is a complete ordinary action list is eligible.
+    let mut search_from = 0;
+    while let Some(relative) = candidate[search_from..].find(',') {
+        let start = search_from + relative;
+        let tag_end = start + 5;
+        let is_tag = candidate
+            .get(start + 1..tag_end)
+            .is_some_and(|name| name.eq_ignore_ascii_case("tag:"));
+        if is_tag && candidate.as_bytes().get(tag_end) == Some(&b'\'') {
+            let suffix = &candidate[start..];
+            if let Ok((label_start, label_end, prefix_len)) = actions::terminal_tag(suffix) {
+                let prefix_end = start + prefix_len;
+                let prefix = &candidate[..prefix_end];
+                let parsed_prefix = if prefix.is_empty() { Ok(Vec::new()) } else { parse(prefix) };
+                if let Ok(actions) = parsed_prefix {
+                    let mut tag = suffix[label_start..label_end].to_owned();
+                    tag.push('"');
+                    tag.push_str(physical_ending);
+                    return Ok(Some((actions, tag)));
+                }
+            }
+        }
+        search_from = start + 1;
+    }
+    Ok(None)
 }
 
 #[cfg(test)]
