@@ -1,0 +1,43 @@
+CASE ordered LOAD accepted
+TX 0 GET headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[pear] tags=[default-pear][declared-pear][dup][updated-pear][dup][last]
+TX 1 POST headers=Ok(Continue) logging=Ok(Continue) count=0
+TX 2 GET headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[pear] tags=[default-pear][declared-pear][dup][updated-pear][dup][last]
+CASE empty LOAD rejected
+ERROR line 3: tag requires a non-empty value
+CASE missing LOAD accepted
+TX 0 GET headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple]
+TX 1 POST headers=Ok(Continue) logging=Ok(Continue) count=0
+TX 2 GET headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple]
+CASE before LOAD accepted
+TX 0 GET headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple][pear]
+TX 1 POST headers=Ok(Continue) logging=Ok(Continue) count=0
+TX 2 GET headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple][pear]
+CASE nolog LOAD accepted
+TX 0 GET headers=Ok(Continue) logging=Ok(Continue) count=0
+TX 1 POST headers=Ok(Continue) logging=Ok(Continue) count=0
+TX 2 GET headers=Ok(Continue) logging=Ok(Continue) count=0
+CASE direct_control LOAD accepted
+TX 0 GET headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple]
+TX 1 POST headers=Ok(Continue) logging=Ok(Continue) count=0
+TX 2 GET headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple]
+CASE missing_operand LOAD rejected
+ERROR line 3: tag requires a non-empty value
+CASE empty_actions LOAD rejected
+ERROR line 3: invalid action list at byte 0
+CASE fresh_dynamic LOAD accepted
+TX 0 GET headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[] tags=[declared-GET][updated-GET]
+TX 1 POST headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[] tags=[declared-POST][updated-POST]
+TX 2 GET headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[] tags=[declared-GET][updated-GET]
+CASE empty_missing_target LOAD rejected
+ERROR line 3: tag requires a non-empty value

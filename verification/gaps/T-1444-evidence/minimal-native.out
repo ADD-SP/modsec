@@ -1,0 +1,7 @@
+VERSION ModSecurity v3.0.17 (Linux)
+CASE minimal LOAD 1
+TX 0 GET connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple]
+TX 1 POST connection=1 uri=1 headers=1 logging=1 count=0
+TX 2 GET connection=1 uri=1 headers=1 logging=1 count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple]

@@ -728,6 +728,7 @@ pub(super) fn compile(
                     .map_err(|e| LoadError::new(line, e.to_string()))?;
                 let mut message = None;
                 let mut severity = None;
+                let mut updated_tags = Vec::new();
                 let mut updated_transformations = Vec::new();
                 let mut reset_updated_transformations = false;
                 for entry in parsed {
@@ -765,6 +766,12 @@ pub(super) fn compile(
                                     .map_err(|message| LoadError::new(line, message))?,
                             );
                         }
+                    } else if entry.name.eq_ignore_ascii_case("tag") {
+                        let tag = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if tag.is_empty() {
+                            return Err(LoadError::new(line, "tag requires a non-empty value"));
+                        }
+                        updated_tags.push(tag.to_owned());
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -778,6 +785,7 @@ pub(super) fn compile(
                     reset_updated_transformations,
                     message,
                     severity,
+                    updated_tags,
                 ));
             }
             Statement::Action { actions, line } => {
@@ -2432,13 +2440,15 @@ pub(super) fn compile(
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity) in action_updates {
+    for (rule_id, transformations, reset_transformations, message, severity, tags) in action_updates
+    {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
         if reset_transformations {
             updated.clear();
         }
         updated.extend(transformations);
         if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
+            rule.tags.extend(tags);
             if let Some(message) = message
                 && !explicit_message_ids.contains(&rule_id)
             {

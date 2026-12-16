@@ -1,0 +1,44 @@
+=== ordered
+SecRuleEngine On
+SecDefaultAction "phase:1,pass,log,tag:'default-%{TX.fruit}'"
+SecAction "id:85100,phase:1,pass,nolog,setvar:'tx.fruit=apple'"
+SecRule REQUEST_METHOD "@streq GET" "id:85101,phase:1,pass,log,msg:'fruit',logdata:'%{TX.fruit}',tag:'declared-%{TX.fruit}',tag:'dup',setvar:'tx.fruit=pear'"
+SecRuleUpdateActionById 85101 "tag:'updated-%{TX.fruit}',tag:'dup'"
+SecRuleUpdateActionById 85101 "tag:'last'"
+=== empty
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:85101,phase:1,pass,log,msg:'fruit'"
+SecRuleUpdateActionById 85101 "tag:''"
+=== missing
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:85101,phase:1,pass,log,msg:'fruit',tag:'apple'"
+SecRuleUpdateActionById 85199 "tag:'pear'"
+=== before
+SecRuleEngine On
+SecRuleUpdateActionById 85101 "tag:'pear'"
+SecRule REQUEST_METHOD "@streq GET" "id:85101,phase:1,pass,log,msg:'fruit',tag:'apple'"
+=== nolog
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:85101,phase:1,pass,nolog,msg:'fruit',tag:'apple'"
+SecRuleUpdateActionById 85101 "tag:'pear'"
+=== direct_control
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:85101,phase:1,pass,log,msg:'fruit',tag:'apple'"
+SecRuleUpdateActionById 85101 "msg:'pear'"
+=== missing_operand
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:85101,phase:1,pass,log,msg:'fruit'"
+SecRuleUpdateActionById 85101 "tag"
+=== empty_actions
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:85101,phase:1,pass,log,msg:'fruit'"
+SecRuleUpdateActionById 85101 ""
+=== fresh_dynamic
+SecRuleEngine On
+SecAction "id:85100,phase:1,pass,nolog,setvar:'tx.fruit=%{REQUEST_METHOD}'"
+SecRule REQUEST_METHOD "@rx ." "id:85101,phase:1,pass,log,msg:'fruit',tag:'declared-%{TX.fruit}'"
+SecRuleUpdateActionById 85101 "tag:'updated-%{TX.fruit}'"
+=== empty_missing_target
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:85101,phase:1,pass,log,msg:'fruit'"
+SecRuleUpdateActionById 85199 "tag:''"
