@@ -123,6 +123,7 @@ fn process_line(line: &str) -> String {
             "endsWith" => StringOperator::EndsWith.evaluate(&input, &param),
             "within" => StringOperator::Within.evaluate(&input, &param),
             "streq" => StringOperator::Streq.evaluate(&input, &param),
+            "noMatch" => StringOperator::NoMatch.evaluate(&input, &param),
             "eq" => NumericOperator::Eq.evaluate(&input, &param),
             "gt" => NumericOperator::Gt.evaluate(&input, &param),
             "ge" => NumericOperator::Ge.evaluate(&input, &param),

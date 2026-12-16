@@ -138,6 +138,8 @@ pub enum StringOperator {
     BeginsWith,
     /// Test whether `input` ends with `parameter` (`@endsWith`).
     EndsWith,
+    /// Never match, independent of the supplied byte strings (`@noMatch`).
+    NoMatch,
     /// Search for `input` as a byte subsequence of `parameter` (`@within`).
     Within,
 }
@@ -153,6 +155,7 @@ impl StringOperator {
     /// # use modsec::operators::StringOperator;
     /// assert!(StringOperator::Streq.evaluate(b"\xff", b"\xff"));
     /// assert!(StringOperator::Within.evaluate(b"POST", b"GET POST"));
+    /// assert!(!StringOperator::NoMatch.evaluate(b"anything", b""));
     /// ```
     pub fn evaluate(self, input: &[u8], parameter: &[u8]) -> bool {
         match self {
@@ -166,6 +169,7 @@ impl StringOperator {
             }
             Self::BeginsWith => input.starts_with(parameter),
             Self::EndsWith => input.ends_with(parameter),
+            Self::NoMatch => false,
             Self::Within => {
                 input.is_empty() || parameter.windows(input.len()).any(|part| part == input)
             }
