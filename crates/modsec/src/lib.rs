@@ -2333,7 +2333,7 @@ impl Engine {
             &config.transformations,
             None,
         )
-.map_err(|error| map_expanded_source_error(error, &lines))
+        .map_err(|error| map_expanded_source_error(error, &lines))
     }
 
     /// Load one memory root with local Includes and return only successfully
@@ -2447,7 +2447,7 @@ impl Engine {
             &config.transformations,
             None,
         )
-.map_err(|error| map_expanded_source_error(error, &lines))
+        .map_err(|error| map_expanded_source_error(error, &lines))
     }
 
     /// Load rules with configured custom variables, resolved synchronously at evaluation time.
