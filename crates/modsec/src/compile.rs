@@ -1405,6 +1405,17 @@ pub(super) fn compile(
                 // of SecDefaultAction declarations; those defaults affect actions,
                 // not scheduling.
                 let phase = phase.unwrap_or(1);
+                // SecAction does not inherit the default action's executable
+                // actions, but its log decision does inherit unless explicitly
+                // overridden. This mirrors SecRule's declaration-time default
+                // selection while leaving action updates and callbacks intact.
+                if !explicit_log
+                    && let Some((default, _)) = phase_defaults
+                        .get(phase.saturating_sub(1) as usize)
+                        .and_then(Option::as_ref)
+                {
+                    log = default.log;
+                }
                 // v3.0.17 does not apply the SecRule ID uniqueness check to
                 // SecAction declarations. In particular, repeated includes
                 // containing SecAction retain both actions; the `ids` set is

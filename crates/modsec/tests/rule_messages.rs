@@ -1202,6 +1202,40 @@ fn secaction_log_and_nolog_follow_last_action_in_source_order() {
 }
 
 #[test]
+fn secaction_inherits_phase_default_log_unless_explicitly_overridden() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,nolog\"\n",
+        "SecDefaultAction \"phase:2,pass,log\"\n",
+        "SecAction \"id:917419,phase:1,pass,msg:'kumquat'\"\n",
+        "SecAction \"id:917420,phase:1,log,msg:'apple'\"\n",
+        "SecAction \"id:917421,phase:1,nolog,msg:'pear'\"\n",
+        "SecAction \"id:917422,phase:2,pass,msg:'medlar'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:917423,phase:1,pass,msg:'rule default contrast'\"\n",
+    )).unwrap();
+    let mut hit = rules.transaction(Request::new("GET"));
+    assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        hit.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [917420]
+    );
+    assert_eq!(hit.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        hit.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [917420, 917422]
+    );
+    let mut miss = rules.transaction(Request::new("POST"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        miss.messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [917420]
+    );
+}
+
+#[test]
 fn message_list_excludes_tag_only_and_keeps_later_messages() {
     let rules = Engine
         .load(concat!(
