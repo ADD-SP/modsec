@@ -1024,8 +1024,14 @@ pub(super) fn request_headers(
                                         }
                                         Some(key)
                                             if !selector.contains(':')
-                                                && selector
-                                                    .eq_ignore_ascii_case("RESPONSE_HEADERS") =>
+                                                && (selector
+                                                    .eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                                    || selector.eq_ignore_ascii_case(
+                                                        "REQUEST_HEADERS_NAMES",
+                                                    )
+                                                    || selector.eq_ignore_ascii_case(
+                                                        "RESPONSE_HEADERS_NAMES",
+                                                    )) =>
                                         {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
@@ -1101,7 +1107,11 @@ pub(super) fn request_headers(
                                     // collection effects below.
                                     let unkeyed_header_collection = !selector.contains(':')
                                         && (selector.eq_ignore_ascii_case("REQUEST_HEADERS")
-                                            || selector.eq_ignore_ascii_case("RESPONSE_HEADERS"));
+                                            || selector.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                            || selector
+                                                .eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                                            || selector
+                                                .eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"));
                                     if effective_match
                                         && (matched_context.is_none()
                                             || selector.eq_ignore_ascii_case("ARGS_GET")
