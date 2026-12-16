@@ -1,37 +1,55 @@
 use modsec::{Engine, Request};
 
 #[test]
-fn omitted_rule_phase_uses_request_header_transform_slot_not_latest_default() {
-    // A phase-2 default must not move an ordinary implicit rule out of phase
-    // one or apply its transform there. Explicit phase controls still inherit
-    // their matching phase defaults; declaration order is immaterial.
-    let source = concat!(
-        "SecRuleEngine On\n",
-        "SecDefaultAction \"phase:2,pass,nolog,t:lowercase\"\n",
-        "SecDefaultAction \"phase:1,pass,nolog,t:none\"\n",
-        "SecRule REQUEST_METHOD \"@streq get\" \"id:984831,pass,log,msg:'implicit'\"\n",
-        "SecRule REQUEST_METHOD \"@streq get\" \"id:984832,phase:1,pass,log,msg:'explicit-one'\"\n",
-        "SecRule REQUEST_METHOD \"@streq get\" \"id:984833,phase:2,pass,log,msg:'explicit-two'\"\n",
-        "SecDefaultAction \"phase:1,pass,nolog,t:lowercase\"\n",
-        "SecRule REQUEST_METHOD \"@streq get\" \"id:984834,pass,log,msg:'implicit-after'\"\n",
-    );
-    let rules = Engine.load(source).unwrap();
+fn omitted_phase_uses_phase_one_transform_slot_with_explicit_controls() {
+    // Minimal #910 discriminator: the phase-2 transform must not be applied
+    // to an implicit phase-1 rule. Explicit phase controls remain phase-local.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:2,pass,log,t:lowercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq get\" \"id:984831,msg:'implicit',setvar:TX.next=guava\"\n",
+            "SecRule REQUEST_METHOD \"@streq get\" \"id:984832,phase:1,pass,log,msg:'explicit-one'\"\n",
+            "SecRule REQUEST_METHOD \"@streq get\" \"id:984833,phase:2,pass,log,msg:'explicit-two'\"\n",
+        ))
+        .unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
-    assert_eq!(
-        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-        [984832]
-    );
+    assert!(tx.messages().is_empty());
+    assert_eq!(tx.tx_get("TX.next").unwrap(), None);
     tx.process_request_body().unwrap();
     assert_eq!(
         tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-        [984832, 984833]
+        [984833]
     );
-    assert!(tx.messages().iter().all(|m| m.rule_id != 984831));
-    assert!(tx.messages().iter().any(|m| m.rule_id == 984834));
 
     let mut negative = rules.transaction(Request::new("HEAD"));
     negative.process_request_headers().unwrap();
     negative.process_request_body().unwrap();
+    assert!(negative.messages().is_empty());
+    assert_eq!(negative.tx_get("TX.next").unwrap(), None);
+}
+
+#[test]
+fn same_phase_default_declared_after_implicit_rule_applies_and_controls_chain_phase() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq get\" \"id:984841,pass,log,msg:'before-default'\"\n",
+            "SecDefaultAction \"phase:1,pass,nolog,t:lowercase\"\n",
+            "SecRule REQUEST_METHOD \"@streq get\" \"id:984842,pass,log,msg:'after-default'\"\n",
+            "SecRule REQUEST_METHOD \"@streq get\" \"id:984843,phase:1,pass,log,chain,msg:'chain-parent'\"\n",
+            "SecRule REQUEST_METHOD \"@streq get\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [984841, 984842, 984843]
+    );
+
+    let mut negative = rules.transaction(Request::new("HEAD"));
+    negative.process_request_headers().unwrap();
     assert!(negative.messages().is_empty());
 }
