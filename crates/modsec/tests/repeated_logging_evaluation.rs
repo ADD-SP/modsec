@@ -1,4 +1,7 @@
-use modsec::{Engine, Observer, Outcome, PhaseCallObservation, PhaseCallResult, Request};
+use modsec::{
+    Engine, Header, Observer, Operator, OperatorError, OperatorRegistry, Outcome,
+    PhaseCallObservation, PhaseCallResult, Request,
+};
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Debug, Default)]
@@ -107,4 +110,65 @@ fn explicit_misses_and_fresh_transactions_keep_state_separate() {
     fresh.evaluate_logging().unwrap();
     assert_eq!(fresh.tx_get("count").unwrap(), Some(&b"1"[..]));
     assert_eq!(fresh.messages().len(), 1);
+}
+
+#[derive(Debug)]
+struct FailingFruitOperator;
+
+impl Operator for FailingFruitOperator {
+    fn evaluate(&self, _: &[u8], _: &[u8]) -> Result<bool, OperatorError> {
+        Err(OperatorError("synthetic fruit evaluation failure".into()))
+    }
+}
+
+#[test]
+fn failed_explicit_evaluation_is_observed_and_poisoning_is_typed() {
+    let calls = Calls::default();
+    let mut operators = OperatorRegistry::new();
+    operators
+        .register("fruit_fail", FailingFruitOperator)
+        .unwrap();
+    let rules = Engine
+        .load_with_operators(
+            concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_HEADERS:x-fruit \"@fruit_fail pear\" \"id:168503,phase:5,pass,log,msg:'fruit'\"\n",
+            ),
+            &operators,
+        )
+        .unwrap()
+        .with_phase_observer(calls.clone());
+    let headers = [Header {
+        name: b"x-fruit",
+        value: b"pear",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+
+    assert!(matches!(
+        tx.evaluate_logging(),
+        Err(modsec::TransactionError::Operator(error))
+            if error.0 == "synthetic fruit evaluation failure"
+    ));
+    assert!(matches!(
+        tx.evaluate_logging(),
+        Err(modsec::TransactionError::State(_))
+    ));
+    assert!(matches!(
+        tx.process_logging(),
+        Err(modsec::TransactionError::State(_))
+    ));
+    assert!(tx.messages().is_empty());
+
+    let observations = calls.0.lock().unwrap();
+    assert_eq!(observations.len(), 3);
+    assert!(matches!(observations[0].result, PhaseCallResult::Error(_)));
+    assert!(matches!(observations[1].result, PhaseCallResult::Error(_)));
+    assert!(matches!(observations[2].result, PhaseCallResult::Error(_)));
+    assert_eq!(
+        observations
+            .iter()
+            .map(|call| call.invocation)
+            .collect::<Vec<_>>(),
+        [1, 2, 3]
+    );
 }
