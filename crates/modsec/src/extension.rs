@@ -1315,6 +1315,36 @@ mod compiler_lookup_tests {
             }
         });
     }
+
+    #[test]
+    fn borrowed_provider_values_reach_rule_consumer_without_copying_request_bytes() {
+        use std::borrow::Cow;
+        #[derive(Debug)]
+        struct Borrowed;
+        impl Variable for Borrowed {
+            fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+            fn try_resolve_borrowed_values_with_context<'a>(
+                &self, selector: &[u8], request: &'a crate::Request<'_>, _: &ExtensionContext,
+            ) -> Result<Option<Vec<CustomVariableValueRef<'a>>>, VariableError> {
+                if selector != b"BORROWED" { return Ok(None); }
+                let value = request.headers().iter().find(|h| h.name == b"X-Borrowed").map(|h| {
+                    assert_eq!(h.value.as_ptr(), request.headers()[0].value.as_ptr());
+                    CustomVariableValueRef { key: None, value: Cow::Borrowed(h.value) }
+                });
+                Ok(value.map(|v| vec![v]))
+            }
+        }
+        let mut registry = VariableRegistry::new();
+        registry.register("borrowed", Borrowed).unwrap();
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule BORROWED \"@streq apple\" \"id:9901,phase:1,deny,status:403\"", &registry,
+        ).unwrap();
+        let name = b"X-Borrowed".to_vec();
+        let value = b"apple".to_vec();
+        let headers = [crate::Header { name: &name, value: &value }];
+        let mut tx = rules.transaction(crate::Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), crate::Outcome::Deny { status: 403, rule_id: 9901 });
+    }
     #[test]
     fn configured_loader_executes_registered_operator_and_unregistered_loader_rejects_it() {
         #[derive(Debug)]
