@@ -19,6 +19,13 @@ fn apply_rule_transformations<'a>(
         .map_err(crate::extension::TransformationFailure::into_transaction_error)
 }
 
+fn is_rule_logdata_selector(selector: &str) -> bool {
+    selector
+        .split_once(':')
+        .or_else(|| selector.split_once('.'))
+        .is_some_and(|(family, member)| family.eq_ignore_ascii_case("RULE") && member == "logdata")
+}
+
 fn group_bare_argument_candidates<'a>(
     values: Vec<crate::variables::Value<'a>>,
 ) -> Vec<crate::variables::Value<'a>> {
@@ -731,7 +738,7 @@ pub(super) fn request_headers(
                                     bytes: std::borrow::Cow::Owned(value.to_string().into_bytes()),
                                 }]
                             })
-                        } else if selector.eq_ignore_ascii_case("RULE:logdata") {
+                        } else if is_rule_logdata_selector(selector) {
                             rule.logdata
                                 .as_deref()
                                 .map(|value| {
@@ -1505,7 +1512,7 @@ pub(super) fn request_headers(
                         usize::from(rule.revision.is_some())
                     } else if selector.eq_ignore_ascii_case("RULE:severity") {
                         usize::from(rule.severity.is_some())
-                    } else if selector.eq_ignore_ascii_case("RULE:logdata") {
+                    } else if is_rule_logdata_selector(selector) {
                         usize::from(rule.logdata.is_some())
                     } else if selector
                         .get(..6)

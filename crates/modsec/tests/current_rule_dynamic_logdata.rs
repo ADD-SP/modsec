@@ -181,6 +181,50 @@ fn lower_case_rule_logdata_assignment_aliases_project_declared_value() {
 }
 
 #[test]
+fn mixed_ascii_rule_family_case_projects_lowercase_logdata_for_targets_and_assignments() {
+    // Family matching is ASCII-insensitive, while the member remains exact.
+    // Dot and colon macro spellings must select the ordinary SecRule's own
+    // projected logdata; assignment variants read it at the same action point.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:979801,phase:1,pass,nolog,logdata:'fruit=%{TX.fruit}',setvar:TX.dot=%{rUlE.logdata}\"\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:979803,phase:1,pass,nolog,logdata:'fruit=%{TX.fruit}',setvar:TX.colon=%{RuLe:logdata}\"\n",
+            "SecRule &TX:dot \"@eq 1\" \"id:979804,phase:1,pass,log,msg:'dot-present'\"\n",
+            "SecRule TX:dot \"@streq fruit=pear\" \"id:979805,phase:1,pass,log,msg:'dot-value'\"\n",
+            "SecRule &TX:colon \"@eq 1\" \"id:979806,phase:1,pass,log,msg:'colon-present'\"\n",
+            "SecRule TX:colon \"@streq fruit=pear\" \"id:979807,phase:1,pass,log,msg:'colon-value'\"\n",
+            "SecRule &TX:empty \"@eq 1\" \"id:979808,phase:1,pass,log,msg:'uppercase-member-present'\"\n",
+            "SecRule TX:empty \"@rx ^$\" \"id:979809,phase:1,pass,log,msg:'uppercase-member-empty'\"\n",
+            "SecRule &TX:mixed \"@eq 1\" \"id:979810,phase:1,pass,log,msg:'mixed-member-present'\"\n",
+            "SecRule TX:mixed \"@rx ^$\" \"id:979811,phase:1,pass,log,msg:'mixed-member-empty'\"\n",
+            "SecAction \"id:979812,phase:1,pass,nolog,setvar:TX.empty=%{rUlE.LOGDATA},setvar:TX.mixed=%{RULE.logData}\"\n",
+        ))
+        .unwrap();
+
+    for (fruit, expected) in [
+        (Some(b"pear".as_slice()), &[979804, 979805, 979806, 979807][..]),
+        (Some(b"plum".as_slice()), &[979804, 979806][..]),
+        (None, &[979804, 979806][..]),
+    ] {
+        let mut tx = rules.transaction(Request::new("PATCH"));
+        if let Some(fruit) = fruit {
+            tx.tx_set("fruit", fruit).unwrap();
+        }
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let ids: Vec<_> = tx.messages().iter().map(|message| message.rule_id).collect();
+        assert_eq!(ids, expected);
+        let projected = fruit.map_or(b"fruit=".as_slice(), |value| {
+            if value == b"pear" { b"fruit=pear" } else { b"fruit=plum" }
+        });
+        assert_eq!(tx.tx_get("dot").unwrap(), Some(projected));
+        assert_eq!(tx.tx_get("colon").unwrap(), Some(projected));
+        assert_eq!(tx.tx_get("empty").unwrap(), Some(b"".as_slice()));
+        assert_eq!(tx.tx_get("mixed").unwrap(), Some(b"".as_slice()));
+    }
+}
+
+#[test]
 fn secaction_missing_match_logdata_assignment_continues() {
     // The public v3.0.17 paired fixture shows this SecAction has no match
     // context, but still expands MATCHED_VAR to empty and executes setvar.
