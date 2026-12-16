@@ -118,7 +118,10 @@ def report(discovery, native, rust):
             "identity": {**row["identity"], "sha256": row.get("source", {}).get("sha256")
                          if isinstance(row.get("source"), dict) else None},
             "discovery_disposition": discovered or row.get("status"),
-            "disposition": pair.get("status") if pair else "unavailable",
+            "disposition": (row.get("status") if row.get("status") not in ("missing", "comparable") else
+                            "compared" if (len(left.get(key, [])) == 1 and len(right.get(key, [])) == 1
+                                           and left[key][0].get("outcomes") and right[key][0].get("outcomes")) else
+                            "missing_sibling"),
             "pair_disposition": pair.get("status") if pair else "unavailable",
             "expectation_availability": expectation,
             "native_observations": left.get(key, []),
