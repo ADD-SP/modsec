@@ -226,6 +226,13 @@ pub enum TxValue<'a> {
 pub enum StateError {
     InvalidName(String),
     InvalidMacro(String),
+    /// A request variable failed while resolving a textual macro.
+    VariableResolution {
+        /// The macro reference being expanded.
+        reference: String,
+        /// The structured resolver failure.
+        source: std::sync::Arc<crate::VariableResolutionError>,
+    },
     MissingVariable(String),
     InvalidSetVar(String),
     PreviousExecutionFailed,
@@ -253,6 +260,12 @@ impl std::fmt::Display for StateError {
         match self {
             Self::InvalidName(name) => write!(f, "invalid TX variable name `{name}`"),
             Self::InvalidMacro(macro_text) => write!(f, "invalid macro `{macro_text}`"),
+            Self::VariableResolution { reference, source } => {
+                write!(
+                    f,
+                    "macro `{reference}` variable resolution failed: {source}"
+                )
+            }
             Self::MissingVariable(name) => write!(f, "missing TX variable `{name}`"),
             Self::InvalidSetVar(action) => write!(f, "invalid setvar action `{action}`"),
             Self::PreviousExecutionFailed => {
@@ -273,6 +286,7 @@ impl std::error::Error for StateError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::ProcessClock(error) => Some(error),
+            Self::VariableResolution { source, .. } => Some(source.as_ref()),
             _ => None,
         }
     }
@@ -1060,7 +1074,10 @@ impl TransactionState {
                     return Err(StateError::MissingVariable(reference.to_owned()));
                 };
                 let values = crate::RequestVariables::try_resolve(request, reference.as_bytes())
-                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                    .map_err(|source| StateError::VariableResolution {
+                        reference: reference.to_owned(),
+                        source: std::sync::Arc::new(source),
+                    })?
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 let value = values
                     .first()
@@ -1096,7 +1113,10 @@ impl TransactionState {
                 let mut selector = b"REQUEST_COOKIES:".to_vec();
                 selector.extend_from_slice(key);
                 let values = crate::RequestVariables::try_resolve(request, &selector)
-                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                    .map_err(|source| StateError::VariableResolution {
+                        reference: reference.to_owned(),
+                        source: std::sync::Arc::new(source),
+                    })?
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 if let Some(value) = values.first() {
                     output.extend_from_slice(&value.bytes);
@@ -1111,7 +1131,10 @@ impl TransactionState {
                 if let Some(request) = request
                     && let Some(values) =
                         crate::RequestVariables::try_resolve(request, b"ARGS_NAMES").map_err(
-                            |error| StateError::InvalidMacro(format!("{reference}: {error}")),
+                            |source| StateError::VariableResolution {
+                                reference: reference.to_owned(),
+                                source: std::sync::Arc::new(source),
+                            },
                         )?
                     && let Some(value) = values.first()
                 {
@@ -1127,7 +1150,10 @@ impl TransactionState {
                 && !reference_bytes.contains(&b'.')
                 && let Some(request) = request
                 && let Some(values) = crate::RequestVariables::try_resolve(request, reference_bytes)
-                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                    .map_err(|source| StateError::VariableResolution {
+                        reference: reference.to_owned(),
+                        source: std::sync::Arc::new(source),
+                    })?
                 && values.len() == 1
             {
                 // In v3.0.17's message/logdata scalar formatter, an empty
@@ -1699,6 +1725,28 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn macro_variable_resolution_error_retains_typed_source_and_context() {
+        use std::error::Error as _;
+
+        let error = StateError::VariableResolution {
+            reference: "TIME_EPOCH".to_owned(),
+            source: std::sync::Arc::new(crate::VariableResolutionError::ClockBeforeUnixEpoch),
+        };
+        assert!(matches!(
+            &error,
+            StateError::VariableResolution { reference, source }
+                if reference == "TIME_EPOCH"
+                    && matches!(source.as_ref(), crate::VariableResolutionError::ClockBeforeUnixEpoch)
+        ));
+        assert!(error.to_string().contains("TIME_EPOCH"));
+        assert!(matches!(
+            error.source(),
+            Some(source) if matches!(source.downcast_ref::<crate::VariableResolutionError>(),
+                Some(crate::VariableResolutionError::ClockBeforeUnixEpoch))
+        ));
+    }
 
     #[test]
     fn duration_assignment_preserves_typed_clock_error_without_mutation() {
