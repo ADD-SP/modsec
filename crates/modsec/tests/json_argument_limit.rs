@@ -207,21 +207,6 @@ fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
 
     let empty_request = Request::with_uri(b"POST", b"/fruit")
         .with_headers(&[
-
-fn json_no_files_cap_sets_body_error_without_failing_the_processor() {
-    let rules = Engine
-        .load(concat!(
-            "SecRuleEngine On\nSecRequestBodyAccess On\n",
-            "SecRequestBodyNoFilesLimit 16\n",
-            "SecAction \"id:982740,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
-            "SecRule REQBODY_ERROR \"@streq 1\" \"id:982741,phase:2,pass,log,msg:'body-error',logdata:'body-error=%{REQBODY_ERROR}'\"\n",
-            "SecRule REQBODY_ERROR \"@streq 0\" \"id:982742,phase:2,pass,log,msg:'body-ok'\"\n",
-            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^$\" \"id:982743,phase:2,pass,log,msg:'processor-unset'\"\n",
-            "SecRule REQBODY_PROCESSOR_ERROR \"@streq 0\" \"id:982744,phase:2,pass,log,msg:'processor-ok'\"\n",
-        ))
-        .unwrap();
-    let run = |body: &'static [u8], content_length: &'static [u8]| {
-        let headers = [
             Header {
                 name: b"Content-Type",
                 value: b"application/json",
@@ -264,8 +249,55 @@ fn json_no_files_cap_sets_body_error_without_failing_the_processor() {
 fn original_t1318_common_fixture_loads_without_running_phases() {
     let rules = include_str!("../../../verification/gaps/t1318/common.conf");
     assert!(Engine.load(rules).is_ok());
+}
 
-value: content_length,
+#[test]
+fn retained_logdata_expands_request_processor_state_and_preserves_unset() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n",
+            "SecRule REQUEST_HEADERS:Content-Type \"@streq application/json\" \"id:982729,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:982730,phase:1,pass,log,logdata:'p1:%{REQBODY_PROCESSOR}|%{REQBODY_PROCESSOR_ERROR}'\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:982731,phase:2,pass,log,logdata:'p2:%{REQBODY_PROCESSOR}|%{REQBODY_PROCESSOR_ERROR}'\"\n",
+        ))
+        .unwrap();
+    let request = Request::with_uri(b"POST", b"/fruit")
+        .with_headers(&[Header {
+            name: b"Content-Type",
+            value: b"application/json",
+        }])
+        .with_request_body(br#"{"fruit":"fig"}"#);
+    let mut tx = rules.transaction(request);
+    tx.process_request_headers().unwrap();
+    let phase_one = tx.messages().iter().find(|m| m.rule_id == 982730).unwrap();
+    assert_eq!(phase_one.logdata.as_deref(), Some("p1:JSON|"));
+    tx.process_request_body().unwrap();
+    let phase_two = tx.messages().iter().find(|m| m.rule_id == 982731).unwrap();
+    assert_eq!(phase_two.logdata.as_deref(), Some("p2:JSON|0"));
+}
+
+#[test]
+fn json_no_files_cap_sets_body_error_without_failing_the_processor() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n",
+            "SecRequestBodyNoFilesLimit 16\n",
+            "SecAction \"id:982740,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_ERROR \"@streq 1\" \"id:982741,phase:2,pass,log,msg:'body-error',logdata:'body-error=%{REQBODY_ERROR}'\"\n",
+            "SecRule REQBODY_ERROR \"@streq 0\" \"id:982742,phase:2,pass,log,msg:'body-ok'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^$\" \"id:982743,phase:2,pass,log,msg:'processor-unset'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@streq 0\" \"id:982744,phase:2,pass,log,msg:'processor-ok'\"\n",
+        ))
+        .unwrap();
+    let run = |body: &'static [u8], content_length: &'static [u8]| {
+        let headers = [
+            Header {
+                name: b"Content-Type",
+                value: b"application/json",
+            },
+            Header {
+                name: b"Content-Length",
+                value: content_length,
             },
         ];
         let request = Request::with_uri(b"POST", b"/fruit?q=plum")
@@ -332,29 +364,4 @@ value: content_length,
         !control_ids.iter().any(|(id, _)| *id == 982743),
         "{control_ids:?}"
     );
-}
-
-#[test]
-fn retained_logdata_expands_request_processor_state_and_preserves_unset() {
-    let rules = Engine
-        .load(concat!(
-            "SecRuleEngine On\nSecRequestBodyAccess On\n",
-            "SecRule REQUEST_HEADERS:Content-Type \"@streq application/json\" \"id:982729,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
-            "SecRule REQUEST_METHOD \"@streq POST\" \"id:982730,phase:1,pass,log,logdata:'p1:%{REQBODY_PROCESSOR}|%{REQBODY_PROCESSOR_ERROR}'\"\n",
-            "SecRule REQUEST_METHOD \"@streq POST\" \"id:982731,phase:2,pass,log,logdata:'p2:%{REQBODY_PROCESSOR}|%{REQBODY_PROCESSOR_ERROR}'\"\n",
-        ))
-        .unwrap();
-    let request = Request::with_uri(b"POST", b"/fruit")
-        .with_headers(&[Header {
-            name: b"Content-Type",
-            value: b"application/json",
-        }])
-        .with_request_body(br#"{"fruit":"fig"}"#);
-    let mut tx = rules.transaction(request);
-    tx.process_request_headers().unwrap();
-    let phase_one = tx.messages().iter().find(|m| m.rule_id == 982730).unwrap();
-    assert_eq!(phase_one.logdata.as_deref(), Some("p1:JSON|"));
-    tx.process_request_body().unwrap();
-    let phase_two = tx.messages().iter().find(|m| m.rule_id == 982731).unwrap();
-    assert_eq!(phase_two.logdata.as_deref(), Some("p2:JSON|0"));
 }
