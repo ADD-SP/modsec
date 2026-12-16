@@ -266,29 +266,31 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
     };
     let b = Header {
         name: b"X-Fruit-B",
-        value: b"apple",
+        value: b"banana",
     };
     let b_miss = Header {
         name: b"X-Fruit-B",
         value: b"pear",
     };
-    for (targets, selected, plural_names, plural_values) in [
+    for (targets, selected, selected_value, plural_names, plural_values) in [
         (
             "REQUEST_HEADERS:X-Fruit-A|REQUEST_HEADERS:X-Fruit-B",
             "REQUEST_HEADERS:X-Fruit-B",
+            "banana",
             "REQUEST_HEADERS:X-Fruit-A",
             "apple",
         ),
         (
             "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-A",
             "REQUEST_HEADERS:X-Fruit-A",
+            "apple",
             "REQUEST_HEADERS:X-Fruit-A",
             "apple",
         ),
     ] {
         let rules = Engine
             .load(&format!(
-                "SecRuleEngine On\nSecRule {targets} \"@streq apple\" \"id:14658,phase:1,pass,log,msg:'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VARS_NAMES}}|%{{MATCHED_VARS}}',logdata:'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VARS_NAMES}}|%{{MATCHED_VARS}}',setvar:TX.copy=%{{MATCHED_VARS_NAMES}}\"\nSecAction \"id:14659,phase:1,pass,log,msg:'copy=%{{TX.copy}}'\"\n"
+                "SecRuleEngine On\nSecRule {targets} \"@rx ^(apple|banana)$\" \"id:14658,phase:1,pass,log,msg:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}|%{{MATCHED_VARS_NAMES}}=%{{MATCHED_VARS}}',logdata:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}|%{{MATCHED_VARS_NAMES}}=%{{MATCHED_VARS}}',setvar:TX.copy=%{{MATCHED_VARS_NAMES}}\"\nSecAction \"id:14659,phase:1,pass,log,msg:'copy=%{{TX.copy}}'\"\n"
             ))
             .unwrap();
         // Both targets match. Direct context follows candidate evaluation;
@@ -299,7 +301,8 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
             let mut tx = rules.transaction(Request::new("GET").with_headers(&both));
             assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
             assert_eq!(tx.messages().len(), 2);
-            let expected = format!("{selected}|{plural_names}|{plural_values}");
+            let expected =
+                format!("{selected}={selected_value}|{plural_names}={plural_values}");
             assert_eq!(tx.messages()[0].message.as_deref(), Some(expected.as_str()));
             assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected.as_str()));
             let copied = format!("copy={plural_names}");
@@ -312,7 +315,7 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.messages().len(), 2);
         let only_a = "REQUEST_HEADERS:X-Fruit-A";
-        let expected = format!("{only_a}|{only_a}|apple");
+        let expected = format!("{only_a}=apple|{only_a}=apple");
         assert_eq!(tx.messages()[0].message.as_deref(), Some(expected.as_str()));
         assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected.as_str()));
         let copied_a = format!("copy={only_a}");
@@ -328,7 +331,7 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
         let mut tx = rules.transaction(Request::new("GET").with_headers(&only_b));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.messages().len(), 2);
-        let expected = "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-B|apple";
+        let expected = "REQUEST_HEADERS:X-Fruit-B=banana|REQUEST_HEADERS:X-Fruit-B=banana";
         assert_eq!(tx.messages()[0].message.as_deref(), Some(expected));
         assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
         assert_eq!(
