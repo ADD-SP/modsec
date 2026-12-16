@@ -41,7 +41,6 @@ fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadErro
     }
     Ok(())
 }
-}
 
 /// Syntax values emitted by the generated PEG frontend.
 /// Match `std::stoi`'s decimal-prefix behavior used by v3.0.17 accuracy/maturity actions.
