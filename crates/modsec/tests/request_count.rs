@@ -757,45 +757,111 @@ fn decimal_count_string_operator_family_admission_and_hits() {
 
 #[test]
 fn t1579_native_five_operator_physical_matrix_replays_on_rust() {
-    let transactions = include_str!("../../../verification/gaps/evidence/t1579-native-five/transactions.tsv");
-    let expected = include_str!("../../../verification/gaps/evidence/t1579-native-five/native-expected.tsv");
+    let transactions =
+        include_str!("../../../verification/gaps/evidence/t1579-native-five/transactions.tsv");
+    let expected =
+        include_str!("../../../verification/gaps/evidence/t1579-native-five/native-expected.tsv");
     let configs = [
-        ("get", include_str!("../../../verification/gaps/evidence/t1579-native-five/args-get.conf")),
-        ("post", include_str!("../../../verification/gaps/evidence/t1579-native-five/args-post.conf")),
-        ("response", include_str!("../../../verification/gaps/evidence/t1579-native-five/response.conf")),
+        (
+            "get",
+            include_str!("../../../verification/gaps/evidence/t1579-native-five/args-get.conf"),
+        ),
+        (
+            "post",
+            include_str!("../../../verification/gaps/evidence/t1579-native-five/args-post.conf"),
+        ),
+        (
+            "response",
+            include_str!("../../../verification/gaps/evidence/t1579-native-five/response.conf"),
+        ),
     ];
-    let expected = expected.lines().skip(1).filter(|line| !line.is_empty()).map(|line| {
-        let mut fields = line.split('\t');
-        let mode = fields.next().unwrap();
-        let case = fields.next().unwrap();
-        let ids = fields.next().unwrap().split(',').filter_map(|id| id.parse::<u64>().ok()).collect::<Vec<_>>();
-        ((mode, case), ids)
-    }).collect::<std::collections::HashMap<_, _>>();
+    let expected = expected
+        .lines()
+        .skip(1)
+        .filter(|line| !line.is_empty())
+        .map(|line| {
+            let mut fields = line.split('\t');
+            let mode = fields.next().unwrap();
+            let case = fields.next().unwrap();
+            let ids = fields
+                .next()
+                .unwrap()
+                .split(',')
+                .filter_map(|id| id.parse::<u64>().ok())
+                .collect::<Vec<_>>();
+            ((mode, case), ids)
+        })
+        .collect::<std::collections::HashMap<_, _>>();
     for (mode, config) in configs {
-        let rules = Engine.load(config).unwrap_or_else(|error| panic!("{mode} fixture load: {error}"));
+        let rules = Engine
+            .load(config)
+            .unwrap_or_else(|error| panic!("{mode} fixture load: {error}"));
         for row in transactions.lines().skip(1).filter(|line| !line.is_empty()) {
             let mut fields = row.split('\t');
             let case = fields.next().unwrap();
             let uri = fields.next().unwrap();
             let body = fields.next().unwrap();
             let response_fields = fields.next().unwrap();
-            let request_headers = if mode == "post" { vec![Header { name: b"Content-Type", value: b"application/x-www-form-urlencoded" }] } else { vec![] };
+            let request_headers = if mode == "post" {
+                vec![Header {
+                    name: b"Content-Type",
+                    value: b"application/x-www-form-urlencoded",
+                }]
+            } else {
+                vec![]
+            };
             let response_headers = if mode == "response" && !response_fields.is_empty() {
-                response_fields.split('&').map(|field| {
-                    let (name, value) = field.split_once('=').unwrap();
-                    Header { name: name.as_bytes(), value: value.as_bytes() }
-                }).collect::<Vec<_>>()
-            } else { vec![] };
-            let mut request = Request::with_uri(if mode == "post" { b"POST" } else { b"GET" }, if mode == "get" { uri.as_bytes() } else { b"/fruit" })
-                .with_headers(&request_headers).with_response_headers(&response_headers);
-            if mode == "post" { request = request.with_request_body(body.as_bytes()); }
+                response_fields
+                    .split('&')
+                    .map(|field| {
+                        let (name, value) = field.split_once('=').unwrap();
+                        Header {
+                            name: name.as_bytes(),
+                            value: value.as_bytes(),
+                        }
+                    })
+                    .collect::<Vec<_>>()
+            } else {
+                vec![]
+            };
+            let mut request = Request::with_uri(
+                if mode == "post" { b"POST" } else { b"GET" },
+                if mode == "get" {
+                    uri.as_bytes()
+                } else {
+                    b"/fruit"
+                },
+            )
+            .with_headers(&request_headers)
+            .with_response_headers(&response_headers);
+            if mode == "post" {
+                request = request.with_request_body(body.as_bytes());
+            }
             let mut tx = rules.transaction(request);
             tx.process_request_headers().unwrap();
-            if mode != "get" { tx.process_request_body().unwrap(); }
-            if mode == "response" { tx.process_response_headers().unwrap(); }
-            let ids = tx.messages().iter().map(|message| message.rule_id).collect::<Vec<_>>();
-            assert_eq!(ids, expected[&(mode, case)], "native ordered matches: {mode}/{case}");
-            assert!(tx.messages().iter().all(|message| message.message.as_deref() == Some("pear") && message.logdata.as_deref() == Some("plum")), "native marker/data: {mode}/{case}");
+            if mode != "get" {
+                tx.process_request_body().unwrap();
+            }
+            if mode == "response" {
+                tx.process_response_headers().unwrap();
+            }
+            let ids = tx
+                .messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>();
+            assert_eq!(
+                ids,
+                expected[&(mode, case)],
+                "native ordered matches: {mode}/{case}"
+            );
+            assert!(
+                tx.messages()
+                    .iter()
+                    .all(|message| message.message.as_deref() == Some("pear")
+                        && message.logdata.as_deref() == Some("plum")),
+                "native marker/data: {mode}/{case}"
+            );
         }
     }
 }
@@ -803,7 +869,9 @@ fn t1579_native_five_operator_physical_matrix_replays_on_rust() {
 #[test]
 fn t1579_native_minimal_distinguishing_counts_and_decimal_text_replay() {
     let rules = Engine
-        .load(include_str!("../../../verification/gaps/evidence/t1579-native-five/minimal.conf"))
+        .load(include_str!(
+            "../../../verification/gaps/evidence/t1579-native-five/minimal.conf"
+        ))
         .unwrap();
     for (uri, expected) in [
         (b"/fruit".as_slice(), vec![]),
