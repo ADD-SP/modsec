@@ -1,0 +1,11 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2
+URI tx=1 result=1
+CALL tx=1 phase=1 result=1
+CALL tx=1 phase=2 result=1 retained=0
+URI tx=2 result=1
+CALL tx=2 phase=1 result=1
+CALL tx=2 phase=2 result=1 retained=0
+URI tx=3 result=1
+CALL tx=3 phase=1 result=1
+CALL tx=3 phase=2 result=1 retained=0

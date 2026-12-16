@@ -1,0 +1,186 @@
+{
+  "ordinary.native": {
+    "diagnostic_evaluations": [
+      {
+        "tx": 1,
+        "phase": 2,
+        "rule": 731201,
+        "matched": true
+      },
+      {
+        "tx": 1,
+        "phase": 2,
+        "rule": 731202,
+        "matched": true
+      },
+      {
+        "tx": 2,
+        "phase": 2,
+        "rule": 731201,
+        "matched": false
+      },
+      {
+        "tx": 2,
+        "phase": 2,
+        "rule": 731202,
+        "matched": false
+      },
+      {
+        "tx": 3,
+        "phase": 2,
+        "rule": 731201,
+        "matched": true
+      },
+      {
+        "tx": 3,
+        "phase": 2,
+        "rule": 731202,
+        "matched": true
+      }
+    ],
+    "host_callback_count": 0,
+    "retained_count": 0,
+    "phase2_call_count": 3
+  },
+  "ordinary.rust": {
+    "diagnostic_evaluations": [
+      {
+        "tx": 1,
+        "phase": 2,
+        "rule": 731201,
+        "matched": true
+      },
+      {
+        "tx": 1,
+        "phase": 2,
+        "rule": 731202,
+        "matched": true
+      },
+      {
+        "tx": 2,
+        "phase": 2,
+        "rule": 731201,
+        "matched": false
+      },
+      {
+        "tx": 2,
+        "phase": 2,
+        "rule": 731202,
+        "matched": false
+      },
+      {
+        "tx": 3,
+        "phase": 2,
+        "rule": 731201,
+        "matched": true
+      },
+      {
+        "tx": 3,
+        "phase": 2,
+        "rule": 731202,
+        "matched": true
+      }
+    ],
+    "host_callback_count": 0,
+    "retained_count": 0,
+    "phase2_call_count": 3
+  },
+  "labels.native": {
+    "diagnostic_evaluations": [
+      {
+        "tx": 1,
+        "phase": 2,
+        "rule": 731201,
+        "matched": true
+      },
+      {
+        "tx": 1,
+        "phase": 2,
+        "rule": 731202,
+        "matched": true
+      },
+      {
+        "tx": 2,
+        "phase": 2,
+        "rule": 731201,
+        "matched": false
+      },
+      {
+        "tx": 2,
+        "phase": 2,
+        "rule": 731202,
+        "matched": false
+      },
+      {
+        "tx": 3,
+        "phase": 2,
+        "rule": 731201,
+        "matched": true
+      },
+      {
+        "tx": 3,
+        "phase": 2,
+        "rule": 731202,
+        "matched": true
+      }
+    ],
+    "host_callback_count": 4,
+    "retained_count": 4,
+    "phase2_call_count": 3
+  },
+  "labels.rust": {
+    "diagnostic_evaluations": [
+      {
+        "tx": 1,
+        "phase": 2,
+        "rule": 731201,
+        "matched": true
+      },
+      {
+        "tx": 1,
+        "phase": 2,
+        "rule": 731202,
+        "matched": true
+      },
+      {
+        "tx": 2,
+        "phase": 2,
+        "rule": 731201,
+        "matched": false
+      },
+      {
+        "tx": 2,
+        "phase": 2,
+        "rule": 731202,
+        "matched": false
+      },
+      {
+        "tx": 3,
+        "phase": 2,
+        "rule": 731201,
+        "matched": true
+      },
+      {
+        "tx": 3,
+        "phase": 2,
+        "rule": 731202,
+        "matched": true
+      }
+    ],
+    "host_callback_count": 4,
+    "retained_count": 4,
+    "phase2_call_count": 3
+  },
+  "zero.native": {
+    "diagnostic_evaluations": [],
+    "host_callback_count": 0,
+    "retained_count": 0,
+    "phase2_call_count": 3
+  },
+  "zero.rust": {
+    "diagnostic_evaluations": [],
+    "host_callback_count": 0,
+    "retained_count": 0,
+    "phase2_call_count": 3
+  }
+}

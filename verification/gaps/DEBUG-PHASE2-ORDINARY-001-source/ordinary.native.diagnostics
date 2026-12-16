@@ -1,0 +1,21 @@
+fruit-tx1 [4] Starting phase URI. (SecRules 0 + 1/2)
+fruit-tx1 [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+fruit-tx1 [4] Starting phase REQUEST_BODY. (SecRules 2)
+fruit-tx1 [4] (Rule: 731201) Executing operator "StrEq" with param "apple" against ARGS_GET:fruit.
+fruit-tx1 [4] Rule returned 1.
+fruit-tx1 [4] (Rule: 731202) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+fruit-tx1 [4] Rule returned 1.
+fruit-tx2 [4] Starting phase URI. (SecRules 0 + 1/2)
+fruit-tx2 [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+fruit-tx2 [4] Starting phase REQUEST_BODY. (SecRules 2)
+fruit-tx2 [4] (Rule: 731201) Executing operator "StrEq" with param "apple" against ARGS_GET:fruit.
+fruit-tx2 [4] Rule returned 0.
+fruit-tx2 [4] (Rule: 731202) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+fruit-tx2 [4] Rule returned 0.
+fruit-tx3 [4] Starting phase URI. (SecRules 0 + 1/2)
+fruit-tx3 [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+fruit-tx3 [4] Starting phase REQUEST_BODY. (SecRules 2)
+fruit-tx3 [4] (Rule: 731201) Executing operator "StrEq" with param "apple" against ARGS_GET:fruit.
+fruit-tx3 [4] Rule returned 1.
+fruit-tx3 [4] (Rule: 731202) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+fruit-tx3 [4] Rule returned 1.

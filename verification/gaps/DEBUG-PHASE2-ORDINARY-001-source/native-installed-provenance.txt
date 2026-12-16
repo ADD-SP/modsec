@@ -1,0 +1,2 @@
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  /opt/modsecurity-3.0.17/LICENSE
