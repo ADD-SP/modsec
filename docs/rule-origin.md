@@ -19,3 +19,9 @@ expanded, and no working-directory or wildcard behavior is changed. Errors
 from this entry point use `SourceError::RuleAt` with the supplied path and
 typed `LoadError` line. `Engine::load(text)` remains originless. Use
 `load_with_source_and_config` to retain custom registries.
+
+When the supplied root contains ordinary local includes, opt in explicitly with
+`Engine::load_with_source_and_includes(text, path)` (or its `_and_config`
+variant). `path` is an identity/base only; the root is never materialized.
+Included files are read relative to the containing source using the normal
+file loader. This method does not change the originless `Engine::load` path.

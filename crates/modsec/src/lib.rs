@@ -2135,18 +2135,35 @@ impl Engine {
     ) -> Result<RuleSet, SourceError> {
         let loaded = sources::load_memory_root(path.as_ref(), source)?;
         let lines = loaded.lines;
-        let expanded = lines.iter().map(|line| line.text.as_str()).collect::<Vec<_>>().join("\n");
-        self.load_impl(&expanded, Some(&lines), &config.operators, &config.variables,
-            &config.actions, &config.transformations, None).map_err(|error| {
-                let line = lines.get(error.line.saturating_sub(1));
-                match line {
-                    Some(line) => SourceError::RuleAt { path: line.path.clone(), source: LoadError {
-                        line: line.line, diagnostic_range: error.diagnostic_range,
-                        parse_cause: error.parse_cause, ..error
-                    } },
-                    None => SourceError::Rule(error),
-                }
-            })
+        let expanded = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        self.load_impl(
+            &expanded,
+            Some(&lines),
+            &config.operators,
+            &config.variables,
+            &config.actions,
+            &config.transformations,
+            None,
+        )
+        .map_err(|error| {
+            let line = lines.get(error.line.saturating_sub(1));
+            match line {
+                Some(line) => SourceError::RuleAt {
+                    path: line.path.clone(),
+                    source: LoadError {
+                        line: line.line,
+                        diagnostic_range: error.diagnostic_range,
+                        parse_cause: error.parse_cause,
+                        ..error
+                    },
+                },
+                None => SourceError::Rule(error),
+            }
+        })
     }
 
     /// Load rules with configured custom variables, resolved synchronously at evaluation time.

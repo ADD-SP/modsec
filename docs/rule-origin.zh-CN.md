@@ -17,3 +17,8 @@ assert_eq!(rules.rule_origin(7), None); // 内存输入没有文件系统来源�
 不会展开 `Include`，也不会改变当前工作目录或通配符行为。此入口的加载错误使用
 `SourceError::RuleAt`，包含指定路径及带类型的 `LoadError` 行号。`Engine::load(text)`
 仍不带来源。需要保留自定义注册表时使用 `load_with_source_and_config`。
+
+若调用方提供的根文本包含普通本地 Include，可显式选择
+`Engine::load_with_source_and_includes(text, path)`（或其 `_and_config` 变体）。
+`path` 仅作为来源标识和相对路径基准；根文本不会写入文件。被包含文件由常规文件
+加载器相对于其所属来源读取。该方法不会改变无来源的 `Engine::load`。
