@@ -1,0 +1,57 @@
+VERSION=ModSecurity v3.0.17 (Linux)
+LOAD=ok
+CASE numeric11 input=1.1 method=GET
+URI=1
+P1=1
+TX.protocol=HTTP/1.1
+TX.line=GET /labels HTTP/1.1
+P2=1
+RULE=98502 MSG=direct11 DATA=protocol=[HTTP/1.1] line=[GET /labels HTTP/1.1]
+RULE=98504 MSG=line11 DATA=
+RULE=98505 MSG=p=[HTTP/1.1] l=[GET /labels HTTP/1.1] DATA=txp=[HTTP/1.1] txl=[GET /labels HTTP/1.1]
+RULE=98506 MSG=p2=[HTTP/1.1] DATA=p=[HTTP/1.1] l=[GET /labels HTTP/1.1] txp=[HTTP/1.1] txl=[GET /labels HTTP/1.1]
+CASE numeric10 input=1.0 method=GET
+URI=1
+P1=1
+TX.protocol=HTTP/1.0
+TX.line=GET /labels HTTP/1.0
+P2=1
+RULE=98503 MSG=direct10 DATA=protocol=[HTTP/1.0] line=[GET /labels HTTP/1.0]
+RULE=98505 MSG=p=[HTTP/1.0] l=[GET /labels HTTP/1.0] DATA=txp=[HTTP/1.0] txl=[GET /labels HTTP/1.0]
+RULE=98506 MSG=p2=[HTTP/1.0] DATA=p=[HTTP/1.0] l=[GET /labels HTTP/1.0] txp=[HTTP/1.0] txl=[GET /labels HTTP/1.0]
+CASE prefixed11 input=HTTP/1.1 method=GET
+URI=1
+P1=1
+TX.protocol=HTTP/HTTP/1.1
+TX.line=GET /labels HTTP/HTTP/1.1
+P2=1
+RULE=98505 MSG=p=[HTTP/HTTP/1.1] l=[GET /labels HTTP/HTTP/1.1] DATA=txp=[HTTP/HTTP/1.1] txl=[GET /labels HTTP/HTTP/1.1]
+RULE=98506 MSG=p2=[HTTP/HTTP/1.1] DATA=p=[HTTP/HTTP/1.1] l=[GET /labels HTTP/HTTP/1.1] txp=[HTTP/HTTP/1.1] txl=[GET /labels HTTP/HTTP/1.1]
+CASE prefixed10 input=HTTP/1.0 method=GET
+URI=1
+P1=1
+TX.protocol=HTTP/HTTP/1.0
+TX.line=GET /labels HTTP/HTTP/1.0
+P2=1
+RULE=98505 MSG=p=[HTTP/HTTP/1.0] l=[GET /labels HTTP/HTTP/1.0] DATA=txp=[HTTP/HTTP/1.0] txl=[GET /labels HTTP/HTTP/1.0]
+RULE=98506 MSG=p2=[HTTP/HTTP/1.0] DATA=p=[HTTP/HTTP/1.0] l=[GET /labels HTTP/HTTP/1.0] txp=[HTTP/HTTP/1.0] txl=[GET /labels HTTP/HTTP/1.0]
+CASE isolation_post input=1.1 method=POST
+URI=1
+P1=1
+TX.protocol=HTTP/1.1
+TX.line=POST /labels HTTP/1.1
+P2=1
+RULE=98502 MSG=direct11 DATA=protocol=[HTTP/1.1] line=[POST /labels HTTP/1.1]
+RULE=98506 MSG=p2=[HTTP/1.1] DATA=p=[HTTP/1.1] l=[POST /labels HTTP/1.1] txp=[HTTP/1.1] txl=[POST /labels HTTP/1.1]
+CASE repeat11 input=1.1 method=GET
+URI=1
+P1=1
+TX.protocol=HTTP/1.1
+TX.line=GET /labels HTTP/1.1
+P2=1
+RULE=98502 MSG=direct11 DATA=protocol=[HTTP/1.1] line=[GET /labels HTTP/1.1]
+RULE=98504 MSG=line11 DATA=
+RULE=98505 MSG=p=[HTTP/1.1] l=[GET /labels HTTP/1.1] DATA=txp=[HTTP/1.1] txl=[GET /labels HTTP/1.1]
+RULE=98506 MSG=p2=[HTTP/1.1] DATA=p=[HTTP/1.1] l=[GET /labels HTTP/1.1] txp=[HTTP/1.1] txl=[GET /labels HTTP/1.1]
+SKIP=host_explicit Rust host-only control
+SKIP=host_missing Rust host-only control

@@ -62,6 +62,13 @@ fn request_scalar_macros_expand_in_tx_assignments_and_feed_later_rules() {
         ),
         ("query", "%{QUERY_STRING}", b"x=a+b", b"2.0", 812),
         ("protocol", "%{REQUEST_PROTOCOL}", b"HTTP/2.0", b"2.0", 813),
+        (
+            "prefixed_protocol",
+            "%{REQUEST_PROTOCOL}",
+            b"HTTP/2.0",
+            b"HTTP/2.0",
+            816,
+        ),
     ] {
         let expected_status = 420 + (id - 810);
         let rules = format!(

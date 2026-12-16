@@ -1,0 +1,24 @@
+# 2026-12-16 UTC, task-base 70cf298d8be1ca43b099c1c58a24404cdd14cdef
+# All source-writing work was confined to /tmp; no product source edits/PR.
+git worktree add --detach /tmp/t1485-base 70cf298d8be1ca43b099c1c58a24404cdd14cdef
+cp /tmp/t1485-evidence/protocol.rs /tmp/t1485-base/crates/modsec/examples/t1485_measure.rs
+cd /tmp/t1485-base
+cargo run --locked -p modsec --example t1485_measure -- /tmp/t1485-evidence/rules.conf /tmp/t1485-evidence/labels.tsv > /tmp/t1485-evidence/rust.stdout 2>/tmp/t1485-evidence/rust.stderr
+# exit 0, repeated after public Rust assertions were added; no product changes.
+g++ -std=c++17 -Wall -Wextra /tmp/t1485-evidence/protocol.cc $(pkg-config --cflags --libs modsecurity) -o /tmp/t1485-native > /tmp/t1485-evidence/cpp-build.stdout 2>/tmp/t1485-evidence/cpp-build.stderr
+# exit 0
+/tmp/t1485-native /tmp/t1485-evidence/rules.conf /tmp/t1485-evidence/labels.tsv > /tmp/t1485-evidence/native.stdout 2>/tmp/t1485-evidence/native.stderr
+# exit 0
+python3 /tmp/t1485-evidence/check_observations.py > /tmp/t1485-evidence/check.stdout 2>/tmp/t1485-evidence/check.stderr
+# exit 0
+rustfmt +nightly --edition 2024 --check /tmp/t1485-evidence/protocol.rs > /tmp/t1485-evidence/fmt-check.stdout 2>/tmp/t1485-evidence/fmt-check.stderr
+# exit 0
+# Reproduction script additionally executed with shared local target cache:
+CARGO_TARGET_DIR=/tmp/t1485-base/target bash /tmp/t1485-evidence/reproduce.sh /workspace > /tmp/t1485-evidence/reproduce.stdout 2>/tmp/t1485-evidence/reproduce.stderr
+# metadata commands (no modifications):
+cargo metadata --locked --format-version 1 > /tmp/t1485-metadata.json
+python3 /tmp/t1485-evidence/check_advisories.py
+# 38 exact-version GitHub published advisory queries; all 38 successful, no returned entries.
+# No new dependencies. Age/source admission is unchanged. Query details and licenses retained.
+# Not run: cargo test, Clippy, workspace build, Miri, coverage; no claims for those checks.
+reproduction_exit_status=0
