@@ -3353,9 +3353,7 @@ impl Engine {
             let physical_ending = origins.map_or_else(
                 || terminal_suffix(source, logical.content_end_byte()),
                 |_| {
-                    source_line.and_then(|origin| {
-                        terminal_suffix(&origin.source, origin.bytes.end)
-                    })
+                    source_line.and_then(|origin| terminal_suffix(&origin.source, origin.bytes.end))
                 },
             );
             let terminal_action_eof = parsed.actions_closed && physical_ending.is_some();
