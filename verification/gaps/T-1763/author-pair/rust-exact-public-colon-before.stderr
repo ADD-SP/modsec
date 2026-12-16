@@ -1,0 +1,8 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.74s
+     Running tests/rule_logdata_colon_copy.rs (target/debug/build/modsec/5856ee7da5a43169/out/rule_logdata_colon_copy-5856ee7da5a43169)
+
+thread 'exact_public_kumquat_colon_rule_copy_matches_retention_and_observer' (5118) panicked at crates/modsec/tests/rule_logdata_colon_copy.rs:31:49:
+called `Result::unwrap()` on an `Err` value: State(MissingVariable("absent"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: test failed, to rerun pass `-p modsec --test rule_logdata_colon_copy`
