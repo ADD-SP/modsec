@@ -1,0 +1,33 @@
+default-after-nolog-p1-inherit.conf load 8
+  source by txn [[], [], [], []]
+  first [[973310, 'loquat-reader', 'quince'], [973390, 'method-quince', ''], [973391, 'uri-quince', ''], [973311, 'quince-reader', 'quince'], [973312, 'follow-reader', 'loquat']]
+default-before-nolog-p1-inherit-ordinary.conf load 8
+  source by txn [[], [], [], []]
+  first [[973310, 'loquat-reader', 'quince'], [973390, 'method-quince', ''], [973391, 'uri-quince', ''], [973311, 'quince-reader', 'quince'], [973312, 'follow-reader', 'loquat']]
+default-after-log-p1-inherit-ordinary.conf load 8
+  source by txn [[[973301, 'loquat-source', 'quince']], [[973301, 'loquat-source', 'quince']], [[973301, 'loquat-source', 'quince']], [[973301, 'loquat-source', 'quince']]]
+  first [[973301, 'loquat-source', 'quince'], [973310, 'loquat-reader', 'quince'], [973390, 'method-quince', ''], [973391, 'uri-quince', ''], [973311, 'quince-reader', 'quince'], [973312, 'follow-reader', 'loquat']]
+default-after-nolog-p1-log-ordinary.conf load 8
+  source by txn [[[973301, 'loquat-source', 'quince']], [[973301, 'loquat-source', 'quince']], [[973301, 'loquat-source', 'quince']], [[973301, 'loquat-source', 'quince']]]
+  first [[973301, 'loquat-source', 'quince'], [973310, 'loquat-reader', 'quince'], [973390, 'method-quince', ''], [973391, 'uri-quince', ''], [973311, 'quince-reader', 'quince'], [973312, 'follow-reader', 'loquat']]
+default-after-log-p1-nolog-ordinary.conf load 8
+  source by txn [[], [], [], []]
+  first [[973310, 'loquat-reader', 'quince'], [973390, 'method-quince', ''], [973391, 'uri-quince', ''], [973311, 'quince-reader', 'quince'], [973312, 'follow-reader', 'loquat']]
+default-after-nolog-p2-inherit-ordinary.conf load 8
+  source by txn [[[973301, 'loquat-source', 'quince']], [[973301, 'loquat-source', 'quince']], [[973301, 'loquat-source', 'quince']], [[973301, 'loquat-source', 'quince']]]
+  first [[973310, 'loquat-reader', ''], [973390, 'method-quince', ''], [973391, 'uri-quince', ''], [973301, 'loquat-source', 'quince'], [973311, 'quince-reader', 'quince'], [973312, 'follow-reader', 'loquat']]
+default-after-nolog-p1-inherit-empty.conf load 8
+  source by txn [[], [], [], []]
+  first [[973310, 'loquat-reader', 'quince'], [973390, 'method-quince', ''], [973391, 'uri-quince', ''], [973311, 'quince-reader', 'quince'], [973312, 'follow-reader', 'loquat']]
+default-after-log-p1-inherit-empty.conf load 8
+  source by txn [[], [], [], []]
+  first [[973310, 'loquat-reader', 'quince'], [973390, 'method-quince', ''], [973391, 'uri-quince', ''], [973311, 'quince-reader', 'quince'], [973312, 'follow-reader', 'loquat']]
+unrelated-default.conf load 7
+  source by txn [[[973301, 'loquat-source', 'quince']], [[973301, 'loquat-source', 'quince']], [[973301, 'loquat-source', 'quince']], [[973301, 'loquat-source', 'quince']]]
+  first [[973301, 'loquat-source', 'quince'], [973310, 'loquat-reader', 'quince'], [973390, 'method-quince', ''], [973391, 'uri-quince', ''], [973311, 'quince-reader', 'quince'], [973312, 'follow-reader', 'loquat']]
+duplicate-default.conf load -1
+duplicate-id.conf load 2
+  source by txn [[], [], [], []]
+  first []
+literal-empty.conf load -1
+files 245 accepted 243 transactions 972
