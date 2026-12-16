@@ -24,13 +24,16 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
     let request_header_value = [0xfd, 0, b'Q'].to_vec();
     let fruit_name = b"X-Fruit".to_vec();
     let fruit_value = b"pear".to_vec();
-    let request_headers: Vec<Header<'_>> = vec![Header {
-        name: &request_header_name,
-        value: &request_header_value,
-    }, Header {
-        name: &fruit_name,
-        value: &fruit_value,
-    }];
+    let request_headers: Vec<Header<'_>> = vec![
+        Header {
+            name: &request_header_name,
+            value: &request_header_value,
+        },
+        Header {
+            name: &fruit_name,
+            value: &fruit_value,
+        },
+    ];
     let response_header_name = b"X-Fruit-Response".to_vec();
     let response_header_value = [0xfc, 0, b'P'].to_vec();
     let response_headers: Vec<Header<'_>> = vec![Header {
@@ -101,8 +104,14 @@ fn active_transaction_keeps_borrowed_bytes_and_original_rules_across_versions() 
             );
             assert_eq!(old_tx.request_headers()[0].name, b"X-Fruit-Raw");
             assert_eq!(old_tx.request_headers()[0].value, &[0xfd, 0, b'Q']);
-            assert_eq!(old_tx.request_headers()[1].name.as_ptr() as usize, fruit_name_ptr);
-            assert_eq!(old_tx.request_headers()[1].value.as_ptr() as usize, fruit_value_ptr);
+            assert_eq!(
+                old_tx.request_headers()[1].name.as_ptr() as usize,
+                fruit_name_ptr
+            );
+            assert_eq!(
+                old_tx.request_headers()[1].value.as_ptr() as usize,
+                fruit_value_ptr
+            );
             assert_eq!(old_tx.request_headers()[1].name, b"X-Fruit");
             assert_eq!(old_tx.request_headers()[1].value, b"pear");
             assert_eq!(
