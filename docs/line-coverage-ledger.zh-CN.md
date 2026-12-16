@@ -20,10 +20,10 @@
 
 ## 可重复静态清点及实际结果
 
-在仓库根目录、台账固定版本（或刷新后的 SHA）执行英文版列出的命令及同一 `verification/` 排除筛选器，并查看英文版逐项记录的 92 条 `UNCLASSIFIED` 路径。命令只清点静态文件和符号，不执行仓库脚本。
+在仓库根目录、台账固定版本（或刷新后的 SHA）执行英文版列出的命令及同一 `verification/` 筛选器。命令只清点静态文件和符号，不执行仓库脚本。
 
-记录于 `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`：Git 文件筛选器输出 556 条路径，其中 `crates/` 201 条、`verification/` 354 条、根目录 `Cargo.toml` 1 条；`crates/modsec/src` 清单有 28 个模块，包括 `clock.rs`、`detector.rs`、`extension.rs`、`lib.rs`、`process_clock.rs`、`source_map.rs`。该目录 Rust 声明检索命中 517 条。Vendor/证据/探针/缺口路径筛选命中 246 条（包含 vendor、证据、探针和缺口目录）。`verification/` 有 2,583 个受跟踪路径；其中包括维护工具、测试、证据/缺口（1,742 个 gap 文件、412 个 evidence 文件）、夹具和归档。这些是命令清点结果，不是覆盖率数据。
+记录于 `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`：筛选器输出 556 条路径（`crates/` 201、`verification/` 354、根目录 `Cargo.toml` 1），`verification/` 有 2,583 个受跟踪路径。在打印检出版本 `9ff2af01407f76338987a72ee2164aadb55d1713`，相同筛选器输出 622 条（`crates/` 206、`verification/` 415、根目录 1）；`verification/` 有 3,489 个受跟踪路径，vendor/证据/探针/缺口筛选器命中 307 条。这些是静态文件数，不是覆盖率数据。根工作区清单包含 `crates/modsec`、`verification/unit-replay`、`verification/reference-regression/rust-replay`、`verification/reference-regression/ordinary-labels` 和 `verification/enrollment-readback`；`configured-separator-pair` 有独立清单。工作区成员关系仅说明构建归属，不代表覆盖率语义归属。此前清点的 `crates/modsec/src` 有 28 个模块、517 条 Rust 声明检索结果；旧版 vendor/证据/探针/缺口筛选器命中 246 条，旧版 gap/evidence 文件分别为 1,742/412。这些历史数字不可与新检出混用。
 
-上述路径类别涵盖已观察到的根目录、`crates/`、`verification/` 筛选器位置，但**语义用途仍有明确未分类项**：556 条筛选路径尚未逐文件穷尽审查；特别是混合 verification 子树及生成代码来源仍须逐路径确认。英文版“Checked-in residual path listing”逐项列出该源码筛选器在 `verification/` 下的 92 个残余路径，均明确标记 `UNCLASSIFIED`，不是静默遗漏；这些路径尚未判定为维护工具、测试、探针或证据。该清单不解决非源码受跟踪路径、其他位置的生成/vendor 来源或其他筛选路径的语义分类。不得宣称残余为空。实测报告前须分类这些路径并枚举其他残余，或经审查确认残余为空。定义导出全集时，还须另枚举该筛选器未捕获但受跟踪的其他源码扩展。核实工作区成员，检查示例/测试/构建脚本，并以 `nl -ba` 补充函数/范围锚点；勿以执行仓库脚本作为清点捷径。
+92 条历史残余路径已按静态路径角色分类（45 个 Python 工具、30 个 `.cpp` 和 1 个 `.cc` 原生验证实现、8 个 shell 运行器、8 个 Rust 验证程序/测试），但并非行级归属结论。英文版列出完整路径和分类规则；这些历史数量不代表当前残余。新路径按英文版确定性步骤处理：固定 SHA，使用 `git ls-files` 清单并排序，按 Cargo 清单与路径用途标记唯一主类别及可重叠次级范围；用 `git diff --name-status <旧SHA> <新SHA>` 找新增/重命名项。清点所有其他受跟踪路径；生成文件记录生成器和源文件，无法确定则显式保留残余，绝不因覆盖率低而排除。不得执行脚本或读取测试场景。定义导出全集时，还须另枚举该筛选器未捕获但受跟踪的其他源码扩展。核实工作区成员，检查示例/测试/构建脚本，并以 `nl -ba` 补充函数/范围锚点；勿以执行仓库脚本作为清点捷径。
 
 未来报告须固定 SHA、精确 `cargo llvm-cov` 命令/配置及导出格式、路径规范化、插桩/语言限制和台账版本，并报告分类残余。源码或工作区变化时刷新成员和锚点。项目总量按路径和行去重，不得排除低覆盖代码；成员资格和 LLVM 可执行行分母须分开报告。
