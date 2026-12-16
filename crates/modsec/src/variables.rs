@@ -177,6 +177,16 @@ pub struct Value<'a> {
     pub bytes: Cow<'a, [u8]>,
 }
 
+/// Transaction-local metadata supplied while resolving named variables.
+pub(crate) struct RequestVariableContext<'a> {
+    pub(crate) processor: &'a str,
+    pub(crate) request_body_error: bool,
+    pub(crate) request_body_processor_error: Option<bool>,
+    pub(crate) request_body_error_message: Option<&'a str>,
+    pub(crate) request_body_processor_error_message: Option<&'a str>,
+    pub(crate) web_app_id: &'a str,
+}
+
 /// Resolve supported request variables without copying or text decoding.
 ///
 /// Collection member order and multiplicity are retained. Names are matched
@@ -226,7 +236,18 @@ impl RequestVariables {
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
-        Self::resolve_with_processor(request, selector, "", false, None, None, None)
+        Self::resolve_with_processor(
+            request,
+            selector,
+            RequestVariableContext {
+                processor: "",
+                request_body_error: false,
+                request_body_processor_error: None,
+                request_body_error_message: None,
+                request_body_processor_error_message: None,
+                web_app_id: "",
+            },
+        )
     }
 
     /// Fallible request-variable resolution for hosts that need clock errors.
@@ -293,38 +314,25 @@ impl RequestVariables {
     pub(crate) fn resolve_with_web_app_id<'a>(
         request: &'a Request<'_>,
         selector: &[u8],
-        processor: &'a str,
-        request_body_error: bool,
-        request_body_processor_error: Option<bool>,
-        request_body_error_message: Option<&'a str>,
-        request_body_processor_error_message: Option<&'a str>,
-        web_app_id: &'a str,
+        context: RequestVariableContext<'a>,
     ) -> Option<Vec<Value<'a>>> {
         if selector.eq_ignore_ascii_case(b"WEBAPPID") {
             return Some(vec![Value {
                 key: None,
-                bytes: Cow::Borrowed(web_app_id.as_bytes()),
+                bytes: Cow::Borrowed(context.web_app_id.as_bytes()),
             }]);
         }
         Self::resolve_with_processor(
             request,
             selector,
-            processor,
-            request_body_error,
-            request_body_processor_error,
-            request_body_error_message,
-            request_body_processor_error_message,
+            context,
         )
     }
 
     pub(crate) fn resolve_with_processor<'a>(
         request: &'a Request<'_>,
         selector: &[u8],
-        processor: &'a str,
-        request_body_error: bool,
-        request_body_processor_error: Option<bool>,
-        request_body_error_message: Option<&'a str>,
-        request_body_processor_error_message: Option<&'a str>,
+        context: RequestVariableContext<'a>,
     ) -> Option<Vec<Value<'a>>> {
         // ModSecurity dictionary variables accept a key after `:`. Keep the
         // key bytes untouched: only the variable family is case-insensitive.
@@ -442,10 +450,10 @@ impl RequestVariables {
             }])
         };
         match name {
-            b"REQBODY_ERROR" => one(if request_body_error { b"1" } else { b"0" }),
+            b"REQBODY_ERROR" => one(if context.request_body_error { b"1" } else { b"0" }),
             // Kept as an independent native variable. Transaction-level
             // processor status is threaded separately from REQBODY_ERROR.
-            b"REQBODY_PROCESSOR_ERROR" => match request_body_processor_error {
+            b"REQBODY_PROCESSOR_ERROR" => match context.request_body_processor_error {
                 Some(true) => one(b"1"),
                 Some(false) => one(b"0"),
                 None => one(b""),
@@ -459,15 +467,15 @@ impl RequestVariables {
                     bytes: Cow::Owned(seconds.to_string().into_bytes()),
                 }])
             }
-            b"REQBODY_ERROR_MSG" => request_body_error_message
+            b"REQBODY_ERROR_MSG" => context.request_body_error_message
                 .map(|message| one(message.as_bytes()))
                 .unwrap_or_else(|| one(b"")),
-            b"REQBODY_PROCESSOR_ERROR_MSG" => request_body_processor_error_message
+            b"REQBODY_PROCESSOR_ERROR_MSG" => context.request_body_processor_error_message
                 .map(|message| one(message.as_bytes()))
                 .unwrap_or_else(|| one(b"")),
             b"REQBODY_PROCESSOR" => Some(vec![Value {
                 key: None,
-                bytes: Cow::Borrowed(processor.as_bytes()),
+                bytes: Cow::Borrowed(context.processor.as_bytes()),
             }]),
             b"MULTIPART_PART_HEADERS" => Some(multipart_header_values(request, None)),
             b"MULTIPART_NAME" => Some(multipart_name_values(request, None)),

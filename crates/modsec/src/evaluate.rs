@@ -826,12 +826,15 @@ pub(super) fn request_headers(
                                 crate::RequestVariables::resolve_with_web_app_id(
                                     request,
                                     selector.as_bytes(),
-                                    request_body_processor,
-                                    request_body_error,
-                                    state.request_body_processor_error(),
-                                    request_body_error_message,
-                                    request_body_processor_error_message,
-                                    web_app_id,
+                                    crate::variables::RequestVariableContext {
+                                        processor: request_body_processor,
+                                        request_body_error,
+                                        request_body_processor_error:
+                                            state.request_body_processor_error(),
+                                        request_body_error_message,
+                                        request_body_processor_error_message,
+                                        web_app_id,
+                                    },
                                 )
                             }
                         } else if selector.eq_ignore_ascii_case("RULE:id") {
@@ -856,12 +859,15 @@ pub(super) fn request_headers(
                             crate::RequestVariables::resolve_with_web_app_id(
                                 request,
                                 selector.as_bytes(),
-                                request_body_processor,
-                                request_body_error,
-                                state.request_body_processor_error(),
-                                request_body_error_message,
-                                request_body_processor_error_message,
-                                web_app_id,
+                                crate::variables::RequestVariableContext {
+                                    processor: request_body_processor,
+                                    request_body_error,
+                                    request_body_processor_error:
+                                        state.request_body_processor_error(),
+                                    request_body_error_message,
+                                    request_body_processor_error_message,
+                                    web_app_id,
+                                },
                             )
                         };
                         if let Some(values) = candidate_values {
@@ -1344,12 +1350,15 @@ pub(super) fn request_headers(
                                 crate::RequestVariables::resolve_with_web_app_id(
                                     request,
                                     selector.as_bytes(),
-                                    request_body_processor,
-                                    request_body_error,
-                                    state.request_body_processor_error(),
-                                    request_body_error_message,
-                                    request_body_processor_error_message,
-                                    web_app_id,
+                                    crate::variables::RequestVariableContext {
+                                        processor: request_body_processor,
+                                        request_body_error,
+                                        request_body_processor_error:
+                                            state.request_body_processor_error(),
+                                        request_body_error_message,
+                                        request_body_processor_error_message,
+                                        web_app_id,
+                                    },
                                 )
                                 .map_or(0, |values| values.len())
                             })
