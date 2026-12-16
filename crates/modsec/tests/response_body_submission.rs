@@ -496,12 +496,14 @@ fn segmented_response_body_coalesces_for_phase_four_and_readback() {
             .any(|m| m.message.as_deref() == Some("PEAR"))
     );
     let mut retry_storage = RequestBodyBuffer::new();
+    retry_storage.append(b"preserve").unwrap();
     assert!(matches!(
         tx.submit_response_body_segments(&pieces, &mut retry_storage),
         Err(ResponseSegmentError::Attachment(
             ResponseAttachmentError::PhaseAlreadyProcessed
         ))
     ));
+    assert_eq!(retry_storage.as_slice(), b"preserve");
 }
 
 #[test]
@@ -552,10 +554,12 @@ fn segmented_response_empty_and_absent_remain_distinct_and_duplicate_is_typed() 
         .unwrap();
     assert_eq!(absent.response_body(), Some(&b""[..]));
     let mut retry_storage = RequestBodyBuffer::new();
+    retry_storage.append(b"preserve").unwrap();
     assert!(matches!(
         absent.submit_response_body_segments(&pieces, &mut retry_storage),
         Err(ResponseSegmentError::Attachment(
             ResponseAttachmentError::AlreadyAttached
         ))
     ));
+    assert_eq!(retry_storage.as_slice(), b"preserve");
 }
