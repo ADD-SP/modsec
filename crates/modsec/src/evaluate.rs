@@ -3476,22 +3476,34 @@ fn expand_registered_logdata(
         {
             output.extend(native(&input[pending..start])?);
             let canonical = selector.to_ascii_uppercase();
-            if canonical.contains(&b':') || canonical.contains(&b'.') {
-                return Err(TransactionError::Variable(crate::VariableError::new(
-                    crate::RegisteredLogdataShapeError,
-                )));
-            }
+            let keyed_member = canonical
+                .iter()
+                .position(|byte| *byte == b':' || *byte == b'.')
+                .map(|separator| &canonical[separator + 1..]);
             if let Some(values) = provider
                 .try_resolve_borrowed_values_with_context(&canonical, request, context)
                 .map_err(TransactionError::Variable)?
             {
-                if values.len() > 1 || values.iter().any(|value| value.key.is_some()) {
+                let selected: Vec<_> = if let Some(member) = keyed_member {
+                    values
+                        .iter()
+                        .filter(|value| value.key.as_deref().is_some_and(|key| key.eq_ignore_ascii_case(member)))
+                        .collect()
+                } else {
+                    if values.len() > 1 || values.iter().any(|value| value.key.is_some()) {
+                        return Err(TransactionError::Variable(crate::VariableError::new(
+                            crate::RegisteredLogdataShapeError,
+                        )));
+                    }
+                    values.iter().collect()
+                };
+                if selected.len() > 1 {
                     return Err(TransactionError::Variable(crate::VariableError::new(
                         crate::RegisteredLogdataShapeError,
                     )));
                 }
-                if let Some(value) = values.first() {
-                    output.extend_from_slice(&value.value);
+                if let Some(value) = selected.first() {
+                    output.extend_from_slice(value.value.as_ref());
                 }
             }
             pending = end + 1;

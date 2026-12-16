@@ -190,3 +190,26 @@ fn unknown_and_malformed_macro_forms_are_not_silently_swallowed() {
         "{error:?}"
     );
 }
+
+#[derive(Debug)]
+struct KeyedFruit;
+impl Variable for KeyedFruit {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+    fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        selector.eq_ignore_ascii_case(b"FRUIT:PEAR").then(|| vec![
+            CustomVariableValue { key: Some(b"pear".to_vec()), value: b"apple".to_vec() },
+            CustomVariableValue { key: Some(b"plum".to_vec()), value: b"plum".to_vec() },
+        ])
+    }
+}
+
+#[test]
+fn registered_keyed_provider_projects_one_case_insensitive_member_in_logdata() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", KeyedFruit).unwrap();
+    let rule = "SecRule REQUEST_METHOD @streq GET \"id:175207,phase:1,pass,log,msg:'fruit',logdata:'%{FRUIT:PEAR}'\"";
+    let rules = Engine.load_with_config(&format!("SecRuleEngine On\n{rule}"), &config).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("apple"));
+}
