@@ -1,0 +1,430 @@
+[
+  {
+    "name": "original-97603",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "direct-lf-eof-closed",
+    "native": "OK",
+    "head": "OK",
+    "base": "OK",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass",
+    "base_known_observations": "pass"
+  },
+  {
+    "name": "direct-lf-lf-open",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "direct-lf-lf-closed",
+    "native": "OK",
+    "head": "OK",
+    "base": "OK",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass",
+    "base_known_observations": "pass"
+  },
+  {
+    "name": "direct-lf-crlf-open",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "direct-lf-crlf-closed",
+    "native": "OK",
+    "head": "OK",
+    "base": "OK",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass",
+    "base_known_observations": "pass"
+  },
+  {
+    "name": "direct-crlf-eof-open",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "direct-crlf-eof-closed",
+    "native": "OK",
+    "head": "OK",
+    "base": "OK",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass",
+    "base_known_observations": "pass"
+  },
+  {
+    "name": "direct-crlf-lf-open",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "direct-crlf-lf-closed",
+    "native": "OK",
+    "head": "OK",
+    "base": "OK",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass",
+    "base_known_observations": "pass"
+  },
+  {
+    "name": "direct-crlf-crlf-open",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "direct-crlf-crlf-closed",
+    "native": "OK",
+    "head": "OK",
+    "base": "OK",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass",
+    "base_known_observations": "pass"
+  },
+  {
+    "name": "nested-eof-eof-eof",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-eof-eof-lf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-eof-eof-crlf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-eof-lf-eof",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-eof-lf-lf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-eof-lf-crlf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-eof-crlf-eof",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-eof-crlf-lf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-eof-crlf-crlf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-lf-eof-eof",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-lf-eof-lf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-lf-eof-crlf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-lf-lf-eof",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-lf-lf-lf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-lf-lf-crlf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-lf-crlf-eof",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-lf-crlf-lf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-lf-crlf-crlf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-crlf-eof-eof",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-crlf-eof-lf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-crlf-eof-crlf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-crlf-lf-eof",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-crlf-lf-lf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-crlf-lf-crlf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-crlf-crlf-eof",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-crlf-crlf-lf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "nested-crlf-crlf-crlf",
+    "native": "OK",
+    "head": "OK",
+    "base": "ERR",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass"
+  },
+  {
+    "name": "prior-sibling-lf-eof",
+    "native": "OK",
+    "head": "ERR",
+    "base": "ERR",
+    "native_known_observations": "pass"
+  },
+  {
+    "name": "prior-sibling-lf-lf",
+    "native": "OK",
+    "head": "ERR",
+    "base": "ERR",
+    "native_known_observations": "pass"
+  },
+  {
+    "name": "prior-sibling-lf-crlf",
+    "native": "OK",
+    "head": "ERR",
+    "base": "ERR",
+    "native_known_observations": "pass"
+  },
+  {
+    "name": "prior-sibling-crlf-eof",
+    "native": "OK",
+    "head": "ERR",
+    "base": "ERR",
+    "native_known_observations": "pass"
+  },
+  {
+    "name": "prior-sibling-crlf-lf",
+    "native": "OK",
+    "head": "ERR",
+    "base": "ERR",
+    "native_known_observations": "pass"
+  },
+  {
+    "name": "prior-sibling-crlf-crlf",
+    "native": "OK",
+    "head": "ERR",
+    "base": "ERR",
+    "native_known_observations": "pass"
+  },
+  {
+    "name": "message-control-eof",
+    "native": "OK",
+    "head": "OK",
+    "base": "OK",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass",
+    "base_known_observations": "pass"
+  },
+  {
+    "name": "ordered-closed-eof",
+    "native": "OK",
+    "head": "OK",
+    "base": "OK",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass",
+    "base_known_observations": "pass"
+  },
+  {
+    "name": "message-control-lf",
+    "native": "OK",
+    "head": "OK",
+    "base": "OK",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass",
+    "base_known_observations": "pass"
+  },
+  {
+    "name": "ordered-closed-lf",
+    "native": "OK",
+    "head": "OK",
+    "base": "OK",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass",
+    "base_known_observations": "pass"
+  },
+  {
+    "name": "message-control-crlf",
+    "native": "OK",
+    "head": "OK",
+    "base": "OK",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass",
+    "base_known_observations": "pass"
+  },
+  {
+    "name": "ordered-closed-crlf",
+    "native": "OK",
+    "head": "OK",
+    "base": "OK",
+    "native_known_observations": "pass",
+    "head_known_observations": "pass",
+    "base_known_observations": "pass"
+  },
+  {
+    "name": "direct-prefix-1",
+    "native": "OK",
+    "head": "ERR",
+    "base": "ERR",
+    "native_known_observations": "pass"
+  },
+  {
+    "name": "direct-prefix-2",
+    "native": "OK",
+    "head": "ERR",
+    "base": "ERR",
+    "native_known_observations": "pass"
+  }
+]

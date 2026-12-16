@@ -7,9 +7,15 @@ Run `python3 -m unittest verification.reference-regression.test_synthetic_aggreg
 The supplied declaration must repeat the receipt's source identity and provide
 native/Rust bindings with exact ordinal, stage, transaction and stage-list
 source index. Synthetic positions snapshot JSON-like field values on creation;
-mutable caller containers cannot rewrite captured observations. Explicit stage
-lists permit indexed repeated-stage controls, while absent indices and missing
-side bindings fail closed. Reproduce with:
+mutable caller containers cannot rewrite captured observations. A binding with
+an explicit source index distinguishes legitimate repeated invocations carrying
+the same stage/transaction labels; each selected row is compared at that exact
+position. Without an index, repeated matching labels are ambiguous and fail
+closed. Exact duplicate producer rows are competing claims to one occurrence
+and fail closed even with an index. Missing side bindings and mismatched
+position labels also fail closed.
+This is positional data disambiguation, not proof that two positions represent
+the same physical event. Reproduce with:
 
 ```sh
 PYTHONPATH=verification/reference-regression python3 -m unittest verification.reference-regression.test_synthetic_aggregation verification.reference-regression.test_inventory_report

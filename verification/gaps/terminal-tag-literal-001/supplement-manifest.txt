@@ -1,0 +1,2 @@
+/tmp/t1943-pair/inputs/direct-prefix-1/root.conf|PATCH
+/tmp/t1943-pair/inputs/direct-prefix-2/root.conf|PATCH

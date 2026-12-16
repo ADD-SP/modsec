@@ -72,6 +72,16 @@ peg::parser! {
             label:$( (!['%' | '\'' | ':' | '\\' | ' ' | '\t' | '\r' | '\n' | '\x00'..='\x1f' | '\x7f'] [_])+ )
             ![_]
             { (label_start, label_start + label.len(), prefix.len()) }
+
+        // A terminal tag uses the same narrow ordinary-text recovery as the
+        // terminal message case. Keep it separate from the general list rule.
+        pub rule terminal_tag() -> (usize, usize, usize) =
+            prefix:$((!("," ['t' | 'T'] ['a' | 'A'] ['g' | 'G'] ":") [_])*)
+            "," ['t' | 'T'] ['a' | 'A'] ['g' | 'G'] ":" "'"
+            label_start:position!()
+            label:$( (!['%' | '\'' | ':' | '\\' | ' ' | '\t' | '\r' | '\n' | '\x00'..='\x1f' | '\x7f'] [_])+ )
+            ![_]
+            { (label_start, label_start + label.len(), prefix.len()) }
     }
 }
 
@@ -162,6 +172,54 @@ pub(crate) fn parse_terminal_message<'a>(
     message.push('"');
     message.push_str(physical_ending);
     Ok(Some((actions, message)))
+}
+
+/// Parse the narrowly observed ordinary-text terminal `tag:'label` spelling.
+/// Physical framing eligibility is enforced by the source/compiler caller.
+pub(crate) fn parse_terminal_tag<'a>(
+    source: &'a str,
+    physical_ending: &str,
+) -> Result<Option<(Vec<Entry<'a>>, String)>, ParseError> {
+    if (source.ends_with("\r\n") || source.ends_with('\n')) && physical_ending.is_empty() {
+        return Ok(None);
+    }
+    let candidate = source
+        .strip_suffix("\r\n")
+        .or_else(|| source.strip_suffix('\n'))
+        .unwrap_or(source);
+    // PEG repetition cannot backtrack across an earlier complete tag: its
+    // prefix stops at the first `,tag:` even when that candidate is closed.
+    // Try each literal tag boundary in source order; only a candidate whose
+    // suffix is the terminal ordinary unterminated spelling and whose prefix
+    // is a complete ordinary action list is eligible.
+    let mut search_from = 0;
+    while let Some(relative) = candidate[search_from..].find(',') {
+        let start = search_from + relative;
+        let tag_end = start + 5;
+        let is_tag = candidate
+            .get(start + 1..tag_end)
+            .is_some_and(|name| name.eq_ignore_ascii_case("tag:"));
+        if is_tag && candidate.as_bytes().get(tag_end) == Some(&b'\'') {
+            let suffix = &candidate[start..];
+            if let Ok((label_start, label_end, prefix_len)) = actions::terminal_tag(suffix) {
+                let prefix_end = start + prefix_len;
+                let prefix = &candidate[..prefix_end];
+                let parsed_prefix = if prefix.is_empty() {
+                    Ok(Vec::new())
+                } else {
+                    parse(prefix)
+                };
+                if let Ok(actions) = parsed_prefix {
+                    let mut tag = suffix[label_start..label_end].to_owned();
+                    tag.push('"');
+                    tag.push_str(physical_ending);
+                    return Ok(Some((actions, tag)));
+                }
+            }
+        }
+        search_from = start + 1;
+    }
+    Ok(None)
 }
 
 #[cfg(test)]
