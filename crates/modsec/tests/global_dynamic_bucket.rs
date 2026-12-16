@@ -131,7 +131,7 @@ fn dynamic_global_bucket_switch_back_and_unset_preserve_sibling_namespaces() {
 }
 
 #[test]
-fn missing_macro_is_noop_and_empty_literal_has_typed_load_error() {
+fn missing_macro_selects_empty_namespace_and_empty_literal_has_typed_load_error() {
     let rules = Engine.load(
         "SecRuleEngine On\nSecAction \"id:931201,phase:1,initcol:global=%{TX.bucket},pass,nolog\"\n"
     ).unwrap();
@@ -143,5 +143,56 @@ fn missing_macro_is_noop_and_empty_literal_has_typed_load_error() {
         Engine
             .load("SecRuleEngine On\nSecAction \"id:931202,phase:1,initcol:global=,pass,nolog\"\n")
             .is_err()
+    );
+}
+
+#[test]
+fn absent_label_selects_the_measured_empty_global_namespace() {
+    use modsec::collections::GlobalCollection;
+
+    let globals = GlobalCollection::new();
+    let host = globals.bind();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:931301,phase:1,setvar:TX.bucket=orchard,pass,nolog\"\n",
+            "SecAction \"id:931302,phase:1,initcol:global=%{TX.bucket},pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:931303,phase:1,setvar:GLOBAL.fruit=apple,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:931304,phase:1,setvar:GLOBAL.fruit=plum,pass,nolog\"\n",
+            "SecRule GLOBAL.fruit \"@streq plum\" \"id:931305,phase:1,deny,status:445,nolog\"\n",
+        ))
+        .unwrap()
+        .with_global_state(&globals);
+
+    let run = |method| {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap()
+    };
+    assert_eq!(run("POST"), Outcome::Continue);
+    assert_eq!(
+        run("PUT"),
+        Outcome::Deny {
+            status: 445,
+            rule_id: 931305
+        }
+    );
+    assert_eq!(
+        run("GET"),
+        Outcome::Deny {
+            status: 445,
+            rule_id: 931305
+        }
+    );
+    assert_eq!(
+        run("HEAD"),
+        Outcome::Deny {
+            status: 445,
+            rule_id: 931305
+        }
+    );
+    assert_eq!(host.get_for("", "fruit").unwrap(), Some(b"plum".to_vec()));
+    assert_eq!(
+        host.get_for("orchard", "fruit").unwrap(),
+        Some(b"apple".to_vec())
     );
 }

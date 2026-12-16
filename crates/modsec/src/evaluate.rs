@@ -2635,12 +2635,11 @@ pub(super) fn request_headers(
                         Some(request),
                     ) {
                         Ok(expanded) => expanded,
-                        Err(StateError::MissingVariable(_)) => continue,
+                        Err(StateError::MissingVariable(_)) => Vec::new(),
                         Err(error) => return Err(TransactionError::State(error)),
                     };
-                    if expanded.is_empty() {
-                        continue;
-                    }
+                    // Native v3.0.17 maps an absent/empty macro expansion to
+                    // the empty GLOBAL namespace (unlike the IP initializer).
                     pending_global_key = Some(
                         String::from_utf8(expanded)
                             .map_err(|_| StateError::InvalidCollectionKey)?,
