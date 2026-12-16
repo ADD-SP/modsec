@@ -1,16 +1,16 @@
-Paired author comparison on PR #864 final engine checkpoint 93b1208dcac485e0d1bf3c3e53b7e64516b9e5eb
+Paired author comparison on PR #864 final engine checkpoint 11519384784a898bd79ba2a4f6c78c37b934000b
 
 From repository root:
   bash verification/gaps/SECACTION-LABEL-READBACK-001/T1637/paired-pr864.sh /workspace
   python3 verification/gaps/SECACTION-LABEL-READBACK-001/T1637/analyze-pr864.py
 
-The script archives the exact local commit (no network), copies the checked-in Rust public client source rust-initial.rs into the isolated archive as an example, builds with --locked --offline and RUSTFLAGS=-D warnings into target-final-93b120, rebuilds the supplied native.cpp against pkg-config ModSecurity, and invokes both clients for every physical fixtures/*.conf with the same transactions.tsv. Raw stdout, stderr, and exit status are in raw-final-93b120/. The target directory is separate from the earlier Rust-before target. No instrumentation or live traffic.
+The script archives the exact local commit (no network), copies the checked-in Rust public client source rust-initial.rs into the isolated archive as an example, builds with --locked --offline and RUSTFLAGS=-D warnings into target-final-115193, rebuilds the supplied native.cpp against pkg-config ModSecurity, and invokes both clients for every physical fixtures/*.conf with the same transactions.tsv. Raw stdout, stderr, and exit status are in raw-final-115193/. The target directory is separate from the earlier Rust-before target. No instrumentation or live traffic.
 
-Independent engine acceptance checks, exact source checkpoint 93b1208dcac485e0d1bf3c3e53b7e64516b9e5eb:
-  CARGO_TARGET_DIR=/tmp/t1672-clean-93b120 RUSTFLAGS='-D warnings' cargo build --workspace --locked — passed from a new target directory.
-  CARGO_TARGET_DIR=/tmp/t1672-clean-93b120 RUSTFLAGS='-D warnings' cargo test --workspace --locked — passed: 177 test suites, 1472 passed, 0 failed; includes public_engine_reuses_rules_across_ordered_transactions.
-  CARGO_TARGET_DIR=/tmp/t1672-clean-93b120 RUSTFLAGS='-D warnings' cargo clippy --workspace --all-targets --locked -- -D warnings — passed.
+Independent engine acceptance checks, exact source checkpoint 11519384784a898bd79ba2a4f6c78c37b934000b:
+  CARGO_TARGET_DIR=/tmp/t1672-clean-final RUSTFLAGS='-D warnings' cargo build --workspace --locked — passed from a new target directory.
+  CARGO_TARGET_DIR=/tmp/t1672-clean-final RUSTFLAGS='-D warnings' cargo test --workspace --locked — passed: 177 test suites, 1473 passed, 0 failed; includes public_engine_reuses_rules_across_ordered_transactions.
+  CARGO_TARGET_DIR=/tmp/t1672-clean-final RUSTFLAGS='-D warnings' cargo clippy --workspace --all-targets --locked -- -D warnings — passed.
   cargo +nightly fmt --all -- --check — passed.
-  cargo test -p modsec --test action_update --locked — passed: 39 tests.
+  cargo test -p modsec --test action_update --locked — passed: 40 tests.
 
-The command output logs were in /tmp/t1672-build.log, /tmp/t1672-tests.log and /tmp/t1672-clippy.log during the run; this summary records outcomes and does not include those temporary logs in the repository.
+The command output logs were in /tmp/t1672-build-final.log, /tmp/t1672-tests-final.log and /tmp/t1672-clippy-final.log during the run; this summary records outcomes and does not include those temporary logs in the repository.

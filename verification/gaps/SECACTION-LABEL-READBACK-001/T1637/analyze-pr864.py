@@ -23,14 +23,14 @@ def parse(path):
 records = []
 for fixture in sorted((root / "fixtures").glob("*.conf")):
     name = fixture.stem
-    native = parse(root / "raw-final-93b120" / f"{name}.native.stdout")
-    rust = parse(root / "raw-final-93b120" / f"{name}.rust-final.stdout")
+    native = parse(root / "raw-final-115193" / f"{name}.native.stdout")
+    rust = parse(root / "raw-final-115193" / f"{name}.rust-final.stdout")
     records.append({"fixture": name, "native": native, "rust_after": rust})
 
-(root / "ordered-observations-pr864.json").write_text(
+(root / "ordered-observations-final-pr864.json").write_text(
     json.dumps(records, indent=2) + "\n"
 )
-with (root / "comparison-pr864.tsv").open("w") as output:
+with (root / "comparison-final-pr864.tsv").open("w") as output:
     writer = csv.writer(output, delimiter="\t")
     writer.writerow(
         [
@@ -69,7 +69,7 @@ with (root / "comparison-pr864.tsv").open("w") as output:
                 ]
             )
 
-statuses = (root / "raw-final-93b120" / "status.tsv").read_text().splitlines()
+statuses = (root / "raw-final-115193" / "status.tsv").read_text().splitlines()
 equal = sum(
     record["native"]["accepted"] == record["rust_after"]["accepted"]
     and [tx["events"] for tx in record["native"]["transactions"]]
