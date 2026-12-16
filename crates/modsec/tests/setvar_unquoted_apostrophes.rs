@@ -109,3 +109,28 @@ fn replays_identical_native_pair_and_minimum_configurations() {
         modsec::LoadErrorKind::Syntax
     );
 }
+
+#[test]
+fn replays_original_global_trigger_on_identical_native_configuration() {
+    use modsec::collections::GlobalCollection;
+
+    let source =
+        include_str!("../../../verification/gaps/T1603-setvar-literal/global-action-pair.conf");
+    let global_state = GlobalCollection::new();
+    let rules = Engine
+        .load(source)
+        .unwrap()
+        .with_global_state(&global_state);
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/hit"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [160300, 160301, 160302, 160303, 160305]
+    );
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("['']"));
+    assert_eq!(tx.messages()[2].logdata.as_deref(), Some("['']"));
+    assert_eq!(tx.messages()[3].message.as_deref(), Some("pair-hit"));
+}
