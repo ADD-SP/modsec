@@ -443,6 +443,20 @@ mod tests {
     }
 
     #[test]
+    fn in_memory_root_include_reports_missing_and_invalid_child_origin() {
+        let dir = directory();
+        fs::create_dir_all(&dir).unwrap();
+        let root = dir.join("virtual.conf");
+        let missing = load_memory_root(&root, "Include absent.conf\n").unwrap_err();
+        assert!(matches!(missing, SourceError::Io { path, .. } if path == dir.join("absent.conf")));
+        fs::write(dir.join("bad.conf"), "not-a-rule\n").unwrap();
+        let loaded = load_memory_root(&root, "Include bad.conf\n").unwrap();
+        assert_eq!(loaded[1].path, fs::canonicalize(dir.join("bad.conf")).unwrap());
+        assert_eq!(loaded[1].line, 1);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn records_leaf_physical_line_byte_ranges_for_lf_and_crlf_in_nested_files() {
         let dir = directory();
         fs::create_dir_all(dir.join("nested")).unwrap();
