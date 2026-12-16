@@ -91,12 +91,22 @@ pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
 /// The caller must establish that the outer action field is closed and ends
 /// at the physical end of the complete source document. The native retained
 /// message includes that outer double quote, so it is returned separately.
-pub(crate) fn parse_terminal_message(
-    source: &str,
-) -> Result<Option<(Vec<Entry<'_>>, String)>, ParseError> {
+pub(crate) fn parse_terminal_message<'a>(
+    source: &'a str,
+    physical_ending: &str,
+) -> Result<Option<(Vec<Entry<'a>>, String)>, ParseError> {
+    if (source.ends_with("\r\n") || source.ends_with('\n')) && physical_ending.is_empty() {
+        return Ok(None);
+    }
     let separator = source.rfind(',').map_or(0, |index| index + 1);
     let prefix = source[..separator].trim_end_matches(',');
     let tail = &source[separator..];
+    // The action payload is a logical record and omits the physical record
+    // terminator. Preserve it from the original source-line provenance.
+    let tail = tail
+        .strip_suffix("\r\n")
+        .or_else(|| tail.strip_suffix('\n'))
+        .unwrap_or(tail);
     if tail.trim() != tail {
         return Ok(None);
     }
@@ -118,10 +128,19 @@ pub(crate) fn parse_terminal_message(
     // path's exclusive [^%'] longest-match branch therefore consumes the
     // suffix as text. This is not a claim about other prefixes or full native
     // label syntax; see FINAL-ACTION-DELIMITER-001.
+    // Apply the scanner state's byte class to the source bytes, rather than
+    // treating punctuation as a Rust character category. In this measured
+    // ordinary-text subset, `%` begins macro syntax and `'` closes the inner
+    // predicate; whitespace/control bytes, backslash escapes, and physical
+    // line breaks remain outside the recovery subset. A colon is ordinary
+    // free text in the native `[^%']` branch, but this narrowly recovered
+    // action-list form keeps colon outside the subset because it also serves
+    // as the action name/argument boundary in the generated action parser.
     if label.is_empty()
-        || !label.chars().all(|ch| {
-            ch.is_ascii_alphanumeric()
-                || (!ch.is_ascii() && !ch.is_whitespace() && !ch.is_control())
+        || label.bytes().any(|byte| {
+            byte.is_ascii_whitespace()
+                || byte.is_ascii_control()
+                || matches!(byte, b'%' | b'\'' | b':' | b'\\')
         })
     {
         return Ok(None);
@@ -133,6 +152,7 @@ pub(crate) fn parse_terminal_message(
     };
     let mut message = label.to_owned();
     message.push('"');
+    message.push_str(physical_ending);
     Ok(Some((actions, message)))
 }
 
@@ -240,32 +260,35 @@ msg:'piña";
             "梨‍桃",
         ] {
             let source = format!("id:98641,phase:1,pass,log,msg:'{label}");
-            let parsed = parse_terminal_message(&source).unwrap();
+            let parsed = parse_terminal_message(&source, "").unwrap();
             assert!(parsed.is_some(), "measured plain token {label:?}");
         }
-        let parsed = parse_terminal_message("id:98641,phase:1,pass,log,msg:'🥝李").unwrap();
+        let parsed = parse_terminal_message("id:98641,phase:1,pass,log,msg:'🥝李", "").unwrap();
         let (actions, message) = parsed.expect("terminal metadata form");
         assert_eq!(
             actions.iter().map(|entry| entry.name).collect::<Vec<_>>(),
             ["id", "phase", "pass", "log"]
         );
         assert_eq!(message, "🥝李\"");
+        for label in ["pear!", "pear?", "pear;", "pear-"] {
+            assert!(
+                parse_terminal_message(&format!("id:1,phase:1,pass,msg:'{label}"), "\n",)
+                    .unwrap()
+                    .is_some()
+            );
+        }
         for other in [
             "id:1,phase:1,pass,msg:'ordinary label",
-            "id:1,phase:1,pass,msg:'label!",
-            "id:1,phase:1,pass,msg:'label?",
-            "id:1,phase:1,pass,msg:'label;",
             "id:1,phase:1,pass,msg:'label%",
             "id:1,phase:1,pass,msg:'label ",
             "id:1,phase:1,pass,msg:'label:tag",
-            "id:1,phase:1,pass,msg:'label-continued",
             "id:1,phase:1,pass,msg:'label',logdata:'trailing",
             "id:1,phase:1,pass,msg:'label,tag:'fruit",
             "id:1,phase:1,pass,msg:'label\\",
             "id:1,phase:1,pass,msg:'label\n",
         ] {
             assert!(
-                parse_terminal_message(other).unwrap().is_none(),
+                parse_terminal_message(other, "").unwrap().is_none(),
                 "{other:?}"
             );
         }

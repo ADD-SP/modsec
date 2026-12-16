@@ -1,0 +1,9 @@
+mode=memory
+path=/tmp/pear-evidence/fixtures/closed-eof.conf
+config_hex=53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f4420224073747265712047455422202269643a39383634322c70686173653a312c706173732c6c6f672c6d73673a27706561722123312722
+load=accept
+tx=0 method=GET headers=Ok(Continue) messages=1
+message=0 id=98642 msg_hex=70656172212331 data_hex=
+tx=1 method=POST headers=Ok(Continue) messages=0
+tx=2 method=GET headers=Ok(Continue) messages=1
+message=0 id=98642 msg_hex=70656172212331 data_hex=
