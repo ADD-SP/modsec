@@ -2447,26 +2447,7 @@ impl Engine {
             &config.transformations,
             None,
         )
-<<<<<<< HEAD
-        .map_err(|error| map_expanded_source_error(error, &lines))
-=======
-        .map_err(|error| {
-            let line = lines.get(error.line.saturating_sub(1));
-            match line {
-                Some(line) => SourceError::RuleAt {
-                    path: line.path.clone(),
-                    source: LoadError {
-                        line: line.line,
-                        diagnostic_range: physical_diagnostic_range(&error, line),
-                        parse_cause: error.parse_cause,
-                        web_app_id_cause: error.web_app_id_cause,
-                        ..error
-                    },
-                },
-                None => SourceError::Rule(error),
-            }
-        })
->>>>>>> 9ff2af01407f76338987a72ee2164aadb55d1713
+.map_err(|error| map_expanded_source_error(error, &lines))
     }
 
     /// Load rules with configured custom variables, resolved synchronously at evaluation time.
