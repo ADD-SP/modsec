@@ -43,7 +43,8 @@ also measured adjacent untouched rule severity 4 and explicit declared severity
 loads these exact physical files through the public Rust API and asserts event severity,
 the actual later message, fresh transaction state and transaction isolation. The
 related synthetic test checks explicit event severity remains 7 while updates 2/7
-make the later read 2. Current PR SHA and raw command output are recorded in the PR.
+make the later read 2. Exact raw test-harness output is preserved in
+`SEVERITY-UPDATE-EFFECT-001-rust.raw.txt`.
 
 Rust 测试使用公开 API 加载完全相同的物理文件，并断言事件严重度、后续实际消息、
 新事务状态和事务隔离；相关合成用例验证事件严重度仍为 7，而更新 2/7 使后续读取为 2。

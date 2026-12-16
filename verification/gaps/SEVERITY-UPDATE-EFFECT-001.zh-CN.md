@@ -28,6 +28,7 @@
 `cargo test -p modsec --test action_update paired_native_minimal_fixture_matches_update_effect_and_fresh_state`
 。测试通过公开 Rust API 读取以上相同物理配置和输入，断言保留事件严重度、后续实际
 消息、新事务初值和事务隔离。关联合成测试断言事件值保持 7，而更新 2/7 使后续值为 2。
+Rust 测试工具的原始输出保存在 `SEVERITY-UPDATE-EFFECT-001-rust.raw.txt`。
 
 范围仅限普通 `SecRuleUpdateActionById severity` 元数据更新；不推断链、非法值、默认指令
 或其他动作行为。
