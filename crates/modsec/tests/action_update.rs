@@ -21,6 +21,14 @@ fn empty_tx_assignment_continues_without_creating_a_member() {
             [99901, 99902, 99903, 99904, 99905]
         );
         assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+        assert!(matches!(
+            tx.tx_get(""),
+            Err(modsec::state::StateError::InvalidName(_))
+        ));
+        assert!(matches!(
+            tx.tx_get("TX."),
+            Err(modsec::state::StateError::InvalidName(_))
+        ));
     }
 }
 
