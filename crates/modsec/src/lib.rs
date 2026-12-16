@@ -4590,14 +4590,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// their original keys, order, multiplicity, and empty-value distinction.
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
     /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_HEADERS[:name]`,
-    /// and `RESPONSE_HEADERS[:name]` / `RESPONSE_HEADERS_NAMES[:name]`.
+    /// `RESPONSE_CONTENT_TYPE`, and `RESPONSE_HEADERS[:name]` /
+    /// `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
     ///
     /// # Errors
     /// Returns [`TransactionReadError::UnsupportedSelector`] for other selectors.
     /// A supported but unavailable selector returns `None`; an available empty
     /// collection returns `Some(vec![])`. Response headers are available only
-    /// after response headers have been attached; this readback does not run a
+    /// after response headers have been attached; `RESPONSE_CONTENT_TYPE`
+    /// returns the effective content-type token (before `;`), including an
+    /// empty borrowed value when the attached headers have no Content-Type.
+    /// This readback does not run a
     /// phase. Header values and names retain caller-provided bytes and order.
     ///
     /// ```
@@ -4617,6 +4621,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
         selector: &[u8],
     ) -> Result<Option<Vec<VariableValue<'_>>>, TransactionReadError> {
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
+        if upper == b"RESPONSE_CONTENT_TYPE" {
+            let Some(headers) = self.request.response_headers() else {
+                return Ok(None);
+            };
+            let value = headers
+                .iter()
+                .rfind(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
+                .map(|header| {
+                    header
+                        .value
+                        .split(|byte| *byte == b';')
+                        .next()
+                        .unwrap_or_default()
+                })
+                .unwrap_or_default();
+            return Ok(Some(vec![VariableValue {
+                key: None,
+                bytes: std::borrow::Cow::Borrowed(value),
+            }]));
+        }
         if upper == b"TX" || upper.starts_with(b"TX:") {
             let key = if upper == b"TX" {
                 b"".as_slice()
