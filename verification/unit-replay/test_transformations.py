@@ -100,6 +100,8 @@ class TransformationByteKAT(unittest.TestCase):
 
     def test_dispatched_operator_producer_fruit_byte_kat(self):
         """Exercise replay.main -> real Rust operator adapter, not just input helper."""
+        import base64
+        import hashlib
         import json
         import sys
         import replay as producer
@@ -115,23 +117,55 @@ class TransformationByteKAT(unittest.TestCase):
             inventory = Path(directory) / "synthetic.jsonl"
             fixture = Path(directory) / "fruit-kat.json"
             output = Path(directory) / "results.jsonl"
-            fixture.write_bytes(b"synthetic fruit fixture bytes\n")
+            source = "operators/fruit-kat.json"
+            source_bytes = json.dumps({"cases": [
+                {"name": "contains", "input": inp, "param": param, "ret": expected}
+                for _, inp, param, expected in cases
+            ]}, separators=(",", ":")).encode()
+            fixture.write_bytes(source_bytes)
+            snapshot = Path(directory) / "snapshot.json"
+            record = {"category": "operators", "source": source,
+                      "sha256": hashlib.sha256(source_bytes).hexdigest(),
+                      "bytes_base64": base64.b64encode(source_bytes).decode("ascii")}
+            snapshot.write_text(json.dumps({"sources": [record]}), encoding="utf-8")
             inventory.write_text("".join(json.dumps({
-                "category": "operators", "source": "fruit-kat.json", "ordinal": i,
+                "category": "operators", "source": source, "ordinal": i - 1,
                 "case": {"name": "contains", "input": inp, "param": param, "ret": expected},
             }) + "\n" for i, (_, inp, param, expected) in enumerate(cases, 1)))
             with mock.patch.object(producer, "INVENTORY", inventory), \
-                 mock.patch.object(sys, "argv", ["replay.py", "--output", str(output), "--mode", "batch"]):
+                 mock.patch.object(sys, "argv", ["replay.py", "--output", str(output), "--mode", "batch",
+                                                   "--source-snapshot", str(snapshot)]):
                 producer.main()
             rows = [json.loads(line) for line in output.read_text().splitlines()]
         self.assertEqual([row["id"] for row in rows],
-                         [f"operators:fruit-kat.json#{i}" for i in range(1, 7)])
+                         [f"operators:{source}#{i}" for i in range(6)])
+        self.assertTrue(all(row["source_sha256"] == record["sha256"] for row in rows))
         for row, (name, _inp, _param, expected) in zip(rows, cases):
             with self.subTest(case=name):
                 self.assertEqual(row["expected"], bool(expected))
                 self.assertEqual(row["observation"], bool(expected))
                 self.assertEqual(row["assertion"], "pass")
                 self.assertIsNone(row["adapter_error"])
+        # Wrong and absent snapshots must not bypass source authentication or run the adapter.
+        for records, error in (([dict(record, sha256="0" * 64)],
+                                "source_snapshot_unavailable: changed_or_invalid_evidence"),
+                               ([], "source_snapshot_unavailable: missing_or_ambiguous_source")):
+            with tempfile.TemporaryDirectory() as directory:
+                bad_snapshot, bad_output = Path(directory) / "snapshot.json", Path(directory) / "out.jsonl"
+                bad_inventory = Path(directory) / "inventory.jsonl"
+                bad_inventory.write_text("".join(json.dumps({
+                    "category": "operators", "source": source, "ordinal": i - 1,
+                    "case": {"name": "contains", "input": inp, "param": param, "ret": expected},
+                }) + "\n" for i, (_, inp, param, expected) in enumerate(cases, 1)), encoding="utf-8")
+                bad_snapshot.write_text(json.dumps({"sources": records}), encoding="utf-8")
+                with mock.patch.object(producer, "INVENTORY", bad_inventory), \
+                     mock.patch.object(sys, "argv", ["replay.py", "--output", str(bad_output), "--mode", "batch",
+                                                       "--source-snapshot", str(bad_snapshot)]):
+                    producer.main()
+                bad_rows = [json.loads(line) for line in bad_output.read_text().splitlines()]
+                self.assertTrue(all(row["observation"] is None and row["adapter_error"] == error
+                                    for row in bad_rows))
+                self.assertTrue(all(row["source_sha256"] is None for row in bad_rows))
 
     def test_results_writer_creates_missing_directory_and_keeps_counts(self):
         rows = [
