@@ -4958,6 +4958,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .iter()
             .position(|byte| *byte == b':')
             .map(|index| &selector[index + 1..]);
+        if is_post && self.request.form_arguments().is_some() {
+            let arguments = self.request.form_arguments().unwrap_or_default();
+            return Ok(Some(arguments.iter().filter(|argument| {
+                name.is_none_or(|name| argument.name.eq_ignore_ascii_case(name))
+            }).map(|argument| VariableValue {
+                key: Some(argument.name),
+                bytes: std::borrow::Cow::Borrowed(argument.value),
+            }).collect()));
+        }
         if is_post
             && self.request_body_argument_origin != Some(ParsedArgumentOrigin::Xml)
             && let Some(arguments) = self.request_body_arguments.as_deref()
