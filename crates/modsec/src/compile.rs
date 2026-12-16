@@ -2058,8 +2058,8 @@ pub(super) fn compile(
                         selector: argument_count_family(
                             variable.strip_prefix('&').unwrap_or(&variable),
                         )
-                            .unwrap_or(family)
-                            .to_owned(),
+                        .unwrap_or(family)
+                        .to_owned(),
                         custom_provider: variables.get(family.split(':').next().unwrap_or("")),
                         operator: count_operator,
                         parameter: parameter.to_owned(),

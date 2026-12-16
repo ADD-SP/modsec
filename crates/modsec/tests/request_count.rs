@@ -1,14 +1,11 @@
 use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 
-const NAMED_EXCLUSION_RULES: &str = include_str!(
-    "../../../verification/gaps/evidence/T-1622-raw-count/rules.conf"
-);
-const NAMED_EXCLUSION_REQUESTS: &str = include_str!(
-    "../../../verification/gaps/evidence/T-1622-raw-count/requests.tsv"
-);
-const NAMED_EXCLUSION_SUMMARY: &str = include_str!(
-    "../../../verification/gaps/evidence/T-1622-raw-count/summary.tsv"
-);
+const NAMED_EXCLUSION_RULES: &str =
+    include_str!("../../../verification/gaps/evidence/T-1622-raw-count/rules.conf");
+const NAMED_EXCLUSION_REQUESTS: &str =
+    include_str!("../../../verification/gaps/evidence/T-1622-raw-count/requests.tsv");
+const NAMED_EXCLUSION_SUMMARY: &str =
+    include_str!("../../../verification/gaps/evidence/T-1622-raw-count/summary.tsv");
 
 #[test]
 fn named_argument_exclusions_count_raw_members_but_still_filter_values() {
@@ -32,7 +29,10 @@ fn named_argument_exclusions_count_raw_members_but_still_filter_values() {
             .filter(|pair| !pair.is_empty())
             .map(|pair| {
                 let (name, value) = pair.split_once('=').unwrap_or((pair, ""));
-                Argument { name: name.as_bytes(), value: value.as_bytes() }
+                Argument {
+                    name: name.as_bytes(),
+                    value: value.as_bytes(),
+                }
             })
             .collect();
         let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
@@ -40,23 +40,46 @@ fn named_argument_exclusions_count_raw_members_but_still_filter_values() {
         println!("REQUEST\t{label}\t{uri}");
         println!("RETURNS\t1");
         for message in tx.messages() {
-            println!("MESSAGE\t{}\t{}\t{}", message.rule_id,
+            println!(
+                "MESSAGE\t{}\t{}\t{}",
+                message.rule_id,
                 message.message.as_deref().unwrap_or(""),
-                message.logdata.as_deref().unwrap_or(""));
+                message.logdata.as_deref().unwrap_or("")
+            );
         }
         let observed: Vec<_> = count_ids
             .iter()
-            .map(|id| tx.messages().iter().find(|message| message.rule_id == *id)
-                .and_then(|message| message.logdata.as_deref()).unwrap())
+            .map(|id| {
+                tx.messages()
+                    .iter()
+                    .find(|message| message.rule_id == *id)
+                    .and_then(|message| message.logdata.as_deref())
+                    .unwrap()
+            })
             .collect();
         let expected = args.len().to_string();
-        assert!(observed.iter().all(|value| *value == expected), "{label}: {observed:?}");
+        assert!(
+            observed.iter().all(|value| *value == expected),
+            "{label}: {observed:?}"
+        );
         for id in [1002, 1005, 1008, 1011, 1014, 1017, 1020, 1023, 1026] {
-            let message = tx.messages().iter().find(|message| message.rule_id == id).unwrap();
-            assert_eq!(message.logdata.as_deref(), Some(expected.as_str()), "{label}, rule {id}");
+            let message = tx
+                .messages()
+                .iter()
+                .find(|message| message.rule_id == id)
+                .unwrap();
+            assert_eq!(
+                message.logdata.as_deref(),
+                Some(expected.as_str()),
+                "{label}, rule {id}"
+            );
         }
         for id in [1003, 1006, 1009, 1012, 1015, 1018, 1021, 1024, 1027] {
-            let message = tx.messages().iter().find(|message| message.rule_id == id).unwrap();
+            let message = tx
+                .messages()
+                .iter()
+                .find(|message| message.rule_id == id)
+                .unwrap();
             assert_eq!(message.logdata.as_deref(), Some("1"), "{label}, rule {id}");
         }
         let expected_controls = summaries[label]
@@ -71,7 +94,12 @@ fn named_argument_exclusions_count_raw_members_but_still_filter_values() {
             .messages()
             .iter()
             .filter(|message| (1101..=1202).contains(&message.rule_id))
-            .filter_map(|message| message.logdata.as_deref().map(|data| (message.rule_id, data)))
+            .filter_map(|message| {
+                message
+                    .logdata
+                    .as_deref()
+                    .map(|data| (message.rule_id, data))
+            })
             .collect::<Vec<_>>();
         assert_eq!(observed_controls, expected_controls, "{label}");
     }
@@ -89,7 +117,11 @@ fn named_argument_count_exclusions_reject_mixed_or_empty_targets() {
                 "SecRuleEngine On\nSecRule {selector} \"@eq 1\" \"id:99101,phase:1,pass,nolog\""
             ))
             .unwrap_err();
-        assert_eq!(error.kind(), LoadErrorKind::Unsupported, "{selector}: {error}");
+        assert_eq!(
+            error.kind(),
+            LoadErrorKind::Unsupported,
+            "{selector}: {error}"
+        );
     }
 }
 
