@@ -70,3 +70,24 @@ fn unavailable_phase_five_content_length_macro_is_empty() {
     assert_eq!(msg.message.as_deref(), Some("LEN=<>"));
     assert_eq!(msg.logdata.as_deref(), Some("DATA=[]"));
 }
+
+#[test]
+fn selected_absent_response_length_is_zero_in_phase_five() {
+    let rules = Engine.load(
+        "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecRule RESPONSE_CONTENT_LENGTH \"@streq 0\" \"id:53713,phase:5,pass,log,msg:'ZERO',logdata:'LEN=[%{RESPONSE_CONTENT_LENGTH}]'\"\nSecAction \"id:53714,phase:5,pass,log,msg:'FINAL=[%{RESPONSE_CONTENT_LENGTH}]',logdata:'LEN=[%{RESPONSE_CONTENT_LENGTH}]'\"",
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.attach_response_headers(&[modsec::Header { name: b"Content-Type", value: b"text/plain" }]).unwrap();
+    tx.attach_response_status(200).unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    assert_eq!(tx.response_body(), None);
+    tx.process_logging().unwrap();
+    let messages = tx.messages();
+    let zero = messages.iter().find(|m| m.rule_id == 53713).unwrap();
+    assert_eq!(zero.message.as_deref(), Some("ZERO"));
+    assert_eq!(zero.logdata.as_deref(), Some("LEN=[0]"));
+    let final_msg = messages.iter().find(|m| m.rule_id == 53714).unwrap();
+    assert_eq!(final_msg.message.as_deref(), Some("FINAL=[0]"));
+    assert_eq!(final_msg.logdata.as_deref(), Some("LEN=[0]"));
+}

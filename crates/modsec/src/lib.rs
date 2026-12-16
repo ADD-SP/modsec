@@ -1955,6 +1955,7 @@ impl RuleSet {
             response_body_call_count: 0,
             response_body_phase_entered: false,
             response_body_snapshot: None,
+            response_body_projection_selected: false,
             response_body_submitted: false,
             response_body_submission_selected: false,
             logging_processed: false,
@@ -4234,6 +4235,7 @@ pub struct Transaction<'s, 'r> {
     response_body_phase_entered: bool,
     /// Bounded response body retained for the logging phase.
     response_body_snapshot: Option<&'r [u8]>,
+    response_body_projection_selected: bool,
     response_body_submitted: bool,
     response_body_submission_selected: bool,
     logging_processed: bool,
@@ -6509,6 +6511,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 return Ok(Outcome::Continue);
             }
         }
+        self.response_body_projection_selected = true;
         let retained_len = if exceeds
             && self.ruleset.response_body_limit_action
                 == request_body::BodyLimitAction::ProcessPartial
@@ -6876,13 +6879,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else if phase == 3 {
             request.without_response_body()
         } else if phase == 5
-            && (!self.response_body_processed || self.response_body_snapshot.is_none())
+            && (!self.response_body_processed
+                || (self.response_body_snapshot.is_none()
+                    && !self.response_body_projection_selected))
         {
-            // RESPONSE_BODY is the body selected by phase-four processing, not
-            // merely the host's retained response bytes. When phase four was
-            // omitted or did not select/retain a body, expose the measured
-            // empty rule-facing value to phase-five selectors and expansions.
+            // A phase-five body with no selected phase-four projection is
+            // unavailable, even though RESPONSE_BODY's late-phase view is empty.
             request.with_unavailable_response_body()
+        } else if phase == 5 {
+            // Carry the selected phase-four projection into phase five. In
+            // particular, a selected-but-absent body is an observable empty
+            // body (length zero), while the host attachment remains absent.
+            match self.response_body_snapshot {
+                Some(body) => request.with_response_body(body),
+                None => request.with_phase4_empty_response_body(),
+            }
         } else {
             request
         };
