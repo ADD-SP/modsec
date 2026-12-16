@@ -119,6 +119,16 @@ class ProducerConversionTests(unittest.TestCase):
                     good + good[good.index("request\t0"):good.index("request\t0")+good[good.index("request\t0"):].index("\n")+1]):
             with self.assertRaises(ValueError): convert_native(bad, SOURCE)
 
+        # Phase records must remain attached to the invocation chronology, not
+        # merely form a complete set that can be reordered after conversion.
+        phase_uri = "PHASE\t1\tnative.m_id\tfruit1\tURI\t0\n"
+        phase_conn = "PHASE\t1\tnative.m_id\tfruit1\tCONNECTION\t0\n"
+        with self.assertRaises(ValueError):
+            convert_native(good.replace(phase_conn + phase_uri, phase_uri + phase_conn), SOURCE)
+        retain = "RETAIN\t1\tLOGGING\tnative.RuleMessage.m_transaction.m_id\tfruit1\t41\t1\t66\n"
+        with self.assertRaises(ValueError):
+            convert_native(good.replace(retain, "") + retain, SOURCE)
+
     def test_rejects_truncated_or_malformed_native_and_rust_framing(self):
         for transcript in (native([[41]]).rstrip("\n"), "log_callback\tregistered\nload\t0\nstage\tx\tresult=0\n"):
             with self.assertRaises(ValueError):
