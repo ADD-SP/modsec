@@ -284,3 +284,9 @@ native/Rust 行封套。目前没有经过核验的转换器到准入桥接，�
 因此这些转换位置对于 reference-regression 准入明确保持不可用；不进行字段改名或推断身份。
 首个缺失边界是将转换后的位置记录显式、类型化地映射到保留的清单位置，并按每侧实际来源身份、摘要
 及阶段证据验证。这不构成套件结果。
+
+范围受限的负边界组件 KAT 命令为
+`python3 verification/reference-regression/test_cross_adapter_admission_kat.py`（1 项测试，通过）。
+它使用手写合成水果记录调用现有 `_identity` 和 `inventory_report.report` 接口，确认转换侧身份没有与
+清单准入关联，并检查回执的未配对/歧义状态。它不调用完整转换器/绑定器流水线，也不实现缺失桥接；
+不证明跨适配器正向准入、引擎行为或套件覆盖。
