@@ -15,16 +15,16 @@
    Compiling syn v2.0.119
    Compiling cfg_aliases v0.2.2
    Compiling fnv v1.0.7
+   Compiling regex-syntax v0.8.12
    Compiling lazy_static v1.5.1
    Compiling cfg-if v1.0.5
    Compiling beef v0.5.2
-   Compiling regex-syntax v0.8.12
    Compiling nix v0.29.0
    Compiling logos-codegen v0.14.4
    Compiling digest v0.11.3
    Compiling peg-runtime v0.8.3
-   Compiling logos-derive v0.14.4
    Compiling peg-macros v0.8.4
+   Compiling logos-derive v0.14.4
    Compiling modsec v0.1.0 (/tmp/t1706-after/crates/modsec)
    Compiling bitflags v2.13.2
    Compiling log v0.4.35
@@ -37,4 +37,4 @@
    Compiling tz-rs v0.7.3
    Compiling roxmltree v0.20.0
    Compiling json-event-parser v0.3.0
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.33s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.97s

@@ -5,7 +5,7 @@ This adds actual Rust public-API measurements to the unchanged native evidence i
 ## Exact subjects and reproduction
 
 * Before: `2ffe881383ac63e88028a931505c3ae095dae9bf`.
-* After: `401b28f56bafaab860f0b4a70e756beb1d3c690d`.
+* After: `740c33acc01b4ed860ee20a0f6e7f40b474c674c`.
 * `run-rust.sh /workspace` reproduces using a local Git repository with these objects; the script never fetches. Source copies are `/tmp/t1706-before` and `/tmp/t1706-after`, separate targets `/tmp/t1706-target-before` and `/tmp/t1706-target-after`. No targets, executable binaries or Git databases are in this archive.
 * Each copy receives ONLY `rust_client.rs` as `crates/modsec/examples/t1706_operand.rs`. Production sources and Cargo.lock are from the exact Git archive. The same physical extracted `rules/*.conf` and `inputs.txt` used for native evidence were passed unchanged to BOTH Rust executables, including original/minimal pairs.
 * Builds actually executed separately: `cd /tmp/t1706-before; CARGO_TARGET_DIR=/tmp/t1706-target-before RUSTFLAGS='-D warnings' cargo build --offline --locked -p modsec --example t1706_operand` and the corresponding `after` command. Both succeeded, with raw separate logs; no Clippy, formatting or cargo test invocation was performed. These are consumer build/execution measurements, not a substitute for author/regression/independent checks.
@@ -34,3 +34,7 @@ See `comparison-summary.txt`, `comparison.tsv`, `normalized.json`, `rust-compari
 当前版本 18 个范围内配置共 144 个事务在支持的可观察结果上一致：请求阶段成功、按序保留 ID/msg/data、TX 读取。三段链读取最新转换后的 pear/ARGS:b，非首段 apple/ARGS:a；两段链值和名字的正反例、命名参数缺失及新事务均一致。旧版本实际出现 MissingVariable。六个独立或后续规则宏配置共 48 个事务仍保留缺失上下文差异；Rust 显式报错，原版空展开并继续执行。不宣称关闭该差异。
 
 Rust 单值 MATCHED_VAR 的宿主 readback 不支持，错误原样保留，不把它规范化成原版变量缺失；链续段匹配仍提供公开结果证据。没有把 Rust 保留消息冒充原版回调等价。错误后实际调用 body，保留 PreviousExecutionFailed，不吞错或跳过执行。证据包仅源码、配置和原始/规范化结果，无二进制、targets 或 .git。无仓库修改、网络、安全测试、插桩或新增依赖；实现者仍需自行核对生产改动的间接 unsafe 影响。
+
+## Follow-up after operator-scope review
+
+The previous after endpoint was rerun at `740c33acc01b4ed860ee20a0f6e7f40b474c674c`, which gates match context to `MethodOperator::String` and retains the same measured observations. The `after` raw logs and process statuses were regenerated at this SHA using the commands above; the unchanged native raw logs remain byte-identical. Author regression checks on this revision include the 11-case dynamic operand target, locked workspace tests, warnings-denied workspace build, all-target Clippy with warnings denied, and nightly formatting. The review response narrowed context propagation for regex/numeric/custom operators; no behavior for those operators is asserted by the native experiment.

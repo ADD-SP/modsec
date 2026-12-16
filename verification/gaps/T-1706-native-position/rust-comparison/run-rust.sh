@@ -3,7 +3,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")" && pwd)
 # Supply a local repository containing both exact commit objects. No network access.
 repo=${1:?local source repository required}
-for pair in before:2ffe881383ac63e88028a931505c3ae095dae9bf after:401b28f56bafaab860f0b4a70e756beb1d3c690d; do
+for pair in before:2ffe881383ac63e88028a931505c3ae095dae9bf after:740c33acc01b4ed860ee20a0f6e7f40b474c674c; do
  name=${pair%%:*}; sha=${pair#*:}; source=/tmp/t1706-$name; target=/tmp/t1706-target-$name
  mkdir -p "$source" "$root/rust-raw/$name"
  git -C "$repo" archive "$sha" | tar -x -C "$source"
