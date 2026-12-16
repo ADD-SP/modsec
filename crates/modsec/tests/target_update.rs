@@ -335,28 +335,39 @@ fn named_target_updates_by_identity_tag_and_message_cover_ordinary_argument_fami
 
 #[test]
 fn message_named_args_target_retains_added_candidate_metadata() {
-    let rules = Engine
-        .load(concat!(
-            "SecRuleEngine On\n",
-            "SecRule ARGS_GET:original \"@streq apple\" \"id:32020,phase:2,pass,log,t:none,msg:'fruit-message',setvar:TX.fruit=%{MATCHED_VAR_NAME},logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
-            "SecRuleUpdateTargetByMsg 'fruit-message' \"ARGS:added\"\n",
-        ))
-        .unwrap();
-    let mut tx = rules.transaction(Request::with_uri(
-        b"GET",
-        b"/fruit?original=pear&added=apple",
-    ));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
-    assert_eq!(tx.messages().len(), 1);
-    assert_eq!(
-        tx.messages()[0].logdata.as_deref(),
-        Some("ARGS:added=apple")
-    );
-    assert_eq!(
-        tx.readback(b"TX:fruit").unwrap().unwrap()[0].bytes.as_ref(),
-        b"ARGS:added"
-    );
+    for (index, update) in [
+        "SecRuleUpdateTargetById 32020 \"ARGS:added\"",
+        "SecRuleUpdateTargetByTag 'fruit-tag' \"ARGS:added\"",
+        "SecRuleUpdateTargetByMsg 'fruit-message' \"ARGS:added\"",
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let id = 32020 + index as u64;
+        let rule = format!(
+            "SecRule ARGS_GET:original \"@streq apple\" \"id:{id},phase:2,pass,log,t:none,tag:'fruit-tag',msg:'fruit-message',setvar:TX.fruit=%{{MATCHED_VAR_NAME}},logdata:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}'\""
+        );
+        let rules = Engine
+            .load(&format!("SecRuleEngine On\n{rule}\n{update}\n"))
+            .unwrap();
+        let mut tx = rules.transaction(Request::with_uri(
+            b"GET",
+            b"/fruit?original=apple&added=apple",
+        ));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 1, "{update}");
+        assert_eq!(
+            tx.messages()[0].logdata.as_deref(),
+            Some("ARGS:added=apple"),
+            "{update}"
+        );
+        assert_eq!(
+            tx.readback(b"TX:fruit").unwrap().unwrap()[0].bytes.as_ref(),
+            b"ARGS:added",
+            "{update}"
+        );
+    }
 }
 
 #[test]

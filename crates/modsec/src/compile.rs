@@ -2706,6 +2706,7 @@ pub(super) fn compile(
                         }
                     }
                     RuleCondition::RequestVariables {
+                        updated_target_indices: Vec::new(),
                         custom_variables: targets
                             .iter()
                             .map(|target| variables.get(&target.variable.to_ascii_uppercase()))
@@ -3184,9 +3185,11 @@ pub(super) fn compile(
             match &mut rule.condition {
                 RuleCondition::RequestVariables {
                     selectors,
+                    updated_target_indices,
                     compiled_targets,
                     ..
                 } => {
+                    updated_target_indices.push(selectors.len());
                     selectors.push(addition.clone());
                     *compiled_targets = None;
                 }
@@ -3227,9 +3230,11 @@ pub(super) fn compile(
             match &mut rule.condition {
                 RuleCondition::RequestVariables {
                     selectors,
+                    updated_target_indices,
                     compiled_targets,
                     ..
                 } => {
+                    updated_target_indices.push(selectors.len());
                     selectors.push(addition.clone());
                     *compiled_targets = None;
                 }

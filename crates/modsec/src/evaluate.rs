@@ -332,6 +332,8 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        let mut updated_target_context = None;
+        let mut has_target_updates = false;
         for (
             member_position,
             (condition, member_transformations, member_multi_match, member_actions),
@@ -370,6 +372,7 @@ pub(super) fn request_headers(
                 RuleCondition::Marker { .. } => (false, None),
                 RuleCondition::RequestVariables {
                     selectors,
+                    updated_target_indices,
                     custom_variables,
                     custom_exclusions,
                     compiled_targets,
@@ -377,6 +380,7 @@ pub(super) fn request_headers(
                     parameter,
                     negated,
                 } => {
+                    has_target_updates = !updated_target_indices.is_empty();
                     // SecRule operator operands for request variables may contain
                     // transaction macros just like TX-target operands. Expand at
                     // evaluation time so preceding rules' setvar actions are visible.
@@ -1201,6 +1205,10 @@ pub(super) fn request_headers(
                                         }
                                     }
                                     if effective_match {
+                                        if updated_target_indices.contains(&selector_index) {
+                                            updated_target_context =
+                                                Some((candidate.to_vec(), matched_name.clone()));
+                                        }
                                         leaf_matched_contexts
                                             .push((candidate.to_vec(), matched_name));
                                     }
@@ -2117,7 +2125,7 @@ pub(super) fn request_headers(
         let mut pending_global_key: Option<Vec<u8>> = None;
         let count_round_len = count_rounds.len();
         for (round_index, count_round) in count_rounds.into_iter().enumerate() {
-            let matched = count_round.clone().or_else(|| matched.clone());
+            let mut matched = count_round.clone().or_else(|| matched.clone());
             let round_values;
             let matched_values = if let Some(context) = count_round {
                 round_values = vec![context];
@@ -2125,12 +2133,21 @@ pub(super) fn request_headers(
             } else {
                 &matched_values
             };
+            if has_target_updates {
+                matched = updated_target_context.clone().or(matched);
+            }
             if let Some((value, name)) = &matched {
                 state.set_matched(value.clone(), name.clone());
             }
             // Native retained metadata reads the collection projection, which
             // can differ from the scalar context selected by the final candidate.
-            let plural_projection = plural_metadata_match(matched_values);
+            let plural_projection = if has_target_updates {
+                updated_target_context
+                    .clone()
+                    .or_else(|| plural_metadata_match(matched_values))
+            } else {
+                plural_metadata_match(matched_values)
+            };
             state.set_plural_matched(plural_projection.clone());
             if let Some(severity) = &rule.default_severity {
                 state.update_highest_severity(severity);
@@ -3614,6 +3631,7 @@ mod tests {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
+                    updated_target_indices: Vec::new(),
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "PUT".into(),
@@ -3650,6 +3668,7 @@ mod tests {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
+                    updated_target_indices: Vec::new(),
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
@@ -3686,6 +3705,7 @@ mod tests {
                     custom_variables: vec![None],
                     custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
+                    updated_target_indices: Vec::new(),
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
@@ -3856,6 +3876,7 @@ mod tests {
                 custom_variables: vec![None],
                 custom_exclusions: vec![Vec::new()],
                 selectors: vec!["REQUEST_METHOD".into()],
+                updated_target_indices: Vec::new(),
                 compiled_targets: None,
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                 parameter: "POST".into(),
