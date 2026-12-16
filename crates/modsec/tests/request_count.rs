@@ -1239,12 +1239,12 @@ SecRule &ARGS_GET:guava "@contains 3" "id:889002,phase:1,pass,log,multiMatch,t:n
 SecAction "id:889003,phase:1,pass,nolog,setvar:tx.copy=%{tx.guava}"
 SecRule TX:copy "@ge 0" "id:889004,phase:1,pass,log,msg:copy,logdata:%{tx.copy}""#;
     let rules = Engine.load(source).unwrap();
-    let args = [
-        Argument { name: b"guava", value: b"green" },
-        Argument { name: b"guava", value: b"gold" },
-        Argument { name: b"guava", value: b"pink" },
-    ];
-    let mut tx = rules.transaction(Request::new("GET").with_arguments(&args));
+    // ARGS_GET is sourced from the query string; with_arguments populates the
+    // aggregate ARGS collection, not the GET-specific collection.
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/basket?guava=green&guava=gold&guava=pink",
+    ));
     tx.process_request_headers().unwrap();
     let data: Vec<_> = tx.messages().iter()
         .filter(|m| m.rule_id == 889002)
