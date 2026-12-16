@@ -129,6 +129,7 @@ fn continued_unterminated_action_does_not_accept_an_unknown_action() {
 #[test]
 fn terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_sources() {
     let labels = [
+        "pear!#1",
         "citrus.note-4!",
         "kiwi",
         "🥝李",
@@ -187,40 +188,41 @@ fn terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_
     // Ordinary punctuation follows the scanner's free-text byte class, not
     // an enumerated set of fruit-name characters.
     for ending in ["", "\n", "\r\n"] {
-        // Exact original public minimum from FINAL-ACTION-DELIMITER-001.
-        let label = "citrus.note-4!";
-        let source = format!(
-            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98641,phase:1,pass,log,msg:'{label}\"{ending}"
-        );
-        for rules in [
-            Engine
-                .load(&source)
-                .expect("punctuation terminal label in memory"),
-            {
-                let fixture = Fixture::new();
-                let path = fixture.0.join("rules.conf");
-                fs::write(&path, &source).unwrap();
+        // Both original public reproducers remain executable permanent checks.
+        for label in ["pear!#1", "citrus.note-4!"] {
+            let source = format!(
+                "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:98641,phase:1,pass,log,msg:'{label}\"{ending}"
+            );
+            for rules in [
                 Engine
-                    .load_file(&path)
-                    .expect("punctuation terminal label in file")
-            },
-        ] {
-            let mut hit = rules.transaction(Request::new("GET"));
-            hit.process_request_headers().unwrap();
-            assert_eq!(hit.messages().len(), 1);
-            assert_eq!(
-                hit.messages()[0].message.as_deref(),
-                Some(&format!("{label}\"{ending}")[..])
-            );
-            let mut miss = rules.transaction(Request::new("POST"));
-            miss.process_request_headers().unwrap();
-            assert!(miss.messages().is_empty());
-            let mut fresh = rules.transaction(Request::new("GET"));
-            fresh.process_request_headers().unwrap();
-            assert_eq!(
-                fresh.messages()[0].message.as_deref(),
-                Some(&format!("{label}\"{ending}")[..])
-            );
+                    .load(&source)
+                    .expect("punctuation terminal label in memory"),
+                {
+                    let fixture = Fixture::new();
+                    let path = fixture.0.join("rules.conf");
+                    fs::write(&path, &source).unwrap();
+                    Engine
+                        .load_file(&path)
+                        .expect("punctuation terminal label in file")
+                },
+            ] {
+                let mut hit = rules.transaction(Request::new("GET"));
+                hit.process_request_headers().unwrap();
+                assert_eq!(hit.messages().len(), 1);
+                assert_eq!(
+                    hit.messages()[0].message.as_deref(),
+                    Some(&format!("{label}\"{ending}")[..])
+                );
+                let mut miss = rules.transaction(Request::new("POST"));
+                miss.process_request_headers().unwrap();
+                assert!(miss.messages().is_empty());
+                let mut fresh = rules.transaction(Request::new("GET"));
+                fresh.process_request_headers().unwrap();
+                assert_eq!(
+                    fresh.messages()[0].message.as_deref(),
+                    Some(&format!("{label}\"{ending}")[..])
+                );
+            }
         }
     }
 }
