@@ -463,3 +463,42 @@ fn phase_five_direct_body_selectors_are_empty_when_phase_four_is_skipped() {
     assert_eq!(tx.response_body(), Some(&b"pear"[..]));
     assert_eq!(tx.retained_response_body(), Some(&b""[..]));
 }
+
+#[test]
+fn segmented_response_body_coalesces_for_phase_four_and_readback() {
+    use modsec::{RequestBodyBuffer, RequestBodySegments, ResponseSegmentError};
+    let rules = rules("ProcessPartial");
+    let headers = [Header { name: b"Content-Type", value: b"text/plain" }];
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    let a = b"pe";
+    let b = b"ar";
+    let mut pieces = RequestBodySegments::new();
+    pieces.append(a).unwrap();
+    pieces.append(b).unwrap();
+    let mut storage = RequestBodyBuffer::new();
+    tx.submit_response_body_segments(&pieces, &mut storage).unwrap();
+    assert_eq!(tx.response_body(), Some(&b"pear"[..]));
+    assert_eq!(tx.retained_response_body(), Some(&b"pear"[..]));
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    assert!(tx.messages().iter().any(|m| m.message.as_deref() == Some("PEAR")));
+    let mut retry_storage = RequestBodyBuffer::new();
+    assert!(matches!(tx.submit_response_body_segments(&pieces, &mut retry_storage), Err(ResponseSegmentError::Attachment(ResponseAttachmentError::PhaseAlreadyProcessed))));
+}
+
+#[test]
+fn segmented_response_empty_and_absent_remain_distinct_and_duplicate_is_typed() {
+    use modsec::{RequestBodyBuffer, RequestBodySegments, ResponseSegmentError};
+    let rules = rules("ProcessPartial");
+    let headers = [Header { name: b"Content-Type", value: b"text/plain" }];
+    let mut absent = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    absent.process_response_headers().unwrap();
+    assert_eq!(absent.response_body(), None);
+    let mut pieces = RequestBodySegments::new();
+    pieces.append(b"").unwrap();
+    let mut storage = RequestBodyBuffer::new();
+    absent.submit_response_body_segments(&pieces, &mut storage).unwrap();
+    assert_eq!(absent.response_body(), Some(&b""[..]));
+    let mut retry_storage = RequestBodyBuffer::new();
+    assert!(matches!(absent.submit_response_body_segments(&pieces, &mut retry_storage), Err(ResponseSegmentError::Attachment(ResponseAttachmentError::AlreadyAttached))));
+}

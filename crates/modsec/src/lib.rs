@@ -4233,6 +4233,31 @@ impl fmt::Display for ResponseAttachmentError {
 }
 impl Error for ResponseAttachmentError {}
 
+/// Failure while coalescing or submitting a segmented response body.
+#[derive(Debug)]
+pub enum ResponseSegmentError {
+    /// The phase lifecycle rejected the attachment.
+    Attachment(ResponseAttachmentError),
+    /// Caller-owned storage could not be completed; the transaction is unchanged.
+    Buffer(RequestBodyBufferError),
+}
+impl fmt::Display for ResponseSegmentError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Attachment(error) => error.fmt(f),
+            Self::Buffer(error) => error.fmt(f),
+        }
+    }
+}
+impl Error for ResponseSegmentError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        match self {
+            Self::Attachment(error) => Some(error),
+            Self::Buffer(error) => Some(error),
+        }
+    }
+}
+
 /// Result of synchronously submitting one complete borrowed response body.
 /// `intervention_status` is a status requested by the engine for the host to
 /// return; it is not the host's actual response status or a phase-four result.
@@ -4544,6 +4569,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
             intervention_status: rejected.then_some(403),
             retained_len,
         })
+    }
+
+    /// Coalesce borrowed response fragments into caller-owned storage and submit
+    /// the resulting complete body synchronously. This is not streaming parsing.
+    /// Keep `storage` alive and immutable until this transaction is dropped.
+    /// A single segment is still copied into storage; an empty segment list is a
+    /// present-empty body, distinct from not supplying a body. All response
+    /// selection, limits, and phase-four behavior are identical to
+    /// [`submit_response_body`](Self::submit_response_body).
+    pub fn submit_response_body_segments(
+        &mut self,
+        segments: &RequestBodySegments<'_>,
+        storage: &'r mut RequestBodyBuffer,
+    ) -> Result<ResponseBodySubmission, ResponseSegmentError> {
+        segments.finish_into(storage).map_err(ResponseSegmentError::Buffer)?;
+        self.submit_response_body(storage.as_slice())
+            .map_err(ResponseSegmentError::Attachment)
     }
 
     /// Borrow the engine-retained response body view after submission or phase four.
