@@ -480,23 +480,27 @@ impl TransactionState {
                         String::from_utf8_lossy(selector).into_owned(),
                     ));
                 }
-                // Retained logdata's combined keyed projection follows the
-                // query source before the form source. This differs from the
-                // ordinary message/TX macro resolver, which keeps its
-                // established combined argument ordering.
                 let name = &selector[5..];
-                if let Some(value) = request
-                    .query_arguments()
+                let value = request
+                    .form_arguments()
                     .unwrap_or(&[])
                     .iter()
                     .find(|argument| argument.name.eq_ignore_ascii_case(name))
                     .or_else(|| {
                         request
-                            .form_arguments()
+                            .query_arguments()
                             .unwrap_or(&[])
                             .iter()
                             .find(|argument| argument.name.eq_ignore_ascii_case(name))
                     })
+                    .or_else(|| {
+                        request
+                            .json_arguments()
+                            .unwrap_or(&[])
+                            .iter()
+                            .find(|argument| argument.name.eq_ignore_ascii_case(name))
+                    });
+                if let Some(value) = value
                 {
                     staged.extend_from_slice(value.value);
                 }
