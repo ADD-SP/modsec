@@ -1,0 +1,9 @@
+    Finished `test` profile [unoptimized] target(s) in 0.03s
+     Running tests/request_count.rs (target/debug/build/modsec/ff3e87724af29627/out/request_count-ff3e87724af29627)
+
+running 2 tests
+test t1579_native_minimal_distinguishing_counts_and_decimal_text_replay ... ok
+test t1579_native_five_operator_physical_matrix_replays_on_rust ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.33s
+

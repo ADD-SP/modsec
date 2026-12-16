@@ -20,4 +20,14 @@ Rust 修复前源码为 `git show 1853a6a^:crates/modsec/src/compile.rs`；原�
 
 ## T-1579 后续测量
 
-Rust 现也为同一精确普通字符串计数族准入 `@beginsWith`、`@endsWith`、`@containsWord`、`@strmatch` 和 `@within`；请求头与 TX 分支未变。定向 Rust 回归在 ARGS、ARGS_NAMES、ARGS_GET、ARGS_POST、RESPONSE_HEADERS、RESPONSE_HEADERS_NAMES 上检查十进制 `1` 命中与 `2` 未命中的配对规则。此五个新增操作符尚未独立与原生 v3.0.17 回放；上文原生结果仅适用于先前的 @streq/@contains 增量，不可作为本次扩展的证据。
+### 原生观测与范围
+
+参与设计者的测量（非独立验证）保存在 `evidence/t1579-native-five/`；制品回执 `4554ff09-a6e6-4e6a-8176-5a38ef343288`，SHA-256 `906e280cd9613f35da8f07de7085249bb8ddac5d9c3d797f6053876dba682d57`。未修改的 ModSecurity v3.0.17 公共客户端加载三个配置（共 2,072 条规则），执行 24 个模式/用例新事务，共 16,576 次规则评估。测试的 70 个模式/变量族/操作符组均包含命中和未命中。保存了实际配置、普通事务输入、有序 ID 预期、原始 stdout/stderr、覆盖矩阵、版本/构建命令及双语测量说明。测试族仅为 `ARGS`、`ARGS_GET`、`ARGS_POST`、`ARGS_NAMES`、`ARGS_GET_NAMES`、`ARGS_POST_NAMES`、`RESPONSE_HEADERS` 和 `RESPONSE_HEADERS_NAMES`，且仅限此前测量的阶段。选择器覆盖整体、字面键 `fruit`、空字面键和缺失键；计数包括 0、1、2、10，查询/表单/响应输入，空值、缺失/存在空项及新事务。
+
+实测语义限制本次扩展：`@beginsWith` 检查十进制前缀；`@endsWith` 检查后缀；`@containsWord` 将十进制数字视作边界（因此操作数 `0` 和 `1` 均匹配 `10`）；`@strmatch` 是字面子串，不是 glob；`@within` 检查十进制候选是否包含于操作数。简化物理用例 `&ARGS` 操作数 `1` 在计数 1 命中全部五项；计数 10 仅命中 beginsWith/containsWord/strmatch；计数 0 和 2 均不命中。所有选择器均通过公开接口观测十进制 `MATCHED_VAR` 文本 0/1/2/10。不得推断一般单词边界或 glob 行为。
+
+### Rust 精确重放前后对照
+
+在 Rust 基线 `de9694fc1934a6013f7a536ad91451a98eb958bc`，使用相同新增集成测试和物理夹具运行完整重放：`cargo test -p modsec --test request_count --locked t1579_native_five_operator_physical_matrix_replays_on_rust` 在加载第 3 行失败（`request header count supports numeric and ordinary string operators`）；原始结果见 `evidence/t1579-native-five/rust-before.txt`。实现版本上，`t1579_native_five_operator_physical_matrix_replays_on_rust` 与 `t1579_native_minimal_distinguishing_counts_and_decimal_text_replay` 均通过，对比全部有序公开消息 ID、标记 `pear`、固定数据 `plum` 和区分性十进制日志数据 `1`/`10`；原始结果见 `rust-after.txt`。测试命令：`cargo test -p modsec --test request_count --locked t1579_native_`。每个模式编译一次配置，每个用例创建新 Rust 事务。
+
+根因是既有编译期参数/响应标签变量族操作符准入门；执行阶段已能生成十进制字节。本次仅在已准入族上添加五种实测普通字符串操作符。请求头和 TX 准入分支、数值匹配、转换、未知操作符错误及正则排除均保持不变。参与者证据仅限保存的纯 fruit/十进制矩阵，不是独立审查、普遍兼容结论，也不覆盖未测阶段、查询与表单混合、宏/转换、非字面键或其他变量族。未使用网络、插桩、干预、策略、过滤或漏洞测试。精确命令、环境和限制见双语证据说明。
