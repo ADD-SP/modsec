@@ -55,10 +55,14 @@ def main():
         native_rows = []
         for row in native_raw:
             observed = row.get("raw_observation")
+            # The assertion judgment is expected-vs-actual.  Preserve the
+            # independently decoded protocol verdict as the measured value.
+            raw_fields = observed.split("\t") if isinstance(observed, str) else []
+            measured = (raw_fields[2] == "MATCH") if len(raw_fields) == 4 and raw_fields[2] in ("MATCH", "NO_MATCH") else None
             native_rows.append({"id": f"operators:{row['source']}#{row['ordinal']}", "category": "operators",
                 "source": row["source"], "ordinal": row["ordinal"], "source_sha256": digest,
                 "expected_raw": row["expected"], "expected": bool(row["expected"]),
-                "observation": observed == "MATCH\t", "assertion": "pass" if row.get("status") == "pass" else "fail",
+                "observation": measured, "assertion": "pass" if row.get("status") == "pass" else "fail",
                 "effective_input_hex": row["effective_input_hex"],
                 "effective_param_hex": row["effective_param_hex"],
                 "effective_input_sha256": hashlib.sha256(bytes.fromhex(row["effective_input_hex"])).hexdigest(),
