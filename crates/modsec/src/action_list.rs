@@ -1,4 +1,6 @@
-//! Generated parser for the comma-separated action-list payload in a SecRule.
+//! Generated parsers for action-list payloads and the bounded terminal-message
+//! spelling. PEG handles syntax; source framing and physical EOF eligibility
+//! remain the responsibility of SourceMap/compiler.
 //!
 //! This module deliberately parses syntax only: it neither validates action
 //! names nor applies their semantics. Spans are UTF-8 byte ranges in `source`.
@@ -58,6 +60,18 @@ peg::parser! {
         rule ordinary_item() -> (usize, usize) = message_item() / (ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) })
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()
         pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
+
+        // Match the bounded, observed unterminated terminal spelling. The
+        // repeated prefix is deliberately greedy, so the separator is the
+        // final comma exactly as in the former split-at-last-comma recognizer.
+        // This is not general message/action syntax.
+        pub rule terminal_message() -> (usize, usize, usize) =
+            prefix:$((!("," ['m' | 'M'] ['s' | 'S'] ['g' | 'G'] ":") [_])*)
+            "," ['m' | 'M'] ['s' | 'S'] ['g' | 'G'] ":" "'"
+            label_start:position!()
+            label:$( (!['%' | '\'' | ':' | '\\' | ' ' | '\t' | '\r' | '\n' | '\x00'..='\x1f' | '\x7f'] [_])+ )
+            ![_]
+            { (label_start, label_start + label.len(), prefix.len()) }
     }
 }
 
@@ -109,29 +123,17 @@ pub(crate) fn parse_terminal_message<'a>(
     if (source.ends_with("\r\n") || source.ends_with('\n')) && physical_ending.is_empty() {
         return Ok(None);
     }
-    let separator = source.rfind(',').map_or(0, |index| index + 1);
-    let prefix = source[..separator].trim_end_matches(',');
-    let tail = &source[separator..];
     // The action payload is a logical record and omits the physical record
     // terminator. Preserve it from the original source-line provenance.
-    let tail = tail
+    let candidate = source
         .strip_suffix("\r\n")
-        .or_else(|| tail.strip_suffix('\n'))
-        .unwrap_or(tail);
-    if tail.trim() != tail {
-        return Ok(None);
-    }
-    let Some((name, value)) = tail.split_once(':') else {
+        .or_else(|| source.strip_suffix('\n'))
+        .unwrap_or(source);
+    let Ok((label_start, label_end, prefix_len)) = actions::terminal_message(candidate) else {
         return Ok(None);
     };
-    if !name.trim().eq_ignore_ascii_case("msg")
-        || !value.starts_with('\'')
-        || value.len() <= 1
-        || value[1..].contains(['\'', ',', '\r', '\n', '\\'])
-    {
-        return Ok(None);
-    }
-    let label = &value[1..];
+    let prefix = &candidate[..prefix_len];
+    let label = &candidate[label_start..label_end];
     // This conservative subset follows the pristine v3.0.17 scanner's byte
     // classes for the known msg predicate state: ASCII alphanumerics and
     // non-ASCII scalars other than whitespace/control cannot introduce its
@@ -147,15 +149,6 @@ pub(crate) fn parse_terminal_message<'a>(
     // free text in the native `[^%']` branch, but this narrowly recovered
     // action-list form keeps colon outside the subset because it also serves
     // as the action name/argument boundary in the generated action parser.
-    if label.is_empty()
-        || label.bytes().any(|byte| {
-            byte.is_ascii_whitespace()
-                || byte.is_ascii_control()
-                || matches!(byte, b'%' | b'\'' | b':' | b'\\')
-        })
-    {
-        return Ok(None);
-    }
     let actions = if prefix.is_empty() {
         Vec::new()
     } else {
