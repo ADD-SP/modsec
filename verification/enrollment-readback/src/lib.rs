@@ -100,7 +100,8 @@ pub fn compare_aggregates(
             && value.request_body_limit.is_some()
             && value.request_body_no_files_limit.is_some()
             && value.response_body_access.is_some()
-            && value.by_phase.iter().sum::<usize>() + value.invalid_phase == value.groups
+            && value.invalid_phase == 0
+            && value.by_phase.iter().sum::<usize>() == value.groups
     };
     if !complete(left) || !complete(right) {
         let mut unavailable_fields = Vec::new();
@@ -120,7 +121,7 @@ pub fn compare_aggregates(
                     unavailable_fields.push(name);
                 }
             }
-            if value.by_phase.iter().sum::<usize>() + value.invalid_phase != value.groups {
+            if value.invalid_phase != 0 || value.by_phase.iter().sum::<usize>() != value.groups {
                 unavailable_fields.push("phase_coverage");
             }
         }
@@ -363,5 +364,41 @@ mod tests {
         assert_ne!(incomplete.by_phase.iter().sum::<usize>(), incomplete.groups);
         incomplete.by_phase[6] = 0;
         assert_eq!(incomplete.by_phase.iter().sum::<usize>(), incomplete.groups);
+    }
+
+    #[test]
+    fn invalid_phase_counts_remain_visible_but_make_coverage_unavailable() {
+        let mut a = FixedProfileSummary {
+            groups: 2,
+            by_phase: [0, 1, 0, 0, 0, 0, 0],
+            multiset_sha256: Some("digest".to_owned()),
+            engine_on: Some(true),
+            request_body_access: Some(true),
+            request_body_limit: Some(13107200),
+            request_body_no_files_limit: Some(131072),
+            response_body_access: Some(true),
+            ..FixedProfileSummary::default()
+        };
+        a.invalid_phase = 1;
+        let b = a.clone();
+        let result = compare_aggregates(Some(&a), Some(&b));
+        assert!(!result.available);
+        assert_eq!(result.mismatch_count, 1);
+        assert_eq!(
+            result.unavailable_fields,
+            ["phase_coverage", "phase_coverage"]
+        );
+        assert_eq!(a.invalid_phase, 1);
+        assert_eq!(a.groups, 2);
+
+        let mut valid = a.clone();
+        valid.invalid_phase = 0;
+        valid.by_phase[1] = 2;
+        let left_invalid = compare_aggregates(Some(&a), Some(&valid));
+        let right_invalid = compare_aggregates(Some(&valid), Some(&a));
+        assert!(!left_invalid.available);
+        assert!(!right_invalid.available);
+        assert!(left_invalid.unavailable_fields.contains(&"phase_coverage"));
+        assert!(right_invalid.unavailable_fields.contains(&"phase_coverage"));
     }
 }
