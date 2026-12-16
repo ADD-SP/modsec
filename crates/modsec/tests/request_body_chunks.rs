@@ -1,4 +1,52 @@
-use modsec::{Engine, Request, RequestBodyAttachError, RequestBodyBuffer, TransactionError};
+use modsec::{
+    Engine, Header, Request, RequestBodyAttachError, RequestBodyBuffer, RequestBodySegments,
+    TransactionError,
+};
+
+#[test]
+fn borrowed_segments_complete_as_one_form_body_and_match_contiguous_input() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:fruit \"@streq pear\" \"id:998802,phase:2,pass\"\nSecRule REQUEST_BODY_LENGTH \"@eq 10\" \"id:998803,phase:2,pass\"\n").unwrap();
+    let left = b"fruit=pe";
+    let right = b"ar";
+    let mut segments = RequestBodySegments::new();
+    segments.append(left).unwrap();
+    segments.append(b"").unwrap();
+    segments.append(right).unwrap();
+    assert_eq!(segments.len(), 10);
+    let mut storage = RequestBodyBuffer::new();
+    segments.finish_into(&mut storage).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut split = rules.transaction(Request::new("POST").with_headers(&headers));
+    split.process_request_headers().unwrap();
+    split.set_request_body(storage.as_slice()).unwrap();
+    assert_eq!(split.request_body(), Some(b"fruit=pear".as_slice()));
+    assert_eq!(
+        split.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        split.request_body_arguments().unwrap()[0].value.as_bytes(),
+        b"pear"
+    );
+
+    let mut whole = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=pear"),
+    );
+    whole.process_request_headers().unwrap();
+    assert_eq!(
+        whole.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        whole.request_body_arguments().unwrap()[0].value.as_bytes(),
+        b"pear"
+    );
+}
 
 #[test]
 fn split_chunks_attach_once_and_match_whole_body_phase_result() {

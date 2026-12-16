@@ -278,7 +278,7 @@ pub mod regex;
 pub mod request_body;
 pub mod request_body_buffer;
 pub use request_body::{BodyAccess, BodyLimitAction, BodyPolicy, XmlArgsMode};
-pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError};
+pub use request_body_buffer::{RequestBodyBuffer, RequestBodyBufferError, RequestBodySegments};
 pub mod source_map;
 pub mod state;
 pub mod statement;

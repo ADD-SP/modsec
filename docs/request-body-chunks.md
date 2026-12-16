@@ -19,3 +19,5 @@ let outcome = tx.process_request_body()?;
 ```
 
 Validation: `cargo test --workspace --locked -p modsec --test request_body_chunks`; whole-slice borrowed behavior and lifecycle error matrix remain covered by `deferred_request_body`. Native v3.0.17 comparison status: pending/omitted in this implementation report; no equivalence claim about append-time statuses or readback is made.
+
+For hosts that already own stable fragment storage and want zero copies during receipt, `RequestBodySegments<'a>` retains borrowed slices across append calls. Call `finish_into(&mut RequestBodyBuffer)` on completion (one coalescing copy), then attach the output. It accepts non-static slices, empty segments and empty logical bodies; attaching remains explicit, preserving absent versus present-empty. Existing attachment ordering/errors and phase behavior apply. The complete logical body reaches normal form parsing, `REQUEST_BODY`, `REQUEST_BODY_LENGTH`, and later rules. There is no segment-aware `Transaction` method: contiguous consumers still require completion storage. Neither this API nor the legacy helper streams parsing or enforces body limits during append.
