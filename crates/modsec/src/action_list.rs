@@ -38,7 +38,14 @@ peg::parser! {
         rule name() = (!("," / ":" / "\"" / "'") [_])+
         rule bare() = (!("," / "\"" / "'") [_])+
         rule value() = quoted() / bare()
-        rule item() -> (usize, usize) = ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) }
+        rule setvar_name() = ['s' | 'S'] ['e' | 'E'] ['t' | 'T'] ['v' | 'V'] ['a' | 'A'] ['r' | 'R']
+        // v3.0.17 treats apostrophes embedded in an unquoted setvar value as
+        // data. Keep quote-delimited arguments on the normal quoted path and
+        // require the special empty spelling to be exactly two apostrophes.
+        rule setvar_bare() = "''" / (!("," / "\"" / "'") [_])+ ("'" !("," / ![_]) [_] / !("," / "\"" / "'") [_])*
+        rule setvar_item() -> (usize, usize) = ws() start:position!() setvar_name() ":" (quoted() / setvar_bare()) end:position!() ws() { (start,end) }
+        rule ordinary_item() -> (usize, usize) = ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) }
+        rule item() -> (usize, usize) = setvar_item() / ordinary_item()
         pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
     }
 }
@@ -153,6 +160,24 @@ mod tests {
             assert!(error.offset <= input.len(), "{input}: {error:?}");
         }
         assert_eq!(parse("").unwrap_err().offset, 0);
+    }
+
+    #[test]
+    fn setvar_accepts_unquoted_inner_apostrophes_without_weakening_other_actions() {
+        for literal in ["''", "can't", "pear's skin"] {
+            let source = format!("id:1,phase:1,setvar:GLOBAL.label={literal},pass");
+            let parsed = parse(&source).unwrap();
+            assert_eq!(parsed[2].name, "setvar");
+            assert_eq!(parsed[2].argument, Some(format!("GLOBAL.label={literal}").as_str()));
+        }
+        for malformed in [
+            "setvar:TX.label=unfinished'",
+        ] {
+            assert!(parse(malformed).is_err(), "accepted {malformed:?}");
+        }
+        assert!(parse("msg:can't").is_err());
+        assert!(parse("msg:'ordinary label'").is_ok());
+        assert!(parse("setvar:'TX.label=pear'").is_ok());
     }
 
     #[test]
