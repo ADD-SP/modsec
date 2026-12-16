@@ -319,3 +319,54 @@ fn response_content_type_count_is_a_distinct_numeric_target() {
         );
     }
 }
+
+#[test]
+fn response_content_type_count_uses_scalar_cardinality_not_header_count() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &RESPONSE_CONTENT_TYPE \"@eq 0\" \"id:53750,phase:3,deny,status:490\"\n",
+            "SecRule &RESPONSE_CONTENT_TYPE \"@eq 2\" \"id:53751,phase:3,deny,status:491\"\n",
+            "SecRule &RESPONSE_CONTENT_TYPE \"@eq 1\" \"id:53752,phase:3,deny,status:492\"\n",
+        ))
+        .unwrap();
+
+    // RESPONSE_CONTENT_TYPE is a scalar slot: an absent or empty host value
+    // does not become zero values, and repeated Content-Type fields do not
+    // turn it into a multi-value header collection.
+    for headers in [
+        None,
+        Some(&[][..]),
+        Some(
+            &[Header {
+                name: b"Content-Type",
+                value: b"text/pear; charset=utf-8",
+            }][..],
+        ),
+        Some(
+            &[
+                Header {
+                    name: b"Content-Type",
+                    value: b"text/plum",
+                },
+                Header {
+                    name: b"Content-Type",
+                    value: b"text/pear",
+                },
+            ][..],
+        ),
+    ] {
+        let request = headers.map_or_else(
+            || Request::new("GET"),
+            |headers| Request::new("GET").with_response_headers(headers),
+        );
+        let mut tx = rules.transaction(request);
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            Outcome::Deny {
+                status: 492,
+                rule_id: 53752,
+            }
+        );
+    }
+}
