@@ -19,6 +19,17 @@ At the integrated #795 endpoint, the same reproduction still yielded count 2 but
 
 For a standalone keyed response-header selector, apply successful candidate contexts to ordinary TX assignments in reverse per-key candidate order, matching measured native replay. Separately, for a keyed multi-selector `RESPONSE_HEADERS` rule, the direct rule-event `MATCHED_VAR(_NAME)` context is the first successful candidate of the final declared selector; it is not the final TX replay context. The permanent regression asserts both independently, for both physical header orientations and selector orders, as well as count, full trace, final TX label/value, and a later phase-5 reader. Ordinary unkeyed response assignment behavior remains forward-order and its existing regression remains unchanged.
 
+The checked-in paired fixture uses the same four physical headers for both selector orders; `R` is the reverse physical sequence, not a reversed selector list:
+
+| Selectors | Physical input | Trace suffix after `seed/` | Final TX label/value |
+|---|---|---|---|
+| Basket\|Peach | `X-Basket=plum; x-bASKET=plum; X-Peach=pear; x-pEACH=pear` | `x-bASKET/X-Basket/x-pEACH/X-Peach` | `X-Peach/pear` |
+| Basket\|Peach | reverse of above | `X-Basket/x-bASKET/X-Peach/x-pEACH` | `x-pEACH/pear` |
+| Peach\|Basket | same forward physical input | `x-pEACH/X-Peach/x-bASKET/X-Basket` | `X-Basket/plum` |
+| Peach\|Basket | reverse of above | `X-Peach/x-pEACH/X-Basket/x-bASKET` | `x-bASKET/plum` |
+
+Each row produces four hits and the phase-5 reader observes the same final TX label/value. Both transforms (`t:none`, `t:lowercase`) were measured with matching results.
+
 Reproduce the engine regression with:
 
 ```sh

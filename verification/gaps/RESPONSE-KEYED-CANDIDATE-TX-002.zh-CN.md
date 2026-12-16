@@ -19,6 +19,17 @@
 
 对独立键控响应头选择器，按候选顺序的反向应用普通 TX 赋值效果，以匹配实测原版顺序。此修改不反转操作符遍历、匹配真值或保留的单一匹配上下文。现有非键控响应头正序赋值及两/三候选测试仍保留在同一测试目标中。新增永久测试断言重复计数、完整 trace、最终标签，以及 phase 5 对标签的读取。
 
+同一组四个物理响应头用于两种选择器顺序；`R` 表示物理输入反转，不是选择器列表反转：
+
+| 选择器 | 物理输入 | `seed/` 后 trace | 最终 TX 标签/值 |
+|---|---|---|---|
+| Basket\|Peach | `X-Basket=plum; x-bASKET=plum; X-Peach=pear; x-pEACH=pear` | `x-bASKET/X-Basket/x-pEACH/X-Peach` | `X-Peach/pear` |
+| Basket\|Peach | 上述输入反转 | `X-Basket/x-bASKET/X-Peach/x-pEACH` | `x-pEACH/pear` |
+| Peach\|Basket | 相同正序物理输入 | `x-pEACH/X-Peach/x-bASKET/X-Basket` | `X-Basket/plum` |
+| Peach\|Basket | 上述输入反转 | `X-Peach/x-pEACH/X-Basket/x-bASKET` | `x-bASKET/plum` |
+
+每行均为四次命中，phase-5 读取器观察到相同的最终 TX 标签/值。`t:none` 和 `t:lowercase` 两种转换均实测一致。
+
 运行引擎回归：
 
 ```sh
