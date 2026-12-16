@@ -1,0 +1,394 @@
+=== NATIVE current 54b4265 ===
+native=ModSecurity v3.0.17 (Linux)
+LOAD 35
+CASE json_apple
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "6"] [id "144901"] [rev ""] [msg "key_json_apple"] [data "ARGS:json.fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `json.fruit' against variable `ARGS_NAMES:json.fruit' (Value: `json.fruit' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "8"] [id "144903"] [rev ""] [msg "json_name"] [data "ARGS_NAMES:json.fruit=json.fruit"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref "v0,10"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "9"] [id "144904"] [rev ""] [msg "selected_fruit_apple"] [data "ARGS:json.fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "12"] [id "144907"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS' (Value: `3' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "13"] [id "144908"] [rev ""] [msg "combined_count3"] [data "ARGS=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "14"] [id "144909"] [rev ""] [msg "post_count0"] [data "ARGS_POST=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:copied' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "16"] [id "144911"] [rev ""] [msg "copy_reader_apple"] [data "TX:copied=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:selected' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "17"] [id "144912"] [rev ""] [msg "selected_reader_apple"] [data "TX:selected=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "18"] [id "144913"] [rev ""] [msg "combined_values_apple"] [data "ARGS:json.fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS:json.fruit' (Value: `1' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "19"] [id "144914"] [rev ""] [msg "json_present"] [data "ARGS:json.fruit=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "21"] [id "144930"] [rev ""] [msg "retained"] [data "json=<apple> form=<> query=<plum> names=<q> copy=<apple> selected=<apple>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "22"] [id "145201"] [rev ""] [msg "key_json_apple"] [data "ARGS:json.fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `json.fruit' against variable `ARGS_NAMES:json.fruit' (Value: `json.fruit' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "24"] [id "145203"] [rev ""] [msg "json_name"] [data "ARGS_NAMES:json.fruit=json.fruit"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref "v0,10"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "25"] [id "145204"] [rev ""] [msg "selected_fruit_apple"] [data "ARGS:json.fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "28"] [id "145207"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS' (Value: `3' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "29"] [id "145208"] [rev ""] [msg "combined_count3"] [data "ARGS=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "30"] [id "145209"] [rev ""] [msg "post_count0"] [data "ARGS_POST=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:copied' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "32"] [id "145211"] [rev ""] [msg "copy_reader_apple"] [data "TX:copied=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:selected' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "33"] [id "145212"] [rev ""] [msg "selected_reader_apple"] [data "TX:selected=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "34"] [id "145213"] [rev ""] [msg "combined_values_apple"] [data "ARGS:json.fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS:json.fruit' (Value: `1' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "35"] [id "145214"] [rev ""] [msg "json_present"] [data "ARGS:json.fruit=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "37"] [id "145230"] [rev ""] [msg "retained"] [data "json=<apple> form=<> query=<plum> names=<q> copy=<apple> selected=<apple>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542987.805174"]
+RET uri=1 headers=1,1 p1=1 append=1 p2=1 p5=1
+MSG	144901	key_json_apple	ARGS:json.fruit=apple
+MSG	144903	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	144904	selected_fruit_apple	ARGS:json.fruit=apple
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144908	combined_count3	ARGS=3
+MSG	144909	post_count0	ARGS_POST=0
+MSG	144911	copy_reader_apple	TX:copied=apple
+MSG	144912	selected_reader_apple	TX:selected=apple
+MSG	144913	combined_values_apple	ARGS:json.fruit=apple
+MSG	144914	json_present	ARGS:json.fruit=1
+MSG	144930	retained	json=<apple> form=<> query=<plum> names=<q> copy=<apple> selected=<apple>
+MSG	145201	key_json_apple	ARGS:json.fruit=apple
+MSG	145203	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	145204	selected_fruit_apple	ARGS:json.fruit=apple
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145208	combined_count3	ARGS=3
+MSG	145209	post_count0	ARGS_POST=0
+MSG	145211	copy_reader_apple	TX:copied=apple
+MSG	145212	selected_reader_apple	TX:selected=apple
+MSG	145213	combined_values_apple	ARGS:json.fruit=apple
+MSG	145214	json_present	ARGS:json.fruit=1
+MSG	145230	retained	json=<apple> form=<> query=<plum> names=<q> copy=<apple> selected=<apple>
+CASE json_pear
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `json.fruit' against variable `ARGS_NAMES:json.fruit' (Value: `json.fruit' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "8"] [id "144903"] [rev ""] [msg "json_name"] [data "ARGS_NAMES:json.fruit=json.fruit"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"] [ref "v0,10"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "12"] [id "144907"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS' (Value: `3' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "13"] [id "144908"] [rev ""] [msg "combined_count3"] [data "ARGS=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "14"] [id "144909"] [rev ""] [msg "post_count0"] [data "ARGS_POST=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS:json.fruit' (Value: `1' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "19"] [id "144914"] [rev ""] [msg "json_present"] [data "ARGS:json.fruit=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "21"] [id "144930"] [rev ""] [msg "retained"] [data "json=<pear> form=<> query=<plum> names=<q> copy=<pear> selected=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `json.fruit' against variable `ARGS_NAMES:json.fruit' (Value: `json.fruit' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "24"] [id "145203"] [rev ""] [msg "json_name"] [data "ARGS_NAMES:json.fruit=json.fruit"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"] [ref "v0,10"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "28"] [id "145207"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS' (Value: `3' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "29"] [id "145208"] [rev ""] [msg "combined_count3"] [data "ARGS=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "30"] [id "145209"] [rev ""] [msg "post_count0"] [data "ARGS_POST=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS:json.fruit' (Value: `1' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "35"] [id "145214"] [rev ""] [msg "json_present"] [data "ARGS:json.fruit=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "37"] [id "145230"] [rev ""] [msg "retained"] [data "json=<pear> form=<> query=<plum> names=<q> copy=<pear> selected=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542996.458015"]
+RET uri=1 headers=1,1 p1=1 append=1 p2=1 p5=1
+MSG	144903	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144908	combined_count3	ARGS=3
+MSG	144909	post_count0	ARGS_POST=0
+MSG	144914	json_present	ARGS:json.fruit=1
+MSG	144930	retained	json=<pear> form=<> query=<plum> names=<q> copy=<pear> selected=<>
+MSG	145203	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145208	combined_count3	ARGS=3
+MSG	145209	post_count0	ARGS_POST=0
+MSG	145214	json_present	ARGS:json.fruit=1
+MSG	145230	retained	json=<pear> form=<> query=<plum> names=<q> copy=<pear> selected=<>
+CASE json_empty
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `json.fruit' against variable `ARGS_NAMES:json.fruit' (Value: `json.fruit' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "8"] [id "144903"] [rev ""] [msg "json_name"] [data "ARGS_NAMES:json.fruit=json.fruit"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref "v0,10"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "12"] [id "144907"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS' (Value: `3' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "13"] [id "144908"] [rev ""] [msg "combined_count3"] [data "ARGS=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "14"] [id "144909"] [rev ""] [msg "post_count0"] [data "ARGS_POST=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^$' against variable `ARGS:json.fruit' (Value: `' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "15"] [id "144910"] [rev ""] [msg "empty_json"] [data "ARGS:json.fruit="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref "o0,0v11,0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS:json.fruit' (Value: `1' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "19"] [id "144914"] [rev ""] [msg "json_present"] [data "ARGS:json.fruit=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "21"] [id "144930"] [rev ""] [msg "retained"] [data "json=<> form=<> query=<plum> names=<q> copy=<> selected=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `json.fruit' against variable `ARGS_NAMES:json.fruit' (Value: `json.fruit' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "24"] [id "145203"] [rev ""] [msg "json_name"] [data "ARGS_NAMES:json.fruit=json.fruit"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref "v0,10"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "28"] [id "145207"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS' (Value: `3' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "29"] [id "145208"] [rev ""] [msg "combined_count3"] [data "ARGS=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "30"] [id "145209"] [rev ""] [msg "post_count0"] [data "ARGS_POST=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Rx' with parameter `^$' against variable `ARGS:json.fruit' (Value: `' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "31"] [id "145210"] [rev ""] [msg "empty_json"] [data "ARGS:json.fruit="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref "o0,0v11,0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS:json.fruit' (Value: `1' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "35"] [id "145214"] [rev ""] [msg "json_present"] [data "ARGS:json.fruit=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "37"] [id "145230"] [rev ""] [msg "retained"] [data "json=<> form=<> query=<plum> names=<q> copy=<> selected=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542919.004231"]
+RET uri=1 headers=1,1 p1=1 append=1 p2=1 p5=1
+MSG	144903	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144908	combined_count3	ARGS=3
+MSG	144909	post_count0	ARGS_POST=0
+MSG	144910	empty_json	ARGS:json.fruit=
+MSG	144914	json_present	ARGS:json.fruit=1
+MSG	144930	retained	json=<> form=<> query=<plum> names=<q> copy=<> selected=<>
+MSG	145203	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145208	combined_count3	ARGS=3
+MSG	145209	post_count0	ARGS_POST=0
+MSG	145210	empty_json	ARGS:json.fruit=
+MSG	145214	json_present	ARGS:json.fruit=1
+MSG	145230	retained	json=<> form=<> query=<plum> names=<q> copy=<> selected=<>
+CASE json_missing
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "12"] [id "144907"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "14"] [id "144909"] [rev ""] [msg "post_count0"] [data "ARGS_POST=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS:json.fruit' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "20"] [id "144915"] [rev ""] [msg "json_missing"] [data "ARGS:json.fruit=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "21"] [id "144930"] [rev ""] [msg "retained"] [data "json=<> form=<> query=<plum> names=<q> copy=<> selected=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "28"] [id "145207"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "30"] [id "145209"] [rev ""] [msg "post_count0"] [data "ARGS_POST=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS:json.fruit' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "36"] [id "145215"] [rev ""] [msg "json_missing"] [data "ARGS:json.fruit=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "37"] [id "145230"] [rev ""] [msg "retained"] [data "json=<> form=<> query=<plum> names=<q> copy=<> selected=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542922.473096"]
+RET uri=1 headers=1,1 p1=1 append=1 p2=1 p5=1
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144909	post_count0	ARGS_POST=0
+MSG	144915	json_missing	ARGS:json.fruit=0
+MSG	144930	retained	json=<> form=<> query=<plum> names=<q> copy=<> selected=<>
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145209	post_count0	ARGS_POST=0
+MSG	145215	json_missing	ARGS:json.fruit=0
+MSG	145230	retained	json=<> form=<> query=<plum> names=<q> copy=<> selected=<>
+CASE form_control
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "7"] [id "144902"] [rev ""] [msg "key_form_apple"] [data "ARGS:fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref "v102,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "9"] [id "144904"] [rev ""] [msg "selected_fruit_apple"] [data "ARGS:fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref "v102,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS_POST:fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "11"] [id "144906"] [rev ""] [msg "post_control"] [data "ARGS_POST:fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref "v102,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "12"] [id "144907"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS' (Value: `3' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "13"] [id "144908"] [rev ""] [msg "combined_count3"] [data "ARGS=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:selected' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "17"] [id "144912"] [rev ""] [msg "selected_reader_apple"] [data "TX:selected=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "18"] [id "144913"] [rev ""] [msg "combined_values_apple"] [data "ARGS:fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref "v102,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS:json.fruit' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "20"] [id "144915"] [rev ""] [msg "json_missing"] [data "ARGS:json.fruit=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "21"] [id "144930"] [rev ""] [msg "retained"] [data "json=<> form=<apple> query=<plum> names=<q> copy=<> selected=<apple>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "23"] [id "145202"] [rev ""] [msg "key_form_apple"] [data "ARGS:fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref "v102,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "25"] [id "145204"] [rev ""] [msg "selected_fruit_apple"] [data "ARGS:fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref "v102,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS_POST:fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "27"] [id "145206"] [rev ""] [msg "post_control"] [data "ARGS_POST:fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref "v102,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "28"] [id "145207"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS' (Value: `3' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "29"] [id "145208"] [rev ""] [msg "combined_count3"] [data "ARGS=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:selected' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "33"] [id "145212"] [rev ""] [msg "selected_reader_apple"] [data "TX:selected=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "34"] [id "145213"] [rev ""] [msg "combined_values_apple"] [data "ARGS:fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref "v102,5"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS:json.fruit' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "36"] [id "145215"] [rev ""] [msg "json_missing"] [data "ARGS:json.fruit=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "37"] [id "145230"] [rev ""] [msg "retained"] [data "json=<> form=<apple> query=<plum> names=<q> copy=<> selected=<apple>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542964.202314"]
+RET uri=1 headers=1,1 p1=1 append=1 p2=1 p5=1
+MSG	144902	key_form_apple	ARGS:fruit=apple
+MSG	144904	selected_fruit_apple	ARGS:fruit=apple
+MSG	144906	post_control	ARGS_POST:fruit=apple
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144908	combined_count3	ARGS=3
+MSG	144912	selected_reader_apple	TX:selected=apple
+MSG	144913	combined_values_apple	ARGS:fruit=apple
+MSG	144915	json_missing	ARGS:json.fruit=0
+MSG	144930	retained	json=<> form=<apple> query=<plum> names=<q> copy=<> selected=<apple>
+MSG	145202	key_form_apple	ARGS:fruit=apple
+MSG	145204	selected_fruit_apple	ARGS:fruit=apple
+MSG	145206	post_control	ARGS_POST:fruit=apple
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145208	combined_count3	ARGS=3
+MSG	145212	selected_reader_apple	TX:selected=apple
+MSG	145213	combined_values_apple	ARGS:fruit=apple
+MSG	145215	json_missing	ARGS:json.fruit=0
+MSG	145230	retained	json=<> form=<apple> query=<plum> names=<q> copy=<> selected=<apple>
+CASE query_control
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "12"] [id "144907"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS' (Value: `3' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "13"] [id "144908"] [rev ""] [msg "combined_count3"] [data "ARGS=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "14"] [id "144909"] [rev ""] [msg "post_count0"] [data "ARGS_POST=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS:json.fruit' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "20"] [id "144915"] [rev ""] [msg "json_missing"] [data "ARGS:json.fruit=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "21"] [id "144930"] [rev ""] [msg "retained"] [data "json=<> form=<pear> query=<plum> names=<q> copy=<> selected=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "28"] [id "145207"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS' (Value: `3' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "29"] [id "145208"] [rev ""] [msg "combined_count3"] [data "ARGS=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "30"] [id "145209"] [rev ""] [msg "post_count0"] [data "ARGS_POST=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS:json.fruit' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "36"] [id "145215"] [rev ""] [msg "json_missing"] [data "ARGS:json.fruit=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "37"] [id "145230"] [rev ""] [msg "retained"] [data "json=<> form=<pear> query=<plum> names=<q> copy=<> selected=<>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738542981.229038"]
+RET uri=1 headers=1,1 p1=1 append=1 p2=1 p5=1
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144908	combined_count3	ARGS=3
+MSG	144909	post_count0	ARGS_POST=0
+MSG	144915	json_missing	ARGS:json.fruit=0
+MSG	144930	retained	json=<> form=<pear> query=<plum> names=<q> copy=<> selected=<>
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145208	combined_count3	ARGS=3
+MSG	145209	post_count0	ARGS_POST=0
+MSG	145215	json_missing	ARGS:json.fruit=0
+MSG	145230	retained	json=<> form=<pear> query=<plum> names=<q> copy=<> selected=<>
+CASE fresh_json_apple
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "6"] [id "144901"] [rev ""] [msg "key_json_apple"] [data "ARGS:json.fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `json.fruit' against variable `ARGS_NAMES:json.fruit' (Value: `json.fruit' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "8"] [id "144903"] [rev ""] [msg "json_name"] [data "ARGS_NAMES:json.fruit=json.fruit"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref "v0,10"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "9"] [id "144904"] [rev ""] [msg "selected_fruit_apple"] [data "ARGS:json.fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "12"] [id "144907"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS' (Value: `3' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "13"] [id "144908"] [rev ""] [msg "combined_count3"] [data "ARGS=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "14"] [id "144909"] [rev ""] [msg "post_count0"] [data "ARGS_POST=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:copied' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "16"] [id "144911"] [rev ""] [msg "copy_reader_apple"] [data "TX:copied=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:selected' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "17"] [id "144912"] [rev ""] [msg "selected_reader_apple"] [data "TX:selected=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "18"] [id "144913"] [rev ""] [msg "combined_values_apple"] [data "ARGS:json.fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS:json.fruit' (Value: `1' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "19"] [id "144914"] [rev ""] [msg "json_present"] [data "ARGS:json.fruit=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "21"] [id "144930"] [rev ""] [msg "retained"] [data "json=<apple> form=<> query=<plum> names=<q> copy=<apple> selected=<apple>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "22"] [id "145201"] [rev ""] [msg "key_json_apple"] [data "ARGS:json.fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `json.fruit' against variable `ARGS_NAMES:json.fruit' (Value: `json.fruit' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "24"] [id "145203"] [rev ""] [msg "json_name"] [data "ARGS_NAMES:json.fruit=json.fruit"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref "v0,10"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "25"] [id "145204"] [rev ""] [msg "selected_fruit_apple"] [data "ARGS:json.fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `ARGS_GET:q' (Value: `plum' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "28"] [id "145207"] [rev ""] [msg "get_control"] [data "ARGS_GET:q=plum"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref "v14,4"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS' (Value: `3' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "29"] [id "145208"] [rev ""] [msg "combined_count3"] [data "ARGS=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST' (Value: `0' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "30"] [id "145209"] [rev ""] [msg "post_count0"] [data "ARGS_POST=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:copied' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "32"] [id "145211"] [rev ""] [msg "copy_reader_apple"] [data "TX:copied=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:selected' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "33"] [id "145212"] [rev ""] [msg "selected_reader_apple"] [data "TX:selected=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "34"] [id "145213"] [rev ""] [msg "combined_values_apple"] [data "ARGS:json.fruit=apple"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS:json.fruit' (Value: `1' ) [file "/tmp/t1447-final-probe/rules.conf"] [line "35"] [id "145214"] [rev ""] [msg "json_present"] [data "ARGS:json.fruit=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/rules.conf"] [line "37"] [id "145230"] [rev ""] [msg "retained"] [data "json=<apple> form=<> query=<plum> names=<q> copy=<apple> selected=<apple>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "17973854299.122604"]
+RET uri=1 headers=1,1 p1=1 append=1 p2=1 p5=1
+MSG	144901	key_json_apple	ARGS:json.fruit=apple
+MSG	144903	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	144904	selected_fruit_apple	ARGS:json.fruit=apple
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144908	combined_count3	ARGS=3
+MSG	144909	post_count0	ARGS_POST=0
+MSG	144911	copy_reader_apple	TX:copied=apple
+MSG	144912	selected_reader_apple	TX:selected=apple
+MSG	144913	combined_values_apple	ARGS:json.fruit=apple
+MSG	144914	json_present	ARGS:json.fruit=1
+MSG	144930	retained	json=<apple> form=<> query=<plum> names=<q> copy=<apple> selected=<apple>
+MSG	145201	key_json_apple	ARGS:json.fruit=apple
+MSG	145203	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	145204	selected_fruit_apple	ARGS:json.fruit=apple
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145208	combined_count3	ARGS=3
+MSG	145209	post_count0	ARGS_POST=0
+MSG	145211	copy_reader_apple	TX:copied=apple
+MSG	145212	selected_reader_apple	TX:selected=apple
+MSG	145213	combined_values_apple	ARGS:json.fruit=apple
+MSG	145214	json_present	ARGS:json.fruit=1
+MSG	145230	retained	json=<apple> form=<> query=<plum> names=<q> copy=<apple> selected=<apple>
+native_exit=0
+=== RUST current 54b4265 ===
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling jobserver v0.1.32
+   Compiling shlex v1.3.0
+   Compiling find-msvc-tools v0.1.5
+   Compiling cc v1.2.40
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling crypto-common v0.2.2
+   Compiling block-buffer v0.12.1
+   Compiling syn v2.0.119
+   Compiling lazy_static v1.5.1
+   Compiling cfg-if v1.0.5
+   Compiling beef v0.5.2
+   Compiling cfg_aliases v0.2.2
+   Compiling fnv v1.0.7
+   Compiling regex-syntax v0.8.12
+   Compiling nix v0.29.0
+   Compiling logos-codegen v0.14.4
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling peg-macros v0.8.4
+   Compiling logos-derive v0.14.4
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+   Compiling log v0.4.35
+   Compiling cpufeatures v0.3.1
+   Compiling bitflags v2.13.2
+   Compiling sha1 v0.11.0
+   Compiling pcre2 v0.2.11
+   Compiling peg v0.8.4
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling json-event-parser v0.3.0
+   Compiling tz-rs v0.7.3
+   Compiling roxmltree v0.20.0
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.36s
+     Running `/tmp/t1447-current-target/debug/examples/t1447_shared_pair /tmp/t1447-final-probe/rules.conf /tmp/t1447-final-probe/cases.tsv`
+LOAD accepted
+CASE json_apple
+RET p1=Ok(Continue) p2=Ok(Continue) p5=Ok(Continue)
+MSG	144901	key_json_apple	ARGS:json.fruit=apple
+MSG	144903	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	144904	selected_fruit_apple	ARGS:json.fruit=apple
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144908	combined_count3	ARGS=3
+MSG	144909	post_count0	ARGS_POST=0
+MSG	144911	copy_reader_apple	TX:copied=apple
+MSG	144912	selected_reader_apple	TX:selected=apple
+MSG	144913	combined_values_apple	ARGS:json.fruit=apple
+MSG	144914	json_present	ARGS:json.fruit=1
+MSG	144930	retained	json=<apple> form=<> query=<plum> names=<q> copy=<apple> selected=<apple>
+MSG	145201	key_json_apple	ARGS:json.fruit=apple
+MSG	145203	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	145204	selected_fruit_apple	ARGS:json.fruit=apple
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145208	combined_count3	ARGS=3
+MSG	145209	post_count0	ARGS_POST=0
+MSG	145211	copy_reader_apple	TX:copied=apple
+MSG	145212	selected_reader_apple	TX:selected=apple
+MSG	145213	combined_values_apple	ARGS:json.fruit=apple
+MSG	145214	json_present	ARGS:json.fruit=1
+MSG	145230	retained	json=<apple> form=<> query=<plum> names=<q> copy=<apple> selected=<apple>
+CASE json_pear
+RET p1=Ok(Continue) p2=Ok(Continue) p5=Ok(Continue)
+MSG	144903	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144908	combined_count3	ARGS=3
+MSG	144909	post_count0	ARGS_POST=0
+MSG	144914	json_present	ARGS:json.fruit=1
+MSG	144930	retained	json=<pear> form=<> query=<plum> names=<q> copy=<pear> selected=<>
+MSG	145203	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145208	combined_count3	ARGS=3
+MSG	145209	post_count0	ARGS_POST=0
+MSG	145214	json_present	ARGS:json.fruit=1
+MSG	145230	retained	json=<pear> form=<> query=<plum> names=<q> copy=<pear> selected=<>
+CASE json_empty
+RET p1=Ok(Continue) p2=Ok(Continue) p5=Ok(Continue)
+MSG	144903	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144908	combined_count3	ARGS=3
+MSG	144909	post_count0	ARGS_POST=0
+MSG	144910	empty_json	ARGS:json.fruit=
+MSG	144914	json_present	ARGS:json.fruit=1
+MSG	144930	retained	json=<> form=<> query=<plum> names=<q> copy=<> selected=<>
+MSG	145203	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145208	combined_count3	ARGS=3
+MSG	145209	post_count0	ARGS_POST=0
+MSG	145210	empty_json	ARGS:json.fruit=
+MSG	145214	json_present	ARGS:json.fruit=1
+MSG	145230	retained	json=<> form=<> query=<plum> names=<q> copy=<> selected=<>
+CASE json_missing
+RET p1=Ok(Continue) p2=Ok(Continue) p5=Ok(Continue)
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144909	post_count0	ARGS_POST=0
+MSG	144915	json_missing	ARGS:json.fruit=0
+MSG	144930	retained	json=<> form=<> query=<plum> names=<q> copy=<> selected=<>
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145209	post_count0	ARGS_POST=0
+MSG	145215	json_missing	ARGS:json.fruit=0
+MSG	145230	retained	json=<> form=<> query=<plum> names=<q> copy=<> selected=<>
+CASE form_control
+RET p1=Ok(Continue) p2=Ok(Continue) p5=Ok(Continue)
+MSG	144902	key_form_apple	ARGS:fruit=apple
+MSG	144904	selected_fruit_apple	ARGS:fruit=apple
+MSG	144906	post_control	ARGS_POST:fruit=apple
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144908	combined_count3	ARGS=3
+MSG	144912	selected_reader_apple	TX:selected=apple
+MSG	144913	combined_values_apple	ARGS:fruit=apple
+MSG	144915	json_missing	ARGS:json.fruit=0
+MSG	144930	retained	json=<> form=<apple> query=<plum> names=<q> copy=<> selected=<apple>
+MSG	145202	key_form_apple	ARGS:fruit=apple
+MSG	145204	selected_fruit_apple	ARGS:fruit=apple
+MSG	145206	post_control	ARGS_POST:fruit=apple
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145208	combined_count3	ARGS=3
+MSG	145212	selected_reader_apple	TX:selected=apple
+MSG	145213	combined_values_apple	ARGS:fruit=apple
+MSG	145215	json_missing	ARGS:json.fruit=0
+MSG	145230	retained	json=<> form=<apple> query=<plum> names=<q> copy=<> selected=<apple>
+CASE query_control
+RET p1=Ok(Continue) p2=Ok(Continue) p5=Ok(Continue)
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144908	combined_count3	ARGS=3
+MSG	144909	post_count0	ARGS_POST=0
+MSG	144915	json_missing	ARGS:json.fruit=0
+MSG	144930	retained	json=<> form=<pear> query=<plum> names=<q> copy=<> selected=<>
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145208	combined_count3	ARGS=3
+MSG	145209	post_count0	ARGS_POST=0
+MSG	145215	json_missing	ARGS:json.fruit=0
+MSG	145230	retained	json=<> form=<pear> query=<plum> names=<q> copy=<> selected=<>
+CASE fresh_json_apple
+RET p1=Ok(Continue) p2=Ok(Continue) p5=Ok(Continue)
+MSG	144901	key_json_apple	ARGS:json.fruit=apple
+MSG	144903	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	144904	selected_fruit_apple	ARGS:json.fruit=apple
+MSG	144907	get_control	ARGS_GET:q=plum
+MSG	144908	combined_count3	ARGS=3
+MSG	144909	post_count0	ARGS_POST=0
+MSG	144911	copy_reader_apple	TX:copied=apple
+MSG	144912	selected_reader_apple	TX:selected=apple
+MSG	144913	combined_values_apple	ARGS:json.fruit=apple
+MSG	144914	json_present	ARGS:json.fruit=1
+MSG	144930	retained	json=<apple> form=<> query=<plum> names=<q> copy=<apple> selected=<apple>
+MSG	145201	key_json_apple	ARGS:json.fruit=apple
+MSG	145203	json_name	ARGS_NAMES:json.fruit=json.fruit
+MSG	145204	selected_fruit_apple	ARGS:json.fruit=apple
+MSG	145207	get_control	ARGS_GET:q=plum
+MSG	145208	combined_count3	ARGS=3
+MSG	145209	post_count0	ARGS_POST=0
+MSG	145211	copy_reader_apple	TX:copied=apple
+MSG	145212	selected_reader_apple	TX:selected=apple
+MSG	145213	combined_values_apple	ARGS:json.fruit=apple
+MSG	145214	json_present	ARGS:json.fruit=1
+MSG	145230	retained	json=<apple> form=<> query=<plum> names=<q> copy=<apple> selected=<apple>
+rust_exit=0
