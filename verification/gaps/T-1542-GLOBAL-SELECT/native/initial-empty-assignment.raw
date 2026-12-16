@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR Rules error. File: initial-empty-assignment.conf. Line: 5. Column: 7. syntax error, unexpected DIRECTIVE 

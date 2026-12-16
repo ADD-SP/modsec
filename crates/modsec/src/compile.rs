@@ -5,6 +5,27 @@ use crate::{
     StringOperator,
 };
 
+/// Reject malformed GLOBAL initcol macro syntax observed to fail at native
+/// v3.0.17 load time. Ordinary, well-formed missing variables remain valid.
+fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadError> {
+    let mut rest = key;
+    while let Some(start) = rest.find("%{") {
+        let after = &rest[start + 2..];
+        let Some(end) = after.find('}') else {
+            return Err(LoadError::new(line, "unterminated initcol GLOBAL macro"));
+        };
+        let reference = &after[..end];
+        if reference.is_empty() || reference.ends_with('.') {
+            return Err(LoadError::new(
+                line,
+                "invalid initcol GLOBAL macro reference",
+            ));
+        }
+        rest = &after[end + 1..];
+    }
+    Ok(())
+}
+
 /// Syntax values emitted by the generated PEG frontend.
 /// Match `std::stoi`'s decimal-prefix behavior used by v3.0.17 accuracy/maturity actions.
 fn parse_stoi_prefix(value: &str) -> Option<i32> {
@@ -1059,14 +1080,15 @@ pub(super) fn compile(
                                 key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("global=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
-                                    "initcol GLOBAL key must be a nonempty literal",
+                                    "initcol GLOBAL key must be nonempty",
                                 ));
                             }
+                            validate_global_initcol_macros(key, line)?;
                             compiled.push(RuleAction::InitGlobal {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
                             if key.is_empty() {
@@ -1081,7 +1103,7 @@ pub(super) fn compile(
                         } else {
                             return Err(LoadError::new(
                                 line,
-                                "only literal initcol:ip=..., initcol:global=..., and initcol:resource=... are supported",
+                                "only initcol:ip=..., initcol:global=..., and initcol:resource=... are supported",
                             ));
                         }
                     } else {
@@ -1758,14 +1780,15 @@ pub(super) fn compile(
                                 key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("global=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
-                                    "initcol GLOBAL key must be a nonempty literal",
+                                    "initcol GLOBAL key must be nonempty",
                                 ));
                             }
+                            validate_global_initcol_macros(key, line)?;
                             compiled_actions.push(RuleAction::InitGlobal {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
                             if key.is_empty() {

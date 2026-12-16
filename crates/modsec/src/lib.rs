@@ -1179,7 +1179,7 @@ enum RuleAction {
     },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
-        key: String,
+        key: Vec<u8>,
     },
     Skip {
         count: usize,
