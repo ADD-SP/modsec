@@ -1,0 +1,13 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.12s
+     Running `target/debug/examples/t1445_measure verification/gaps/RULE-MSG-READBACK-001/fruit.conf`
+load=ok
+transaction=GET headers=Ok(Continue)
+159601|fruit-|
+159602|read=fruit-|
+transaction=POST headers=Ok(Continue)
+159603||
+transaction=GET headers=Ok(Continue)
+159601|fruit-|
+159602|read=fruit-|
+transaction=POST headers=Ok(Continue)
+159603||

@@ -198,8 +198,8 @@ fn custom_exclusion_rejects_unknown_provider_and_unsupported_mixing() {
         .unwrap();
     for target in [
         "FRUIT|!FRUIT:second|REQUEST_METHOD",
-        "FRUIT|!FRUIT:second|!FRUIT:first",
         "FRUIT|!UNKNOWN:second",
+        "FRUIT|!FRUIT:second|!FRUIT:first|REQUEST_METHOD",
     ] {
         let source = format!(
             "SecRuleEngine On\nSecRule {target} \"@streq pear\" \"id:9988,phase:1,pass,nolog\"\n"
@@ -209,6 +209,37 @@ fn custom_exclusion_rejects_unknown_provider_and_unsupported_mixing() {
             "unsupported custom exclusion combination unexpectedly loaded: {target}"
         );
     }
+}
+
+#[test]
+fn multiple_custom_named_exclusions_remove_all_matching_keys_and_keep_repeats() {
+    let values = vec![
+        fruit_value(Some(b"First"), b"pear"),
+        fruit_value(Some(b"keep"), b"pear"),
+        fruit_value(Some(b"keep"), b"pear"),
+        fruit_value(Some(b"second"), b"plum"),
+        fruit_value(None, b"pear"),
+    ];
+    let seen = Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", CountedFruit(Arc::new(AtomicUsize::new(0)), values))
+        .unwrap();
+    config
+        .operators_mut()
+        .register("capture", CaptureInputs(Arc::clone(&seen)))
+        .unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule FRUIT|!FRUIT:first|!FRUIT:SECOND|!FRUIT:first|!FRUIT:missing \"@capture\" \"id:9989,phase:1,pass,nolog\"\n",
+        &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        *seen.lock().unwrap(),
+        vec![b"pear".to_vec(), b"pear".to_vec(), b"pear".to_vec()]
+    );
 }
 
 #[derive(Debug)]

@@ -1508,6 +1508,7 @@ pub(super) fn request_headers(
                         request,
                     )?;
                     let matched = match operator {
+                        MethodOperator::UnconditionalMatch => true,
                         MethodOperator::Numeric(operator) => operator.evaluate(&transformed, &rhs),
                         MethodOperator::String(operator) => operator.evaluate(&transformed, &rhs),
                         MethodOperator::Regex { regex, negated, .. } => {
@@ -1913,10 +1914,12 @@ pub(super) fn request_headers(
         for severity in &rule.severity_updates {
             state.update_highest_severity(severity);
         }
-        // SecAction metadata without `msg` is not a host-visible RuleMessage;
-        // keep the established SecRule behavior unchanged.
+        // A runtime message update supplies SecAction's otherwise absent
+        // message metadata, just as it does for an ordinary rule.
         let mut message_record = if rule.log
-            && (rule.message.is_some() || !matches!(rule.condition, RuleCondition::Always))
+            && (rule.message.is_some()
+                || rule.action_update_message.is_some()
+                || !matches!(rule.condition, RuleCondition::Always))
         {
             let expand_message =
                 |text: &Option<String>| -> Result<Option<String>, TransactionError> {

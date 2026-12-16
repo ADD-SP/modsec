@@ -1,6 +1,6 @@
 # 未排除行覆盖率源码台账
 
-本声明式台账用于解释集成 `cargo llvm-cov` 未排除行导出；它不是覆盖率结果，不报告行数、阈值、完整核算或验收结论。调查源码检出版本为 PR 源码 `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`（之后仅文档变更不影响声明）。源码或工作区变化时须重新清点并刷新。英文版含可复制的命令及实际清点结果：`docs/line-coverage-ledger.md`；两版范围一致。
+本声明式台账用于解释集成 `cargo llvm-cov` 未排除行导出；它不是覆盖率结果，不报告行数、阈值、完整核算或验收结论。调查源码检出版本为 PR 源码 `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`（之后仅文档变更不影响声明）。源码或工作区变化时须重新清点并刷新。英文版含可复制的命令及实际清点结果；打印基线 `9ff2af01407f76338987a72ee2164aadb55d1713` 是本次静态清点版本：`docs/line-coverage-ledger.md`；两版范围一致。
 
 ## 成员资格、范围与锚点
 
@@ -20,10 +20,14 @@
 
 ## 可重复静态清点及实际结果
 
-在仓库根目录、台账固定版本（或刷新后的 SHA）执行英文版列出的命令及同一 `verification/` 排除筛选器，并查看英文版逐项记录的 92 条 `UNCLASSIFIED` 路径。命令只清点静态文件和符号，不执行仓库脚本。
+在仓库根目录、台账固定版本（或刷新后的 SHA）执行英文版列出的命令及同一 `verification/` 筛选器。命令只清点静态文件和符号，不执行仓库脚本。
 
-记录于 `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`：Git 文件筛选器输出 556 条路径，其中 `crates/` 201 条、`verification/` 354 条、根目录 `Cargo.toml` 1 条；`crates/modsec/src` 清单有 28 个模块，包括 `clock.rs`、`detector.rs`、`extension.rs`、`lib.rs`、`process_clock.rs`、`source_map.rs`。该目录 Rust 声明检索命中 517 条。Vendor/证据/探针/缺口路径筛选命中 246 条（包含 vendor、证据、探针和缺口目录）。`verification/` 有 2,583 个受跟踪路径；其中包括维护工具、测试、证据/缺口（1,742 个 gap 文件、412 个 evidence 文件）、夹具和归档。这些是命令清点结果，不是覆盖率数据。
+记录于 `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`：筛选器输出 556 条路径（`crates/` 201、`verification/` 354、根目录 `Cargo.toml` 1），`verification/` 有 2,583 个受跟踪路径。在打印检出版本 `9ff2af01407f76338987a72ee2164aadb55d1713`，相同筛选器输出 622 条（`crates/` 206、`verification/` 415、根目录 1）；`verification/` 有 3,489 个受跟踪路径，vendor/证据/探针/缺口筛选器命中 307 条。这些是静态文件数，不是覆盖率数据。根工作区清单包含 `crates/modsec`、`verification/unit-replay`、`verification/reference-regression/rust-replay`、`verification/reference-regression/ordinary-labels` 和 `verification/enrollment-readback`；`configured-separator-pair` 有独立清单。工作区成员关系仅说明构建归属，不代表覆盖率语义归属。此前清点的 `crates/modsec/src` 有 28 个模块、517 条 Rust 声明检索结果；旧版 vendor/证据/探针/缺口筛选器命中 246 条，旧版 gap/evidence 文件分别为 1,742/412。这些历史数字不可与新检出混用。
 
-上述路径类别涵盖已观察到的根目录、`crates/`、`verification/` 筛选器位置，但**语义用途仍有明确未分类项**：556 条筛选路径尚未逐文件穷尽审查；特别是混合 verification 子树及生成代码来源仍须逐路径确认。英文版“Checked-in residual path listing”逐项列出该源码筛选器在 `verification/` 下的 92 个残余路径，均明确标记 `UNCLASSIFIED`，不是静默遗漏；这些路径尚未判定为维护工具、测试、探针或证据。该清单不解决非源码受跟踪路径、其他位置的生成/vendor 来源或其他筛选路径的语义分类。不得宣称残余为空。实测报告前须分类这些路径并枚举其他残余，或经审查确认残余为空。定义导出全集时，还须另枚举该筛选器未捕获但受跟踪的其他源码扩展。核实工作区成员，检查示例/测试/构建脚本，并以 `nl -ba` 补充函数/范围锚点；勿以执行仓库脚本作为清点捷径。
+92 条历史附录是早期报告保留的字面路径集合，来源版本为 `6c21f40807a142bd8d0899fb9b682f1e4c16e15f`。重要来源限制：早期报告没有保存生成“92”所用的精确筛选器及排除命令，因此无法诚实地按排除算法重新计算该历史残余。不得将其说成上方广义筛选器的输出。要精确复现附录，以文档中的字面清单为规范集合，按字节排序，并在固定版本核对每条路径均出现在 `git ls-files` 中；广义筛选器是另一份清点。在打印基线 `9ff2af01407f76338987a72ee2164aadb55d1713`，广义筛选器为 622 条，早期为 556 条（增加 66）。历史残余 92 因此不可与任一广义筛选器总数直接比较；缺少历史排除条件，无法测得残余集合间的数值差异。附录之外的其他筛选路径和非源码受跟踪路径仍不因此排除覆盖率范围。
+
+92 条字面路径按以下机械规则逐路径标注（按序匹配；例外须明确列出）：`verification/**/src/*.rs` 及 `verification/probes/paired-media/*-rust-baseline.rs` 或 `prior_response_body_limit.rs` 为 Rust 工具/探针/库实现（8）；`.cpp`/`.cc` 为原生适配器、探针或运行器（31）；`.sh` 为测试/复现启动脚本（8）；`.py` 为 Python 适配器、报告/清点/回放工具以及夹具生成/观测检查工具（45）。Rust 路径恰为 `enrollment-readback/src` 两项、paired-media 的基线/探针 Rust 文件、configured-separator-pair、ordinary-labels、rust-replay 的 `src/main.rs` 及 `unit-replay/src/main.rs`；均不在 Rust `tests/` 目录中。它们是源码实现，不是测试数据。Python 的 `make-fixtures.py` 是夹具生成代码，不是生成结果；生成的夹具、测试输入和捕获结果均为数据。92 条中无生成结果。进一步按目录/文件名确定用途：`crs_offline/**`、`modsecurity-regression/**`、`reference-regression/**`、`unit-inventory/**`、`unit-replay/**` 标为验证适配/回放/报告工具；`probes/**`、`paired-json-fruit/**`、根目录 `native_query_phase.cpp` 及其他 `native*/`、`bare-*`、`force-*`、`method-units/**` 标为原生探针/适配器；`enrollment-readback/src/**`、`ordinary-labels/src/**`、`rust-replay/src/**`、`configured-separator-pair/src/**` 标为 Rust 对照/探针实现。上述目录中的 `check*.py`/`check-observations.py` 是观测检查器，`make-fixtures.py` 是夹具生成器，`run*.py`、`run.sh`、`reproduce.sh`、`native_runner.cpp` 是运行/启动适配器。此规则仅用路径目录和文件名，为每条字面路径确定用途，不检查测试输入。以上用途标签不表示生产运行时代码或 LLVM 成员资格。工作区清单（四个 Rust crate；`configured-separator-pair` 独立）仅确立构建归属。
+
+确定性刷新方法：在固定源码 SHA 将字面附录导出为换行路径文件，按字节排序/去重，并断言每项均出现于 `git ls-files`；然后重建上方广义筛选器并用 `comm -3` 比较集合（两者有意是不同清单，并非历史 92 的生成公式）。另行枚举完整受跟踪树 `git ls-files`，检查 Cargo 清单及路径/源码声明，不执行脚本或读取测试场景，并给每条路径一个主类别：运行时、维护中的验证实现、测试/示例/构建源码、生成结果（记录生成器及输入）、第三方或数据/证据/归档。分别记录重叠语义范围及 LLVM 导出是否出现。新增/改名用 `git diff --name-status <prior-sha> <sha>` 识别，并按同一规则分类；来源未明须保留为显式残余，绝不排除。固定基线广义筛选器为 622 条；由于还有筛选器未涵盖的扩展名，该数不是当前完整源码全集。英文版列出完整字面路径清单。
 
 未来报告须固定 SHA、精确 `cargo llvm-cov` 命令/配置及导出格式、路径规范化、插桩/语言限制和台账版本，并报告分类残余。源码或工作区变化时刷新成员和锚点。项目总量按路径和行去重，不得排除低覆盖代码；成员资格和 LLVM 可执行行分母须分开报告。

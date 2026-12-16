@@ -1,0 +1,1 @@
+PASS: 22 configurations x 2 native loader consumers; 3 rejected/configuration set; 152 phase-1 transactions; exact ordered message/data assertions; GET/POST/PATCH/GET control

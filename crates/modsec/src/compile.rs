@@ -5,6 +5,18 @@ use crate::{
     StringOperator,
 };
 
+/// Remove only a matching pair of action-level delimiters. Apostrophes in an
+/// unquoted setvar operand are value bytes, not decoration to trim away.
+fn strip_matching_action_quotes(value: &str) -> &str {
+    for quote in ['\'', '"'] {
+        if value.starts_with(quote) && value.ends_with(quote) && value.len() >= quote.len_utf8() * 2
+        {
+            return &value[quote.len_utf8()..value.len() - quote.len_utf8()];
+        }
+    }
+    value
+}
+
 fn is_plain_string_count_family(selector: &str) -> bool {
     let family = selector.split(':').next().unwrap_or("");
     [
@@ -122,6 +134,7 @@ pub(super) enum Statement {
         actions: String,
         actions_omitted: bool,
         terminal_action_eof: bool,
+        terminal_physical_ending: String,
         line: usize,
         source_path: Option<std::path::PathBuf>,
     },
@@ -867,6 +880,7 @@ pub(super) fn compile(
                     .map_err(|_| LoadError::new(line, "invalid action list"))?;
                 for entry in parsed {
                     let action = entry.name;
+                    let raw_argument = entry.argument;
                     let argument = entry.argument.map(|v| v.trim_matches(['\'', '"']));
                     if action.eq_ignore_ascii_case("id") {
                         let v = argument.unwrap_or("");
@@ -1064,13 +1078,13 @@ pub(super) fn compile(
                             .get(..7)
                             .is_some_and(|prefix| prefix.eq_ignore_ascii_case("setvar:"))
                     {
-                        let normalized = if action.eq_ignore_ascii_case("setvar") {
-                            format!("setvar:{}", argument.unwrap_or(""))
+                        let raw = if action.eq_ignore_ascii_case("setvar") {
+                            raw_argument.unwrap_or("")
                         } else {
-                            format!("setvar:{}", &action[7..])
-                                .trim_end_matches('\'')
-                                .to_owned()
+                            &action[7..]
                         };
+                        let raw = strip_matching_action_quotes(raw);
+                        let normalized = format!("setvar:{raw}");
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
@@ -1235,6 +1249,7 @@ pub(super) fn compile(
                 actions,
                 actions_omitted,
                 terminal_action_eof,
+                terminal_physical_ending,
                 line,
                 source_path,
             } => {
@@ -1259,8 +1274,11 @@ pub(super) fn compile(
                     match crate::action_list::parse(&actions) {
                         Ok(parsed) => parsed,
                         Err(_) if terminal_action_eof => {
-                            match crate::action_list::parse_terminal_message(&actions)
-                                .map_err(|_| LoadError::new(line, "invalid action list"))?
+                            match crate::action_list::parse_terminal_message(
+                                &actions,
+                                &terminal_physical_ending,
+                            )
+                            .map_err(|_| LoadError::new(line, "invalid action list"))?
                             {
                                 Some((parsed, message)) => {
                                     terminal_message = Some(message);
@@ -1784,7 +1802,7 @@ pub(super) fn compile(
                             ));
                         }
                     } else if action.eq_ignore_ascii_case("setvar") {
-                        let expression = value.unwrap_or("").trim_matches(['\'', '"']);
+                        let expression = strip_matching_action_quotes(raw_value.unwrap_or(""));
                         if expression.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
@@ -1982,7 +2000,14 @@ pub(super) fn compile(
                     if family.is_empty() {
                         return Err(LoadError::new(line, "empty request collection selector"));
                     }
+                    let global_count = family
+                        .split_once(':')
+                        .or_else(|| family.split_once('.'))
+                        .is_some_and(|(family, name)| {
+                            family.eq_ignore_ascii_case("GLOBAL") && !name.is_empty()
+                        });
                     let count_operator = match operator {
+                        MethodOperator::UnconditionalMatch if global_count => operator,
                         MethodOperator::Numeric(_) => operator,
                         MethodOperator::String(
                             crate::StringOperator::ContainsWord
@@ -2119,8 +2144,10 @@ pub(super) fn compile(
                             .iter()
                             .filter(|t| !t.excluded && t.variable.eq_ignore_ascii_case(&family))
                             .collect::<Vec<_>>();
-                        if custom_excluded.len() != 1
-                            || positive.len() != 1
+                        // A custom collection has one positive provider target;
+                        // any number of named exclusions for that same family
+                        // compose as a union of keys to omit.
+                        if positive.len() != 1
                             || targets
                                 .iter()
                                 .any(|t| !t.variable.eq_ignore_ascii_case(&family))
