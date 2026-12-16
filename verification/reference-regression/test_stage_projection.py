@@ -117,8 +117,8 @@ class ProjectionTests(unittest.TestCase):
         d["bindings"]["native"]["source_index"] = 0
         d["bindings"]["rust"]["source_index"] = 0
         out = project_pair(n, r, d, ["status"])
-        self.assertFalse(out["mapping"]["one_to_one"])
-        self.assertEqual(out["actual_fields"][0]["disposition"], "not_comparable")
+        self.assertTrue(out["mapping"]["one_to_one"])
+        self.assertEqual(out["actual_fields"][0]["native"], "apple")
         # An explicit index remains useful for an unambiguous producer row.
         n, r, d = records()
         n["observation"]["stages"].append({"stage": "response", "transaction": "txn-1", "status": "banana"})
@@ -128,10 +128,26 @@ class ProjectionTests(unittest.TestCase):
         out = project_pair(n, r, d, ["status"])
         self.assertTrue(out["mapping"]["one_to_one"])
         self.assertEqual(out["actual_fields"][0]["disposition"], "equal")
+        # Repeated invocations with the same stage/transaction labels remain
+        # distinct when the hand-authored producer binding names each position.
+        n, r, d = records("apple", "apple")
+        n["observation"]["stages"].append({"stage": "headers", "transaction": "txn-1", "status": "banana"})
+        r["actual"]["stages"].append({"stage": "headers", "transaction": "txn-1", "status": "banana"})
         d["bindings"]["native"]["source_index"] = 1
+        d["bindings"]["rust"]["source_index"] = 1
         out = project_pair(n, r, d, ["status"])
-        self.assertFalse(out["mapping"]["one_to_one"])
-        self.assertEqual(out["actual_fields"][0]["disposition"], "not_comparable")
+        self.assertTrue(out["mapping"]["one_to_one"])
+        self.assertEqual(out["actual_fields"][0]["native"], "banana")
+        self.assertEqual(out["actual_fields"][0]["disposition"], "equal")
+        d["bindings"]["native"]["source_index"] = 0
+        out = project_pair(n, r, d, ["status"])
+        self.assertTrue(out["mapping"]["one_to_one"])
+        self.assertEqual(out["actual_fields"][0]["native"], "apple")
+        d["bindings"]["native"]["source_index"] = 1
+        d["bindings"]["rust"]["source_index"] = 0
+        out = project_pair(n, r, d, ["status"])
+        self.assertTrue(out["mapping"]["one_to_one"])
+        self.assertEqual(out["actual_fields"][0]["disposition"], "different")
         d["bindings"]["native"]["source_index"] = 8
         self.assertFalse(project_pair(n, r, d, ["status"])["mapping"]["one_to_one"])
 

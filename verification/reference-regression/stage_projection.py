@@ -197,12 +197,10 @@ def _indexed_stage(record, section, identity, binding):
     if not (isinstance(item, dict) and item.get("stage") == identity.get("stage")
             and item.get("transaction") == identity.get("transaction")):
         return None
-    # Positional identity is authoritative, but a second record claiming the
-    # same stage/transaction makes the producer output ambiguous, not stronger.
-    matches = [candidate for candidate in stages if isinstance(candidate, dict)
-               and candidate.get("stage") == identity.get("stage")
-               and candidate.get("transaction") == identity.get("transaction")]
-    return item if len(matches) == 1 else None
+    # An explicit source index distinguishes repeated invocations of the same
+    # stage in one transaction.  Label-only selection remains fail-closed in
+    # _stage; do not collapse distinct positional observations here.
+    return item
 
 
 def project_pair(native, rust, declaration, fields):
