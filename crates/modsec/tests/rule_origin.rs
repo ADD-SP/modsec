@@ -170,3 +170,35 @@ fn file_rule_origins_follow_typed_ids_and_include_locations() {
         .unwrap();
     assert_eq!(memory.rule_origin(303), None);
 }
+
+#[test]
+fn terminal_unclosed_tag_is_retained_only_at_physical_rule_end() {
+    let engine = Engine;
+    for (ending, expected_ending) in [("", ""), ("\n", "\n"), ("\r\n", "\r\n")] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \\
+ \"@streq PATCH\" \"id:97603,phase:1,pass,log,tag:'basket.note-68!\"{ending}"
+        );
+        let rules = engine
+            .load(&source)
+            .unwrap_or_else(|error| panic!("{error}: {source:?}"));
+        assert!(
+            matches!(rules.rule_label(97603), RuleLabelLookup::Rule(label)
+            if label.tags == [format!("basket.note-68!\"{expected_ending}")])
+        );
+        let mut tx = rules.transaction(modsec::Request::with_uri(b"PATCH", b"/"));
+        tx.process_request_headers().unwrap();
+        assert!(tx.messages().iter().any(|message| message.rule_id == 97603
+            && message.tags == [format!("basket.note-68!\"{expected_ending}")]));
+        let mut fresh = rules.transaction(modsec::Request::with_uri(b"GET", b"/"));
+        fresh.process_request_headers().unwrap();
+        assert!(
+            !fresh
+                .messages()
+                .iter()
+                .any(|message| message.rule_id == 97603)
+        );
+    }
+    assert!(engine.load("SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97604,phase:1,pass,log,tag:'basket.note-68!'\"\n").is_ok());
+    assert!(engine.load("SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97605,phase:1,pass,log,tag:'basket note\"").is_err());
+}
