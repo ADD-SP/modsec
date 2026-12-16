@@ -164,6 +164,7 @@ fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
             "SecRuleEngine On\nSecRequestBodyAccess On\nSecRequestBodyLimit 1024\n",
             "SecRequestBodyNoFilesLimit 16\nSecRequestBodyLimitAction ProcessPartial\n",
             "SecAction \"id:982730,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR_MSG \"@rx ^$\" \"id:982735,phase:1,pass,log,msg:'empty-processor-before-body',logdata:'processor=%{REQBODY_PROCESSOR_ERROR_MSG}'\"\n",
             "SecRule REQBODY_PROCESSOR_ERROR_MSG \"@contains JSON parsing error\" \"id:982731,phase:2,pass,log,msg:'processor=%{REQBODY_PROCESSOR_ERROR_MSG}',logdata:'body=%{REQBODY_ERROR_MSG}'\"\n",
             "SecRule REQBODY_PROCESSOR_ERROR_MSG \"@rx ^$\" \"id:982732,phase:2,pass,log,msg:'empty-processor-diagnostic'\"\n",
         ))
@@ -179,6 +180,9 @@ fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
 
     let mut malformed = rules.transaction(request(br#"{"fruit":"#));
     malformed.process_request_headers().unwrap();
+    assert!(malformed.messages().iter().any(|message| {
+        message.rule_id == 982735 && message.logdata.as_deref() == Some("processor=")
+    }));
     malformed.process_request_body().unwrap();
     let diagnostic = malformed
         .messages()
@@ -200,6 +204,12 @@ fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
 
     let mut valid = rules.transaction(request(br#"{"fruit":"pear"}"#));
     valid.process_request_headers().unwrap();
+    assert!(
+        valid
+            .messages()
+            .iter()
+            .any(|message| message.rule_id == 982735)
+    );
     valid.process_request_body().unwrap();
     assert!(valid.messages().iter().any(|m| m.rule_id == 982732));
     assert_eq!(valid.request_body_processor_error(), Some(false));
@@ -235,6 +245,7 @@ fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
             "SecRuleEngine On\nSecRequestBodyAccess On\nSecRequestBodyLimit 1024\n",
             "SecRequestBodyNoFilesLimit 16\nSecRequestBodyLimitAction ProcessPartial\n",
             "SecAction \"id:982733,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR_MSG \"@rx ^$\" \"id:982734,phase:2,pass,log,msg:'empty-processor-message-on-policy-limit'\"\n",
         ))
         .unwrap();
     let mut policy = policy_rules.transaction(request(br#"{"fruit":"banana"}"#));
@@ -243,6 +254,12 @@ fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
     // Processor-status parity is a separate task; this regression isolates
     // the request-body policy path without changing parser behavior here.
     assert!(policy.request_body_error());
+    assert!(
+        policy
+            .messages()
+            .iter()
+            .any(|message| message.rule_id == 982734)
+    );
 }
 
 #[test]

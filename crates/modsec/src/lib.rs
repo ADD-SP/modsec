@@ -1565,7 +1565,7 @@ impl RuleSet {
             request_body_argument_origin: None,
             request_body_error: false,
             request_body_error_message: None,
-            request_body_processor_error_message: None,
+            request_body_processor_error_message: Some(String::new()),
             request_body_part_headers: None,
             request_body_multipart_boundary_quoted: None,
             request_body_multipart_unmatched_boundary: None,
@@ -3187,6 +3187,7 @@ pub struct Transaction<'s, 'r> {
     request_body_processor: String,
     request_body_error: bool,
     request_body_error_message: Option<String>,
+    // v3.0.17 publishes this named variable as one scalar even while empty.
     request_body_processor_error_message: Option<String>,
     request_body_supports_no_files_limit: bool,
     request_body_arguments: Option<Vec<OwnedArgument<'r>>>,
@@ -6874,7 +6875,15 @@ mod processor_error_message_state_tests {
             }])
             .with_request_body(body);
         let mut transaction = rules.transaction(request);
+        assert_eq!(
+            transaction.request_body_processor_error_message.as_deref(),
+            Some("")
+        );
         transaction.process_request_headers().unwrap();
+        assert_eq!(
+            transaction.request_body_processor_error_message.as_deref(),
+            Some("")
+        );
         transaction.process_request_body().unwrap();
         if is_parse_error {
             let expected = "JSON parsing error: parse error: premature EOF\n";
@@ -6889,13 +6898,16 @@ mod processor_error_message_state_tests {
             );
         } else {
             assert_eq!(transaction.request_body_processor_error(), Some(false));
-            assert!(transaction.request_body_processor_error_message.is_none());
+            assert_eq!(
+                transaction.request_body_processor_error_message.as_deref(),
+                Some("")
+            );
             assert!(transaction.request_body_error_message.is_none());
         }
     }
 
     #[test]
-    fn processor_message_state_is_absent_on_success_and_published_on_eof_error() {
+    fn processor_message_scalar_is_empty_on_success_and_published_on_eof_error() {
         for body in [br#"{"fruit":"pear"}"#.as_slice(), b""] {
             assert_state(body, false);
         }

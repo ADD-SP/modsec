@@ -244,7 +244,7 @@ impl RequestVariables {
                 request_body_error: false,
                 request_body_processor_error: None,
                 request_body_error_message: None,
-                request_body_processor_error_message: None,
+                request_body_processor_error_message: Some(""),
                 web_app_id: "",
             },
         )
@@ -473,8 +473,7 @@ impl RequestVariables {
                 .unwrap_or_else(|| one(b"")),
             b"REQBODY_PROCESSOR_ERROR_MSG" => context
                 .request_body_processor_error_message
-                .map(|message| one(message.as_bytes()))
-                .unwrap_or_else(|| one(b"")),
+                .and_then(|message| one(message.as_bytes())),
             b"REQBODY_PROCESSOR" => Some(vec![Value {
                 key: None,
                 bytes: Cow::Borrowed(context.processor.as_bytes()),
