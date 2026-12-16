@@ -40,6 +40,26 @@ fn attached_headers_are_available_to_phases_one_and_two_only_after_attachment() 
 }
 
 #[test]
+fn anchored_response_header_name_regex_reads_values_and_names() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule RESPONSE_HEADERS:/^X-Note$/ \"@streq lychee\" \"id:981399,phase:3,pass,log,setvar:TX.value=%{MATCHED_VAR}\"\n",
+        "SecRule RESPONSE_HEADERS_NAMES:/^X-Note$/ \"@streq X-Note\" \"id:981398,phase:3,pass,log,setvar:TX.name=%{MATCHED_VAR}\"\n",
+    )).unwrap();
+    let headers = [
+        Header { name: b"X-Note", value: b"quince" },
+        Header { name: b"Content-Type", value: b"persimmon" },
+        Header { name: b"X-Note", value: b"lychee" },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    assert_eq!(tx.tx_get("value").unwrap(), Some(b"lychee".as_slice()));
+    assert_eq!(tx.tx_get("name").unwrap(), Some(b"X-Note".as_slice()));
+}
+
+#[test]
 fn preattached_header_collection_is_visible_in_phase_one_and_empty_is_distinct() {
     let rules = Engine
         .load(concat!(

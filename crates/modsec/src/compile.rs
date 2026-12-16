@@ -820,6 +820,7 @@ pub(super) fn compile(
                                                 .to_ascii_uppercase()
                                                 .as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -843,6 +844,7 @@ pub(super) fn compile(
                                                 .to_ascii_uppercase()
                                                 .as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -2471,6 +2473,12 @@ pub(super) fn compile(
                     let targets = crate::target_list::parse(&variable)
                         .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
                     let has_exclusions = targets.iter().any(|t| t.excluded);
+                    let has_regex_selector = targets.iter().any(|target| {
+                        target.selector.is_some_and(|selector| {
+                            let selector = selector.trim_matches(['\'', '"']);
+                            selector.starts_with('/') && selector.ends_with('/')
+                        })
+                    });
                     let custom_excluded = targets
                         .iter()
                         .filter(|t| {
@@ -2794,7 +2802,7 @@ pub(super) fn compile(
                                 }
                             })
                             .collect(),
-                        compiled_targets: has_exclusions
+                        compiled_targets: (has_exclusions || has_regex_selector)
                             .then(|| {
                                 // The compiled selector operates on collection members;
                                 // retain scalar targets in the legacy resolver.
