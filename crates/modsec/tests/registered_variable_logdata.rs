@@ -741,16 +741,25 @@ mod assignment_prototype {
     fn assignment_key_matching_is_case_insensitive_and_duplicate_matches_fail() {
         let mut c = EngineConfig::new();
         c.variables_mut().register("FRUIT", KeyedFruit).unwrap();
-        let rules = Engine.load_with_config(
-            "SecAction \"id:175264,phase:1,pass,setvar:tx.fruit=%{FRUIT:PEAR}\"",
-            &c).unwrap();
+        let rules = Engine
+            .load_with_config(
+                "SecAction \"id:175264,phase:1,pass,setvar:tx.fruit=%{FRUIT:PEAR}\"",
+                &c,
+            )
+            .unwrap();
         let mut tx = rules.transaction(Request::new("GET"));
         tx.process_request_headers().unwrap();
         assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"plum".as_slice()));
 
         let duplicate = KeyedValues(vec![
-            CustomVariableValue { key: Some(b"pear".to_vec()), value: b"plum".to_vec() },
-            CustomVariableValue { key: Some(b"PEAR".to_vec()), value: b"apple".to_vec() },
+            CustomVariableValue {
+                key: Some(b"pear".to_vec()),
+                value: b"plum".to_vec(),
+            },
+            CustomVariableValue {
+                key: Some(b"PEAR".to_vec()),
+                value: b"apple".to_vec(),
+            },
         ]);
         let mut c = EngineConfig::new();
         c.variables_mut().register("FRUIT", duplicate).unwrap();
@@ -758,10 +767,16 @@ mod assignment_prototype {
             "SecAction \"id:175265,phase:1,pass,setvar:tx.fruit=old,setvar:tx.fruit=%{FRUIT:pear}\"",
             &c).unwrap();
         let mut tx = rules.transaction(Request::new("GET"));
-        let modsec::TransactionError::Variable(error) = tx.process_request_headers().unwrap_err() else {
+        let modsec::TransactionError::Variable(error) = tx.process_request_headers().unwrap_err()
+        else {
             panic!("expected typed selector shape error")
         };
-        assert!(error.source().unwrap().is::<modsec::RegisteredLogdataShapeError>());
+        assert!(
+            error
+                .source()
+                .unwrap()
+                .is::<modsec::RegisteredLogdataShapeError>()
+        );
         assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"old".as_slice()));
     }
     #[test]

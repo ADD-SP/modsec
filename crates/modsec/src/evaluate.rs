@@ -3604,16 +3604,19 @@ fn apply_assignment(
                 Some(values) if let Some(key) = selected_key => {
                     let selected: Vec<_> = values
                         .iter()
-                        .filter(|v| v.key.as_deref().is_some_and(|candidate| {
-                            candidate.eq_ignore_ascii_case(key)
-                        }))
+                        .filter(|v| {
+                            v.key
+                                .as_deref()
+                                .is_some_and(|candidate| candidate.eq_ignore_ascii_case(key))
+                        })
                         .collect();
                     if selected.len() > 1 {
                         return Err(TransactionError::Variable(crate::VariableError::new(
                             crate::RegisteredLogdataShapeError,
                         )));
                     }
-                    selected.first()
+                    selected
+                        .first()
                         .map(|v| v.value.to_vec())
                         .unwrap_or_default()
                 }
