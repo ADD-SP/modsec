@@ -79,7 +79,9 @@ fn dot_spelling_reads_literal_global_member_count() {
         .expect("dot selector rule loads");
     for (uri, ids) in [
         ("/unset", vec![154101]),
-        ("/set", vec![154101]),
+        ("/set", vec![154101, 154103]),
+        // The reused ruleset retains GLOBAL across transactions; this is a
+        // presence check after the preceding transaction's literal write.
         ("/unset", vec![154103]),
     ] {
         let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
