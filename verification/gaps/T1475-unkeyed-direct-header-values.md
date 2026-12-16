@@ -8,7 +8,7 @@ Evidence files are in `T1475-evidence/`: `original/` preserves checked-in T1435 
 
 ## Finding and current implementation
 
-The bounded comparison showed native retains the last matching value within a case-insensitive header-name group (AB => pear), while BASE Rust retained apple for both request and response direct predicates. Later TX storage was pear in both Rust request and native; response TX remained apple in Rust BASE. Thus retaining an observation and the value written by actions are distinct behaviors and must both be tested. After commits `95579231` and `cf4acb12`, response selection retains the last match; request-side retained context still uses its prior first-match behavior. The current request direct selector correction is not claimed here. See paired outputs for all cases; do not infer general cross-group order from a single unordered-map iteration result.
+The bounded comparison showed native retains the last matching value within a case-insensitive header-name group (AB => pear), while BASE Rust retained apple for both request and response direct predicates. Later TX storage was pear in both Rust request and native; response TX remained apple in Rust BASE. Thus retaining an observation and the value written by actions are distinct behaviors and must both be tested. After commits `95579231` and `cf4acb12`, the response and request unkeyed direct paths both retain the final matching candidate in supplied candidate order. The request-path behavior was already present; this follow-up adds its missing direct regression rather than changing shared logic. See paired outputs for all cases; do not infer general cross-group order from a single unordered-map iteration result.
 
 Cases include repeated case variants (AB, BA, reversed, ABA, AA in both orders), interleaving one other label, missing, fresh, and unique controls. Fruit-only, broad, exact apple/pear predicates exercise pass/log labels and later TX effects. Native names preserve the selected original spelling. The interleaved broad result may be from another group; no arbitrary cross-group order guarantee follows. The evidence does not test keyed selectors, dotted text, bare NAME interpolation (#775), #778 keyed spellings, selector unions/positions beyond tested paths, chains, capture/persistence, other phases, or non-ASCII values.
 
@@ -18,7 +18,7 @@ See `T1475-evidence/commands.sh` and exact environment/build logs. The native C+
 
 ## Permanent regression / status
 
-The implementation regression is in `crates/modsec/tests/response_headers_matched_name.rs`; it covers response header last-match context and retained original name. The corresponding request-header and action-observation regression is in the existing request header tests. This evidence documents the pre-fix observation and does not claim independent post-fix confirmation. Keep the behavior limited to ordering within each same-name group; do not change across-group iteration, keyed priority, or unrelated interpolation semantics. Status: partially addressed by this PR; independent fixed-version verification remains required under FAST §5.1.
+The response regression is in `crates/modsec/tests/response_headers_matched_name.rs`; the direct request regression is `unkeyed_request_header_direct_selection_retains_last_matching_candidate` in `crates/modsec/tests/request_header_candidate_setvar.rs`. On PR head `5d13083beef300eb7a59ac32be562228bd870692`, AB retained pear and `REQUEST_HEADERS:x-fruit`; BA retained apple and `REQUEST_HEADERS:X-Fruit`. TX saved values and a later exact-value rule were asserted. `cargo test -p modsec --test request_header_candidate_setvar` passed (2 tests). This is author self-test, not independent confirmation. Paired participant evidence on cf4acb1 also reported matching request results; see `T1475-evidence/REPORT.md`. Keep the behavior limited to ordering within each same-name group; do not change across-group iteration, keyed priority, or unrelated interpolation semantics. Status: partially addressed by this PR; independent fixed-version verification remains required under FAST §5.1.
 
 ---
 
@@ -32,7 +32,7 @@ The implementation regression is in `crates/modsec/tests/response_headers_matche
 
 ## 发现与当前实现
 
-有限对照显示，官方在大小写不敏感的同名头组内保留最后一个匹配值（AB 为 pear），而 Rust 基线的请求和响应直接谓词均保留 apple。Rust 请求后续 TX 存储为 pear，与官方相同；但 Rust 基线响应 TX 仍为 apple。因此，保留的观察结果和动作写入值是两个独立行为，必须分别测试。提交 `95579231`、`cf4acb12` 后，响应选择已保留最后匹配项；请求侧保留上下文仍为原先的首匹配行为。本记录的回归覆盖这些提交后的响应行为，但不声称请求侧已修复。所有用例见成对输出；不能根据一次无序映射遍历推断跨组顺序。
+有限对照显示，官方在大小写不敏感的同名头组内保留最后一个匹配值（AB 为 pear），而 Rust 基线的请求和响应直接谓词均保留 apple。Rust 请求后续 TX 存储为 pear，与官方相同；但 Rust 基线响应 TX 仍为 apple。因此，保留的观察结果和动作写入值是两个独立行为，必须分别测试。提交 `95579231`、`cf4acb12` 后，请求和响应无键直接路径均保留按候选顺序最后匹配项。请求路径原本已有该行为；本次补充缺失的直接回归，不改动共享逻辑。所有用例见成对输出；不能根据一次无序映射遍历推断跨组顺序。
 
 用例包括重复大小写变体（AB、BA、反序、ABA、两种 AA 顺序）、插入一个其他标签、缺失、新事务和唯一标签控制。宽泛、fruit-only、apple/pear 精确谓词用于测试 pass/log 标签和后续 TX 效果。官方名称保留所选头的原始拼写。交错输入的宽泛结果可能来自另一组；证据不保证跨组顺序。未测试 keyed selector、点号文本、#775 裸 NAME 插值、#778 keyed spelling、未覆盖的选择器组合/位置、链、捕获/持久化、其他阶段或非 ASCII 值。
 
@@ -42,4 +42,4 @@ The implementation regression is in `crates/modsec/tests/response_headers_matche
 
 ## 永久回归与状态
 
-响应头最后匹配上下文及原始名称回归位于 `crates/modsec/tests/response_headers_matched_name.rs`。对应请求头和动作观察回归位于现有请求头测试。此证据记录修复前观察，不代表修复后独立确认。实现范围应限制为同名组内顺序；不得改变跨组遍历、keyed 优先级或无关插值行为。状态：本 PR 已部分处理；仍须按快速阶段 §5.1 对固定修复版本进行独立验证。
+响应回归位于 `crates/modsec/tests/response_headers_matched_name.rs`；请求直接回归 `unkeyed_request_header_direct_selection_retains_last_matching_candidate` 位于 `crates/modsec/tests/request_header_candidate_setvar.rs`。PR head `5d13083beef300eb7a59ac32be562228bd870692` 上，AB 保留 pear 与 `REQUEST_HEADERS:x-fruit`；BA 保留 apple 与 `REQUEST_HEADERS:X-Fruit`。断言了 TX 存储值及后续精确值规则。`cargo test -p modsec --test request_header_candidate_setvar` 通过（2项）。这是作者自测，不是独立确认。参与设计方在 cf4acb1 上的成对证据也报告请求结果一致，见 `T1475-evidence/REPORT.md`。实现范围应限制为同名组内顺序；不得改变跨组遍历、keyed 优先级或无关插值行为。状态：本 PR 已部分处理；仍须按快速阶段 §5.1 对固定修复版本进行独立验证。
