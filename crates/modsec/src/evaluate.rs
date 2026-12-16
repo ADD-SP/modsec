@@ -2745,7 +2745,10 @@ pub(super) fn request_headers(
                     let key = String::from_utf8(expanded)
                         .map_err(|_| StateError::InvalidCollectionKey)?
                         .to_ascii_lowercase();
-                    *global_collection_key = Some(key.clone());
+                    // Keep this rule's current GLOBAL binding for the rest of
+                    // its action list. The new key becomes active only after
+                    // the matched rule completes; same-action GLOBAL writes
+                    // therefore use the previously selected namespace.
                     pending_global_key = Some(key);
                 }
                 RuleAction::InitResource { key } => {

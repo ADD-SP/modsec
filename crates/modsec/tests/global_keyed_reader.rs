@@ -1,6 +1,41 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
+fn initcol_global_binding_takes_effect_after_the_current_action_list() {
+    use modsec::collections::GlobalCollection;
+
+    for actions in [
+        "initcol:global=fruit,setvar:GLOBAL.label=seed",
+        "setvar:GLOBAL.label=seed,initcol:global=fruit",
+    ] {
+        let state = GlobalCollection::new();
+        let host = state.bind();
+        host.set_for("fruit", "label", b"Tamarind".to_vec())
+            .unwrap();
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecAction \"id:217300,phase:1,pass,nolog,{actions}\"\nSecRule GLOBAL.label \"@streq Tamarind\" \"id:217301,phase:1,pass,log,msg:'bound-value',logdata:'%{{MATCHED_VAR}}'\"\nSecRule GLOBAL.label \"@streq seed\" \"id:217302,phase:1,pass,log,msg:'new-value'\"\n"
+            ))
+            .unwrap()
+            .with_global_state(&state);
+
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let messages: Vec<_> = tx
+            .messages()
+            .iter()
+            .filter_map(|message| message.message.as_deref())
+            .collect();
+        assert_eq!(messages, ["bound-value"]);
+        assert_eq!(
+            host.get_for("fruit", "label").unwrap(),
+            Some(b"Tamarind".to_vec())
+        );
+        assert_eq!(host.get_for("", "label").unwrap(), Some(b"seed".to_vec()));
+    }
+}
+
+#[test]
 fn global_key_selection_survives_phase_boundary_and_is_transaction_local() {
     use modsec::collections::GlobalCollection;
     let state = GlobalCollection::new();
