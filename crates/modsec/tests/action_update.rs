@@ -826,3 +826,43 @@ fn secaction_declared_message_precedes_runtime_updates() {
         );
     }
 }
+
+#[test]
+fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:86730,phase:1,pass,nolog,setvar:tx.empty=%{RULE:msg}\"\n",
+            "SecRuleUpdateActionById 86731 \"msg:'before'\"\n",
+            "SecAction \"id:86731,phase:1,pass,log,msg:'%{TX:empty}'\"\n",
+            "SecRuleUpdateActionById 86731 \"msg:'after'\"\n",
+            "SecRuleUpdateActionById 86732 \"msg:'updated'\"\n",
+            "SecAction \"id:86732,phase:1,pass,log\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:86733,phase:1,pass,log,msg:'%{TX:empty}'\"\n",
+        ))
+        .unwrap();
+
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert!(!tx.messages().iter().any(|message| message.rule_id == 86731));
+        assert!(tx.messages().iter().any(|message| {
+            message.rule_id == 86732 && message.message.as_deref() == Some("updated")
+        }));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .any(|message| message.rule_id == 86733),
+            method == "POST"
+        );
+        if method == "POST" {
+            assert_eq!(
+                tx.messages()
+                    .iter()
+                    .find(|message| message.rule_id == 86733)
+                    .and_then(|message| message.message.as_deref()),
+                Some("")
+            );
+        }
+    }
+}

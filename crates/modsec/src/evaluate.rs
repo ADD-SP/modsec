@@ -3020,7 +3020,20 @@ pub(super) fn request_headers(
             } else if phase != 0 {
                 retained_tags_bytes = Some(Vec::new());
             }
-            Some(message)
+            // Native SecAction treats a declared template that expands to
+            // present-empty as no retained event. This differs from an
+            // absent declaration (where an update can create an event) and
+            // from SecRule, whose matched event is retained with an empty
+            // label. Keep this distinction at event admission, not by
+            // rewriting the label or suppressing an ordinary error.
+            if matches!(rule.condition, RuleCondition::Always)
+                && rule.message.is_some()
+                && message.message.as_deref() == Some("")
+            {
+                None
+            } else {
+                Some(message)
+            }
         } else {
             None
         };
