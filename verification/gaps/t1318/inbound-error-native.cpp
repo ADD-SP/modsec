@@ -34,6 +34,7 @@ int main(int argc, char**argv) {
     {"below","below.json","application/json"},
     {"equal","equal.json","application/json"},
     {"over","over.json","application/json"},
+    {"grape","grape.json","application/json"},
     {"fresh_equal","equal.json","application/json"},
     {"plain_over","over.json","text/plain"},
     {"fresh_below","below.json","application/json"}
@@ -43,15 +44,12 @@ int main(int argc, char**argv) {
     std::cout << "CASE " << c.name << " bytes=" << body.size()
       << " type=" << c.type << " body=" << std::quoted(body) << "\n";
     modsecurity::Transaction tx(&m,&rules,nullptr);
-    host(tx,"connection",tx.processConnection("127.0.0.1",12345,"127.0.0.1",80));
     host(tx,"uri",tx.processURI("/fruit?q=plum","POST","1.1"));
     host(tx,"header_content_type",tx.addRequestHeader("Content-Type",c.type));
     host(tx,"header_content_length",tx.addRequestHeader("Content-Length",std::to_string(body.size())));
     host(tx,"request_headers",tx.processRequestHeaders());
     host(tx,"append_request_body",tx.appendRequestBody(reinterpret_cast<const unsigned char*>(body.data()),body.size()));
     host(tx,"request_body",tx.processRequestBody());
-    host(tx,"response_headers",tx.processResponseHeaders(200,"HTTP/1.1"));
-    host(tx,"response_body",tx.processResponseBody());
     host(tx,"logging",tx.processLogging());
     for(const auto& rm:tx.m_rulesMessages)
       std::cout << "MESSAGE id=" << rm.m_rule.m_ruleId << " phase=" << rm.getPhase()

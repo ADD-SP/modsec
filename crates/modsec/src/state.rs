@@ -15,6 +15,7 @@ pub struct TransactionState {
     highest_severity: i32,
     request_body_processor_error: Option<bool>,
     inbound_data_error: Option<bool>,
+    request_body_error: Option<bool>,
 }
 
 impl Default for TransactionState {
@@ -27,6 +28,7 @@ impl Default for TransactionState {
             highest_severity: 255,
             request_body_processor_error: None,
             inbound_data_error: None,
+            request_body_error: None,
         }
     }
 }
@@ -44,6 +46,10 @@ impl TransactionState {
 
     pub(crate) fn set_inbound_data_error(&mut self, value: bool) {
         self.inbound_data_error = Some(value);
+    }
+
+    pub(crate) fn set_request_body_error(&mut self, value: bool) {
+        self.request_body_error = Some(value);
     }
 
     /// Project the ordinary, unkeyed DURATION macro in retained diagnostic
@@ -649,6 +655,21 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            // In retained message text ModSecurity projects a collection macro
+            // as its first value (rather than the collection's numeric count).
+            // Resolve against the transaction's current request snapshot: query
+            // arguments are available in phase 1, while body arguments appear
+            // only after request-body processing.
+            if reference.eq_ignore_ascii_case("ARGS_NAMES") {
+                if let Some(request) = request
+                    && let Some(value) = crate::RequestVariables::resolve(request, b"ARGS_NAMES")
+                        .and_then(|values| values.into_iter().next())
+                {
+                    output.extend_from_slice(value.bytes.as_ref());
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("WEBAPPID") {
                 let value = self
                     .web_app_id
@@ -667,6 +688,18 @@ impl TransactionState {
                 // Native v3 exposes the macro as empty before body inspection,
                 // then as the literal numeric marker `0` or `1`.
                 match self.inbound_data_error {
+                    None => {}
+                    Some(false) => output.extend_from_slice(b"0"),
+                    Some(true) => output.extend_from_slice(b"1"),
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if reference.eq_ignore_ascii_case("REQBODY_ERROR") {
+                // Match the public variable's absent-before-body and literal
+                // numeric value after inspection without coupling it to the
+                // processor's independent error status.
+                match self.request_body_error {
                     None => {}
                     Some(false) => output.extend_from_slice(b"0"),
                     Some(true) => output.extend_from_slice(b"1"),
@@ -709,21 +742,33 @@ impl TransactionState {
             // member. Values are copied as bytes; no UTF-8 conversion occurs
             // until the public, string-valued RuleMessage projection.
             if let Some((family, member)) = reference.split_once(':')
-                && family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                && (family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                    || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                    || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"))
             {
                 if member.is_empty() {
                     return Err(StateError::InvalidMacro(reference.to_owned()));
                 }
-                if let Some(header) =
-                    request
-                        .and_then(crate::Request::response_headers)
-                        .and_then(|headers| {
+                let header = request.and_then(|request| {
+                    if family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES") {
+                        request
+                            .headers()
+                            .iter()
+                            .find(|header| header.name.eq_ignore_ascii_case(member.as_bytes()))
+                    } else {
+                        request.response_headers().and_then(|headers| {
                             headers
                                 .iter()
                                 .find(|header| header.name.eq_ignore_ascii_case(member.as_bytes()))
                         })
-                {
-                    output.extend_from_slice(header.value);
+                    }
+                });
+                if let Some(header) = header {
+                    if family.eq_ignore_ascii_case("RESPONSE_HEADERS") {
+                        output.extend_from_slice(header.value);
+                    } else {
+                        output.extend_from_slice(header.name);
+                    }
                 }
                 remaining = &after[end + 1..];
                 continue;
@@ -887,6 +932,22 @@ impl TransactionState {
                     .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 if let Some(value) = values.first() {
+                    output.extend_from_slice(&value.bytes);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            // ARGS_NAMES is a collection for rule target evaluation, but v3.0.17
+            // textual macro expansion projects its first available name (or
+            // empty text when the collection has no members).
+            if reference.eq_ignore_ascii_case("ARGS_NAMES") {
+                if let Some(request) = request
+                    && let Some(values) =
+                        crate::RequestVariables::try_resolve(request, b"ARGS_NAMES").map_err(
+                            |error| StateError::InvalidMacro(format!("{reference}: {error}")),
+                        )?
+                    && let Some(value) = values.first()
+                {
                     output.extend_from_slice(&value.bytes);
                 }
                 remaining = &after[end + 1..];

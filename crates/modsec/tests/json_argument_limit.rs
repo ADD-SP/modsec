@@ -207,6 +207,21 @@ fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
 
     let empty_request = Request::with_uri(b"POST", b"/fruit")
         .with_headers(&[
+
+fn json_no_files_cap_sets_body_error_without_failing_the_processor() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n",
+            "SecRequestBodyNoFilesLimit 16\n",
+            "SecAction \"id:982740,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+            "SecRule REQBODY_ERROR \"@streq 1\" \"id:982741,phase:2,pass,log,msg:'body-error',logdata:'body-error=%{REQBODY_ERROR}'\"\n",
+            "SecRule REQBODY_ERROR \"@streq 0\" \"id:982742,phase:2,pass,log,msg:'body-ok'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@rx ^$\" \"id:982743,phase:2,pass,log,msg:'processor-unset'\"\n",
+            "SecRule REQBODY_PROCESSOR_ERROR \"@streq 0\" \"id:982744,phase:2,pass,log,msg:'processor-ok'\"\n",
+        ))
+        .unwrap();
+    let run = |body: &'static [u8], content_length: &'static [u8]| {
+        let headers = [
             Header {
                 name: b"Content-Type",
                 value: b"application/json",
@@ -249,6 +264,74 @@ fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
 fn original_t1318_common_fixture_loads_without_running_phases() {
     let rules = include_str!("../../../verification/gaps/t1318/common.conf");
     assert!(Engine.load(rules).is_ok());
+
+value: content_length,
+            },
+        ];
+        let request = Request::with_uri(b"POST", b"/fruit?q=plum")
+            .with_headers(&headers)
+            .with_request_body(body);
+        let mut tx = rules.transaction(request);
+        tx.process_request_headers().unwrap();
+        let outcome = tx.process_request_body().unwrap();
+        let messages: Vec<_> = tx
+            .messages()
+            .iter()
+            .map(|message| (message.rule_id, message.logdata.clone()))
+            .collect();
+        (
+            outcome,
+            tx.request_body_error(),
+            tx.request_body_processor_error(),
+            messages,
+        )
+    };
+
+    // Both bodies are valid JSON; the first is exactly one byte over the cap.
+    let (over_outcome, over_error, over_processor, over_ids) = run(br#"{"fruit":"peach"}"#, b"17");
+    assert_eq!(over_outcome, Outcome::Continue);
+    assert!(over_error);
+    assert_eq!(over_processor, None);
+    assert!(over_ids.iter().any(|(id, _)| *id == 982741), "{over_ids:?}");
+    assert!(over_ids.iter().any(|(id, _)| *id == 982743), "{over_ids:?}");
+    assert_eq!(
+        over_ids
+            .iter()
+            .find(|(id, _)| *id == 982741)
+            .unwrap()
+            .1
+            .as_deref(),
+        Some("body-error=1")
+    );
+    assert!(
+        !over_ids.iter().any(|(id, _)| *id == 982742),
+        "{over_ids:?}"
+    );
+    assert!(
+        !over_ids.iter().any(|(id, _)| *id == 982744),
+        "{over_ids:?}"
+    );
+
+    let (control_outcome, control_error, control_processor, control_ids) = run(br#"{"x":1}"#, b"7");
+    assert_eq!(control_outcome, Outcome::Continue);
+    assert!(!control_error);
+    assert_eq!(control_processor, Some(false));
+    assert!(
+        control_ids.iter().any(|(id, _)| *id == 982742),
+        "{control_ids:?}"
+    );
+    assert!(
+        control_ids.iter().any(|(id, _)| *id == 982744),
+        "{control_ids:?}"
+    );
+    assert!(
+        !control_ids.iter().any(|(id, _)| *id == 982741),
+        "{control_ids:?}"
+    );
+    assert!(
+        !control_ids.iter().any(|(id, _)| *id == 982743),
+        "{control_ids:?}"
+    );
 }
 
 #[test]

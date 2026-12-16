@@ -159,3 +159,24 @@ Rust 命令：`cargo run -p modsec --example t1318_json_cap --locked -- verifica
 原版客户端先完整加载未改动的 5779 字节 `common.conf`（36 条规则），仅加载不执行；SHA-256 为 `a7ef0533a39258a72c336882688039e1b2619bb24d1e52f8ed586dc732621bc7`。隔离的普通插值文件也成功加载。显式 JSON 的全新事务证明，普通不完整 JSON 会实际保留 `REQBODY_PROCESSOR_ERROR_MSG`：`JSON parsing error: parse error: premature EOF\n`；该值与 `REQBODY_ERROR_MSG` 均插入保留消息/logdata。有效及空 JSON 的消息标量为空，处理器/请求体错误状态为0。有效 JSON 超过无文件限额时，处理器消息为空，`REQBODY_ERROR_MSG` 为不同的策略诊断，处理器错误为空、请求体错误为1。未选择处理器的对照为空/零。原版源码摘录表明解析错误会设置两条消息；成功 JSON 只设置零状态；无文件限额策略则跳过 JSON 解析。因此空输出不能证明应无条件合成诊断状态。
 
 Rust 保留独立可选的处理器消息，仅在已支持 JSON 解析器错误路径填充；不会别名为策略错误，也未恢复先前无条件空快捷行为。对于已实测的意外 EOF 解析错误类别，Rust 将其解析器通用 EOF 消息转换为实测的原版 `parse error: premature EOF`；永久回归逐字断言两条保留的展开变量，含末尾换行。其他 JSON 解析错误措辞尚未测量。存在但长度为零的请求体现按空 JSON 文档处理（原版状态为0），而不是解析失败。`json_argument_limit::processor_error_message_is_distinct_from_body_policy_diagnostic` 覆盖畸形、有效、空及无文件策略请求体，并分别检查两类插值与处理器/请求体状态。原始 Rust `common.conf` 加载成功（另有仅加载回归）；随后客户端在阶段执行中遇到 `InvalidMacro("ARGS_NAMES")`，这是仍待解决的运行时 Gap。原版文件结果及本次有界变量观察属于参与设计的实测，不是独立验收复验。
+
+## 保留文本中的 `ARGS_NAMES` 后续工作（T-1381）
+
+区分性缩减测试见 `crates/modsec/tests/args_names_text_macro.rs`：新建普通事务，查询串 `?z=last&a=first&z=again`，阶段 1/2/5，检查保留的 `message` 与 `logdata`，并包含无参数控制。在本地未修改 v3.0.17 C++17 上，使用现有公开客户端和同一物理 `common.conf` 得到 `LOAD 36 errors=""`；阶段 1/2/3/5 均保留 `first_name=q`（`q=plum`），所有调用完成且无干预。原 Rust 尝试记录了该完整文件加载时的 `InvalidMacro("ARGS_NAMES")`。本实现仅通过请求变量解析器处理文本中的裸 `%{ARGS_NAMES}`，投影第一个可用名称；无名称时为空。不改变 `&ARGS_NAMES`、选择器行为、JSON/form 解析或其他处理器宏。缩减测试覆盖 Rust 阶段 1/2/5；原始完整物理文件的 Rust 事务对照、form 与 JSON 交叉检查及独立一致性验证尚未完成。原生完整文件运行输出位于 `/tmp/t1318-native.out`（标准输出）；标准错误为缺少日志回调的常规警告。未发送外部流量，也未将原生库链接到生产代码。
+
+## T-1381 保留式 `ARGS_NAMES` 成对探测
+
+原始 `common.conf` 仍是失败复现：Rust 加载记录为 `InvalidMacro("ARGS_NAMES")`。另建普通的三规则物理文件 `args-names-common.conf`，避免无关的不支持宏，并在 phase 1、2、5 的 `msg` 与 `logdata` 中保留裸 `%{ARGS_NAMES}`；不使用 `&ARGS_NAMES`。此缩减探测仅隔离普通查询参数，不表示原始处理器/请求体限制配置已整体加载成功。
+
+两端读取同一物理文件。本机未修改的 `/usr/local` ModSecurity v3.0.17 报告 `VERSION ModSecurity v3.0.17 (Linux)` 及 `LOAD 3 errors=""`；Rust `Engine.load` 成功。原生 C++17 客户端为 `native.cpp`，以 `g++ -std=c++17 -Wall -Wextra` 和 `pkg-config modsecurity` 构建，运行命令为 `native args-names-common.conf verification/gaps/t1318`。Rust 命令为 `cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/args-names-common.conf`。两端使用新事务、POST `/fruit?q=plum`，以及相同顺序的 JSON、重复新事务和未选中的文本请求体用例。原生端执行连接、URI、请求头、请求体和响应调用；Rust 执行请求 phase 1/2/5 与响应阶段，配置关闭响应体访问。六个用例中，两端 phase 1/2/5 保留的 `message="names=q"` 和 `data="names=q"` 均一致。原生各阶段无干预，Rust 均继续执行。原始输出保存在 `args-names-native.stdout`、`args-names-native.stderr`、`args-names-rust.stdout` 和 `args-names-rust.stderr`。
+
+专用 Rust 测试 `args_names_text_macro.rs` 另用有序标签 `z=last&a=first&z=again`，核验 phase 1/2/5 的保留消息与日志数据，并检查无参数请求展开为空。它证明选取首个名称而非枚举；不声称覆盖无请求体表单、JSON 字段名、畸形输入、响应变量或其他宏行为。所选含请求体用例是普通 JSON 与未选中文本控制；该无选择器规则配置下它们不增加参数名。原生对完整原配置的旧运行仅证明其加载成功且 `first_name=q`；Rust 加载失败保存在 `original-recheck-rust.stderr`。这是该宏的有限修复，不涉及 #740 处理器变量。
+# T-1381：保留 ARGS_NAMES 的分阶段原版对照
+
+原始较大 `common.conf` 仍是 Rust 加载失败复现：`original-recheck-rust.stderr` 记录 `InvalidMacro("ARGS_NAMES")`。较小的普通配置 `args-names-common.conf` 仅在 `msg` 和 `logdata` 中使用裸文本 `%{ARGS_NAMES}`，不使用 `&ARGS_NAMES`。其 SHA-256 为 `55266d9494301f5b18bddf2f3c1651a645375e0cfd03366b75aaabbc995bd8a5`。
+
+未修改的本机 ModSecurity v3.0.17 通过 C++17 客户端 `args-names-matrix-native.cpp` 对同一物理配置执行九个全新普通 POST 事务。复现命令：`g++ -std=c++17 -Wall -Wextra -Werror $(pkg-config --cflags modsecurity) verification/gaps/t1318/args-names-matrix-native.cpp $(pkg-config --libs modsecurity) -o /tmp/t1381-native && /tmp/t1381-native "$PWD/verification/gaps/t1318/args-names-common.conf"`。环境：g++ 14.2.0，ModSecurity pkg-config 版本 3.0.17，flags 为 `-I/usr/local/include -lmodsecurity`。矩阵包括无查询、一个/多个/重排/重复查询标签、有序重复标签、空表单对照、仅表单 `apple=1&melon=2`，以及查询加表单。客户端只运行 URI、请求头及阶段 1/2/5（无 connection 或 response 阶段），并在各阶段读取真实保留的原生 `m_message` 和 `m_data`。全部阶段调用返回 1，均无干预。原始输出为 `args-names-matrix-native.stdout`，SHA-256：`e3e39a21052c3bab0be044c030eb366bbc5187b7188c523f3db5d040490420c1`，本次复现逐字节一致。观测到查询选择第一个查询名称；仅表单在阶段 1 为空、阶段 2/5 为 `apple`；查询加表单各阶段均为 `pear`。
+
+永久 Rust 测试 `crates/modsec/tests/args_names_text_macro.rs` 使用相同配置文件覆盖仅表单、空表单、查询加表单，并核对阶段 1/2/5 保留的 message/logdata；同时覆盖查询顺序及有序重复标签。命令：`cargo test -p modsec --test args_names_text_macro --locked`。该测试不是独立一致性审查。范围仅限上述合成普通请求和裸文本宏，不声称枚举语义、JSON 标签、畸形表单、响应变量、其他内容类型、selector 变更或 #740 processor variable 行为。缩减配置不代表原始 `common.conf` 已可加载，也不解决其他宏。
+
+当前 Rust 修订上再次运行 `cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/common.conf`，因另一项不支持的 `REQBODY_PROCESSOR_ERROR_MSG` 宏而以 1 退出。历史原始尝试记录的 `InvalidMacro("ARGS_NAMES")` 仍保存在 `original-recheck-rust.stderr`；当前完整配置运行不能证明该文件已完全成功加载，也不能将当前错误归因于 `ARGS_NAMES`。本项仅修复并验证三规则缩减配置的行为。

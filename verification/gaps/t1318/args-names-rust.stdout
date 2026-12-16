@@ -1,0 +1,12 @@
+CASE below bytes=15 type=application/json phase1=Continue phase2=Ok(Continue) phase3=Ok(Continue) phase4=Ok(Continue) phase5=Ok(Continue) inspected=15 inbound_error=false rejected=false body_args=None messages=[(138101, Some("names=q")), (138102, Some("names=q")), (138105, Some("names=q"))]
+HOST continues
+CASE equal bytes=16 type=application/json phase1=Continue phase2=Ok(Continue) phase3=Ok(Continue) phase4=Ok(Continue) phase5=Ok(Continue) inspected=16 inbound_error=false rejected=false body_args=None messages=[(138101, Some("names=q")), (138102, Some("names=q")), (138105, Some("names=q"))]
+HOST continues
+CASE over bytes=19 type=application/json phase1=Continue phase2=Ok(Continue) phase3=Ok(Continue) phase4=Ok(Continue) phase5=Ok(Continue) inspected=19 inbound_error=false rejected=false body_args=None messages=[(138101, Some("names=q")), (138102, Some("names=q")), (138105, Some("names=q"))]
+HOST continues
+CASE fresh_equal bytes=16 type=application/json phase1=Continue phase2=Ok(Continue) phase3=Ok(Continue) phase4=Ok(Continue) phase5=Ok(Continue) inspected=16 inbound_error=false rejected=false body_args=None messages=[(138101, Some("names=q")), (138102, Some("names=q")), (138105, Some("names=q"))]
+HOST continues
+CASE plain_over bytes=19 type=text/plain phase1=Continue phase2=Ok(Continue) phase3=Ok(Continue) phase4=Ok(Continue) phase5=Ok(Continue) inspected=19 inbound_error=false rejected=false body_args=None messages=[(138101, Some("names=q")), (138102, Some("names=q")), (138105, Some("names=q"))]
+HOST continues
+CASE fresh_below bytes=15 type=application/json phase1=Continue phase2=Ok(Continue) phase3=Ok(Continue) phase4=Ok(Continue) phase5=Ok(Continue) inspected=15 inbound_error=false rejected=false body_args=None messages=[(138101, Some("names=q")), (138102, Some("names=q")), (138105, Some("names=q"))]
+HOST continues

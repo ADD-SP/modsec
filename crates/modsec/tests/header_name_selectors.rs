@@ -159,3 +159,63 @@ fn response_header_name_whole_collection_exclusion_projects_survivors() {
             .any(|message| message.rule_id == 63807)
     );
 }
+
+#[test]
+fn keyed_response_header_name_macro_is_retained_and_assignable_only_in_phase_three() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS_NAMES:x-fRuIt \"@streq X-FRUIT\" \"id:63808,phase:3,pass,log,msg:'response=%{RESPONSE_HEADERS_NAMES:X-Fruit}',logdata:'name=%{RESPONSE_HEADERS_NAMES:X-Fruit}',setvar:TX.response_name=%{RESPONSE_HEADERS_NAMES:X-Fruit}\"\n",
+            "SecRule TX:response_name \"@streq X-FRUIT\" \"id:63809,phase:3,pass,logdata:'tx=%{TX.response_name}'\"\n",
+        ))
+        .unwrap();
+    let fruit = [Header {
+        name: b"X-FRUIT",
+        value: b"plum",
+    }];
+    let mut hit = rules.transaction(Request::new("GET").with_response_headers(&fruit));
+    assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(
+        hit.messages().is_empty(),
+        "phase 3 metadata leaked into phase 1"
+    );
+    assert_eq!(hit.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(hit.messages().len(), 2);
+    assert_eq!(hit.messages()[0].rule_id, 63808);
+    assert_eq!(
+        hit.messages()[0].message.as_deref(),
+        Some("response=X-FRUIT")
+    );
+    assert_eq!(
+        hit.message_logdata_bytes(0),
+        Some(b"name=X-FRUIT".as_slice())
+    );
+    assert_eq!(hit.message_logdata_bytes(1), Some(b"tx=X-FRUIT".as_slice()));
+
+    // A different key whose value happens to look like the requested name must not
+    // provide the selected key; absent and different-key transactions stay isolated.
+    let other = [Header {
+        name: b"X-Other",
+        value: b"X-Fruit",
+    }];
+    let mut miss = rules.transaction(Request::new("GET").with_response_headers(&other));
+    assert_eq!(miss.process_response_headers().unwrap(), Outcome::Continue);
+    assert!(miss.messages().is_empty());
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        absent.process_response_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(absent.messages().is_empty());
+
+    let mut fresh = rules.transaction(Request::new("GET").with_response_headers(&fruit));
+    assert_eq!(fresh.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        fresh.message_logdata_bytes(0),
+        Some(b"name=X-FRUIT".as_slice())
+    );
+    assert_eq!(
+        fresh.message_logdata_bytes(1),
+        Some(b"tx=X-FRUIT".as_slice())
+    );
+}

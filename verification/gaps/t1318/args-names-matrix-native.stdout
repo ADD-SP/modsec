@@ -1,0 +1,188 @@
+VERSION ModSecurity v3.0.17 (Linux)
+CONFIG /workspace/verification/gaps/t1318/args-names-common.conf
+LOAD 3
+BEGIN no-query method=POST uri="/fruit" version=HTTP/1.1 body_bytes=0 body=""
+URI return=1
+HEADER Host: fruit.invalid return=1
+HEADER Content-Length: 0 return=1
+P1 return=1
+SNAPSHOT after=1 retained=1
+MESSAGE id=138101 phase=1 message="names=" data="names="
+INTERVENTION active=0 status=0 disruptive=0
+P2 return=1
+SNAPSHOT after=2 retained=2
+MESSAGE id=138101 phase=1 message="names=" data="names="
+MESSAGE id=138102 phase=2 message="names=" data="names="
+INTERVENTION active=0 status=0 disruptive=0
+P5 return=1
+SNAPSHOT after=5 retained=3
+MESSAGE id=138101 phase=1 message="names=" data="names="
+MESSAGE id=138102 phase=2 message="names=" data="names="
+MESSAGE id=138105 phase=5 message="names=" data="names="
+INTERVENTION active=0 status=0 disruptive=0
+END no-query
+BEGIN one method=POST uri="/fruit?plum=1" version=HTTP/1.1 body_bytes=0 body=""
+URI return=1
+HEADER Host: fruit.invalid return=1
+HEADER Content-Length: 0 return=1
+P1 return=1
+SNAPSHOT after=1 retained=1
+MESSAGE id=138101 phase=1 message="names=plum" data="names=plum"
+INTERVENTION active=0 status=0 disruptive=0
+P2 return=1
+SNAPSHOT after=2 retained=2
+MESSAGE id=138101 phase=1 message="names=plum" data="names=plum"
+MESSAGE id=138102 phase=2 message="names=plum" data="names=plum"
+INTERVENTION active=0 status=0 disruptive=0
+P5 return=1
+SNAPSHOT after=5 retained=3
+MESSAGE id=138101 phase=1 message="names=plum" data="names=plum"
+MESSAGE id=138102 phase=2 message="names=plum" data="names=plum"
+MESSAGE id=138105 phase=5 message="names=plum" data="names=plum"
+INTERVENTION active=0 status=0 disruptive=0
+END one
+BEGIN several method=POST uri="/fruit?plum=1&pear=2" version=HTTP/1.1 body_bytes=0 body=""
+URI return=1
+HEADER Host: fruit.invalid return=1
+HEADER Content-Length: 0 return=1
+P1 return=1
+SNAPSHOT after=1 retained=1
+MESSAGE id=138101 phase=1 message="names=plum" data="names=plum"
+INTERVENTION active=0 status=0 disruptive=0
+P2 return=1
+SNAPSHOT after=2 retained=2
+MESSAGE id=138101 phase=1 message="names=plum" data="names=plum"
+MESSAGE id=138102 phase=2 message="names=plum" data="names=plum"
+INTERVENTION active=0 status=0 disruptive=0
+P5 return=1
+SNAPSHOT after=5 retained=3
+MESSAGE id=138101 phase=1 message="names=plum" data="names=plum"
+MESSAGE id=138102 phase=2 message="names=plum" data="names=plum"
+MESSAGE id=138105 phase=5 message="names=plum" data="names=plum"
+INTERVENTION active=0 status=0 disruptive=0
+END several
+BEGIN swapped method=POST uri="/fruit?pear=2&plum=1" version=HTTP/1.1 body_bytes=0 body=""
+URI return=1
+HEADER Host: fruit.invalid return=1
+HEADER Content-Length: 0 return=1
+P1 return=1
+SNAPSHOT after=1 retained=1
+MESSAGE id=138101 phase=1 message="names=pear" data="names=pear"
+INTERVENTION active=0 status=0 disruptive=0
+P2 return=1
+SNAPSHOT after=2 retained=2
+MESSAGE id=138101 phase=1 message="names=pear" data="names=pear"
+MESSAGE id=138102 phase=2 message="names=pear" data="names=pear"
+INTERVENTION active=0 status=0 disruptive=0
+P5 return=1
+SNAPSHOT after=5 retained=3
+MESSAGE id=138101 phase=1 message="names=pear" data="names=pear"
+MESSAGE id=138102 phase=2 message="names=pear" data="names=pear"
+MESSAGE id=138105 phase=5 message="names=pear" data="names=pear"
+INTERVENTION active=0 status=0 disruptive=0
+END swapped
+BEGIN duplicate method=POST uri="/fruit?plum=1&plum=2" version=HTTP/1.1 body_bytes=0 body=""
+URI return=1
+HEADER Host: fruit.invalid return=1
+HEADER Content-Length: 0 return=1
+P1 return=1
+SNAPSHOT after=1 retained=1
+MESSAGE id=138101 phase=1 message="names=plum" data="names=plum"
+INTERVENTION active=0 status=0 disruptive=0
+P2 return=1
+SNAPSHOT after=2 retained=2
+MESSAGE id=138101 phase=1 message="names=plum" data="names=plum"
+MESSAGE id=138102 phase=2 message="names=plum" data="names=plum"
+INTERVENTION active=0 status=0 disruptive=0
+P5 return=1
+SNAPSHOT after=5 retained=3
+MESSAGE id=138101 phase=1 message="names=plum" data="names=plum"
+MESSAGE id=138102 phase=2 message="names=plum" data="names=plum"
+MESSAGE id=138105 phase=5 message="names=plum" data="names=plum"
+INTERVENTION active=0 status=0 disruptive=0
+END duplicate
+BEGIN ordered-duplicate method=POST uri="/fruit?pear=1&plum=2&pear=3" version=HTTP/1.1 body_bytes=0 body=""
+URI return=1
+HEADER Host: fruit.invalid return=1
+HEADER Content-Length: 0 return=1
+P1 return=1
+SNAPSHOT after=1 retained=1
+MESSAGE id=138101 phase=1 message="names=pear" data="names=pear"
+INTERVENTION active=0 status=0 disruptive=0
+P2 return=1
+SNAPSHOT after=2 retained=2
+MESSAGE id=138101 phase=1 message="names=pear" data="names=pear"
+MESSAGE id=138102 phase=2 message="names=pear" data="names=pear"
+INTERVENTION active=0 status=0 disruptive=0
+P5 return=1
+SNAPSHOT after=5 retained=3
+MESSAGE id=138101 phase=1 message="names=pear" data="names=pear"
+MESSAGE id=138102 phase=2 message="names=pear" data="names=pear"
+MESSAGE id=138105 phase=5 message="names=pear" data="names=pear"
+INTERVENTION active=0 status=0 disruptive=0
+END ordered-duplicate
+BEGIN no-body-form-control method=POST uri="/fruit" version=HTTP/1.1 body_bytes=0 body=""
+URI return=1
+HEADER Host: fruit.invalid return=1
+HEADER Content-Type: application/x-www-form-urlencoded return=1
+HEADER Content-Length: 0 return=1
+P1 return=1
+SNAPSHOT after=1 retained=1
+MESSAGE id=138101 phase=1 message="names=" data="names="
+INTERVENTION active=0 status=0 disruptive=0
+P2 return=1
+SNAPSHOT after=2 retained=2
+MESSAGE id=138101 phase=1 message="names=" data="names="
+MESSAGE id=138102 phase=2 message="names=" data="names="
+INTERVENTION active=0 status=0 disruptive=0
+P5 return=1
+SNAPSHOT after=5 retained=3
+MESSAGE id=138101 phase=1 message="names=" data="names="
+MESSAGE id=138102 phase=2 message="names=" data="names="
+MESSAGE id=138105 phase=5 message="names=" data="names="
+INTERVENTION active=0 status=0 disruptive=0
+END no-body-form-control
+BEGIN form-only method=POST uri="/fruit" version=HTTP/1.1 body_bytes=15 body="apple=1&melon=2"
+URI return=1
+HEADER Host: fruit.invalid return=1
+HEADER Content-Type: application/x-www-form-urlencoded return=1
+HEADER Content-Length: 15 return=1
+P1 return=1
+SNAPSHOT after=1 retained=1
+MESSAGE id=138101 phase=1 message="names=" data="names="
+INTERVENTION active=0 status=0 disruptive=0
+APPEND return=1
+P2 return=1
+SNAPSHOT after=2 retained=2
+MESSAGE id=138101 phase=1 message="names=" data="names="
+MESSAGE id=138102 phase=2 message="names=apple" data="names=apple"
+INTERVENTION active=0 status=0 disruptive=0
+P5 return=1
+SNAPSHOT after=5 retained=3
+MESSAGE id=138101 phase=1 message="names=" data="names="
+MESSAGE id=138102 phase=2 message="names=apple" data="names=apple"
+MESSAGE id=138105 phase=5 message="names=apple" data="names=apple"
+INTERVENTION active=0 status=0 disruptive=0
+END form-only
+BEGIN query-plus-form method=POST uri="/fruit?pear=1" version=HTTP/1.1 body_bytes=15 body="apple=1&melon=2"
+URI return=1
+HEADER Host: fruit.invalid return=1
+HEADER Content-Type: application/x-www-form-urlencoded return=1
+HEADER Content-Length: 15 return=1
+P1 return=1
+SNAPSHOT after=1 retained=1
+MESSAGE id=138101 phase=1 message="names=pear" data="names=pear"
+INTERVENTION active=0 status=0 disruptive=0
+APPEND return=1
+P2 return=1
+SNAPSHOT after=2 retained=2
+MESSAGE id=138101 phase=1 message="names=pear" data="names=pear"
+MESSAGE id=138102 phase=2 message="names=pear" data="names=pear"
+INTERVENTION active=0 status=0 disruptive=0
+P5 return=1
+SNAPSHOT after=5 retained=3
+MESSAGE id=138101 phase=1 message="names=pear" data="names=pear"
+MESSAGE id=138102 phase=2 message="names=pear" data="names=pear"
+MESSAGE id=138105 phase=5 message="names=pear" data="names=pear"
+INTERVENTION active=0 status=0 disruptive=0
+END query-plus-form

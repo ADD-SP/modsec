@@ -3526,6 +3526,124 @@ fn json_no_files_limit_retains_measured_error_message_without_changing_parser_po
 }
 
 #[test]
+fn json_no_files_policy_failure_is_directly_consumable_without_host_intervention() {
+    // Keep the request-body policy signal separate from parser status and from
+    // host blocking: a valid JSON document over the no-files cap is not parsed,
+    // but the ordinary REQBODY_ERROR variable remains visible to later rules.
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/t1318/reqbody-error-native.conf"
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    for (body, expected) in [
+        (br#"{"fruit":"pear"}"#.as_slice(), false),
+        (br#"{"fruit":"peach"}"#, true),
+        // Same byte length as peach, but a distinct selected JSON value.
+        (br#"{"fruit":"grape"}"#, true),
+    ] {
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.request_body_error(), expected);
+        let phase2 = tx
+            .messages()
+            .iter()
+            .find(|message| message.rule_id == 139002);
+        assert!(phase2.is_some());
+        if expected {
+            assert_eq!(
+                tx.message_logdata_bytes(0),
+                Some(b"error=1;message=Request body excluding files is bigger than the maximum expected.".as_slice())
+            );
+            assert!(
+                tx.request_body_arguments()
+                    .is_none_or(|args| args.is_empty())
+            );
+        } else {
+            assert_eq!(
+                tx.message_logdata_bytes(0),
+                Some(b"error=0;message=".as_slice())
+            );
+            assert_eq!(
+                tx.request_body_arguments()
+                    .and_then(|args| args.first())
+                    .map(|argument| argument.value.as_bytes()),
+                Some(&b"pear"[..])
+            );
+        }
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .any(|message| message.rule_id == 139005),
+            expected
+        );
+    }
+
+    // Raising the policy cap to exactly the shared 17-byte peach/grape
+    // documents is a boundary control: both are accepted and report false.
+    let cap17_rules = Engine
+        .load(
+            &include_str!("../../../verification/gaps/t1318/reqbody-error-native.conf").replace(
+                "SecRequestBodyNoFilesLimit 16",
+                "SecRequestBodyNoFilesLimit 17",
+            ),
+        )
+        .unwrap();
+    for body in [br#"{"fruit":"peach"}"#.as_slice(), br#"{"fruit":"grape"}"#] {
+        let mut tx = cap17_rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert!(!tx.request_body_error());
+        assert_eq!(
+            tx.message_logdata_bytes(0),
+            Some(b"error=0;message=".as_slice())
+        );
+    }
+
+    // Before body inspection there is no body-policy decision to project as
+    // REQBODY_ERROR; it is not equivalent to a recorded false decision.
+    let mut untouched = rules.transaction(Request::new("POST"));
+    assert!(untouched.request_body_decision().is_none());
+    assert!(!untouched.request_body_error());
+    assert_eq!(
+        untouched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    // Without the JSON selector, the same valid oversized bytes are not
+    // inspected under the JSON no-files policy.
+    let plain_headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut unselected = rules.transaction(
+        Request::new("POST")
+            .with_headers(&plain_headers)
+            .with_request_body(br#"{"fruit":"peach"}"#),
+    );
+    assert_eq!(
+        unselected.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(unselected.request_body_decision().is_none());
+    assert!(!unselected.request_body_error());
+}
+
+#[test]
 fn request_body_marker_collection_counts_compile_and_match() {
     let rules = Engine
         .load(

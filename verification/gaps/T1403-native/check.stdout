@@ -1,0 +1,2 @@
+PASS: load, all 21 phase returns, all 9 intervention checks, all 324 retained snapshot rows, ordering, TX readback, byte spelling, missing/phase visibility, A/B/C fresh transaction isolation
+{"A/p1": 18, "A/p3": 38, "A/p5": 58, "B/p1": 16, "B/p3": 32, "B/p5": 48, "C/p1": 18, "C/p3": 38, "C/p5": 58}
