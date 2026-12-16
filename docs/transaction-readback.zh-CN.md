@@ -23,3 +23,5 @@ URI 查询解析由正常的请求头阶段处理执行，而不是由回读触�
 回归测试 `whole_tx_readback_projects_all_assigned_labels_as_normalized_keyed_bytes` 覆盖宿主写入、混合大小写覆盖、空值/非 UTF-8 值、后续阶段赋值、键控读取和新事务隔离。初始观察到的缺口：`readback(b"TX")` 返回 `UnsupportedSelector([84, 88])`；稳定的最小复现为在空规则集事务上调用 `readback(b"TX")`。
 
 可执行的 `readback` Rustdoc 示例也演示了整个 TX 的宿主回读和任意字节。`../verification/gaps/TX-WHOLE-READBACK-001.md` 记录了最小初始失败、原生 v3.0.17 公共阶段观察、复现命令及局限；C++ 夹具位于其证据目录。
+
+请求标量选择器 `REQUEST_METHOD`、`REQUEST_PROTOCOL`、`REQUEST_URI`、`REQUEST_URI_RAW` 和 `QUERY_STRING` 使用与规则求值相同的 `RequestVariables` 投影。每个可用标量均为一个无键字节值；缺失协议仍不可用，而现有请求没有查询串时查询串为空。`REQUEST_URI` 使用引擎的语义 URI 投影；`REQUEST_URI_RAW` 和 `QUERY_STRING` 保留源字节。标量选择器不接受 `:name` 限定符。针对已安装的未修改 ModSecurity v3.0.17 构建的普通规则客户端，在记录的合成请求上测得五个标量的规则可见标签一致；这并非原生宿主回读比较（不存在等价的原生 Rust API），且兼容性结论不超出已测输入。范围和证据归档引用见 PR #980 评论 7782605760。
