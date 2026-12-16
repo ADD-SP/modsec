@@ -68,3 +68,33 @@ fn preattached_header_collection_is_visible_in_phase_one_and_empty_is_distinct()
     assert_eq!(empty.readback(b"RESPONSE_HEADERS").unwrap(), Some(vec![]));
     assert_eq!(empty.response_headers_count(), Some(0));
 }
+
+#[test]
+fn attached_collection_counts_follow_attachment_time_without_retroactivity() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &RESPONSE_HEADERS \"@eq 2\" \"id:981321,phase:1,pass,setvar:TX.p1_total=2\"\n",
+            "SecRule &RESPONSE_HEADERS:X-Note \"@eq 2\" \"id:981322,phase:1,pass,setvar:TX.p1_named=2\"\n",
+            "SecRule &RESPONSE_HEADERS \"@eq 3\" \"id:981323,phase:2,pass,setvar:TX.p2_total=3\"\n",
+            "SecRule &RESPONSE_HEADERS:X-Note \"@eq 2\" \"id:981324,phase:2,pass,setvar:TX.p2_named=2\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header { name: b"X-Note", value: b"apple" },
+        Header { name: b"X-Note", value: b"pear" },
+        Header { name: b"Content-Type", value: b"plum" },
+    ];
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.response_headers_count(), None);
+    assert_eq!(tx.tx_get("p1_total").unwrap(), None);
+    tx.attach_response_headers(&headers).unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.response_headers_count(), Some(3));
+    assert_eq!(tx.tx_get("p2_total").unwrap(), Some(b"3".as_slice()));
+    assert_eq!(tx.tx_get("p2_named").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("p1_total").unwrap(), None);
+    let named = tx.readback(b"RESPONSE_HEADERS:X-Note").unwrap().unwrap();
+    assert_eq!(named.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(), [b"apple".as_slice(), b"pear".as_slice()]);
+}
