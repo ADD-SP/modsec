@@ -22,10 +22,16 @@ JSON 包把文件名映射到精确 UTF-8 内容。解包至同一目录，在�
 
 仅为有限合成离线证据，不是独立验证或完整兼容性证明。未覆盖正则、未知操作符、错误选择器、请求头/TX更改、数值比较扩展、非字面键、其他阶段、变换、宏、混合查询和表单、规则链、空操作符参数。既有未知/名称拒绝控制必须保留。禁止生产链接原生库。不声称 Rust 构建/测试/Clippy/fmt 结果，各项检查仍需分别记录命令、版本、配置、范围、结果。
 
-## Rust 同文件回放
+## Rust 同文件回放及响应头前后范围
 
-`cargo test -p modsec --test request_count t1558_native_physical_configs_and_transactions_replay_on_rust --locked`
+回放命令：
 
-测试直接加载此处完全相同的三份 `.conf` 文件，并读取相同的 `transactions.tsv` 与 `native-expected.tsv`。它对 24 个模式/用例逐项比较 Rust 公共消息 ID 顺序（命中与未命中），断言日志 `msg=pear`、`logdata=plum`，并读取 GET/POST 参数多重性。当前 Rust 公共回读选择器不暴露响应头集合，因此响应阶段只比较规则 ID 和日志。原编译族 guard 会拒绝 `&ARGS @streq 2`；窄范围开放两个操作符后回放通过。此为作者复现，非独立验证。
+```sh
+cargo test -p modsec --test request_count t1558_native_physical_configs_and_transactions_replay_on_rust --locked
+```
 
-Rust 修复前后终端输出保存在 `rust-results/`。修复前运行临时替换为 `1853a6a^` 中保存的旧 `compile.rs`，相同文件回放在加载配置时报错 `request header count supports numeric and ordinary string operators`（预期的修复前失败）；随后恢复工作源码。发布后的窄范围 guard 下修复后回放 1/1 通过。两次使用相同 Rust 测试和夹具，均为作者测量。
+测试加载完全相同的三份 `.conf`，并读取与公开原生 C++ 客户端相同的 `transactions.tsv` 和 `native-expected.tsv`。它逐项比较 24 个配置/事务行的公开 pass/log 消息 ID 顺序（命中和未命中），断言 `msg=pear`、`logdata=plum`，并在响应阶段将公开 `RESPONSE_HEADERS` 原始值/数量及 `RESPONSE_HEADERS_NAMES` 与共享 TSV 每行提供的响应头键值逐项比较（包括重复项和空值）。这是具名宿主读回；不表示原生 ModSecurity 提供等价的 Rust 宿主 API。C++ 客户端另用原生公开计数/值读取器读取具名响应集合，见 `native-response.txt`、`response.conf` 及 TSV/检查器。原生输出与 Rust 断言使用完全相同的响应夹具行；此定向 Rust 回放是作者证据，非独立验证。
+
+历史范围须区分：本 PR 之前 Rust readback selector 不支持响应头集合。保存的 `rust-results/before.txt` 来自先前 T-1558 守卫修复测试：恢复旧 `compile.rs` 后，共享夹具回放在配置加载时因 `request header count supports numeric and ordinary string operators` 失败，因此**没有**测量任何 Rust 响应头读回。修复前的响应对照不可用，不代表零值或成功对照。`rust-results/after.txt` 记录的是较早回放的 pass/log/参数结果；本 PR 已扩展同一测试，在当前 head 直接断言具名响应头数量、值和名称。请在 PR head 上重跑上述命令以执行这些断言。PR head 终端输出保存在 `rust-results/pr-head-response-readback.txt`。因此历史文件不声称包含新增功能的回放输出。
+
+测量范围仅限所列字面 fruit/empty/absent 键、普通 pass/log 夹具、响应阶段、具体输入行及公开 API，不外推到其他选择器、转换、执行顺序或所有 ModSecurity 行为。宿主读回保留输入头顺序；不声称求值器顺序相同。无插桩、无流量。

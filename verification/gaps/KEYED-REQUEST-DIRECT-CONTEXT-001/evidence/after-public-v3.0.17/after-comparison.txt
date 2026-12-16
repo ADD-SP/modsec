@@ -1,0 +1,13 @@
+ab-lowercase {"transactions": 19, "message_rows": 160, "before_differences": 9, "after_differences": [], "host_tx_identical_to_before": true, "phase_continue": true}
+ab-match-lowercase {"transactions": 19, "message_rows": 155, "before_differences": 6, "after_differences": [], "host_tx_identical_to_before": true, "phase_continue": true}
+ab-match-none {"transactions": 19, "message_rows": 140, "before_differences": 6, "after_differences": [], "host_tx_identical_to_before": true, "phase_continue": true}
+ab-none {"transactions": 19, "message_rows": 146, "before_differences": 9, "after_differences": [], "host_tx_identical_to_before": true, "phase_continue": true}
+ba-lowercase {"transactions": 19, "message_rows": 163, "before_differences": 9, "after_differences": [], "host_tx_identical_to_before": true, "phase_continue": true}
+ba-match-lowercase {"transactions": 19, "message_rows": 157, "before_differences": 6, "after_differences": [], "host_tx_identical_to_before": true, "phase_continue": true}
+ba-match-none {"transactions": 19, "message_rows": 140, "before_differences": 6, "after_differences": [], "host_tx_identical_to_before": true, "phase_continue": true}
+ba-none {"transactions": 19, "message_rows": 146, "before_differences": 9, "after_differences": [], "host_tx_identical_to_before": true, "phase_continue": true}
+legacy-ab {"transactions": 6, "message_rows": 5, "before_differences": 3, "after_differences": [], "host_tx_identical_to_before": true, "phase_continue": true}
+legacy-ba {"transactions": 6, "message_rows": 5, "before_differences": 3, "after_differences": [], "host_tx_identical_to_before": true, "phase_continue": true}
+single-lowercase {"transactions": 19, "message_rows": 163, "before_differences": 0, "after_differences": [], "host_tx_identical_to_before": true, "phase_continue": true}
+single-none {"transactions": 19, "message_rows": 146, "before_differences": 0, "after_differences": [], "host_tx_identical_to_before": true, "phase_continue": true}
+TOTAL 202 MESSAGE_ROWS 1526 BEFORE_DIFFERENCES 66 AFTER_DIFFERENCES 0

@@ -76,6 +76,18 @@ pub struct LexError {
     pub span: std::ops::Range<usize>,
 }
 
+impl std::fmt::Display for LexError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(
+            f,
+            "unrecognized input at bytes {}..{}",
+            self.span.start, self.span.end
+        )
+    }
+}
+
+impl std::error::Error for LexError {}
+
 /// Tokenize source and preserve original token text and byte spans.
 pub fn lex(source: &str) -> Result<Vec<Lexeme<'_>>, LexError> {
     let mut lexer = Token::lexer(source);
@@ -95,6 +107,16 @@ pub fn lex(source: &str) -> Result<Vec<Lexeme<'_>>, LexError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lexical_errors_are_standard_errors_with_byte_location() {
+        use std::error::Error;
+        let error = LexError { span: 17..19 };
+        assert_eq!(error.span, 17..19);
+        assert!(error.to_string().contains("unrecognized input"));
+        let source: &(dyn Error + 'static) = &error;
+        assert!(source.downcast_ref::<LexError>().is_some());
+    }
 
     #[test]
     fn lexes_directives_and_quoted_inputs_as_whole_tokens() {

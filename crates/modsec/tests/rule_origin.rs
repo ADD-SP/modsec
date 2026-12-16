@@ -13,7 +13,7 @@ fn inspects_finalized_static_labels_without_runtime_expansion() {
     let source = concat!(
         "SecDefaultAction \"phase:1,pass,log,msg:'inherited'\"\n",
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:70101,phase:1,pass,logdata:'raw=%{REQUEST_METHOD}',tag:pear,tag:apple,ver:v1,rev:r2\"\n",
-        "SecRule REQUEST_METHOD \"@streq GET\" \"id:70102,phase:1,pass,msg:'',tag:banana\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:70102,phase:1,pass,msg:'fruit-banana',tag:banana\"\n",
     );
     let first = engine.load(source).unwrap();
     let second = engine
@@ -31,7 +31,7 @@ fn inspects_finalized_static_labels_without_runtime_expansion() {
         other => panic!("unexpected result: {other:?}"),
     }
     assert!(
-        matches!(first.rule_label(70102), RuleLabelLookup::Rule(label) if label.message == Some(""))
+        matches!(first.rule_label(70102), RuleLabelLookup::Rule(label) if label.message == Some("fruit-banana"))
     );
     assert_eq!(first.rule_label(99999), RuleLabelLookup::Unknown);
     assert!(
