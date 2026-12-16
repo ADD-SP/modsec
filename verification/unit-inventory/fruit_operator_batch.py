@@ -34,10 +34,10 @@ def _verify_discovery_sources(discovery, sources):
             raise ValueError(f"discovery digest does not bind admitted source: {path}")
 
 
-def _verify_case_bindings(discovery, sources, bindings):
+def _verify_case_bindings(discovery, sources, bindings, include_paths=None):
     """Re-discover from admitted bytes and reject altered/missing case bindings."""
     rows, _, fresh = extract.extract(Path(discovery["source_root"]),
-                                     discovery.get("source_revision"))
+                                     discovery.get("source_revision"), include_paths)
     if fresh.get("files") != discovery.get("files"):
         raise ValueError("discovery declaration ledger changed during measurement")
     expected = {(row["category"], row["source"], row["ordinal"]): row["case"]
@@ -293,16 +293,17 @@ def _rust_rows(bindings):
     return rows
 
 
-def measure(snapshots=None):
+def measure(snapshots=None, *, source_root=None, source_revision=None, include_paths=None):
     """Run both real producers against a fresh, explicitly bound snapshot.
 
     ``snapshots`` is an optional mapping of synthetic source names to bytes;
     no module globals or caller-owned files are modified/read during the run.
     """
-    batch = fruit_batch_ledger.discover(snapshots)
+    batch = fruit_batch_ledger.discover(snapshots, source_root=source_root,
+                                        source_revision=source_revision, include_paths=include_paths)
     try:
         _verify_discovery_sources(batch["discovery"], batch["sources"])
-        _verify_case_bindings(batch["discovery"], batch["sources"], batch["bindings"])
+        _verify_case_bindings(batch["discovery"], batch["sources"], batch["bindings"], include_paths)
         # Both actual component producers receive the exact five discovery
         # bindings. Their outputs are correlated by source identity, never by
         # request or response position.
@@ -312,7 +313,7 @@ def measure(snapshots=None):
         rust = {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
                 "source_sha256": "per-row", "rows": _rust_rows(batch["bindings"])}
         _verify_discovery_sources(batch["discovery"], batch["sources"])
-        _verify_case_bindings(batch["discovery"], batch["sources"], batch["bindings"])
+        _verify_case_bindings(batch["discovery"], batch["sources"], batch["bindings"], include_paths)
         return {"discovery": batch["discovery"], "native": native, "rust": rust,
                 "source_bytes_base64": {path: base64.b64encode(record["bytes"]).decode("ascii")
                                          for path, record in batch["sources"].items()},
