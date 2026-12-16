@@ -225,7 +225,7 @@ impl RequestVariables {
     /// Resolve a scalar or collection selector. `None` means unsupported or
     /// absent input; `Some(&[])` means a supported, present empty collection.
     pub fn resolve<'a>(request: &'a Request<'_>, selector: &[u8]) -> Option<Vec<Value<'a>>> {
-        Self::resolve_with_processor(request, selector, "", false, None, None)
+        Self::resolve_with_processor(request, selector, "", Some(false), None, None)
     }
 
     /// Fallible request-variable resolution for hosts that need clock errors.
@@ -293,7 +293,7 @@ impl RequestVariables {
         request: &'a Request<'_>,
         selector: &[u8],
         processor: &'a str,
-        request_body_error: bool,
+        request_body_error: Option<bool>,
         request_body_processor_error: Option<bool>,
         request_body_error_message: Option<&'a str>,
         web_app_id: &'a str,
@@ -318,7 +318,7 @@ impl RequestVariables {
         request: &'a Request<'_>,
         selector: &[u8],
         processor: &'a str,
-        request_body_error: bool,
+        request_body_error: Option<bool>,
         request_body_processor_error: Option<bool>,
         request_body_error_message: Option<&'a str>,
     ) -> Option<Vec<Value<'a>>> {
@@ -438,7 +438,11 @@ impl RequestVariables {
             }])
         };
         match name {
-            b"REQBODY_ERROR" => one(if request_body_error { b"1" } else { b"0" }),
+            b"REQBODY_ERROR" => one(match request_body_error {
+                Some(true) => b"1",
+                Some(false) => b"0",
+                None => b"",
+            }),
             // Kept as an independent native variable. Transaction-level
             // processor status is threaded separately from REQBODY_ERROR.
             b"REQBODY_PROCESSOR_ERROR" => match request_body_processor_error {

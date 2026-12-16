@@ -3679,6 +3679,37 @@ fn request_body_marker_collection_counts_compile_and_match() {
 }
 
 #[test]
+fn reqbody_error_direct_scalar_is_present_empty_before_body_inspection() {
+    let rules = Engine.load(
+        "SecRuleEngine On\nSecRequestBodyAccess On\n\
+         SecRule REQUEST_HEADERS:Content-Type \"@streq application/json\" \"id:98134,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n\
+         SecRule REQBODY_ERROR \"@streq %{TX.never_assigned}\" \"id:98135,phase:1,pass,log,msg:'empty'\"\n\
+         SecRule REQBODY_ERROR \"@streq 0\" \"id:98136,phase:1,pass,log,msg:'zero'\"\n\
+         SecRule REQBODY_ERROR \"@streq 0\" \"id:98137,phase:2,pass,log,msg:'later-zero'\"\n",
+    ).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{"fruit":"fig"}"#),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let phase_one: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+    assert!(
+        phase_one.contains(&98135),
+        "present empty scalar: {phase_one:?}"
+    );
+    assert!(
+        !phase_one.contains(&98136),
+        "must not expose premature zero: {phase_one:?}"
+    );
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn over_cap_selected_json_sets_error_without_automatic_host_rejection() {
     let rules = Engine
         .load(

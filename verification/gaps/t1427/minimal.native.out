@@ -1,0 +1,57 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 
+CASE fig bytes=15
+HOST uri rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST content_type rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST content_length rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST headers rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST attach rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST body rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST logging rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+MESSAGE 1427034 "retained" "body=[]"
+MESSAGE 1427037 "direct-empty" ""
+END fig
+CASE pear bytes=16
+HOST uri rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST content_type rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST content_length rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST headers rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST attach rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST body rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST logging rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+MESSAGE 1427034 "retained" "body=[]"
+MESSAGE 1427037 "direct-empty" ""
+END pear
+CASE grape bytes=17
+HOST uri rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST content_type rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST content_length rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST headers rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST attach rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST body rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST logging rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+MESSAGE 1427034 "retained" "body=[]"
+MESSAGE 1427037 "direct-empty" ""
+END grape
+CASE fresh_fig bytes=15
+HOST uri rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST content_type rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST content_length rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST headers rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST attach rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST body rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST logging rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+MESSAGE 1427034 "retained" "body=[]"
+MESSAGE 1427037 "direct-empty" ""
+END fresh_fig
+CASE berry bytes=15
+HOST uri rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST content_type rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST content_length rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST headers rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST attach rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST body rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+HOST logging rc=1 intervention=0 status=200 disruptive=0 pause=0 url="" log=""
+MESSAGE 1427034 "retained" "body=[]"
+MESSAGE 1427037 "direct-empty" ""
+END berry

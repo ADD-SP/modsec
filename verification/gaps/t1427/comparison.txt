@@ -1,0 +1,11 @@
+original/fig: confirmed native direct-empty vs Rust direct-zero; all other ordered messages equal
+original/pear: confirmed native direct-empty vs Rust direct-zero; all other ordered messages equal
+original/grape: confirmed native direct-empty vs Rust direct-zero; all other ordered messages equal
+original/fresh_fig: confirmed native direct-empty vs Rust direct-zero; all other ordered messages equal
+original/berry: confirmed native direct-empty vs Rust direct-zero; all other ordered messages equal
+minimal/fig: confirmed native direct-empty vs Rust direct-zero; all other ordered messages equal
+minimal/pear: confirmed native direct-empty vs Rust direct-zero; all other ordered messages equal
+minimal/grape: confirmed native direct-empty vs Rust direct-zero; all other ordered messages equal
+minimal/fresh_fig: confirmed native direct-empty vs Rust direct-zero; all other ordered messages equal
+minimal/berry: confirmed native direct-empty vs Rust direct-zero; all other ordered messages equal
+PASS: expected pre-fix difference exactly; NOT compatibility pass

@@ -1,0 +1,41 @@
+LOAD ok
+CASE fig bytes=15
+HOST headers Ok(Continue)
+HOST attach Ok(())
+HOST body Ok(Continue)
+HOST logging Ok(Continue)
+MESSAGE 1427034 "retained" "body=[]"
+MESSAGE 1427035 "direct-zero" ""
+END fig
+CASE pear bytes=16
+HOST headers Ok(Continue)
+HOST attach Ok(())
+HOST body Ok(Continue)
+HOST logging Ok(Continue)
+MESSAGE 1427034 "retained" "body=[]"
+MESSAGE 1427035 "direct-zero" ""
+END pear
+CASE grape bytes=17
+HOST headers Ok(Continue)
+HOST attach Ok(())
+HOST body Ok(Continue)
+HOST logging Ok(Continue)
+MESSAGE 1427034 "retained" "body=[]"
+MESSAGE 1427035 "direct-zero" ""
+END grape
+CASE fresh_fig bytes=15
+HOST headers Ok(Continue)
+HOST attach Ok(())
+HOST body Ok(Continue)
+HOST logging Ok(Continue)
+MESSAGE 1427034 "retained" "body=[]"
+MESSAGE 1427035 "direct-zero" ""
+END fresh_fig
+CASE berry bytes=15
+HOST headers Ok(Continue)
+HOST attach Ok(())
+HOST body Ok(Continue)
+HOST logging Ok(Continue)
+MESSAGE 1427034 "retained" "body=[]"
+MESSAGE 1427035 "direct-zero" ""
+END berry

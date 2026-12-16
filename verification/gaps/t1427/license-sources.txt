@@ -1,0 +1,45 @@
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+| #define MSC_WITH_CURL 1
+| #define PACKAGE_VERSION "3.0"
+| #define MSC_WITH_CURL 1
+| #define PACKAGE_VERSION "3.0"
+| #define MSC_WITH_CURL 1
+| #define PACKAGE_VERSION "3.0"
+| #define MSC_WITH_CURL 1
+CURL_CFLAGS='-DWITH_CURL -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1  -DWITH_CURL_SSLVERSION_TLSv1_2'
+GEOIP_CFLAGS='-DWITH_GEOIP -I/usr/include/ '
+LIBXML2_CFLAGS='-DWITH_LIBXML2 -I/usr/include/libxml2 '
+LUA_CFLAGS='-DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 '
+LUA_DISPLAY='-llua5.4  , -DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 '
+MAXMIND_CFLAGS='-DWITH_MAXMIND -I/usr/include/x86_64-linux-gnu '
+MSC_VERSION_WITH_PATCHLEVEL='3.0.17'
+PACKAGE_VERSION='3.0'
+SSDEEP_CFLAGS='-DWITH_SSDEEP -I/usr/include'
+YAJL_CFLAGS=' -DWITH_YAJL -I/usr/include'
+YAJL_DISPLAY='-lyajl ,  -DWITH_YAJL -I/usr/include'
+#define PACKAGE_VERSION "3.0"
+#define MSC_WITH_CURL 1
+[workspace]
+members = ["crates/modsec", "verification/unit-replay", "verification/reference-regression/rust-replay", "verification/reference-regression/ordinary-labels", "verification/enrollment-readback"]
+resolver = "3"
+
+[workspace.package]
+edition = "2024"
+license = "Apache-2.0"
