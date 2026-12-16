@@ -34,17 +34,29 @@ fn args_names_count_is_numeric_in_phases_two_and_five_and_preserves_operator_lim
     let exact_name_count = Engine
         .load("SecRuleEngine On\nSecRule &ARGS_NAMES \"@streq 1\" \"id:98103,phase:1,deny\"\n")
         .unwrap();
-    let single = [Argument { name: b"fruit", value: b"pear" }];
+    let single = [Argument {
+        name: b"fruit",
+        value: b"pear",
+    }];
     assert_eq!(
         exact_name_count
             .transaction(Request::new("GET").with_arguments(&single))
             .process_request_headers()
             .unwrap(),
-        modsec::Outcome::Deny { status: 403, rule_id: 98103 }
+        modsec::Outcome::Deny {
+            status: 403,
+            rule_id: 98103
+        }
     );
     let repeated = [
-        Argument { name: b"fruit", value: b"pear" },
-        Argument { name: b"fruit", value: b"plum" },
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"plum",
+        },
     ];
     assert_eq!(
         exact_name_count
