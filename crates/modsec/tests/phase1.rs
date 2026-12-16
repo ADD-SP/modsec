@@ -97,6 +97,19 @@ fn late_phase_default_nolog_retroactively_controls_secaction_without_changing_ef
 }
 
 #[test]
+fn preserved_default_after_nolog_public_reduction_loads_and_runs_fresh_transactions() {
+    let source = include_str!(
+        "../../../verification/gaps/SECACTION-LABEL-READBACK-001/T1778/fixtures/default-after-nolog-p1-inherit.conf"
+    );
+    let rules = Engine.load(source).unwrap();
+    for method in ["GET", "POST", "GET", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert!(tx.messages().is_empty());
+    }
+}
+
+#[test]
 fn late_phase_default_does_not_apply_to_other_phase_or_unrelated_phase_default() {
     let rules = Engine
         .load(concat!(
