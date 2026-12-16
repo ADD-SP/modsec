@@ -295,7 +295,9 @@ fn validate_assignment_macro_families(
     line: usize,
     variables: &crate::VariableRegistry,
 ) -> Result<(), LoadError> {
-    let mut rest = value;
+    let Some((_, mut rest)) = value.split_once('=') else {
+        return Ok(());
+    };
     while let Some(start) = rest.find("%{") {
         let after = &rest[start + 2..];
         let Some(end) = after.find('}') else { break };
