@@ -15,6 +15,45 @@ from replay_transformations import replay_entry
 
 
 class PairedTransformTests(unittest.TestCase):
+    def test_authenticated_replay_entry_composes_with_report_and_missing_sibling(self):
+        # The fixture is authored by this test, then replay_entry itself reads
+        # it to authenticate provenance. The adapter is data-only and in-memory.
+        case = {"name": "lowercase", "input": "ApPlE"}
+        source_bytes = (json.dumps([case], separators=(",", ":")) + "\n").encode()
+        root = Path(__file__).resolve().parents[2]
+        with tempfile.TemporaryDirectory(dir=root) as tmp:
+            source_path = Path(tmp) / "fruit.json"
+            source_path.write_bytes(source_bytes)
+            relative = source_path.relative_to(root).as_posix()
+            digest = hashlib.sha256(source_bytes).hexdigest()
+            discovery = {"cases": [{"category": "transformations", "source": relative,
+                "ordinal": 0, "sha256": digest, "case": case}]}
+
+            def feeder(request):
+                operation, encoded = request.decode("ascii").strip().split("\t")
+                self.assertEqual(operation, "transform-lowercase")
+                actual = bytes.fromhex(encoded).lower()
+                return {"stdout": actual.hex().encode() + b"\n", "stderr": b"", "returncode": 0}
+
+            row = replay_entry({"source": relative, "source_path": relative,
+                                "ordinal": 0, "case": case}, feeder)
+            self.assertEqual(row["source_sha256"], digest)
+            self.assertEqual(row["actual_output_hex"], b"apple".hex())
+            self.assertEqual(row["execution_state"], "observed")
+            self.assertEqual(row["assertion"], "not_asserted")
+            stream = {"side": "native", "producer": report_module.PRODUCERS["native"],
+                      "source_sha256": digest, "rows": [row]}
+            result = report_module.report(discovery, stream, None)
+            comparison = result["comparisons"][0]
+            self.assertEqual(comparison["identity"], ("transformations", relative, 0))
+            self.assertEqual(comparison["status"], "unavailable", comparison)
+            projected = comparison["native"][0]
+            self.assertEqual(projected["status"], "comparable")
+            self.assertTrue(projected["measurement_valid"])
+            self.assertEqual(projected["measured_output_hex"], b"apple".hex())
+            self.assertFalse(projected["expected_assertion_valid"])
+            self.assertEqual(projected["outcomes"][0]["actual_output_hex"], b"apple".hex())
+
     def test_unattested_replay_entry_cannot_be_promoted_to_report_evidence(self):
         # replay_entry deliberately cannot authenticate this in-memory source:
         # preserve its None digest instead of promoting a declared digest.
