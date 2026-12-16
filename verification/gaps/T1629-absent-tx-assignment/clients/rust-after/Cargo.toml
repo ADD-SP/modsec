@@ -1,0 +1,7 @@
+[package]
+name="t1629-pair"
+version="0.0.0"
+edition="2024"
+[dependencies]
+modsec={path="../../products/after/crates/modsec"}
+[workspace]
