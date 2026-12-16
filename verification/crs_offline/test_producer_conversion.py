@@ -126,6 +126,26 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(negative["rows"][1]["native"][0]["assertions"], [])
         self.assertEqual(negative["rows"][1]["actual_ids_comparison"], "unavailable")
 
+    def test_late_startup_transcript_cannot_reach_paired_report_as_complete(self):
+        inv = inventory()
+        inv["files"][0]["sha256"] = SOURCE["sha256"]
+        inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
+        good = native_current([[41, 41], [42]])
+        startup = ("TX\t1\tnative.m_id\tfruit1\t2f\n"
+                   "ENGINE_STATE\t1\tinitial\tnative.getRuleEngineState\t1\tEnabled\n"
+                   "BIND\t1\tinitial\tnative.getRuleEngineState\tfruit1\t1\tEnabled\n")
+        malformed = good.replace(startup, "") + startup
+        # The converter rejects the contradictory event chronology. Treating
+        # rejection as absent native evidence leaves both comparisons unavailable.
+        with self.assertRaises(ValueError):
+            convert_native(malformed, SOURCE)
+        rust_rows = bind_synthetic_load_receipts(convert_rust(rust([[41, 41], [42]]), SOURCE), inv)
+        report = paired_report(inv, [], rust_rows)
+        self.assertEqual(report["run_status"], "incomplete")
+        self.assertEqual([row["actual_ids_comparison"] for row in report["rows"]],
+                         ["unavailable", "unavailable"])
+        self.assertTrue(all(not row["native"] for row in report["rows"]))
+
     def test_native_current_emissions_and_association_rejections(self):
         rows=convert_native(native_current([[41], []]), SOURCE)
         self.assertEqual([r["actual_ordered_ids"] for r in rows], [[41], []])
