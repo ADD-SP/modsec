@@ -1,0 +1,5 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR 
+TX 1 /fruit URI 1 HEADERS 1 MESSAGES 2
+RULE 160101 MSG [marker] DATA []
+RULE 160102 MSG [second] DATA []

@@ -1,0 +1,3 @@
+66:   2. Grant of Copyright License. Subject to the terms and conditions of
+189:   Copyright [yyyy] [name of copyright owner]
+195:       http://www.apache.org/licenses/LICENSE-2.0

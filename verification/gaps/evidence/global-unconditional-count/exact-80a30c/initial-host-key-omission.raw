@@ -1,0 +1,11 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 4 ERROR 
+TX 1 /absent URI 1 HEADERS 1 MESSAGES 2
+RULE 160111 MSG [apple-present] DATA []
+RULE 160112 MSG [pear-present] DATA []
+TX 2 /empty URI 1 HEADERS 1 MESSAGES 2
+RULE 160111 MSG [apple-present] DATA []
+RULE 160112 MSG [pear-present] DATA []
+TX 3 /filled URI 1 HEADERS 1 MESSAGES 2
+RULE 160111 MSG [apple-present] DATA []
+RULE 160112 MSG [pear-present] DATA []

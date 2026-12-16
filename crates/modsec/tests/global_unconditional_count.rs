@@ -1,6 +1,14 @@
 use modsec::collections::GlobalCollection;
 use modsec::{Engine, Outcome, Request};
 
+const PAIRED_CONFIG: &str =
+    include_str!("../../../verification/gaps/evidence/global-unconditional-count/minimal.conf");
+const PAIRED_URIS: &str = include_str!(
+    "../../../verification/gaps/evidence/global-unconditional-count/minimal-inputs.txt"
+);
+const REBIND_CONFIG: &str =
+    include_str!("../../../verification/gaps/evidence/global-unconditional-count/rebind.conf");
+
 #[test]
 fn unconditional_operator_on_literal_global_counts_checks_presence_and_keeps_effects() {
     let rules = Engine
@@ -19,25 +27,27 @@ fn unconditional_count_distinguishes_absent_from_present_empty_and_populated() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecAction \"id:160110,phase:1,pass,nolog,initcol:global=fruit\"\n",
-            "SecRule &GLOBAL:apple \"@unconditionalMatch\" \"id:160111,phase:1,pass,log,msg:'apple-present'\"\n",
-            "SecRule &GLOBAL:pear \"@unconditionalMatch\" \"id:160112,phase:1,pass,log,msg:'pear-present'\"\n",
+            "SecRule &GLOBAL:apple \"@unconditionalMatch\" \"id:160111,phase:1,pass,log,msg:'apple-present',setvar:TX.apple_count=%{MATCHED_VAR},logdata:'count=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME};copy=%{TX.apple_count}'\"\n",
+            "SecRule &GLOBAL:pear \"@unconditionalMatch\" \"id:160112,phase:1,pass,log,msg:'pear-present',setvar:TX.pear_count=%{MATCHED_VAR},logdata:'count=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME};copy=%{TX.pear_count}'\"\n",
             "SecRule &GLOBAL:apple \"@eq 1\" \"id:160115,phase:1,pass,log,msg:'apple-count-one'\"\n",
+            "SecRule &GLOBAL:apple \"@eq 2\" \"id:160116,phase:1,pass,log,msg:'apple-count-miss'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:160117,phase:1,pass,log,msg:'retained',logdata:'apple_count=%{TX.apple_count};pear_count=%{TX.pear_count}'\"\n",
         ))
         .expect("literal GLOBAL count rules load");
 
     for (uri, apple, pear, expected) in [
-        ("/absent", None, None, vec![160111, 160112]),
+        ("/absent", None, None, vec![160111, 160112, 160117]),
         (
             "/empty",
             Some(b"".as_slice()),
             None,
-            vec![160111, 160112, 160115],
+            vec![160111, 160112, 160115, 160117],
         ),
         (
             "/filled",
             Some(b"red".as_slice()),
             Some(b"plum".as_slice()),
-            vec![160111, 160112, 160115],
+            vec![160111, 160112, 160115, 160117],
         ),
     ] {
         let namespace = GlobalCollection::new();
@@ -57,6 +67,38 @@ fn unconditional_count_distinguishes_absent_from_present_empty_and_populated() {
             .map(|message| message.rule_id)
             .collect::<Vec<_>>();
         assert_eq!(actual, expected, "{uri}");
+        let messages = tx.messages();
+        let apple_count = if uri == "/absent" { "0" } else { "1" };
+        let pear_count = if uri == "/filled" { "1" } else { "0" };
+        for (rule_id, count, name, copy) in [
+            (160111, apple_count, "GLOBAL:apple", apple_count),
+            (160112, pear_count, "GLOBAL:pear", pear_count),
+        ] {
+            let message = messages
+                .iter()
+                .find(|message| message.rule_id == rule_id)
+                .unwrap();
+            assert_eq!(
+                message.message.as_deref(),
+                Some(if rule_id == 160111 {
+                    "apple-present"
+                } else {
+                    "pear-present"
+                })
+            );
+            assert_eq!(
+                message.logdata.as_deref(),
+                Some(format!("count={count};name={name};copy={copy}").as_str())
+            );
+        }
+        let retained = messages
+            .iter()
+            .find(|message| message.rule_id == 160117)
+            .unwrap();
+        assert_eq!(
+            retained.logdata.as_deref(),
+            Some(format!("apple_count={apple_count};pear_count={pear_count}").as_str())
+        );
     }
 }
 
@@ -66,4 +108,62 @@ fn unconditional_operator_does_not_expand_to_other_count_families() {
         .load("SecRuleEngine On\nSecRule &TX:flag \"@unconditionalMatch\" \"id:160104,phase:1,pass\"\n")
         .expect_err("TX count keeps its existing operator restrictions");
     assert!(error.to_string().contains("TX count requires"));
+}
+
+#[test]
+fn executes_the_same_minimal_native_config_and_uri_fixture() {
+    let rules = Engine
+        .load(PAIRED_CONFIG)
+        .expect("paired native config loads");
+    for uri in PAIRED_URIS.lines().filter(|line| !line.is_empty()) {
+        let namespace = GlobalCollection::new();
+        let configured = rules.clone().with_global_state(&namespace);
+        let mut tx = configured.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let marker = tx
+            .messages()
+            .iter()
+            .find(|message| message.rule_id == 160100)
+            .unwrap();
+        assert_eq!(marker.message.as_deref(), Some("count marker"));
+        assert_eq!(
+            marker.logdata.as_deref(),
+            Some("count=0;name=GLOBAL:label;copy=0")
+        );
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|message| message.rule_id == 160101)
+        );
+        println!("uri={uri} outcome=Continue messages={:?}", tx.messages());
+    }
+}
+
+#[test]
+fn fresh_rebind_retains_marker_count_and_miss_control_behavior() {
+    let rules = Engine.load(REBIND_CONFIG).expect("rebind fixture loads");
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/apple"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
+    assert!(ids.contains(&160110));
+    assert!(ids.contains(&160113));
+    assert!(!ids.contains(&160114));
+    assert!(ids.contains(&160120));
+    assert!(ids.contains(&160122));
+    assert!(!ids.contains(&160123));
+    assert!(!ids.contains(&160124));
+    let rebound = tx
+        .messages()
+        .iter()
+        .find(|message| message.rule_id == 160120)
+        .unwrap();
+    assert_eq!(rebound.message.as_deref(), Some("apple rebound marker"));
+    assert_eq!(
+        rebound.logdata.as_deref(),
+        Some("count=0;name=GLOBAL:apple;copy=0;apple=")
+    );
 }
