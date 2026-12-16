@@ -2265,6 +2265,76 @@ impl Engine {
         })
     }
 
+    /// Compile ordered caller-owned memory roots, expanding each root's ordinary
+    /// local `Include` relative to that root's own source path. Root contents are
+    /// never opened; only explicitly included children are read. The resulting
+    /// roots and children form one ordered rules stream (declarations therefore
+    /// have the same combined-stream semantics as a single expanded source).
+    ///
+    /// ```
+    /// use modsec::Engine;
+    /// use std::{fs, time::{SystemTime, UNIX_EPOCH}};
+    /// let dir = std::env::temp_dir().join(format!("modsec-roots-{}", SystemTime::now().duration_since(UNIX_EPOCH)?.as_nanos()));
+    /// fs::create_dir_all(&dir)?;
+    /// fs::create_dir_all(dir.join("a"))?;
+    /// fs::create_dir_all(dir.join("b"))?;
+    /// fs::write(dir.join("a/fruit.conf"), "SecRuleEngine On\\n")?;
+    /// fs::write(dir.join("b/fruit.conf"), "# second root child\\n")?;
+    /// let roots = [("Include fruit.conf\\n", dir.join("a/root.conf")),
+    ///              ("# pear root\\nInclude fruit.conf\\n", dir.join("b/root.conf"))];
+    /// let rules = Engine.load_with_sources_and_includes(&roots)?;
+    /// let _ = rules;
+    /// fs::remove_dir_all(dir)?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_with_sources_and_includes(
+        &self,
+        roots: &[(&str, std::path::PathBuf)],
+    ) -> Result<RuleSet, SourceError> {
+        self.load_with_sources_and_includes_and_config(roots, &EngineConfig::default())
+    }
+
+    /// Configured variant of [`Engine::load_with_sources_and_includes`].
+    pub fn load_with_sources_and_includes_and_config(
+        &self,
+        roots: &[(&str, std::path::PathBuf)],
+        config: &EngineConfig,
+    ) -> Result<RuleSet, SourceError> {
+        let mut lines = Vec::new();
+        for (source, path) in roots {
+            lines.extend(sources::load_memory_root(path, source)?.lines);
+        }
+        let expanded = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        self.load_impl(
+            &expanded,
+            Some(&lines),
+            &config.operators,
+            &config.variables,
+            &config.actions,
+            &config.transformations,
+            None,
+        )
+        .map_err(|error| {
+            let line = lines.get(error.line.saturating_sub(1));
+            match line {
+                Some(line) => SourceError::RuleAt {
+                    path: line.path.clone(),
+                    source: LoadError {
+                        line: line.line,
+                        diagnostic_range: error.diagnostic_range,
+                        parse_cause: error.parse_cause,
+                        ..error
+                    },
+                },
+                None => SourceError::Rule(error),
+            }
+        })
+    }
+
     /// Load rules with configured custom variables, resolved synchronously at evaluation time.
     pub fn load_with_variables(
         &self,

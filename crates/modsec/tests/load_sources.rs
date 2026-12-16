@@ -126,3 +126,45 @@ fn combined_setting_control_is_one_compilation_not_repeated_load() {
     let mut tx = rules.transaction(Request::new("POST"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }
+
+#[test]
+fn memory_roots_expand_same_child_spelling_from_each_explicit_base_in_order() {
+    use std::{
+        fs,
+        time::{SystemTime, UNIX_EPOCH},
+    };
+    let dir = std::env::temp_dir().join(format!(
+        "modsec-memory-roots-{}",
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    fs::create_dir_all(dir.join("a")).unwrap();
+    fs::create_dir_all(dir.join("b")).unwrap();
+    fs::write(dir.join("a/fruit.conf"), "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:88101,phase:1,deny,status:418,msg:'apple'\"\n").unwrap();
+    fs::write(
+        dir.join("b/fruit.conf"),
+        "SecRule REQUEST_METHOD \"@streq PUT\" \"id:88102,phase:1,deny,status:419,msg:'pear'\"\n",
+    )
+    .unwrap();
+    let roots = vec![
+        ("Include fruit.conf\n", dir.join("a/root.conf")),
+        ("Include fruit.conf\n", dir.join("b/root.conf")),
+    ];
+    let rules = Engine.load_with_sources_and_includes(&roots).unwrap();
+    for (method, status, label) in [("POST", 418, "apple"), ("PUT", 419, "pear")] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert!(
+            matches!(tx.process_request_headers().unwrap(), Outcome::Deny { status: got, .. } if got == status)
+        );
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref().is_some_and(|s| s.contains(label)))
+        );
+    }
+    let reversed = vec![roots[1].clone(), roots[0].clone()];
+    assert!(Engine.load_with_sources_and_includes(&reversed).is_ok());
+    fs::remove_dir_all(dir).unwrap();
+}
