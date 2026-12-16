@@ -105,9 +105,46 @@ fn unknown_macro_families_fail_during_load_for_rule_and_action() {
             }
         }
     }
-    // This admission change is limited to the reported logdata context;
-    // existing message-macro compatibility is intentionally unchanged.
-    assert!(Engine.load(&rule("msg", "%{GROVE:rind}")).is_ok());
+}
+
+#[test]
+fn bare_unknown_message_scalar_is_rejected_at_load_in_complete_and_multiline_rules() {
+    for source in [
+        "SecRuleEngine On\nSecAction \"id:9986,phase:1,pass,log,msg:'quince[%{QUINCE_UNDEFINED}]'\"\n",
+        "SecRuleEngine On\nSecAction \"id:9986,phase:1,pass,nolog\"\nSecAction \"id:9988,phase:1,pass,log,msg:'quince[%{QUINCE_UNDEFINED}]'\"\n",
+    ] {
+        let error = Engine
+            .load(source)
+            .expect_err("unknown scalar must fail at load");
+        assert_eq!(error.kind(), LoadErrorKind::Syntax);
+        assert!(
+            error
+                .to_string()
+                .contains("unknown retained-text macro family"),
+            "{error}"
+        );
+    }
+    // An unselected rule cannot defer compilation; unrecognized syntax is
+    // rejected irrespective of whether this request would match.
+    let error = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:9987,phase:1,pass,log,msg:'%{QUINCE_UNDEFINED}'\"\n")
+        .expect_err("nonmatching rule still compiles its message");
+    assert_eq!(error.line(), 2);
+
+    let error = Engine
+        .load(
+            "SecRuleEngine Off\nSecAction \"id:9989,phase:1,pass,log,msg:'%{QUINCE_UNDEFINED}'\"\n",
+        )
+        .expect_err("disabled engine still validates retained message references");
+    assert_eq!(error.line(), 2);
+    for known in [
+        "%{REQUEST_METHOD}",
+        "%{TX.absent}",
+        "%{TX:absent}",
+        "%{DURATION}",
+    ] {
+        assert!(Engine.load(&rule("msg", known)).is_ok(), "{known}");
+    }
 }
 
 #[derive(Debug)]
@@ -124,9 +161,18 @@ fn registered_macro_family_is_not_rejected_at_load() {
     let mut variables = VariableRegistry::new();
     variables.register("GROVE", RegisteredFruit).unwrap();
     let config = EngineConfig::default().with_variables(variables);
+    for field in ["msg", "logdata"] {
+        assert!(
+            Engine
+                .load_with_config(&rule(field, "%{GROVE:rind}"), &config)
+                .is_ok(),
+            "{field}"
+        );
+    }
     assert!(
         Engine
-            .load_with_config(&rule("logdata", "%{GROVE:rind}"), &config)
-            .is_ok()
+            .load_with_config(&rule("msg", "%{GROVE}"), &config)
+            .is_ok(),
+        "registered bare scalar extensions remain valid"
     );
 }
