@@ -4865,6 +4865,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// let tx = rules.transaction(Request::new("GET").with_arguments(&args));
     /// let values = tx.readback(b"ARGS:q")?.unwrap();
     /// assert_eq!(values[0].bytes.as_ref(), b"fruit");
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.tx_set("Fruit", b"apple")?;
+    /// tx.tx_set("fruit", &[0xff, 0])?;
+    /// let all = tx.readback(b"TX")?.unwrap();
+    /// assert_eq!(all.len(), 1);
+    /// assert_eq!(all[0].key, Some(b"fruit".as_slice()));
+    /// assert_eq!(all[0].bytes.as_ref(), &[0xff, 0]);
     /// let headers = [modsec::Header { name: b"X-Fruit", value: b"pear" }];
     /// let tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
     /// assert_eq!(tx.readback(b"RESPONSE_HEADERS:x-fruit")?.unwrap()[0].bytes.as_ref(), b"pear");
