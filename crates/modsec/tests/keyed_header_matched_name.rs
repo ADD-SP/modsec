@@ -1,0 +1,132 @@
+use modsec::{Engine, Header, Outcome, Request};
+
+fn run(name: &[u8], value: &[u8]) -> Outcome {
+    let engine = Engine.load("SecRuleEngine On\nSecRule REQUEST_HEADERS:x-fruit-stand \"@streq apple\" \"id:14650,phase:1,pass,nolog,setvar:TX.seen=%{MATCHED_VAR_NAME}\"\nSecRule TX:seen \"@streq REQUEST_HEADERS:X-Fruit-Stand\" \"id:14651,phase:1,deny,status:451\"\n").unwrap();
+    let headers = [Header { name, value }];
+    let mut tx = engine.transaction(Request::new("GET").with_headers(&headers));
+    tx.process_request_headers().unwrap()
+}
+
+fn response_run(headers: &[Header<'_>]) -> (Outcome, Vec<modsec::RuleMessage>) {
+    let engine = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:x-fruit-stand \"@streq apple\" \"id:14652,phase:3,pass,log,msg:'keyed response',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+    let mut tx = engine.transaction(Request::new("GET").with_response_headers(headers));
+    let outcome = tx.process_response_headers().unwrap();
+    (outcome, tx.messages().to_vec())
+}
+
+#[test]
+fn keyed_header_name_uses_retained_header_spelling() {
+    assert_eq!(
+        run(b"X-Fruit-Stand", b"apple"),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 14651
+        }
+    );
+    assert_eq!(run(b"x-fruit-stand", b"apple"), Outcome::Continue);
+    assert_eq!(run(b"X-Fruit-Stand", b"pear"), Outcome::Continue);
+}
+
+#[test]
+fn response_keyed_header_reports_physical_name_and_candidate_bytes() {
+    for (name, value, matched) in [
+        (b"X-Fruit-Stand".as_slice(), b"apple".as_slice(), true),
+        (b"x-fruit-stand", b"apple", true),
+        (b"X-Fruit-Stand", b"pear", false),
+    ] {
+        let headers = [Header { name, value }];
+        let (outcome, messages) = response_run(&headers);
+        assert_eq!(outcome, Outcome::Continue);
+        assert_eq!(messages.len(), usize::from(matched));
+        if matched {
+            assert_eq!(
+                messages[0].logdata.as_deref(),
+                Some(if name[0] == b'X' {
+                    "RESPONSE_HEADERS:X-Fruit-Stand=apple"
+                } else {
+                    "RESPONSE_HEADERS:x-fruit-stand=apple"
+                })
+            );
+        }
+    }
+    let (outcome, messages) = response_run(&[]);
+    assert_eq!(outcome, Outcome::Continue);
+    assert!(messages.is_empty());
+}
+
+#[test]
+fn duplicate_keyed_headers_choose_the_first_matching_candidate_in_input_order() {
+    let upper = Header {
+        name: b"X-Fruit-Stand",
+        value: b"apple",
+    };
+    let lower = Header {
+        name: b"x-fruit-stand",
+        value: b"pear",
+    };
+    for headers in [[upper, lower], [lower, upper]] {
+        let engine = Engine
+            .load("SecRuleEngine On\nSecRule REQUEST_HEADERS:x-fruit-stand \"@streq apple\" \"id:14653,phase:1,pass,log,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n")
+            .unwrap();
+        let mut tx = engine.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(
+            tx.messages()[0].logdata.as_deref(),
+            Some("REQUEST_HEADERS:X-Fruit-Stand=apple")
+        );
+    }
+}
+
+#[test]
+fn duplicate_response_header_matching_value_retains_its_own_spelling() {
+    let upper_miss = Header {
+        name: b"X-Fruit-Stand",
+        value: b"pear",
+    };
+    let lower_match = Header {
+        name: b"x-fruit-stand",
+        value: b"apple",
+    };
+    for headers in [[upper_miss, lower_match], [lower_match, upper_miss]] {
+        let (outcome, messages) = response_run(&headers);
+        assert_eq!(outcome, Outcome::Continue);
+        assert_eq!(messages.len(), 1);
+        assert_eq!(
+            messages[0].logdata.as_deref(),
+            Some("RESPONSE_HEADERS:x-fruit-stand=apple")
+        );
+    }
+}
+
+#[test]
+fn keyed_header_identity_survives_value_changing_transform_and_duplicate_candidates() {
+    let engine = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:x-fruit-stand \"@streq apple\" \"id:14654,phase:1,pass,log,t:lowercase,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+    let upper_miss = Header {
+        name: b"X-Fruit-Stand",
+        value: b"pear",
+    };
+    let transformed = Header {
+        name: b"x-fruit-stand",
+        value: b"APPLE",
+    };
+    for headers in [[upper_miss, transformed], [transformed, upper_miss]] {
+        let mut tx = engine.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(
+            tx.messages()[0].logdata.as_deref(),
+            Some("REQUEST_HEADERS:x-fruit-stand=apple")
+        );
+    }
+}
