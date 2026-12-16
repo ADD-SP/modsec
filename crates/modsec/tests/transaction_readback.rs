@@ -604,6 +604,16 @@ fn whole_tx_readback_projects_all_assigned_labels_as_normalized_keyed_bytes() {
     assert_eq!(tx.tx_get("MIXED").unwrap(), Some(b"new".as_slice()));
     tx.process_request_body().unwrap();
     assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+    let after_later_phase = tx.readback(b"TX").unwrap().unwrap();
+    assert_eq!(
+        after_later_phase
+            .iter()
+            .find(|value| value.key == Some(b"fruit".as_slice()))
+            .unwrap()
+            .bytes
+            .as_ref(),
+        b"pear"
+    );
     assert_eq!(
         tx.readback(b"TX:FRUIT").unwrap().unwrap()[0].bytes.as_ref(),
         b"pear"
