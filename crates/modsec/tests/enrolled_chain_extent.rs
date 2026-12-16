@@ -23,7 +23,32 @@ SecRule REQUEST_METHOD "@streq GET" "nolog"
 }
 
 #[test]
-fn rejects_uncompleted_chain_followed_by_another_statement() {
-    let source = "SecRule REQUEST_METHOD \"@streq GET\" \"id:8810,phase:1,chain\"\nSecAction \"id:8811,phase:1,pass\"";
+fn open_chain_before_action_is_enrolled_and_executes_independently() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:8810,phase:1,pass,chain,setvar:TX.starter=hit\"\n",
+        "SecAction \"id:8811,phase:1,pass,nolog,setvar:TX.action=ran\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let enrolled: Vec<_> = rules.enrolled_rules().collect();
+    assert_eq!(enrolled.len(), 2);
+    assert_eq!((enrolled[0].kind, enrolled[0].member_count), (EnrolledRuleKind::SecRule, 1));
+    assert!(enrolled[0].chain_starter);
+    assert_eq!((enrolled[1].kind, enrolled[1].declared_id), (EnrolledRuleKind::SecAction, Some(8811)));
+    for (method, matched) in [("GET", true), ("POST", false)] {
+        let mut tx = rules.transaction(modsec::Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("starter").unwrap(), matched.then_some(b"hit".as_slice()));
+        assert_eq!(tx.tx_get("action").unwrap(), Some(b"ran".as_slice()));
+    }
+}
+
+#[test]
+fn open_chain_before_later_ordinary_rule_remains_rejected() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:8812,phase:1,pass,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:8813,phase:1,pass\"\n",
+    );
     assert!(Engine.load(source).is_err());
 }
