@@ -3322,13 +3322,10 @@ pub(super) fn request_headers(
                     // Retain ordinary logdata from every phase. A later phase may
                     // run after the host attaches response data, so its expanded
                     // bytes must remain available through the same occurrence API.
-                    // Valid UTF-8 is already represented losslessly by the public
-                    // string; retain a marker only to avoid a second allocation.
-                    retained_logdata_bytes = Some(if std::str::from_utf8(&expanded).is_ok() {
-                        Vec::new()
-                    } else {
-                        expanded
-                    });
+                    // Keep the occurrence bytes themselves: finalized H exposes
+                    // this retained slice and must not mistake empty UTF-8 marker
+                    // storage for the actual expanded value.
+                    retained_logdata_bytes = Some(expanded);
                 }
                 if !rule.tags.is_empty() {
                     let mut tag_octets = Vec::with_capacity(rule.tags.len());
