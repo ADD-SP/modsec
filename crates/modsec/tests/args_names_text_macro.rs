@@ -11,6 +11,7 @@ fn retained_text_macro_projects_first_name_at_each_request_phase() {
     assert_eq!(tx.messages()[0].logdata.as_deref(), Some("names=z"));
     tx.process_request_body().unwrap();
     assert_eq!(tx.messages()[1].message.as_deref(), Some("names=z"));
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("names=z"));
     tx.process_response_headers().unwrap();
     tx.process_response_body().unwrap();
     tx.process_logging().unwrap();

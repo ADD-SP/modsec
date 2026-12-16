@@ -138,3 +138,11 @@ Rust 命令：`cargo run -p modsec --example t1318_json_cap --locked -- verifica
 ## 保留文本中的 `ARGS_NAMES` 后续工作（T-1381）
 
 区分性缩减测试见 `crates/modsec/tests/args_names_text_macro.rs`：新建普通事务，查询串 `?z=last&a=first&z=again`，阶段 1/2/5，检查保留的 `message` 与 `logdata`，并包含无参数控制。在本地未修改 v3.0.17 C++17 上，使用现有公开客户端和同一物理 `common.conf` 得到 `LOAD 36 errors=""`；阶段 1/2/3/5 均保留 `first_name=q`（`q=plum`），所有调用完成且无干预。原 Rust 尝试记录了该完整文件加载时的 `InvalidMacro("ARGS_NAMES")`。本实现仅通过请求变量解析器处理文本中的裸 `%{ARGS_NAMES}`，投影第一个可用名称；无名称时为空。不改变 `&ARGS_NAMES`、选择器行为、JSON/form 解析或其他处理器宏。缩减测试覆盖 Rust 阶段 1/2/5；原始完整物理文件的 Rust 事务对照、form 与 JSON 交叉检查及独立一致性验证尚未完成。原生完整文件运行输出位于 `/tmp/t1318-native.out`（标准输出）；标准错误为缺少日志回调的常规警告。未发送外部流量，也未将原生库链接到生产代码。
+
+## T-1381 保留式 `ARGS_NAMES` 成对探测
+
+原始 `common.conf` 仍是失败复现：Rust 加载记录为 `InvalidMacro("ARGS_NAMES")`。另建普通的三规则物理文件 `args-names-common.conf`，避免无关的不支持宏，并在 phase 1、2、5 的 `msg` 与 `logdata` 中保留裸 `%{ARGS_NAMES}`；不使用 `&ARGS_NAMES`。此缩减探测仅隔离普通查询参数，不表示原始处理器/请求体限制配置已整体加载成功。
+
+两端读取同一物理文件。本机未修改的 `/usr/local` ModSecurity v3.0.17 报告 `VERSION ModSecurity v3.0.17 (Linux)` 及 `LOAD 3 errors=""`；Rust `Engine.load` 成功。原生 C++17 客户端为 `native.cpp`，以 `g++ -std=c++17 -Wall -Wextra` 和 `pkg-config modsecurity` 构建，运行命令为 `native args-names-common.conf verification/gaps/t1318`。Rust 命令为 `cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/args-names-common.conf`。两端使用新事务、POST `/fruit?q=plum`，以及相同顺序的 JSON、重复新事务和未选中的文本请求体用例。原生端执行连接、URI、请求头、请求体和响应调用；Rust 执行请求 phase 1/2/5 与响应阶段，配置关闭响应体访问。六个用例中，两端 phase 1/2/5 保留的 `message="names=q"` 和 `data="names=q"` 均一致。原生各阶段无干预，Rust 均继续执行。原始输出保存在 `args-names-native.stdout`、`args-names-native.stderr`、`args-names-rust.stdout` 和 `args-names-rust.stderr`。
+
+专用 Rust 测试 `args_names_text_macro.rs` 另用有序标签 `z=last&a=first&z=again`，核验 phase 1/2/5 的保留消息与日志数据，并检查无参数请求展开为空。它证明选取首个名称而非枚举；不声称覆盖无请求体表单、JSON 字段名、畸形输入、响应变量或其他宏行为。所选含请求体用例是普通 JSON 与未选中文本控制；该无选择器规则配置下它们不增加参数名。原生对完整原配置的旧运行仅证明其加载成功且 `first_name=q`；Rust 加载失败保存在 `original-recheck-rust.stderr`。这是该宏的有限修复，不涉及 #740 处理器变量。
