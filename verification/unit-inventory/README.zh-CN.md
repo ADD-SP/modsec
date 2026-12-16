@@ -27,8 +27,16 @@ python3 -m unittest verification/unit-inventory/test_extract.py
 已配对/不可用/歧义/缺少对应项计数及未匹配记录。失败的发现来源仍显示为未解决来源；
 意外 producer 记录仍列为未匹配。完整清单不意味着配对完整。
 
+可选的被动上游注册收据使用 `--registration receipt.json` 提供，与源声明及
+实测观察分离。仅当完整来源信息（归档、harness/binary 身份、feature flags、
+调用参数及发现状态）一致，且每个声明位置均有精确路径/SHA-256/原始序号条目，
+无重复或孤立项、聚合计数一致时才接受。必须明确枚举已注册和未注册位置。缺失、
+部分或不匹配证据会使所有注册状态保持 `unknown`，绝不会把缺少观察推断为注册。
+收据仅为元数据，不执行任何程序；现有调用无需改动。4,336 个源位置与历史
+4,329 总数的差异仍未解决，不声称存在七项遗漏。
+
 ```sh
-python3 verification/unit-inventory/paired_report.py discovery.json native.json rust.json -o paired.json
+python3 verification/unit-inventory/paired_report.py discovery.json native.json rust.json --registration receipt.json -o paired.json
 ```
 
 既有清单证据仅证明源发现；既有项目结果仅校验单侧 Rust 流，不证明两侧对照。
