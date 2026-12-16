@@ -57,14 +57,25 @@ in_flight.process_response_headers()?;
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 
-Focused compile-fail contracts (the borrow checker rejects each for the stated lifetime reason):
+Dropping a `Copy` array is not a useful lifetime test: use an owned, non-`Copy` buffer and keep it borrowed by the transaction. The matched positive example below proves the same API accepts the borrow while its owner remains alive:
+
+```rust
+use modsec::{Engine, Request};
+let rules = Engine.load("SecRuleEngine On")?;
+let body = vec![0_u8, 1];
+let tx = rules.transaction(Request::new("POST").with_request_body(&body));
+assert_eq!(tx.request_body(), Some(body.as_slice()));
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+Focused compile-fail contracts (each non-`Copy` owner expires while still borrowed):
 
 ```compile_fail
 use modsec::{Engine, Request};
 let rules = Engine.load("SecRuleEngine On")?;
 let tx;
 {
-    let body = [0_u8];
+    let body = vec![0_u8];
     tx = rules.transaction(Request::new("POST").with_request_body(&body));
 }
 tx.request_body(); // request bytes do not outlive the transaction
@@ -74,10 +85,11 @@ tx.request_body(); // request bytes do not outlive the transaction
 use modsec::{Engine, Request};
 let rules = Engine.load("SecRuleEngine On")?;
 let mut tx = rules.transaction(Request::new("GET"));
-let response = [0_u8];
+let response = vec![0_u8];
 tx.attach_response_body(&response)?;
+let tx = tx;
 drop(response);
-tx.response_body(); // attached bytes must remain alive
+tx.response_body(); // attached non-Copy owner must remain alive
 # Ok::<(), Box<dyn std::error::Error>>(())
 ```
 

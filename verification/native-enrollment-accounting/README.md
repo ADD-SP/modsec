@@ -3,7 +3,7 @@
 This isolated C++17 conformance helper uses only the public C++ API from the
 locally installed ModSecurity **v3.0.17**. Authority is the unmodified
 v3.0.17 library and its public headers; it does not inspect the Rust engine.
-The test configuration is the exact 340-byte UTF-8 synthetic sequence
+The original test configuration is the exact 340-byte UTF-8 synthetic sequence
 (SHA-256 cb2c1224ae9adce0853b507ad1841e1badf75dd2dc393ef5ed29daaeeac2dec8)
 coordinated with the separate T-1343 helper. It includes a marker, chained
 SecRules, a SecAction, and five explicitly set properties. The empty
@@ -51,3 +51,43 @@ marker；vector 位置不视为规则的有效 phase。加载返回值是库实�
 RulesSet::load 结果。此合成小例并非完整解析器、CRS、一致性或等价性测试。
 vector 偏移与有效 phase 的区别亦见公开 PR #711 评论 #7752752619：
 https://github.com/ADD-SP/modsec/pull/711#issuecomment-7752752619
+
+## Fixed trusted profile load (English)
+
+`--trusted-profile` is an opt-in fixed-name mode; it accepts no URI or path
+argument. It first checks the exact fixed profile's 2,165 bytes and SHA-256
+`0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`, then
+loads that path using public `RulesSet::loadFromUri`. The profile preserves the
+2,036-byte legacy setup and appends engine On, request body access On, the
+13,107,200 and 131,072 request limits, and response body access On last. It
+contains 27 ordered Includes under `/opt/owasp-crs-4.31.0`.
+
+The output aggregates unique retained non-marker rules by `Rule::getPhase()`,
+chain and missing-ID counts, marker placements, and SHA-256 over canonical
+sorted `phase:numeric-id\n` entries with multiplicities. Five effective
+settings are extracted from that same RulesSet. No individual rule or ID is
+printed, and no read-receipt claim is made. The script does not perform a profile load; independent
+verification is deferred until comparison glue is available, not a compatibility
+claim.
+
+## 固定可信配置预检（中文）
+
+`--trusted-profile` 是固定名称的可选预检，不接受 URI 或路径参数。生成的替代
+配置为 2,165 字节，SHA-256 为
+`0f3d3ac350a72f77e903ce148955de982c9e7a637cc5913bd06fd4224e757165`。它保留
+2,036 字节旧配置，并按顺序追加引擎 On、请求体访问 On、13,107,200 与 131,072
+请求限制，最后追加响应体访问 On。此模式先校验启动文件的精确字节身份与结构，再通过公开 `RulesSet::loadFromUri`
+加载固定路径。汇总唯一保留的非 marker 数量（按 `Rule::getPhase()`）、chain 和缺失 ID
+计数、marker placements，以及保留 multiplicity 的规范排序 `phase:numeric-id\n`
+条目的 SHA-256，并报告同一 RulesSet 的五项生效设置。不会打印单条规则或 ID，也不声称
+存在读取回执。该 profile load 是本地作者自测，不是独立对照。
+
+The synthetic-only KAT also verifies invalid-configuration rejection and that a
+changed canonical identity produces a distinct digest. The script deliberately
+does not invoke the trusted profile; that run is deferred until comparison glue
+and independent checking are available. English command:
+`verification/native-enrollment-accounting/test.sh`.
+
+合成 KAT 还验证非法配置会被拒绝，且更改规范身份会产生不同摘要。脚本刻意不调用可信
+配置；待比较胶水和独立核验就绪后再运行。中文命令：
+`verification/native-enrollment-accounting/test.sh`。

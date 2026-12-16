@@ -39,7 +39,7 @@ Legacy hooks still return `ActionError` and remain source-compatible. To preserv
 
 ## Borrowed request and phase view
 
-Override `execute_with_view` (or `execute_with_argument_and_view` for parameterized occurrences) to receive `Option<&Request>` and the active `defaults::Phase`. Defaults delegate to the existing `execute` / `execute_with_argument` hooks, preserving existing implementations and literal-argument validation. Request data is immutable and borrowed only during the synchronous call; it is not `'static` and cannot be retained. The view is absent for unconditional `SecAction` contexts, where no selected request match exists. Match value and chain-member identity are not currently exposed. A negative result or a failed chain does not run the action. This is a Rust-only extension and makes no native parity claim.
+Override `execute_with_view` (or `execute_with_argument_and_view` for parameterized occurrences) to receive `Option<&Request>` and the active `defaults::Phase`. Defaults delegate to the existing `execute` / `execute_with_argument` hooks, preserving existing implementations and literal-argument validation. For a matched conditional `SecRule`, the request view is available in its action callback even in later phases. Request data is immutable and borrows original inputs only during the synchronous call; it is not `'static` and cannot be retained. Unconditional `SecAction` has no selected request match and therefore receives no request view. Match value and chain-member identity are not currently exposed. A negative result or a failed chain does not run the action. This is a Rust-only extension and makes no native parity claim.
 
 ## Transaction-local extension bytes
 
