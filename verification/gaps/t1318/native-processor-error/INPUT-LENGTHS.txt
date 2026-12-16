@@ -1,0 +1,4 @@
+valid.json: 16 bytes
+incomplete.json: 9 bytes
+above-cap.json: 18 bytes
+empty.json: 0 bytes

@@ -152,6 +152,14 @@ Rust 命令：`cargo run -p modsec --example t1318_json_cap --locked -- verifica
 
 作者在源代码 SHA `b930ae6c139da25c3223e07523ddc74bbc4968b3` 的验证结果：`cargo test -p modsec --test inbound_data_error_macro --locked` 通过（2项）；`cargo test -p modsec --test request_fields --locked explicit_json_processor_obeys_no_files_limit_and_is_transaction_local -- --exact` 通过（1项；曾有一次把 `--locked` 放在 `--` 后，测试 harness 拒绝参数，调整后重跑通过）；`cargo test --workspace --locked` 通过（250项单元测试、所有集成目标及42项 doctest，含 compile-fail）；干净目标 `CARGO_TARGET_DIR=/tmp/t1347-clean-target RUSTFLAGS='-D warnings' cargo build --workspace --locked` 通过；`cargo clippy --workspace --all-targets --locked -- -D warnings` 通过；`cargo +nightly fmt --all -- --check` 通过；`git diff --check` 通过。原始夹具用同一示例命令、输入 `verification/gaps/t1318/common.conf` 重查，在前述后续宏处退出1。原版重新编译运行与存档 stdout SHA 一致。未修改依赖。
 
+## 独立处理器诊断后续实测（T-1369）
+
+后续有界原版观察已澄清 JSON 错误变量的行为；不推翻此前请求体上限矩阵，也不表示其他共享夹具宏已受支持。完整可复现材料保存在 `native-processor-error/`：C++ 客户端及脚本、两份规则文件、四种合成请求体、selected/unselected JSON 的全部原始 stdout/stderr、环境/源码摘录及中英文报告。请从仓库根目录运行 `sh verification/gaps/t1318/native-processor-error/reproduce.sh`（需安装原版 v3.0.17 开发库及 pkg-config）。仅使用离线 `POST /fruit`，请求头依次为 Content-Type、Content-Length，阶段1、2、5。
+
+原版客户端先完整加载未改动的 5779 字节 `common.conf`（36 条规则），仅加载不执行；SHA-256 为 `a7ef0533a39258a72c336882688039e1b2619bb24d1e52f8ed586dc732621bc7`。隔离的普通插值文件也成功加载。显式 JSON 的全新事务证明，普通不完整 JSON 会实际保留 `REQBODY_PROCESSOR_ERROR_MSG`：`JSON parsing error: parse error: premature EOF\n`；该值与 `REQBODY_ERROR_MSG` 均插入保留消息/logdata。有效及空 JSON 的消息标量为空，处理器/请求体错误状态为0。有效 JSON 超过无文件限额时，处理器消息为空，`REQBODY_ERROR_MSG` 为不同的策略诊断，处理器错误为空、请求体错误为1。未选择处理器的对照为空/零。原版源码摘录表明解析错误会设置两条消息；成功 JSON 只设置零状态；无文件限额策略则跳过 JSON 解析。因此空输出不能证明应无条件合成诊断状态。
+
+Rust 保留独立可选的处理器消息，仅在已支持 JSON 解析器错误路径填充；不会别名为策略错误，也未恢复先前无条件空快捷行为。对于已实测的意外 EOF 解析错误类别，Rust 将其解析器通用 EOF 消息转换为实测的原版 `parse error: premature EOF`；永久回归逐字断言两条保留的展开变量，含末尾换行。其他 JSON 解析错误措辞尚未测量。存在但长度为零的请求体现按空 JSON 文档处理（原版状态为0），而不是解析失败。`json_argument_limit::processor_error_message_is_distinct_from_body_policy_diagnostic` 覆盖畸形、有效、空及无文件策略请求体，并分别检查两类插值与处理器/请求体状态。原始 Rust `common.conf` 加载成功（另有仅加载回归）；随后客户端在阶段执行中遇到 `InvalidMacro("ARGS_NAMES")`，这是仍待解决的运行时 Gap。原版文件结果及本次有界变量观察属于参与设计的实测，不是独立验收复验。
+
 ## 保留文本中的 `ARGS_NAMES` 后续工作（T-1381）
 
 区分性缩减测试见 `crates/modsec/tests/args_names_text_macro.rs`：新建普通事务，查询串 `?z=last&a=first&z=again`，阶段 1/2/5，检查保留的 `message` 与 `logdata`，并包含无参数控制。在本地未修改 v3.0.17 C++17 上，使用现有公开客户端和同一物理 `common.conf` 得到 `LOAD 36 errors=""`；阶段 1/2/3/5 均保留 `first_name=q`（`q=plum`），所有调用完成且无干预。原 Rust 尝试记录了该完整文件加载时的 `InvalidMacro("ARGS_NAMES")`。本实现仅通过请求变量解析器处理文本中的裸 `%{ARGS_NAMES}`，投影第一个可用名称；无名称时为空。不改变 `&ARGS_NAMES`、选择器行为、JSON/form 解析或其他处理器宏。缩减测试覆盖 Rust 阶段 1/2/5；原始完整物理文件的 Rust 事务对照、form 与 JSON 交叉检查及独立一致性验证尚未完成。原生完整文件运行输出位于 `/tmp/t1318-native.out`（标准输出）；标准错误为缺少日志回调的常规警告。未发送外部流量，也未将原生库链接到生产代码。
@@ -172,3 +180,21 @@ Rust 命令：`cargo run -p modsec --example t1318_json_cap --locked -- verifica
 永久 Rust 测试 `crates/modsec/tests/args_names_text_macro.rs` 使用相同配置文件覆盖仅表单、空表单、查询加表单，并核对阶段 1/2/5 保留的 message/logdata；同时覆盖查询顺序及有序重复标签。命令：`cargo test -p modsec --test args_names_text_macro --locked`。该测试不是独立一致性审查。范围仅限上述合成普通请求和裸文本宏，不声称枚举语义、JSON 标签、畸形表单、响应变量、其他内容类型、selector 变更或 #740 processor variable 行为。缩减配置不代表原始 `common.conf` 已可加载，也不解决其他宏。
 
 当前 Rust 修订上再次运行 `cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/common.conf`，因另一项不支持的 `REQBODY_PROCESSOR_ERROR_MSG` 宏而以 1 退出。历史原始尝试记录的 `InvalidMacro("ARGS_NAMES")` 仍保存在 `original-recheck-rust.stderr`；当前完整配置运行不能证明该文件已完全成功加载，也不能将当前错误归因于 `ARGS_NAMES`。本项仅修复并验证三规则缩减配置的行为。
+
+## 刷新主线后的组合运行复测（T-1369 后续）
+
+此前 `ARGS_NAMES` 运行时阻塞描述的是较早的 Rust 修订。集成公开主线 `f293e37c41e758f8fb55fd06ff363c6b05bf458a`（其中包含另一项独立的 `ARGS_NAMES` 实现）后，未改动的 5,779 字节 `common.conf` 已分别在 Rust 示例和本机未修改的 v3.0.17 客户端上重放。两端均成功加载（原版输出 `LOAD 36 errors=""`；Rust 命令退出码为 0），并运行六个普通用例的配置阶段。完整输出保存在 `refreshed-main-rust.{stdout,stderr}` 和 `refreshed-main-native.{stdout,stderr}`。此结果更新了“当前分支必然在 `InvalidMacro("ARGS_NAMES")` 停止”的旧描述；不代表该夹具运行时已完全兼容。此前有界处理器诊断证据及准确的原版控制用例仍保存在 `native-processor-error/`。
+
+从仓库根目录复现：
+
+```sh
+cargo run -q -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/common.conf > /tmp/rust.out 2>/tmp/rust.err
+g++ -std=c++17 -Wall -Wextra -Werror $(pkg-config --cflags modsecurity) verification/gaps/t1318/native.cpp $(pkg-config --libs modsecurity) -o /tmp/t1318-native
+/tmp/t1318-native verification/gaps/t1318/common.conf verification/gaps/t1318 > /tmp/native.out 2>/tmp/native.err
+```
+
+实测环境：`pkg-config --modversion modsecurity` 为 `3.0.17`；`rustc 1.100.1`；`cargo 1.100.1`。夹具 SHA-256：`a7ef0533a39258a72c336882688039e1b2619bb24d1e52f8ed586dc732621bc7`。仅使用离线合成请求。本次复测确认组合加载及阶段可达，不覆盖相邻工作负责的请求体状态或已解析参数语义。
+
+### 明确的空标量状态（设计者证据及 Rust 回归）
+
+保留的原版证据也将状态与渲染输出区分开：八个控制用例中，公开 anchored-variable evaluator 从事务创建/阶段1开始都会返回恰好一个 `REQBODY_PROCESSOR_ERROR_MSG` 值，包括 `""`（数量为1），并非缺少值。有效/空/未选处理器输入在阶段2/5也相同；只有实测的解析器失败才改为非空诊断，无文件策略路径仍为空。`src/anchored_variable.cc`、`src/transaction.cc` 摘录和标量原始数量保存在设计者纯文本证据制品（ID `6cd92b33-decc-4323-a8a6-88780067cabb`，SHA-256 `d28bc3b55f12e20c80b57c9bfbb5aaae08e4256dc4ff3dda7ec054d72d2cb880`）及仓库原版报告/原始文件中。Rust 现在从事务创建时以 `Some("")` 表示该标量，仅在已测解析器诊断时覆盖；解析器状态确实缺失时，resolver 不会替换为空值。测试分别检查阶段1/请求体处理前后以及阶段1插值的区别。

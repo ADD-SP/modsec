@@ -234,6 +234,7 @@ pub(super) fn request_headers(
     web_app_id: &str,
     request_body_error: bool,
     request_body_error_message: Option<&str>,
+    request_body_processor_error_message: Option<&str>,
     audit_override: &mut Option<crate::AuditEngineMode>,
     audit_parts: &mut Option<Vec<crate::AuditLogPart>>,
     collections: &CollectionStore,
@@ -834,11 +835,15 @@ pub(super) fn request_headers(
                                 crate::RequestVariables::resolve_with_web_app_id(
                                     request,
                                     selector.as_bytes(),
-                                    request_body_processor,
-                                    request_body_error,
-                                    state.request_body_processor_error(),
-                                    request_body_error_message,
-                                    web_app_id,
+                                    crate::variables::RequestVariableContext {
+                                        processor: request_body_processor,
+                                        request_body_error,
+                                        request_body_processor_error: state
+                                            .request_body_processor_error(),
+                                        request_body_error_message,
+                                        request_body_processor_error_message,
+                                        web_app_id,
+                                    },
                                 )
                             }
                         } else if selector.eq_ignore_ascii_case("RULE:id") {
@@ -863,11 +868,15 @@ pub(super) fn request_headers(
                             crate::RequestVariables::resolve_with_web_app_id(
                                 request,
                                 selector.as_bytes(),
-                                request_body_processor,
-                                request_body_error,
-                                state.request_body_processor_error(),
-                                request_body_error_message,
-                                web_app_id,
+                                crate::variables::RequestVariableContext {
+                                    processor: request_body_processor,
+                                    request_body_error,
+                                    request_body_processor_error: state
+                                        .request_body_processor_error(),
+                                    request_body_error_message,
+                                    request_body_processor_error_message,
+                                    web_app_id,
+                                },
                             )
                         };
                         if let Some(values) = candidate_values {
@@ -1357,11 +1366,15 @@ pub(super) fn request_headers(
                                 crate::RequestVariables::resolve_with_web_app_id(
                                     request,
                                     selector.as_bytes(),
-                                    request_body_processor,
-                                    request_body_error,
-                                    state.request_body_processor_error(),
-                                    request_body_error_message,
-                                    web_app_id,
+                                    crate::variables::RequestVariableContext {
+                                        processor: request_body_processor,
+                                        request_body_error,
+                                        request_body_processor_error: state
+                                            .request_body_processor_error(),
+                                        request_body_error_message,
+                                        request_body_processor_error_message,
+                                        web_app_id,
+                                    },
                                 )
                                 .map_or(0, |values| values.len())
                             })
@@ -1765,10 +1778,15 @@ pub(super) fn request_headers(
                 |text: &Option<String>| -> Result<Option<String>, TransactionError> {
                     text.as_ref()
                         .map(|text| {
-                            let with_body_error = text.replace(
-                                "%{REQBODY_ERROR_MSG}",
-                                request_body_error_message.unwrap_or(""),
-                            );
+                            let with_body_error = text
+                                .replace(
+                                    "%{REQBODY_ERROR_MSG}",
+                                    request_body_error_message.unwrap_or(""),
+                                )
+                                .replace(
+                                    "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                                    request_body_processor_error_message.unwrap_or(""),
+                                );
                             let with_duration = state.project_duration_text(
                                 with_body_error.as_bytes(),
                                 process_cpu_start,
@@ -1801,10 +1819,15 @@ pub(super) fn request_headers(
                         if rule.chain {
                             return Ok(text.clone());
                         }
-                        let with_body_error = text.replace(
-                            "%{REQBODY_ERROR_MSG}",
-                            request_body_error_message.unwrap_or(""),
-                        );
+                        let with_body_error = text
+                            .replace(
+                                "%{REQBODY_ERROR_MSG}",
+                                request_body_error_message.unwrap_or(""),
+                            )
+                            .replace(
+                                "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                                request_body_processor_error_message.unwrap_or(""),
+                            );
                         let with_duration = state.project_duration_text(
                             with_body_error.as_bytes(),
                             process_cpu_start,
@@ -2614,10 +2637,15 @@ pub(super) fn request_headers(
         let mut retained_tags_bytes = None;
         let retained_message = if let Some(message) = message_record {
             let mut message = if let Some(template) = &rule.message {
-                let with_body_error = template.replace(
-                    "%{REQBODY_ERROR_MSG}",
-                    request_body_error_message.unwrap_or(""),
-                );
+                let with_body_error = template
+                    .replace(
+                        "%{REQBODY_ERROR_MSG}",
+                        request_body_error_message.unwrap_or(""),
+                    )
+                    .replace(
+                        "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                        request_body_processor_error_message.unwrap_or(""),
+                    );
                 let with_duration = state.project_duration_text(
                     with_body_error.as_bytes(),
                     process_cpu_start,
@@ -2642,10 +2670,15 @@ pub(super) fn request_headers(
                 message
             };
             if let Some(template) = &rule.logdata {
-                let with_body_error = template.replace(
-                    "%{REQBODY_ERROR_MSG}",
-                    request_body_error_message.unwrap_or(""),
-                );
+                let with_body_error = template
+                    .replace(
+                        "%{REQBODY_ERROR_MSG}",
+                        request_body_error_message.unwrap_or(""),
+                    )
+                    .replace(
+                        "%{REQBODY_PROCESSOR_ERROR_MSG}",
+                        request_body_processor_error_message.unwrap_or(""),
+                    );
                 // Ordinary retained logdata expands transaction-local body
                 // processor variables from the same state used by SecRule.
                 // In particular, an unset processor-error is empty, whereas
@@ -2987,6 +3020,7 @@ mod tests {
                 "",
                 false,
                 None,
+                None,
                 &mut None,
                 &mut None,
                 &empty_store(),
@@ -3031,6 +3065,7 @@ mod tests {
                 "",
                 false,
                 None,
+                None,
                 &mut None,
                 &mut None,
                 &empty_store(),
@@ -3071,6 +3106,7 @@ mod tests {
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
+                None,
                 None,
                 &mut None,
                 &mut None,
@@ -3174,6 +3210,7 @@ mod tests {
                 "",
                 false,
                 None,
+                None,
                 &mut None,
                 &mut None,
                 &empty_store(),
@@ -3254,6 +3291,7 @@ mod tests {
                 crate::request_body::XmlArgsMode::Off,
                 "",
                 false,
+                None,
                 None,
                 &mut None,
                 &mut None,
