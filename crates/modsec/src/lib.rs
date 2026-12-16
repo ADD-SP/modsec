@@ -315,7 +315,13 @@ pub struct LoadError {
     kind: LoadErrorKind,
     diagnostic_range: Option<Box<source_map::SourceRange>>,
     parse_cause: Option<statement::ParseError>,
+    web_app_id_cause: Option<WebAppIdError>,
 }
+/// Typed reason a `SecWebAppId` operand was rejected.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WebAppIdError { EmptyValue, UnclosedQuote, EmptyQuotedValue, TrailingOperand }
+impl fmt::Display for WebAppIdError { fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { write!(f, "invalid SecWebAppId operand: {self:?}") } }
+impl Error for WebAppIdError {}
 /// Stable category for a rule-loading failure.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LoadErrorKind {
@@ -333,6 +339,7 @@ impl LoadError {
             kind: LoadErrorKind::Syntax,
             diagnostic_range: None,
             parse_cause: None,
+            web_app_id_cause: None,
         }
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
@@ -353,6 +360,7 @@ impl LoadError {
             kind: LoadErrorKind::Syntax,
             diagnostic_range: None,
             parse_cause: None,
+            web_app_id_cause: None,
         }
     }
     /// One-based source line associated with the error.
@@ -385,7 +393,7 @@ impl Error for LoadError {
                 self.parse_cause
                     .as_ref()
                     .map(|e| e as &(dyn Error + 'static))
-            })
+            }).or_else(|| self.web_app_id_cause.as_ref().map(|e| e as &(dyn Error + 'static)))
     }
 }
 
@@ -2260,6 +2268,7 @@ impl Engine {
                         line: line.line,
                         diagnostic_range: error.diagnostic_range,
                         parse_cause: error.parse_cause,
+                        web_app_id_cause: error.web_app_id_cause,
                         ..error
                     },
                 },
@@ -2330,6 +2339,7 @@ impl Engine {
                         line: line.line,
                         diagnostic_range: error.diagnostic_range,
                         parse_cause: error.parse_cause,
+                        web_app_id_cause: error.web_app_id_cause,
                         ..error
                     },
                 },
@@ -3361,6 +3371,7 @@ impl Engine {
                             // remain unavailable rather than implying a false range.
                             diagnostic_range: error.diagnostic_range,
                             parse_cause: error.parse_cause,
+                        web_app_id_cause: error.web_app_id_cause,
                             ..error
                         },
                     },
