@@ -466,3 +466,13 @@ expectation schema; no missing observation is measured or passed. A generated
 780-position ledger checks declaration arithmetic without reading fixtures or
 running producers. These are schema/report checks only; this is not a general
 denominator or compatibility claim.
+
+`receipt_admission.py` is the canonical typed, in-memory admission boundary for
+declaration positions and uniquely keyed native/Rust rows. It retains each
+file/case position, occurrence, typed identity and declared fields (including
+unknown values), and rejects wrong ordinal convention, duplicate identity,
+missing/duplicate rows, malformed types, and absent declaration scope. A receipt
+establishes identity linkage only: it does not prove dispatch, execution, or
+attestation. Existing producer provenance, source digest, runtime and scope
+checks remain mandatory before a paired comparison. KATs use synthetic fruit
+labels only; no producer or engine is run.
