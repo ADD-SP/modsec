@@ -102,6 +102,31 @@ fn phase_two_crs_default_inheritance_is_component_semantics() {
 }
 
 #[test]
+fn late_phase_two_default_admits_ordinary_rules_without_phase_two_transforms() {
+    use modsec::{Engine, Header, Request};
+
+    // A phase-2 default declared after the rule contributes its ordinary
+    // pass/log actions to loading, but its transform must not be applied to
+    // this implicit phase-1 rule.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq kiwi\" \"id:71901\"\n",
+            "SecDefaultAction phase:2 \"pass,log,t:lowercase\"\n",
+        ))
+        .unwrap();
+    for (fruit, expected) in [(b"kiwi".as_slice(), 1), (b"KIWI", 0), (b"pear", 0)] {
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: fruit,
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages().len(), expected, "fruit={fruit:?}");
+    }
+}
+
+#[test]
 fn phase_metadata_order_and_rule_message_are_ordinary() {
     use modsec::{Engine, Request};
 

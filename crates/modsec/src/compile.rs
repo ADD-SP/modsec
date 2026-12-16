@@ -1643,6 +1643,16 @@ pub(super) fn compile(
                         (requested_phase.is_none() && parent.is_none())
                             .then(|| future_phase_defaults[0].as_ref())
                             .flatten()
+                    })
+                    // Native ruleset loading accepts an ordinary rule before
+                    // a later phase default. Its non-transform actions are
+                    // retained for the rule just like a preceding default;
+                    // transforms remain selected only from the rule's actual
+                    // phase below (implicit rules still execute in phase 1).
+                    .or_else(|| {
+                        (requested_phase.is_none() && parent.is_none())
+                            .then(|| future_phase_defaults.iter().rev().find_map(Option::as_ref))
+                            .flatten()
                     });
                 // Rule scheduling defaults to phase 1 even when a later
                 // SecDefaultAction exists. Its non-transform metadata has
