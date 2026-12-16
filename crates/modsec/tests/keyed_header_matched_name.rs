@@ -282,7 +282,7 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
         (
             "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-A",
             "REQUEST_HEADERS:X-Fruit-A",
-            "REQUEST_HEADERS:X-Fruit-B",
+            "REQUEST_HEADERS:X-Fruit-A",
             "apple",
         ),
     ] {
@@ -306,8 +306,7 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
             assert_eq!(tx.messages()[1].message.as_deref(), Some(copied.as_str()));
         }
 
-        // Only A is a hit: the selected direct/plural context now identifies
-        // A regardless of target order, and excludes the non-matching B.
+        // With only A matching, both projections identify A.
         let one_hit = [a, b_miss];
         let mut tx = rules.transaction(Request::new("GET").with_headers(&one_hit));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);

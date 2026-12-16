@@ -253,12 +253,26 @@ fn plural_metadata_match(
     rule: &Rule,
     matched_values: &[(Vec<u8>, Vec<u8>)],
 ) -> Option<(Vec<u8>, Vec<u8>)> {
-    let names = matched_values
+    // Candidate evaluation order is not collection enumeration order. Build
+    // the same keyed collection projection from a stable key sequence so the
+    // retained plural context does not change when a union's selectors are
+    // written in a different order. Keep the selected value attached to its
+    // name throughout the projection.
+    let mut canonical = (0..matched_values.len()).collect::<Vec<_>>();
+    canonical.sort_unstable_by(|left, right| {
+        matched_values[*left]
+            .1
+            .iter()
+            .map(u8::to_ascii_lowercase)
+            .cmp(matched_values[*right].1.iter().map(u8::to_ascii_lowercase))
+    });
+    let names = canonical
         .iter()
-        .map(|(_, name)| name.as_slice())
+        .map(|index| matched_values[*index].1.as_slice())
         .collect::<Vec<_>>();
     crate::variables::collection_indices(&names)
-        .and_then(|order| order.first().and_then(|index| matched_values.get(*index)))
+        .and_then(|order| order.first().and_then(|index| canonical.get(*index)))
+        .and_then(|index| matched_values.get(*index))
         .cloned()
         .or_else(|| {
             conditions(&rule.condition)
