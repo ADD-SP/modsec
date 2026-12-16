@@ -649,7 +649,8 @@ impl TransactionState {
             let reference = std::str::from_utf8(&after[..end])
                 .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
             if reference.eq_ignore_ascii_case("MATCHED_VAR")
-                || reference.eq_ignore_ascii_case("MATCHED_VARS") {
+                || reference.eq_ignore_ascii_case("MATCHED_VARS")
+            {
                 let Some((value, name)) = matched else {
                     if !missing_tx_is_empty {
                         return Err(StateError::MissingVariable(reference.to_owned()));
