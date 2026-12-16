@@ -65,3 +65,31 @@ fn paired_malformed_initcol_has_typed_load_error() {
         .expect_err("malformed initcol is rejected");
     assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax);
 }
+
+#[test]
+fn dot_spelling_reads_literal_global_member_count() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:154100,phase:1,pass,nolog,initcol:global=dot-fruit\"\n",
+            "SecRule &GLOBAL.label \"@eq 0\" \"id:154101,phase:1,pass,log,msg:'dot absent'\"\n",
+            "SecRule REQUEST_URI \"@streq /set\" \"id:154102,phase:1,pass,nolog,setvar:GLOBAL.label=apple\"\n",
+            "SecRule &GLOBAL.label \"@eq 1\" \"id:154103,phase:1,pass,log,msg:'dot present'\"\n",
+        ))
+        .expect("dot selector rule loads");
+    for (uri, ids) in [
+        ("/unset", vec![154101]),
+        ("/set", vec![154101]),
+        ("/unset", vec![154103]),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>(),
+            ids
+        );
+    }
+}

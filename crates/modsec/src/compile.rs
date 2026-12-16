@@ -1236,7 +1236,10 @@ pub(super) fn compile(
                     .or_else(|| variable.strip_prefix("&tx:"));
                 // Preserve keyed selectors for the shared resolver, including multipart headers.
                 let request_count = variable.strip_prefix('&').filter(|selector| {
-                    let family = selector.split(':').next().unwrap_or("");
+                    let family = selector
+                        .split_once(':')
+                        .or_else(|| selector.split_once('.'))
+                        .map_or(*selector, |(family, _)| family);
                     [
                         "ARGS",
                         "ARGS_NAMES",

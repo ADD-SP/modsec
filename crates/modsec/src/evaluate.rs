@@ -1441,7 +1441,10 @@ pub(super) fn request_headers(
                             .get(6)
                             .is_some_and(|separator| *separator == b':' || *separator == b'.')
                     {
-                        let name = selector.split_once(':').map(|(_, name)| name).unwrap_or("");
+                        let name = selector
+                            .split_once(':')
+                            .or_else(|| selector.split_once('.'))
+                            .map_or("", |(_, name)| name);
                         usize::from(
                             global_binding
                                 .get_for(
