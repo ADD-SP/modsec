@@ -38,7 +38,37 @@ tx3: rule 731201 StrEq apple against ARGS_GET:fruit -> 1; rule 731202 StrEq POST
 
 Each phase-two record was associated with the respective transaction URI and had `[4]`; sequence/order matched the file. This observation is limited to the ordinary evaluation events in this fixture; no per-rule universal formatting claim is made.
 
-Rust permanent regression: `cargo test -p modsec --test debug_log_level --locked` at the exact revision above; 9 tests passed. In `level_four_records_phase_two_ordinary_evaluation_only`, phase two records for the same rules and inputs are, in order: `731201:true, 731202:true, 731201:false, 731202:false, 731201:true, 731202:true`. Three distinct transaction IDs are asserted; phase-one calls precede phase two, and diagnostics are emitted only for evaluated rules. Existing phase-one coverage remains in this test target. Rust's phase-two records also retain the selected label in the transaction, phase, and rule fields without exposing input strings. Existing tests retain level-zero silence, accepted level configuration, observer/message behavior, and typed filesystem errors. Host warning delivery is checked independently by `disabled_debug_level_loads_without_changing_rule_messages_or_host_delivery` for existing message visibility; debug logging is not used as host delivery.
+Rust permanent regression: `cargo test -p modsec --test debug_log_level --locked` at the exact revision above; 9 tests passed. In `level_four_records_phase_two_ordinary_evaluation_only`, phase two records for the same rules and inputs are, in order: `731201:true, 731202:true, 731201:false, 731202:false, 731201:true, 731202:true`. Three distinct transaction IDs are asserted; phase-one calls precede phase two, and diagnostics are emitted only for evaluated rules. Existing phase-one coverage remains in this test target. Rust's phase-two records also retain the selected label in the transaction, phase, and rule fields without exposing input strings. Existing tests retain level-zero silence, accepted level configuration, observer/message behavior, and typed filesystem errors. The pass-only `nolog` fixture does not exercise host warning delivery; the separately cited message test establishes only existing `tx.messages()` visibility. Native `HOST` warning callbacks and retained labels were observed in the separate label-control fixture, not inferred from diagnostics.
+
+### Raw ordinary phase output
+
+The ordinary C++ public-client stdout (all transactions; no private fields):
+
+```text
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2
+URI tx=1 result=1
+CALL tx=1 phase=1 result=1
+CALL tx=1 phase=2 result=1 retained=0
+URI tx=2 result=1
+CALL tx=2 phase=1 result=1
+CALL tx=2 phase=2 result=1 retained=0
+URI tx=3 result=1
+CALL tx=3 phase=1 result=1
+CALL tx=3 phase=2 result=1 retained=0
+```
+
+Rust public-client output for the identical rules and transaction sequence:
+
+```text
+LOAD accepted
+CALL tx=1 phase=1 result=Ok(Continue)
+CALL tx=1 phase=2 result=Ok(Continue) retained=0
+CALL tx=2 phase=1 result=Ok(Continue)
+CALL tx=2 phase=2 result=Ok(Continue) retained=0
+CALL tx=3 phase=1 result=Ok(Continue)
+CALL tx=3 phase=2 result=Ok(Continue) retained=0
+```
 
 ## Reproduction and bounds
 
