@@ -40,3 +40,7 @@ cargo test -p modsec --test empty_message_behavior --locked
 ## 边界
 
 该修改利用现有生成式动作解析器去除外层引号后的消息内容进行校验，不识别规则 ID 或夹具文本。非空字面量和插值语法保持可用。SecRule 与 SecAction 分别对照同一原版工具探测。未加引号的空操作数 `msg:` 仍是解析错误。未对照尾随/非最终位置、内存/文件来源或 SecAction 执行，因此不主张这些方面的兼容性。既有更新解析、裸更新操作数和末尾动作标点恢复未改动。
+
+### 额外原版位置探测
+
+使用相同的已安装 v3.0.17 `modsec-rules-check` 公共规则检查器和本地文件配置，尾部空 `msg:''`（`id:993221,phase:1,pass,log,msg:''`）以退出码 255 拒绝，`Loaded -1 rules`，unexpected EOF。非最终空 `msg:''`（`id:993222,phase:1,pass,msg:'',log`）以退出码 255 拒绝，错误为 unexpected comma。非最终普通消息控制项（`msg:'ripe fruit',log`）加载一条规则并退出 0。命令分别为 `modsec-rules-check /tmp/msg-trailing.conf`、`modsec-rules-check /tmp/msg-nonfinal.conf`、`modsec-rules-check /tmp/msg-nonfinal-ordinary.conf`；文件在 `SecRuleEngine On` 下包含上述规则行。该检查器仅支持文件来源；未执行原版内存来源 API 探测或 SecAction 执行探测。该修复针对解析后的空消息元数据，不主张不同动作位置下的解析行为一致。
