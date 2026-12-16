@@ -635,16 +635,25 @@ fn shared_rules_resolve_distinct_borrowed_header_backings_concurrently() {
                 let rules = &rules;
                 scope.spawn(move || {
                     let headers = [
-                        Header { name: b"".as_slice(), value: b"".as_slice() },
+                        Header {
+                            name: b"".as_slice(),
+                            value: b"".as_slice(),
+                        },
                         Header { name, value },
                     ];
                     let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
                     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-                    let messages: Vec<_> = tx.messages().iter()
+                    let messages: Vec<_> = tx
+                        .messages()
+                        .iter()
                         .filter(|message| message.rule_id == 63843)
                         .filter_map(|message| message.message.as_deref())
                         .collect();
-                    assert!(messages.iter().any(|message| message.as_bytes().ends_with(name)));
+                    assert!(
+                        messages
+                            .iter()
+                            .any(|message| message.as_bytes().ends_with(name))
+                    );
                     // Empty msg fields are omitted by log projection; successful
                     // processing still exercises the empty-name FFI input.
                     assert_eq!(messages.len(), 1);
