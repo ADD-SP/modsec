@@ -56,6 +56,26 @@ cargo test -p modsec --test action_update --locked nolog_updated_message_is_not_
 
 观察到原生 stdout 为 `load=4 error=`，随后是上述两条记录。warning 回调只报告 86701 和 86702；`nolog` 下不记录 86700。因此 `nolog` 抑制事件时，消息更新不会创建事件；此前表述仅适用于记录的事件，不代表无视日志控制仍生成事件。审查提及的 `GLOBAL` 改动属于既有工作：任务实际 fork base 为 `31ea36d47fb93e34157cec3e4884525aa57e32cd`；`git diff 31ea36d..HEAD` 仅涉及消息实现和证据文件，不含 GLOBAL 改动。更宽的 `5500bfd..HEAD` 范围包含本任务 fork 前已集成的无关 GLOBAL 提交；这些并非本作者新增或修改，也未回退。
 
+
+另使用同一原生程序测量省略 log 和默认动作控制。对于 `UPDATE-MSG-001-default.conf`（规则 86700 未设置 `log` 或 `nolog`），原生 stdout 完全如下：
+
+```text
+load=4 error=
+message=guava-message=HEAD data=
+message=note-present data=note=[]
+message=note-empty data=
+```
+
+与显式 `log` fixture 一致。对于 `UPDATE-MSG-001-default-nolog.conf`（前置 `SecDefaultAction "phase:1,pass,nolog"`，目标规则未显式设置日志动作），原生 stdout 为：
+
+```text
+load=4 error=
+message=note-present data=note=[]
+message=note-empty data=
+```
+
+两种控制的命令分别是 `/tmp/update-msg-native verification/gaps/UPDATE-MSG-001-default.conf` 和 `/tmp/update-msg-native verification/gaps/UPDATE-MSG-001-default-nolog.conf`；stderr 独立保留，运行库为 pkg-config 报告的 ModSecurity 3.0.17。Rust 测试 `omitted_log_uses_default_logging_and_default_nolog_suppresses_update_event` 断言两种事件列表及 TX 值。证据表明普通省略 log 使用可观察/记录的默认行为，而显式或继承的 `nolog` 会抑制更新规则事件。
+
 ## 范围与剩余事项
 
 本记录仅覆盖无害的合成 pass/log 标签及普通带引号启动更新。不声称所有更新位置、阶段、审计接收端或消息变换均已完全对齐。未使用干预、过滤、新模式开发、对抗/漏洞工作、插桩或网络流量。更广泛的 #803 矩阵及局限见公开评论 #7759042268 和 `verification/gaps/UPDATE-LOGDATA-001/`；其 logdata 与标签范围仍独立。未新增 FFI、unsafe 代码或依赖。

@@ -56,6 +56,26 @@ cargo test -p modsec --test action_update --locked nolog_updated_message_is_not_
 
 Observed native stdout: `load=4 error=`, followed by the two records above. The warning callback reports 86701 and 86702; 86700 is not logged under `nolog`. Thus message updates do not create events when `nolog` suppresses them; the previous claim applies to logged events, not an event irrespective of logging controls. The `GLOBAL` changes mentioned by review are pre-existing work: the actual task fork base is `31ea36d47fb93e34157cec3e4884525aa57e32cd`; `git diff 31ea36d..HEAD` is limited to the message implementation and evidence files and contains no GLOBAL files/changes. The broader `5500bfd..HEAD` range includes unrelated GLOBAL commits already integrated before this task fork; those are not authored or modified here and were not reverted.
 
+
+The no-explicit-log and default-action controls were also measured with the same native executable. For `UPDATE-MSG-001-default.conf` (rule 86700 has no `log`/`nolog` action), native stdout was exactly:
+
+```text
+load=4 error=
+message=guava-message=HEAD data=
+message=note-present data=note=[]
+message=note-empty data=
+```
+
+This matches the explicit-`log` fixture. For `UPDATE-MSG-001-default-nolog.conf` (leading `SecDefaultAction "phase:1,pass,nolog"`, target has no explicit log action), native stdout was:
+
+```text
+load=4 error=
+message=note-present data=note=[]
+message=note-empty data=
+```
+
+Commands for both: `/tmp/update-msg-native verification/gaps/UPDATE-MSG-001-default.conf` and `/tmp/update-msg-native verification/gaps/UPDATE-MSG-001-default-nolog.conf`, with stderr retained separately; engine runtime was pkg-config ModSecurity 3.0.17. Rust test `omitted_log_uses_default_logging_and_default_nolog_suppresses_update_event` asserts both event lists and the TX value. The evidence confirms ordinary omitted-log default is observable/logged, whereas `nolog` (explicit or inherited) suppresses the updated rule event.
+
 ## Scope and residuals
 
 This record covers a benign synthetic pass/log label and ordinary quoted startup update only. It does not claim exhaustive parity for all update placements, phases, audit sinks, or message transformations. No intervention, filtering, new pattern development, adversarial/vulnerability work, instrumentation, or network traffic was used. The broader #803 matrix and its limitations are recorded in public comment #7759042268 and `verification/gaps/UPDATE-LOGDATA-001/`; its logdata and tags scope remains independently distinct. No FFI, unsafe code or dependency was added.

@@ -693,6 +693,36 @@ fn nolog_updated_message_is_not_an_event_but_rule_readback_is_still_empty() {
 }
 
 #[test]
+fn omitted_log_uses_default_logging_and_default_nolog_suppresses_update_event() {
+    for (source, expected) in [
+        (
+            include_str!("../../../verification/gaps/UPDATE-MSG-001-default.conf"),
+            vec![
+                (86700, Some("guava-message=HEAD")),
+                (86701, Some("note-present")),
+                (86702, Some("note-empty")),
+            ],
+        ),
+        (
+            include_str!("../../../verification/gaps/UPDATE-MSG-001-default-nolog.conf"),
+            vec![(86701, Some("note-present")), (86702, Some("note-empty"))],
+        ),
+    ] {
+        let rules = Engine.load(source).unwrap();
+        let mut tx = rules.transaction(Request::new("HEAD"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| (message.rule_id, message.message.as_deref()))
+                .collect::<Vec<_>>(),
+            expected
+        );
+    }
+}
+
+#[test]
 fn message_update_macro_and_split_order_are_transaction_local() {
     let rules = Engine
         .load(concat!(
