@@ -408,3 +408,9 @@ Rust client reports its existing 29-read count and verified root-byte match;
 this adapter does not expose per-source bytes. Native source-read receipts and
 transaction provenance remain unavailable. These are two separate loads, not
 one shared load. The report emits only aggregate metadata and digests.
+
+#### Retained measured fields and T1050 correction
+
+The earlier #768 implementation joined the measured process/load identities but retained only a subset of each client’s aggregate. That loss made the joined result insufficient to review complete phase counts, ID digest, chain totals, and effective settings. `actual_same_load.fields()` now requires exactly one well-formed instance of every required field and keeps the complete observation on that original instance: all phase-array entries (including whitespace-separated Rust/native forms), the SHA-256 key, chain count, and five effective Rust settings. Contradictory duplicates, malformed values, and partial settings fail closed; parsing does not fill values from the declaration. Unavailable native read receipts and provenance remain explicitly unavailable, and no source provenance or parity is inferred from aggregate counts.
+
+Run the exact-format synthetic KATs with `python3 -m unittest discover -s verification/crs_offline -p 'test_actual_same_load.py'` and association regressions with `python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`. The KATs exercise complete Rust and native client records and missing, malformed, duplicate, and contradictory-field negatives. The retained §5.5 record is `verification/gaps/T1050-startup-aggregate-retention.md`. Actual joined output is restricted to the reviewed fixed-profile startup load-only clients; no scenario content or transactions are read or run.

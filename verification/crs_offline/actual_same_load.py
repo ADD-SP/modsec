@@ -38,23 +38,36 @@ def fields(output):
         }
         for k in ("engine_on", "request_body_access", "request_body_limit",
                   "request_body_no_files_limit", "response_body_access"):
-            values[k] = one(r"(?:^|\s)" + k + r"=Some\(([^()]*)\)|(?:^|\s)" + k + r"=([0-9]+)", k)
-        values["groups_by_phase"] = [int(x.strip()) for x in values["groups_by_phase"].split(",")]
-        values["groups"] = int(values["groups"])
-        values["invalid_phase"] = int(values["invalid_phase"])
-        values["missing_ids"] = int(values["missing_ids"])
-        values["chain_starters"] = int(values["chain_starters"])
+            values[k] = one(r"(?:^|\s)" + k + r"=Some\(([^()]*)\)", k)
+        try:
+            values["groups_by_phase"] = [int(x.strip()) for x in values["groups_by_phase"].split(",")]
+            if not values["groups_by_phase"]: raise ValueError("empty phase array")
+            for key in ("groups", "invalid_phase", "missing_ids", "chain_starters"):
+                values[key] = int(values[key])
+        except ValueError as exc:
+            raise RuntimeError("malformed measurement: numeric aggregate") from exc
         return instance, values
     values = {
         "groups": int(one(r"(?:^|\s)unique_nonmarkers=(\d+)", "unique_nonmarkers")),
-        "groups_by_phase": [int(x) for x in one(r"(?:^|\s)groups_by_phase=([0-9,]+)", "groups_by_phase").split(",")],
+        "groups_by_phase": one(r"(?:^|\s)groups_by_phase=([0-9, ]+)", "groups_by_phase"),
         "invalid_phase": int(one(r"(?:^|\s)invalid_phase=(\d+)", "invalid_phase")),
         "id_multiset_sha256": one(r"(?:^|\s)ids_sha256=([0-9a-f]{64})", "ids_sha256"),
         "missing_ids": int(one(r"(?:^|\s)missing_ids=(\d+)", "missing_ids")),
         "chain_starters": int(one(r"(?:^|\s)chains=(\d+)", "chains")),
     }
+    try:
+        values["groups_by_phase"] = [int(x.strip()) for x in values["groups_by_phase"].split(",")]
+        if not values["groups_by_phase"]: raise ValueError("empty phase array")
+        for key in ("groups", "invalid_phase", "missing_ids", "chain_starters"):
+            values[key] = int(values[key])
+    except ValueError as exc:
+        raise RuntimeError("malformed measurement: numeric aggregate") from exc
     settings = one(r"(?:^|\s)settings=([A-Za-z0-9,]+)", "settings").split(",")
     if len(settings) != 5: raise RuntimeError("partial effective settings")
+    if settings[0] not in ("On", "Off") or settings[1] not in ("On", "Off") or settings[4] not in ("On", "Off"):
+        raise RuntimeError("malformed effective setting")
+    if any(not item.isdigit() for item in settings[2:4]):
+        raise RuntimeError("malformed effective setting")
     values.update(dict(zip(("engine_on", "request_body_access", "request_body_limit",
                            "request_body_no_files_limit", "response_body_access"), settings)))
     return instance, values
