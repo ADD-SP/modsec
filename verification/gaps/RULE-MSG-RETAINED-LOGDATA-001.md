@@ -11,7 +11,7 @@
 - Fix: recognize `RULE:msg` in retained-logdata projection and emit an empty value, matching the participant-reported native behavior. No global empty fallback is added; this does not alter assignment expansion, event metadata selection, or unknown-macro policy.
 - Regression: `crates/modsec/tests/current_rule_dynamic_logdata.rs`, `retained_logdata_can_reference_the_declared_current_rule_message`.
 - Verification: `cargo test --locked -p modsec --test current_rule_dynamic_logdata` (3 passed).
-- Limitations: literal, absent-message, template, and typed-invalid-macro controls have not yet been independently paired against native for this entry.
+- Participant matrix (raw report/artifact pending): native retains empty `RULE:msg` for literal message, present-TX message template, missing-TX template, and prior-message controls; same-rule assignment RHS still copies the effective message. Known `RULE:rev` is also empty in retained data, while `REQUEST_METHOD` expands. Typed unknown controls remain distinct: Rust preserves typed `InvalidMacro`; no global empty fallback is introduced. These observations are not independent verification. Paired source/raw output, exact environment/build commands, and full control fixture still need to be attached.
 
 ## 中文
 
@@ -25,4 +25,4 @@
 - 修复：在保留 logdata 投影中识别 `RULE:msg` 并产生空值；不改变赋值展开、事件元数据选择或未知宏策略。
 - 回归：`crates/modsec/tests/current_rule_dynamic_logdata.rs` 中 `retained_logdata_treats_rule_message_as_empty_in_projection_context`。
 - 验证：`cargo test --locked -p modsec --test current_rule_dynamic_logdata`（3 项通过）。
-- 局限：本条尚未对 literal、无消息、模板及类型无效宏控制进行独立 native 配对。
+- 参与者矩阵（原始报告/证据附件待补）：native 对字面消息、现存 TX 模板、缺失 TX 模板、先前消息控制的保留 `RULE:msg` 均为空；同规则 assignment RHS 仍能复制有效消息。保留数据中的已知 `RULE:rev` 也为空，而 `REQUEST_METHOD` 会展开。类型化未知控制保持区别：Rust 仍返回类型化 `InvalidMacro`；未添加全局空值回退。以上不是独立验证。仍需附上配对源码/原始输出、确切环境与构建命令及完整控制夹具。
