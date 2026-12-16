@@ -2120,6 +2120,34 @@ pub(super) fn request_headers(
                     removed_rule_ids.push((ids.clone(), ranges.clone()))
                 }
                 RuleAction::SetVar { expression } => {
+                    // TX scalar assignments may consume the currently selected
+                    // GLOBAL member, as used by ordinary message/readback rules.
+                    if let Some(rest) = expression
+                        .get(..10)
+                        .filter(|p| p.eq_ignore_ascii_case(b"setvar:TX."))
+                        .map(|_| &expression[10..])
+                    {
+                        if let Some(separator) = rest.iter().position(|b| *b == b'=') {
+                            let (name, rhs) = (&rest[..separator], &rest[separator + 1..]);
+                            if rhs.windows(9).any(|w| w.eq_ignore_ascii_case(b"%{GLOBAL.")) {
+                                let name = std::str::from_utf8(name).map_err(|_| {
+                                    StateError::InvalidSetVar(
+                                        String::from_utf8_lossy(expression).into_owned(),
+                                    )
+                                })?;
+                                let value = state.expand_global_setvar_value(
+                                    rhs,
+                                    matched.as_ref().map(|(v, n)| (v.as_slice(), n.as_slice())),
+                                    Some(request.method()),
+                                    Some(request),
+                                    global_binding,
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                )?;
+                                state.set_bytes(name, value)?;
+                                continue;
+                            }
+                        }
+                    }
                     let observed_tx_deletion = if tx_regex_matches.is_empty() && !is_chain {
                         expression
                             .get(..11)
@@ -2642,7 +2670,8 @@ pub(super) fn request_headers(
                     // the empty GLOBAL namespace (unlike the IP initializer).
                     pending_global_key = Some(
                         String::from_utf8(expanded)
-                            .map_err(|_| StateError::InvalidCollectionKey)?,
+                            .map_err(|_| StateError::InvalidCollectionKey)?
+                            .to_ascii_lowercase(),
                     );
                 }
                 RuleAction::InitResource { key } => {

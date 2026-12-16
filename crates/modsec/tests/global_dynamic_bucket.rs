@@ -196,3 +196,57 @@ fn absent_label_selects_the_measured_empty_global_namespace() {
         Some(b"apple".to_vec())
     );
 }
+
+#[test]
+fn native_measured_shared_rule_files_match_fruit_readback_sequences() {
+    use modsec::collections::GlobalCollection;
+
+    let cases = [
+        (
+            include_str!("../../../verification/gaps/T-1542-GLOBAL-SELECT/sequence.conf"),
+            include_str!("../../../verification/gaps/T-1542-GLOBAL-SELECT/methods.txt"),
+            [
+                "", "", "apple", "apple", "", "pear", "pear", "apple", "", "", "pear", "", "", "",
+                "pear", "",
+            ]
+            .as_slice(),
+        ),
+        (
+            include_str!("../../../verification/gaps/T-1542-GLOBAL-SELECT/empty-sequence.conf"),
+            include_str!("../../../verification/gaps/T-1542-GLOBAL-SELECT/empty-methods.txt"),
+            ["apple", "plum", "plum", "plum", "plum", "apple"].as_slice(),
+        ),
+        (
+            include_str!("../../../verification/gaps/T-1542-GLOBAL-SELECT/literal-sequence.conf"),
+            include_str!("../../../verification/gaps/T-1542-GLOBAL-SELECT/literal-methods.txt"),
+            [
+                "apple", "apple", "peach", "peach", "peach", "apricot", "apricot", "peach", "",
+            ]
+            .as_slice(),
+        ),
+    ];
+    for (source, methods, expected) in cases {
+        let globals = GlobalCollection::new();
+        let rules = Engine.load(source).unwrap().with_global_state(&globals);
+        let mut observed = Vec::new();
+        for method in methods.lines() {
+            let mut tx = rules.transaction(Request::new(method));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            let msg = tx.messages().iter().find(|m| m.rule_id == 934011).unwrap();
+            observed.push(
+                msg.message
+                    .as_deref()
+                    .unwrap()
+                    .strip_prefix("seen:[")
+                    .unwrap()
+                    .strip_suffix(']')
+                    .unwrap()
+                    .to_owned(),
+            );
+        }
+        assert_eq!(
+            observed.iter().map(String::as_str).collect::<Vec<_>>(),
+            expected
+        );
+    }
+}
