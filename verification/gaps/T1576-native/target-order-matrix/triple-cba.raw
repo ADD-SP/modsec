@@ -1,0 +1,33 @@
+runtime=ModSecurity v3.0.17 (Linux) config=triple-cba.conf load=2
+reverse=0 mode=both connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Mango;sv=kiwi;pv=mango" data="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Mango;sv=kiwi;pv=mango"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Mango;copy_sv=kiwi;copy_pv=mango" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Mango;copy_sv=kiwi;copy_pv=mango"
+reverse=0 mode=only-kiwi connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Kiwi;sv=kiwi;pv=kiwi" data="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Kiwi;sv=kiwi;pv=kiwi"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=kiwi;copy_pv=kiwi" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=kiwi;copy_pv=kiwi"
+reverse=0 mode=only-papaya connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Papaya;sv=papaya;pv=papaya" data="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Papaya;sv=papaya;pv=papaya"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Papaya;copy_sv=papaya;copy_pv=papaya" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Papaya;copy_sv=papaya;copy_pv=papaya"
+reverse=0 mode=miss connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=0 mode=absent connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=0 mode=both connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Mango;sv=kiwi;pv=mango" data="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Mango;sv=kiwi;pv=mango"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Mango;copy_sv=kiwi;copy_pv=mango" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Mango;copy_sv=kiwi;copy_pv=mango"
+reverse=1 mode=both connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Mango;sv=kiwi;pv=mango" data="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Mango;sv=kiwi;pv=mango"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Mango;copy_sv=kiwi;copy_pv=mango" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Mango;copy_sv=kiwi;copy_pv=mango"
+reverse=1 mode=only-kiwi connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Kiwi;sv=kiwi;pv=kiwi" data="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Kiwi;sv=kiwi;pv=kiwi"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=kiwi;copy_pv=kiwi" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Kiwi;copy_sv=kiwi;copy_pv=kiwi"
+reverse=1 mode=only-papaya connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Papaya;sv=papaya;pv=papaya" data="sn=REQUEST_HEADERS:X-Papaya;pn=REQUEST_HEADERS:X-Papaya;sv=papaya;pv=papaya"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Papaya;copy_sv=papaya;copy_pv=papaya" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Papaya;copy_pn=REQUEST_HEADERS:X-Papaya;copy_sv=papaya;copy_pv=papaya"
+reverse=1 mode=miss connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=1 mode=absent connection=1 uri=1 phase=1
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv=" data="sn=;pn=;sv=;pv=;copy_sn=;copy_pn=;copy_sv=;copy_pv="
+reverse=1 mode=both connection=1 uri=1 phase=1
+15771 msg="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Mango;sv=kiwi;pv=mango" data="sn=REQUEST_HEADERS:X-Kiwi;pn=REQUEST_HEADERS:X-Mango;sv=kiwi;pv=mango"
+15772 msg="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Mango;copy_sv=kiwi;copy_pv=mango" data="sn=;pn=;sv=;pv=;copy_sn=REQUEST_HEADERS:X-Kiwi;copy_pn=REQUEST_HEADERS:X-Mango;copy_sv=kiwi;copy_pv=mango"

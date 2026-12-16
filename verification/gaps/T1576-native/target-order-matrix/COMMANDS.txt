@@ -1,0 +1,12 @@
+# All commands run locally offline, /tmp/t1576-discriminators.
+# Extract artifact in any scratch directory; cd into t1576-discriminators.
+# Fixtures are physical .conf files loaded unchanged via loadFromUri.
+c++ -std=c++17 -Wall -Wextra consumer.cc $(pkg-config --cflags --libs modsecurity) -o consumer >build.stdout 2>build.stderr
+for f in union-ab union-ba triple-abc triple-cba empty union-lowercase-targets; do
+  ./consumer "$f.conf" >"$f.raw" 2>"$f.stderr"
+done
+# Each compile/run exited 0. Configs loaded 2 rules, empty loaded 1.
+# consumer executes fresh transactions per mode, in this exact order for each
+# insertion direction: both, only-kiwi, only-papaya, miss, absent, both.
+# Inputs are in consumer.cc: /fruit, GET, 1.1, synthetic localhost connection
+# metadata; public API only, no network calls, no instrumentation.

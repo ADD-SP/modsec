@@ -12,6 +12,33 @@ fn ordinary_tx_literal_rejects_second_unquoted_equals_at_load() {
 }
 
 #[test]
+fn macro_rhs_does_not_hide_an_extra_action_delimiter() {
+    let source = "SecRuleEngine On\nSecAction \"id:999006,phase:1,pass,log,setvar:TX.trace=%{TX.seed}=%{TX.label}\"\n";
+    let error = Engine.load(source).unwrap_err();
+    assert!(error.to_string().contains("unquoted equals"), "{error}");
+}
+
+#[test]
+fn quoted_rhs_extra_equals_is_rejected_in_rules_and_actions() {
+    for source in [
+        "SecRuleEngine On\nSecAction \"id:999008,phase:1,pass,log,setvar:TX.trace='lychee=guava'\"\n",
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:999009,phase:1,pass,log,setvar:TX.trace='lychee=guava'\"\n",
+        "SecRuleEngine On\nSecAction \"id:999010,phase:1,setvar:TX.trace='%{TX.seed}=%{TX.label}',pass,log\"\n",
+    ] {
+        assert!(
+            Engine.load(source).is_err(),
+            "unexpected admission: {source}"
+        );
+    }
+}
+
+#[test]
+fn ordinary_macro_assignment_without_extra_equals_remains_accepted() {
+    let source = "SecRuleEngine On\nSecAction \"id:999007,phase:1,pass,log,setvar:TX.trace=%{TX.seed}/%{TX.label}\"\n";
+    assert!(Engine.load(source).is_ok());
+}
+
+#[test]
 fn ordinary_tx_literal_colon_control_remains_accepted() {
     assert!(Engine.load(&rule("lychee:rambutan")).is_ok());
 }
@@ -48,9 +75,7 @@ fn public_rust_consumer_loads_the_same_physical_fixtures_as_native_probe() {
         ("ordinary-extra-equals.conf", false),
         ("quoted-action-colon.conf", true),
         ("whole-quoted-simple.conf", true),
-        // This adjacent spelling is an existing native/Rust divergence, recorded
-        // explicitly below rather than folded into the ordinary literal claim.
-        ("argument-value-quoted.conf", true),
+        ("argument-value-quoted.conf", false),
         ("whole-quoted-extra.conf", false),
     ];
 

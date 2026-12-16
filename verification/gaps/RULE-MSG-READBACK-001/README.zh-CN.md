@@ -30,3 +30,9 @@ cargo test --locked -p modsec --test setvar_destination_macro rule_message_readb
 ## 局限及后续
 
 本记录不代表完整 ModSecurity 兼容性。范围仅为单项读回展开及控制。独立 §5.1 审查/复验待完成；其他 RULE 元数据行为以及无关 parser/empty-literal 情形不在本修复范围。保留本证据和永久回归。
+
+## T-1668 配对别名补充
+
+参与者配对运行完整材料保存在 `../RULE-MSG-RETAINED-LOGDATA-001/evidence-t1668/`（仅源码归档 SHA-256：`a820a8c22808018366a5a184e025c85fe9f1ee83bf14daa6ade69446291c2871`）。包含两端公开客户端源码、186 个相同物理夹具、native/BEFORE/AFTER 原始 stdout、stderr 与退出状态、锁文件、精确命令和环境记录、规范化观测、逐夹具比较及断言。BEFORE 为集成 #861 的 `f24ff26208b1861fdd9dc94274d4beec6be1b164`，AFTER 为 `591d5909618a96cf384e333e04d53cc9b1314410`。558 次调用均以 0 退出；并核验来源字节与每个物理夹具一致。这是参与者证据，不是独立验证。
+
+包含原始 #854 公开案例：#861 后直接保留的 `RULE.msg` 自引用在 BEFORE 已一致；普通赋值 `%{RULE.msg}` 再读回 TX 的行为在 BEFORE 为 `InvalidMacro`，AFTER 为 `copy=[feijoa]`。测量了字面量、模板、已存在空值、缺失和未声明消息，以及 SecAction/SecRule、未匹配和新鲜 PATCH/GET/PATCH 控制。186 个夹具规范化相等数从 BEFORE 113/186 增至 AFTER 133/186；21 项变化，其中 20 项改善，1 项从 `InvalidMacro` 变为更具体的 `MissingVariable`，没有相等转不等。剩余差异见证据报告，包括区分成员大小写及 RULE.logdata 缺失 TX 的行为；证据不支持全局折叠大小写或通用回退。本报告不构成独立验证完成或全面兼容性声明。

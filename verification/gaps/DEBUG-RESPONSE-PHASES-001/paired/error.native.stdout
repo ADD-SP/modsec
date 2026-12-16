@@ -1,0 +1,3 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1
+ERROR Rules error. File: /tmp/t1666-response-study/evidence/error.conf. Line: 16. Column: 23. Invalid input:  SecDebugLogLevel fruit

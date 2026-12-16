@@ -1,0 +1,3 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=fixtures/on.conf rc=0 mode=1 error=
+load=fixtures/invalid-transform.conf rc=-1 mode=1 error=Rules error. File: fixtures/invalid-transform.conf. Line: 1. Column: 51. Expecting an action, got:  t:fruitUnknown"

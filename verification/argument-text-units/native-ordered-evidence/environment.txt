@@ -1,0 +1,80 @@
+2026-12-16T08:20:23Z
+Linux 6.8.0-155-generic x86_64
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+--prefix=/usr/local --disable-static 'CXXFLAGS=-O1 -g0' 'CFLAGS=-O1 -g0' PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+
+Installed pkg-config metadata:
+prefix=/usr/local
+exec_prefix=${prefix}
+libdir=${exec_prefix}/lib
+includedir=${prefix}/include
+
+Name: ModSecurity
+Description: ModSecurity API
+Version: 3.0.17
+Cflags: -I${prefix}/include
+Libs: -L${exec_prefix}/lib -lmodsecurity
+Libs.private: -lcurl  -lGeoIP  -lmaxminddb  -lrt   -lxml2   -llua5.4   -lpcre2-8  -lfuzzy -lyajl 
+
+Allowlisted build summary (recorded upstream build label may precede runtime release label):
+ModSecurity - v3.0.16-70-g19257539 for Linux
+ 
+ Mandatory dependencies
+   + libInjection                                  ....v4.0.0
+   + Mbed TLS                                      ....v4.1.0
+   + SecLang tests                                 ....f73c730
+ 
+ Optional dependencies
+   + GeoIP/MaxMind                                 ....found 
+      * (MaxMind) v1.12.2
+         -lmaxminddb , -I/usr/include/x86_64-linux-gnu 
+      * (GeoIP) v1.6.12
+         -lGeoIP , -I/usr/include/ 
+   + LibCURL                                       ....found v8.14.1
+      -lcurl , -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1 
+   + YAJL                                          ....found v2.1.0
+      -lyajl ,  -DWITH_YAJL -I/usr/include
+   + LMDB                                          ....disabled
+   + LibXML2                                       ....found v2.9.14
+      -lxml2 , -I/usr/include/libxml2 
+   + SSDEEP                                        ....found vunknown
+      /usr/lib/x86_64-linux-gnu/libfuzzy.so, /usr/include
+   + LUA                                           ....found v5.4.7
+      -llua5.4  , -DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 
+   + PCRE2                                          ....found v10.46
+      -lpcre2-8 , 
+ 
+ Other Options
+   + Test Utilities                                ....enabled
+   + Assertions                                    ....disabled
+   + SecDebugLog                                   ....enabled
+   + afl fuzzer                                    ....disabled
+   + library examples                              ....enabled
+   + Building parser                               ....disabled
+   + Treating pm operations as critical section    ....disabled
+ 
+
+Native source and installed-header comparison against pinned official release archive:
+src/rules_set.cc archive_sha256=0724d81a2d59cb39ce58df517529e0c69a9a03cd020fd78cf1cec7a082b395e2 local_identical=True
+src/rules_set_properties.cc archive_sha256=d8c42e4e99ebaca854f9e885e71dbe3ce504065f7a76d1c40d683b30fc1b4fe9 local_identical=True
+src/transaction.cc archive_sha256=c67ae4dd9f4473a2d8c53a3750d850fc418085c1292464ffee4a73f0f765a60b local_identical=True
+headers/modsecurity/rules_set.h archive_sha256=9d70c15a11a27bdb91d36a2484b99c214b198ab41348ed108e14d87f41e3cf8d local_identical=True
+/usr/local/include/modsecurity/rules_set.h archive_identical=True
+headers/modsecurity/rule_message.h archive_sha256=440bf1dc9fb85f525764d95f3948423349f65213d59d7df2374c2b32b1e878c7 local_identical=True
+/usr/local/include/modsecurity/rule_message.h archive_identical=True
+
+Offline license/source/advisory metadata review:
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4  /opt/modsecurity-3.0.17/LICENSE
+9d09006024fce45fbbba99af30706621909747b651137028d069c5515673b17e  /opt/modsecurity-3.0.17/SECURITY.md
+18ee0117f63eabd164c684de5235d2eb5df5be03083b8d7bc71b7c11e45c864c  /opt/modsecurity-3.0.17/CHANGES
+Official release CHANGES lists these advisory identifiers as fixed in v3.0.17 (metadata only; no reproduction):
+GHSA-cxqf-vgrr-xxrv, GHSA-2vqc-36qp-ccmw, GHSA-jx3r-phvx-2jmj, GHSA-vmg8-j66p-vgvw, GHSA-5m93-4h75-3p2w, GHSA-qrch-pjfr-9g47, GHSA-4j47-8qcr-jf59, GHSA-5pww-8rfg-9crf
+SECURITY.md read for supported upstream release branches. No online freshness check performed; no external network use.

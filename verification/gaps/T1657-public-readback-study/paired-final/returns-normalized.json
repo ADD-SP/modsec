@@ -1,0 +1,2132 @@
+{
+  "native": {
+    "cases": 54,
+    "host_readback_successes": 0,
+    "records": {
+      "saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "space-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "space-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "space-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "tab-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "tab-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "tab-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "trailing-space-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "trailing-space-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "trailing-space-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "violet-saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "violet-saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "violet-saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-violet-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-violet-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-violet-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-empty-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-empty-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-empty-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "empty-saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "empty-saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "empty-saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-indigo-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-indigo-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-indigo-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "present-empty-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "present-empty-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "present-empty-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "omitted-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "omitted-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "omitted-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "semicolon-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "semicolon-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "semicolon-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "mixed-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "mixed-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "mixed-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "upper-value-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "upper-value-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "upper-value-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-omitted-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-omitted-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-omitted-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-positive-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-positive-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-positive-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      }
+    }
+  },
+  "before": {
+    "cases": 54,
+    "host_readback_successes": 270,
+    "records": {
+      "saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "space-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "space-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "space-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "tab-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "tab-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "tab-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "trailing-space-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "trailing-space-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "trailing-space-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "violet-saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "violet-saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "violet-saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-violet-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-violet-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-violet-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-empty-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-empty-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-empty-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "empty-saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "empty-saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "empty-saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-indigo-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-indigo-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-indigo-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "present-empty-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "present-empty-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "present-empty-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "omitted-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "omitted-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "omitted-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "semicolon-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "semicolon-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "semicolon-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "mixed-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "mixed-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "mixed-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "upper-value-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "upper-value-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "upper-value-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-omitted-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-omitted-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-omitted-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-positive-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-positive-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-positive-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      }
+    }
+  },
+  "exact": {
+    "cases": 54,
+    "host_readback_successes": 270,
+    "records": {
+      "saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "space-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "space-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "space-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "tab-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "tab-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "tab-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "trailing-space-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "trailing-space-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "trailing-space-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "violet-saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "violet-saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "violet-saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-violet-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-violet-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-violet-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-empty-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-empty-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-empty-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "empty-saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "empty-saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "empty-saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-indigo-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-indigo-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-indigo-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "present-empty-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "present-empty-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "present-empty-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "omitted-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "omitted-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "omitted-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "semicolon-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "semicolon-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "semicolon-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "mixed-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "mixed-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "mixed-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "upper-value-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "upper-value-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "upper-value-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-omitted-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-omitted-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-omitted-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-positive-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-positive-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-positive-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      }
+    }
+  },
+  "fixed": {
+    "cases": 54,
+    "host_readback_successes": 270,
+    "records": {
+      "saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "space-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "space-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "space-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "tab-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "tab-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "tab-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "trailing-space-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "trailing-space-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "trailing-space-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "violet-saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "violet-saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "violet-saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-violet-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-violet-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-violet-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-empty-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-empty-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-empty-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "empty-saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "empty-saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "empty-saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-indigo-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-indigo-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "saffron-indigo-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-saffron-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-saffron-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "indigo-saffron-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "present-empty-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "present-empty-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "present-empty-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "omitted-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "omitted-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "omitted-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "semicolon-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "semicolon-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "semicolon-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "mixed-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "mixed-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "mixed-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "upper-value-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "upper-value-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "upper-value-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-omitted-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-omitted-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-omitted-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 0,
+        "observed_retained_len": 0,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-positive-marigold": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 8,
+        "observed_retained_len": 8,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-positive-pear": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 4,
+        "observed_retained_len": 4,
+        "response_body": "continue",
+        "logging": "continue"
+      },
+      "fresh-positive-cherry": {
+        "request_headers": "continue",
+        "request_body": "continue",
+        "response_headers": "continue",
+        "submission": "success",
+        "submission_retained_len": 6,
+        "observed_retained_len": 6,
+        "response_body": "continue",
+        "logging": "continue"
+      }
+    }
+  }
+}

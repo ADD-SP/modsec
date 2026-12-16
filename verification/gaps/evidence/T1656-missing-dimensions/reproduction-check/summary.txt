@@ -1,0 +1,6 @@
+before load matches 56 / 70
+before full matches 54 / 70
+mismatches [('S1656-action-first-macro-extra.conf', 'rejected', 'accepted'), ('S1656-action-first-matched-colon.conf', 'accepted', 'accepted'), ('S1656-action-first-rhs-extra.conf', 'rejected', 'accepted'), ('S1656-action-first-rhs-original.conf', 'rejected', 'accepted'), ('S1656-action-last-macro-extra.conf', 'rejected', 'accepted'), ('S1656-action-last-matched-colon.conf', 'accepted', 'accepted'), ('S1656-action-last-rhs-extra.conf', 'rejected', 'accepted'), ('S1656-action-last-rhs-original.conf', 'rejected', 'accepted'), ('S1656-original-808.conf', 'rejected', 'accepted'), ('S1656-original-852-argument-value-quoted.conf', 'rejected', 'accepted'), ('S1656-rule-first-macro-extra.conf', 'rejected', 'accepted'), ('S1656-rule-first-rhs-extra.conf', 'rejected', 'accepted'), ('S1656-rule-first-rhs-original.conf', 'rejected', 'accepted'), ('S1656-rule-last-macro-extra.conf', 'rejected', 'accepted'), ('S1656-rule-last-rhs-extra.conf', 'rejected', 'accepted'), ('S1656-rule-last-rhs-original.conf', 'rejected', 'accepted')]
+after load matches 70 / 70
+after full matches 68 / 70
+mismatches [('S1656-action-first-matched-colon.conf', 'accepted', 'accepted'), ('S1656-action-last-matched-colon.conf', 'accepted', 'accepted')]

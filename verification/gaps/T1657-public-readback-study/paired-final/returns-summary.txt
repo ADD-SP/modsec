@@ -1,0 +1,1 @@
+All four runs: 54/54 stage returns successful; native=1 maps to Rust Continue, successful append maps to successful typed submission. Rust submission lengths equal actual retained lengths; 270/270 host readbacks successful in each Rust run.

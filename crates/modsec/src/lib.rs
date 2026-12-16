@@ -786,6 +786,35 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_rule_context(&self, event: RuleObservation) {
         self.on_rule(event.rule);
     }
+    /// Observe a typed custom Action failure at its ordinary top-level rule boundary.
+    /// Called synchronously once before the original typed error is returned; callback
+    /// panics are contained. This is opt-in and does not replace rule or phase events.
+    ///
+    /// ```
+    /// use modsec::{Action, ActionContext, ActionError, ActionFailure, ActionRegistry, Engine, Observer, Request};
+    /// #[derive(Debug)] struct Broken;
+    /// impl Action for Broken {
+    ///     fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> { Ok(()) }
+    ///     fn supports_arguments(&self) -> bool { true }
+    ///     fn try_execute_with_argument_and_view(&self, _: &mut ActionContext<'_>, _: &str,
+    ///         _: Option<&Request<'_>>, _: modsec::defaults::Phase) -> Result<(), ActionFailure> {
+    ///         Err(ActionFailure::new(std::io::Error::other("fruit action failed")))
+    ///     }
+    /// }
+    /// #[derive(Debug, Default)] struct Trace(std::sync::Mutex<Vec<u64>>);
+    /// impl Observer for Trace {
+    ///     fn on_phase(&self, _: modsec::PhaseEvent) {}
+    ///     fn on_action_failure(&self, e: modsec::ActionFailureObservation) { self.0.lock().unwrap().push(e.rule_id); }
+    /// }
+    /// let mut actions = ActionRegistry::new(); actions.register("broken", Broken)?;
+    /// let rules = Engine.load_with_actions("SecRuleEngine On\nSecAction \"id:9003,phase:1,pass,broken:pear\"", &actions)?;
+    /// let trace = Trace::default();
+    /// let rules = rules.with_phase_observer(trace);
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// assert!(tx.process_request_headers().is_err());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    fn on_action_failure(&self, _event: ActionFailureObservation) {}
     /// Observe a matched redirect action as a host-only destination request.
     /// The path is borrowed for this synchronous callback; no response is sent.
     fn on_redirect(&self, _event: RedirectObservation<'_>) {}
@@ -1034,6 +1063,17 @@ pub struct RuleObservation {
     pub phase: u8,
     /// Existing rule result payload.
     pub rule: RuleEvent,
+}
+
+/// Attribution for a typed custom Action failure.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ActionFailureObservation {
+    /// Process-local transaction token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Top-level ordinary rule whose custom action failed.
+    pub rule_id: RuleId,
 }
 
 /// A matched redirect action associated with its source rule and transaction.
@@ -1372,6 +1412,9 @@ pub struct EnrolledRule {
     pub chained: bool,
     /// True for an executable chain group starter. Members are represented within this entry.
     pub chain_starter: bool,
+    /// Number of source statements in this completed executable chain, including its starter.
+    /// Standalone statements report one. This is compiler-retained structural metadata only.
+    pub member_count: usize,
 }
 /// Rule severity, either a supported textual name or its numeric CRS level.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -1532,6 +1575,7 @@ impl RuleSet {
     /// let entries: Vec<_> = rules.enrolled_rules().collect();
     /// assert_eq!(entries[0].kind, modsec::EnrolledRuleKind::SecRule);
     /// assert_eq!(entries[0].declared_id, Some(7));
+    /// assert_eq!(entries[0].member_count, 1);
     /// ```
     pub fn enrolled_rules(&self) -> impl Iterator<Item = EnrolledRule> + '_ {
         self.rules.iter().filter_map(|rule| {
@@ -1541,6 +1585,10 @@ impl RuleSet {
                 phase: rule.phase,
                 chained: rule.inventory_chained,
                 chain_starter: rule.inventory_chained,
+                member_count: match &rule.condition {
+                    RuleCondition::All(members) => members.len(),
+                    _ => 1,
+                },
             })
         })
     }
@@ -1949,17 +1997,35 @@ impl Engine {
 
     /// Compile an ordered collection of labeled units in a bounded rule subset.
     /// Each unit may contain one simple engine mode and ordinary `REQUEST_METHOD`
-    /// rules or `ARGS_GET:name` text equality rules. For the latter, use `@streq`
-    /// and the existing `trim`/`lowercase` transformations as needed. This is a
+    /// rules or `ARGS_GET:name` text equality rules. Rules must state `phase:1`.
+    /// A single `SecDefaultAction "phase:1,pass,log,..."` may provide `lowercase`
+    /// and `trim` transformations to rules across this candidate, including
+    /// rules before its declaration. Duplicate defaults and unsupported default
+    /// actions/transforms produce source-labeled typed errors. This is a
     /// single immutable compilation, not repeated mutation of a native RulesSet;
     /// it does not merge shared configuration or update an existing ruleset.
     /// The first explicit mode wins; rules compile once in input order and retain origins.
     /// This does not model repeated native RulesSet loads or permit other directives.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use modsec::{ConfigSource, Engine, Outcome, Request};
+    /// let rules = Engine.load_method_sources(&[
+    ///     ConfigSource::new("defaults.conf", "SecDefaultAction \"phase:1,pass,log,t:lowercase,t:trim\"\n"),
+    ///     ConfigSource::new("method.conf", "SecRule REQUEST_METHOD \"@streq pear\" \"id:82003,phase:1,pass,log,msg:'pear'\"\n"),
+    /// ])?;
+    /// let mut tx = rules.transaction(Request::new(" PEAR "));
+    /// assert_eq!(tx.process_request_headers()?, Outcome::Continue);
+    /// assert_eq!(tx.messages().len(), 1);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn load_method_sources(&self, units: &[ConfigSource<'_>]) -> Result<RuleSet, SourceError> {
         fn mode_of(
             text: &str,
             path: &std::path::Path,
             allowed_rules: bool,
+            has_default: &mut bool,
         ) -> Result<Option<RuleEngineMode>, SourceError> {
             let mut mode = None;
             for (index, line) in text.lines().enumerate() {
@@ -1999,6 +2065,39 @@ impl Engine {
                             source: LoadError::unsupported(
                                 index + 1,
                                 "one SecRuleEngine directive per unit is supported",
+                            ),
+                        });
+                    }
+                } else if allowed_rules && lower.starts_with("secdefaultaction ") {
+                    if std::mem::replace(has_default, true) {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "only one phase-1 SecDefaultAction is supported across method-unit composition",
+                            ),
+                        });
+                    }
+                    let body = s.get("SecDefaultAction".len()..).unwrap_or("").trim();
+                    let default =
+                        crate::defaults::lower(body).map_err(|error| SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::new(index + 1, error.to_string()),
+                        })?;
+                    let supported = default.phase == crate::defaults::Phase::RequestHeaders
+                        && default.disruptive == crate::defaults::DisruptiveAction::Pass
+                        && default.log
+                        && !default.audit_log
+                        && default
+                            .transformations
+                            .iter()
+                            .all(|name| matches!(name.as_str(), "lowercase" | "trim"));
+                    if !supported {
+                        return Err(SourceError::RuleAt {
+                            path: path.to_owned(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "method-unit SecDefaultAction supports only phase:1, pass, log, and lowercase/trim transformations",
                             ),
                         });
                     }
@@ -2048,9 +2147,10 @@ impl Engine {
             Ok(mode)
         }
         let mut selected_mode = None;
+        let mut has_default = false;
         let mut stripped = Vec::with_capacity(units.len());
         for unit in units {
-            let mode = mode_of(unit.text, &unit.path, true)?;
+            let mode = mode_of(unit.text, &unit.path, true, &mut has_default)?;
             if selected_mode.is_none() {
                 selected_mode = mode;
             }
@@ -4101,6 +4201,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .response_headers()
             .unwrap_or_default()
             .iter()
+            .rev()
             .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
             .map(|header| {
                 header
@@ -4108,7 +4209,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     .split(|byte| *byte == b';')
                     .next()
                     .unwrap_or_default()
-                    .trim_ascii()
             });
         content_type.is_some_and(|value| {
             let normalized = value.iter().map(u8::to_ascii_lowercase).collect::<Vec<_>>();
@@ -4523,6 +4623,30 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request.response_headers()
     }
 
+    /// Return the number of attached response-header entries, including duplicate
+    /// names and entries with empty values. `None` means headers have not been
+    /// supplied; an attached empty slice returns `Some(0)`. This is a Rust host
+    /// readback and does not run a phase. This host accessor is not a
+    /// rule-facing selector: public native ModSecurity v3.0.17 rejects both
+    /// `RESPONSE_HEADERS_COUNT` and `&RESPONSE_HEADERS_COUNT` in rules. The
+    /// Rust engine currently accepts the former bare spelling, so that load
+    /// behavior is a known compatibility difference, not a parity guarantee.
+    ///
+    /// ```
+    /// use modsec::{Engine, Header, Request};
+    /// let rules = Engine.load("")?;
+    /// let headers = [
+    ///     Header { name: b"X-Fruit", value: b"pear" },
+    ///     Header { name: b"X-Fruit", value: b"" },
+    /// ];
+    /// let tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    /// assert_eq!(tx.response_headers_count(), Some(2));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn response_headers_count(&self) -> Option<usize> {
+        self.request.response_headers().map(<[_]>::len)
+    }
+
     /// Borrow the transaction's response body, if attached.
     pub fn response_body(&self) -> Option<&'r [u8]> {
         self.request.response_body()
@@ -4600,7 +4724,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// their original keys, order, multiplicity, and empty-value distinction.
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
     /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_HEADERS[:name]`,
-    /// `RESPONSE_CONTENT_TYPE`, and `RESPONSE_HEADERS[:name]` /
+    /// `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
+    /// `RESPONSE_HEADERS[:name]` /
     /// `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
     ///
@@ -4611,6 +4736,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// after response headers have been attached; `RESPONSE_CONTENT_TYPE`
     /// returns the effective content-type token (before `;`), including an
     /// empty borrowed value when the attached headers have no Content-Type.
+    /// The response scalar selectors yield one unkeyed value when the field
+    /// is supplied; status is decimal ASCII and protocol preserves its raw
+    /// bytes. An empty supplied protocol is present, unlike `None`. These are
+    /// host-field readbacks, not a claim that native ModSecurity exposes an
+    /// equivalent Rust host API. `STATUS` and `STATUS_LINE` are not aliases.
     /// This readback does not run a
     /// phase. Header values and names retain caller-provided bytes and order.
     ///
@@ -4630,6 +4760,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// assert_eq!(media_type.len(), 1);
     /// assert_eq!(media_type[0].key, None);
     /// assert_eq!(media_type[0].bytes.as_ref(), b"text/plain");
+    /// let scalars = rules.transaction(
+    ///     Request::new("GET")
+    ///         .with_response_status(201)
+    ///         .with_response_protocol(&[0xff, b'2']),
+    /// );
+    /// assert_eq!(scalars.readback(b"RESPONSE_STATUS")?.unwrap()[0].bytes.as_ref(), b"201");
+    /// assert_eq!(scalars.readback(b"RESPONSE_PROTOCOL")?.unwrap()[0].bytes.as_ref(), &[0xff, b'2']);
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn readback(
@@ -4637,6 +4774,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
         selector: &[u8],
     ) -> Result<Option<Vec<VariableValue<'_>>>, TransactionReadError> {
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
+        // Scalar response metadata follows the same presence semantics as the
+        // typed field accessors: None is unavailable, while an empty protocol
+        // is a present value. Status is exposed as decimal ASCII for the
+        // ordinary SecLang scalar representation; protocol remains raw bytes.
+        if upper == b"RESPONSE_STATUS" {
+            return Ok(self.request.response_status().map(|status| {
+                vec![VariableValue {
+                    key: None,
+                    bytes: std::borrow::Cow::Owned(status.to_string().into_bytes()),
+                }]
+            }));
+        }
+        if upper == b"RESPONSE_PROTOCOL" {
+            return Ok(self.request.response_protocol().map(|protocol| {
+                vec![VariableValue {
+                    key: None,
+                    bytes: std::borrow::Cow::Borrowed(protocol),
+                }]
+            }));
+        }
         if upper == b"RESPONSE_CONTENT_TYPE" {
             let Some(_headers) = self.request.response_headers() else {
                 return Ok(None);
@@ -5596,6 +5753,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .response_headers()
                 .unwrap_or_default()
                 .iter()
+                .rev()
                 .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|header| {
                     header
@@ -5603,7 +5761,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         .split(|byte| *byte == b';')
                         .next()
                         .unwrap_or_default()
-                        .trim_ascii()
                 });
             let allowed = content_type.is_some_and(|value| {
                 let normalized = value.iter().map(u8::to_ascii_lowercase).collect::<Vec<_>>();
@@ -5994,7 +6151,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let request = self.generated_unique_id.as_ref().map_or(request, |id| {
             request.with_effective_unique_id(id.as_bytes())
         });
-        let mut rule_outcomes = (phase == 2 && self.ruleset.debug_log.is_some()).then(Vec::new);
+        // Level-four diagnostics report evaluator outcomes for ordinary rules
+        // in every transaction phase. The evaluator owns this record: do not
+        // infer a match from retained messages (nolog rules have none).
+        let mut rule_outcomes = self.ruleset.debug_log.as_ref().map(|_| Vec::new());
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,

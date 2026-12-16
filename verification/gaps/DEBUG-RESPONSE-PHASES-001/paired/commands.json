@@ -1,0 +1,158 @@
+[
+  {
+    "case": "ordinary",
+    "role": "native",
+    "argv": [
+      "/tmp/t1666-response-study/native",
+      "/tmp/t1666-response-study/evidence/level4.conf",
+      "/tmp/t1666-response-study/evidence/inputs.txt",
+      "once"
+    ],
+    "exit_code": 0,
+    "config_sha256": "06f47246361f57b8e0d6979ee7624a7edfbed8e6484c847cd5740842f0fa128b",
+    "inputs_sha256": "74a7f3c5a947c3e2136655e8624f30dffa86629dc4dc1d8b3aace440b26db73b"
+  },
+  {
+    "case": "ordinary",
+    "role": "before",
+    "argv": [
+      "/tmp/t1666-response-study/before-client",
+      "/tmp/t1666-response-study/evidence/level4.conf",
+      "/tmp/t1666-response-study/evidence/inputs.txt",
+      "once"
+    ],
+    "exit_code": 0,
+    "config_sha256": "06f47246361f57b8e0d6979ee7624a7edfbed8e6484c847cd5740842f0fa128b",
+    "inputs_sha256": "74a7f3c5a947c3e2136655e8624f30dffa86629dc4dc1d8b3aace440b26db73b"
+  },
+  {
+    "case": "ordinary",
+    "role": "after",
+    "argv": [
+      "/tmp/t1666-response-study/after-client",
+      "/tmp/t1666-response-study/evidence/level4.conf",
+      "/tmp/t1666-response-study/evidence/inputs.txt",
+      "once"
+    ],
+    "exit_code": 0,
+    "config_sha256": "06f47246361f57b8e0d6979ee7624a7edfbed8e6484c847cd5740842f0fa128b",
+    "inputs_sha256": "74a7f3c5a947c3e2136655e8624f30dffa86629dc4dc1d8b3aace440b26db73b"
+  },
+  {
+    "case": "zero",
+    "role": "native",
+    "argv": [
+      "/tmp/t1666-response-study/native",
+      "/tmp/t1666-response-study/evidence/level0.conf",
+      "/tmp/t1666-response-study/evidence/inputs.txt",
+      "once"
+    ],
+    "exit_code": 0,
+    "config_sha256": "8c30a8c6d549c18426619e4d240e95fab549d059ede4d690feaf5c209bf662fc",
+    "inputs_sha256": "74a7f3c5a947c3e2136655e8624f30dffa86629dc4dc1d8b3aace440b26db73b"
+  },
+  {
+    "case": "zero",
+    "role": "before",
+    "argv": [
+      "/tmp/t1666-response-study/before-client",
+      "/tmp/t1666-response-study/evidence/level0.conf",
+      "/tmp/t1666-response-study/evidence/inputs.txt",
+      "once"
+    ],
+    "exit_code": 0,
+    "config_sha256": "8c30a8c6d549c18426619e4d240e95fab549d059ede4d690feaf5c209bf662fc",
+    "inputs_sha256": "74a7f3c5a947c3e2136655e8624f30dffa86629dc4dc1d8b3aace440b26db73b"
+  },
+  {
+    "case": "zero",
+    "role": "after",
+    "argv": [
+      "/tmp/t1666-response-study/after-client",
+      "/tmp/t1666-response-study/evidence/level0.conf",
+      "/tmp/t1666-response-study/evidence/inputs.txt",
+      "once"
+    ],
+    "exit_code": 0,
+    "config_sha256": "8c30a8c6d549c18426619e4d240e95fab549d059ede4d690feaf5c209bf662fc",
+    "inputs_sha256": "74a7f3c5a947c3e2136655e8624f30dffa86629dc4dc1d8b3aace440b26db73b"
+  },
+  {
+    "case": "repeat",
+    "role": "native",
+    "argv": [
+      "/tmp/t1666-response-study/native",
+      "/tmp/t1666-response-study/evidence/level4.conf",
+      "/tmp/t1666-response-study/evidence/inputs.txt",
+      "repeat"
+    ],
+    "exit_code": 0,
+    "config_sha256": "06f47246361f57b8e0d6979ee7624a7edfbed8e6484c847cd5740842f0fa128b",
+    "inputs_sha256": "74a7f3c5a947c3e2136655e8624f30dffa86629dc4dc1d8b3aace440b26db73b"
+  },
+  {
+    "case": "repeat",
+    "role": "before",
+    "argv": [
+      "/tmp/t1666-response-study/before-client",
+      "/tmp/t1666-response-study/evidence/level4.conf",
+      "/tmp/t1666-response-study/evidence/inputs.txt",
+      "repeat"
+    ],
+    "exit_code": 0,
+    "config_sha256": "06f47246361f57b8e0d6979ee7624a7edfbed8e6484c847cd5740842f0fa128b",
+    "inputs_sha256": "74a7f3c5a947c3e2136655e8624f30dffa86629dc4dc1d8b3aace440b26db73b"
+  },
+  {
+    "case": "repeat",
+    "role": "after",
+    "argv": [
+      "/tmp/t1666-response-study/after-client",
+      "/tmp/t1666-response-study/evidence/level4.conf",
+      "/tmp/t1666-response-study/evidence/inputs.txt",
+      "repeat"
+    ],
+    "exit_code": 0,
+    "config_sha256": "06f47246361f57b8e0d6979ee7624a7edfbed8e6484c847cd5740842f0fa128b",
+    "inputs_sha256": "74a7f3c5a947c3e2136655e8624f30dffa86629dc4dc1d8b3aace440b26db73b"
+  },
+  {
+    "case": "error",
+    "role": "native",
+    "argv": [
+      "/tmp/t1666-response-study/native",
+      "/tmp/t1666-response-study/evidence/error.conf",
+      "/tmp/t1666-response-study/evidence/inputs.txt",
+      "once"
+    ],
+    "exit_code": 3,
+    "config_sha256": "f9f51b6ef5fa46694fa7ea83cd91638cfe316fbb0e7f394d2347dc99b3983d22",
+    "inputs_sha256": "74a7f3c5a947c3e2136655e8624f30dffa86629dc4dc1d8b3aace440b26db73b"
+  },
+  {
+    "case": "error",
+    "role": "before",
+    "argv": [
+      "/tmp/t1666-response-study/before-client",
+      "/tmp/t1666-response-study/evidence/error.conf",
+      "/tmp/t1666-response-study/evidence/inputs.txt",
+      "once"
+    ],
+    "exit_code": 3,
+    "config_sha256": "f9f51b6ef5fa46694fa7ea83cd91638cfe316fbb0e7f394d2347dc99b3983d22",
+    "inputs_sha256": "74a7f3c5a947c3e2136655e8624f30dffa86629dc4dc1d8b3aace440b26db73b"
+  },
+  {
+    "case": "error",
+    "role": "after",
+    "argv": [
+      "/tmp/t1666-response-study/after-client",
+      "/tmp/t1666-response-study/evidence/error.conf",
+      "/tmp/t1666-response-study/evidence/inputs.txt",
+      "once"
+    ],
+    "exit_code": 3,
+    "config_sha256": "f9f51b6ef5fa46694fa7ea83cd91638cfe316fbb0e7f394d2347dc99b3983d22",
+    "inputs_sha256": "74a7f3c5a947c3e2136655e8624f30dffa86629dc4dc1d8b3aace440b26db73b"
+  }
+]

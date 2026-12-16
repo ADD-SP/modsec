@@ -1,0 +1,51 @@
+version=ModSecurity v3.0.17 (Linux)
+load=accepted
+load-count=5
+case=hit
+connection=1
+uri=1
+p1=1
+p2=1
+p3=1
+p4=1
+p5=1
+message=991100:seed|
+message=991101:candidate lychee=guava|fruit=lychee
+message=991102:read trace='lychee' label=guava|trace='lychee'
+tx=trace:'lychee'
+tx=label:guava
+tx=seed:lychee
+tx=count:<absent>
+tx=fruit:<absent>
+case=miss
+connection=1
+uri=1
+p1=1
+p2=1
+p3=1
+p4=1
+p5=1
+message=991100:seed|
+message=991102:read trace=start label=guava|trace=start
+message=991103:read start|
+tx=trace:start
+tx=label:guava
+tx=seed:lychee
+tx=count:<absent>
+tx=fruit:<absent>
+case=fresh
+connection=1
+uri=1
+p1=1
+p2=1
+p3=1
+p4=1
+p5=1
+message=991100:seed|
+message=991101:candidate lychee=guava|fruit=lychee
+message=991102:read trace='lychee' label=guava|trace='lychee'
+tx=trace:'lychee'
+tx=label:guava
+tx=seed:lychee
+tx=count:<absent>
+tx=fruit:<absent>

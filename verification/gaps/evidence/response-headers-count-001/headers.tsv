@@ -1,0 +1,7 @@
+single	X-Fruit	pear
+multi	X-Fruit	pear
+multi	x-fruit	
+multi	X-Fruit	plum
+keyed	X-Fruit	pear
+keyed	X-Other	apple
+keyed	x-fruit	

@@ -11,6 +11,8 @@ pub struct TransactionState {
     values: BTreeMap<String, Vec<u8>>,
     matched_value: Option<Vec<u8>>,
     matched_name: Option<Vec<u8>>,
+    // Rule-local collection projection used by MATCHED_VARS(_NAMES).
+    plural_matched: Option<(Vec<u8>, Vec<u8>)>,
     web_app_id: Option<Vec<u8>>,
     highest_severity: i32,
     request_body_processor_error: Option<bool>,
@@ -24,6 +26,7 @@ impl Default for TransactionState {
             values: BTreeMap::new(),
             matched_value: None,
             matched_name: None,
+            plural_matched: None,
             web_app_id: None,
             highest_severity: 255,
             request_body_processor_error: None,
@@ -130,6 +133,9 @@ impl TransactionState {
     pub(crate) fn set_matched(&mut self, value: Vec<u8>, name: Vec<u8>) {
         self.matched_value = Some(value);
         self.matched_name = Some(name);
+    }
+    pub(crate) fn set_plural_matched(&mut self, matched: Option<(Vec<u8>, Vec<u8>)>) {
+        self.plural_matched = matched;
     }
 }
 
@@ -352,7 +358,14 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, None, request_method, Some(request), true, None)
+        self.expand_bytes_with_context_inner(
+            input,
+            None,
+            request_method,
+            Some(request),
+            (true, false),
+            None,
+        )
     }
 
     /// Expand an ordinary rule message, where an absent TX reference projects
@@ -369,7 +382,7 @@ impl TransactionState {
             matched,
             request_method,
             Some(request),
-            true,
+            (true, true),
             None,
         )
     }
@@ -389,7 +402,7 @@ impl TransactionState {
             matched,
             request_method,
             Some(request),
-            true,
+            (true, true),
             Some((global, scope)),
         )
     }
@@ -410,7 +423,7 @@ impl TransactionState {
             matched,
             request_method,
             Some(request),
-            true,
+            (true, true),
             Some((global, scope)),
         )
     }
@@ -591,7 +604,14 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, matched, request_method, request, false, None)
+        self.expand_bytes_with_context_inner(
+            input,
+            matched,
+            request_method,
+            request,
+            (false, false),
+            None,
+        )
     }
 
     /// Expand only transaction variables for a computed RESOURCE binding key.
@@ -644,7 +664,7 @@ impl TransactionState {
             matched,
             request_method,
             request,
-            true,
+            (true, true),
             Some((global, scope)),
         )
     }
@@ -655,9 +675,10 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
-        missing_tx_is_empty: bool,
+        missing_empty: (bool, bool),
         global: Option<(&crate::collections::GlobalBinding, &str)>,
     ) -> Result<Vec<u8>, StateError> {
+        let (missing_tx_is_empty, missing_matched_is_empty) = missing_empty;
         let mut output = Vec::with_capacity(input.len());
         let mut remaining = input;
         while let Some(start) = remaining.windows(2).position(|w| w == b"%{") {
@@ -670,9 +691,21 @@ impl TransactionState {
             };
             let reference = std::str::from_utf8(&after[..end])
                 .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
-            if reference.eq_ignore_ascii_case("MATCHED_VAR") {
-                let (value, name) =
-                    matched.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+            if reference.eq_ignore_ascii_case("MATCHED_VAR")
+                || reference.eq_ignore_ascii_case("MATCHED_VARS")
+            {
+                let plural = reference.eq_ignore_ascii_case("MATCHED_VARS");
+                let projected = plural
+                    .then_some(self.plural_matched.as_ref())
+                    .flatten()
+                    .map(|(value, name)| (value.as_slice(), name.as_slice()));
+                let Some((value, name)) = projected.or(matched) else {
+                    if !missing_matched_is_empty {
+                        return Err(StateError::MissingVariable(reference.to_owned()));
+                    }
+                    remaining = &after[end + 1..];
+                    continue;
+                };
                 output.extend_from_slice(value);
                 // v3.0.17's textual matched-variable projection formats this
                 // aggregate numeric scalar as a floating-point value. Keep
@@ -687,10 +720,35 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            // MATCHED_VARS_NAMES is the textual name projection of the
+            // current match, just as MATCHED_VAR_NAME is. In retained
+            // message metadata v3.0.17 emits the selected matched name (not
+            // a joined list of every candidate name).
+            if reference.eq_ignore_ascii_case("MATCHED_VARS_NAMES") {
+                if let Some((_, name)) = &self.plural_matched {
+                    output.extend_from_slice(name);
+                    remaining = &after[end + 1..];
+                    continue;
+                }
+                let Some((_, value)) = matched else {
+                    if !missing_matched_is_empty {
+                        return Err(StateError::MissingVariable(reference.to_owned()));
+                    }
+                    remaining = &after[end + 1..];
+                    continue;
+                };
+                output.extend_from_slice(value);
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("MATCHED_VAR_NAME") {
-                let value = matched
-                    .map(|(_, name)| name)
-                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let Some((_, value)) = matched else {
+                    if !missing_matched_is_empty {
+                        return Err(StateError::MissingVariable(reference.to_owned()));
+                    }
+                    remaining = &after[end + 1..];
+                    continue;
+                };
                 output.extend_from_slice(value);
                 remaining = &after[end + 1..];
                 continue;
@@ -1389,14 +1447,24 @@ impl TransactionState {
             {
                 // The native macro names are case-sensitive: recognized spellings above
                 // read the current rule, while case variants expand to empty.
-            } else if selector == b"RULE:msg" || selector == b"RULE:logdata" {
-                let template = if selector == b"RULE:msg" {
+            } else if selector == b"RULE:msg"
+                || selector == b"RULE.msg"
+                || selector == b"rule:msg"
+                || selector == b"rule.msg"
+                || selector == b"RULE:logdata"
+                || selector == b"RULE.logdata"
+            {
+                let is_message = selector == b"RULE:msg"
+                    || selector == b"RULE.msg"
+                    || selector == b"rule:msg"
+                    || selector == b"rule.msg";
+                let template = if is_message {
                     macro_context.rule_message
                 } else {
                     macro_context.rule_logdata
                 };
                 if let Some(template) = template {
-                    let expanded = if selector == b"RULE:msg" {
+                    let expanded = if is_message {
                         // A missing TX member in a declared rule message is an
                         // empty interpolation (message-format semantics), not
                         // a missing variable error from the assignment RHS.
@@ -1405,11 +1473,30 @@ impl TransactionState {
                             matched,
                             request_method,
                             request,
-                            true,
+                            (true, true),
                             None,
                         )?
                     } else {
-                        self.expand_bytes_with_request(template, matched, request_method, request)?
+                        // The native dotted RULE.logdata assignment alias uses
+                        // the same missing-TX-as-empty interpolation as retained
+                        // logdata. Keep canonical RULE:logdata assignment behavior.
+                        if selector == b"RULE.logdata" {
+                            self.expand_bytes_with_context_inner(
+                                template,
+                                matched,
+                                request_method,
+                                request,
+                                true,
+                                None,
+                            )?
+                        } else {
+                            self.expand_bytes_with_request(
+                                template,
+                                matched,
+                                request_method,
+                                request,
+                            )?
+                        }
                     };
                     output.extend_from_slice(&expanded);
                 }
@@ -1417,6 +1504,12 @@ impl TransactionState {
                 || selector.eq_ignore_ascii_case(b"RULE:logdata")
             {
                 // Current-rule metadata selectors are case-sensitive.
+            } else if selector == b"RULE.MSG" || selector == b"RULE:MSG" {
+                // RULE's family name is recognized, but member names remain
+                // case-sensitive; native expands these known members as empty.
+            } else if selector == b"rule.MSG" || selector == b"rule:MSG" {
+                // The lowercase family spelling is also accepted only with
+                // the lowercase member spelling above.
             } else if selector.starts_with(b"RULE:") && selector.len() > b"RULE:".len() {
                 // ModSecurity expands an unrecognized member of the RULE
                 // family as an empty value. Keep this scoped to that family:
@@ -1441,7 +1534,7 @@ impl TransactionState {
                         matched,
                         request_method,
                         request,
-                        true,
+                        (true, missing_tx_is_empty),
                         None,
                     )?
                 } else {

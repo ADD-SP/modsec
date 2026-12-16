@@ -1,0 +1,229 @@
+case	load	current_first_events_equal	current_first_vars_equal	prior_first_events_equal	prior_first_vars_equal
+absent-bare-action-bare	accepted	False	False	False	False
+absent-bare-action-constant	accepted	False	False	False	False
+absent-bare-action-none	accepted	False	False	False	False
+absent-bare-action-wrapped	accepted	False	False	False	False
+absent-bare-match-bare	accepted	True	True	True	True
+absent-bare-match-constant	accepted	True	True	True	True
+absent-bare-match-none	accepted	True	True	True	True
+absent-bare-match-wrapped	accepted	True	True	True	True
+absent-bare-miss-bare	accepted	True	True	True	True
+absent-bare-miss-constant	accepted	True	True	True	True
+absent-bare-miss-none	accepted	True	True	True	True
+absent-bare-miss-wrapped	accepted	True	True	True	True
+absent-literalempty-action-bare	load-only	[False, False, False]
+absent-literalempty-action-constant	load-only	[False, False, False]
+absent-literalempty-action-none	load-only	[False, False, False]
+absent-literalempty-action-wrapped	load-only	[False, False, False]
+absent-literalempty-match-bare	load-only	[False, False, False]
+absent-literalempty-match-constant	load-only	[False, False, False]
+absent-literalempty-match-none	load-only	[False, False, False]
+absent-literalempty-match-wrapped	load-only	[False, False, False]
+absent-literalempty-miss-bare	load-only	[False, False, False]
+absent-literalempty-miss-constant	load-only	[False, False, False]
+absent-literalempty-miss-none	load-only	[False, False, False]
+absent-literalempty-miss-wrapped	load-only	[False, False, False]
+absent-mixed-action-bare	accepted	False	False	False	False
+absent-mixed-action-constant	accepted	False	False	False	False
+absent-mixed-action-none	accepted	False	False	False	False
+absent-mixed-action-wrapped	accepted	False	False	False	False
+absent-mixed-match-bare	accepted	True	True	True	True
+absent-mixed-match-constant	accepted	True	True	True	True
+absent-mixed-match-none	accepted	True	True	True	True
+absent-mixed-match-wrapped	accepted	True	True	True	True
+absent-mixed-miss-bare	accepted	True	True	True	True
+absent-mixed-miss-constant	accepted	True	True	True	True
+absent-mixed-miss-none	accepted	True	True	True	True
+absent-mixed-miss-wrapped	accepted	True	True	True	True
+absent-prefix-action-bare	accepted	False	False	False	False
+absent-prefix-action-constant	accepted	False	False	False	False
+absent-prefix-action-none	accepted	False	False	False	False
+absent-prefix-action-wrapped	accepted	False	False	False	False
+absent-prefix-match-bare	accepted	True	True	True	True
+absent-prefix-match-constant	accepted	True	True	True	True
+absent-prefix-match-none	accepted	True	True	True	True
+absent-prefix-match-wrapped	accepted	True	True	True	True
+absent-prefix-miss-bare	accepted	True	True	True	True
+absent-prefix-miss-constant	accepted	True	True	True	True
+absent-prefix-miss-none	accepted	True	True	True	True
+absent-prefix-miss-wrapped	accepted	True	True	True	True
+absent-repeat-action-bare	accepted	False	False	False	False
+absent-repeat-action-constant	accepted	False	False	False	False
+absent-repeat-action-none	accepted	False	False	False	False
+absent-repeat-action-wrapped	accepted	False	False	False	False
+absent-repeat-match-bare	accepted	True	True	True	True
+absent-repeat-match-constant	accepted	True	True	True	True
+absent-repeat-match-none	accepted	True	True	True	True
+absent-repeat-match-wrapped	accepted	True	True	True	True
+absent-repeat-miss-bare	accepted	True	True	True	True
+absent-repeat-miss-constant	accepted	True	True	True	True
+absent-repeat-miss-none	accepted	True	True	True	True
+absent-repeat-miss-wrapped	accepted	True	True	True	True
+absent-suffix-action-bare	accepted	False	False	False	False
+absent-suffix-action-constant	accepted	False	False	False	False
+absent-suffix-action-none	accepted	False	False	False	False
+absent-suffix-action-wrapped	accepted	False	False	False	False
+absent-suffix-match-bare	accepted	True	True	True	True
+absent-suffix-match-constant	accepted	True	True	True	True
+absent-suffix-match-none	accepted	True	True	True	True
+absent-suffix-match-wrapped	accepted	True	True	True	True
+absent-suffix-miss-bare	accepted	True	True	True	True
+absent-suffix-miss-constant	accepted	True	True	True	True
+absent-suffix-miss-none	accepted	True	True	True	True
+absent-suffix-miss-wrapped	accepted	True	True	True	True
+apple-bare-action-bare	accepted	False	False	False	False
+apple-bare-action-constant	accepted	False	False	False	False
+apple-bare-action-none	accepted	False	False	False	False
+apple-bare-action-wrapped	accepted	False	False	False	False
+apple-bare-match-bare	accepted	True	True	True	True
+apple-bare-match-constant	accepted	True	True	True	True
+apple-bare-match-none	accepted	True	True	True	True
+apple-bare-match-wrapped	accepted	True	True	True	True
+apple-bare-miss-bare	accepted	True	True	True	True
+apple-bare-miss-constant	accepted	True	True	True	True
+apple-bare-miss-none	accepted	True	True	True	True
+apple-bare-miss-wrapped	accepted	True	True	True	True
+apple-literalempty-action-bare	load-only	[False, False, False]
+apple-literalempty-action-constant	load-only	[False, False, False]
+apple-literalempty-action-none	load-only	[False, False, False]
+apple-literalempty-action-wrapped	load-only	[False, False, False]
+apple-literalempty-match-bare	load-only	[False, False, False]
+apple-literalempty-match-constant	load-only	[False, False, False]
+apple-literalempty-match-none	load-only	[False, False, False]
+apple-literalempty-match-wrapped	load-only	[False, False, False]
+apple-literalempty-miss-bare	load-only	[False, False, False]
+apple-literalempty-miss-constant	load-only	[False, False, False]
+apple-literalempty-miss-none	load-only	[False, False, False]
+apple-literalempty-miss-wrapped	load-only	[False, False, False]
+apple-mixed-action-bare	accepted	False	False	False	False
+apple-mixed-action-constant	accepted	False	False	False	False
+apple-mixed-action-none	accepted	False	False	False	False
+apple-mixed-action-wrapped	accepted	False	False	False	False
+apple-mixed-match-bare	accepted	True	True	True	True
+apple-mixed-match-constant	accepted	True	True	True	True
+apple-mixed-match-none	accepted	True	True	True	True
+apple-mixed-match-wrapped	accepted	True	True	True	True
+apple-mixed-miss-bare	accepted	True	True	True	True
+apple-mixed-miss-constant	accepted	True	True	True	True
+apple-mixed-miss-none	accepted	True	True	True	True
+apple-mixed-miss-wrapped	accepted	True	True	True	True
+apple-prefix-action-bare	accepted	False	False	False	False
+apple-prefix-action-constant	accepted	False	False	False	False
+apple-prefix-action-none	accepted	False	False	False	False
+apple-prefix-action-wrapped	accepted	False	False	False	False
+apple-prefix-match-bare	accepted	True	True	True	True
+apple-prefix-match-constant	accepted	True	True	True	True
+apple-prefix-match-none	accepted	True	True	True	True
+apple-prefix-match-wrapped	accepted	True	True	True	True
+apple-prefix-miss-bare	accepted	True	True	True	True
+apple-prefix-miss-constant	accepted	True	True	True	True
+apple-prefix-miss-none	accepted	True	True	True	True
+apple-prefix-miss-wrapped	accepted	True	True	True	True
+apple-repeat-action-bare	accepted	False	False	False	False
+apple-repeat-action-constant	accepted	False	False	False	False
+apple-repeat-action-none	accepted	False	False	False	False
+apple-repeat-action-wrapped	accepted	False	False	False	False
+apple-repeat-match-bare	accepted	True	True	True	True
+apple-repeat-match-constant	accepted	True	True	True	True
+apple-repeat-match-none	accepted	True	True	True	True
+apple-repeat-match-wrapped	accepted	True	True	True	True
+apple-repeat-miss-bare	accepted	True	True	True	True
+apple-repeat-miss-constant	accepted	True	True	True	True
+apple-repeat-miss-none	accepted	True	True	True	True
+apple-repeat-miss-wrapped	accepted	True	True	True	True
+apple-suffix-action-bare	accepted	False	False	False	False
+apple-suffix-action-constant	accepted	False	False	False	False
+apple-suffix-action-none	accepted	False	False	False	False
+apple-suffix-action-wrapped	accepted	False	False	False	False
+apple-suffix-match-bare	accepted	True	True	True	True
+apple-suffix-match-constant	accepted	True	True	True	True
+apple-suffix-match-none	accepted	True	True	True	True
+apple-suffix-match-wrapped	accepted	True	True	True	True
+apple-suffix-miss-bare	accepted	True	True	True	True
+apple-suffix-miss-constant	accepted	True	True	True	True
+apple-suffix-miss-none	accepted	True	True	True	True
+apple-suffix-miss-wrapped	accepted	True	True	True	True
+empty-bare-action-bare	accepted	False	False	False	False
+empty-bare-action-constant	accepted	False	False	False	False
+empty-bare-action-none	accepted	False	False	False	False
+empty-bare-action-wrapped	accepted	False	False	False	False
+empty-bare-match-bare	accepted	True	True	True	True
+empty-bare-match-constant	accepted	True	True	True	True
+empty-bare-match-none	accepted	True	True	True	True
+empty-bare-match-wrapped	accepted	True	True	True	True
+empty-bare-miss-bare	accepted	True	True	True	True
+empty-bare-miss-constant	accepted	True	True	True	True
+empty-bare-miss-none	accepted	True	True	True	True
+empty-bare-miss-wrapped	accepted	True	True	True	True
+empty-literalempty-action-bare	load-only	[False, False, False]
+empty-literalempty-action-constant	load-only	[False, False, False]
+empty-literalempty-action-none	load-only	[False, False, False]
+empty-literalempty-action-wrapped	load-only	[False, False, False]
+empty-literalempty-match-bare	load-only	[False, False, False]
+empty-literalempty-match-constant	load-only	[False, False, False]
+empty-literalempty-match-none	load-only	[False, False, False]
+empty-literalempty-match-wrapped	load-only	[False, False, False]
+empty-literalempty-miss-bare	load-only	[False, False, False]
+empty-literalempty-miss-constant	load-only	[False, False, False]
+empty-literalempty-miss-none	load-only	[False, False, False]
+empty-literalempty-miss-wrapped	load-only	[False, False, False]
+empty-mixed-action-bare	accepted	False	False	False	False
+empty-mixed-action-constant	accepted	False	False	False	False
+empty-mixed-action-none	accepted	False	False	False	False
+empty-mixed-action-wrapped	accepted	False	False	False	False
+empty-mixed-match-bare	accepted	True	True	True	True
+empty-mixed-match-constant	accepted	True	True	True	True
+empty-mixed-match-none	accepted	True	True	True	True
+empty-mixed-match-wrapped	accepted	True	True	True	True
+empty-mixed-miss-bare	accepted	True	True	True	True
+empty-mixed-miss-constant	accepted	True	True	True	True
+empty-mixed-miss-none	accepted	True	True	True	True
+empty-mixed-miss-wrapped	accepted	True	True	True	True
+empty-prefix-action-bare	accepted	False	False	False	False
+empty-prefix-action-constant	accepted	False	False	False	False
+empty-prefix-action-none	accepted	False	False	False	False
+empty-prefix-action-wrapped	accepted	False	False	False	False
+empty-prefix-match-bare	accepted	True	True	True	True
+empty-prefix-match-constant	accepted	True	True	True	True
+empty-prefix-match-none	accepted	True	True	True	True
+empty-prefix-match-wrapped	accepted	True	True	True	True
+empty-prefix-miss-bare	accepted	True	True	True	True
+empty-prefix-miss-constant	accepted	True	True	True	True
+empty-prefix-miss-none	accepted	True	True	True	True
+empty-prefix-miss-wrapped	accepted	True	True	True	True
+empty-repeat-action-bare	accepted	False	False	False	False
+empty-repeat-action-constant	accepted	False	False	False	False
+empty-repeat-action-none	accepted	False	False	False	False
+empty-repeat-action-wrapped	accepted	False	False	False	False
+empty-repeat-match-bare	accepted	True	True	True	True
+empty-repeat-match-constant	accepted	True	True	True	True
+empty-repeat-match-none	accepted	True	True	True	True
+empty-repeat-match-wrapped	accepted	True	True	True	True
+empty-repeat-miss-bare	accepted	True	True	True	True
+empty-repeat-miss-constant	accepted	True	True	True	True
+empty-repeat-miss-none	accepted	True	True	True	True
+empty-repeat-miss-wrapped	accepted	True	True	True	True
+empty-suffix-action-bare	accepted	False	False	False	False
+empty-suffix-action-constant	accepted	False	False	False	False
+empty-suffix-action-none	accepted	False	False	False	False
+empty-suffix-action-wrapped	accepted	False	False	False	False
+empty-suffix-match-bare	accepted	True	True	True	True
+empty-suffix-match-constant	accepted	True	True	True	True
+empty-suffix-match-none	accepted	True	True	True	True
+empty-suffix-match-wrapped	accepted	True	True	True	True
+empty-suffix-miss-bare	accepted	True	True	True	True
+empty-suffix-miss-constant	accepted	True	True	True	True
+empty-suffix-miss-none	accepted	True	True	True	True
+empty-suffix-miss-wrapped	accepted	True	True	True	True
+lifecycle-absent-bare-match-constant	accepted	True	True	True	True
+lifecycle-absent-bare-match-none	accepted	True	True	True	True
+lifecycle-apple-bare-match-constant	accepted	True	True	True	True
+lifecycle-apple-bare-match-none	accepted	True	True	True	True
+lifecycle-empty-bare-match-constant	accepted	True	True	True	True
+lifecycle-empty-bare-match-none	accepted	True	True	True	True
+min-after	accepted	False	True	False	True
+min-none	accepted	False	True	False	True
+reconstructed-large-after	accepted	False	True	False	True
+reconstructed-large-before	accepted	False	True	False	True
+reconstructed-large-none	accepted	False	True	False	True
+reconstructed-large-split	accepted	False	True	False	True

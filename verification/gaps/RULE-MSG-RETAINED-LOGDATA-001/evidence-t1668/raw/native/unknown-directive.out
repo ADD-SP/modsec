@@ -1,0 +1,4 @@
+source=53656352756c65456e67696e65204f6e0a4f726368617264556e6b6e6f776e20706561720a
+version=ModSecurity v3.0.17 (Linux)
+load=-1
+error=Rules error. File: /tmp/t1668-pair/fixtures/unknown-directive.conf. Line: 2. Column: 20. Invalid input:  OrchardUnknown pear

@@ -1,0 +1,18 @@
+Wed Dec 16 08:46:12 UTC 2026
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+RUSTFLAGS=-D warnings
+CARGO_TARGET_DIR=/tmp/target1699-current or /tmp/target1699-prior
+Rust build=dev; cargo run --locked; normal Cargo environment, no offline flag; no added dependencies
+a4147a006766c2c12ec2142171c42f9187059b43
+63cd645f76700a19b2e228406216653e611689d5
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/pair1699-current/Cargo.lock
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/pair1699-prior/Cargo.lock

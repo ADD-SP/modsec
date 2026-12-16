@@ -1,0 +1,3 @@
+VERSION ModSecurity v3.0.17 (Linux)
+SCALAR_LOAD -1 Rules error. File: <<reference missing or not informed>>. Line: 2. Column: 87. Expecting a variable, got:  :  _COUNT "@eq 3" "id:168699,phase:3,pass,log,msg:'fruit-scalar'"
+LOAD -1 Rules error. File: <<reference missing or not informed>>. Line: 22. Column: 93. Expecting a variable, got:  :  _COUNT "@eq 0" "id:168621,phase:3,pass,log,msg:'fruit-p3-suffix-0'"

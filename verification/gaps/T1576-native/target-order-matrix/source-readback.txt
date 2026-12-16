@@ -1,0 +1,130 @@
+rule_with_operator.cc
+    80	
+    81	
+    82	void RuleWithOperator::updateMatchedVars(Transaction *trans, const std::string &key,
+    83	    const std::string &value) {
+    84	    ms_dbg_a(trans, 9, "Matched vars updated.");
+    85	    trans->m_variableMatchedVar.set(value, trans->m_variableOffset);
+    86	    trans->m_variableMatchedVarName.set(key, trans->m_variableOffset);
+    87	
+    88	    trans->m_variableMatchedVars.set(key, value, trans->m_variableOffset);
+    89	    trans->m_variableMatchedVarsNames.set(key, key, trans->m_variableOffset);
+    90	}
+    91	
+    92	
+    93	bool RuleWithOperator::executeOperatorAt(Transaction *trans, const std::string &key,
+    94	    const std::string &value, RuleMessage &ruleMessage) {
+   156	inline void RuleWithOperator::getFinalVars(variables::Variables *vars,
+   157	    variables::Variables *exclusion, Transaction *trans) {
+   158	    variables::Variables addition;
+   159	    getVariablesExceptions(*trans, exclusion, &addition); // cppcheck-suppress ctunullpointer
+   160	
+   161	    for (std::size_t i = 0; i < m_variables->size(); i++) {
+   162	        Variable *variable = m_variables->at(i);
+   163	        if (exclusion->contains(variable)) {
+   164	            continue;
+   165	        }
+   166	        if (std::find_if(trans->m_ruleRemoveTargetById.begin(),
+   167	                trans->m_ruleRemoveTargetById.end(),
+   168	                [&, variable, this](const auto &m) -> bool {
+   169	                    const auto& str1 = m.second;
+   170	                    const auto& str2 = *variable->m_fullName.get();
+   171	                    return m.first == m_ruleId &&
+   172	                           str1.size() == str2.size() &&
+   173	                           std::equal(str1.begin(), str1.end(), str2.begin(),
+   174	                                      [](char a, char b) {
+   175	                                          return std::tolower(static_cast<unsigned char>(a)) ==
+   176	                                                 std::tolower(static_cast<unsigned char>(b));
+   177	                                      }); // end-of std::equal
+   178	                }) != trans->m_ruleRemoveTargetById.end()) {
+   179	            continue;
+   180	        }
+run_time_string.cc
+    54	std::string RunTimeString::evaluate(Transaction *t, Rule *r) {
+    55	    std::string s;
+    56	    for (auto &z : m_elements) {
+    57	        if (z->m_string.size() > 0) {
+    58	            s.append(z->m_string);
+    59	        } else if (z->m_var != NULL && t != NULL) {
+    60	            std::vector<const VariableValue *> l;
+    61	            // FIXME: This cast should be removed.
+    62	            RuleWithOperator *rr = dynamic_cast<RuleWithOperator *>(r);
+    63	            z->m_var->evaluate(t, rr, &l);
+    64	            if (l.size() > 0) {
+    65	                s.append(l[0]->getValue());
+    66	            }
+    67	            for (auto &i : l) {
+    68	                delete i;
+    69	            }
+    70	        }
+    71	    }
+    72	    return s;
+    73	}
+    74	
+anchored_set_variable.cc
+70:void AnchoredSetVariable::resolve(
+78:void AnchoredSetVariable::resolve(
+84:void AnchoredSetVariable::resolve(
+98:void AnchoredSetVariable::resolve(
+105:void AnchoredSetVariable::resolve(const std::string &key,
+125:void AnchoredSetVariable::resolveRegularExpression(Utils::Regex *r,
+137:void AnchoredSetVariable::resolveRegularExpression(Utils::Regex *r,
+143:void AnchoredSetVariable::resolveRegularExpression(Utils::Regex *r,
+161:void AnchoredSetVariable::resolveRegularExpression(Utils::Regex *r,
+anchored_set_variable.cc
+    61	
+    62	void AnchoredSetVariable::set(const std::string &key,
+    63	    const std::string &value, size_t offset) {
+    64	    VariableValue *var = new VariableValue(&m_name, &key, &value);
+    65	    var->addOrigin(value.size(), offset);
+    66	    emplace(key, var);
+    67	}
+    68	
+    69	
+    70	void AnchoredSetVariable::resolve(
+    71	    std::vector<const VariableValue *> *l) const {
+    72	    for (const auto& x : *this) {
+    73	        l->insert(l->begin(), new VariableValue(x.second));
+    74	    }
+    75	}
+    76	
+    77	
+    78	void AnchoredSetVariable::resolve(
+    79	    std::vector<const VariableValue *> *l) {
+    80	    static_cast<const AnchoredSetVariable&>(*this).resolve(l);
+    81	}
+    82	
+    83	
+    84	void AnchoredSetVariable::resolve(
+    85	    std::vector<const VariableValue *> *l,
+    86	    const variables::KeyExclusions &ke) const {
+    87	    for (const auto& x : *this) {
+    88	        if (!ke.toOmit(x.first)) {
+    89	            l->insert(l->begin(), new VariableValue(x.second));
+    90	        } else {
+    91	            ms_dbg_a(m_transaction, 7, "Excluding key: " + x.first
+    92	                + " from target value.");
+    93	        }
+    94	    }
+    95	}
+rules_set.cc
+   106	}
+   107	
+   108	std::string RulesSet::getParserError() {
+   109	    return static_cast<const RulesSet&>(*this).getParserError();
+   110	}
+   111	
+   112	void RulesSet::cleanMatchedVars(Transaction *trans) {
+   113	    ms_dbg_a(trans, 9, "Matched vars cleaned.");
+   114	    // cppcheck-suppress ctunullpointer
+   115	    trans->m_variableMatchedVar.unset();
+   116	    trans->m_variableMatchedVars.unset();
+   117	    trans->m_variableMatchedVarName.unset();
+   118	    trans->m_variableMatchedVarsNames.unset();
+   119	}
+   120	
+   121	int RulesSet::evaluate(int phase, Transaction *t) {
+   122	    if (phase >= modsecurity::Phases::NUMBER_OF_PHASES) {
+anchored_set_variable.h
+25:#include <unordered_map>
+71:class AnchoredSetVariable : public std::unordered_multimap<std::string,

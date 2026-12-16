@@ -1,0 +1,21 @@
+before cases 54 equal 27
+space-marigold native-retained {'append': '', 'p4': ''} rust-retained {'append': 'marigold', 'p4': 'marigold'} native-ids [979001, 979002, 979300, 979310, 979500] rust-ids [979001, 979002, 979300, 979310, 979400, 979420, 979500]
+tab-marigold native-retained {'append': '', 'p4': ''} rust-retained {'append': 'marigold', 'p4': 'marigold'} native-ids [979001, 979002, 979300, 979310, 979500] rust-ids [979001, 979002, 979300, 979310, 979400, 979420, 979500]
+trailing-space-marigold native-retained {'append': '', 'p4': ''} rust-retained {'append': 'marigold', 'p4': 'marigold'} native-ids [979001, 979002, 979300, 979310, 979500] rust-ids [979001, 979002, 979300, 979310, 979400, 979420, 979500]
+violet-saffron-marigold native-retained {'append': 'marigold', 'p4': 'marigold'} rust-retained {'append': '', 'p4': ''} native-ids [979001, 979002, 979300, 979310, 979400, 979420, 979500] rust-ids [979001, 979002, 979300, 979310, 979500]
+saffron-violet-marigold native-retained {'append': '', 'p4': ''} rust-retained {'append': 'marigold', 'p4': 'marigold'} native-ids [979001, 979002, 979300, 979310, 979500] rust-ids [979001, 979002, 979300, 979310, 979400, 979420, 979500]
+saffron-empty-marigold native-retained {'append': '', 'p4': ''} rust-retained {'append': 'marigold', 'p4': 'marigold'} native-ids [979001, 979002, 979300, 979310, 979500] rust-ids [979001, 979002, 979300, 979310, 979400, 979420, 979500]
+empty-saffron-marigold native-retained {'append': 'marigold', 'p4': 'marigold'} rust-retained {'append': '', 'p4': ''} native-ids [979001, 979002, 979300, 979310, 979400, 979420, 979500] rust-ids [979001, 979002, 979300, 979310, 979500]
+saffron-indigo-marigold native-retained {'append': '', 'p4': ''} rust-retained {'append': 'marigold', 'p4': 'marigold'} native-ids [979001, 979002, 979300, 979310, 979500] rust-ids [979001, 979002, 979300, 979310, 979400, 979420, 979500]
+indigo-saffron-marigold native-retained {'append': 'marigold', 'p4': 'marigold'} rust-retained {'append': '', 'p4': ''} native-ids [979001, 979002, 979300, 979310, 979400, 979420, 979500] rust-ids [979001, 979002, 979300, 979310, 979500]
+exact cases 54 equal 27
+space-marigold native-retained {'append': '', 'p4': ''} rust-retained {'append': 'marigold', 'p4': 'marigold'} native-ids [979001, 979002, 979300, 979310, 979500] rust-ids [979001, 979002, 979300, 979310, 979500]
+tab-marigold native-retained {'append': '', 'p4': ''} rust-retained {'append': 'marigold', 'p4': 'marigold'} native-ids [979001, 979002, 979300, 979310, 979500] rust-ids [979001, 979002, 979300, 979310, 979500]
+trailing-space-marigold native-retained {'append': '', 'p4': ''} rust-retained {'append': 'marigold', 'p4': 'marigold'} native-ids [979001, 979002, 979300, 979310, 979500] rust-ids [979001, 979002, 979300, 979310, 979500]
+violet-saffron-marigold native-retained {'append': 'marigold', 'p4': 'marigold'} rust-retained {'append': '', 'p4': ''} native-ids [979001, 979002, 979300, 979310, 979400, 979420, 979500] rust-ids [979001, 979002, 979300, 979310, 979500]
+saffron-violet-marigold native-retained {'append': '', 'p4': ''} rust-retained {'append': 'marigold', 'p4': 'marigold'} native-ids [979001, 979002, 979300, 979310, 979500] rust-ids [979001, 979002, 979300, 979310, 979500]
+saffron-empty-marigold native-retained {'append': '', 'p4': ''} rust-retained {'append': 'marigold', 'p4': 'marigold'} native-ids [979001, 979002, 979300, 979310, 979500] rust-ids [979001, 979002, 979300, 979310, 979500]
+empty-saffron-marigold native-retained {'append': 'marigold', 'p4': 'marigold'} rust-retained {'append': '', 'p4': ''} native-ids [979001, 979002, 979300, 979310, 979400, 979420, 979500] rust-ids [979001, 979002, 979300, 979310, 979500]
+saffron-indigo-marigold native-retained {'append': '', 'p4': ''} rust-retained {'append': 'marigold', 'p4': 'marigold'} native-ids [979001, 979002, 979300, 979310, 979500] rust-ids [979001, 979002, 979300, 979310, 979500]
+indigo-saffron-marigold native-retained {'append': 'marigold', 'p4': 'marigold'} rust-retained {'append': '', 'p4': ''} native-ids [979001, 979002, 979300, 979310, 979400, 979420, 979500] rust-ids [979001, 979002, 979300, 979310, 979500]
+fixed cases 54 equal 54
