@@ -451,7 +451,7 @@ impl TransactionState {
                 rest = &after[end + 1..];
                 continue;
             }
-            if selector.starts_with(b"RULE:") {
+            if selector.starts_with(b"RULE:") && selector.len() > b"RULE:".len() {
                 // Unknown members within the recognized RULE family have
                 // native's empty-value behavior. Do not relax unknown families.
                 rest = &after[end + 1..];
@@ -1408,7 +1408,7 @@ impl TransactionState {
                 || selector.eq_ignore_ascii_case(b"RULE:logdata")
             {
                 // Current-rule metadata selectors are case-sensitive.
-            } else if selector.starts_with(b"RULE:") {
+            } else if selector.starts_with(b"RULE:") && selector.len() > b"RULE:".len() {
                 // ModSecurity expands an unrecognized member of the RULE
                 // family as an empty value. Keep this scoped to that family:
                 // unknown macro families (and malformed references) remain
