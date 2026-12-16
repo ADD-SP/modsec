@@ -1411,6 +1411,7 @@ pub(super) fn request_headers(
                     )?;
                     let mut matched = false;
                     let mut has_candidate = false;
+                    let mut last_nonmatching_candidate = None;
                     // Snapshot candidates so setvar mutations cannot alter which names this pass visits.
                     let candidates: Vec<_> = state
                         .entries()
@@ -1459,6 +1460,13 @@ pub(super) fn request_headers(
                             if current {
                                 tx_regex_matches
                                     .push((subject.to_vec(), format!("TX:{name}").into_bytes()));
+                            } else {
+                                // A successful negated selector still has a concrete
+                                // selected variable to report. Preserve the last
+                                // candidate in iteration order, matching the selected
+                                // collection evaluator's final-candidate context.
+                                last_nonmatching_candidate =
+                                    Some((subject.to_vec(), format!("TX:{name}").into_bytes()));
                             }
                         }
                     }
@@ -1471,7 +1479,14 @@ pub(super) fn request_headers(
                     } else {
                         crate::operators::negate(matched, *negated)
                     };
-                    (yes, tx_regex_matches.first().cloned())
+                    (
+                        yes,
+                        tx_regex_matches.first().cloned().or_else(|| {
+                            (*negated && yes)
+                                .then_some(last_nonmatching_candidate)
+                                .flatten()
+                        }),
+                    )
                 }
                 RuleCondition::TxCount {
                     name,

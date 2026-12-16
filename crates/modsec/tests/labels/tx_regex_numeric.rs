@@ -252,6 +252,34 @@ fn regex_selected_tx_bad_operand_macro_is_an_error() {
 }
 
 #[test]
+fn negated_regex_selected_tx_retains_the_last_candidate_match_context() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9270,phase:1,pass,nolog,setvar:TX.fruit_apple=APPLE,setvar:TX.fruit_pear=PEAR\"\n",
+            "SecRule TX:/^fruit_/ \"!@streq MANGOSTEEN\" \"id:9271,phase:1,pass,log,msg:'selected',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.witness=%{MATCHED_VAR_NAME}\"\n",
+            "SecRule TX:witness \"@streq TX:fruit_pear\" \"id:9272,phase:1,pass,log,msg:'later witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("TX:fruit_pear|PEAR")
+    );
+    assert_eq!(
+        tx.tx_get("witness").unwrap(),
+        Some(b"TX:fruit_pear".as_slice())
+    );
+    assert_eq!(
+        tx.messages()[1].logdata.as_deref(),
+        Some("TX:witness|TX:fruit_pear")
+    );
+}
+
+#[test]
 fn pattern_selected_empty_tx_member_is_distinct_from_absent_selector() {
     let empty = Engine
         .load("SecRuleEngine On\nSecRule TX:/^fruit_empty$/ \"@streq %{TX.not_present}\" \"id:9268,phase:1,deny,status:427\"\n")
