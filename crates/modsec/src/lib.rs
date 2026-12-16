@@ -1012,7 +1012,7 @@ pub struct TxAssignment<'a> {
     /// Rule evaluation phase (1–5).
     pub phase: u8,
     /// Numeric rule ID, when present.
-    pub rule_id: RuleId,
+    pub rule_id: Option<RuleId>,
     /// Normalized, lowercase TX name without its `TX.` prefix.
     pub name: &'a str,
     /// Newly assigned value, borrowed only during callback.
@@ -1027,7 +1027,7 @@ pub struct ChainTxAssignment<'a> {
     /// Evaluation phase (1–5).
     pub phase: u8,
     /// Top-level rule that owns the chain.
-    pub rule_id: RuleId,
+    pub rule_id: Option<RuleId>,
     /// Zero-based source position of the member (starter is zero).
     pub member_position: usize,
     /// Normalized lowercase TX name without prefix.

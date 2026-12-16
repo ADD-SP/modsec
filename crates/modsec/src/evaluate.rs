@@ -2025,7 +2025,7 @@ pub(super) fn request_headers(
                         let event = crate::ChainTxAssignment {
                             transaction_id,
                             phase,
-                            rule_id: member_id,
+                            rule_id: Some(member_id),
                             member_position,
                             name: &name,
                             value,
@@ -2037,7 +2037,7 @@ pub(super) fn request_headers(
                                 observer.on_tx_assignment(crate::TxAssignment {
                                     transaction_id,
                                     phase,
-                                    rule_id: member_id,
+                                    rule_id: Some(member_id),
                                     name: &name,
                                     value,
                                 })
@@ -2902,7 +2902,7 @@ pub(super) fn request_headers(
                                 let event = crate::TxAssignment {
                                     transaction_id,
                                     phase,
-                                    rule_id: rule.id,
+                                    rule_id: Some(rule.id),
                                     name: &normalized,
                                     value,
                                 };
