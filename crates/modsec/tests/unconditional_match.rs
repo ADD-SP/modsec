@@ -100,3 +100,29 @@ fn no_match_is_a_supported_constant_false_operator() {
         assert_eq!(tx.process_request_headers().unwrap(), expected);
     }
 }
+
+#[test]
+fn no_match_controls_pass_log_labels_and_multiple_values() {
+    let headers = [
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"apple",
+        },
+    ];
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@noMatch pear\" \"id:907,phase:1,pass,log,msg:'negative fruit'\"\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"!@noMatch pear\" \"id:908,phase:1,pass,log,msg:'positive fruit'\"\n"
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let messages = tx.messages();
+    assert_eq!(messages.len(), 1);
+    assert_eq!(messages[0].rule_id, 908);
+    assert_eq!(messages[0].message.as_deref(), Some("positive fruit"));
+    assert!(!messages.iter().any(|message| message.rule_id == 907));
+}

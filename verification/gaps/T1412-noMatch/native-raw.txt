@@ -1,0 +1,6 @@
+LOAD 1 RULE SecRule REQUEST_HEADERS:X-Fruit "@noMatch" "id:141201,phase:1,pass,log,msg:'pear canonical'"
+LOAD 1 RULE SecRule REQUEST_HEADERS:X-Fruit "@NoMaTcH pear" "id:141202,phase:1,pass,log,msg:'pear mixed argument'"
+LOAD 1 RULE SecRule REQUEST_HEADERS:X-Fruit "!@noMatch pear" "id:141203,phase:1,pass,log,msg:'pear negated'"
+LOAD 1 RULE SecRule REQUEST_HEADERS:X-Fruit "@noMatch pear" "id:141204,phase:1,pass,log,msg:'apple ordinary'"
+LOAD 1 RULE SecRule REQUEST_HEADERS:X-Fruit "@noMatch" "id:141205,phase:1,pass,log,msg:'apple noarg'"
+LOAD 1 RULE SecRule REQUEST_HEADERS:X-Fruit "@noSuchOperator pear" "id:141206,phase:1,pass,log"
