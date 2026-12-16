@@ -104,19 +104,19 @@ pub(crate) fn parse_terminal_message(
         return Ok(None);
     }
     let label = &value[1..];
-    // The observed terminal form is one unquoted label token. Keep recovery
-    // narrower than the ordinary quoted action grammar: Unicode letters,
-    // numbers, and symbols are data, while whitespace, punctuation, and
-    // controls can denote a missing action separator or a malformed list.
-    // This accepts both measured ASCII and non-ASCII labels without treating
-    // arbitrary trailing action text as message content.
-    if label.trim().is_empty()
+    // Treat recovery as a single plain token, not arbitrary free text: every
+    // scalar must be a letter/number or a non-ASCII graphic scalar. ASCII
+    // punctuation is deliberately excluded because it commonly separates or
+    // corrupts action syntax. The non-ASCII graphic branch accommodates the
+    // measured CJK, Cyrillic and symbol-label classes without enumerating
+    // Unicode blocks. Whitespace and controls are never token constituents.
+    if label.is_empty()
         || !label.chars().all(|ch| {
             ch.is_alphanumeric()
-                || matches!(
-                    ch,
-                    '\u{1F300}'..='\u{1FAFF}' | '\u{2600}'..='\u{27BF}'
-                )
+                || (!ch.is_ascii()
+                    && !ch.is_whitespace()
+                    && !ch.is_control()
+                    && !ch.is_ascii_punctuation())
         })
     {
         return Ok(None);
@@ -195,6 +195,24 @@ msg:'piña";
 
     #[test]
     fn terminal_message_recovery_is_limited_to_a_final_unquoted_label_token() {
+        for label in [
+            "AbC7",
+            "Z9x2",
+            "17",
+            "204",
+            "梨",
+            "桃",
+            "манго",
+            "банан",
+            "🍐",
+            "🍒",
+            "A🍐",
+            "桃🍒",
+        ] {
+            let source = format!("id:98641,phase:1,pass,log,msg:'{label}");
+            let parsed = parse_terminal_message(&source).unwrap();
+            assert!(parsed.is_some(), "measured plain token {label:?}");
+        }
         let parsed = parse_terminal_message("id:98641,phase:1,pass,log,msg:'🥝李").unwrap();
         let (actions, message) = parsed.expect("terminal metadata form");
         assert_eq!(
@@ -205,6 +223,10 @@ msg:'piña";
         for other in [
             "id:1,phase:1,pass,msg:'ordinary label",
             "id:1,phase:1,pass,msg:'label!",
+            "id:1,phase:1,pass,msg:'label?",
+            "id:1,phase:1,pass,msg:'label;",
+            "id:1,phase:1,pass,msg:'label%",
+            "id:1,phase:1,pass,msg:'label ",
             "id:1,phase:1,pass,msg:'label:tag",
             "id:1,phase:1,pass,msg:'label-continued",
             "id:1,phase:1,pass,msg:'label',logdata:'trailing",

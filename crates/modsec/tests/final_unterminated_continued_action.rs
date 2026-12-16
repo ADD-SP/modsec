@@ -128,12 +128,26 @@ fn continued_unterminated_action_does_not_accept_an_unknown_action() {
 
 #[test]
 fn terminal_unmatched_msg_label_preserves_native_eof_effect_for_memory_and_file_sources() {
-    for (newline, label) in [
-        ("\n", "kiwi"),
-        ("\r\n", "kiwi"),
-        ("\n", "🥝李"),
-        ("\r\n", "🥝李"),
-    ] {
+    let labels = [
+        "kiwi",
+        "🥝李",
+        "AbC7",
+        "Z9x2",
+        "17",
+        "204",
+        "梨",
+        "桃",
+        "манго",
+        "банан",
+        "🍐",
+        "🍒",
+        "A🍐",
+        "桃🍒",
+    ];
+    for (newline, label) in ["\n", "\r\n"]
+        .into_iter()
+        .flat_map(|newline| labels.into_iter().map(move |label| (newline, label)))
+    {
         let source = format!(
             "SecRuleEngine On{newline}SecRule REQUEST_METHOD \"@streq GET\" \"id:98641,phase:1,pass,log,msg:'{label}\""
         );
