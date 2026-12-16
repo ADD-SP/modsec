@@ -192,12 +192,16 @@ fn json_no_files_cap_sets_body_error_without_failing_the_processor() {
             .iter()
             .map(|message| message.rule_id)
             .collect();
-        (outcome, tx.request_body_error(), tx.request_body_processor_error(), ids)
+        (
+            outcome,
+            tx.request_body_error(),
+            tx.request_body_processor_error(),
+            ids,
+        )
     };
 
     // Both bodies are valid JSON; the first is exactly one byte over the cap.
-    let (over_outcome, over_error, over_processor, over_ids) =
-        run(br#"{"fruit":"peach"}"#, b"17");
+    let (over_outcome, over_error, over_processor, over_ids) = run(br#"{"fruit":"peach"}"#, b"17");
     assert_eq!(over_outcome, Outcome::Continue);
     assert!(over_error);
     assert_eq!(over_processor, None);
@@ -206,8 +210,7 @@ fn json_no_files_cap_sets_body_error_without_failing_the_processor() {
     assert!(!over_ids.contains(&982742), "{over_ids:?}");
     assert!(!over_ids.contains(&982744), "{over_ids:?}");
 
-    let (control_outcome, control_error, control_processor, control_ids) =
-        run(br#"{"x":1}"#, b"7");
+    let (control_outcome, control_error, control_processor, control_ids) = run(br#"{"x":1}"#, b"7");
     assert_eq!(control_outcome, Outcome::Continue);
     assert!(!control_error);
     assert_eq!(control_processor, Some(false));
