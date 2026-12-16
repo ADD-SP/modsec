@@ -89,3 +89,22 @@ fn does_not_serialize_request_header_intervention() {
         None
     );
 }
+
+#[test]
+fn omitted_audit_configuration_has_no_serializable_record() {
+    // Audit is disabled by default; serialization must honor that decision.
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.audit_decision(), Some(false));
+    assert_eq!(
+        tx.serialize_audit_text(AuditTextContext {
+            transaction_id: "tx-no-audit",
+            boundary: "fruit",
+            timestamp: "20261216-120000",
+        })
+        .unwrap(),
+        None
+    );
+}
