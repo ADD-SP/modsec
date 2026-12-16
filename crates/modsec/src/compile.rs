@@ -1919,13 +1919,7 @@ pub(super) fn compile(
                     let count_operator = match operator {
                         MethodOperator::Numeric(_) => operator,
                         MethodOperator::String(
-                            crate::StringOperator::Streq
-                            | crate::StringOperator::Contains
-                            | crate::StringOperator::ContainsWord
-                            | crate::StringOperator::Strmatch
-                            | crate::StringOperator::Within
-                            | crate::StringOperator::BeginsWith
-                            | crate::StringOperator::EndsWith,
+                            crate::StringOperator::Streq | crate::StringOperator::Contains,
                         ) if family.starts_with("REQUEST_HEADERS")
                             || is_plain_string_count_family(family) =>
                         {
