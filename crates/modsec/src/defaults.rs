@@ -181,11 +181,10 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
                 if !target
                     .get(..3)
                     .is_some_and(|p| p.eq_ignore_ascii_case("TX."))
-                    || expression.contains("%{")
                 {
                     return Err(unsupported_err(
                         a.span.start,
-                        "only literal scalar TX setvar is supported in SecDefaultAction",
+                        "only transaction-local TX setvar is supported in SecDefaultAction",
                     ));
                 }
                 if !expression.contains('=') && !expression.starts_with('!') {

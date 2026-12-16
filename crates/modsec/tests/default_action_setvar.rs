@@ -91,10 +91,35 @@ fn phase_two_default_runs_only_when_phase_two_rule_matches() {
 }
 
 #[test]
-fn default_setvar_rejects_unsupported_targets_and_macro_values() {
-    for action in ["setvar:IP.fruit=apple", "setvar:TX.fruit=%{REQUEST_METHOD}"] {
-        let rules = format!("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,{action}\"\n");
-        assert!(Engine.load(&rules).is_err(), "{action}");
+fn default_setvar_supports_runtime_macro_values_and_rejects_unsupported_targets() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+
+        "SecDefaultAction \"phase:1,pass,nolog,setvar:TX.copy=%{TX.seed}\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:83031,phase:1,pass,nolog,setvar:TX.seed=pear\"\n",
+        "SecRule TX:copy \"@streq pear\" \"id:83032,phase:1,deny,status:432,log,msg:'observed %{TX.copy}'\"\n",
+    )).unwrap();
+    let mut hit = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        hit.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 432,
+            rule_id: 83032
+        }
+    );
+    assert_eq!(hit.tx_get("TX.copy").unwrap(), Some(&b"pear"[..]));
+    assert!(
+        hit.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("observed pear"))
+    );
+    let mut miss = rules.transaction(Request::new("GET"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(miss.tx_get("TX.copy").unwrap(), None);
+
+    for action in ["setvar:IP.fruit=apple", "setvar:TX.fruit"] {
+        let source = format!("SecRuleEngine On\nSecDefaultAction \"phase:1,pass,{action}\"\n");
+        assert!(Engine.load(&source).is_err(), "{action}");
     }
 }
 
