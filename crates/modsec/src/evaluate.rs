@@ -384,6 +384,13 @@ pub(super) fn request_headers(
                             parameter.as_bytes(),
                             Some(request.method()),
                             request,
+                            if matches!(operator, MethodOperator::String(_)) {
+                                matched
+                                    .as_ref()
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice()))
+                            } else {
+                                None
+                            },
                         )?)
                     } else {
                         None
@@ -1227,6 +1234,7 @@ pub(super) fn request_headers(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
+                        None,
                     )?;
                     match value {
                         None => (false, None),
@@ -1428,27 +1436,28 @@ pub(super) fn request_headers(
                     let count = state.lookup(reference)?.count.to_string();
                     let transformed =
                         apply_rule_transformations(count.as_bytes(), transformations, None)?;
-                    let matched = (transformed.into_owned(), format!("TX:{name}").into_bytes());
+                    let tx_match = (transformed.into_owned(), format!("TX:{name}").into_bytes());
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
+                        None,
                     )?;
                     let matched_result = match operator {
-                        MethodOperator::Numeric(op) => op.evaluate(&matched.0, &rhs),
-                        MethodOperator::String(op) => op.evaluate(&matched.0, &rhs),
+                        MethodOperator::Numeric(op) => op.evaluate(&tx_match.0, &rhs),
+                        MethodOperator::String(op) => op.evaluate(&tx_match.0, &rhs),
                         MethodOperator::Regex { regex, negated, .. } => {
                             // Negation belongs to the condition, just as for
                             // numeric and string operators below. Applying
                             // the operator flag here and again to `yes`
                             // inverted negated regex matches twice.
                             let _ = negated;
-                            regex.is_match(&matched.0)?
+                            regex.is_match(&tx_match.0)?
                         }
                         _ => false,
                     };
                     let yes = crate::operators::negate(matched_result, *negated);
-                    (yes, Some(matched))
+                    (yes, Some(tx_match))
                 }
                 RuleCondition::RequestCount {
                     selector,
@@ -1543,6 +1552,7 @@ pub(super) fn request_headers(
                         parameter.as_bytes(),
                         Some(request.method()),
                         request,
+                        None,
                     )?;
                     let mut matched = false;
                     for transformed in &rounds {
@@ -1596,6 +1606,7 @@ pub(super) fn request_headers(
                             parameter.as_bytes(),
                             Some(request.method()),
                             request,
+                            None,
                         )?
                     } else {
                         parameter.as_bytes().to_vec()

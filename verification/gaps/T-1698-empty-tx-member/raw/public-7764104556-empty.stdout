@@ -1,0 +1,35 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=2 error=""
+transaction=1 method=GET uri=/fruit version=1.1
+readback fresh key="" present=0 value="" count=0
+readback fresh key="fruit" present=0 value="" count=0
+readback fresh key="seed" present=0 value="" count=0
+processURI=1
+processRequestHeaders=1
+message order=1 id=916980 msg="candidate" data=""
+message order=2 id=916981 msg="continued" data=""
+readback after-request-headers key="" present=0 value="" count=0
+readback after-request-headers key="fruit" present=0 value="" count=0
+readback after-request-headers key="seed" present=0 value="" count=0
+transaction=2 method=POST uri=/fruit version=1.1
+readback fresh key="" present=0 value="" count=0
+readback fresh key="fruit" present=0 value="" count=0
+readback fresh key="seed" present=0 value="" count=0
+processURI=1
+processRequestHeaders=1
+message order=1 id=916980 msg="candidate" data=""
+message order=2 id=916981 msg="continued" data=""
+readback after-request-headers key="" present=0 value="" count=0
+readback after-request-headers key="fruit" present=0 value="" count=0
+readback after-request-headers key="seed" present=0 value="" count=0
+transaction=3 method=GET uri=/fruit version=1.1
+readback fresh key="" present=0 value="" count=0
+readback fresh key="fruit" present=0 value="" count=0
+readback fresh key="seed" present=0 value="" count=0
+processURI=1
+processRequestHeaders=1
+message order=1 id=916980 msg="candidate" data=""
+message order=2 id=916981 msg="continued" data=""
+readback after-request-headers key="" present=0 value="" count=0
+readback after-request-headers key="fruit" present=0 value="" count=0
+readback after-request-headers key="seed" present=0 value="" count=0

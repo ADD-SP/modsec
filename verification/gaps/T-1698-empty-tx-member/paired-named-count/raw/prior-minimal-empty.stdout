@@ -1,0 +1,37 @@
+load=ok
+transaction=1 method=GET uri=/fruit version=1.1
+readback fresh key="" error=InvalidName("")
+readback fresh key="TX." error=InvalidName("")
+readback fresh key="fruit" present=0 value=""
+readback fresh key="seed" present=0 value=""
+requestConstruction=ok no-separate-processURI-api
+processRequestHeaders=Err(State(InvalidName("")))
+message order=1 id=9101 msg="pear-before" data="pear-count"
+readback after-request-headers key="" error=InvalidName("")
+readback after-request-headers key="TX." error=InvalidName("")
+readback after-request-headers key="fruit" present=0 value=""
+readback after-request-headers key="seed" present=0 value=""
+transaction=2 method=POST uri=/fruit version=1.1
+readback fresh key="" error=InvalidName("")
+readback fresh key="TX." error=InvalidName("")
+readback fresh key="fruit" present=0 value=""
+readback fresh key="seed" present=0 value=""
+requestConstruction=ok no-separate-processURI-api
+processRequestHeaders=Err(State(InvalidName("")))
+message order=1 id=9101 msg="pear-before" data="pear-count"
+readback after-request-headers key="" error=InvalidName("")
+readback after-request-headers key="TX." error=InvalidName("")
+readback after-request-headers key="fruit" present=0 value=""
+readback after-request-headers key="seed" present=0 value=""
+transaction=3 method=GET uri=/fruit version=1.1
+readback fresh key="" error=InvalidName("")
+readback fresh key="TX." error=InvalidName("")
+readback fresh key="fruit" present=0 value=""
+readback fresh key="seed" present=0 value=""
+requestConstruction=ok no-separate-processURI-api
+processRequestHeaders=Err(State(InvalidName("")))
+message order=1 id=9101 msg="pear-before" data="pear-count"
+readback after-request-headers key="" error=InvalidName("")
+readback after-request-headers key="TX." error=InvalidName("")
+readback after-request-headers key="fruit" present=0 value=""
+readback after-request-headers key="seed" present=0 value=""

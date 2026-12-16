@@ -1,0 +1,1 @@
+PASS: every original native source, physical rule/input and raw evidence file remains byte-identical. SHA-256 checked each original regular file.
