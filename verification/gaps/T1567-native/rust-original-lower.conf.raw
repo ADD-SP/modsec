@@ -1,0 +1,240 @@
+LOAD accepted
+CASE pair
+INPUT "X-Req" "plum"
+INPUT "x-rEQ" "plum"
+INPUT "X-Basket" "plum"
+INPUT "x-bASKET" "plum"
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 976400 MSG "method-known-answer" DATA ""
+LOG 976401 MSG "candidate" DATA ""
+LOG 976402 MSG "summary hits=2 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET label=RESPONSE_HEADERS:x-bASKET val=plum" DATA ""
+LOG 976412 MSG "reader-2" DATA ""
+LOG 976421 MSG "later hits=2 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET label=RESPONSE_HEADERS:x-bASKET val=plum saved=plum savedname=RESPONSE_HEADERS:x-bASKET" DATA ""
+LOG 976422 MSG "logging hits=2 saved=plum savedname=RESPONSE_HEADERS:x-bASKET" DATA ""
+TX hits Some("2")
+TX trace Some("seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET")
+TX label Some("RESPONSE_HEADERS:x-bASKET")
+TX val Some("plum")
+TX saved Some("plum")
+TX savedname Some("RESPONSE_HEADERS:x-bASKET")
+TX name None
+TX value None
+CASE triple
+INPUT "X-Req" "plum"
+INPUT "x-rEQ" "plum"
+INPUT "X-Peach" "plum"
+INPUT "X-Basket" "plum"
+INPUT "x-bASKET" "plum"
+INPUT "X-Peach" "plum"
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 976400 MSG "method-known-answer" DATA ""
+LOG 976401 MSG "candidate" DATA ""
+LOG 976402 MSG "summary hits=3 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Peach label=RESPONSE_HEADERS:X-Peach val=plum" DATA ""
+LOG 976413 MSG "reader-3" DATA ""
+LOG 976421 MSG "later hits=3 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Peach label=RESPONSE_HEADERS:X-Peach val=plum saved=plum savedname=RESPONSE_HEADERS:X-Peach" DATA ""
+LOG 976422 MSG "logging hits=3 saved=plum savedname=RESPONSE_HEADERS:X-Peach" DATA ""
+TX hits Some("3")
+TX trace Some("seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Peach")
+TX label Some("RESPONSE_HEADERS:X-Peach")
+TX val Some("plum")
+TX saved Some("plum")
+TX savedname Some("RESPONSE_HEADERS:X-Peach")
+TX name None
+TX value None
+CASE reverse
+INPUT "x-rEQ" "plum"
+INPUT "X-Req" "plum"
+INPUT "x-bASKET" "plum"
+INPUT "X-Basket" "plum"
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 976400 MSG "method-known-answer" DATA ""
+LOG 976401 MSG "candidate" DATA ""
+LOG 976402 MSG "summary hits=2 trace=seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket label=RESPONSE_HEADERS:X-Basket val=plum" DATA ""
+LOG 976412 MSG "reader-2" DATA ""
+LOG 976421 MSG "later hits=2 trace=seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket label=RESPONSE_HEADERS:X-Basket val=plum saved=plum savedname=RESPONSE_HEADERS:X-Basket" DATA ""
+LOG 976422 MSG "logging hits=2 saved=plum savedname=RESPONSE_HEADERS:X-Basket" DATA ""
+TX hits Some("2")
+TX trace Some("seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket")
+TX label Some("RESPONSE_HEADERS:X-Basket")
+TX val Some("plum")
+TX saved Some("plum")
+TX savedname Some("RESPONSE_HEADERS:X-Basket")
+TX name None
+TX value None
+CASE unique
+INPUT "X-Peach" "plum"
+INPUT "X-Peach" "plum"
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 976400 MSG "method-known-answer" DATA ""
+LOG 976401 MSG "candidate" DATA ""
+LOG 976402 MSG "summary hits=1 trace=seed/RESPONSE_HEADERS:X-Peach label=RESPONSE_HEADERS:X-Peach val=plum" DATA ""
+LOG 976411 MSG "reader-1" DATA ""
+LOG 976421 MSG "later hits=1 trace=seed/RESPONSE_HEADERS:X-Peach label=RESPONSE_HEADERS:X-Peach val=plum saved=plum savedname=RESPONSE_HEADERS:X-Peach" DATA ""
+LOG 976422 MSG "logging hits=1 saved=plum savedname=RESPONSE_HEADERS:X-Peach" DATA ""
+TX hits Some("1")
+TX trace Some("seed/RESPONSE_HEADERS:X-Peach")
+TX label Some("RESPONSE_HEADERS:X-Peach")
+TX val Some("plum")
+TX saved Some("plum")
+TX savedname Some("RESPONSE_HEADERS:X-Peach")
+TX name None
+TX value None
+CASE miss
+INPUT "X-Req" "fig"
+INPUT "X-Basket" "fig"
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 976400 MSG "method-known-answer" DATA ""
+LOG 976402 MSG "summary hits=0 trace=seed label=none val=none" DATA ""
+LOG 976410 MSG "reader-0" DATA ""
+LOG 976421 MSG "later hits=0 trace=seed label=none val=none saved=fig savedname=RESPONSE_HEADERS:X-Basket" DATA ""
+LOG 976422 MSG "logging hits=0 saved=fig savedname=RESPONSE_HEADERS:X-Basket" DATA ""
+TX hits Some("0")
+TX trace Some("seed")
+TX label Some("none")
+TX val Some("none")
+TX saved Some("fig")
+TX savedname Some("RESPONSE_HEADERS:X-Basket")
+TX name None
+TX value None
+CASE transform
+INPUT "X-Req" "PLUM"
+INPUT "x-rEQ" "plum"
+INPUT "X-Basket" "PLUM"
+INPUT "x-bASKET" "plum"
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 976400 MSG "method-known-answer" DATA ""
+LOG 976401 MSG "candidate" DATA ""
+LOG 976402 MSG "summary hits=2 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET label=RESPONSE_HEADERS:x-bASKET val=plum" DATA ""
+LOG 976412 MSG "reader-2" DATA ""
+LOG 976421 MSG "later hits=2 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET label=RESPONSE_HEADERS:x-bASKET val=plum saved=plum savedname=RESPONSE_HEADERS:x-bASKET" DATA ""
+LOG 976422 MSG "logging hits=2 saved=plum savedname=RESPONSE_HEADERS:x-bASKET" DATA ""
+TX hits Some("2")
+TX trace Some("seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET")
+TX label Some("RESPONSE_HEADERS:x-bASKET")
+TX val Some("plum")
+TX saved Some("plum")
+TX savedname Some("RESPONSE_HEADERS:x-bASKET")
+TX name None
+TX value None
+CASE distinct
+INPUT "X-Req" "plum"
+INPUT "X-Peach" "fig"
+INPUT "X-Basket" "fig"
+INPUT "X-Peach" "plum"
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 976400 MSG "method-known-answer" DATA ""
+LOG 976401 MSG "candidate" DATA ""
+LOG 976402 MSG "summary hits=1 trace=seed/RESPONSE_HEADERS:X-Peach label=RESPONSE_HEADERS:X-Peach val=plum" DATA ""
+LOG 976411 MSG "reader-1" DATA ""
+LOG 976421 MSG "later hits=1 trace=seed/RESPONSE_HEADERS:X-Peach label=RESPONSE_HEADERS:X-Peach val=plum saved=plum savedname=RESPONSE_HEADERS:X-Peach" DATA ""
+LOG 976422 MSG "logging hits=1 saved=plum savedname=RESPONSE_HEADERS:X-Peach" DATA ""
+TX hits Some("1")
+TX trace Some("seed/RESPONSE_HEADERS:X-Peach")
+TX label Some("RESPONSE_HEADERS:X-Peach")
+TX val Some("plum")
+TX saved Some("plum")
+TX savedname Some("RESPONSE_HEADERS:X-Peach")
+TX name None
+TX value None
+CASE interleaved
+INPUT "X-Req" "plum"
+INPUT "X-Peach" "plum"
+INPUT "x-rEQ" "plum"
+INPUT "X-Basket" "plum"
+INPUT "X-Peach" "plum"
+INPUT "x-bASKET" "plum"
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 976400 MSG "method-known-answer" DATA ""
+LOG 976401 MSG "candidate" DATA ""
+LOG 976402 MSG "summary hits=3 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:X-Peach/RESPONSE_HEADERS:x-bASKET label=RESPONSE_HEADERS:x-bASKET val=plum" DATA ""
+LOG 976413 MSG "reader-3" DATA ""
+LOG 976421 MSG "later hits=3 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:X-Peach/RESPONSE_HEADERS:x-bASKET label=RESPONSE_HEADERS:x-bASKET val=plum saved=plum savedname=RESPONSE_HEADERS:x-bASKET" DATA ""
+LOG 976422 MSG "logging hits=3 saved=plum savedname=RESPONSE_HEADERS:x-bASKET" DATA ""
+TX hits Some("3")
+TX trace Some("seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:X-Peach/RESPONSE_HEADERS:x-bASKET")
+TX label Some("RESPONSE_HEADERS:x-bASKET")
+TX val Some("plum")
+TX saved Some("plum")
+TX savedname Some("RESPONSE_HEADERS:x-bASKET")
+TX name None
+TX value None
+CASE retention
+INPUT "X-Req" "plum"
+INPUT "x-rEQ" "fig"
+INPUT "X-Basket" "plum"
+INPUT "x-bASKET" "fig"
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 976400 MSG "method-known-answer" DATA ""
+LOG 976401 MSG "candidate" DATA ""
+LOG 976402 MSG "summary hits=1 trace=seed/RESPONSE_HEADERS:X-Basket label=RESPONSE_HEADERS:X-Basket val=plum" DATA ""
+LOG 976411 MSG "reader-1" DATA ""
+LOG 976421 MSG "later hits=1 trace=seed/RESPONSE_HEADERS:X-Basket label=RESPONSE_HEADERS:X-Basket val=plum saved=fig savedname=RESPONSE_HEADERS:x-bASKET" DATA ""
+LOG 976422 MSG "logging hits=1 saved=fig savedname=RESPONSE_HEADERS:x-bASKET" DATA ""
+TX hits Some("1")
+TX trace Some("seed/RESPONSE_HEADERS:X-Basket")
+TX label Some("RESPONSE_HEADERS:X-Basket")
+TX val Some("plum")
+TX saved Some("fig")
+TX savedname Some("RESPONSE_HEADERS:x-bASKET")
+TX name None
+TX value None
+CASE fresh
+INPUT "X-Req" "plum"
+INPUT "x-rEQ" "plum"
+INPUT "X-Basket" "plum"
+INPUT "x-bASKET" "plum"
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 976400 MSG "method-known-answer" DATA ""
+LOG 976401 MSG "candidate" DATA ""
+LOG 976402 MSG "summary hits=2 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET label=RESPONSE_HEADERS:x-bASKET val=plum" DATA ""
+LOG 976412 MSG "reader-2" DATA ""
+LOG 976421 MSG "later hits=2 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET label=RESPONSE_HEADERS:x-bASKET val=plum saved=plum savedname=RESPONSE_HEADERS:x-bASKET" DATA ""
+LOG 976422 MSG "logging hits=2 saved=plum savedname=RESPONSE_HEADERS:x-bASKET" DATA ""
+TX hits Some("2")
+TX trace Some("seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET")
+TX label Some("RESPONSE_HEADERS:x-bASKET")
+TX val Some("plum")
+TX saved Some("plum")
+TX savedname Some("RESPONSE_HEADERS:x-bASKET")
+TX name None
+TX value None

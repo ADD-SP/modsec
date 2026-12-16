@@ -1,0 +1,23 @@
+LOAD accepted
+CASE isolated
+INPUT "X-Req" "plum"
+INPUT "x-rEQ" "plum"
+INPUT "X-Basket" "plum"
+INPUT "X-Peach" "plum"
+INPUT "x-bASKET" "plum"
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+LOG 976400 MSG "method-known-answer" DATA ""
+LOG 976401 MSG "candidate" DATA ""
+LOG 976402 MSG "summary hits=3 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Peach label=RESPONSE_HEADERS:X-Peach val=plum" DATA ""
+TX hits Some("3")
+TX trace Some("seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Peach")
+TX label Some("RESPONSE_HEADERS:X-Peach")
+TX val Some("plum")
+TX saved None
+TX savedname None
+TX name None
+TX value None

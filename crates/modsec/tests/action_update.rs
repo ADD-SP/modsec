@@ -497,3 +497,293 @@ fn transformed_match_is_retained_and_its_label_is_consumable_downstream() {
         Some("downstream fruit")
     );
 }
+
+#[test]
+fn measured_omitted_update_has_event_data_but_rule_logdata_readback_is_present_empty() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-split-first-last.conf"
+        ))
+        .unwrap();
+
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages()[0].rule_id, 42400);
+        assert_eq!(
+            tx.messages()[0].logdata.as_deref(),
+            Some(format!("last={method}").as_str())
+        );
+        assert_eq!(tx.tx_get("captured").unwrap(), Some(b"".as_slice()));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>(),
+            [42400, 42402, 42403, 42407, 42408]
+        );
+        assert_eq!(
+            tx.tx_get("adjacent").unwrap(),
+            Some(format!("adjacent={method}").as_bytes())
+        );
+        assert_eq!(
+            tx.messages()[4].logdata.as_deref(),
+            Some(format!("read=adjacent={method}").as_str())
+        );
+    }
+
+    let mut unmatched = rules.transaction(Request::new("PUT"));
+    unmatched.process_request_headers().unwrap();
+    assert_eq!(
+        unmatched
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [42401, 42407, 42408]
+    );
+    assert_eq!(unmatched.tx_get("captured").unwrap(), None);
+
+    let mut fresh = rules.transaction(Request::new("GET"));
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.tx_get("captured").unwrap(), Some(b"".as_slice()));
+}
+
+#[test]
+fn measured_logdata_update_order_and_target_controls_match_native_fixtures() {
+    let fixtures = [
+        (
+            include_str!(
+                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-pre-first-last.conf"
+            ),
+            Some("last=GET"),
+            Some(b"".as_slice()),
+        ),
+        (
+            include_str!(
+                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-pre-last-first.conf"
+            ),
+            Some("first=GET"),
+            Some(b"".as_slice()),
+        ),
+        (
+            include_str!(
+                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-post-first-last.conf"
+            ),
+            Some("last=GET"),
+            Some(b"".as_slice()),
+        ),
+        (
+            include_str!(
+                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-post-last-first.conf"
+            ),
+            Some("first=GET"),
+            Some(b"".as_slice()),
+        ),
+        (
+            include_str!(
+                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/omitted-split-last-first.conf"
+            ),
+            Some("first=GET"),
+            Some(b"".as_slice()),
+        ),
+        (
+            include_str!(
+                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/declared-pre-first-last.conf"
+            ),
+            Some("declared=GET"),
+            Some(b"declared=GET".as_slice()),
+        ),
+        (
+            include_str!(
+                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/declared-split-last-first.conf"
+            ),
+            Some("declared=GET"),
+            Some(b"declared=GET".as_slice()),
+        ),
+        (
+            include_str!(
+                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/missing-update-target.conf"
+            ),
+            None,
+            Some(b"".as_slice()),
+        ),
+        (
+            include_str!(
+                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/absent-target.conf"
+            ),
+            None,
+            None,
+        ),
+        (
+            include_str!(
+                "../../../verification/gaps/UPDATE-LOGDATA-001/matrix/fixtures/unmatched-target.conf"
+            ),
+            None,
+            None,
+        ),
+    ];
+
+    for (source, expected_event, expected_capture) in fixtures {
+        let rules = Engine.load(source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .find(|message| message.rule_id == 42400)
+                .and_then(|message| message.logdata.as_deref()),
+            expected_event
+        );
+        assert_eq!(tx.tx_get("captured").unwrap(), expected_capture);
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter(|message| matches!(message.rule_id, 42401..=42406))
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>(),
+            match (expected_event, expected_capture) {
+                (None, None) => vec![42401],
+                (Some("declared=GET"), _) => vec![42402, 42406],
+                (Some(""), _) => vec![42402, 42403],
+                (Some(_), _) | (None, Some(_)) => vec![42402, 42403],
+            }
+        );
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter(|message| matches!(message.rule_id, 42407..=42408))
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>(),
+            [42407, 42408]
+        );
+    }
+}
+
+#[test]
+fn updated_runtime_message_does_not_become_rule_msg_metadata() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/UPDATE-MSG-001.conf"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("HEAD"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| (
+                message.rule_id,
+                message.message.as_deref(),
+                message.logdata.as_deref()
+            ))
+            .collect::<Vec<_>>(),
+        [
+            (86700, Some("guava-message=HEAD"), None),
+            (86701, Some("note-present"), Some("note=[]")),
+            (86702, Some("note-empty"), None),
+        ]
+    );
+}
+
+#[test]
+fn nolog_updated_message_is_not_an_event_but_rule_readback_is_still_empty() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/UPDATE-MSG-001-nolog.conf"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("HEAD"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| (message.rule_id, message.message.as_deref()))
+            .collect::<Vec<_>>(),
+        [(86701, Some("note-present")), (86702, Some("note-empty"))]
+    );
+}
+
+#[test]
+fn omitted_log_uses_default_logging_and_default_nolog_suppresses_update_event() {
+    for (source, expected) in [
+        (
+            include_str!("../../../verification/gaps/UPDATE-MSG-001-default.conf"),
+            vec![
+                (86700, Some("guava-message=HEAD")),
+                (86701, Some("note-present")),
+                (86702, Some("note-empty")),
+            ],
+        ),
+        (
+            include_str!("../../../verification/gaps/UPDATE-MSG-001-default-nolog.conf"),
+            vec![(86701, Some("note-present")), (86702, Some("note-empty"))],
+        ),
+    ] {
+        let rules = Engine.load(source).unwrap();
+        let mut tx = rules.transaction(Request::new("HEAD"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| (message.rule_id, message.message.as_deref()))
+                .collect::<Vec<_>>(),
+            expected
+        );
+    }
+}
+
+#[test]
+fn repeated_split_message_updates_are_last_write_wins_but_rule_msg_stays_declared() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/UPDATE-MSG-001-repeat-split.conf"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("HEAD"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| (
+                message.rule_id,
+                message.message.as_deref(),
+                message.logdata.as_deref()
+            ))
+            .collect::<Vec<_>>(),
+        [
+            (86710, Some("post-last=HEAD"), None),
+            (86711, Some("present"), Some("note=[]")),
+            (86712, Some("empty"), None),
+        ]
+    );
+}
+
+#[test]
+fn message_update_macro_and_split_order_are_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 86710 \"msg:'early=%{REQUEST_METHOD}'\"\n",
+            "SecRule REQUEST_METHOD \"@rx ^(GET|POST)$\" \"id:86710,phase:1,pass,log,setvar:tx.note=%{RULE:msg}\"\n",
+            "SecRuleUpdateActionById 86710 \"msg:'late=%{REQUEST_METHOD}'\"\n",
+        ))
+        .unwrap();
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()[0].message.as_deref(),
+            Some(format!("late={method}").as_str())
+        );
+        assert_eq!(tx.tx_get("note").unwrap(), Some(b"".as_slice()));
+    }
+    let mut miss = rules.transaction(Request::new("PATCH"));
+    miss.process_request_headers().unwrap();
+    assert!(miss.messages().is_empty());
+    assert_eq!(miss.tx_get("note").unwrap(), None);
+}

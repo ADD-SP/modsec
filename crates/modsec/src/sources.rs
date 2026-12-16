@@ -120,6 +120,14 @@ pub(super) fn load_with_receipt(path: &Path, capture: bool) -> Result<LoadedSour
 /// The root identity is diagnostic/include-relative metadata only; its contents
 /// are never opened or written.
 pub(super) fn load_memory_root(path: &Path, text: &str) -> Result<LoadedSources, SourceError> {
+    load_memory_root_with_receipt(path, text, false)
+}
+
+pub(super) fn load_memory_root_with_receipt(
+    path: &Path,
+    text: &str,
+    capture: bool,
+) -> Result<LoadedSources, SourceError> {
     let mut lines = Vec::new();
     let mut reads = Vec::new();
     let backing: std::sync::Arc<str> = std::sync::Arc::from(text);
@@ -185,7 +193,7 @@ pub(super) fn load_memory_root(path: &Path, text: &str) -> Result<LoadedSources,
                 &mut expanded,
                 &mut None,
                 &mut reads,
-                false,
+                capture,
             )?;
         } else {
             lines.push(SourceLine {

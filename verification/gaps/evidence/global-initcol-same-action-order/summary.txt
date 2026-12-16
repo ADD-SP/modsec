@@ -1,0 +1,13 @@
+12 configurations accepted; phase returns all 1; ordered declaration-order, combined absence and split seed assertions passed.
+minimal-global-combined.conf 2 0
+minimal-global-reversed.conf 2 0
+minimal-global-separate.conf 2 2
+seeded-combined.conf 5 50
+seeded-reversed.conf 5 50
+seeded-split.conf 5 48
+A-init-set-fruit.conf 2 16
+A-set-init-fruit.conf 2 16
+B-init-set-fruit.conf 2 22
+B-set-init-fruit.conf 2 22
+unbound-init-set-fruit.conf 2 13
+unbound-set-init-fruit.conf 2 13
