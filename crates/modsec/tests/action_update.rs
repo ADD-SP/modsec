@@ -839,6 +839,8 @@ fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
             "SecRuleUpdateActionById 86732 \"msg:'updated'\"\n",
             "SecAction \"id:86732,phase:1,pass,log\"\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:86733,phase:1,pass,log,msg:'%{TX:empty}'\"\n",
+            "SecAction \"id:86734,phase:1,pass,nolog,msg:'hidden-%{REQUEST_METHOD}',setvar:tx.hidden=present\"\n",
+            "SecRule TX:hidden \"@streq present\" \"id:86735,phase:1,pass,log,msg:'later-witness'\"\n",
         ))
         .unwrap();
 
@@ -846,6 +848,10 @@ fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
         let mut tx = rules.transaction(Request::new(method));
         tx.process_request_headers().unwrap();
         assert!(!tx.messages().iter().any(|message| message.rule_id == 86731));
+        assert!(!tx.messages().iter().any(|message| message.rule_id == 86734));
+        assert!(tx.messages().iter().any(|message| {
+            message.rule_id == 86735 && message.message.as_deref() == Some("later-witness")
+        }));
         assert!(tx.messages().iter().any(|message| {
             message.rule_id == 86732 && message.message.as_deref() == Some("updated")
         }));
