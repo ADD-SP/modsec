@@ -1,0 +1,3 @@
+INPUT path=fixtures/hex_lower_unit1.conf origin=fixtures/hex_lower_unit1.conf bytes=14497
+INPUT path=fixtures/hex_lower_unit2.conf origin=fixtures/hex_lower_unit2.conf bytes=7192
+LOAD rejected debug=RuleAt { path: "fixtures/hex_lower_unit1.conf", source: LoadError { line: 50, message: "method-unit SecDefaultAction supports only phase:1, pass, log, and lowercase/trim transformations", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=fixtures/hex_lower_unit1.conf: line 50: method-unit SecDefaultAction supports only phase:1, pass, log, and lowercase/trim transformations

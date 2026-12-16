@@ -1,0 +1,2 @@
+INPUT path=fixtures/combined_hex_hex.conf origin=fixtures/combined_hex_hex.conf bytes=21113
+LOAD rejected debug=RuleAt { path: "fixtures/combined_hex_hex.conf", source: LoadError { line: 99, message: "SecDefaultAction can only be placed once per phase; phase 1 was informed already", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=fixtures/combined_hex_hex.conf: line 99: SecDefaultAction can only be placed once per phase; phase 1 was informed already

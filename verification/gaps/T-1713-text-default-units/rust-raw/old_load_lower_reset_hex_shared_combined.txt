@@ -1,0 +1,2 @@
+INPUT path=fixtures/combined_lower_reset_hex.conf origin=fruit-unit.conf bytes=21120
+LOAD rejected debug=Rule(LoadError { line: 99, message: "`t:none` is not valid in SecDefaultAction at byte 17", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }) display=line 99: `t:none` is not valid in SecDefaultAction at byte 17

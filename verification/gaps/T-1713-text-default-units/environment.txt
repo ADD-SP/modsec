@@ -1,0 +1,36 @@
+UTC 2026-12-16T09:03:08Z
+OS Linux 6.8.0-155-generic x86_64
+LANG=C.UTF-8
+LC_ALL=C.UTF-8
+g++ (Debian 14.2.0-19) 14.2.0
+Python 3.13.5
+3.0.17
+/usr/local
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+CURL_VERSION='8.14.1'
+CXXFLAGS='-O1 -g0'
+DEFS='-DHAVE_CONFIG_H'
+GEOIP_VERSION='1.6.12'
+LIBINJECTION_VERSION=''
+LIBXML2_VERSION='2.9.14'
+LMDB_VERSION='0.9.31'
+LUA_VERSION='5.4.7'
+PCRE2_VERSION='10.46'
+PCRE_VERSION=''
+SSDEEP_VERSION='unknown'
+YAJL_VERSION='2.1.0'
+
+Local upstream changelog advisory identifiers (metadata only, no tests):
+32:    [PR from private repo - @airween; fixed CVE-2026-52761]
+34:    [PR from private repo - @sondt99, @dungNHVhust, @hnakamura, @airween; fixed CVE-2026-52747]
+48:    [PR from private repo - @fumfel, @airween; fixed CVE-2026-42268]
+50:    [PR from private repo - @EsadCetiner, @fumfel, @airween; fixed CVE-2026-30923]
+142:    [PR from private repo - @theseion,@airween; fixed CVE-2025-27110]
+
+License identifier:
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+Published tarball C++/header/lexer/parser source comparison: 922 identical; missing= [] different= []
