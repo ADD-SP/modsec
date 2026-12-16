@@ -56,3 +56,35 @@ fn plural_name_message_and_rule_message_readback_share_current_match() {
     assert_eq!(got[0].2.as_deref(), Some("updated-data=TX:fruit_kiwi"));
     assert_eq!(got[1].1.as_deref(), Some("readback-label"));
 }
+
+
+#[test]
+fn updated_plural_metadata_preserves_match_and_miss_context_boundaries() {
+    // Keep the ordinary local TX-label reference in this same file: its
+    // declared message uses the same match but is not update-supplied.
+    let ordinary = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:93520,phase:1,pass,nolog,setvar:TX.fruit_kiwi=pear,setvar:TX.fruit_nectarine=pear\"\n",
+        "SecRule TX:/^fruit_/ \"@streq pear\" \"id:93521,phase:1,pass,log,msg:'ordinary=%{MATCHED_VARS_NAMES}|%{MATCHED_VAR_NAME}',logdata:'ordinary-data=%{MATCHED_VARS_NAMES}'\"\n",
+    )).unwrap();
+    let got = messages(&ordinary, b"/fruit").unwrap();
+    assert_eq!(got[0].1.as_deref(), Some("ordinary=TX:fruit_kiwi|TX:fruit_kiwi"));
+    assert_eq!(got[0].2.as_deref(), Some("ordinary-data=TX:fruit_kiwi"));
+
+    let updated = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:93522,phase:1,pass,nolog,setvar:TX.fruit_kiwi=pear,setvar:TX.fruit_nectarine=pear\"\n",
+        "SecRule TX:/^fruit_/ \"@streq pear\" \"id:93523,phase:1,pass,log,setvar:TX.copy=%{MATCHED_VARS_NAMES}\"\n",
+        "SecRuleUpdateActionById 93523 \"msg:'updated=%{MATCHED_VARS_NAMES}|%{MATCHED_VAR_NAME}',logdata:'updated-data=%{MATCHED_VARS_NAMES}'\"\n",
+        "SecAction \"id:93524,phase:1,pass,log,msg:'copy=%{TX.copy}'\"\n",
+        "SecRule TX:fruit_absent \"@streq pear\" \"id:93525,phase:1,pass,log\"\n",
+        "SecRuleUpdateActionById 93525 \"msg:'miss=%{MATCHED_VARS_NAMES}'\"\n",
+    )).unwrap();
+    let got = messages(&updated, b"/fruit").unwrap();
+    assert_eq!(got[0].1.as_deref(), Some("updated=TX:fruit_kiwi|TX:fruit_kiwi"));
+    assert_eq!(got[0].2.as_deref(), Some("updated-data=TX:fruit_kiwi"));
+    assert_eq!(got[1].1.as_deref(), Some("copy=TX:fruit_nectarine"));
+    assert_eq!(got.len(), 2, "missed rule and its updated message are not retained");
+    let fresh = messages(&updated, b"/fresh").unwrap();
+    assert_eq!(fresh, got, "fresh transactions evaluate only their own seeded TX labels");
+}
