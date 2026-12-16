@@ -13,18 +13,16 @@
 - Native-order limitation: native traces show originals first, then metadata target additions, then ID additions. Across selector classes native order is Tag, Msg, ID even when declarations were ID, Msg, Tag. Native `ByMsg` multi-addition container order differs from literal operand order and repeated identically in three processes. Rust currently applies separate update subsets; this PR does not claim full mixed-selector ordering equivalence. This is an unresolved compatibility limitation, not a generalized ordering guarantee.
 - Other limitations: paired exact-matrix replay still has native/Rust acceptance gaps (21 native-only cases) and source-origin differences (20 cases); do not imply equivalence for those cases. Cross-selector fixture uses quoted ById operands accepted by native but currently rejected by Rust parser; do not use it as an execution parity claim. No claims for chains, exclusions, counts, patterns, security/policy, or interventions.
 
-## Revision reconciliation (published PR #938)
+## Measurement and source-blob provenance
 
-This record was reconciled against the actual source-tree history from measured code SHA `04535f50996e8a2846034178c010204b9521839f` through published head `316b2958347fe872a34adb05636786c5cf1b7275`, not inferred from PR base metadata. For both records, source blobs at the measured SHA and current head are:
+The native paired replay and its Rust comparison are measured at Rust code SHA `04535f50996e8a2846034178c010204b9521839f`, with artifacts identified above. The later regression snapshot `3cb3429067528465666518004e272adb753ffcab` contains an additional Rust-only public-API projection regression; it is not a native measurement. Exact Git tree blobs (`git ls-tree`) are:
 
-| Path | Blob at measured `04535f5` | Blob at published `316b295` | Change after measurement |
-|---|---|---|---|
-| `verification/gaps/T1864-target-addition-evidence.md` | `fb9fc64e06acd66fc982aaee4ae2f9bac5dca82b` | `2e306cc0068633652aac9339b0d79515a313732f` | documentation/evidence edits only |
-| `verification/gaps/T-1864-NAMED-TARGET-ADDITION-001.md` | `8767ddae05be061e7909bddb07cc1a207a4adbbb` | `878172ebea87437a10280fe88a5ea7003b1a6c4d` | documentation/evidence edits only |
+| Path | Measured endpoint `04535f5` | Regression snapshot `3cb3429` |
+|---|---|---|
+| `verification/gaps/T1864-target-addition-evidence.md` | `fb9fc64e06acd66fc982aaee4ae2f9bac5dca82b` | `13132962dab4b0e18063d2e81517a379e9ae1976` |
+| `verification/gaps/T-1864-NAMED-TARGET-ADDITION-001.md` | `2e306cc0068633652aac9339b0d79515a313732f` | `d616f6df6c3b60439f206918d7c85e3f14a75800` |
 
-The code-bearing implementation revisions follow the measured SHA in history; the commits after `04535f5` through `316b295` change only these evidence records, not production or test code. Thus the matrix counts and outputs above are measurements at `04535f5`, not a run at the current documentation-only head; the changes cannot contain a self-referential current SHA. The prior phrase “independent verification pending” described status at earlier review points, not a claim of completed independent verification. At this head the participant replay remains participant evidence, and independent compatibility verification is still unclaimed.
-
-Current §6.4 evidence: Safety Agent `agent-4523` posted exact-head evidence in PR #938 discussion comment `7779542186` (head `316b295...`). It traces the indirect fallback `plural_metadata_match` → `collection_indices` → `modsec_header_indices`/C++ helper, and explicitly finds evidence insufficient for the fallback and foreign-boundary objects; no defect or UB is reported. This record does not treat it as clearance. The scoped feature's §6.4 gate therefore remains open.
+These are the actual blobs at those endpoints. This replaces a prior incorrectly attributed table; later record edits do not imply new native measurements. The paired report is participating-Designer evidence, not independent compatibility verification. The §6.4 indirect fallback/foreign-boundary evidence remains insufficient; consult live PR #938 for review and Safety status.
 
 ## Subsequent permanent regression (Rust-only)
 
