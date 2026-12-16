@@ -3,14 +3,14 @@ use modsec::{Engine, Request};
 #[test]
 fn phase_two_rule_does_not_inherit_phase_one_default_transform() {
     let rules = Engine
-        .load(concat!(
-            "SecRuleEngine On\n",
-            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
-            "SecRule REQUEST_METHOD \"@streq patch\" \"id:188201,phase:2,pass,log,msg:'cross-phase'\"\n",
-            "SecRule REQUEST_METHOD \"@streq patch\" \"id:188202,phase:2,pass,log,t:lowercase,msg:'local'\"\n",
+        .load(include_str!(
+            "../../../verification/gaps/DEFAULT-CROSS-PHASE-FALLBACK-001/rules.conf"
         ))
         .unwrap();
-    let mut tx = rules.transaction(Request::new("pAtCh"));
+    let method =
+        include_str!("../../../verification/gaps/DEFAULT-CROSS-PHASE-FALLBACK-001/input.txt")
+            .trim();
+    let mut tx = rules.transaction(Request::new(method));
     tx.process_request_headers().unwrap();
     assert!(tx.messages().is_empty());
     tx.process_request_body().unwrap();
