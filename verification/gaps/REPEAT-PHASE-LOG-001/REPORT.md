@@ -19,3 +19,9 @@
 - 集成交互：在合入最新主线（含 #818 和 #840，父提交 `70b67677794283ddb61deb30f851e4f80b63e4b0`）后，新增永久公开 API 回归，将 #840 的 `SecRuleUpdateActionById` 提供的 SecAction 消息事件与阶段 3 重复调用组合验证。首次调用产生更新后的事件并更新 TX 计数/标签；紧邻的普通调用仍只执行一次；显式重放产生第二个事件并递增状态；新事务仍只执行一次。阶段 5 读取器观察到两个事务各自最终状态。该结果确认 SecAction 事件更新语义与选择性重放兼容；未改变求值器行为，也未扩展第 4/5 阶段支持。
 - 复现：`CARGO_TARGET_DIR=/tmp/t1614-target cargo test --locked -p modsec --test phase_call_observer`。原版复跑命令见工件 README（`cd /tmp/t1614-native && ./run.sh`）。Rust 来源为仓库修订 `622369056120af5b2362ea3e8182126fad5f3e73` 加本 PR 后续；原版运行时/pkg-config 为 3.0.17，相关源码与 SHA256 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50` 发布归档逐字节一致。
 - 局限：原版测量由参与设计者提供，非独立验证。本范围 Rust 回归独立检查所加 API 行为，不宣称完整等价或覆盖第 4/5 阶段。未进行干预、安全/对抗测试、真实流量、外部数据或插桩。
+
+## Follow-up: opt-in phase 4 API (T-1648)
+
+Rust now exposes `Transaction::reprocess_response_body`, analogous to the phase-3 opt-in. Default `process_response_body` is still once-only. The focused Rust test `phase_four_reprocessing_is_opt_in_and_reuses_borrowed_body` sets a TX counter from a borrowed `RESPONSE_BODY` hit, checks default duplicate suppression, explicitly reprocesses, checks the increment and later phase-five TX readback, and verifies the original body getter. This does **not** claim native v3.0.17 repeated phase-4 conformance: a fresh native paired run and original/reduced raw fixtures are outstanding. Phase 5 is unchanged; its finalization effects are not presumed repeatable. No unsafe code or FFI was changed; the new safe method routes through the existing phase engine.
+
+中文：Rust 新增 `Transaction::reprocess_response_body`，与 phase 3 选择性重跑接口相似；默认 `process_response_body` 仍只执行一次。针对性 Rust 测试使用借用的 `RESPONSE_BODY` 命中设置 TX 计数器，检查普通重复调用抑制、显式重跑递增、phase 5 后续读回及原始 body getter。**这不构成原生 v3.0.17 重复 phase 4 一致性结论**：尚缺新一轮原生配对测量及原始/缩减夹具。phase 5 不变；未假定其终结效果可重复。未修改 unsafe 或 FFI；新增安全方法调用既有阶段引擎。

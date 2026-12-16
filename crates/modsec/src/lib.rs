@@ -5514,6 +5514,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
         result
     }
 
+    /// Explicitly re-evaluate phase 4 against the transaction's existing
+    /// immutable response inputs. Ordinary phase calls remain once-only.
+    /// This is intended for hosts that deliberately invoke the corresponding
+    /// native phase entry point more than once; response attachments stay closed.
+    pub fn reprocess_response_body(&mut self) -> Result<Outcome, TransactionError> {
+        let was_processed = self.response_body_processed;
+        self.response_body_processed = false;
+        let result = self.process_response_body();
+        self.response_body_processed |= was_processed;
+        result
+    }
+
     fn process_response_body_inner(&mut self) -> Result<Outcome, TransactionError> {
         if self.processing_failed {
             return Err(TransactionError::State(
