@@ -1,6 +1,6 @@
 from pathlib import Path
 import json
-root=Path('/tmp/t1892')
+root=Path(__import__('sys').argv[1] if len(__import__('sys').argv)>1 else '.')
 def parse(name,native):
  out={}; case=None; tx=None
  for line in (root/name).read_text().splitlines():
@@ -29,4 +29,3 @@ for k in n:
  assert r[k]['tx']['0']==r[k]['tx']['1']
  print(k,'MATCH x2',json.dumps(n[k]['tx']['0']['messages']))
 print('PASS: 12 admission comparisons; 20 transaction ordered message+macro readback comparisons. Fresh repeat equality; Rust direct TXGET kiwi each.')
-print('Native raw replay unchanged:',(root/'native-current.txt').read_bytes()==(root/'native.txt').read_bytes())

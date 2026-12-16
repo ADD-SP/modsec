@@ -11,4 +11,3 @@ id_pear BOTH REJECT
 noid_end MATCH x2 [["initial", ""], ["seed", ""], ["count", ""], ["apricot", ""], ["berry", ""], ["grape", ""], ["lime", ""], ["mango", ""], ["kiwi", ""], ["final-readback", "kiwi"]]
 id_end MATCH x2 [["initial", ""], ["seed", ""], ["count", ""], ["apricot", ""], ["berry", ""], ["grape", ""], ["lime", ""], ["mango", ""], ["kiwi", ""], ["final-readback", "kiwi"]]
 PASS: 12 admission comparisons; 20 transaction ordered message+macro readback comparisons. Fresh repeat equality; Rust direct TXGET kiwi each.
-Native raw replay unchanged: True

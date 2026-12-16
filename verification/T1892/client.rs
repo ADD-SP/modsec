@@ -4,7 +4,7 @@ fn main() -> Result<(),Box<dyn Error>> {
  let root=std::env::args().nth(1).ok_or("fixture root required")?;
  for name in fs::read_to_string(format!("{root}/cases.txt"))?.lines() {
   println!("CASE\t{name}");
-  let source=fs::read_to_string(format!("{root}/fixtures/{name}.conf"))?;
+  let source=fs::read_to_string(format!("{root}/{name}.conf"))?;
   let rules=match Engine.load(&source) {
    Ok(r)=>{println!("LOAD\tOK");r}
    Err(e)=>{println!("LOAD\tERROR\t{e:?}");continue;}

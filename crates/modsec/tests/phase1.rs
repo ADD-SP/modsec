@@ -49,7 +49,7 @@ fn standalone_skip_accepts_idless_and_explicit_id_and_rejects_bad_counts() {
     ] {
         assert!(Engine.load(src).is_ok(), "{src}");
     }
-    for count in ["", "-1", "1.5", "abc"] {
+    for count in ["", "-1", "1.5", "abc", "18446744073709551616"] {
         let src = format!("SecRuleEngine On\nSecAction \"phase:1,pass,skip:{count}\"\n");
         assert!(Engine.load(&src).is_err(), "accepted skip:{count}");
     }
@@ -80,6 +80,45 @@ fn standalone_skip_remaining_count_crosses_phase_boundary_and_is_transaction_loc
             vec!["fruit-plum", "fruit-kiwi"]
         );
         assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"kiwi"[..]));
+    }
+}
+
+#[test]
+fn standalone_skip_counts_rules_not_adjacent_labels_and_exhausts_at_phase_end() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:71010,phase:1,pass,skip:8\"\n",
+            "SecMarker apple\n",
+            "SecAction \"phase:1,pass,log,msg:'fruit-apple'\"\n",
+            "SecMarker pear\n",
+            "SecAction \"phase:1,pass,log,msg:'fruit-pear'\"\n",
+            "SecMarker plum\n",
+            "SecAction \"phase:1,pass,log,msg:'fruit-plum'\"\n",
+            "SecMarker kiwi\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-apricot'\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-berry'\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-grape'\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-lime'\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-mango'\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-kiwi',setvar:TX.fruit=kiwi\"\n",
+            "SecAction \"phase:2,pass,log,msg:'fruit-readback',setvar:TX.readback=%{TX.fruit}\"\n",
+        ))
+        .unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert!(tx.messages().is_empty());
+        tx.process_request_body().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter_map(|m| m.message.as_deref())
+                .collect::<Vec<_>>(),
+            vec!["fruit-kiwi", "fruit-readback"]
+        );
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"kiwi"[..]));
+        assert_eq!(tx.tx_get("readback").unwrap(), Some(&b"kiwi"[..]));
     }
 }
 

@@ -18,7 +18,7 @@ int main(int argc,char**argv) {
  while(std::getline(cases,name)) {
   std::cout<<"CASE\t"<<name<<"\n";
   modsecurity::RulesSet rules;
-  int load=rules.loadFromUri((std::string(argv[1])+"/fixtures/"+name+".conf").c_str());
+  int load=rules.loadFromUri((std::string(argv[1])+"/"+name+".conf").c_str());
   std::cout<<"LOAD\t"<<load<<"\n";
   if(load<0){std::cout<<"ERROR\t"<<rules.getParserError()<<"\n";continue;}
   for(int i=0;i<2;i++) {
