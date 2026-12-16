@@ -169,12 +169,21 @@ impl StringOperator {
             }
             Self::BeginsWith => input.starts_with(parameter),
             Self::EndsWith => input.ends_with(parameter),
-            Self::NoMatch => false,
+            Self::NoMatch => no_match(),
             Self::Within => {
                 input.is_empty() || parameter.windows(input.len()).any(|part| part == input)
             }
         }
     }
+}
+
+/// The shared predicate for the constant-false `@noMatch` operator.
+///
+/// Keeping the constant result in one primitive lets both the public string
+/// operator and the rule evaluator use exactly the same implementation.
+#[inline]
+pub(crate) const fn no_match() -> bool {
+    false
 }
 
 fn contains_word(input: &[u8], word: &[u8]) -> bool {
@@ -293,6 +302,15 @@ mod tests {
         assert!(StringOperator::BeginsWith.evaluate(b"abc", b""));
         assert!(StringOperator::EndsWith.evaluate(b"abc", b""));
         assert!(!StringOperator::Contains.evaluate(b"", b"a"));
+    }
+
+    #[test]
+    fn no_match_uses_the_shared_constant_false_predicate() {
+        assert!(!no_match());
+        let operator = StringOperator::NoMatch;
+        assert!(!operator.evaluate(b"pear", b"pear"));
+        assert!(!operator.evaluate(b"apple", b""));
+        assert!(!operator.evaluate(b"\xff\0", b"\xff\0"));
     }
 
     #[test]
