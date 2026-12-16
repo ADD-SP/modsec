@@ -1,0 +1,25 @@
+{"kind":"version","value":"ModSecurity v3.0.17 (Linux)"}
+{"kind":"load","path":"fixtures/trim-lower-split/00.conf","rc":3,"error":""}
+{"kind":"load","path":"fixtures/trim-lower-split/01.conf","rc":3,"error":""}
+{"kind":"load","path":"fixtures/trim-lower-split/02.conf","rc":6,"error":""}
+{"kind":"begin","method":" Apple "}
+{"kind":"host","id":1101,"message":"early-1-apple","data":"apple"}
+{"kind":"host","id":1201,"message":"middle-1-apple","data":"apple"}
+{"kind":"host","id":1301,"message":"late-1-apple","data":"apple"}
+{"kind":"returns","connection":1,"uri":1,"headers":1}
+{"kind":"retained","id":1101,"message":"early-1-apple","data":"apple"}
+{"kind":"retained","id":1201,"message":"middle-1-apple","data":"apple"}
+{"kind":"retained","id":1301,"message":"late-1-apple","data":"apple"}
+{"kind":"end"}
+{"kind":"begin","method":"Pear"}
+{"kind":"returns","connection":1,"uri":1,"headers":1}
+{"kind":"end"}
+{"kind":"begin","method":" Apple "}
+{"kind":"host","id":1101,"message":"early-1-apple","data":"apple"}
+{"kind":"host","id":1201,"message":"middle-1-apple","data":"apple"}
+{"kind":"host","id":1301,"message":"late-1-apple","data":"apple"}
+{"kind":"returns","connection":1,"uri":1,"headers":1}
+{"kind":"retained","id":1101,"message":"early-1-apple","data":"apple"}
+{"kind":"retained","id":1201,"message":"middle-1-apple","data":"apple"}
+{"kind":"retained","id":1301,"message":"late-1-apple","data":"apple"}
+{"kind":"end"}

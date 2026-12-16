@@ -1,0 +1,206 @@
+{
+  "lower-upper-split": {
+    "paths": [
+      "fixtures/lower-upper-split/00.conf",
+      "fixtures/lower-upper-split/01.conf",
+      "fixtures/lower-upper-split/02.conf"
+    ],
+    "methods": [
+      "Apple",
+      "Pear",
+      "Apple"
+    ]
+  },
+  "lower-upper-joined-duplicate": {
+    "paths": [
+      "fixtures/lower-upper-joined-duplicate/00.conf"
+    ],
+    "methods": [
+      "Apple"
+    ]
+  },
+  "lower-upper-one-default": {
+    "paths": [
+      "fixtures/lower-upper-one-default/00.conf"
+    ],
+    "methods": [
+      "Apple",
+      "Pear",
+      "Apple"
+    ]
+  },
+  "lower-upper-prologue": {
+    "paths": [
+      "fixtures/lower-upper-prologue/00.conf",
+      "fixtures/lower-upper-prologue/01.conf",
+      "fixtures/lower-upper-prologue/02.conf"
+    ],
+    "methods": [
+      "Apple",
+      "Pear",
+      "Apple"
+    ]
+  },
+  "upper-lower-split": {
+    "paths": [
+      "fixtures/upper-lower-split/00.conf",
+      "fixtures/upper-lower-split/01.conf",
+      "fixtures/upper-lower-split/02.conf"
+    ],
+    "methods": [
+      "Apple",
+      "Pear",
+      "Apple"
+    ]
+  },
+  "upper-lower-joined-duplicate": {
+    "paths": [
+      "fixtures/upper-lower-joined-duplicate/00.conf"
+    ],
+    "methods": [
+      "Apple"
+    ]
+  },
+  "upper-lower-one-default": {
+    "paths": [
+      "fixtures/upper-lower-one-default/00.conf"
+    ],
+    "methods": [
+      "Apple",
+      "Pear",
+      "Apple"
+    ]
+  },
+  "upper-lower-prologue": {
+    "paths": [
+      "fixtures/upper-lower-prologue/00.conf",
+      "fixtures/upper-lower-prologue/01.conf",
+      "fixtures/upper-lower-prologue/02.conf"
+    ],
+    "methods": [
+      "Apple",
+      "Pear",
+      "Apple"
+    ]
+  },
+  "hex-single": {
+    "paths": [
+      "fixtures/hex-single/00.conf",
+      "fixtures/hex-single/01.conf",
+      "fixtures/hex-single/02.conf"
+    ],
+    "methods": [
+      "fig",
+      "pear",
+      "fig"
+    ]
+  },
+  "hex-double-split": {
+    "paths": [
+      "fixtures/hex-double-split/00.conf",
+      "fixtures/hex-double-split/01.conf",
+      "fixtures/hex-double-split/02.conf"
+    ],
+    "methods": [
+      "fig",
+      "pear",
+      "fig"
+    ]
+  },
+  "hex-double-one-default": {
+    "paths": [
+      "fixtures/hex-double-one-default/00.conf"
+    ],
+    "methods": [
+      "fig",
+      "pear",
+      "fig"
+    ]
+  },
+  "hex-double-joined-duplicate": {
+    "paths": [
+      "fixtures/hex-double-joined-duplicate/00.conf"
+    ],
+    "methods": [
+      "fig"
+    ]
+  },
+  "default-none-after-hex": {
+    "paths": [
+      "fixtures/default-none-after-hex/00.conf",
+      "fixtures/default-none-after-hex/01.conf"
+    ],
+    "methods": [
+      "fig",
+      "pear",
+      "fig"
+    ]
+  },
+  "default-none-then-upper": {
+    "paths": [
+      "fixtures/default-none-then-upper/00.conf",
+      "fixtures/default-none-then-upper/01.conf"
+    ],
+    "methods": [
+      "Apple",
+      "Pear",
+      "Apple"
+    ]
+  },
+  "trim-lower-split": {
+    "paths": [
+      "fixtures/trim-lower-split/00.conf",
+      "fixtures/trim-lower-split/01.conf",
+      "fixtures/trim-lower-split/02.conf"
+    ],
+    "methods": [
+      " Apple ",
+      "Pear",
+      " Apple "
+    ]
+  },
+  "invalid-transform": {
+    "paths": [
+      "fixtures/invalid-transform/00.conf",
+      "fixtures/invalid-transform/01.conf"
+    ],
+    "methods": [
+      "Apple"
+    ]
+  },
+  "hex-double-prologue": {
+    "paths": [
+      "fixtures/hex-double-prologue/00.conf",
+      "fixtures/hex-double-prologue/01.conf",
+      "fixtures/hex-double-prologue/02.conf",
+      "fixtures/hex-double-prologue/03.conf"
+    ],
+    "methods": [
+      "fig",
+      "pear",
+      "fig"
+    ]
+  },
+  "hex-then-empty-default": {
+    "paths": [
+      "fixtures/hex-then-empty-default/00.conf",
+      "fixtures/hex-then-empty-default/01.conf"
+    ],
+    "methods": [
+      "fig",
+      "pear",
+      "fig"
+    ]
+  },
+  "local-reset-then-lower": {
+    "paths": [
+      "fixtures/local-reset-then-lower/00.conf",
+      "fixtures/local-reset-then-lower/01.conf"
+    ],
+    "methods": [
+      "Apple",
+      "Pear",
+      "Apple"
+    ]
+  }
+}

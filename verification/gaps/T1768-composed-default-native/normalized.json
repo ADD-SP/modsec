@@ -1,0 +1,2028 @@
+{
+  "lower-upper-split": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/lower-upper-split/00.conf",
+      "fixtures/lower-upper-split/01.conf",
+      "fixtures/lower-upper-split/02.conf",
+      "--",
+      "Apple",
+      "Pear",
+      "Apple"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/lower-upper-split/00.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/lower-upper-split/01.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/lower-upper-split/02.conf",
+        "rc": 6,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1102,
+        "message": "early-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1202,
+        "message": "middle-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1102,
+        "message": "early-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1202,
+        "message": "middle-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1102,
+        "message": "early-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1202,
+        "message": "middle-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1102,
+        "message": "early-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1202,
+        "message": "middle-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  },
+  "lower-upper-joined-duplicate": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/lower-upper-joined-duplicate/00.conf",
+      "--",
+      "Apple"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/lower-upper-joined-duplicate/00.conf",
+        "rc": -1,
+        "error": "Rules error. File: fixtures/lower-upper-joined-duplicate/00.conf. Line: 9. Column: 107. SecDefaultActions can only be placed once per phase and configuration context. Phase 1 was informed already. "
+      }
+    ]
+  },
+  "lower-upper-one-default": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/lower-upper-one-default/00.conf",
+      "--",
+      "Apple",
+      "Pear",
+      "Apple"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/lower-upper-one-default/00.conf",
+        "rc": 6,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  },
+  "lower-upper-prologue": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/lower-upper-prologue/00.conf",
+      "fixtures/lower-upper-prologue/01.conf",
+      "fixtures/lower-upper-prologue/02.conf",
+      "--",
+      "Apple",
+      "Pear",
+      "Apple"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/lower-upper-prologue/00.conf",
+        "rc": 0,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/lower-upper-prologue/01.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/lower-upper-prologue/02.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1102,
+        "message": "early-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1102,
+        "message": "early-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1102,
+        "message": "early-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1102,
+        "message": "early-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  },
+  "upper-lower-split": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/upper-lower-split/00.conf",
+      "fixtures/upper-lower-split/01.conf",
+      "fixtures/upper-lower-split/02.conf",
+      "--",
+      "Apple",
+      "Pear",
+      "Apple"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/upper-lower-split/00.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/upper-lower-split/01.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/upper-lower-split/02.conf",
+        "rc": 6,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1101,
+        "message": "early-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1201,
+        "message": "middle-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1101,
+        "message": "early-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1201,
+        "message": "middle-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1101,
+        "message": "early-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1201,
+        "message": "middle-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1101,
+        "message": "early-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1201,
+        "message": "middle-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  },
+  "upper-lower-joined-duplicate": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/upper-lower-joined-duplicate/00.conf",
+      "--",
+      "Apple"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/upper-lower-joined-duplicate/00.conf",
+        "rc": -1,
+        "error": "Rules error. File: fixtures/upper-lower-joined-duplicate/00.conf. Line: 9. Column: 107. SecDefaultActions can only be placed once per phase and configuration context. Phase 1 was informed already. "
+      }
+    ]
+  },
+  "upper-lower-one-default": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/upper-lower-one-default/00.conf",
+      "--",
+      "Apple",
+      "Pear",
+      "Apple"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/upper-lower-one-default/00.conf",
+        "rc": 6,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-Apple",
+        "data": "Apple"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  },
+  "upper-lower-prologue": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/upper-lower-prologue/00.conf",
+      "fixtures/upper-lower-prologue/01.conf",
+      "fixtures/upper-lower-prologue/02.conf",
+      "--",
+      "Apple",
+      "Pear",
+      "Apple"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/upper-lower-prologue/00.conf",
+        "rc": 0,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/upper-lower-prologue/01.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/upper-lower-prologue/02.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1101,
+        "message": "early-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1101,
+        "message": "early-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1101,
+        "message": "early-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1101,
+        "message": "early-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  },
+  "hex-single": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/hex-single/00.conf",
+      "fixtures/hex-single/01.conf",
+      "fixtures/hex-single/02.conf",
+      "--",
+      "fig",
+      "pear",
+      "fig"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-single/00.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-single/01.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-single/02.conf",
+        "rc": 6,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": "fig"
+      },
+      {
+        "kind": "host",
+        "id": 1101,
+        "message": "early-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "host",
+        "id": 1201,
+        "message": "middle-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "host",
+        "id": 1301,
+        "message": "late-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1101,
+        "message": "early-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "retained",
+        "id": 1201,
+        "message": "middle-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "retained",
+        "id": 1301,
+        "message": "late-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "fig"
+      },
+      {
+        "kind": "host",
+        "id": 1101,
+        "message": "early-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "host",
+        "id": 1201,
+        "message": "middle-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "host",
+        "id": 1301,
+        "message": "late-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1101,
+        "message": "early-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "retained",
+        "id": 1201,
+        "message": "middle-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "retained",
+        "id": 1301,
+        "message": "late-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  },
+  "hex-double-split": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/hex-double-split/00.conf",
+      "fixtures/hex-double-split/01.conf",
+      "fixtures/hex-double-split/02.conf",
+      "--",
+      "fig",
+      "pear",
+      "fig"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-double-split/00.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-double-split/01.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-double-split/02.conf",
+        "rc": 6,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": "fig"
+      },
+      {
+        "kind": "host",
+        "id": 1102,
+        "message": "early-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1202,
+        "message": "middle-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1102,
+        "message": "early-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1202,
+        "message": "middle-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "fig"
+      },
+      {
+        "kind": "host",
+        "id": 1102,
+        "message": "early-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1202,
+        "message": "middle-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1102,
+        "message": "early-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1202,
+        "message": "middle-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  },
+  "hex-double-one-default": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/hex-double-one-default/00.conf",
+      "--",
+      "fig",
+      "pear",
+      "fig"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-double-one-default/00.conf",
+        "rc": 6,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": "fig"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "fig"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  },
+  "hex-double-joined-duplicate": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/hex-double-joined-duplicate/00.conf",
+      "--",
+      "fig"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-double-joined-duplicate/00.conf",
+        "rc": -1,
+        "error": "Rules error. File: fixtures/hex-double-joined-duplicate/00.conf. Line: 6. Column: 120. SecDefaultActions can only be placed once per phase and configuration context. Phase 1 was informed already. "
+      }
+    ]
+  },
+  "default-none-after-hex": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/default-none-after-hex/00.conf",
+      "fixtures/default-none-after-hex/01.conf",
+      "--",
+      "fig",
+      "pear",
+      "fig"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/default-none-after-hex/00.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/default-none-after-hex/01.conf",
+        "rc": -1,
+        "error": "Rules error. File: . Line: 1. Column: 0. The transformation none is not suitable to be part of the SecDefaultActions "
+      }
+    ]
+  },
+  "default-none-then-upper": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/default-none-then-upper/00.conf",
+      "fixtures/default-none-then-upper/01.conf",
+      "--",
+      "Apple",
+      "Pear",
+      "Apple"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/default-none-then-upper/00.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/default-none-then-upper/01.conf",
+        "rc": -1,
+        "error": "Rules error. File: . Line: 1. Column: 0. The transformation none is not suitable to be part of the SecDefaultActions "
+      }
+    ]
+  },
+  "trim-lower-split": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/trim-lower-split/00.conf",
+      "fixtures/trim-lower-split/01.conf",
+      "fixtures/trim-lower-split/02.conf",
+      "--",
+      " Apple ",
+      "Pear",
+      " Apple "
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/trim-lower-split/00.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/trim-lower-split/01.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/trim-lower-split/02.conf",
+        "rc": 6,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": " Apple "
+      },
+      {
+        "kind": "host",
+        "id": 1101,
+        "message": "early-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1201,
+        "message": "middle-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1101,
+        "message": "early-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1201,
+        "message": "middle-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": " Apple "
+      },
+      {
+        "kind": "host",
+        "id": 1101,
+        "message": "early-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1201,
+        "message": "middle-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "host",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1101,
+        "message": "early-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1201,
+        "message": "middle-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "retained",
+        "id": 1301,
+        "message": "late-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  },
+  "invalid-transform": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/invalid-transform/00.conf",
+      "fixtures/invalid-transform/01.conf",
+      "--",
+      "Apple"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/invalid-transform/00.conf",
+        "rc": 0,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/invalid-transform/01.conf",
+        "rc": -1,
+        "error": "Rules error. File: fixtures/invalid-transform/01.conf. Line: 1. Column: 57. Expecting an action, got:  t:fruitColourMissing\""
+      }
+    ]
+  },
+  "hex-double-prologue": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/hex-double-prologue/00.conf",
+      "fixtures/hex-double-prologue/01.conf",
+      "fixtures/hex-double-prologue/02.conf",
+      "fixtures/hex-double-prologue/03.conf",
+      "--",
+      "fig",
+      "pear",
+      "fig"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-double-prologue/00.conf",
+        "rc": 0,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-double-prologue/01.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-double-prologue/02.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-double-prologue/03.conf",
+        "rc": 6,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": "fig"
+      },
+      {
+        "kind": "host",
+        "id": 1102,
+        "message": "early-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1202,
+        "message": "middle-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1102,
+        "message": "early-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1202,
+        "message": "middle-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "fig"
+      },
+      {
+        "kind": "host",
+        "id": 1102,
+        "message": "early-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1202,
+        "message": "middle-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1102,
+        "message": "early-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1202,
+        "message": "middle-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-363636393637",
+        "data": "363636393637"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  },
+  "hex-then-empty-default": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/hex-then-empty-default/00.conf",
+      "fixtures/hex-then-empty-default/01.conf",
+      "--",
+      "fig",
+      "pear",
+      "fig"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-then-empty-default/00.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/hex-then-empty-default/01.conf",
+        "rc": 6,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": "fig"
+      },
+      {
+        "kind": "host",
+        "id": 1101,
+        "message": "early-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "host",
+        "id": 1301,
+        "message": "late-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1101,
+        "message": "early-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "retained",
+        "id": 1301,
+        "message": "late-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "fig"
+      },
+      {
+        "kind": "host",
+        "id": 1101,
+        "message": "early-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "host",
+        "id": 1301,
+        "message": "late-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "host",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1101,
+        "message": "early-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "retained",
+        "id": 1301,
+        "message": "late-1-666967",
+        "data": "666967"
+      },
+      {
+        "kind": "retained",
+        "id": 1400,
+        "message": "reset-0-fig",
+        "data": "fig"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  },
+  "local-reset-then-lower": {
+    "command": [
+      "/tmp/native-fruit-client",
+      "fixtures/local-reset-then-lower/00.conf",
+      "fixtures/local-reset-then-lower/01.conf",
+      "--",
+      "Apple",
+      "Pear",
+      "Apple"
+    ],
+    "exit": 0,
+    "records": [
+      {
+        "kind": "version",
+        "value": "ModSecurity v3.0.17 (Linux)"
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/local-reset-then-lower/00.conf",
+        "rc": 3,
+        "error": ""
+      },
+      {
+        "kind": "load",
+        "path": "fixtures/local-reset-then-lower/01.conf",
+        "rc": 6,
+        "error": ""
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1102,
+        "message": "early-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1401,
+        "message": "reset-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1102,
+        "message": "early-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1401,
+        "message": "reset-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Pear"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "end"
+      },
+      {
+        "kind": "begin",
+        "method": "Apple"
+      },
+      {
+        "kind": "host",
+        "id": 1102,
+        "message": "early-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "host",
+        "id": 1401,
+        "message": "reset-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "returns",
+        "connection": 1,
+        "uri": 1,
+        "headers": 1
+      },
+      {
+        "kind": "retained",
+        "id": 1102,
+        "message": "early-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1302,
+        "message": "late-2-APPLE",
+        "data": "APPLE"
+      },
+      {
+        "kind": "retained",
+        "id": 1401,
+        "message": "reset-1-apple",
+        "data": "apple"
+      },
+      {
+        "kind": "end"
+      }
+    ]
+  }
+}

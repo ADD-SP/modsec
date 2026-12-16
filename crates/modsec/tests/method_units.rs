@@ -373,6 +373,87 @@ fn composed_defaults_apply_hex_encode_in_unit_order_and_keep_t_none_reset() {
 }
 
 #[test]
+fn composed_defaults_preserve_noncommuting_and_repeated_transform_order() {
+    let sources = [
+        ConfigSource::new(
+            "lower.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
+        ),
+        ConfigSource::new(
+            "upper.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:uppercase\"\n",
+        ),
+        ConfigSource::new(
+            "rules.conf",
+            concat!(
+                "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:996055,phase:1,pass,log,msg:'lower then upper'\"\n",
+                "SecRule REQUEST_METHOD \"@streq apple\" \"id:996056,phase:1,pass,log,msg:'upper then lower'\"\n",
+            ),
+        ),
+    ];
+    let rules = Engine.load_method_sources_composed(&sources).unwrap();
+    let mut tx = rules.transaction(Request::new("Apple"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter_map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        ["lower then upper"]
+    );
+
+    let reversed = [
+        ConfigSource::new(
+            "upper.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:uppercase\"\n",
+        ),
+        ConfigSource::new(
+            "lower.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
+        ),
+        ConfigSource::new(
+            "rules.conf",
+            "SecRule REQUEST_METHOD \"@streq apple\" \"id:996058,phase:1,pass,log,msg:'upper then lower'\"\n",
+        ),
+    ];
+    let rules = Engine.load_method_sources_composed(&reversed).unwrap();
+    let mut tx = rules.transaction(Request::new("Apple"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter_map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        ["upper then lower"]
+    );
+
+    let twice = [
+        ConfigSource::new(
+            "hex-one.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:hexEncode\"\n",
+        ),
+        ConfigSource::new(
+            "hex-two.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:hexEncode\"\n",
+        ),
+        ConfigSource::new(
+            "hex-rules.conf",
+            "SecRule REQUEST_METHOD \"@streq 363636393637\" \"id:996057,phase:1,pass,log,msg:'double hex'\"\n",
+        ),
+    ];
+    let rules = Engine.load_method_sources_composed(&twice).unwrap();
+    let mut tx = rules.transaction(Request::new("fig"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter_map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        ["double hex"]
+    );
+}
+
+#[test]
 fn unsupported_or_duplicate_candidate_defaults_keep_source_typed_diagnostics() {
     for sources in [
         vec![ConfigSource::new(

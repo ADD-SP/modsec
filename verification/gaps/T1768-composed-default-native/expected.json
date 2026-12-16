@@ -1,0 +1,233 @@
+{
+  "accepted": {
+    "lower-upper-split": [
+      [
+        1102,
+        "early-2-APPLE",
+        "APPLE"
+      ],
+      [
+        1202,
+        "middle-2-APPLE",
+        "APPLE"
+      ],
+      [
+        1302,
+        "late-2-APPLE",
+        "APPLE"
+      ],
+      [
+        1400,
+        "reset-0-Apple",
+        "Apple"
+      ]
+    ],
+    "upper-lower-split": [
+      [
+        1101,
+        "early-1-apple",
+        "apple"
+      ],
+      [
+        1201,
+        "middle-1-apple",
+        "apple"
+      ],
+      [
+        1301,
+        "late-1-apple",
+        "apple"
+      ],
+      [
+        1400,
+        "reset-0-Apple",
+        "Apple"
+      ]
+    ],
+    "hex-single": [
+      [
+        1101,
+        "early-1-666967",
+        "666967"
+      ],
+      [
+        1201,
+        "middle-1-666967",
+        "666967"
+      ],
+      [
+        1301,
+        "late-1-666967",
+        "666967"
+      ],
+      [
+        1400,
+        "reset-0-fig",
+        "fig"
+      ]
+    ],
+    "hex-double-split": [
+      [
+        1102,
+        "early-2-363636393637",
+        "363636393637"
+      ],
+      [
+        1202,
+        "middle-2-363636393637",
+        "363636393637"
+      ],
+      [
+        1302,
+        "late-2-363636393637",
+        "363636393637"
+      ],
+      [
+        1400,
+        "reset-0-fig",
+        "fig"
+      ]
+    ],
+    "trim-lower-split": [
+      [
+        1101,
+        "early-1-apple",
+        "apple"
+      ],
+      [
+        1201,
+        "middle-1-apple",
+        "apple"
+      ],
+      [
+        1301,
+        "late-1-apple",
+        "apple"
+      ]
+    ],
+    "local-reset-then-lower": [
+      [
+        1102,
+        "early-2-APPLE",
+        "APPLE"
+      ],
+      [
+        1302,
+        "late-2-APPLE",
+        "APPLE"
+      ],
+      [
+        1401,
+        "reset-1-apple",
+        "apple"
+      ]
+    ],
+    "lower-upper-prologue": [
+      [
+        1102,
+        "early-2-APPLE",
+        "APPLE"
+      ],
+      [
+        1302,
+        "late-2-APPLE",
+        "APPLE"
+      ]
+    ],
+    "lower-upper-one-default": [
+      [
+        1302,
+        "late-2-APPLE",
+        "APPLE"
+      ],
+      [
+        1400,
+        "reset-0-Apple",
+        "Apple"
+      ]
+    ],
+    "upper-lower-prologue": [
+      [
+        1101,
+        "early-1-apple",
+        "apple"
+      ],
+      [
+        1301,
+        "late-1-apple",
+        "apple"
+      ]
+    ],
+    "upper-lower-one-default": [
+      [
+        1301,
+        "late-1-apple",
+        "apple"
+      ],
+      [
+        1400,
+        "reset-0-Apple",
+        "Apple"
+      ]
+    ],
+    "hex-double-one-default": [
+      [
+        1302,
+        "late-2-363636393637",
+        "363636393637"
+      ],
+      [
+        1400,
+        "reset-0-fig",
+        "fig"
+      ]
+    ],
+    "hex-double-prologue": [
+      [
+        1102,
+        "early-2-363636393637",
+        "363636393637"
+      ],
+      [
+        1202,
+        "middle-2-363636393637",
+        "363636393637"
+      ],
+      [
+        1302,
+        "late-2-363636393637",
+        "363636393637"
+      ],
+      [
+        1400,
+        "reset-0-fig",
+        "fig"
+      ]
+    ],
+    "hex-then-empty-default": [
+      [
+        1101,
+        "early-1-666967",
+        "666967"
+      ],
+      [
+        1301,
+        "late-1-666967",
+        "666967"
+      ],
+      [
+        1400,
+        "reset-0-fig",
+        "fig"
+      ]
+    ]
+  },
+  "rejected": {
+    "lower-upper-joined-duplicate": "once per phase",
+    "upper-lower-joined-duplicate": "once per phase",
+    "hex-double-joined-duplicate": "once per phase",
+    "default-none-after-hex": "none is not suitable",
+    "default-none-then-upper": "none is not suitable",
+    "invalid-transform": "Expecting an action"
+  }
+}
