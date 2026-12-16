@@ -280,6 +280,70 @@ fn one_phase_one_default_transforms_matching_methods_across_units() {
 }
 
 #[test]
+fn composed_phase_defaults_preserve_unit_transform_order_and_t_none() {
+    let units = [
+        ConfigSource::new(
+            "same.conf",
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq apple\" \"id:996050,phase:1,pass,log,msg:'inherited'\"\n",
+        ),
+        ConfigSource::new(
+            "same.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
+        ),
+        ConfigSource::new(
+            "third.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:trim\"\n",
+        ),
+    ];
+    let check = Engine.load_method_sources_composed(&units).unwrap();
+    let mut check_tx = check.transaction(Request::new(" APPLE "));
+    assert_eq!(
+        check_tx.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(
+        check_tx
+            .messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("inherited"))
+    );
+
+    let mut tx = check.transaction(Request::new(" APPLE "));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter_map(|m| m.message.as_deref())
+            .collect::<Vec<_>>(),
+        ["inherited"]
+    );
+}
+
+#[test]
+fn ordinary_sources_still_reject_duplicate_defaults_and_composed_units_are_reusable() {
+    let units = [
+        ConfigSource::new(
+            "a.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
+        ),
+        ConfigSource::new("b.conf", "SecDefaultAction \"phase:1,pass,log,t:trim\"\n"),
+        ConfigSource::new(
+            "c.conf",
+            "SecRule REQUEST_METHOD \"@streq apple\" \"id:996052,phase:1,pass,log,msg:'fresh'\"\n",
+        ),
+    ];
+    assert!(Engine.load_method_sources(&units).is_err());
+    let rules = Engine.load_method_sources_composed(&units).unwrap();
+    let mut tx = rules.transaction(Request::new(" APPLE "));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("fresh"))
+    );
+}
+
+#[test]
 fn unsupported_or_duplicate_candidate_defaults_keep_source_typed_diagnostics() {
     for sources in [
         vec![ConfigSource::new(

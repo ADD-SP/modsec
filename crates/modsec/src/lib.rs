@@ -2133,6 +2133,91 @@ impl Engine {
         rules.mode = selected_mode.unwrap_or(RuleEngineMode::DetectionOnly);
         Ok(rules)
     }
+
+    /// Compile method/named-argument rule units while composing their phase-1
+    /// default transformation vectors in unit order. Unlike
+    /// [`Engine::load_method_sources`], this explicitly permits one supported
+    /// default declaration per source unit. The declarations must each be
+    /// phase-1 `pass,log` with only `lowercase` and/or `trim`; repetitions and
+    /// order are retained. All other subset and validation rules are unchanged.
+    ///
+    /// This is an immutable compilation route, not repeated mutation of a
+    /// ruleset. The ordinary loader APIs retain their combined-stream duplicate
+    /// declaration behavior.
+    pub fn load_method_sources_composed(
+        &self,
+        units: &[ConfigSource<'_>],
+    ) -> Result<RuleSet, SourceError> {
+        let mut transforms = Vec::new();
+        let mut rewritten = Vec::with_capacity(units.len());
+        let mut default_origin: Option<std::path::PathBuf> = None;
+        for unit in units {
+            let mut kept = Vec::new();
+            let mut unit_has_default = false;
+            for (index, line) in unit.text.lines().enumerate() {
+                let trimmed = line.trim();
+                if trimmed.to_ascii_lowercase().starts_with("secdefaultaction") {
+                    if std::mem::replace(&mut unit_has_default, true) {
+                        return Err(SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "only one phase-1 SecDefaultAction per composed source unit is supported",
+                            ),
+                        });
+                    }
+                    let body = trimmed.get("SecDefaultAction".len()..).unwrap_or("").trim();
+                    let default =
+                        crate::defaults::lower(body).map_err(|error| SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::new(index + 1, error.to_string()),
+                        })?;
+                    if default.phase != crate::defaults::Phase::RequestHeaders
+                        || default.disruptive != crate::defaults::DisruptiveAction::Pass
+                        || !default.log
+                        || default.audit_log
+                        || default
+                            .transformations
+                            .iter()
+                            .any(|name| !matches!(name.as_str(), "lowercase" | "trim"))
+                    {
+                        return Err(SourceError::RuleAt {
+                            path: unit.path.clone(),
+                            source: LoadError::unsupported(
+                                index + 1,
+                                "composed defaults support only phase:1, pass, log, and lowercase/trim transformations",
+                            ),
+                        });
+                    }
+                    default_origin.get_or_insert_with(|| unit.path.clone());
+                    transforms.extend(default.transformations);
+                } else {
+                    kept.push(line);
+                }
+            }
+            rewritten.push((unit.path.clone(), kept.join("\n")));
+        }
+        if let Some(origin) = default_origin {
+            let mut default = String::from("SecDefaultAction \"phase:1,pass,log");
+            for name in transforms {
+                default.push_str(",t:");
+                default.push_str(&name);
+            }
+            default.push_str("\"\n");
+            if let Some((_, text)) = rewritten.iter_mut().find(|(path, _)| *path == origin) {
+                text.insert_str(0, &default);
+            } else if let Some((_, text)) = rewritten.first_mut() {
+                text.insert_str(0, &default);
+            } else {
+                rewritten.push((origin, default));
+            }
+        }
+        let sources: Vec<_> = rewritten
+            .iter()
+            .map(|(path, text)| ConfigSource::new(path, text))
+            .collect();
+        self.load_method_sources(&sources)
+    }
     /// Load several in-memory rule units in order as one compilation.
     ///
     /// Each unit retains its own diagnostic origin, but directives are parsed
