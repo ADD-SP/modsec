@@ -1,0 +1,33 @@
+LOAD accepted
+CASE absent
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+VIEW submitted original=None retained=None status=Some(204)
+P4 Ok(Continue)
+VIEW after4 original=None retained=None status=Some(204)
+P5 Ok(Continue)
+VIEW after5 original=None retained=None status=Some(204)
+MSG 981206 empty4 DATA 
+MSG 981207 b= DATA 
+OBS HOST 1 ResponseStatus { status: 204 }
+OBS CALL ResponseHeaders 1 Continue
+OBS CALL ResponseBody 1 Continue
+OBS CALL Logging 1 Continue
+CASE empty
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+SUBMIT Ok(ResponseBodySubmission { intervention_status: None, retained_len: 0 })
+VIEW submitted original=Some((0, "")) retained=Some((0, "")) status=Some(204)
+P4 Ok(Continue)
+VIEW after4 original=Some((0, "")) retained=Some((0, "")) status=Some(204)
+P5 Ok(Continue)
+VIEW after5 original=Some((0, "")) retained=Some((0, "")) status=Some(204)
+MSG 981206 empty4 DATA 
+MSG 981207 b= DATA 
+OBS HOST 1 ResponseStatus { status: 204 }
+OBS CALL ResponseHeaders 1 Continue
+OBS HOST 2 ResponseBodySubmitted { present: true, byte_len: 0 }
+OBS CALL ResponseBody 1 Continue
+OBS CALL Logging 1 Continue
