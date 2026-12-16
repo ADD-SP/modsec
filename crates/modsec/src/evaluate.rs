@@ -1775,7 +1775,34 @@ pub(super) fn request_headers(
                                     })
                             );
                             if keyed_response_header {
-                                contexts.reverse();
+                                // Evidence covers duplicate candidates for one key,
+                                // not ordering between different keyed selectors.
+                                // Reverse only the positions belonging to the same
+                                // case-insensitive header name, preserving inter-key slots.
+                                for index in 0..contexts.len() {
+                                    let name = contexts[index].1.as_slice();
+                                    if contexts[..index]
+                                        .iter()
+                                        .any(|(_, prior)| prior.eq_ignore_ascii_case(name))
+                                    {
+                                        continue;
+                                    }
+                                    let positions: Vec<_> = contexts
+                                        .iter()
+                                        .enumerate()
+                                        .filter_map(|(position, (_, candidate_name))| {
+                                            candidate_name
+                                                .eq_ignore_ascii_case(name)
+                                                .then_some(position)
+                                        })
+                                        .collect();
+                                    for pair in 0..positions.len() / 2 {
+                                        contexts.swap(
+                                            positions[pair],
+                                            positions[positions.len() - 1 - pair],
+                                        );
+                                    }
+                                }
                             }
                             contexts
                                 .into_iter()
