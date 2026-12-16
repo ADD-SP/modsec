@@ -3571,19 +3571,16 @@ impl Engine {
                             // each directive. Native's terminal scanner observes
                             // that directive's physical line ending after the
                             // included document's own terminal bytes.
-                            if suffix.is_empty() {
-                                let terminal_index = source_map
-                                    .position(logical.content_end_byte())
-                                    .ok()
-                                    .map(|position| position.line.saturating_sub(1));
-                                if let Some(parent) = terminal_index
-                                    .and_then(|index| origins.get(..index))
-                                    .and_then(|prior| {
-                                        prior.iter().rev().find(|line| {
-                                            line.text.is_empty() && line.path != terminal.path
-                                        })
-                                    })
-                                {
+                            let terminal_index = source_map
+                                .position(logical.content_end_byte())
+                                .ok()
+                                .map(|position| position.line.saturating_sub(1));
+                            if let Some(prior) =
+                                terminal_index.and_then(|index| origins.get(..index))
+                            {
+                                for parent in prior.iter().rev().filter(|line| {
+                                    line.text.is_empty() && line.path != terminal.path
+                                }) {
                                     let end = parent.bytes.end;
                                     let after =
                                         end + usize::from(
