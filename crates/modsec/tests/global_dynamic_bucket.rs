@@ -75,8 +75,10 @@ fn dynamic_global_bucket_switch_back_and_unset_preserve_sibling_namespaces() {
 
     let globals = GlobalCollection::new();
     let host = globals.bind();
-    host.set_for("pear", "label", b"pear-value".to_vec()).unwrap();
-    host.set_for("plum", "label", b"plum-value".to_vec()).unwrap();
+    host.set_for("pear", "label", b"pear-value".to_vec())
+        .unwrap();
+    host.set_for("plum", "label", b"plum-value".to_vec())
+        .unwrap();
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:931101,phase:1,setvar:TX.bucket=apple,pass,nolog\"\n",
@@ -94,14 +96,38 @@ fn dynamic_global_bucket_switch_back_and_unset_preserve_sibling_namespaces() {
         let mut tx = rules.transaction(Request::new(method));
         tx.process_request_headers().unwrap()
     };
-    assert_eq!(run("POST"), Outcome::Deny { status: 443, rule_id: 931107 });
-    assert_eq!(run("PUT"), Outcome::Deny { status: 444, rule_id: 931108 });
-    assert_eq!(run("PATCH"), Outcome::Deny { status: 443, rule_id: 931107 });
+    assert_eq!(
+        run("POST"),
+        Outcome::Deny {
+            status: 443,
+            rule_id: 931107
+        }
+    );
+    assert_eq!(
+        run("PUT"),
+        Outcome::Deny {
+            status: 444,
+            rule_id: 931108
+        }
+    );
+    assert_eq!(
+        run("PATCH"),
+        Outcome::Deny {
+            status: 443,
+            rule_id: 931107
+        }
+    );
     // Removal is scoped to apple; the sibling pear label remains readable.
     assert_eq!(run("DELETE"), Outcome::Continue);
     assert_eq!(host.get_for("apple", "label").unwrap(), None);
-    assert_eq!(host.get_for("pear", "label").unwrap(), Some(b"pear-value".to_vec()));
-    assert_eq!(host.get_for("plum", "label").unwrap(), Some(b"plum-value".to_vec()));
+    assert_eq!(
+        host.get_for("pear", "label").unwrap(),
+        Some(b"pear-value".to_vec())
+    );
+    assert_eq!(
+        host.get_for("plum", "label").unwrap(),
+        Some(b"plum-value".to_vec())
+    );
 }
 
 #[test]
@@ -113,7 +139,9 @@ fn missing_macro_is_noop_and_empty_literal_has_typed_load_error() {
     // An absent/empty expansion is a no-op, not a literal macro namespace.
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 
-    assert!(Engine.load(
-        "SecRuleEngine On\nSecAction \"id:931202,phase:1,initcol:global=,pass,nolog\"\n"
-    ).is_err());
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecAction \"id:931202,phase:1,initcol:global=,pass,nolog\"\n")
+            .is_err()
+    );
 }
