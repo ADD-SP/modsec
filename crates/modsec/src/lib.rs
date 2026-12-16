@@ -618,6 +618,12 @@ pub struct PhaseObservation {
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe values committed by a custom action through `ActionContext::set_extension_values`.
+    /// The exact label key and complete resulting value list are borrowed for this synchronous
+    /// callback only. Repeated writes produce repeated events; writes are reported immediately,
+    /// including writes made before an action later returns an error. Unexecuted actions,
+    /// native variables, and direct `ExtensionContext` mutations are excluded. Panics are contained.
+    fn on_extension_values(&self, _event: ExtensionValuesObservation<'_>) {}
     /// Observe completion of an explicit response-header, response-body, or logging phase call. This callback
     /// runs once per public invocation, including repeats and previous-error returns.
     /// It is opt-in through the configured observer and does not change the returned result.
@@ -719,6 +725,21 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_phase_context(&self, event: PhaseObservation) {
         self.on_phase(event.phase);
     }
+}
+
+/// A committed write to a transaction-local custom extension label.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ExtensionValuesObservation<'a> {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Rule evaluation phase (1–5).
+    pub phase: u8,
+    /// Matching rule whose custom action performed the write.
+    pub rule_id: RuleId,
+    /// Exact label key supplied to the action, borrowed during this callback.
+    pub name: &'a [u8],
+    /// Complete resulting list, borrowed during this callback.
+    pub values: &'a [Vec<u8>],
 }
 
 /// Typed, bounded summary of one public response-header, response-body, or logging phase invocation.
