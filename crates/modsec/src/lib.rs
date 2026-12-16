@@ -4635,6 +4635,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
         selector: &[u8],
     ) -> Result<Option<Vec<VariableValue<'_>>>, TransactionReadError> {
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
+        // Scalar response metadata follows the same presence semantics as the
+        // typed field accessors: None is unavailable, while an empty protocol
+        // is a present value. Status is exposed as decimal ASCII for the
+        // ordinary SecLang scalar representation; protocol remains raw bytes.
+        if upper == b"RESPONSE_STATUS" {
+            return Ok(self.request.response_status().map(|status| {
+                vec![VariableValue {
+                    key: None,
+                    bytes: std::borrow::Cow::Owned(status.to_string().into_bytes()),
+                }]
+            }));
+        }
+        if upper == b"RESPONSE_PROTOCOL" {
+            return Ok(self.request.response_protocol().map(|protocol| {
+                vec![VariableValue {
+                    key: None,
+                    bytes: std::borrow::Cow::Borrowed(protocol),
+                }]
+            }));
+        }
         if upper == b"RESPONSE_CONTENT_TYPE" {
             let Some(_headers) = self.request.response_headers() else {
                 return Ok(None);
