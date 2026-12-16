@@ -17,8 +17,14 @@ class SameLoadTests(unittest.TestCase):
             "load_instance":"rust-instance-A", "observations":[{"kind":"load","value":"ok"}],
             "native_read_receipts":None}]
 
+    def complete_receipts(self):
+        native = copy.deepcopy(self.receipts[0])
+        native.update(producer="native", load_instance="native-instance-A",
+                      observations=[{"kind":"load","value":"loaded"}])
+        return self.receipts + [native]
+
     def test_real_fixed_declaration_attaches_one_observed_instance(self):
-        result = same_load(self.profile, self.inventory, "kat-run", self.receipts)
+        result = same_load(self.profile, self.inventory, "kat-run", self.complete_receipts())
         instance = result["instances"][("rust", "rust-instance-A")]
         self.assertEqual(instance["observations"], [{"kind":"load","value":"ok"}])
         self.assertEqual(instance["native_source_reads"], "unavailable")
@@ -34,16 +40,21 @@ class SameLoadTests(unittest.TestCase):
                 same_load(self.profile, self.inventory, "kat-run", rows)
 
     def test_same_profile_distinct_instances_remain_separate(self):
-        other = copy.deepcopy(self.receipts[0]); other["load_instance"] = "rust-instance-B"
-        result = same_load(self.profile, self.inventory, "kat-run", self.receipts + [other])
-        self.assertEqual(len(result["instances"]), 2)
+        rows = self.complete_receipts()
+        other = copy.deepcopy(rows[0]); other["load_instance"] = "rust-instance-B"
+        result = same_load(self.profile, self.inventory, "kat-run", rows + [other])
+        self.assertEqual(len(result["instances"]), 3)
 
     def test_reject_duplicate_instance_receipt(self):
         with self.assertRaises(ValueError):
-            same_load(self.profile, self.inventory, "kat-run", self.receipts * 2)
+            same_load(self.profile, self.inventory, "kat-run", self.complete_receipts() * 2)
+
+    def test_rejects_partial_single_implementation_evidence(self):
+        with self.assertRaisesRegex(ValueError, "both rust and native"):
+            same_load(self.profile, self.inventory, "kat-run", self.receipts)
 
     def test_rejects_unverifiable_native_receipt_claim(self):
-        rows = copy.deepcopy(self.receipts)
+        rows = copy.deepcopy(self.complete_receipts())
         rows[0]["native_read_receipts"] = [{"receipt_count": 29,
             "root_read_matches_declaration": True}]
         with self.assertRaisesRegex(ValueError, "native source-read receipt unavailable"):

@@ -49,6 +49,11 @@ def same_load(profile: Path, inventory: dict[str, Any], run_id: str,
             "native_source_reads": "unavailable",
             "effective_settings": row.get("effective_settings", "unavailable"),
             "read_receipts": "unavailable"}
+    # This entry point is the paired fixed-profile check for the existing Rust
+    # and native clients. A single producer is incomplete evidence, not a
+    # successful same-load comparison. Their instance IDs remain distinct.
+    if {producer for producer, _instance in instances} != {"rust", "native"}:
+        raise ValueError("partial evidence: both rust and native instances required")
     return {"schema":"crs-fixed-same-load-v1", "declaration":declaration,
             "run_id":run_id, "source_root":str(root), "instances":instances,
             "join_limit":"observations joined only to their producer load instance; no transaction attribution"}
