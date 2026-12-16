@@ -104,19 +104,15 @@ pub(crate) fn parse_terminal_message(
         return Ok(None);
     }
     let label = &value[1..];
-    // Treat recovery as a single plain token, not arbitrary free text: every
-    // scalar must be a letter/number or a non-ASCII graphic scalar. ASCII
-    // punctuation is deliberately excluded because it commonly separates or
-    // corrupts action syntax. The non-ASCII graphic branch accommodates the
-    // measured CJK, Cyrillic and symbol-label classes without enumerating
-    // Unicode blocks. Whitespace and controls are never token constituents.
+    // Treat recovery as a single plain token, not arbitrary free text. Letters
+    // and numbers are accepted; the only measured non-alphanumeric label
+    // scalars are the three fruit emoji below. Do not generalize this to all
+    // Unicode graphic characters: punctuation and unrelated symbols are not
+    // covered by the paired native measurements. Whitespace and controls are
+    // never token constituents.
     if label.is_empty()
         || !label.chars().all(|ch| {
-            ch.is_alphanumeric()
-                || (!ch.is_ascii()
-                    && !ch.is_whitespace()
-                    && !ch.is_control()
-                    && !ch.is_ascii_punctuation())
+            ch.is_alphanumeric() || matches!(ch, '🥝' | '🍐' | '🍒')
         })
     {
         return Ok(None);
@@ -223,6 +219,9 @@ msg:'piña";
         for other in [
             "id:1,phase:1,pass,msg:'ordinary label",
             "id:1,phase:1,pass,msg:'label!",
+            "id:1,phase:1,pass,msg:'label、",
+            "id:1,phase:1,pass,msg:'label！",
+            "id:1,phase:1,pass,msg:'label★",
             "id:1,phase:1,pass,msg:'label?",
             "id:1,phase:1,pass,msg:'label;",
             "id:1,phase:1,pass,msg:'label%",
