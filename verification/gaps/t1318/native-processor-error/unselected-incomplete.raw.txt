@@ -1,0 +1,26 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 9
+
+STATE fresh processor_msg.count=1 processor_msg.value="" body_msg.count=1 body_msg.value="" processor_error.count=1 processor_error.value="" body_error.count=1 body_error.value=""
+URI 1
+HEADER_CT 1
+HEADER_CL 1
+PHASE1 Server log callback is not set -- [client ] ModSecurity: Warning.  [file "unselected.conf"] [line "8"] [id "1369001"] [rev ""] [msg "fruit-state"] [data "PMSG=[];BMSG=[];PE=[];BE=[]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179737950324.873868"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179737950324.873868"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `PROCESSOR_ERROR_MSG' (Value: `1' ) [file "unselected.conf"] [line "9"] [id "1369011"] [rev ""] [msg "processor-msg-count"] [data "COUNT=[1]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179737950324.873868"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179737950324.873868"]
+1
+STATE phase1 processor_msg.count=1 processor_msg.value="" body_msg.count=1 body_msg.value="" processor_error.count=1 processor_error.value="" body_error.count=1 body_error.value=""
+APPEND 1
+PHASE2 Server log callback is not set -- [client ] ModSecurity: Warning.  [file "unselected.conf"] [line "11"] [id "1369002"] [rev ""] [msg "fruit-state"] [data "PMSG=[];BMSG=[];PE=[0];BE=[0]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179737950324.873868"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179737950324.873868"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `PROCESSOR_ERROR_MSG' (Value: `1' ) [file "unselected.conf"] [line "12"] [id "1369012"] [rev ""] [msg "processor-msg-count"] [data "COUNT=[1]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179737950324.873868"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179737950324.873868"]
+1
+STATE phase2 processor_msg.count=1 processor_msg.value="" body_msg.count=1 body_msg.value="" processor_error.count=1 processor_error.value="0" body_error.count=1 body_error.value="0"
+PHASE5 Server log callback is not set -- [client ] ModSecurity: Warning.  [file "unselected.conf"] [line "14"] [id "1369005"] [rev ""] [msg "fruit-state"] [data "PMSG=[];BMSG=[];PE=[0];BE=[0]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179737950324.873868"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179737950324.873868"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `PROCESSOR_ERROR_MSG' (Value: `1' ) [file "unselected.conf"] [line "15"] [id "1369015"] [rev ""] [msg "processor-msg-count"] [data "COUNT=[1]"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179737950324.873868"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179737950324.873868"]
+1
+STATE phase5 processor_msg.count=1 processor_msg.value="" body_msg.count=1 body_msg.value="" processor_error.count=1 processor_error.value="0" body_error.count=1 body_error.value="0"
+MESSAGE id=1369001 phase=1 msg="fruit-state" data="PMSG=[];BMSG=[];PE=[];BE=[]"
+MESSAGE id=1369011 phase=1 msg="processor-msg-count" data="COUNT=[1]"
+MESSAGE id=1369002 phase=2 msg="fruit-state" data="PMSG=[];BMSG=[];PE=[0];BE=[0]"
+MESSAGE id=1369012 phase=2 msg="processor-msg-count" data="COUNT=[1]"
+MESSAGE id=1369005 phase=5 msg="fruit-state" data="PMSG=[];BMSG=[];PE=[0];BE=[0]"
+MESSAGE id=1369015 phase=5 msg="processor-msg-count" data="COUNT=[1]"

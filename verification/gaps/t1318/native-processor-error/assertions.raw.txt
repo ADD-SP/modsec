@@ -1,0 +1,1 @@
+PASS: native retained messages/state for all 8 synthetic controls and both loads

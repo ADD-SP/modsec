@@ -4488,10 +4488,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && self.request_body_processor == "JSON"
             && self.request.request_body().is_some()
         {
-            match request_body::parse_json_arguments(
-                decision.inspected_body(),
-                self.ruleset.request_body_json_depth_limit,
-            ) {
+            let inspected_body = decision.inspected_body();
+            // ModSecurity's JSON processor accepts a present zero-byte body as
+            // an empty document rather than a JSON parser failure.
+            let parsed = if inspected_body.is_empty() {
+                Ok(Vec::new())
+            } else {
+                request_body::parse_json_arguments(
+                    inspected_body,
+                    self.ruleset.request_body_json_depth_limit,
+                )
+            };
+            match parsed {
                 Ok(mut arguments) => {
                     // The configured limit applies to the combined query+JSON
                     // argument collection. Retain the permitted prefix while

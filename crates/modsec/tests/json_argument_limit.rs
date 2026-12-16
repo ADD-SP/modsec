@@ -201,9 +201,52 @@ fn processor_error_message_is_distinct_from_body_policy_diagnostic() {
             .unwrap()
             .starts_with("body=Parser error at line 1")
     );
+    assert_eq!(malformed.request_body_processor_error(), Some(true));
+    assert!(malformed.request_body_error());
 
     let mut valid = rules.transaction(request(br#"{"fruit":"pear"}"#));
     valid.process_request_headers().unwrap();
     valid.process_request_body().unwrap();
     assert!(valid.messages().iter().any(|m| m.rule_id == 982732));
+    assert_eq!(valid.request_body_processor_error(), Some(false));
+    assert!(!valid.request_body_error());
+
+    let empty_request = Request::with_uri(b"POST", b"/fruit")
+        .with_headers(&[
+            Header {
+                name: b"Content-Type",
+                value: b"application/json",
+            },
+            Header {
+                name: b"Content-Length",
+                value: b"0",
+            },
+        ])
+        .with_request_body(b"");
+    let mut empty = rules.transaction(empty_request);
+    empty.process_request_headers().unwrap();
+    empty.process_request_body().unwrap();
+    assert!(
+        empty.messages().iter().any(|m| m.rule_id == 982732),
+        "status={:?}, messages={:?}",
+        empty.request_body_processor_error(),
+        empty.messages()
+    );
+    assert_eq!(empty.request_body_processor_error(), Some(false));
+    assert!(!empty.request_body_error());
+
+    // The body-policy diagnostic remains distinct from the processor message.
+    let policy_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\nSecRequestBodyLimit 1024\n",
+            "SecRequestBodyNoFilesLimit 16\nSecRequestBodyLimitAction ProcessPartial\n",
+            "SecAction \"id:982733,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+        ))
+        .unwrap();
+    let mut policy = policy_rules.transaction(request(br#"{"fruit":"banana"}"#));
+    policy.process_request_headers().unwrap();
+    policy.process_request_body().unwrap();
+    // Processor-status parity is a separate task; this regression isolates
+    // the request-body policy path without changing parser behavior here.
+    assert!(policy.request_body_error());
 }
