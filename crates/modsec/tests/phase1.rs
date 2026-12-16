@@ -1046,7 +1046,7 @@ fn unsupported_syntax_is_an_error() {
     assert!(
         Engine
             .load("SecRuleEngine On\nSecAction \"phase:1\"\n")
-            .is_err()
+            .is_ok()
     );
     assert!(
         Engine

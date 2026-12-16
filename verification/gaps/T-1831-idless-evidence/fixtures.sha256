@@ -19,3 +19,6 @@ e8874bff07feecfda3dddee4c02fdfd246220d1bc1085f283cdeb93a05667175  configs/33-rul
 87cf47878b70b7d0d0ec63c289bc611899fa31b710d99a9fb566689edf5692c0  configs/35-noid-no-phase.conf
 96fdfc074f6b48fe6bab2fffd26ae85fb1e9596182bba99d2811a46d92e61ac5  raw/35-noid-no-phase.stdout
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  raw/35-noid-no-phase.stderr
+6f953cdb07ca0c80667a277d17b2ae7a5d22f01aa577470517ed8b4eda1d1963  configs/36-noid-phase-only.conf
+96fdfc074f6b48fe6bab2fffd26ae85fb1e9596182bba99d2811a46d92e61ac5  raw/36-noid-phase-only.stdout
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  raw/36-noid-phase-only.stderr
