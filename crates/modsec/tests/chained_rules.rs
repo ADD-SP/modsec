@@ -854,3 +854,43 @@ fn chain_observer_reports_only_performed_writes_and_preserves_member_context() {
         "separate transactions have distinct tokens"
     );
 }
+
+#[test]
+fn borrowed_non_static_request_and_chain_observer_are_sendable_in_scoped_thread() {
+    let observer = ChainObserver::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq plum\" \"id:7801,phase:1,pass,nolog,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.fruit=pear\"\n",
+    )).unwrap().with_phase_observer(observer.clone());
+    let fruit = String::from("plum");
+    let headers = [modsec::Header {
+        name: b"X-Fruit",
+        value: fruit.as_bytes(),
+    }];
+    let request = Request::new("POST").with_headers(&headers);
+
+    std::thread::scope(|scope| {
+        scope
+            .spawn(|| {
+                let mut tx = rules.transaction(request);
+                assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                assert_eq!(tx.tx_get("fruit"), Ok(Some(b"pear".as_slice())));
+            })
+            .join()
+            .unwrap();
+    });
+    assert_eq!(fruit, "plum");
+    let events = observer.0.lock().unwrap();
+    assert_eq!(events.len(), 1);
+    assert_eq!(
+        (
+            events[0].1,
+            events[0].2,
+            events[0].3,
+            events[0].4.as_str(),
+            events[0].5.as_slice()
+        ),
+        (1, 1, Some(7801), "fruit", b"pear".as_slice())
+    );
+}
