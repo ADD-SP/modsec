@@ -869,15 +869,26 @@ pub(super) fn request_headers(
                                 bytes: std::borrow::Cow::Owned(rule.id.to_string().into_bytes()),
                             }])
                         } else if selector.eq_ignore_ascii_case("RULE:msg") {
-                            // The official v3.0.17 variable-RULE regression checks
-                            // RULE:msg on the same rule that declares msg. It is
-                            // current-rule metadata, not state carried from a prior rule.
-                            rule.message.as_deref().map(|message| {
-                                vec![crate::variables::Value {
-                                    key: Some(b"RULE:msg"),
-                                    bytes: std::borrow::Cow::Borrowed(message.as_bytes()),
-                                }]
-                            })
+                            // Resolve current-rule metadata from its declared template
+                            // against the TX state at the point this predicate runs.
+                            rule.message
+                                .as_deref()
+                                .map(|message| {
+                                    state
+                                        .expand_message_with_request(
+                                            message.as_bytes(),
+                                            None,
+                                            Some(request.method()),
+                                            request,
+                                        )
+                                        .map(|expanded| crate::variables::Value {
+                                            key: Some(b"RULE:msg"),
+                                            bytes: std::borrow::Cow::Owned(expanded),
+                                        })
+                                        .map_err(TransactionError::State)
+                                })
+                                .transpose()?
+                                .map(|value| vec![value])
                         } else {
                             crate::RequestVariables::resolve_with_web_app_id(
                                 request,
