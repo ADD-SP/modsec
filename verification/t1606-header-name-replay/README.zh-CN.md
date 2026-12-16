@@ -25,6 +25,8 @@ python3 verification/t1606-header-name-replay/compare.py
 
 环境：Linux，`pkg-config modsecurity` 3.0.17；stable Rust `--offline --locked`；C++17。原生公开输出显示 `LOAD 3 ERROR `（加载计数为 3，解析错误字符串为空；这并非加载失败），随后继续运行事务。原生和 Rust 原始 stdout 保存在 `outcomes/`。`compare.py` 显示四个 `*-names-*` 配置各 13/13 行一致（52 组），四个 `*-fruit-*` 配置各 8/8 行一致（32 组），另核对 #824 响应控制 ID 825333/825533。NAMES 用例分别比较直接规则 `86101` 与后续读取规则 `86102` 的 `msg`/`data`，以及 TX 命中数、trace、label 和 value。
 
+已本地核实所提供官方源码归档 SHA-256（`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`）及已安装库身份。`environment.txt` 记录编译器、运行时/库哈希和环境；保留了 ModSecurity 官方 Apache-2.0 许可证、libstdc++ 版权/运行时例外文本及本地 ModSecurity 发布 `CHANGES` 元数据。本地发布说明包含已发布安全公告标识；由于本任务离线，未查询在线公告数据库。未引入或升级依赖；未运行 `cargo audit` 或 `cargo deny`。
+
 前后版本证据：`outcomes/*rust-before.txt` 是基于父提交 `9ff2af01407f76338987a72ee2164aadb55d1713` 的同一 Rust harness/输入；`outcomes/*rust-replay-only.txt` 是基于仅重放检查点 `17001fd3e84d6845b8708e58634bfe8bc043ca81` 的同一物理 harness/输入。当前结果包含顺序修复。当前实现与原生 oracle 在每种模式均为 13/13 行语义一致。保留了前述版本的输出，包括差异，不将其宣称为通过。
 
 这是作者定向证据，不是完整 v3.0.17 兼容性证明或独立审查。本增量未修改头值、键控选择器、链或直接宿主读回。既有整组无键、键控 #808/#826、链、宿主读回 #824 及直接上下文回归均保留。
