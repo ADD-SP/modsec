@@ -22,7 +22,9 @@ def fields(output):
         labels = re.findall(r"(?<!\S)(?:" + "|".join(map(re.escape, keys)) + r")=", output)
         if len(labels) != 1:
             raise RuntimeError("client omitted or duplicated required measurement: " + name)
-        found = re.findall(pattern, output)
+        # A measurement is a complete whitespace-delimited client token.  Do
+        # not accept a valid prefix (e.g. groups=12junk) as the observation.
+        found = re.findall(pattern + r"(?=\s|$)", output)
         if len(found) != 1:
             raise RuntimeError("client omitted or contradicted required measurement: " + name)
         value = found[0]
@@ -45,11 +47,21 @@ def fields(output):
         for k in ("engine_on", "request_body_access", "request_body_limit",
                   "request_body_no_files_limit", "response_body_access"):
             values[k] = one(r"(?:^|\s)" + k + r"=Some\(([^()]*)\)", k)
+        if values["engine_on"] not in ("true", "false") or values["request_body_access"] not in ("true", "false") or values["response_body_access"] not in ("true", "false"):
+            raise RuntimeError("malformed effective setting")
+        for key in ("request_body_limit", "request_body_no_files_limit"):
+            setting = values[key]
+            if not re.fullmatch(r"[0-9]+", setting):
+                raise RuntimeError("malformed effective setting: " + key)
+            if int(setting) > (1 << 64) - 1:
+                raise RuntimeError("out-of-range effective setting: " + key)
         try:
             values["groups_by_phase"] = [int(x.strip()) for x in values["groups_by_phase"].split(",")]
             if not values["groups_by_phase"]: raise ValueError("empty phase array")
             for key in ("groups", "invalid_phase", "missing_ids", "chain_starters"):
                 values[key] = int(values[key])
+            if sum(values["groups_by_phase"]) != values["groups"]:
+                raise RuntimeError("inconsistent measurement: groups do not equal phase sum")
         except ValueError as exc:
             raise RuntimeError("malformed measurement: numeric aggregate") from exc
         return instance, values
@@ -66,6 +78,8 @@ def fields(output):
         if not values["groups_by_phase"]: raise ValueError("empty phase array")
         for key in ("groups", "invalid_phase", "missing_ids", "chain_starters"):
             values[key] = int(values[key])
+        if sum(values["groups_by_phase"]) != values["groups"]:
+            raise RuntimeError("inconsistent measurement: groups do not equal phase sum")
     except ValueError as exc:
         raise RuntimeError("malformed measurement: numeric aggregate") from exc
     settings = one(r"(?:^|\s)settings=([A-Za-z0-9,]+)", "settings").split(",")
