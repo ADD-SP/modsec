@@ -1913,9 +1913,10 @@ pub(super) fn request_headers(
                             let keyed_response_header = matches!(condition,
                                 RuleCondition::RequestVariables { selectors, .. }
                                     if selectors.iter().all(|selector| {
-                                        selector.as_bytes().get(..17).is_some_and(|prefix| {
-                                            prefix[..16].eq_ignore_ascii_case(b"RESPONSE_HEADERS")
-                                                && prefix[16] == b':'
+                                        selector.split_once(':').is_some_and(|(family, key)| {
+                                            family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                                && !key.is_empty()
+                                                && !(key.starts_with('/') && key.ends_with('/'))
                                         })
                                     })
                             );
@@ -2760,7 +2761,13 @@ pub(super) fn request_headers(
                                         .collect();
                                     let keyed_response = matches!(rule.condition,
                                         RuleCondition::RequestVariables { ref selectors, .. }
-                                            if selectors.iter().all(|s| s.split_once(':').is_some_and(|(f,k)| f.eq_ignore_ascii_case("RESPONSE_HEADERS") && !k.is_empty()))
+                                            if selectors.iter().all(|s| s.split_once(':').is_some_and(|(f,k)| {
+                                                f.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                                    && !k.is_empty()
+                                                    // Regex selectors already arrive in native candidate order;
+                                                    // only literal keyed selectors use reverse TX replay.
+                                                    && !(k.starts_with('/') && k.ends_with('/'))
+                                            }))
                                     );
                                     if keyed_response {
                                         // Replay duplicate candidates in native order as complete
