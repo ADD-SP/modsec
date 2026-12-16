@@ -98,6 +98,32 @@ fn retained_phase_one_logdata_exposes_original_expanded_bytes() {
 }
 
 #[test]
+fn keyed_header_name_macros_expand_in_retained_logdata_and_tx_assignment() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:52720,phase:1,pass,logdata:'req=%{REQUEST_HEADERS_NAMES:X-Fruit}',setvar:TX.request_name=%{REQUEST_HEADERS_NAMES:X-Fruit}\"\n",
+        "SecRule TX:request_name \"@streq X-Fruit\" \"id:52721,phase:1,pass,logdata:'tx=%{TX.request_name}'\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"plum",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.message_logdata_bytes(0), Some(b"req=X-Fruit".as_slice()));
+    assert_eq!(tx.message_logdata_bytes(1), Some(b"tx=X-Fruit".as_slice()));
+
+    let other = [Header {
+        name: b"X-Pear",
+        value: b"X-Fruit",
+    }];
+    let mut fresh = rules.transaction(Request::new("GET").with_headers(&other));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.message_logdata_bytes(0), Some(b"req=".as_slice()));
+    assert_eq!(fresh.message_logdata_bytes(1), None);
+}
+
+#[test]
 
 fn retained_metadata_interpolates_attached_response_header_member() {
     let fixture = concat!(
