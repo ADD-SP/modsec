@@ -1,0 +1,10 @@
+absent	/produce/apricot	text/plain	-	200	absent	
+empty	/produce/apricot	text/plain	0	200	present	
+positive	/produce/apricot	text/plain	99	200	present	apricot
+negative	/produce/nectarine	text/plain	7	200	present	nectarine
+fresh-absent	/produce/apricot	text/plain	7	204	absent	
+unselected-absent	/produce/apricot	application/json	-	200	absent	
+unselected-empty	/produce/apricot	application/json	0	200	present	
+unselected-positive	/produce/apricot	application/json	7	200	present	apricot
+missing-mime	/produce/apricot	-	-	200	absent	
+fresh-empty	/produce/apricot	text/plain	-	204	present	

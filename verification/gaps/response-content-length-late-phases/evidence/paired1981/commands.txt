@@ -1,0 +1,28 @@
+# Actual scratch checkout (initial c49801711ade472399448be58fc64f975a21b1a3)
+git cat-file -t b71c79582008b1ff826c77d2c79aa8cb50863f40
+git checkout --detach b71c79582008b1ff826c77d2c79aa8cb50863f40
+git rev-parse HEAD
+git status --short
+# D=/tmp/paired1981 contains extracted inspected public source and shared inputs
+D=/tmp/paired1981
+cp "$D/paired.rs" crates/modsec/examples/paired1981.rs
+g++ -std=c++17 "$D/paired.cpp" $(pkg-config --cflags --libs modsecurity) -o /tmp/paired1981-native >"$D/native-build.stdout" 2>"$D/native-build.stderr"
+RUSTFLAGS='-D warnings' cargo build --locked -p modsec --example paired1981 >"$D/rust-build.stdout" 2>"$D/rust-build.stderr"
+set -eu
+D=/tmp/paired1981
+for config in selected disabled minimal minimal-disabled; do
+  cases=cases
+  case "$config" in minimal*) cases=minimal;; esac
+  /tmp/paired1981-native "$D/$config.conf" "$D/$cases.tsv" >"$D/$config-native.out" 2>"$D/$config-native.err"
+  RUSTFLAGS='-D warnings' cargo run --locked -p modsec --example paired1981 -- "$D/$config.conf" "$D/$cases.tsv" >"$D/$config-rust.out" 2>"$D/$config-rust.err"
+done
+/tmp/paired1981-native "$D/minimal.conf" "$D/isolated.tsv" >"$D/isolated-native.out" 2>"$D/isolated-native.err"
+RUSTFLAGS='-D warnings' cargo run --locked -p modsec --example paired1981 -- "$D/minimal.conf" "$D/isolated.tsv" >"$D/isolated-rust.out" 2>"$D/isolated-rust.err"
+printf 'all five paired processes succeeded\n'
+find /opt/modsecurity-3.0.17 /usr/local/include/modsecurity -maxdepth 2 -name '*config*' -type f | head -15
+
+# normalize.py source equivalent was run inline via python3 -c:
+python3 "$D/normalize.py"
+git rev-parse HEAD
+git status --short
+# See origin.txt and native-features.txt for allowlisted version/feature commands.

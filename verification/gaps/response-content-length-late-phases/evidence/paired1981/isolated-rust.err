@@ -1,0 +1,2 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running `target/debug/examples/paired1981 /tmp/paired1981/minimal.conf /tmp/paired1981/isolated.tsv`

@@ -1,0 +1,22 @@
+{
+  "selected": {
+    "rows": 10,
+    "ordered_equal": true
+  },
+  "disabled": {
+    "rows": 10,
+    "ordered_equal": true
+  },
+  "minimal": {
+    "rows": 3,
+    "ordered_equal": true
+  },
+  "minimal-disabled": {
+    "rows": 3,
+    "ordered_equal": true
+  },
+  "isolated": {
+    "rows": 1,
+    "ordered_equal": true
+  }
+}

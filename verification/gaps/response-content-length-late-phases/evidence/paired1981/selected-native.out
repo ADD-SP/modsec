@@ -1,0 +1,143 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 10 
+CASE absent
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987504 empty DATA body=[]
+MSG 987505 zero4 DATA 0
+MSG 987509 zero5 DATA 0
+MSG 987510 finish len=[0] DATA label=[empty] body=[] len=[0]
+CASE empty
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987504 empty DATA body=[]
+MSG 987505 zero4 DATA 0
+MSG 987509 zero5 DATA 0
+MSG 987510 finish len=[0] DATA label=[empty] body=[] len=[0]
+CASE positive
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987503 apricot DATA body=[apricot]
+MSG 987506 seven4 DATA 7
+MSG 987508 label-apricot DATA apricot
+MSG 987510 finish len=[7] DATA label=[apricot] body=[apricot] len=[7]
+CASE negative
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987507 nine4 DATA 9
+MSG 987510 finish len=[9] DATA label=[] body=[nectarine] len=[9]
+CASE fresh-absent
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+STATUS 204
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987504 empty DATA body=[]
+MSG 987505 zero4 DATA 0
+MSG 987509 zero5 DATA 0
+MSG 987510 finish len=[0] DATA label=[empty] body=[] len=[0]
+CASE unselected-absent
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-empty
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-positive
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE missing-mime
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE fresh-empty
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 204
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987504 empty DATA body=[]
+MSG 987505 zero4 DATA 0
+MSG 987509 zero5 DATA 0
+MSG 987510 finish len=[0] DATA label=[empty] body=[] len=[0]

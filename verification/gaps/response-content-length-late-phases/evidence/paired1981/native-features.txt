@@ -1,0 +1,1 @@
+#define MSC_WITH_CURL 1

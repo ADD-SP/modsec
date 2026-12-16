@@ -1,0 +1,11 @@
+CASE absent
+STATUS 200
+MSG 984321 direct zero DATA 0
+MSG 984322 macro DATA len=[0]
+CASE empty
+STATUS 200
+MSG 984321 direct zero DATA 0
+MSG 984322 macro DATA len=[0]
+CASE unselected-absent
+STATUS 200
+MSG 984322 macro DATA len=[]

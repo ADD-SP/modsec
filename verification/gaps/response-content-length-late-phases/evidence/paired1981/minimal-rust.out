@@ -1,0 +1,31 @@
+LOAD accepted
+CASE absent
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 200
+RUST_VIEW body=None retained=None
+MSG 984321 direct zero DATA 0
+MSG 984322 macro DATA len=[0]
+CASE empty
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+SUBMIT Ok(ResponseBodySubmission { intervention_status: None, retained_len: 0 })
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 200
+RUST_VIEW body=Some([]) retained=Some([])
+MSG 984321 direct zero DATA 0
+MSG 984322 macro DATA len=[0]
+CASE unselected-absent
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 200
+RUST_VIEW body=None retained=None
+MSG 984322 macro DATA len=[]

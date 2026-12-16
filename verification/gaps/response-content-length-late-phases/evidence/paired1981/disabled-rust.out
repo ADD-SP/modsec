@@ -1,0 +1,116 @@
+LOAD accepted
+CASE absent
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 200
+RUST_VIEW body=None retained=None
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE empty
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+SUBMIT Ok(ResponseBodySubmission { intervention_status: None, retained_len: 0 })
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 200
+RUST_VIEW body=Some([]) retained=Some([])
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE positive
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+SUBMIT Ok(ResponseBodySubmission { intervention_status: None, retained_len: 0 })
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 200
+RUST_VIEW body=Some([97, 112, 114, 105, 99, 111, 116]) retained=Some([])
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE negative
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+SUBMIT Ok(ResponseBodySubmission { intervention_status: None, retained_len: 0 })
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 200
+RUST_VIEW body=Some([110, 101, 99, 116, 97, 114, 105, 110, 101]) retained=Some([])
+MSG 987501 method DATA GET
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE fresh-absent
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 204
+RUST_VIEW body=None retained=None
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-absent
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 200
+RUST_VIEW body=None retained=None
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-empty
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+SUBMIT Ok(ResponseBodySubmission { intervention_status: None, retained_len: 0 })
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 200
+RUST_VIEW body=Some([]) retained=Some([])
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-positive
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+SUBMIT Ok(ResponseBodySubmission { intervention_status: None, retained_len: 0 })
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 200
+RUST_VIEW body=Some([97, 112, 114, 105, 99, 111, 116]) retained=Some([])
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE missing-mime
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 200
+RUST_VIEW body=None retained=None
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE fresh-empty
+P1 Ok(Continue)
+P2 Ok(Continue)
+P3 Ok(Continue)
+SUBMIT Ok(ResponseBodySubmission { intervention_status: None, retained_len: 0 })
+P4 Ok(Continue)
+P5 Ok(Continue)
+STATUS 204
+RUST_VIEW body=Some([]) retained=Some([])
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
