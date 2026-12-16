@@ -365,6 +365,52 @@ fn shared_t1762_native_fixtures_replay_on_rust_engine() {
 }
 
 #[test]
+fn all_shared_t1762_configurations_replay_in_order_on_rust_engine() {
+    use std::collections::BTreeMap;
+
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../verification/paired/T-1762-native");
+    let inputs = std::fs::read_to_string(format!("{root}/inputs.txt")).unwrap();
+    let summary = std::fs::read_to_string(format!("{root}/summary.tsv")).unwrap();
+    let mut expected = BTreeMap::new();
+    for row in summary.lines().skip(1) {
+        let fields: Vec<_> = row.split('\t').collect();
+        assert_eq!(fields.len(), 7, "malformed native summary row: {row}");
+        expected.insert((fields[0], fields[1].parse::<usize>().unwrap()), fields[2]);
+    }
+
+    let configs: Vec<_> = std::fs::read_dir(format!("{root}/rules"))
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "conf"))
+        .collect();
+    assert_eq!(configs.len(), 18);
+    let requests: Vec<_> = inputs.lines().collect();
+    assert_eq!(requests.len(), 8);
+    for path in configs {
+        let label = path.file_stem().unwrap().to_str().unwrap();
+        let source = std::fs::read_to_string(&path).unwrap();
+        let rules = Engine.load(&source).unwrap_or_else(|error| panic!("{label}: {error}"));
+        for (index, uri) in requests.iter().enumerate() {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            let result = tx.process_request_headers();
+            let actual = tx.tx_get("hit").unwrap().map(|bytes| std::str::from_utf8(bytes).unwrap());
+            let expected_hit = expected[&(label, index + 1)];
+            if expected_hit == "<absent>" {
+                // The public native replay has no engine error on these inputs;
+                // preserve Rust's explicit error result as an observed mismatch.
+                if let Err(error) = result {
+                    assert!(actual.is_none(), "{label} request {}: {error}", index + 1);
+                    continue;
+                }
+            } else {
+                assert_eq!(result.unwrap(), Outcome::Continue, "{label} request {}", index + 1);
+            }
+            assert_eq!(actual.unwrap_or("<absent>"), expected_hit, "{label} request {}", index + 1);
+        }
+    }
+}
+
+#[test]
 fn shared_native_three_link_fixture_runs_unchanged_in_rust() {
     let rules = Engine
         .load(include_str!(
