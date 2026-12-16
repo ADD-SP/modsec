@@ -31,3 +31,8 @@ SecRule TX:label "@streq rejected" "id:815394,phase:2,pass,log,msg:'rejected rea
 - Rust 永久复现：`cargo test -p modsec --test unconditional_match --locked unregistered_nomatch_spelling_is_a_public_regex_operand`。
 - 原始 native/Rust 配对源码、共同夹具、输入、原始输出、构建信息和命令见 PR #802 评论 7758182715。上面的四规则是公开最小核心，不应称为此前六规则场景。
 - Rust 修正前结果及 native 参照结果如上；本次 Rust 修正后结果由回归测试验证。原版参照源码/客户端未修改。未执行真实流量、语料或插桩。
+
+
+## 修复后配对复现
+
+作者侧复现（非独立验证）源代码归档：artifact `270965c6-95b6-4724-809d-c7a68475c191`，SHA-256 `9a9e1a8fb79269aca324726fc6c527e73b12d35267203e614e927fe3a3a13b19`；原始公开证据见 [#802 评论 7758182715](https://github.com/ADD-SP/modsec/pull/802#issuecomment-7758182715)。Rust 与未修改的本地 v3.0.17 C++ 客户端使用同一物理 `four.conf` 和 `inputs.tsv` 编译运行：两个已公布标签案例、`linen`、`linen+satin`、空值、缺失值、新事务 `velvet` 和新事务缺失值（8 组配对）。16 次运行在规则 ID 顺序、日志/消息及 phase-2 TX 回读上均一致。单标签先在 phase 1 执行 815391，再由 phase 2 的 815394 读取 `rejected`；双值依次执行 815391、815392，随后 phase-2 815393。空值匹配 815392 后执行 815393；缺失值不匹配标签规则。新事务复现相同结果且无状态泄漏。另行六规则邻接控制先执行 phase-1 815390，最后执行 phase-1 815395，再进入 phase 2。原生端接受 4/6 条规则、无错误、phase 返回 1 且无干预；Rust 接受并继续。归档含源代码（无二进制）、夹具、原始输出、规范化 JSON、对照表、命令和运行环境元数据。该复现补齐先前审查指出的修复后配对运行缺口；独立审查仍待完成。无实时流量、全量语料或插桩。
