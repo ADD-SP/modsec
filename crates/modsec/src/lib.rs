@@ -627,6 +627,36 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// and non-TX mutations. The callback is synchronous and its byte slice is
     /// borrowed only for the duration of the call. Panics follow `on_phase` handling.
     fn on_tx_assignment(&self, _event: TxAssignment) {}
+    /// Observe successful literal TX writes performed by an individually matched
+    /// chain member. Opt-in and separate from `on_tx_assignment`, which excludes chains.
+    /// Values are borrowed bytes valid only for this synchronous call. The event is
+    /// emitted at the actual write point, so prior writes remain observable if a
+    /// later member misses; it is not a prediction of final TX state. The byte value
+    /// may contain application data, so avoid retaining or logging it unnecessarily.
+    ///
+    /// ```
+    /// use modsec::{Engine, Observer, Request};
+    /// use std::sync::{Arc, Mutex};
+    /// #[derive(Debug, Default, Clone)]
+    /// struct Writes(Arc<Mutex<Vec<(usize, Vec<u8>)>>>);
+    /// impl Observer for Writes {
+    ///     fn on_chain_tx_assignment(&self, e: modsec::ChainTxAssignment<'_>) {
+    ///         self.0.lock().unwrap().push((e.member_position, e.value.to_vec()));
+    ///     }
+    ///     fn on_phase(&self, _event: modsec::PhaseEvent) {}
+    /// }
+    /// let seen = Writes::default();
+    /// let rules = Engine.load(concat!(
+    ///     "SecRuleEngine On\n",
+    ///     "SecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,pass,nolog,chain\"\n",
+    ///     "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.fruit=pear\"\n"
+    /// ))?.with_phase_observer(seen.clone());
+    /// let mut tx = rules.transaction(Request::new("POST"));
+    /// tx.process_request_headers()?;
+    /// assert_eq!(seen.0.lock().unwrap().as_slice(), &[(1, b"pear".to_vec())]);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    fn on_chain_tx_assignment(&self, _event: ChainTxAssignment<'_>) {}
     /// Observe a successful ordinary TX deletion only when it removed a value.
     /// The name is normalized and borrowed for this synchronous callback.
     fn on_tx_deletion(&self, _event: TxDeletion) {}
@@ -814,6 +844,23 @@ pub struct TxAssignment<'a> {
     /// Normalized, lowercase TX name without its `TX.` prefix.
     pub name: &'a str,
     /// Newly assigned value, borrowed only during callback.
+    pub value: &'a [u8],
+}
+
+/// A successful literal TX assignment performed immediately by a matched chain member.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ChainTxAssignment<'a> {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Evaluation phase (1–5).
+    pub phase: u8,
+    /// Top-level rule that owns the chain.
+    pub rule_id: Option<RuleId>,
+    /// Zero-based source position of the member (starter is zero).
+    pub member_position: usize,
+    /// Normalized lowercase TX name without prefix.
+    pub name: &'a str,
+    /// Actual assigned value as bytes, borrowed during this callback only.
     pub value: &'a [u8],
 }
 

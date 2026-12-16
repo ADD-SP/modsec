@@ -722,3 +722,175 @@ fn reported_x_fruit_omitted_continuation_and_controls() {
         }
     }
 }
+
+type ChainWrite = (u64, u8, usize, Option<u64>, String, Vec<u8>);
+
+#[derive(Debug, Default, Clone)]
+struct ChainObserver(Arc<Mutex<Vec<ChainWrite>>>);
+impl Observer for ChainObserver {
+    fn on_chain_tx_assignment(&self, event: modsec::ChainTxAssignment<'_>) {
+        self.0.lock().unwrap().push((
+            event.transaction_id,
+            event.phase,
+            event.member_position,
+            event.rule_id,
+            event.name.to_owned(),
+            event.value.to_vec(),
+        ));
+    }
+    fn on_phase(&self, _event: PhaseEvent) {}
+}
+
+#[test]
+fn opt_in_observes_successful_chain_writes_before_later_miss_only() {
+    let observer = ChainObserver::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7771,phase:1,pass,nolog,chain\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.fruit=apple,chain\"\n",
+            "SecRule REQUEST_METHOD \"@streq NEVER\" \"setvar:TX.fruit=pear\"\n"
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("fruit"), Ok(Some(b"apple".as_slice())));
+    let events = observer.0.lock().unwrap();
+    assert_eq!(events.len(), 1);
+    assert_eq!(
+        (
+            events[0].1,
+            events[0].2,
+            events[0].3,
+            events[0].4.as_str(),
+            events[0].5.as_slice()
+        ),
+        (1, 1, Some(7771), "fruit", b"apple".as_slice())
+    );
+}
+
+#[test]
+fn chain_write_observation_is_ordered_opt_in_and_transaction_local() {
+    let observer = ChainObserver::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7781,phase:1,pass,nolog,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.fruit=apple,setvar:TX.color=green,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq NEVER\" \"setvar:TX.fruit=pear\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7782,phase:1,pass,nolog,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.fruit=plum\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7783,phase:1,pass,nolog\"\n"
+    )).unwrap().with_phase_observer(observer.clone());
+    for method in ["POST", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        if method == "POST" {
+            assert_eq!(tx.tx_get("fruit"), Ok(Some(b"apple".as_slice())));
+            assert_eq!(tx.tx_get("color"), Ok(Some(b"green".as_slice())));
+        } else {
+            assert_eq!(tx.tx_get("fruit"), Ok(None));
+        }
+    }
+    let events = observer.0.lock().unwrap();
+    assert_eq!(
+        events
+            .iter()
+            .map(|e| (e.1, e.2, e.3, e.4.as_str(), e.5.as_slice()))
+            .collect::<Vec<_>>(),
+        vec![
+            (1, 1, Some(7781), "fruit", b"apple".as_slice()),
+            (1, 1, Some(7781), "color", b"green".as_slice()),
+        ]
+    );
+}
+
+#[test]
+fn chain_observer_reports_only_performed_writes_and_preserves_member_context() {
+    let observer = ChainObserver::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7790,phase:1,pass,nolog,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.fruit=pear,setvar:TX.color=red,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq DELETE\" \"setvar:TX.unreached=yes\"\n",
+        "SecRule TX.fruit \"@streq pear\" \"id:7791,phase:1,pass,nolog,setvar:TX.seen=read\"\n",
+    )).unwrap().with_phase_observer(observer.clone());
+
+    // The final chain member misses after the prior writes; a later ordinary
+    // rule reads the surviving write. A first-member miss fabricates none.
+    let mut miss = rules.transaction(Request::new("POST"));
+    miss.process_request_headers().unwrap();
+    assert_eq!(miss.tx_get("fruit"), Ok(Some(b"pear".as_slice())));
+    assert_eq!(miss.tx_get("seen"), Ok(Some(b"read".as_slice())));
+    let mut first_miss = rules.transaction(Request::new("GET"));
+    first_miss.process_request_headers().unwrap();
+    assert_eq!(first_miss.tx_get("fruit"), Ok(None));
+    let mut fresh = rules.transaction(Request::new("POST"));
+    fresh.process_request_headers().unwrap();
+
+    let events = observer.0.lock().unwrap();
+    assert_eq!(events.len(), 4);
+    assert_eq!(
+        (
+            events[0].3,
+            events[0].2,
+            events[0].4.as_str(),
+            events[0].5.as_slice()
+        ),
+        (Some(7790), 1, "fruit", b"pear".as_slice())
+    );
+    assert_eq!(
+        (
+            events[1].3,
+            events[1].2,
+            events[1].4.as_str(),
+            events[1].5.as_slice()
+        ),
+        (Some(7790), 1, "color", b"red".as_slice())
+    );
+    assert_eq!(events[0].0, events[1].0);
+    assert_ne!(
+        events[0].0, events[2].0,
+        "separate transactions have distinct tokens"
+    );
+}
+
+#[test]
+fn borrowed_non_static_request_and_chain_observer_are_sendable_in_scoped_thread() {
+    let observer = ChainObserver::default();
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq plum\" \"id:7801,phase:1,pass,nolog,chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"setvar:TX.fruit=pear\"\n",
+    )).unwrap().with_phase_observer(observer.clone());
+    let fruit = String::from("plum");
+    let headers = [modsec::Header {
+        name: b"X-Fruit",
+        value: fruit.as_bytes(),
+    }];
+    let request = Request::new("POST").with_headers(&headers);
+
+    std::thread::scope(|scope| {
+        scope
+            .spawn(|| {
+                let mut tx = rules.transaction(request);
+                assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                assert_eq!(tx.tx_get("fruit"), Ok(Some(b"pear".as_slice())));
+            })
+            .join()
+            .unwrap();
+    });
+    assert_eq!(fruit, "plum");
+    let events = observer.0.lock().unwrap();
+    assert_eq!(events.len(), 1);
+    assert_eq!(
+        (
+            events[0].1,
+            events[0].2,
+            events[0].3,
+            events[0].4.as_str(),
+            events[0].5.as_slice()
+        ),
+        (1, 1, Some(7801), "fruit", b"pear".as_slice())
+    );
+}

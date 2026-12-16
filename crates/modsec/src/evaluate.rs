@@ -299,8 +299,10 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
-        for (condition, member_transformations, member_multi_match, member_actions) in
-            conditions(&rule.condition)
+        for (
+            member_position,
+            (condition, member_transformations, member_multi_match, member_actions),
+        ) in conditions(&rule.condition).enumerate()
         {
             let chain_member = member_actions.is_some();
             let member_capture = member_actions.map_or_else(
@@ -1785,22 +1787,32 @@ pub(super) fn request_headers(
                             )?;
                         }
                     }
-                    if !is_chain
-                        && let Some(observer) = observer
+                    if let Some(observer) = observer
                         && let Some((name, _)) = literal_tx_assignment(expression)
                         && let Ok(name) = std::str::from_utf8(name)
                         && let Ok(name) = crate::state::normalize_name_for_observer(name)
                         && let Some(value) = state.get(&name)?
                     {
-                        let event = crate::TxAssignment {
+                        let event = crate::ChainTxAssignment {
                             transaction_id,
                             phase,
                             rule_id: Some(member_id),
+                            member_position,
                             name: &name,
                             value,
                         };
                         let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                            observer.on_tx_assignment(event)
+                            if is_chain {
+                                observer.on_chain_tx_assignment(event)
+                            } else {
+                                observer.on_tx_assignment(crate::TxAssignment {
+                                    transaction_id,
+                                    phase,
+                                    rule_id: Some(member_id),
+                                    name: &name,
+                                    value,
+                                })
+                            }
                         }));
                     }
                 }
