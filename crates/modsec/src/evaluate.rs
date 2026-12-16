@@ -1730,6 +1730,9 @@ pub(super) fn request_headers(
         if let Some((value, name)) = &matched {
             state.set_matched(value.clone(), name.clone());
         }
+        if let Some(severity) = &rule.default_severity {
+            state.update_highest_severity(severity);
+        }
         if let Some(severity) = &rule.severity {
             state.update_highest_severity(severity);
         }
@@ -1828,7 +1831,7 @@ pub(super) fn request_headers(
                     .collect::<Result<Vec<_>, _>>()?,
                 version: rule.version.clone(),
                 revision: rule.revision.clone(),
-                severity: rule.severity.clone(),
+                severity: rule.severity.clone().or_else(|| rule.default_severity.clone()),
                 // The v3.0.17 public RuleMessage fields are integer-valued and
                 // default to zero when the corresponding metadata is absent.
                 accuracy: Some(rule.accuracy.unwrap_or(0)),
