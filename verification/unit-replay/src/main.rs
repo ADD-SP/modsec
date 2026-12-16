@@ -123,6 +123,7 @@ fn process_line(line: &str) -> String {
             "endsWith" => StringOperator::EndsWith.evaluate(&input, &param),
             "within" => StringOperator::Within.evaluate(&input, &param),
             "streq" => StringOperator::Streq.evaluate(&input, &param),
+            "noMatch" => StringOperator::NoMatch.evaluate(&input, &param),
             "eq" => NumericOperator::Eq.evaluate(&input, &param),
             "gt" => NumericOperator::Gt.evaluate(&input, &param),
             "ge" => NumericOperator::Ge.evaluate(&input, &param),
@@ -619,6 +620,18 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
 mod tests {
     use super::process_line;
     use modsec::{Engine, Outcome, Request};
+
+    #[test]
+    fn no_match_component_dispatch_uses_shared_operator_for_fruit_bytes() {
+        assert_eq!(process_line("noMatch\t70656172\t6170706c65"), "observed\t0");
+        assert_eq!(process_line("noMatch\t6170706c65\t70656172"), "observed\t0");
+        assert_eq!(process_line("noMatch\t\t"), "observed\t0");
+        assert_eq!(process_line("noMatch\tzz\t"), "invalid_hex");
+        assert_eq!(
+            process_line("notAnOperator\t70656172\t"),
+            "not_supported_operator"
+        );
+    }
 
     // Public-API lifecycle smoke test used by the offline CRS adapter.  The
     // ruleset is loaded exactly once and transactions are deliberately ordered.

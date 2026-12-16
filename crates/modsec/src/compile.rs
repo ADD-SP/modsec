@@ -5,6 +5,27 @@ use crate::{
     StringOperator,
 };
 
+/// Reject malformed GLOBAL initcol macro syntax observed to fail at native
+/// v3.0.17 load time. Ordinary, well-formed missing variables remain valid.
+fn validate_global_initcol_macros(key: &str, line: usize) -> Result<(), LoadError> {
+    let mut rest = key;
+    while let Some(start) = rest.find("%{") {
+        let after = &rest[start + 2..];
+        let Some(end) = after.find('}') else {
+            return Err(LoadError::new(line, "unterminated initcol GLOBAL macro"));
+        };
+        let reference = &after[..end];
+        if reference.is_empty() || reference.ends_with('.') {
+            return Err(LoadError::new(
+                line,
+                "invalid initcol GLOBAL macro reference",
+            ));
+        }
+        rest = &after[end + 1..];
+    }
+    Ok(())
+}
+
 /// Syntax values emitted by the generated PEG frontend.
 /// Match `std::stoi`'s decimal-prefix behavior used by v3.0.17 accuracy/maturity actions.
 fn parse_stoi_prefix(value: &str) -> Option<i32> {
@@ -84,6 +105,7 @@ pub(super) enum Statement {
         operator: String,
         actions: String,
         actions_omitted: bool,
+        terminal_action_eof: bool,
         line: usize,
         source_path: Option<std::path::PathBuf>,
     },
@@ -428,6 +450,7 @@ pub(super) fn compile(
                     version: None,
                     revision: None,
                     severity: None,
+                    severity_updates: Vec::new(),
                     default_severity: None,
                     accuracy: None,
                     maturity: None,
@@ -1057,14 +1080,15 @@ pub(super) fn compile(
                                 key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("global=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
-                                    "initcol GLOBAL key must be a nonempty literal",
+                                    "initcol GLOBAL key must be nonempty",
                                 ));
                             }
+                            validate_global_initcol_macros(key, line)?;
                             compiled.push(RuleAction::InitGlobal {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
                             if key.is_empty() {
@@ -1079,7 +1103,7 @@ pub(super) fn compile(
                         } else {
                             return Err(LoadError::new(
                                 line,
-                                "only literal initcol:ip=..., initcol:global=..., and initcol:resource=... are supported",
+                                "only initcol:ip=..., initcol:global=..., and initcol:resource=... are supported",
                             ));
                         }
                     } else {
@@ -1156,6 +1180,7 @@ pub(super) fn compile(
                     version,
                     revision,
                     severity,
+                    severity_updates: Vec::new(),
                     default_severity: phase_defaults[(phase.clamp(1, 5) as usize) - 1]
                         .as_ref()
                         .and_then(|d| d.1.severity.clone()),
@@ -1181,6 +1206,7 @@ pub(super) fn compile(
                 operator,
                 actions,
                 actions_omitted,
+                terminal_action_eof,
                 line,
                 source_path,
             } => {
@@ -1198,11 +1224,25 @@ pub(super) fn compile(
                 let parent = continuation.take();
                 let actionless = actions.trim().is_empty();
                 omitted_terminal_chain_link = (parent.is_some() && actions_omitted).then_some(line);
+                let mut terminal_message = None;
                 let parsed_actions = if actionless {
                     Vec::new()
                 } else {
-                    crate::action_list::parse(&actions)
-                        .map_err(|_| LoadError::new(line, "invalid action list"))?
+                    match crate::action_list::parse(&actions) {
+                        Ok(parsed) => parsed,
+                        Err(_) if terminal_action_eof => {
+                            match crate::action_list::parse_terminal_message(&actions)
+                                .map_err(|_| LoadError::new(line, "invalid action list"))?
+                            {
+                                Some((parsed, message)) => {
+                                    terminal_message = Some(message);
+                                    parsed
+                                }
+                                None => return Err(LoadError::new(line, "invalid action list")),
+                            }
+                        }
+                        Err(_) => return Err(LoadError::new(line, "invalid action list")),
+                    }
                 };
                 let requested_phase = parsed_actions
                     .iter()
@@ -1740,14 +1780,15 @@ pub(super) fn compile(
                                 key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("global=") {
-                            if key.is_empty() || key.contains('%') {
+                            if key.is_empty() {
                                 return Err(LoadError::new(
                                     line,
-                                    "initcol GLOBAL key must be a nonempty literal",
+                                    "initcol GLOBAL key must be nonempty",
                                 ));
                             }
+                            validate_global_initcol_macros(key, line)?;
                             compiled_actions.push(RuleAction::InitGlobal {
-                                key: key.to_owned(),
+                                key: key.as_bytes().to_vec(),
                             });
                         } else if let Some(key) = value.strip_prefix("resource=") {
                             if key.is_empty() {
@@ -2387,6 +2428,9 @@ pub(super) fn compile(
                         "redirect cannot be combined with deny",
                     ));
                 }
+                if terminal_message.is_some() {
+                    message = terminal_message;
+                }
                 if effective_deny {
                     compiled_actions.push(RuleAction::Deny { status });
                 } else if let Some(path) = redirect_path {
@@ -2433,6 +2477,7 @@ pub(super) fn compile(
                     version,
                     revision,
                     severity,
+                    severity_updates: Vec::new(),
                     default_severity: inherited_default.and_then(|d| d.1.severity.clone()),
                     accuracy,
                     maturity,
@@ -2462,6 +2507,9 @@ pub(super) fn compile(
         }
         updated.extend(transformations);
         if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
+            if let Some(severity) = severity.as_ref() {
+                rule.severity_updates.push(severity.clone());
+            }
             rule.tags.extend(tags);
             if let Some(message) = message
                 && !explicit_message_ids.contains(&rule_id)

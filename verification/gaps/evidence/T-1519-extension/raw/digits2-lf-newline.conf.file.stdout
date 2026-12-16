@@ -1,0 +1,11 @@
+version=ModSecurity v3.0.17 (Linux)
+mode=file
+path=/tmp/T1519-extension/fixtures/digits2-lf-newline.conf
+config_hex=53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f4420224073747265712047455422202269643a39383634312c70686173653a312c706173732c6c6f672c6d73673a27323034220a
+load=1
+error_hex=
+tx=0 method=GET uri=1 headers=1 intervention=0 disruptive=0 status=200 messages=1
+message=0 id=98641 phase=1 msg_hex=323034220a data_hex=
+tx=1 method=POST uri=1 headers=1 intervention=0 disruptive=0 status=200 messages=0
+tx=2 method=GET uri=1 headers=1 intervention=0 disruptive=0 status=200 messages=1
+message=0 id=98641 phase=1 msg_hex=323034220a data_hex=
