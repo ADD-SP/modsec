@@ -2,7 +2,7 @@
 import unittest
 
 from paired_report import paired_report
-from producer_conversion import bind_load_observations, convert_native, convert_rust, discover_source
+from producer_conversion import bind_load_observations, convert_native, convert_native_retained_fixture, convert_rust, discover_source
 from test_paired_report import inventory
 
 
@@ -151,6 +151,92 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertTrue(all(item["retained_message_observations_available"] is True
                             for item in rows))
 
+    def test_two_measured_fruit_producers_join_without_invented_load_receipts(self):
+        """Run both real producers on the checked-in inert byte-identical fixture."""
+        import hashlib
+        import json
+        import shlex
+        import subprocess
+        import tempfile
+        from pathlib import Path
+        from paired_report import paired_report
+
+        root = Path(__file__).resolve().parents[2]
+        evidence = Path(__file__).with_name("fixtures") / "retained-fruit"
+        rules_path = evidence / "fruit.conf"
+        rust_input = (evidence / "rust-input.txt").read_bytes()
+        rules = rules_path.read_bytes()
+        self.assertEqual(hashlib.sha256(rules).hexdigest(),
+                         "d39bc2389435ee5067e863266cdd395b2662c5cad4759dd27ac7619fa84373c8")
+        self.assertEqual(rust_input.splitlines()[0].split(b"\t", 1)[1], rules.hex().encode())
+        native_source = evidence / "client.cpp"
+        flags = shlex.split(subprocess.check_output(
+            ["pkg-config", "--cflags", "--libs", "modsecurity"], text=True))
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            native = tmp_path / "native"
+            subprocess.run(["c++", "-std=c++17", "-Wall", "-Wextra", "-pedantic",
+                            str(native_source), *flags, "-o", str(native)], check=True)
+            native_run = subprocess.run([str(native)], cwd=evidence, capture_output=True, check=True)
+            rust_bin = root / "target/debug/modsec-unit-replay"
+            if not rust_bin.exists():
+                subprocess.run(["cargo", "build", "--locked", "-p", "modsec-unit-replay"],
+                               cwd=root, check=True)
+            rust_run = subprocess.run([str(rust_bin), "--stage", "--retain-v1"],
+                                      input=rust_input, capture_output=True, check=True)
+
+        native_text = native_run.stdout.decode("utf-8")
+        source = {"path": "fruit.conf", "sha256": hashlib.sha256(rules).hexdigest(), "ordinal": 0}
+        # Exercise the existing public conversion route, not a fixture-only
+        # alternate path; it validates the native producer's own record shape.
+        native_rows = convert_native(native_text, source)
+        self.assertTrue(all(row["logging_completed"] and row["native_stage_boundary"] and
+                            row["stored_channel_observed"] for row in native_rows))
+        self.assertEqual(native_rows[0]["observed_return_codes"],
+                         {"URI": 1, "HEADERS": 1, "LOGGING": 1})
+        native_stages = [row["stored_messages"] for row in native_rows]
+        self.assertEqual([[m["rule_id"] for m in stage] for stage in native_stages],
+                         [[73021, 73022], []])
+        self.assertEqual(native_stages[0][0]["tags_hex"], ["6672756974", "6672756974"])
+        self.assertEqual(native_stages[0][1]["message_hex"], "")
+        self.assertEqual(native_stages[1], [])
+
+        rust_text = rust_run.stdout.decode("utf-8")
+        rust_records = convert_rust(rust_text, source)
+        retained = rust_records[0]["retained_v1_observations"]
+        self.assertEqual([m["rule_id"] for m in retained], [73021, 73022])
+        self.assertEqual(retained[0]["tags_hex"], ["6672756974", "6672756974"])
+        self.assertIsNone(retained[1]["message_hex"])
+        self.assertIsNone(retained[1]["logdata_hex"])
+        self.assertEqual(retained[1]["tags_hex"], [])
+        self.assertEqual(rust_records[1]["actual_ordered_ids"], [])
+
+        # Deliberately do not synthesize producer load/transaction association
+        # receipts. The paired report must retain raw evidence but withhold
+        # actual/equality judgments until those receipts exist.
+        inventory = {"files": [{"path": source["path"], "sha256": source["sha256"], "tests": [{
+            "identity": source, "stages": [
+                {"ordinal": i, "identity": {**source, "stage_ordinal": i},
+                 "expectation": {"log": {"expect_ids": [73021, 73022]}} if i == 0 else
+                                {"log": {"no_expect_id": 73021}}}
+                for i in range(2)]}]}]}
+        native_rows = [{**row, "raw_output": native_text} for row in native_rows]
+        rust_rows = [{**record, "startup_observations": None} for record in rust_records]
+        report = paired_report(inventory, native_rows, rust_rows)
+        self.assertEqual([r["actual_ids_comparison"] for r in report["rows"]],
+                         ["unavailable", "unavailable"])
+        self.assertEqual(report["rows"][0]["native"][0]["raw"]["actual_ordered_ids"], [73021, 73022])
+        self.assertIsNone(report["rows"][0]["native"][0]["actual_ordered_ids"])
+        # Changed and missing native-side inputs remain unavailable; they must
+        # not be converted into compatibility/equality judgments.
+        changed = [dict(row) for row in native_rows]
+        changed[0] = {**changed[0], "actual_ordered_ids": [73022, 73021]}
+        changed_report = paired_report(inventory, changed, rust_rows)
+        self.assertEqual(changed_report["rows"][0]["actual_ids_comparison"], "unavailable")
+        missing_report = paired_report(inventory, [], rust_rows)
+        self.assertEqual(missing_report["rows"][0]["native"], [])
+        self.assertEqual(missing_report["rows"][0]["actual_ids_comparison"], "unavailable")
+
     def test_supplied_rust_retained_labels_flow_through_binding_and_reporting(self):
         inv = inventory()
         inv["files"][0]["sha256"] = SOURCE["sha256"]
@@ -178,6 +264,18 @@ class ProducerConversionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 convert_rust(rust(ids), SOURCE, bad)
 
+    def test_native_fixture_adapter_rejects_malformed_and_missing_shape(self):
+        from pathlib import Path
+        raw = (Path(__file__).with_name("fixtures") / "retained-fruit" / "native.stdout").read_text()
+        wrong_count = raw.replace("SNAPSHOT\t0\tLOGGING\t3137393734343737343631392e393234363239\t2",
+                                  "SNAPSHOT\t0\tLOGGING\t3137393734343737343631392e393234363239\t3")
+        for broken in (raw.replace("\t2\t6672756974\t6672756974", "\t3\t6672756974\t6672756974", 1),
+                       raw.replace("SNAPSHOT\t0\tLOGGING\t", "SNAPSHOT\t0\tNOLOG\t", 1),
+                       raw.replace("MESSAGE\t0\tLOGGING\t0", "MESSAGE\t0\tLOGGING\t1", 1),
+                       wrong_count,
+                       raw.replace("RETURN\t1\tLOGGING\t1", "RETURN\t1\tLOGGING\t-1")):
+            with self.subTest(broken=broken[-80:]), self.assertRaises(ValueError):
+                convert_native(broken, SOURCE)
     def test_legacy_rust_report_schema_is_unchanged_without_opt_in_channel(self):
         inv = inventory()
         inv["files"][0]["sha256"] = SOURCE["sha256"]
