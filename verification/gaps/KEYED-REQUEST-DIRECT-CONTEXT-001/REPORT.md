@@ -77,3 +77,39 @@ python3 /tmp/t1586-before/compare.py > /tmp/t1586-before/summary.txt
 ```
 
 原始 `legacy-ab.native.raw` 与 `legacy-ab.rust.raw` 显示：AB 唯一双命中及两种交错输入中，原版的 `msg` 和 `logdata` 均为 B=`apple`，旧 Rust 为 A=`apple`；BA 会反转标签。仅 A/仅 B 控制一致；fresh 无直接事件。较广 `summary.txt` 记录 12 种配置、202 组合成事务、每端 1,526 条对齐 MESSAGE 记录；66 条不一致全部位于直接上下文。单选择器 none/lowercase 及控制一致。保留的 TX trace/name/value 和后续阶段观察一致；不能由此推断 replay 不一致。两客户端每次使用相同物理配置与 TSV。原版使用 `g++ -std=c++17 ... $(pkg-config --cflags --libs modsecurity)` 构建，Rust 使用 `cargo build --locked -p modsec --example t1586_before`；双方均完成全部 12 种配置。输入、原始 stdout 和局限均已保留。BEFORE 焦点目标运行了 7 个既有测试并通过，但这只是回归执行，并非旧预期正确性的断言。该证据由参与者提供，属于作者委托证据，不是独立审查或 §5.1 修复后验证。此处尚不声称 AFTER 结果，待指定运行交付后再补充。
+
+### AFTER evidence at the exact measured code endpoint (author-commissioned)
+
+AFTER results/raw outputs are preserved under `evidence/after-public-v3.0.17/`; source artifact `114d32ba-6f08-4097-9d08-51eaa8105942`, SHA-256 `09a1434aec4fbdc3a9998c8e9267f1bb21e9dafd19654333d553002ef9cb2b27`. Native BEFORE outputs, source, version and environment evidence are reused unchanged; native was not rerun and all physical inputs/configs stayed identical. Participating designer agent-3791 freshly built Rust at exact published code HEAD `4ca085bbcdda6c8e2551c454ab5b623a7e7639a2`, using an empty dedicated target. The matrix has 202 transactions and 1,526 ordered MESSAGE rows: all 66 prior differing records (60 expanded direct plus 6 legacy) now match retained native v3.0.17; there are zero new MESSAGE mismatches and all previously equal rows remain equal. It compares both `msg` and `logdata`, TX count/trace/name/value and later readers. Rust host TX trace/name/value/count rows remain byte-identical to BEFORE; all 202 Rust loads were accepted and request/response phases continued. Each retained native transaction had four successful phase returns; no new native run is claimed.
+
+Separate results at that exact code endpoint: `CARGO_TARGET_DIR=../target-after RUSTFLAGS='-D warnings' cargo build --locked -p modsec --example t1586_after` passed; `RUSTFLAGS='-D warnings' cargo test -p modsec --test keyed_header_matched_name --locked` passed (8 tests, zero filtered), including both corrected regressions and existing single/mixed/response controls; Rust-only paired matrix/comparison passed; `ldd target-after/debug/examples/t1586_after` showed no `libmodsecurity`. Clippy, formatting and workspace tests were not rerun in this bounded evidence execution. No dependency or library changes. This is participant-supplied author evidence, not independent §5.1 verification; exact-head paired results answer reviewer comment #6365044665 for incremental assessment. Scope remains limited to the supplied synthetic keyed request-header cases and measured observations; it is not a proof of untested behavior.
+
+Reproduce AFTER from a checkout containing the measured code commit and the preserved fixture directory:
+
+```sh
+mkdir -p /tmp/t1586-after/product
+git archive 4ca085bbcdda6c8e2551c454ab5b623a7e7639a2 | tar -x -C /tmp/t1586-after/product
+cd verification/gaps/KEYED-REQUEST-DIRECT-CONTEXT-001/evidence/after-public-v3.0.17
+PRODUCT=/tmp/t1586-after/product CARGO_TARGET_DIR=/tmp/t1586-after/target-after ./run-after.sh
+python3 compare-after.py > after-comparison.txt
+```
+
+The runner compiles only the supplied safe Rust public-API client and runs it against the retained same `.conf` and TSV files, comparing with retained native and BEFORE outputs. It does not rebuild or rerun native ModSecurity. BEFORE source/environment details are in `../before-public-v3.0.17/`; AFTER Rust toolchain and fixture hashes are in `after-provenance.txt` and `endpoints.txt` (the latter records fixture hashes and reused BEFORE commit IDs, not an AFTER main baseline). The full product source snapshot is reproducible from the measured Git commit; the participating report's standalone source archive remains in its cited artifact.
+
+### 修复代码端点的 AFTER 结果（作者委托）
+
+AFTER 结果和原始输出保存在 `evidence/after-public-v3.0.17/`；来源 artifact `114d32ba-6f08-4097-9d08-51eaa8105942`，SHA-256 `09a1434aec4fbdc3a9998c8e9267f1bb21e9dafd19654333d553002ef9cb2b27`。复用未修改的原版 BEFORE 输出、源码、版本和环境证据；未重跑原版，物理输入/配置保持相同。参与设计者 agent-3791 在精确发布代码端点 `4ca085bbcdda6c8e2551c454ab5b623a7e7639a2` 上新鲜构建 Rust，使用空的独立 target。矩阵含 202 个事务、1,526 条有序 MESSAGE 记录：此前 66 条差异（扩展直接上下文 60 条及 legacy 6 条）现全部匹配保留的原版 v3.0.17；没有新增 MESSAGE 差异，之前所有相同记录继续相同。比较 `msg`、`logdata`、TX count/trace/name/value 及后续读取。Rust 宿主 TX trace/name/value/count 行与 BEFORE 字节级一致；202 次 Rust 加载均接受，请求/响应阶段继续。每个保留原版事务的四个阶段调用均返回成功值；不声称重新执行原版。
+
+该代码端点的分步检查结果：`CARGO_TARGET_DIR=../target-after RUSTFLAGS='-D warnings' cargo build --locked -p modsec --example t1586_after` 新鲜锁定构建通过；`RUSTFLAGS='-D warnings' cargo test -p modsec --test keyed_header_matched_name --locked` 焦点锁定集成目标通过（8 项、0 filtered），包括两项修正回归和既有单项/混合/响应控制；Rust-only 配对矩阵与比较通过；`ldd target-after/debug/examples/t1586_after` 未显示 `libmodsecurity`。本次有限证据执行未重跑 Clippy、格式或 workspace 测试。无依赖或库代码变化。此为参与者提供的作者证据，不是 §5.1 独立验证；精确端点配对结果回应了审查意见 #6365044665，供增量审查。范围仅限指定合成 keyed 请求头输入和实测行为，不证明未测行为。
+
+从包含测量代码提交的检出和保存夹具重现 AFTER：
+
+```sh
+mkdir -p /tmp/t1586-after/product
+git archive 4ca085bbcdda6c8e2551c454ab5b623a7e7639a2 | tar -x -C /tmp/t1586-after/product
+cd verification/gaps/KEYED-REQUEST-DIRECT-CONTEXT-001/evidence/after-public-v3.0.17
+PRODUCT=/tmp/t1586-after/product CARGO_TARGET_DIR=/tmp/t1586-after/target-after ./run-after.sh
+python3 compare-after.py > after-comparison.txt
+```
+
+Runner 仅编译附带的安全 Rust 公开 API 客户端，在保留的相同 `.conf`/TSV 上执行，并与保留的原版和 BEFORE 输出比较；不重建或重跑 ModSecurity。BEFORE 源码/环境信息在 `../before-public-v3.0.17/`；AFTER Rust 工具链和夹具哈希在 `after-provenance.txt` 与 `endpoints.txt`（后者记录夹具哈希和复用的 BEFORE 提交 ID，不是 AFTER 主线基线）。完整产品源码可由测量 Git 提交重现；参与者报告的独立源码归档仍保存在引用的 artifact 中。

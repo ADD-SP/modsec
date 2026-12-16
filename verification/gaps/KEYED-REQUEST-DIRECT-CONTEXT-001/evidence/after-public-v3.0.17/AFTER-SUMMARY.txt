@@ -1,0 +1,52 @@
+T1586 / PR #826 participating-designer author-side AFTER evidence (not independent review)
+Measured Rust HEAD: 4ca085bbcdda6c8e2551c454ab5b623a7e7639a2.
+Fresh build from git archive of that exact HEAD, empty dedicated target-after.
+Result: 202 transactions, 1,526 ordered MESSAGE rows, zero mismatches against
+retained unmodified native v3.0.17 outcomes. All 66 earlier differing MESSAGE
+rows now match (60 expanded direct rows + 6 legacy direct rows). No new
+MESSAGE discrepancies. All earlier passing rows remain equal; direct message
+AND logdata compared, TX count/trace/name/value/later readers compared.
+All Rust public host TX trace/name/value/count rows also remain byte-identical
+to BEFORE. All 202 native phase results were four success returns (1), and
+all Rust request/response header phases continued. All Rust loads accepted.
+Native was NOT rerun, per instruction: native raw files, source, source checksum,
+build/features/version evidence are reused intact from artifact
+5f85cba6-8637-4dff-91c0-a5c78f55118b (SHA256
+8093e51db2c145d801a059eb6577852a2ab8aeb82397c6bf7994daede070f4c7).
+Those BEFORE files retain their original names: *.rust.raw is BEFORE;
+*.after.raw is this execution. environment.txt/endpoints.txt/summary.txt and
+reviewed-sources are BEFORE metadata, not AFTER endpoint claims. This summary,
+after-provenance.txt and after-product-source.tar.gz identify AFTER.
+
+Scope unchanged: 10 configurations x 19 shared inputs + 2 legacy orientations
+x 6 shared inputs. Unique-dual X-Guava/Feijoa, X-Pomelo/Jujube; duplicate and
+interleaved groups, both physical and selector orientations, one-group hits,
+negative/fresh/missing, none/lowercase, all original readers and controls.
+TX replay was already right and stays right; direct retained context is now
+right on these measured cases. This does not prove untested/general behavior.
+
+Separate checks:
+Build PASS: cd product; CARGO_TARGET_DIR=../target-after RUSTFLAGS='-D warnings'
+ cargo build --locked -p modsec --example t1586_after
+Test PASS: same directory/target/RUSTFLAGS, cargo test -p modsec
+ --test keyed_header_matched_name --locked (8 passed, zero filtered).
+Includes both corrected tests direct_keyed_union_retains_first_match_of_final_selector_group
+and interleaved_duplicate_labels_keep_the_matching_value_with_each_group;
+prior single, mixed and response controls passed as well.
+Matrix PASS: ./run-after.sh; python3 compare-after.py (raw results retained).
+Linkage PASS: ldd target-after/debug/examples/t1586_after; no libmodsecurity.
+Clippy/format/workspace tests not rerun in this bounded evidence execution;
+no claim to new results for those. No dependency changes; locked metadata,
+license/source/advisory checks are retained from BEFORE, not newly audited.
+
+Reproduce in supplied development image:
+ mkdir product; tar -xzf after-product-source.tar.gz -C product
+ ./run-after.sh
+ cd product
+ CARGO_TARGET_DIR=../target-after RUSTFLAGS='-D warnings' cargo test -p modsec --test keyed_header_matched_name --locked
+run-after.sh builds the supplied safe Rust client via public API, runs only
+Rust against unchanged .conf/TSV files and compares retained native rows.
+The source archive has exact product HEAD without scratch client; script adds
+rust.rs as an example only in the disposable extracted product directory.
+No product edits/commits, production linkage, live traffic, instrumentation,
+GLOBAL cases, new experiments, or independent-review/acceptance claim.

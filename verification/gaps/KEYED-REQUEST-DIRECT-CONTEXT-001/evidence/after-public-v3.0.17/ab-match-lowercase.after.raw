@@ -1,0 +1,251 @@
+LOAD	accepted
+PHASE	new-pair	Continue	Continue
+MESSAGE	new-pair	95700	GET-known	
+MESSAGE	new-pair	95702	URI-known	
+MESSAGE	new-pair	95710	direct n=REQUEST_HEADERS:X-Guava;v=rambutan	n=REQUEST_HEADERS:X-Guava;v=rambutan
+MESSAGE	new-pair	95720	count	2
+MESSAGE	new-pair	95721	trace	start>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	new-pair	95722	name	REQUEST_HEADERS:X-Guava
+MESSAGE	new-pair	95723	value	rambutan
+MESSAGE	new-pair	95732	label-positive	REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	new-pair	95730	later	start>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	new-pair	95731	label-rambutan	
+HOST_TX	new-pair	trace	Some("start>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Guava~rambutan")
+HOST_TX	new-pair	name	Some("REQUEST_HEADERS:X-Guava")
+HOST_TX	new-pair	value	Some("rambutan")
+HOST_TX	new-pair	count	Some("2")
+PHASE	new-reverse	Continue	Continue
+MESSAGE	new-reverse	95700	GET-known	
+MESSAGE	new-reverse	95702	URI-known	
+MESSAGE	new-reverse	95710	direct n=REQUEST_HEADERS:x-GUAVA;v=soursop	n=REQUEST_HEADERS:x-GUAVA;v=soursop
+MESSAGE	new-reverse	95720	count	2
+MESSAGE	new-reverse	95721	trace	start>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:x-GUAVA~soursop
+MESSAGE	new-reverse	95722	name	REQUEST_HEADERS:x-GUAVA
+MESSAGE	new-reverse	95723	value	soursop
+MESSAGE	new-reverse	95732	label-positive	REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	new-reverse	95730	later	start>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:x-GUAVA~soursop
+HOST_TX	new-reverse	trace	Some("start>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:x-GUAVA~soursop")
+HOST_TX	new-reverse	name	Some("REQUEST_HEADERS:x-GUAVA")
+HOST_TX	new-reverse	value	Some("soursop")
+HOST_TX	new-reverse	count	Some("2")
+PHASE	dual	Continue	Continue
+MESSAGE	dual	95700	GET-known	
+MESSAGE	dual	95702	URI-known	
+MESSAGE	dual	95710	direct n=REQUEST_HEADERS:X-Pomelo;v=salak	n=REQUEST_HEADERS:X-Pomelo;v=salak
+MESSAGE	dual	95720	count	4
+MESSAGE	dual	95721	trace	start>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:x-POMELO~longan>REQUEST_HEADERS:X-Pomelo~salak
+MESSAGE	dual	95722	name	REQUEST_HEADERS:X-Pomelo
+MESSAGE	dual	95723	value	salak
+MESSAGE	dual	95732	label-positive	REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	dual	95730	later	start>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:x-POMELO~longan>REQUEST_HEADERS:X-Pomelo~salak
+HOST_TX	dual	trace	Some("start>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:x-POMELO~longan>REQUEST_HEADERS:X-Pomelo~salak")
+HOST_TX	dual	name	Some("REQUEST_HEADERS:X-Pomelo")
+HOST_TX	dual	value	Some("salak")
+HOST_TX	dual	count	Some("4")
+PHASE	dual-reverse	Continue	Continue
+MESSAGE	dual-reverse	95700	GET-known	
+MESSAGE	dual-reverse	95702	URI-known	
+MESSAGE	dual-reverse	95710	direct n=REQUEST_HEADERS:x-POMELO;v=longan	n=REQUEST_HEADERS:x-POMELO;v=longan
+MESSAGE	dual-reverse	95720	count	4
+MESSAGE	dual-reverse	95721	trace	start>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Pomelo~salak>REQUEST_HEADERS:x-POMELO~longan
+MESSAGE	dual-reverse	95722	name	REQUEST_HEADERS:x-POMELO
+MESSAGE	dual-reverse	95723	value	longan
+MESSAGE	dual-reverse	95732	label-positive	REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	dual-reverse	95730	later	start>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Pomelo~salak>REQUEST_HEADERS:x-POMELO~longan
+HOST_TX	dual-reverse	trace	Some("start>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Pomelo~salak>REQUEST_HEADERS:x-POMELO~longan")
+HOST_TX	dual-reverse	name	Some("REQUEST_HEADERS:x-POMELO")
+HOST_TX	dual-reverse	value	Some("longan")
+HOST_TX	dual-reverse	count	Some("4")
+PHASE	single	Continue	Continue
+MESSAGE	single	95700	GET-known	
+MESSAGE	single	95702	URI-known	
+MESSAGE	single	95710	direct n=REQUEST_HEADERS:x-GuaVa;v=tamarind	n=REQUEST_HEADERS:x-GuaVa;v=tamarind
+MESSAGE	single	95720	count	1
+MESSAGE	single	95721	trace	start>REQUEST_HEADERS:x-GuaVa~tamarind
+MESSAGE	single	95722	name	REQUEST_HEADERS:x-GuaVa
+MESSAGE	single	95723	value	tamarind
+MESSAGE	single	95730	later	start>REQUEST_HEADERS:x-GuaVa~tamarind
+HOST_TX	single	trace	Some("start>REQUEST_HEADERS:x-GuaVa~tamarind")
+HOST_TX	single	name	Some("REQUEST_HEADERS:x-GuaVa")
+HOST_TX	single	value	Some("tamarind")
+HOST_TX	single	count	Some("1")
+PHASE	miss	Continue	Continue
+MESSAGE	miss	95700	GET-known	
+MESSAGE	miss	95702	URI-known	
+MESSAGE	miss	95720	count	0
+MESSAGE	miss	95721	trace	start
+MESSAGE	miss	95730	later	start
+HOST_TX	miss	trace	Some("start")
+HOST_TX	miss	name	None
+HOST_TX	miss	value	None
+HOST_TX	miss	count	Some("0")
+PHASE	fresh	Continue	Continue
+MESSAGE	fresh	95700	GET-known	
+MESSAGE	fresh	95702	URI-known	
+MESSAGE	fresh	95720	count	0
+MESSAGE	fresh	95721	trace	start
+MESSAGE	fresh	95730	later	start
+HOST_TX	fresh	trace	Some("start")
+HOST_TX	fresh	name	None
+HOST_TX	fresh	value	None
+HOST_TX	fresh	count	Some("0")
+PHASE	triple	Continue	Continue
+MESSAGE	triple	95700	GET-known	
+MESSAGE	triple	95702	URI-known	
+MESSAGE	triple	95710	direct n=REQUEST_HEADERS:X-Guava;v=rambutan	n=REQUEST_HEADERS:X-Guava;v=rambutan
+MESSAGE	triple	95720	count	3
+MESSAGE	triple	95721	trace	start>REQUEST_HEADERS:X-gUAVA~mangosteen>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	triple	95722	name	REQUEST_HEADERS:X-Guava
+MESSAGE	triple	95723	value	rambutan
+MESSAGE	triple	95732	label-positive	REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	triple	95730	later	start>REQUEST_HEADERS:X-gUAVA~mangosteen>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	triple	95731	label-rambutan	
+HOST_TX	triple	trace	Some("start>REQUEST_HEADERS:X-gUAVA~mangosteen>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Guava~rambutan")
+HOST_TX	triple	name	Some("REQUEST_HEADERS:X-Guava")
+HOST_TX	triple	value	Some("rambutan")
+HOST_TX	triple	count	Some("3")
+PHASE	mixed-miss	Continue	Continue
+MESSAGE	mixed-miss	95700	GET-known	
+MESSAGE	mixed-miss	95702	URI-known	
+MESSAGE	mixed-miss	95710	direct n=REQUEST_HEADERS:X-Guava;v=rambutan	n=REQUEST_HEADERS:X-Guava;v=rambutan
+MESSAGE	mixed-miss	95720	count	1
+MESSAGE	mixed-miss	95721	trace	start>REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	mixed-miss	95722	name	REQUEST_HEADERS:X-Guava
+MESSAGE	mixed-miss	95723	value	rambutan
+MESSAGE	mixed-miss	95732	label-positive	REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	mixed-miss	95730	later	start>REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	mixed-miss	95731	label-rambutan	
+HOST_TX	mixed-miss	trace	Some("start>REQUEST_HEADERS:X-Guava~rambutan")
+HOST_TX	mixed-miss	name	Some("REQUEST_HEADERS:X-Guava")
+HOST_TX	mixed-miss	value	Some("rambutan")
+HOST_TX	mixed-miss	count	Some("1")
+PHASE	positive-lowercase	Continue	Continue
+MESSAGE	positive-lowercase	95700	GET-known	
+MESSAGE	positive-lowercase	95702	URI-known	
+MESSAGE	positive-lowercase	95710	direct n=REQUEST_HEADERS:X-Guava;v=rambutan	n=REQUEST_HEADERS:X-Guava;v=rambutan
+MESSAGE	positive-lowercase	95720	count	1
+MESSAGE	positive-lowercase	95721	trace	start>REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	positive-lowercase	95722	name	REQUEST_HEADERS:X-Guava
+MESSAGE	positive-lowercase	95723	value	rambutan
+MESSAGE	positive-lowercase	95732	label-positive	REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	positive-lowercase	95730	later	start>REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	positive-lowercase	95731	label-rambutan	
+HOST_TX	positive-lowercase	trace	Some("start>REQUEST_HEADERS:X-Guava~rambutan")
+HOST_TX	positive-lowercase	name	Some("REQUEST_HEADERS:X-Guava")
+HOST_TX	positive-lowercase	value	Some("rambutan")
+HOST_TX	positive-lowercase	count	Some("1")
+PHASE	negative-label	Continue	Continue
+MESSAGE	negative-label	95700	GET-known	
+MESSAGE	negative-label	95702	URI-known	
+MESSAGE	negative-label	95720	count	0
+MESSAGE	negative-label	95721	trace	start
+MESSAGE	negative-label	95730	later	start
+HOST_TX	negative-label	trace	Some("start")
+HOST_TX	negative-label	name	None
+HOST_TX	negative-label	value	None
+HOST_TX	negative-label	count	Some("0")
+PHASE	fresh-final	Continue	Continue
+MESSAGE	fresh-final	95700	GET-known	
+MESSAGE	fresh-final	95702	URI-known	
+MESSAGE	fresh-final	95710	direct n=REQUEST_HEADERS:X-Guava;v=tamarind	n=REQUEST_HEADERS:X-Guava;v=tamarind
+MESSAGE	fresh-final	95720	count	1
+MESSAGE	fresh-final	95721	trace	start>REQUEST_HEADERS:X-Guava~tamarind
+MESSAGE	fresh-final	95722	name	REQUEST_HEADERS:X-Guava
+MESSAGE	fresh-final	95723	value	tamarind
+MESSAGE	fresh-final	95730	later	start>REQUEST_HEADERS:X-Guava~tamarind
+HOST_TX	fresh-final	trace	Some("start>REQUEST_HEADERS:X-Guava~tamarind")
+HOST_TX	fresh-final	name	Some("REQUEST_HEADERS:X-Guava")
+HOST_TX	fresh-final	value	Some("tamarind")
+HOST_TX	fresh-final	count	Some("1")
+PHASE	unique-dual	Continue	Continue
+MESSAGE	unique-dual	95700	GET-known	
+MESSAGE	unique-dual	95702	URI-known	
+MESSAGE	unique-dual	95710	direct n=REQUEST_HEADERS:X-Pomelo;v=jujube	n=REQUEST_HEADERS:X-Pomelo;v=jujube
+MESSAGE	unique-dual	95720	count	2
+MESSAGE	unique-dual	95721	trace	start>REQUEST_HEADERS:X-Guava~feijoa>REQUEST_HEADERS:X-Pomelo~jujube
+MESSAGE	unique-dual	95722	name	REQUEST_HEADERS:X-Pomelo
+MESSAGE	unique-dual	95723	value	jujube
+MESSAGE	unique-dual	95730	later	start>REQUEST_HEADERS:X-Guava~feijoa>REQUEST_HEADERS:X-Pomelo~jujube
+HOST_TX	unique-dual	trace	Some("start>REQUEST_HEADERS:X-Guava~feijoa>REQUEST_HEADERS:X-Pomelo~jujube")
+HOST_TX	unique-dual	name	Some("REQUEST_HEADERS:X-Pomelo")
+HOST_TX	unique-dual	value	Some("jujube")
+HOST_TX	unique-dual	count	Some("2")
+PHASE	unique-dual-reverse	Continue	Continue
+MESSAGE	unique-dual-reverse	95700	GET-known	
+MESSAGE	unique-dual-reverse	95702	URI-known	
+MESSAGE	unique-dual-reverse	95710	direct n=REQUEST_HEADERS:X-Pomelo;v=jujube	n=REQUEST_HEADERS:X-Pomelo;v=jujube
+MESSAGE	unique-dual-reverse	95720	count	2
+MESSAGE	unique-dual-reverse	95721	trace	start>REQUEST_HEADERS:X-Guava~feijoa>REQUEST_HEADERS:X-Pomelo~jujube
+MESSAGE	unique-dual-reverse	95722	name	REQUEST_HEADERS:X-Pomelo
+MESSAGE	unique-dual-reverse	95723	value	jujube
+MESSAGE	unique-dual-reverse	95730	later	start>REQUEST_HEADERS:X-Guava~feijoa>REQUEST_HEADERS:X-Pomelo~jujube
+HOST_TX	unique-dual-reverse	trace	Some("start>REQUEST_HEADERS:X-Guava~feijoa>REQUEST_HEADERS:X-Pomelo~jujube")
+HOST_TX	unique-dual-reverse	name	Some("REQUEST_HEADERS:X-Pomelo")
+HOST_TX	unique-dual-reverse	value	Some("jujube")
+HOST_TX	unique-dual-reverse	count	Some("2")
+PHASE	one-group	Continue	Continue
+MESSAGE	one-group	95700	GET-known	
+MESSAGE	one-group	95702	URI-known	
+MESSAGE	one-group	95710	direct n=REQUEST_HEADERS:X-Pomelo;v=salak	n=REQUEST_HEADERS:X-Pomelo;v=salak
+MESSAGE	one-group	95720	count	3
+MESSAGE	one-group	95721	trace	start>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:X-Pomelo~salak
+MESSAGE	one-group	95722	name	REQUEST_HEADERS:X-Pomelo
+MESSAGE	one-group	95723	value	salak
+MESSAGE	one-group	95732	label-positive	REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	one-group	95730	later	start>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:X-Pomelo~salak
+HOST_TX	one-group	trace	Some("start>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:X-Pomelo~salak")
+HOST_TX	one-group	name	Some("REQUEST_HEADERS:X-Pomelo")
+HOST_TX	one-group	value	Some("salak")
+HOST_TX	one-group	count	Some("3")
+PHASE	one-group-reverse	Continue	Continue
+MESSAGE	one-group-reverse	95700	GET-known	
+MESSAGE	one-group-reverse	95702	URI-known	
+MESSAGE	one-group-reverse	95710	direct n=REQUEST_HEADERS:X-Pomelo;v=salak	n=REQUEST_HEADERS:X-Pomelo;v=salak
+MESSAGE	one-group-reverse	95720	count	3
+MESSAGE	one-group-reverse	95721	trace	start>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Pomelo~salak
+MESSAGE	one-group-reverse	95722	name	REQUEST_HEADERS:X-Pomelo
+MESSAGE	one-group-reverse	95723	value	salak
+MESSAGE	one-group-reverse	95732	label-positive	REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	one-group-reverse	95730	later	start>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Pomelo~salak
+HOST_TX	one-group-reverse	trace	Some("start>REQUEST_HEADERS:X-Guava~rambutan>REQUEST_HEADERS:x-GUAVA~soursop>REQUEST_HEADERS:X-Pomelo~salak")
+HOST_TX	one-group-reverse	name	Some("REQUEST_HEADERS:X-Pomelo")
+HOST_TX	one-group-reverse	value	Some("salak")
+HOST_TX	one-group-reverse	count	Some("3")
+PHASE	only-a	Continue	Continue
+MESSAGE	only-a	95700	GET-known	
+MESSAGE	only-a	95702	URI-known	
+MESSAGE	only-a	95710	direct n=REQUEST_HEADERS:X-Guava;v=rambutan	n=REQUEST_HEADERS:X-Guava;v=rambutan
+MESSAGE	only-a	95720	count	1
+MESSAGE	only-a	95721	trace	start>REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	only-a	95722	name	REQUEST_HEADERS:X-Guava
+MESSAGE	only-a	95723	value	rambutan
+MESSAGE	only-a	95732	label-positive	REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	only-a	95730	later	start>REQUEST_HEADERS:X-Guava~rambutan
+MESSAGE	only-a	95731	label-rambutan	
+HOST_TX	only-a	trace	Some("start>REQUEST_HEADERS:X-Guava~rambutan")
+HOST_TX	only-a	name	Some("REQUEST_HEADERS:X-Guava")
+HOST_TX	only-a	value	Some("rambutan")
+HOST_TX	only-a	count	Some("1")
+PHASE	only-b	Continue	Continue
+MESSAGE	only-b	95700	GET-known	
+MESSAGE	only-b	95702	URI-known	
+MESSAGE	only-b	95710	direct n=REQUEST_HEADERS:X-Pomelo;v=salak	n=REQUEST_HEADERS:X-Pomelo;v=salak
+MESSAGE	only-b	95720	count	1
+MESSAGE	only-b	95721	trace	start>REQUEST_HEADERS:X-Pomelo~salak
+MESSAGE	only-b	95722	name	REQUEST_HEADERS:X-Pomelo
+MESSAGE	only-b	95723	value	salak
+MESSAGE	only-b	95730	later	start>REQUEST_HEADERS:X-Pomelo~salak
+HOST_TX	only-b	trace	Some("start>REQUEST_HEADERS:X-Pomelo~salak")
+HOST_TX	only-b	name	Some("REQUEST_HEADERS:X-Pomelo")
+HOST_TX	only-b	value	Some("salak")
+HOST_TX	only-b	count	Some("1")
+PHASE	both-negative	Continue	Continue
+MESSAGE	both-negative	95700	GET-known	
+MESSAGE	both-negative	95702	URI-known	
+MESSAGE	both-negative	95720	count	0
+MESSAGE	both-negative	95721	trace	start
+MESSAGE	both-negative	95730	later	start
+HOST_TX	both-negative	trace	Some("start")
+HOST_TX	both-negative	name	None
+HOST_TX	both-negative	value	None
+HOST_TX	both-negative	count	Some("0")
