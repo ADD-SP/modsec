@@ -2866,7 +2866,8 @@ impl Engine {
                 let update = statement::parse_action_update_with_boundary(
                     text,
                     logical.reaches_source_eof(source_map.source()),
-                ).map_err(|cause| {
+                )
+                .map_err(|cause| {
                     declaration_parse_error(line, text, cause, &source_map, source_line)
                 })?;
                 let mut actions = update.actions.trim_matches('"').to_owned();
