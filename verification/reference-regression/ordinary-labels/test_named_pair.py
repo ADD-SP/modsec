@@ -31,6 +31,25 @@ class CoordinatorValidation(unittest.TestCase):
         self.assertEqual(report["actual"]["api_calls"][0]["transaction"], "post")
         self.assertEqual(report["actual"]["api_calls"][1]["transaction"], "fresh_get")
 
+    def test_live_producer_requires_calls_and_malformed_call_is_not_dropped(self):
+        valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=286 "
+                 f"bytes_hex={coordinator.EXPECTED.hex()}\n"
+                 "KAT method=POST outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=1 id=6501 msg=fruit method data=method-data tags=fruit:synthetic,fruit:ordered\n"
+                 "NONMATCH method=GET outcome=Continue rust_result=Ok(Continue) host_effect=continue messages=0\n")
+        with self.assertRaisesRegex(SystemExit, "omitted actual API call"):
+            coordinator.parse_client("rust", valid.encode(), b"", 0,
+                                     coordinator.EXPECTED_SHA256, 286, require_calls=True)
+        malformed = valid.replace("KAT method", "CALL transaction=post stage=request_headers state=called result=\nKAT method")
+        with self.assertRaisesRegex(SystemExit, "malformed API call"):
+            coordinator.parse_client("rust", malformed.encode(), b"", 0,
+                                     coordinator.EXPECTED_SHA256, 286)
+        # Historic well-formed output stays readable, but absence is explicit.
+        legacy = coordinator.parse_client("rust", valid.encode(), b"", 0,
+                                          coordinator.EXPECTED_SHA256, 286)
+        record = legacy.stage_record("rust", {})["actual"]
+        self.assertEqual(record["api_calls"], [])
+        self.assertEqual(record["api_calls_availability"], "unavailable")
+
     def test_native_call_ledger_requires_real_ordered_records_and_retains_position(self):
         valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=286 "
                  f"bytes_hex={coordinator.EXPECTED.hex()}\n")
@@ -48,7 +67,7 @@ class CoordinatorValidation(unittest.TestCase):
                                                coordinator.EXPECTED_SHA256, 286)
         record = observation.stage_record("native", {"suite": "kat"})
         ledger = record["observation"]["api_calls"]
-        self.assertEqual([item["source_index"] for item in ledger], list(range(7)))
+        self.assertEqual([item["source_index"] for item in ledger], list(range(1, 8)))
         self.assertEqual([item["result"]["value"] for item in ledger], [1] * 7)
         with self.assertRaises(SystemExit):
             coordinator.parse_client("native", (valid + raw.replace("stage=uri", "stage=header", 1)).encode(),
