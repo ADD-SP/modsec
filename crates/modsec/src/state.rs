@@ -500,8 +500,7 @@ impl TransactionState {
                             .iter()
                             .find(|argument| argument.name.eq_ignore_ascii_case(name))
                     });
-                if let Some(value) = value
-                {
+                if let Some(value) = value {
                     staged.extend_from_slice(value.value);
                 }
             } else if let Some(member) = selector
