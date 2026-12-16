@@ -1,0 +1,2 @@
+version=ModSecurity v3.0.17 (Linux)
+load=-1 error="Rules error. File: configs/11-action-present.conf. Line: 5. Column: 105. Expecting a variable, got:  :  OTHER.logdata}',logdata:'%{TX.fruit}'\""

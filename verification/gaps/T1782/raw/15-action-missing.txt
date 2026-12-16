@@ -1,0 +1,68 @@
+version=ModSecurity v3.0.17 (Linux)
+load=7 error=""
+transaction=0
+stage=connection rc=1 retained=0
+stage=uri rc=1 retained=0
+callback id=9101 phase=1 msg="peach" data=""
+stage=request_headers rc=1 retained=1
+retained id=9101 phase=1 msg="peach" data=""
+callback id=9107 phase=2 msg="fruit-missing" data=""
+callback id=9102 phase=2 msg="copy-present" data="copy=<>"
+callback id=9104 phase=2 msg="copy-empty" data=""
+stage=request_body rc=1 retained=4
+retained id=9101 phase=1 msg="peach" data=""
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9102 phase=2 msg="copy-present" data="copy=<>"
+retained id=9104 phase=2 msg="copy-empty" data=""
+callback id=9105 phase=3 msg="later-copy-present" data="copy=<>"
+stage=response_headers rc=1 retained=5
+retained id=9101 phase=1 msg="peach" data=""
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9102 phase=2 msg="copy-present" data="copy=<>"
+retained id=9104 phase=2 msg="copy-empty" data=""
+retained id=9105 phase=3 msg="later-copy-present" data="copy=<>"
+stage=response_body rc=1 retained=5
+retained id=9101 phase=1 msg="peach" data=""
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9102 phase=2 msg="copy-present" data="copy=<>"
+retained id=9104 phase=2 msg="copy-empty" data=""
+retained id=9105 phase=3 msg="later-copy-present" data="copy=<>"
+stage=logging rc=1 retained=5
+retained id=9101 phase=1 msg="peach" data=""
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9102 phase=2 msg="copy-present" data="copy=<>"
+retained id=9104 phase=2 msg="copy-empty" data=""
+retained id=9105 phase=3 msg="later-copy-present" data="copy=<>"
+transaction=1
+stage=connection rc=1 retained=0
+stage=uri rc=1 retained=0
+callback id=9101 phase=1 msg="peach" data=""
+stage=request_headers rc=1 retained=1
+retained id=9101 phase=1 msg="peach" data=""
+callback id=9107 phase=2 msg="fruit-missing" data=""
+callback id=9102 phase=2 msg="copy-present" data="copy=<>"
+callback id=9104 phase=2 msg="copy-empty" data=""
+stage=request_body rc=1 retained=4
+retained id=9101 phase=1 msg="peach" data=""
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9102 phase=2 msg="copy-present" data="copy=<>"
+retained id=9104 phase=2 msg="copy-empty" data=""
+callback id=9105 phase=3 msg="later-copy-present" data="copy=<>"
+stage=response_headers rc=1 retained=5
+retained id=9101 phase=1 msg="peach" data=""
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9102 phase=2 msg="copy-present" data="copy=<>"
+retained id=9104 phase=2 msg="copy-empty" data=""
+retained id=9105 phase=3 msg="later-copy-present" data="copy=<>"
+stage=response_body rc=1 retained=5
+retained id=9101 phase=1 msg="peach" data=""
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9102 phase=2 msg="copy-present" data="copy=<>"
+retained id=9104 phase=2 msg="copy-empty" data=""
+retained id=9105 phase=3 msg="later-copy-present" data="copy=<>"
+stage=logging rc=1 retained=5
+retained id=9101 phase=1 msg="peach" data=""
+retained id=9107 phase=2 msg="fruit-missing" data=""
+retained id=9102 phase=2 msg="copy-present" data="copy=<>"
+retained id=9104 phase=2 msg="copy-empty" data=""
+retained id=9105 phase=3 msg="later-copy-present" data="copy=<>"

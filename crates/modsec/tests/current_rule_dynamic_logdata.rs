@@ -1,4 +1,5 @@
 use modsec::{Engine, Outcome, Request};
+use std::fs;
 
 #[test]
 fn current_rule_logdata_expands_tx_for_ordinary_rules_and_preserves_controls() {
@@ -148,6 +149,38 @@ fn dotted_rule_logdata_assignment_uses_native_missing_tx_interpolation() {
 }
 
 #[test]
+fn lower_case_rule_logdata_assignment_aliases_project_declared_value() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:976000,phase:1,pass,nolog,logdata:'fruit=%{TX.fruit}',setvar:TX.dot=%{rule.logdata},setvar:TX.colon=%{rule:logdata},setvar:TX.mixed=%{rUlE.LoGdAtA},setvar:TX.upper=%{RULE.LOGDATA}\"\n",
+            "SecRule TX:dot \"@streq fruit=pear\" \"id:976001,phase:1,pass,log,msg:'dot-readback'\"\n",
+            "SecRule TX:colon \"@streq fruit=pear\" \"id:976002,phase:1,pass,log,msg:'colon-readback'\"\n",
+            "SecRule &TX:mixed \"@eq 1\" \"id:976003,phase:1,pass,log,msg:'mixed-member-is-empty'\"\n",
+            "SecRule &TX:upper \"@eq 1\" \"id:976004,phase:1,pass,log,msg:'upper-member-is-empty'\"\n",
+        ))
+        .unwrap();
+
+    for (method, fruit, expected) in [
+        (
+            "PATCH",
+            Some(b"pear".as_slice()),
+            vec![976001, 976002, 976003, 976004],
+        ),
+        ("PATCH", None, vec![976003, 976004]),
+        ("GET", Some(b"pear".as_slice()), Vec::new()),
+    ] {
+        let mut tx = rules.transaction(Request::new(method));
+        if let Some(fruit) = fruit {
+            tx.tx_set("fruit", fruit).unwrap();
+        }
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+        assert_eq!(ids, expected);
+    }
+}
+
+#[test]
 fn secaction_missing_match_logdata_assignment_continues() {
     // The public v3.0.17 paired fixture shows this SecAction has no match
     // context, but still expands MATCHED_VAR to empty and executes setvar.
@@ -171,6 +204,78 @@ fn secaction_missing_match_logdata_assignment_continues() {
             .collect::<Vec<_>>(),
         [975988, 975989]
     );
+}
+
+#[test]
+fn secaction_rule_logdata_assignment_is_empty_even_for_literal_declaration() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:976010,phase:1,pass,nolog,logdata:'plum',setvar:TX.copy=%{RULE.logdata}\"\n",
+            "SecRule &TX:copy \"@eq 1\" \"id:976011,phase:1,pass,log,msg:'copy-present'\"\n",
+            "SecRule TX:copy \"@rx ^$\" \"id:976012,phase:1,pass,log,msg:'copy-empty'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [976011, 976012]
+    );
+}
+
+#[test]
+fn paired_native_fixture_matrix_loads_and_runs_through_later_phases() {
+    let fixture_dir = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/gaps/T1782/configs"
+    );
+    let entries = fs::read_dir(fixture_dir).unwrap();
+    let mut count = 0;
+    for entry in entries {
+        let path = entry.unwrap().path();
+        let text = fs::read_to_string(&path).unwrap();
+        let expected_load = !path
+            .file_name()
+            .unwrap()
+            .to_string_lossy()
+            .starts_with("11-");
+        let loaded = Engine.load(&text);
+        assert_eq!(loaded.is_ok(), expected_load, "{}", path.display());
+        let Ok(rules) = loaded else {
+            count += 1;
+            continue;
+        };
+        for uri in ["/apple", "/pear"] {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+            let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+            assert!(
+                ids.contains(&9106) || ids.contains(&9107),
+                "{} {uri}: {ids:?}",
+                path.display()
+            );
+            assert!(
+                ids.contains(&9102) || ids.contains(&9103),
+                "{} {uri}: {ids:?}",
+                path.display()
+            );
+            if uri == "/apple"
+                && path
+                    .file_name()
+                    .unwrap()
+                    .to_string_lossy()
+                    .starts_with("01-match")
+            {
+                assert!(ids.contains(&9105), "{}: {ids:?}", path.display());
+            }
+        }
+        count += 1;
+    }
+    assert_eq!(count, 480);
 }
 
 #[test]
