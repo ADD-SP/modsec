@@ -6,6 +6,7 @@
 - Initial Rust observation: bare `TX` returned `UnsupportedSelector([84, 88])`; minimized reproducer is an empty `SecRuleEngine On` ruleset, a `Request::new("GET")` transaction, then `readback(b"TX")`.
 - Resolution: bare `TX` returns normalized lowercase ASCII keyed `VariableValue`s in deterministic lexicographic key order. Values remain byte-exact; case-insensitive overwrite replaces prior value. `TX:name` remains keyed lookup. This is a Rust host projection contract, not an asserted native enumeration ordering/API.
 - Permanent regression: `crates/modsec/tests/transaction_readback.rs::whole_tx_readback_projects_all_assigned_labels_as_normalized_keyed_bytes`.
+- Deletion boundary: the current safe public Rust API provides TX assignment (`tx_set`) and readback, but no TX-label deletion operation. Tests distinguish an assigned empty value from a fresh transaction's absent label; stale-label deletion is explicitly out of scope and is not claimed.
 
 ## Native reference evidence and limits
 

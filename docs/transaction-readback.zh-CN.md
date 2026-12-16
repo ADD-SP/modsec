@@ -18,6 +18,8 @@ URI 查询解析由正常的请求头阶段处理执行，而不是由回读触�
 
 裸选择器 `TX` 将当前已赋值的普通事务标签作为 `VariableValue` 项返回。键为规范化的小写 ASCII 字节，并按规范化键的字典序排列；这是确定性的 Rust 宿主 API 投影，不表示原生内部顺序。值保留精确字节，包括空值和非 UTF-8 值。大小写不敏感的重复赋值会替换已有值。未赋值的事务返回 `Some(vec![])`；`TX:name` 保持原有的无键单值及缺失值行为。该投影只读，不会调用阶段。`tx_get` 保持可用且不变。
 
+当前安全 Rust 宿主 API 没有 TX 标签删除操作。因此，该投影能够区分已赋值的空值与不存在的标签，但无法通过公开 API 创建后再删除陈旧标签；本变更不声称或测试“删除后不存在”的语义。后续阶段赋值及大小写不敏感的覆盖会反映在后续读取中。
+
 回归测试 `whole_tx_readback_projects_all_assigned_labels_as_normalized_keyed_bytes` 覆盖宿主写入、混合大小写覆盖、空值/非 UTF-8 值、后续阶段赋值、键控读取和新事务隔离。初始观察到的缺口：`readback(b"TX")` 返回 `UnsupportedSelector([84, 88])`；稳定的最小复现为在空规则集事务上调用 `readback(b"TX")`。
 
 可执行的 `readback` Rustdoc 示例也演示了整个 TX 的宿主回读和任意字节。`../verification/gaps/TX-WHOLE-READBACK-001.md` 记录了最小初始失败、原生 v3.0.17 公共阶段观察、复现命令及局限；C++ 夹具位于其证据目录。
