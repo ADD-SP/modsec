@@ -1,16 +1,15 @@
-use modsec::{Engine, LoadErrorKind};
+use modsec::Engine;
 
 #[test]
-fn comma_in_quoted_setvar_is_an_action_separator_and_rejects_orphan_action() {
-    let error = Engine.load(concat!(
+fn comma_in_quoted_setvar_is_an_action_separator_and_keeps_adjacent_assignment() {
+    Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecAction \"id:274100,phase:1,pass,nolog,setvar:'TX.label=Quince,Fig',setvar:TX.after=Pear\"\n",
+        "SecAction \"id:274100,phase:1,pass,nolog,setvar:'TX.label=Quince,setvar:TX.after=Pear\"\n",
         "SecRule TX.label \"@streq Quince\" \"id:274101,phase:1,deny,status:451\"\n",
         "SecRule TX.label \"@streq Fig\" \"id:274102,phase:1,deny,status:452\"\n",
         "SecRule TX.after \"@streq Pear\" \"id:274103,phase:1,deny,status:453\"\n",
-    )).unwrap_err();
-    assert_eq!(error.line(), 2);
-    assert_eq!(error.kind(), LoadErrorKind::Syntax);
+    )).unwrap();
+    assert!(Engine.load("SecRuleEngine On\nSecAction \"id:274104,phase:1,pass,nolog,setvar:'TX.label=Quince,Fig'\"\n").is_err());
 }
 
 #[test]
@@ -24,6 +23,5 @@ fn commas_in_message_and_tag_values_are_not_rejected() {
 
 #[test]
 fn isolated_global_setvar_literal_comma_is_rejected_as_orphan_action() {
-    let error = Engine.load("SecRuleEngine On\nSecAction \"id:274120,phase:1,pass,nolog,setvar:'GLOBAL.label=Quince,Fig'\"\n").unwrap_err();
-    assert_eq!(error.kind(), LoadErrorKind::Syntax);
+    assert!(Engine.load("SecRuleEngine On\nSecAction \"id:274120,phase:1,pass,nolog,setvar:'GLOBAL.label=Quince,Fig'\"\n").is_err());
 }

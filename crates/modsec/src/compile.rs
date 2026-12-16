@@ -1082,7 +1082,13 @@ pub(super) fn compile(
                         } else {
                             &action[7..]
                         };
-                        let raw = strip_matching_action_quotes(raw);
+                        let raw = if raw.starts_with('\'') && !raw.ends_with('\'') {
+                            // The native action scanner removes an opening
+                            // single quote when a comma terminates setvar.
+                            &raw[1..]
+                        } else {
+                            strip_matching_action_quotes(raw)
+                        };
                         let normalized = format!("setvar:{raw}");
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));

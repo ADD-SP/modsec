@@ -46,7 +46,10 @@ peg::parser! {
         // v3.0.17's action-list scanner treats commas as delimiters even
         // inside a quoted setvar argument. Do not let the generic quoted
         // value rule shield them; a comma terminates this item.
-        rule setvar_quoted() = "'" (!("," / "'" / "\\") [_] / "\\" [_])* "'" / "\"" (!("," / "\"" / "\\") [_] / "\\" [_])* "\""
+        // A comma ends setvar even when its opening quote has no matching
+        // close. Native v3.0.17 treats that leading quote as decoration on
+        // the value, then resumes parsing at the next action.
+        rule setvar_quoted() = "'" (!("," / "'" / "\\") [_] / "\\" [_])* ("'" / &",") / "\"" (!("," / "\"" / "\\") [_] / "\\" [_])* ("\"" / &",")
         rule setvar_item() -> (usize, usize) = ws() start:position!() setvar_name() ":" (setvar_quoted() / setvar_bare()) end:position!() ws() { (start,end) }
         rule ordinary_item() -> (usize, usize) = ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) }
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()
