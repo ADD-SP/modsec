@@ -1,0 +1,10 @@
+step	command	subject/configuration	outcome
+build	g++ -std=c++17 -Wall -Wextra -Werror probe.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t1743-native-probe	public source-only client, installed native v3.0.17	exit 0
+native-run	/tmp/t1743-native-probe /tmp/t1743-native-study/fixtures/manifest.tsv	77 local synthetic groups, LC_ALL=C TZ=UTC	exit 0
+known-answer-validation	python3 validate.py native.stdout	72 accepts, 5 errors, 216 transactions	exit 0
+provenance-initial	python3 provenance.py	wrong header location assumption, see preserved initial raw output	exit 1 (consumer checker repaired)
+provenance-final	python3 provenance.py	unmodified native source/headers/library, local license/source checks	exit 0
+Rust-build	NOT RUN	native-only participating designer	N/A
+Rust-tests	NOT RUN	native-only participating designer	N/A
+Rust-Clippy	NOT RUN	native-only participating designer	N/A
+Rust-format	NOT RUN	native-only participating designer	N/A
