@@ -870,6 +870,38 @@ fn t1558_native_physical_configs_and_transactions_replay_on_rust() {
                 expected_count,
                 "collection readback {mode}/{case}"
             );
+            if mode == "response" {
+                let expected_headers = response_headers
+                    .iter()
+                    .map(|header| (header.name, header.value))
+                    .collect::<Vec<_>>();
+                let actual_headers = tx.readback(b"RESPONSE_HEADERS").unwrap().unwrap();
+                let actual_names = tx.readback(b"RESPONSE_HEADERS_NAMES").unwrap().unwrap();
+                assert_eq!(
+                    actual_headers.len(),
+                    expected_headers.len(),
+                    "response count {case}"
+                );
+                assert_eq!(
+                    actual_headers
+                        .iter()
+                        .map(|v| (v.key.unwrap(), v.bytes.as_ref()))
+                        .collect::<Vec<_>>(),
+                    expected_headers,
+                    "response header values, names, order and duplicates {case}"
+                );
+                assert_eq!(
+                    actual_names
+                        .iter()
+                        .map(|v| v.bytes.as_ref())
+                        .collect::<Vec<_>>(),
+                    expected_headers
+                        .iter()
+                        .map(|(name, _)| *name)
+                        .collect::<Vec<_>>(),
+                    "response header names, order and duplicates {case}"
+                );
+            }
             let key = format!("{mode}\t{case}\t");
             let expected_ids = expected
                 .lines()
