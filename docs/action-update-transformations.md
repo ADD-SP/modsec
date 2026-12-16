@@ -8,3 +8,5 @@ SecRuleUpdateActionById 42320 "t:uppercase"
 ```
 
 This rule tests the operator input after its original lowercase transform and update uppercase transform. Rule IDs not present are no-ops. This is a deliberately bounded supported update slice; other action-update names continue to be rejected rather than silently accepted.
+
+`log` and `nolog` are also accepted as a narrow event-retention update. The last such update controls whether the target rule retains a message record, regardless of whether the target is a `SecRule` or `SecAction`; update order relative to the target declaration does not matter. `nolog` does not erase message metadata or suppress later independent rules. Retained records are not evidence that a host callback or audit sink received them.

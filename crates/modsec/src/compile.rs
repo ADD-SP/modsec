@@ -839,6 +839,7 @@ pub(super) fn compile(
                 let mut severity = None;
                 let mut updated_tags = Vec::new();
                 let mut logdata = None;
+                let mut updated_log = None;
                 let mut updated_transformations = Vec::new();
                 let mut reset_updated_transformations = false;
                 for entry in parsed {
@@ -871,6 +872,16 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "logdata requires a non-empty value"));
                         }
                         logdata = Some(value.to_owned());
+                    } else if entry.name.eq_ignore_ascii_case("log") {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "log takes no argument"));
+                        }
+                        updated_log = Some(true);
+                    } else if entry.name.eq_ignore_ascii_case("nolog") {
+                        if entry.argument.is_some() {
+                            return Err(LoadError::new(line, "nolog takes no argument"));
+                        }
+                        updated_log = Some(false);
                     } else if entry.name.eq_ignore_ascii_case("t") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
                         if value.eq_ignore_ascii_case("none") {
@@ -903,6 +914,7 @@ pub(super) fn compile(
                     severity,
                     updated_tags,
                     logdata,
+                    updated_log,
                 ));
             }
             Statement::Action { actions, line } => {
@@ -2708,7 +2720,7 @@ pub(super) fn compile(
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata) in
+    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata, log) in
         action_updates
     {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
@@ -2717,6 +2729,9 @@ pub(super) fn compile(
         }
         updated.extend(transformations);
         if let Some(rule) = rules.iter_mut().find(|rule| rule.id == rule_id) {
+            if let Some(log) = log {
+                rule.log = log;
+            }
             if let Some(severity) = severity.as_ref() {
                 rule.severity_updates.push(severity.clone());
             }

@@ -1,6 +1,36 @@
 use modsec::{Engine, Request};
 
 #[test]
+fn log_and_nolog_updates_control_secaction_event_retention_in_either_order() {
+    for directive_first in [true, false] {
+        let update =
+            "SecRuleUpdateActionById 42390 \"msg:'fruit-event',logdata:'pear-data',nolog\"\n";
+        let action = "SecAction \"id:42390,phase:1,pass,log\"\n";
+        let source = if directive_first {
+            format!("SecRuleEngine On\n{update}{action}")
+        } else {
+            format!("SecRuleEngine On\n{action}{update}")
+        };
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        assert!(!tx.messages().iter().any(|message| message.rule_id == 42390));
+    }
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42391 \"msg:'fruit-event',logdata:'pear-data',log\"\n",
+            "SecAction \"id:42391,phase:1,pass,nolog\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit-event"));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("pear-data"));
+}
+
+#[test]
 fn message_update_applies_in_declaration_order_and_only_when_original_is_absent() {
     let rules = Engine
         .load(concat!(
