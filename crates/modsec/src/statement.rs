@@ -642,6 +642,43 @@ mod tests {
     }
 
     #[test]
+    fn sec_rule_errors_keep_peg_byte_offsets_after_utf8_and_line_endings() {
+        // The former line/column reconstruction counted Unicode scalar values
+        // in the column, shifting these offsets left of PEG's byte location.
+        // Keep ASCII and UTF-8 examples paired so this guards the regression,
+        // rather than merely checking that an offset happens to be in bounds.
+        for (target, newline) in [
+            ("REQUEST_METHOD", "\n"),
+            ("\"apple\"", "\n"),
+            ("\"🍎\"", "\n"),
+            ("\"🍐\"", "\r\n"),
+        ] {
+            let input = format!("SecRule {target}{newline}\"@streq GET");
+            let error = parse(&input).expect_err("unterminated final action must fail");
+            assert_eq!(error.offset, input.len(), "input={input:?}");
+            assert!(input.is_char_boundary(error.offset));
+        }
+
+        let input = "SecRule \"🍎\" \"@streq GET\" \"id:1,phase:1,pass\" trailing";
+        let error = parse(&input).expect_err("trailing token must fail");
+        assert!(error.offset > input.find("🍎").unwrap() + "🍎".len());
+        assert!(error.offset <= input.len());
+        assert!(input.is_char_boundary(error.offset));
+        let peg_error = statement::sec_rule(input).unwrap_err();
+        let reconstructed = input
+            .split_inclusive('\n')
+            .take(peg_error.location.line.saturating_sub(1))
+            .map(str::len)
+            .sum::<usize>()
+            + peg_error.location.column.saturating_sub(1);
+        assert!(
+            reconstructed < error.offset,
+            "old character-column mapping {reconstructed} should precede PEG byte offset {}",
+            error.offset
+        );
+    }
+
+    #[test]
     fn parses_static_tag_target_update_and_rejects_invalid_forms() {
         for input in [
             r#" SecRuleUpdateTargetByTag   "fruit-tag"   "ARGS:fruit" "#,
