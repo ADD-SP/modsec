@@ -741,6 +741,7 @@ pub struct ActionContext<'a> {
     rule_id: crate::RuleId,
     labels: &'a mut Vec<String>,
     extension: Option<&'a mut ExtensionContext>,
+    observation: Option<(&'a dyn crate::Observer, u64, u8)>,
 }
 impl<'a> ActionContext<'a> {
     /// Create an action context for the matching rule.
@@ -749,17 +750,22 @@ impl<'a> ActionContext<'a> {
             rule_id,
             labels,
             extension: None,
+            observation: None,
         }
     }
     pub(crate) fn with_extension(
         rule_id: crate::RuleId,
         labels: &'a mut Vec<String>,
         extension: &'a mut ExtensionContext,
+        observer: Option<&'a dyn crate::Observer>,
+        transaction_id: u64,
+        phase: u8,
     ) -> Self {
         Self {
             rule_id,
             labels,
             extension: Some(extension),
+            observation: observer.map(|o| (o, transaction_id, phase)),
         }
     }
     /// ID of the rule that matched.
@@ -805,8 +811,23 @@ impl<'a> ActionContext<'a> {
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn set_extension_values(&mut self, name: impl AsRef<[u8]>, values: Vec<Vec<u8>>) {
+        let name = name.as_ref();
         if let Some(extension) = self.extension.as_deref_mut() {
             extension.set_values(name, values);
+            if let Some((observer, transaction_id, phase)) = self.observation
+                && let Some(values) = self.extension.as_deref().and_then(|e| e.values(name))
+            {
+                let event = crate::ExtensionValuesObservation {
+                    transaction_id,
+                    phase,
+                    rule_id: self.rule_id,
+                    name,
+                    values,
+                };
+                let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                    observer.on_extension_values(event)
+                }));
+            }
         }
     }
     /// Read values stored by an earlier registered action in this transaction.

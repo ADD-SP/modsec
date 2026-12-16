@@ -2044,22 +2044,25 @@ pub(super) fn request_headers(
             match action {
                 RuleAction::Pass => {}
                 RuleAction::Custom { action, argument } => {
-                    let context = &mut crate::ActionContext::with_extension(
-                        rule.id,
-                        labels,
-                        extension_context,
-                    );
-                    let action_request = if matches!(rule.condition, RuleCondition::Always) {
-                        None
-                    } else {
-                        Some(request)
-                    };
                     let phase = match phase {
                         1 => crate::defaults::Phase::RequestHeaders,
                         2 => crate::defaults::Phase::RequestBody,
                         3 => crate::defaults::Phase::ResponseHeaders,
                         4 => crate::defaults::Phase::ResponseBody,
                         _ => crate::defaults::Phase::Logging,
+                    };
+                    let context = &mut crate::ActionContext::with_extension(
+                        rule.id,
+                        labels,
+                        extension_context,
+                        observer,
+                        transaction_id,
+                        phase as u8,
+                    );
+                    let action_request = if matches!(rule.condition, RuleCondition::Always) {
+                        None
+                    } else {
+                        Some(request)
                     };
                     if let Some(argument) = argument {
                         action.try_execute_with_argument_and_view(
