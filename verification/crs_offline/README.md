@@ -400,3 +400,12 @@ Run metadata KATs with `python3 -m unittest discover -s verification/crs_offline
 -p 'test_same_load.py'`. These use synthetic receipts plus the actual fixed
 profile declaration; they establish join behavior, not an engine load or CRS
 compatibility. No fixture corpus is emitted.
+
+`python3 verification/crs_offline/actual_same_load.py` is the bounded actual
+load-only demonstration: it invokes the existing fixed-profile Rust and native
+clients once each, records their process-scoped load-instance identifiers and
+allowlisted aggregate observations, and joins them to this declaration. The
+Rust client reports its existing 29-read count and verified root-byte match;
+this adapter does not expose per-source bytes. Native source-read receipts and
+transaction provenance remain unavailable. These are two separate loads, not
+one shared load. The report emits only aggregate metadata and digests.

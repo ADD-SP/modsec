@@ -26,7 +26,8 @@ class SameLoadTests(unittest.TestCase):
     def test_rejects_wrong_run_root_digest_and_partial_identity(self):
         for field, value in (("run_id", "other"), ("root", "/wrong"),
                              ("declaration_sha256", "0"*64), ("load_instance", ""),
-                             ("observations", None)):
+                             ("observations", None), ("observations", []),
+                             ("observations", [{}])):
             rows = copy.deepcopy(self.receipts)
             rows[0][field] = value
             with self.subTest(field=field), self.assertRaises(ValueError):

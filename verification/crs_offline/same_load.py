@@ -37,7 +37,9 @@ def same_load(profile: Path, inventory: dict[str, Any], run_id: str,
         key = (producer, instance)
         if key in instances: raise ValueError("duplicate load instance receipt")
         observations = row.get("observations")
-        if not isinstance(observations, list): raise ValueError("partial observations")
+        if (not isinstance(observations, list) or not observations or
+                any(not isinstance(item, dict) or not item for item in observations)):
+            raise ValueError("partial observations")
         native_reads = row.get("native_read_receipts")
         if native_reads is not None and (not isinstance(native_reads, list) or
               any(not isinstance(x, dict) for x in native_reads)):
