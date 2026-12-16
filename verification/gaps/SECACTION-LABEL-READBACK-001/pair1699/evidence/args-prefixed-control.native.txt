@@ -1,0 +1,86 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 1 error=""
+FRESH retained=0
+FRESHVAR label absent 
+FRESHVAR effect absent 
+FRESHVAR meta absent 
+FRESHVAR sourceid absent 
+FRESHVAR order absent 
+FRESHVAR readback absent 
+FRESHVAR never absent 
+FRESHVAR empty absent 
+FRESHVAR fruit absent 
+FRESHVAR picked absent 
+TX 0 CONNECTION 1
+URI 1
+CALL 0 BEGIN
+CALLBACK id=977221 msg="fruit=" data=""
+RETURN 1
+RETAINED 0 id=977221 msg="fruit=" data=""
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order absent 
+TXVAR readback absent 
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 
+CALL 1 BEGIN
+CALLBACK id=977221 msg="fruit=" data=""
+RETURN 1
+RETAINED 0 id=977221 msg="fruit=" data=""
+RETAINED 1 id=977221 msg="fruit=" data=""
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order absent 
+TXVAR readback absent 
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 
+FRESH retained=0
+FRESHVAR label absent 
+FRESHVAR effect absent 
+FRESHVAR meta absent 
+FRESHVAR sourceid absent 
+FRESHVAR order absent 
+FRESHVAR readback absent 
+FRESHVAR never absent 
+FRESHVAR empty absent 
+FRESHVAR fruit absent 
+FRESHVAR picked absent 
+TX 1 CONNECTION 1
+URI 1
+CALL 0 BEGIN
+CALLBACK id=977221 msg="fruit=" data=""
+RETURN 1
+RETAINED 0 id=977221 msg="fruit=" data=""
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order absent 
+TXVAR readback absent 
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 
+CALL 1 BEGIN
+CALLBACK id=977221 msg="fruit=" data=""
+RETURN 1
+RETAINED 0 id=977221 msg="fruit=" data=""
+RETAINED 1 id=977221 msg="fruit=" data=""
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order absent 
+TXVAR readback absent 
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 

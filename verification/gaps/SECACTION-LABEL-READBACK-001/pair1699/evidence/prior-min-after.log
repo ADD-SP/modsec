@@ -1,0 +1,3 @@
+    Blocking waiting for file lock on build directory
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.42s
+     Running `/tmp/target1699-prior/debug/examples/pair1699 /tmp/pair1699-evidence/six/min-after.conf /tmp/pair1699-evidence/six/input.txt`

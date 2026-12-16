@@ -1,0 +1,1 @@
+PASS: 228 load outcomes, 192 accepted, all actual current/prior rows identical; missing residuals, TX effects, declared controls, fresh state and successful phase returns retained.

@@ -1,0 +1,3 @@
+Command: c++ -std=c++17 -Wall -Wextra -Werror client.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/pair1699-args-native
+Command: /tmp/pair1699-args-native args-empty-control.conf args-empty-control.input
+Command: /tmp/pair1699-args-native args-prefixed-control.conf args-empty-control.input

@@ -73,37 +73,6 @@ fn is_ordinary_tx_setvar(expression: &[u8]) -> bool {
     ordinary_tx_tail(expression).is_some()
 }
 
-/// Whether a declared template refers to a TX value that is present-empty.
-/// Missing variables also expand to empty text, but do not have native
-/// SecAction's present-empty event omission behavior.
-fn has_present_empty_tx_macro(
-    template: &str,
-    state: &TransactionState,
-) -> Result<bool, TransactionError> {
-    let bytes = template.as_bytes();
-    let mut rest = bytes;
-    while let Some(start) = rest.windows(2).position(|window| window == b"%{") {
-        let Some(end) = rest[start + 2..].iter().position(|byte| *byte == b'}') else {
-            break;
-        };
-        let macro_name = &rest[start + 2..start + 2 + end];
-        let tx_name = macro_name.get(..3).and_then(|prefix| {
-            (prefix.eq_ignore_ascii_case(b"TX:") || prefix.eq_ignore_ascii_case(b"TX."))
-                .then_some(&macro_name[3..])
-        });
-        if let Some(name) = tx_name
-            && let Ok(name) = std::str::from_utf8(name)
-            && state
-                .get(&format!("TX.{name}"))?
-                .is_some_and(<[u8]>::is_empty)
-        {
-            return Ok(true);
-        }
-        rest = &rest[start + 2 + end + 1..];
-    }
-    Ok(false)
-}
-
 fn literal_tx_assignment(expression: &[u8]) -> Option<(&[u8], &[u8])> {
     let tail = ordinary_tx_tail(expression)?;
     let separator = tail.iter().position(|byte| *byte == b'=')?;
@@ -3170,16 +3139,13 @@ pub(super) fn request_headers(
             } else if phase != 0 {
                 retained_tags_bytes = Some(Vec::new());
             }
-            // Native SecAction treats a declared template that expands to
-            // present-empty as no retained event. This differs from an
-            // absent declaration (where an update can create an event) and
-            // from SecRule, whose matched event is retained with an empty
-            // label. Keep this distinction at event admission, not by
-            // rewriting the label or suppressing an ordinary error.
+            // Native omits a SecAction event when its declared message
+            // template expands to empty, whether the referenced TX member is
+            // absent or present-empty. This only affects the event: action
+            // effects have already run, and a SecRule's empty event remains.
             if matches!(rule.condition, RuleCondition::Always)
                 && rule.message.is_some()
                 && message.message.as_deref() == Some("")
-                && has_present_empty_tx_macro(rule.message.as_deref().unwrap_or_default(), state)?
             {
                 None
             } else {

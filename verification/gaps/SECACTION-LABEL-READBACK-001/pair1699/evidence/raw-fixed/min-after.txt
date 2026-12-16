@@ -1,0 +1,109 @@
+LOAD accepted
+FRESH retained=0
+FRESHVAR label absent 
+FRESHVAR effect absent 
+FRESHVAR meta absent 
+FRESHVAR sourceid absent 
+FRESHVAR order absent 
+FRESHVAR readback absent 
+FRESHVAR never absent 
+FRESHVAR empty absent 
+FRESHVAR fruit absent 
+FRESHVAR picked absent 
+TX 0 method=HEAD
+CALL 0 BEGIN
+RETURN Continue
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order absent 
+TXVAR readback absent 
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 
+CALL 1 BEGIN
+RETURN Continue
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order absent 
+TXVAR readback absent 
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 
+FRESH retained=0
+FRESHVAR label absent 
+FRESHVAR effect absent 
+FRESHVAR meta absent 
+FRESHVAR sourceid absent 
+FRESHVAR order absent 
+FRESHVAR readback absent 
+FRESHVAR never absent 
+FRESHVAR empty absent 
+FRESHVAR fruit absent 
+FRESHVAR picked absent 
+TX 1 method=OPTIONS
+CALL 0 BEGIN
+RETURN Continue
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order absent 
+TXVAR readback absent 
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 
+CALL 1 BEGIN
+RETURN Continue
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order absent 
+TXVAR readback absent 
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 
+FRESH retained=0
+FRESHVAR label absent 
+FRESHVAR effect absent 
+FRESHVAR meta absent 
+FRESHVAR sourceid absent 
+FRESHVAR order absent 
+FRESHVAR readback absent 
+FRESHVAR never absent 
+FRESHVAR empty absent 
+FRESHVAR fruit absent 
+FRESHVAR picked absent 
+TX 2 method=HEAD
+CALL 0 BEGIN
+RETURN Continue
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order absent 
+TXVAR readback absent 
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 
+CALL 1 BEGIN
+RETURN Continue
+TXVAR label absent 
+TXVAR effect absent 
+TXVAR meta absent 
+TXVAR sourceid absent 
+TXVAR order absent 
+TXVAR readback absent 
+TXVAR never absent 
+TXVAR empty absent 
+TXVAR fruit absent 
+TXVAR picked absent 
