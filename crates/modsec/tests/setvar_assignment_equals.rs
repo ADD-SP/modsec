@@ -24,6 +24,23 @@ fn whole_argument_quoted_assignment_control_remains_accepted() {
 }
 
 #[test]
+fn extra_equals_rejected_in_rule_and_action_regardless_of_action_position() {
+    // The assignment parser must apply the same literal-value rule whether
+    // setvar is first or follows ordinary control actions, and in either
+    // supported statement context.
+    for source in [
+        "SecRuleEngine On\nSecAction \"id:999003,phase:1,setvar:'TX.label=lychee=rambutan',pass,log\"\n",
+        "SecRuleEngine On\nSecAction \"id:999004,phase:1,pass,log,setvar:'TX.label=lychee=rambutan'\"\n",
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:999005,phase:1,setvar:'TX.label=lychee=rambutan',pass,log\"\n",
+    ] {
+        assert!(
+            Engine.load(source).is_err(),
+            "unexpected admission: {source}"
+        );
+    }
+}
+
+#[test]
 fn public_rust_consumer_loads_the_same_physical_fixtures_as_native_probe() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../verification/gaps/TX-ASSIGNMENT-EXTRA-EQUALS-001");
