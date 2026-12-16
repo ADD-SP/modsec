@@ -130,3 +130,47 @@ fn keyed_header_identity_survives_value_changing_transform_and_duplicate_candida
         );
     }
 }
+
+#[test]
+fn multiple_keyed_header_groups_keep_each_direct_match_label_and_value_paired() {
+    let engine = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Fruit-A|REQUEST_HEADERS:X-Fruit-B \"@streq apple\" \"id:14655,phase:1,pass,log,msg:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+    for (headers, expected) in [
+        (
+            [
+                Header {
+                    name: b"X-Fruit-A",
+                    value: b"apple",
+                },
+                Header {
+                    name: b"X-Fruit-B",
+                    value: b"pear",
+                },
+            ],
+            "REQUEST_HEADERS:X-Fruit-A=apple",
+        ),
+        (
+            [
+                Header {
+                    name: b"X-Fruit-A",
+                    value: b"pear",
+                },
+                Header {
+                    name: b"X-Fruit-B",
+                    value: b"apple",
+                },
+            ],
+            "REQUEST_HEADERS:X-Fruit-B=apple",
+        ),
+    ] {
+        let mut tx = engine.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.messages()[0].message.as_deref(), Some(expected));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
+    }
+}
