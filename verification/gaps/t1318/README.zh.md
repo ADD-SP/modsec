@@ -180,3 +180,17 @@ Rust 保留独立可选的处理器消息，仅在已支持 JSON 解析器错误
 永久 Rust 测试 `crates/modsec/tests/args_names_text_macro.rs` 使用相同配置文件覆盖仅表单、空表单、查询加表单，并核对阶段 1/2/5 保留的 message/logdata；同时覆盖查询顺序及有序重复标签。命令：`cargo test -p modsec --test args_names_text_macro --locked`。该测试不是独立一致性审查。范围仅限上述合成普通请求和裸文本宏，不声称枚举语义、JSON 标签、畸形表单、响应变量、其他内容类型、selector 变更或 #740 processor variable 行为。缩减配置不代表原始 `common.conf` 已可加载，也不解决其他宏。
 
 当前 Rust 修订上再次运行 `cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/common.conf`，因另一项不支持的 `REQBODY_PROCESSOR_ERROR_MSG` 宏而以 1 退出。历史原始尝试记录的 `InvalidMacro("ARGS_NAMES")` 仍保存在 `original-recheck-rust.stderr`；当前完整配置运行不能证明该文件已完全成功加载，也不能将当前错误归因于 `ARGS_NAMES`。本项仅修复并验证三规则缩减配置的行为。
+
+## 刷新主线后的组合运行复测（T-1369 后续）
+
+此前 `ARGS_NAMES` 运行时阻塞描述的是较早的 Rust 修订。集成公开主线 `f293e37c41e758f8fb55fd06ff363c6b05bf458a`（其中包含另一项独立的 `ARGS_NAMES` 实现）后，未改动的 5,779 字节 `common.conf` 已分别在 Rust 示例和本机未修改的 v3.0.17 客户端上重放。两端均成功加载（原版输出 `LOAD 36 errors=""`；Rust 命令退出码为 0），并运行六个普通用例的配置阶段。完整输出保存在 `refreshed-main-rust.{stdout,stderr}` 和 `refreshed-main-native.{stdout,stderr}`。此结果更新了“当前分支必然在 `InvalidMacro("ARGS_NAMES")` 停止”的旧描述；不代表该夹具运行时已完全兼容。此前有界处理器诊断证据及准确的原版控制用例仍保存在 `native-processor-error/`。
+
+从仓库根目录复现：
+
+```sh
+cargo run -q -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/common.conf > /tmp/rust.out 2>/tmp/rust.err
+g++ -std=c++17 -Wall -Wextra -Werror $(pkg-config --cflags modsecurity) verification/gaps/t1318/native.cpp $(pkg-config --libs modsecurity) -o /tmp/t1318-native
+/tmp/t1318-native verification/gaps/t1318/common.conf verification/gaps/t1318 > /tmp/native.out 2>/tmp/native.err
+```
+
+实测环境：`pkg-config --modversion modsecurity` 为 `3.0.17`；`rustc 1.100.1`；`cargo 1.100.1`。夹具 SHA-256：`a7ef0533a39258a72c336882688039e1b2619bb24d1e52f8ed586dc732621bc7`。仅使用离线合成请求。本次复测确认组合加载及阶段可达，不覆盖相邻工作负责的请求体状态或已解析参数语义。

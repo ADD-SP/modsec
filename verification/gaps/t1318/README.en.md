@@ -172,3 +172,17 @@ The C++17 client `args-names-matrix-native.cpp` was run against unmodified local
 Scope remains intentionally limited to this ordinary request matrix and bare textual `%{ARGS_NAMES}`: no enumeration semantics, response variables, malformed form input, other content types, selector changes, or #740 processor-variable behavior are established. The original larger `common.conf` still records Rust load failure `InvalidMacro("ARGS_NAMES")` in `original-recheck-rust.stderr`; this reduced probe is not evidence that the original file or other macros work. Native source/raw are fresh agent evidence; the Rust test is implementation-side, not independent conformance review.
 
 On the current Rust revision, rerunning `cargo run -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/common.conf` exits 1 at the separate unsupported `REQBODY_PROCESSOR_ERROR_MSG` macro. The historical `InvalidMacro("ARGS_NAMES")` is preserved from the original attempt; the current full-config run therefore does not demonstrate full-file success or failure attributable solely to `ARGS_NAMES`. The isolated three-rule file loads on both sides and its macro behavior is the scope remedied here.
+
+## Refreshed-main combined runtime replay (T-1369 follow-up)
+
+The previous `ARGS_NAMES` runtime blocker describes the older Rust revision only. After integrating public main `f293e37c41e758f8fb55fd06ff363c6b05bf458a` (which contains the independent `ARGS_NAMES` implementation), the original 5,779-byte `common.conf` was replayed unchanged on the Rust example and the installed, unmodified v3.0.17 client. Both loaded successfully (native `LOAD 36 errors=""`; Rust command exited 0) and the clients ran the six ordinary cases through their configured phases. Exact outputs are retained as `refreshed-main-rust.{stdout,stderr}` and `refreshed-main-native.{stdout,stderr}`. This supersedes the claim that the current branch necessarily stops at `InvalidMacro("ARGS_NAMES")`; it does not claim full runtime parity for the fixture. The prior bounded processor-diagnostic evidence and its exact native controls remain under `native-processor-error/`.
+
+Reproduction commands from the repository root:
+
+```sh
+cargo run -q -p modsec --example t1318_json_cap --locked -- verification/gaps/t1318/common.conf > /tmp/rust.out 2>/tmp/rust.err
+g++ -std=c++17 -Wall -Wextra -Werror $(pkg-config --cflags modsecurity) verification/gaps/t1318/native.cpp $(pkg-config --libs modsecurity) -o /tmp/t1318-native
+/tmp/t1318-native verification/gaps/t1318/common.conf verification/gaps/t1318 > /tmp/native.out 2>/tmp/native.err
+```
+
+Observed environment: `pkg-config --modversion modsecurity` = `3.0.17`; `rustc 1.100.1`; `cargo 1.100.1`. Fixture SHA-256: `a7ef0533a39258a72c336882688039e1b2619bb24d1e52f8ed586dc732621bc7`. These are offline synthetic requests only. This replay verifies combined load and phase reachability, not the separate request-body status or parsed-argument semantics being tracked by adjacent work.
