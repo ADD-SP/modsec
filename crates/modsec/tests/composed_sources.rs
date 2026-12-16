@@ -262,6 +262,7 @@ fn later_phase_defaults_compose_by_phase_and_preserve_order_and_reset() {
         ConfigSource::new(
             "rules.conf",
             concat!(
+                "SecRule REQUEST_METHOD \"@streq pear\" \"id:995089,phase:1,msg:'phase one control'\"\n",
                 "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:995090,phase:2,msg:'phase two'\"\n",
                 "SecRule REQUEST_METHOD \"@streq PeAr\" \"id:995091,phase:2,msg:'reset',t:none\"\n",
             ),
@@ -270,6 +271,7 @@ fn later_phase_defaults_compose_by_phase_and_preserve_order_and_reset() {
     let rules = Engine.load_sources_composed(&units).unwrap();
     let mut tx = rules.transaction(Request::new("PeAr"));
     tx.process_request_headers().unwrap();
+    assert!(tx.messages().iter().any(|m| m.rule_id == 995089));
     tx.process_request_body().unwrap();
     assert!(tx.messages().iter().any(|m| m.rule_id == 995090));
     assert!(tx.messages().iter().any(|m| m.rule_id == 995091));
