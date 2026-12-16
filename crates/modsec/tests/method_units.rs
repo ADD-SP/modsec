@@ -344,6 +344,72 @@ fn ordinary_sources_still_reject_duplicate_defaults_and_composed_units_are_reusa
 }
 
 #[test]
+fn composed_defaults_do_not_shift_rule_message_origin_lines() {
+    let units = [
+        ConfigSource::new("mode.conf", "SecRuleEngine On\n"),
+        ConfigSource::new(
+            "fruit.conf",
+            "# source heading\nSecDefaultAction \"phase:1,pass,log,t:trim\"\nSecRule REQUEST_METHOD \"@streq PEAR\" \"id:996060,phase:1,pass,log,msg:'fruit'\"\n",
+        ),
+    ];
+    let rules = Engine.load_method_sources_composed(&units).unwrap();
+    let mut tx = rules.transaction(Request::new(" PEAR "));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.message_contexts()[0].origin.as_ref().unwrap().path,
+        std::path::Path::new("fruit.conf")
+    );
+    assert_eq!(tx.message_contexts()[0].origin.as_ref().unwrap().line, 3);
+}
+
+#[test]
+fn composed_default_does_not_change_rules_before_its_declaration() {
+    let units = [
+        ConfigSource::new("mode.conf", "SecRuleEngine On\n"),
+        ConfigSource::new(
+            "fruit.conf",
+            "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:996061,phase:1,pass,log,msg:'before'\"\nSecDefaultAction \"phase:1,pass,log,t:trim\"\nSecRule REQUEST_METHOD \"@streq PEAR\" \"id:996062,phase:1,pass,log,msg:'after'\"\n",
+        ),
+    ];
+    let rules = Engine.load_method_sources_composed(&units).unwrap();
+    let mut tx = rules.transaction(Request::new("PEAR"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let contexts = tx.message_contexts();
+    assert_eq!(contexts.len(), 2);
+    assert_eq!(contexts[0].origin.as_ref().unwrap().line, 1);
+    assert_eq!(contexts[1].origin.as_ref().unwrap().line, 3);
+}
+
+#[test]
+fn composed_default_message_origins_follow_each_source_unit_not_synthetic_order() {
+    // Reusing a label must not collapse source identity: the same physical
+    // line number in independently supplied units belongs to each rule.
+    let units = [
+        ConfigSource::new("mode.conf", "SecRuleEngine On\r\n"),
+        ConfigSource::new(
+            "fruit.conf",
+            "# first unit\r\nSecDefaultAction \"phase:1,pass,log,t:trim\"\r\nSecRule REQUEST_METHOD \"@streq pear\" \"id:996071,phase:1,pass,log,msg:'first'\"\r\n",
+        ),
+        ConfigSource::new(
+            "fruit.conf",
+            "# second unit\r\nSecDefaultAction \"phase:1,pass,log,t:lowercase\"\r\nSecRule REQUEST_METHOD \"@streq pear\" \"id:996072,phase:1,pass,log,msg:'second'\"",
+        ),
+    ];
+    let rules = Engine.load_method_sources_composed(&units).unwrap();
+    let mut tx = rules.transaction(Request::new("PEAR"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let contexts = tx.message_contexts();
+    assert_eq!(contexts.len(), 2);
+    assert_eq!(tx.messages()[0].rule_id, 996071);
+    assert_eq!(tx.messages()[1].rule_id, 996072);
+    for context in contexts {
+        let origin = context.origin.as_ref().unwrap();
+        assert_eq!(origin.path, std::path::Path::new("fruit.conf"));
+        assert_eq!(origin.line, 3);
+    }
+}
+
+#[test]
 fn unsupported_or_duplicate_candidate_defaults_keep_source_typed_diagnostics() {
     for sources in [
         vec![ConfigSource::new(

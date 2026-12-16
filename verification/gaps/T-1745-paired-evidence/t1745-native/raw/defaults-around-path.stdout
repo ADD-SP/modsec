@@ -1,0 +1,29 @@
+NATIVE ModSecurity v3.0.17 (Linux)
+LOAD path="fixtures/on.conf" origin="fixtures/on.conf" bytes=17 result=0 error=""
+LOAD path="fixtures/lowercase.conf" origin="fixtures/lowercase.conf" bytes=48 result=0 error=""
+LOAD path="fixtures/rule-unit.conf" origin="fixtures/rule-unit.conf" bytes=257 result=2 error=""
+LOAD path="fixtures/trim.conf" origin="fixtures/trim.conf" bytes=43 result=0 error=""
+TX 0 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION 1
+URI 1
+HOST id=1745501 origin="fixtures/rule-unit.conf" line=3 msg="unit-MANGO" data="MANGO"
+HOST id=1745502 origin="fixtures/rule-unit.conf" line=4 msg="unit-mango" data="mango"
+HEADERS 1 host=2 retained=2
+RETAINED id=1745501 origin="fixtures/rule-unit.conf" line=3 msg="unit-MANGO" data="MANGO"
+RETAINED id=1745502 origin="fixtures/rule-unit.conf" line=4 msg="unit-mango" data="mango"
+TX 1 method=LYCHEE uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION 1
+URI 1
+HEADERS 1 host=0 retained=0
+TX 2 method=GUAVA uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION 1
+URI 1
+HEADERS 1 host=0 retained=0
+TX 3 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION 1
+URI 1
+HOST id=1745501 origin="fixtures/rule-unit.conf" line=3 msg="unit-MANGO" data="MANGO"
+HOST id=1745502 origin="fixtures/rule-unit.conf" line=4 msg="unit-mango" data="mango"
+HEADERS 1 host=2 retained=2
+RETAINED id=1745501 origin="fixtures/rule-unit.conf" line=3 msg="unit-MANGO" data="MANGO"
+RETAINED id=1745502 origin="fixtures/rule-unit.conf" line=4 msg="unit-mango" data="mango"
