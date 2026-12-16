@@ -1,0 +1,63 @@
+UTC measurement: 2026-12-16
+Working directory: /tmp/t1745-native
+Linux 6.8.0-155-generic x86_64
+c++ (Debian 14.2.0-19) 14.2.0
+Python 3.13.5
+3.0.17
+-I/usr/local/include -lmodsecurity 
+libpcre2-8 10.46
+libxml-2.0 2.9.14
+lua5.4 5.4.7
+yajl 2.1.0
+libcurl 8.14.1
+Installed generated native optional build flags:
+#define MSC_WITH_CURL 1
+Private native link flags:
+Libs.private: -lcurl  -lGeoIP  -lmaxminddb  -lrt   -lxml2   -llua5.4   -lpcre2-8  -lfuzzy -lyajl 
+Runtime linkage paths (allowlisted dependency data):
+	linux-vdso.so.1 (0x00007fff129fc000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000070da17cfd000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000070da17a93000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000070da17a66000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000070da17872000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000070da17780000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000070da17742000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000070da1758a000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000070da17546000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000070da17497000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000070da17490000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000070da17487000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000070da1747b000)
+	/lib64/ld-linux-x86-64.so.2 (0x000070da17f7f000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000070da1738b000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000070da17361000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000070da1732f000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000070da172fa000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000070da172dc000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000070da17293000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000070da1727f000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000070da1716f000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000070da16b31000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000070da16ad9000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000070da16a75000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000070da16a64000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000070da1699a000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000070da1698c000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000070da1696c000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000070da16939000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000070da16751000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000070da16528000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000070da164dd000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000070da16487000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000070da163fb000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000070da16323000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000070da162f5000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000070da162ef000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000070da162e1000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000070da162c3000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000070da162a0000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000070da160ff000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000070da160e9000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000070da160e2000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000070da160cf000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000070da160c2000)

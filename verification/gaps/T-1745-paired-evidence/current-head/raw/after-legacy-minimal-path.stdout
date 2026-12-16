@@ -1,0 +1,27 @@
+RUST modsec=0.1.0 revision=c4b81d3a1847c316d39fc2dd1ed656ea68a5bacc route=legacy
+INPUT path="fixtures/minimal-rule.conf" origin="fixtures/minimal-rule.conf" bytes=137
+INPUT path="fixtures/lowercase.conf" origin="fixtures/lowercase.conf" bytes=48
+LOAD accept
+RULE id=1739101 label=Rule(RuleLabel { phase: 1, message: Some("minimal-MANGO"), logdata: Some("%{MATCHED_VAR}"), tags: [], version: None, revision: None }) origin=Some(RuleOrigin { path: "fixtures/minimal-rule.conf", line: 2 })
+TX 0 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HOST id=1739101 msg="minimal-MANGO" data="MANGO"
+HEADERS Continue
+COUNTS host=1 retained=1
+RETAINED id=1739101 origin="fixtures/minimal-rule.conf" line=2 msg="minimal-MANGO" data="MANGO"
+CONTEXT occurrence=0 phase=1 decision=Ordinary status=None
+TX 1 method=LYCHEE uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HEADERS Continue
+COUNTS host=0 retained=0
+TX 2 method=GUAVA uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HEADERS Continue
+COUNTS host=0 retained=0
+TX 3 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HOST id=1739101 msg="minimal-MANGO" data="MANGO"
+HEADERS Continue
+COUNTS host=1 retained=1
+RETAINED id=1739101 origin="fixtures/minimal-rule.conf" line=2 msg="minimal-MANGO" data="MANGO"
+CONTEXT occurrence=0 phase=1 decision=Ordinary status=None

@@ -1,0 +1,6 @@
+RUST modsec=0.1.0 revision=c4b81d3a1847c316d39fc2dd1ed656ea68a5bacc route=stream
+INPUT path="fixtures/on.conf" origin="repeated-fruit.conf" bytes=17
+INPUT path="fixtures/rule-unit.conf" origin="repeated-fruit.conf" bytes=257
+INPUT path="fixtures/lowercase.conf" origin="repeated-fruit.conf" bytes=48
+INPUT path="fixtures/trim.conf" origin="repeated-fruit.conf" bytes=43
+LOAD reject display=repeated-fruit.conf: line 7: SecDefaultAction can only be placed once per phase; phase 1 was informed already debug=RuleAt { path: "repeated-fruit.conf", source: LoadError { line: 7, message: "SecDefaultAction can only be placed once per phase; phase 1 was informed already", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }

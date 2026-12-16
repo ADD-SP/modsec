@@ -1,0 +1,35 @@
+RUST modsec=0.1.0 revision=eb2212d7cb3381b229becab2b18a5de501148d6a route=legacy
+INPUT path="fixtures/on.conf" origin="repeated-fruit.conf" bytes=17
+INPUT path="fixtures/lowercase.conf" origin="repeated-fruit.conf" bytes=48
+INPUT path="fixtures/rule-unit.conf" origin="repeated-fruit.conf" bytes=257
+LOAD accept
+RULE id=1745501 label=Rule(RuleLabel { phase: 1, message: Some("unit-MANGO"), logdata: Some("%{MATCHED_VAR}"), tags: [], version: None, revision: None }) origin=Some(RuleOrigin { path: "repeated-fruit.conf", line: 3 })
+RULE id=1745502 label=Rule(RuleLabel { phase: 1, message: Some("unit-mango"), logdata: Some("%{MATCHED_VAR}"), tags: [], version: None, revision: None }) origin=Some(RuleOrigin { path: "repeated-fruit.conf", line: 4 })
+TX 0 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HOST id=1745501 msg="unit-MANGO" data="MANGO"
+HOST id=1745502 msg="unit-mango" data="mango"
+HEADERS Continue
+COUNTS host=2 retained=2
+RETAINED id=1745501 origin="repeated-fruit.conf" line=3 msg="unit-MANGO" data="MANGO"
+CONTEXT occurrence=0 phase=1 decision=Ordinary status=None
+RETAINED id=1745502 origin="repeated-fruit.conf" line=4 msg="unit-mango" data="mango"
+CONTEXT occurrence=1 phase=1 decision=Ordinary status=None
+TX 1 method=LYCHEE uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HEADERS Continue
+COUNTS host=0 retained=0
+TX 2 method=GUAVA uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HEADERS Continue
+COUNTS host=0 retained=0
+TX 3 method=MANGO uri=/fruit?fruit=%20MANGO%20 version=1.1
+CONNECTION Continue
+HOST id=1745501 msg="unit-MANGO" data="MANGO"
+HOST id=1745502 msg="unit-mango" data="mango"
+HEADERS Continue
+COUNTS host=2 retained=2
+RETAINED id=1745501 origin="repeated-fruit.conf" line=3 msg="unit-MANGO" data="MANGO"
+CONTEXT occurrence=0 phase=1 decision=Ordinary status=None
+RETAINED id=1745502 origin="repeated-fruit.conf" line=4 msg="unit-mango" data="mango"
+CONTEXT occurrence=1 phase=1 decision=Ordinary status=None
