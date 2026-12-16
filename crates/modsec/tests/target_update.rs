@@ -377,6 +377,43 @@ fn message_named_args_target_retains_added_candidate_metadata() {
 }
 
 #[test]
+fn nonmatching_added_selector_preserves_projected_metadata_for_multiple_original_matches() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:fruit \"@rx ^(pear|apple)$\" \"id:32030,phase:2,pass,log,msg:'fruit-label',logdata:'%{MATCHED_VARS_NAMES}|%{MATCHED_VARS}'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-label' \"ARGS_GET:added\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?fruit=pear&fruit=apple&added=plum",
+    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET:fruit|apple")
+    );
+
+    // With two original matches, the projection retains the last value rather
+    // than source-first; the added selector is present but nonmatching.
+    let control = Engine
+        .load("SecRuleEngine On\nSecRule ARGS_GET:fruit \"@rx ^(pear|apple)$\" \"id:32031,phase:2,pass,log,msg:'fruit-label',logdata:'%{MATCHED_VARS_NAMES}|%{MATCHED_VARS}'\"\n")
+        .unwrap();
+    let mut control_tx =
+        control.transaction(Request::with_uri(b"GET", b"/fruit?fruit=pear&fruit=apple"));
+    control_tx.process_request_headers().unwrap();
+    control_tx.process_request_body().unwrap();
+    assert_eq!(
+        control_tx.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET:fruit|apple")
+    );
+}
+
+#[test]
 fn tag_target_updates_match_exact_tag_and_preserve_appended_candidate_order() {
     use modsec::{Observer, PhaseEvent, RuleObservation};
     use std::sync::{Arc, Mutex};
