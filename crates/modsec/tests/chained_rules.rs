@@ -3,16 +3,21 @@ use std::sync::{Arc, Mutex};
 
 #[test]
 fn default_action_between_chain_members_preserves_chain() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7991,phase:1,pass,nolog,chain\"\n",
-        "SecDefaultAction \"phase:1,pass,log,msg:'default fruit'\"\n",
-        "SecRule TX:FRUIT \"@streq apple\" \"setvar:TX.result=pear\"\n",
-    )).unwrap();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7991,phase:1,pass,nolog,chain\"\n",
+            "SecDefaultAction \"phase:1,pass,log,msg:'default fruit'\"\n",
+            "SecRule TX:FRUIT \"@streq apple\" \"setvar:TX.result=pear\"\n",
+        ))
+        .unwrap();
 
     let mut matching = rules.transaction(Request::new("POST"));
     matching.tx_set("FRUIT", b"apple").unwrap();
-    assert_eq!(matching.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        matching.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(matching.tx_get("result").unwrap(), Some(&b"pear"[..]));
 
     let mut missed = rules.transaction(Request::new("POST"));
