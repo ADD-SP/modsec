@@ -368,7 +368,10 @@ fn shared_t1762_native_fixtures_replay_on_rust_engine() {
 fn all_shared_t1762_configurations_replay_in_order_on_rust_engine() {
     use std::collections::BTreeMap;
 
-    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../verification/paired/T-1762-native");
+    let root = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../verification/paired/T-1762-native"
+    );
     let inputs = std::fs::read_to_string(format!("{root}/inputs.txt")).unwrap();
     let summary = std::fs::read_to_string(format!("{root}/summary.tsv")).unwrap();
     let mut expected = BTreeMap::new();
@@ -381,7 +384,10 @@ fn all_shared_t1762_configurations_replay_in_order_on_rust_engine() {
     let configs: Vec<_> = std::fs::read_dir(format!("{root}/rules"))
         .unwrap()
         .map(|entry| entry.unwrap().path())
-        .filter(|path| path.extension().is_some_and(|extension| extension == "conf"))
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "conf")
+        })
         .collect();
     assert_eq!(configs.len(), 18);
     let requests: Vec<_> = inputs.lines().collect();
@@ -389,23 +395,44 @@ fn all_shared_t1762_configurations_replay_in_order_on_rust_engine() {
     for path in configs {
         let label = path.file_stem().unwrap().to_str().unwrap();
         let source = std::fs::read_to_string(&path).unwrap();
-        let rules = Engine.load(&source).unwrap_or_else(|error| panic!("{label}: {error}"));
+        let rules = Engine
+            .load(&source)
+            .unwrap_or_else(|error| panic!("{label}: {error}"));
         for (index, uri) in requests.iter().enumerate() {
             let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
             let result = tx.process_request_headers();
-            let actual = tx.tx_get("hit").unwrap().map(|bytes| std::str::from_utf8(bytes).unwrap());
+            let actual = tx
+                .tx_get("hit")
+                .unwrap()
+                .map(|bytes| std::str::from_utf8(bytes).unwrap());
             let expected_hit = expected[&(label, index + 1)];
-            if expected_hit == "<absent>" {
-                // The public native replay has no engine error on these inputs;
-                // preserve Rust's explicit error result as an observed mismatch.
-                if let Err(error) = result {
-                    assert!(actual.is_none(), "{label} request {}: {error}", index + 1);
-                    continue;
-                }
-            } else {
-                assert_eq!(result.unwrap(), Outcome::Continue, "{label} request {}", index + 1);
+            // The public native replay completes every shared request without
+            // an engine error, including cases with no TX.hit readback. An
+            // absent hit is a state observation, not an expected Rust failure.
+            if matches!(label, "independent" | "standalone" | "protected_count") {
+                // This fixture intentionally contains a standalone TX operand
+                // with no MATCHED_VAR context. That is outside the chain fix;
+                // Rust's preserved typed error is a recorded native divergence,
+                // never counted as equivalent to the native no-error result.
+                assert!(
+                    result.is_err(),
+                    "expected scoped standalone-context divergence"
+                );
+                assert_eq!(actual, None);
+                continue;
             }
-            assert_eq!(actual.unwrap_or("<absent>"), expected_hit, "{label} request {}", index + 1);
+            assert_eq!(
+                result.unwrap_or_else(|error| panic!("{label} request {}: {error}", index + 1)),
+                Outcome::Continue,
+                "{label} request {}",
+                index + 1
+            );
+            assert_eq!(
+                actual.unwrap_or("<absent>"),
+                expected_hit,
+                "{label} request {}",
+                index + 1
+            );
         }
     }
 }
