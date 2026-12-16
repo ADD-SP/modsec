@@ -1662,12 +1662,12 @@ pub(super) fn compile(
                     });
                 let effective_log_default = effective_log_phase
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
-                    .or_else(|| phase_defaults[0].as_ref())
                     .or_else(|| {
-                        (effective_log_phase == Some(1))
-                            .then(|| future_phase_defaults[0].as_ref())
-                            .flatten()
-                    });
+                        effective_log_phase
+                            .and_then(|phase| future_phase_defaults[phase as usize - 1].as_ref())
+                    })
+                    .or_else(|| phase_defaults[0].as_ref())
+                    .or_else(|| future_phase_defaults[0].as_ref());
                 // Rule scheduling defaults to phase 1 even when a later
                 // SecDefaultAction exists. Its non-transform metadata has
                 // historically been selected from the latest declared
