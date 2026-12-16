@@ -1452,3 +1452,34 @@ fn source_specific_argument_targets_with_named_exclusion_select_values() {
     assert_eq!(tx.messages().len(), 1);
     assert_eq!(tx.messages()[0].rule_id, 8703);
 }
+
+#[test]
+fn generated_json_members_flow_through_phase_two_tx_and_later_phase_five_readers() {
+    let body = br#"{"fruit":"pear"}"#;
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let request = Request::with_uri(b"POST", b"/fruit?noise=blue")
+        .with_headers(&headers)
+        .with_request_body(body);
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecRequestBodyAccess On\nSecAction \"id:14470,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+        "SecRule ARGS:json.fruit \"@streq pear\" \"id:14471,phase:2,pass,log,setvar:TX.fruit=%{ARGS:json.fruit},msg:'phase2=%{ARGS:json.fruit}'\"\n",
+        "SecRule ARGS_NAMES:json.fruit \"@streq json.fruit\" \"id:14473,phase:2,pass,log,msg:'generated name'\"\n",
+        "SecRule ARGS_COUNT \"@eq 2\" \"id:14474,phase:2,pass,log,msg:'combined count'\"\n",
+        "SecRule ARGS_GET:json.fruit \"@streq pear\" \"id:14475,phase:2,pass,log,msg:'source-specific control'\"\n",
+        "SecRule TX:fruit \"@streq pear\" \"id:14472,phase:5,pass,log,msg:'phase5=%{TX.fruit}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(request);
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [14471, 14473, 14474]
+    );
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"pear"[..]));
+    assert_eq!(tx.message_text_bytes(0), Some(&b"phase2=pear"[..]));
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+    assert_eq!(tx.message_text_bytes(3), Some(&b"phase5=pear"[..]));
+}

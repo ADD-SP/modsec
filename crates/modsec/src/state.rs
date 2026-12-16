@@ -1029,14 +1029,11 @@ impl TransactionState {
                 let arguments: Vec<&crate::Argument<'_>> = match source {
                     Some(true) => req.query_arguments().unwrap_or(&[]).iter().collect(),
                     Some(false) => req.form_arguments().unwrap_or(&[]).iter().collect(),
-                    None => match req.argument_view() {
-                        crate::ArgumentView::Query(args) | crate::ArgumentView::Form(args) => {
-                            args.iter().collect()
-                        }
-                        crate::ArgumentView::Combined { query, form } => {
-                            query.iter().chain(form).collect()
-                        }
-                    },
+                    None => req
+                        .combined_argument_slices()
+                        .into_iter()
+                        .flat_map(|args| args.iter())
+                        .collect(),
                 };
                 if let Some(value) = arguments
                     .into_iter()

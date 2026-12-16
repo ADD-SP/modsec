@@ -1,0 +1,28 @@
+=== NATIVE current minimal ===
+native=ModSecurity v3.0.17 (Linux)
+LOAD 7
+CASE json_apple
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/minimal-rules.conf"] [line "5"] [id "144901"] [rev ""] [msg "keyed"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738543357.703755"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "179738543357.703755"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `ARGS:json.fruit' (Value: `apple' ) [file "/tmp/t1447-final-probe/minimal-rules.conf"] [line "6"] [id "144904"] [rev ""] [msg "selected"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738543357.703755"] [ref "v11,5"] [hostname ""] [uri "/fruit"] [unique_id "179738543357.703755"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `TX:copied' (Value: `apple' ) [file "/tmp/t1447-final-probe/minimal-rules.conf"] [line "7"] [id "144911"] [rev ""] [msg "copy_reader"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738543357.703755"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738543357.703755"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/minimal-rules.conf"] [line "8"] [id "144930"] [rev ""] [msg "retained"] [data "json=<apple> copy=<apple>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738543357.703755"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738543357.703755"]
+Server log callback is not set -- [client ] ModSecurity: Warning.  [file "/tmp/t1447-final-probe/minimal-rules.conf"] [line "9"] [id "145230"] [rev ""] [msg "retained"] [data "json=<apple> copy=<apple>"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179738543357.703755"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179738543357.703755"]
+RET uri=1 headers=1,1 p1=1 append=1 p2=1 p5=1
+MSG	144901	keyed	
+MSG	144904	selected	
+MSG	144911	copy_reader	
+MSG	144930	retained	json=<apple> copy=<apple>
+MSG	145230	retained	json=<apple> copy=<apple>
+native_exit=0
+=== RUST current minimal ===
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running `/tmp/t1447-current-target/debug/examples/t1447_shared_pair /tmp/t1447-final-probe/minimal-rules.conf /tmp/t1447-final-probe/minimal-cases.tsv`
+LOAD accepted
+CASE json_apple
+RET p1=Ok(Continue) p2=Ok(Continue) p5=Ok(Continue)
+MSG	144901	keyed	
+MSG	144904	selected	
+MSG	144911	copy_reader	
+MSG	144930	retained	json=<apple> copy=<apple>
+MSG	145230	retained	json=<apple> copy=<apple>
+rust_exit=0

@@ -3,7 +3,7 @@
 //! Results borrow directly from the request. A missing collection is `None`;
 //! a present collection with no members is `Some` containing an empty slice.
 
-use crate::{Argument, ArgumentView, CookieHeaders, Header, Request};
+use crate::{Argument, CookieHeaders, Header, Request};
 use std::borrow::Cow;
 use std::{error::Error, fmt, time::SystemTime};
 
@@ -905,23 +905,8 @@ fn file_size_values<'a>(request: &'a Request<'_>, wanted: Option<&[u8]>) -> Vec<
         .collect()
 }
 
-fn argument_slices<'a>(view: ArgumentView<'a>) -> Vec<&'a [Argument<'a>]> {
-    match view {
-        ArgumentView::Query(query) => vec![query],
-        ArgumentView::Form(form) => vec![form],
-        ArgumentView::Combined { query, form } => vec![query, form],
-    }
-}
-
 fn combined_argument_slices<'a>(request: &'a Request<'_>) -> Vec<&'a [Argument<'a>]> {
-    let mut slices = argument_slices(request.argument_view());
-    if let Some(json) = request.json_arguments() {
-        slices.push(json);
-    }
-    if let Some(xml) = request.xml_arguments() {
-        slices.push(xml);
-    }
-    slices
+    request.combined_argument_slices()
 }
 
 fn combined_arguments_view<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
@@ -994,6 +979,7 @@ fn count_value(count: usize) -> Value<'static> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ArgumentView;
 
     #[test]
     fn headers_preserve_multiplicity_case_and_non_utf8_borrow() {
