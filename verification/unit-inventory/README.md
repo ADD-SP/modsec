@@ -48,10 +48,22 @@ source-case dispositions, paired/unavailable/ambiguous/missing-sibling counts an
 unmatched records. Failed discovery sources remain visible as unresolved sources;
 unexpected producer rows remain unmatched. A complete ledger is not necessarily
 complete pairing.
+An optional passive upstream-registration receipt may be supplied with
+`--registration receipt.json`. It is distinct from source declaration and
+measured observations. Acceptance requires complete provenance (archive,
+harness/binary identity, feature flags, invocation and discovery status), an
+exact path/SHA-256/original-ordinal entry for every declared position, no
+duplicates or orphans, and a consistent aggregate count. Both registered and
+explicitly unregistered positions must be enumerated. Any absent, partial or
+mismatched evidence makes every registration status `unknown`; it never turns
+a missing observation into a registration claim. The receipt is metadata
+only; this consumer executes nothing. Existing callers remain unchanged.
+The 4,336 extracted source positions versus the 4,329 historical headline
+remains unresolved; no seven-omission claim is made.
 Capture cases remain unsupported; native noncapture output is tracked in #517.
 
 ```sh
-python3 verification/unit-inventory/paired_report.py discovery.json native.json rust.json -o paired.json
+python3 verification/unit-inventory/paired_report.py discovery.json native.json rust.json --registration receipt.json -o paired.json
 ```
 
 Prior extraction evidence establishes source discovery only. Prior project
