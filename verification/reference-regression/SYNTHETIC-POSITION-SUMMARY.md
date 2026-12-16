@@ -11,7 +11,9 @@ mutable caller containers cannot rewrite captured observations. A binding with
 an explicit source index distinguishes legitimate repeated invocations carrying
 the same stage/transaction labels; each selected row is compared at that exact
 position. Without an index, repeated matching labels are ambiguous and fail
-closed. Missing side bindings and mismatched position labels also fail closed.
+closed. Exact duplicate producer rows are competing claims to one occurrence
+and fail closed even with an index. Missing side bindings and mismatched
+position labels also fail closed.
 This is positional data disambiguation, not proof that two positions represent
 the same physical event. Reproduce with:
 

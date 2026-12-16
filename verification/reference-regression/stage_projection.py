@@ -197,6 +197,11 @@ def _indexed_stage(record, section, identity, binding):
     if not (isinstance(item, dict) and item.get("stage") == identity.get("stage")
             and item.get("transaction") == identity.get("transaction")):
         return None
+    # A byte-for-byte duplicate producer row is a competing claim to the same
+    # occurrence, unlike distinct positional invocations of the same labels.
+    if any(position != index and candidate == item
+           for position, candidate in enumerate(stages)):
+        return None
     # An explicit source index distinguishes repeated invocations of the same
     # stage in one transaction.  Label-only selection remains fail-closed in
     # _stage; do not collapse distinct positional observations here.
