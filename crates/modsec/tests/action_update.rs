@@ -44,9 +44,44 @@ fn malformed_or_unsupported_update_is_rejected() {
         "SecRuleUpdateActionById 42301 \"unknown:'x'\"",
         "SecRuleUpdateActionById 42301 \"\"",
         "SecRuleUpdateActionById 42301 \"severity:purple\"",
+        "SecRuleUpdateActionById 42301 \"logdata:''\"",
+        "SecRuleUpdateActionById 42301 \"logdata\"",
     ] {
         assert!(Engine.load(input).is_err(), "accepted {input}");
     }
+}
+
+#[test]
+fn logdata_updates_override_per_event_and_are_visible_to_later_rule_readers() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRuleUpdateActionById 42380 \"logdata:'updated=%{REQUEST_METHOD}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42380,phase:1,pass,log,msg:'fruit'\"\n",
+        "SecRule RULE:logdata \"@streq updated=GET\" \"id:42381,phase:1,pass,msg:'reader'\"\n",
+        "SecRuleUpdateActionById 42380 \"logdata:'last=%{REQUEST_METHOD}'\"\n",
+    )).unwrap();
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        if method == "GET" {
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some("last=GET"));
+            assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [42380, 42381]);
+        } else {
+            assert!(tx.messages().is_empty());
+        }
+    }
+}
+
+#[test]
+fn explicit_logdata_is_replaced_and_updates_after_declaration_apply() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42382,phase:1,pass,log,msg:'fruit',logdata:'original'\"\n",
+        "SecRuleUpdateActionById 42382 \"logdata:'replacement'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("replacement"));
 }
 
 #[test]

@@ -741,6 +741,7 @@ pub(super) fn compile(
                 let mut message = None;
                 let mut severity = None;
                 let mut updated_tags = Vec::new();
+                let mut logdata = None;
                 let mut updated_transformations = Vec::new();
                 let mut reset_updated_transformations = false;
                 for entry in parsed {
@@ -767,6 +768,12 @@ pub(super) fn compile(
                                     .map_err(|_| LoadError::new(line, "invalid severity"))?,
                             ),
                         });
+                    } else if entry.name.eq_ignore_ascii_case("logdata") {
+                        let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if value.is_empty() {
+                            return Err(LoadError::new(line, "logdata requires a non-empty value"));
+                        }
+                        logdata = Some(value.to_owned());
                     } else if entry.name.eq_ignore_ascii_case("t") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
                         if value.eq_ignore_ascii_case("none") {
@@ -798,6 +805,7 @@ pub(super) fn compile(
                     message,
                     severity,
                     updated_tags,
+                    logdata,
                 ));
             }
             Statement::Action { actions, line } => {
@@ -2454,7 +2462,7 @@ pub(super) fn compile(
         .filter(|r| matches!(r.condition, RuleCondition::Marker { .. }))
         .count();
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity, tags) in action_updates
+    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata) in action_updates
     {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
         if reset_transformations {
@@ -2472,6 +2480,9 @@ pub(super) fn compile(
                 && !explicit_severity_ids.contains(&rule_id)
             {
                 rule.severity = Some(severity);
+            }
+            if let Some(logdata) = logdata {
+                rule.logdata = Some(logdata);
             }
         }
     }
