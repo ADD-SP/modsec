@@ -249,3 +249,46 @@ fn continuation_stops_at_each_unit_boundary_and_failed_candidate_is_atomic() {
         .collect();
     assert_eq!(messages, ["first", "last"]);
 }
+
+#[test]
+fn named_query_text_units_match_trimmed_lowercase_values_in_order() {
+    let rules = Engine
+        .load_method_sources(&[
+            ConfigSource::new(
+                "mode.conf",
+                include_str!("../../../verification/argument-text-units/mode.conf"),
+            ),
+            ConfigSource::new(
+                "pear.conf",
+                include_str!("../../../verification/argument-text-units/pear.conf"),
+            ),
+            ConfigSource::new(
+                "miss.conf",
+                include_str!("../../../verification/argument-text-units/miss.conf"),
+            ),
+        ])
+        .unwrap();
+    let mut hit = rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=%20PEAR%20"));
+    assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(
+        hit.messages()
+            .iter()
+            .any(|m| m.message.as_deref() == Some("pear-hit"))
+    );
+    let mut miss = rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=plum"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(miss.messages().is_empty());
+
+    let ordered = Engine.load_method_sources(&[
+        ConfigSource::new("a.conf", "SecRuleEngine On\nSecRule ARGS_GET:fruit \"@streq pear\" \"id:996042,phase:1,t:trim,t:lowercase,deny,status:423,msg:'first'\"\n"),
+        ConfigSource::new("same.conf", "SecRule ARGS_GET:fruit \"@streq pear\" \"id:996043,phase:1,t:trim,t:lowercase,deny,status:424,msg:'second'\"\n"),
+    ]).unwrap();
+    let mut tx = ordered.transaction(Request::with_uri(b"GET", b"/?fruit=PEAR"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 423,
+            rule_id: 996042
+        }
+    );
+}
