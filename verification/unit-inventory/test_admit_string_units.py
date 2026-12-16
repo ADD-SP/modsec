@@ -12,6 +12,13 @@ class AdmissionTests(unittest.TestCase):
         report = admission.admit_and_measure()
         self.assertEqual(report["status"], "admitted", report.get("reason"))
         self.assertEqual(sum(row["count"] for row in report["files"].values()), 28)
+        discovery = report["results"]["discovery"]
+        self.assertEqual(discovery["source_revision"], report["release_archive_sha256"])
+        self.assertEqual(discovery["source_root"], str(admission.ROOT))
+        self.assertEqual(discovery["enumerable_roots"], [str(admission.ROOT)])
+        ledger = report["results"]["report"]["accounting"]["declared_case_ledger"]
+        self.assertEqual(len(ledger), 28)
+        self.assertTrue(all(row["disposition"] and row["discovery_disposition"] for row in ledger))
         for side in ("native", "rust"):
             rows = report["results"][side]["rows"]
             self.assertEqual(len(rows), 28)
