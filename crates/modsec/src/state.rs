@@ -889,9 +889,10 @@ impl TransactionState {
                     let Some(version) = request.protocol() else {
                         return Err(StateError::MissingVariable(reference.to_owned()));
                     };
-                    // Request stores the numeric version; ModSecurity exposes HTTP/ too.
+                    // Match REQUEST_PROTOCOL's host convenience normalization: callers
+                    // may provide either a numeric version or an already-prefixed label.
                     output.extend_from_slice(b"HTTP/");
-                    output.extend_from_slice(version);
+                    output.extend_from_slice(version.strip_prefix(b"HTTP/").unwrap_or(version));
                 }
                 remaining = &after[end + 1..];
                 continue;

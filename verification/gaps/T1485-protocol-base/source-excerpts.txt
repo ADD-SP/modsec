@@ -1,0 +1,113 @@
+        self.upload_metadata
+    }
+
+    /// Attach request protocol/version bytes without text conversion.
+    pub fn with_protocol(mut self, protocol: &'a [u8]) -> Self {
+        self.protocol = Some(protocol);
+        self
+    }
+
+    /// Attach the complete host-supplied request line without parsing or copying it.
+    /// Otherwise `REQUEST_LINE` is composed only when protocol is supplied.
+    pub fn with_request_line(mut self, request_line: &'a [u8]) -> Self {
+        self.request_line = Some(request_line);
+        self
+    }
+
+    /// Attach ordered parsed arguments, preserving duplicates and raw bytes.
+            b"REQUEST_METHOD" => one(request.method()),
+            // v3.0.17 emits HTTP/ followed by the numeric version from processURI.
+            // The host-facing protocol field is a version token, not that formatted value.
+            b"REQUEST_PROTOCOL" => request.protocol().map(|version| {
+                let mut value = Vec::with_capacity(version.len() + 5);
+                value.extend_from_slice(b"HTTP/");
+                value.extend_from_slice(version.strip_prefix(b"HTTP/").unwrap_or(version));
+                vec![Value {
+                    key: None,
+                    bytes: Cow::Owned(value),
+                }]
+            }),
+            // Preserve an explicit full line verbatim. Without one, do not invent
+            // the omitted protocol; if present, compose the v3 request-line form.
+            b"REQUEST_LINE" => request
+                .request_line()
+                .map(|line| {
+                    vec![Value {
+                        key: None,
+                        bytes: Cow::Borrowed(line),
+                    }]
+                })
+                .or_else(|| {
+                    request.protocol().map(|version| {
+                        let version = version.strip_prefix(b"HTTP/").unwrap_or(version);
+                        let mut line = Vec::with_capacity(
+                            request.method().len() + request.uri().len() + version.len() + 7,
+                        );
+                        line.extend_from_slice(request.method());
+                        line.push(b' ');
+                        line.extend_from_slice(request.uri());
+                        line.extend_from_slice(b" HTTP/");
+                        line.extend_from_slice(version);
+                        vec![Value {
+                            key: None,
+                            bytes: Cow::Owned(line),
+                        }]
+                    })
+                }),
+            // v3.0.17's STATUS and STATUS_LINE variables both use the same
+            // numeric response-status collection as RESPONSE_STATUS.
+            b"RESPONSE_STATUS" | b"STATUS" | b"STATUS_LINE" => Some(vec![Value {
+                key: None,
+                    {
+                        output.extend_from_slice(&value.bytes);
+                    }
+                } else {
+                    let Some(version) = request.protocol() else {
+                        return Err(StateError::MissingVariable(reference.to_owned()));
+                    };
+                    // Request stores the numeric version; ModSecurity exposes HTTP/ too.
+                    output.extend_from_slice(b"HTTP/");
+                    output.extend_from_slice(version);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+ *
+ * @returns If the operation was successful or not.
+ * @retval true Operation was successful.
+ * @retval false Operation failed.
+ *
+ */
+int Transaction::processURI(const char *uri, const char *method,
+    const char *http_version) {
+    m_variableRequestProtocol.set("HTTP/" + std::string(http_version),
+        m_variableOffset + requestLine.size() + 1);
+
+    m_uri_no_query_string_decoded = path_info;
+
+    if (pos_raw_query != std::string::npos) {
+        std::string qry = std::string(uri_s, pos_raw_query + 1,
+            uri_s.length() - (pos_raw_query + 1));
+        m_variableQueryString.set(qry, pos_raw_query + 1
+            + std::string(method).size() + 1);
+    }
+
+    /// ```
+    /// let rules = modsec::Engine
+    ///     .load("SecAuditEngine On\nSecAuditLogParts BF\nSecRuleEngine On\n")
+    ///     .unwrap();
+    /// let mut tx = rules.transaction(
+    ///     modsec::Request::with_uri(b"GET", b"/fruit")
+    ///         .with_protocol(b"HTTP/1.1")
+    ///         .with_response_protocol(b"HTTP/2")
+    ///         .with_response_status(200),
+    /// );
+    /// assert!(tx.finalized_audit_record().is_none());
+    /// tx.process_request_headers().unwrap();
+    /// tx.process_logging().unwrap();
+    /// let view = tx.finalized_audit_record().unwrap();
+    /// let request = view.sections.iter().find(|s| s.part == modsec::AuditLogPart::B).unwrap();
+    /// assert_eq!(request.request_method, Some(&b"GET"[..]));
+    /// assert_eq!(request.request_uri, Some(&b"/fruit"[..]));
+    /// assert_eq!(request.request_protocol, Some(&b"HTTP/1.1"[..]));
+    /// let response = view.sections.iter().find(|s| s.part == modsec::AuditLogPart::F).unwrap();
