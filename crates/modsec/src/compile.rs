@@ -2918,9 +2918,11 @@ pub(super) fn compile(
                 // EOF; an intervening non-continuation remains an error, and
                 // chains are never continued across separately loaded sources.
                 if index == rules.len()
-                    || rules.get(index).is_some_and(|rule| {
+                    || (rules.get(index).is_some_and(|rule| {
                         rule.inventory_kind == Some(crate::EnrolledRuleKind::SecAction)
-                    })
+                    }) && rules[index..].iter().all(|rule| {
+                        rule.inventory_kind == Some(crate::EnrolledRuleKind::SecAction)
+                    }))
                 {
                     starter.chain = false;
                     starter.log = false;
