@@ -31,29 +31,29 @@ int main(int argc, char **argv) {
     if (named_pair) {
         modsecurity::Transaction tx(&engine, &rules, nullptr);
         const int c = tx.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+        std::cout << "CALL transaction=post stage=connection state=called return_code=" << c << '\n';
         const int u = c < 0 ? c : tx.processURI("/fruit/item", "POST", "1.1");
+        if (c >= 0) std::cout << "CALL transaction=post stage=uri state=called return_code=" << u << '\n';
         const int h = u < 0 ? u : tx.addRequestHeader("X-Fruit", "pear");
+        if (u >= 0) std::cout << "CALL transaction=post stage=header state=called return_code=" << h << '\n';
         const int phase = h < 0 ? h : tx.processRequestHeaders();
+        if (h >= 0) std::cout << "CALL transaction=post stage=request_headers state=called return_code=" << phase << '\n';
         if (c < 0 || u < 0 || h < 0 || phase != 1) { std::cerr << "INVOCATION_ERROR\n"; return 3; }
         const auto *m = tx.m_rulesMessages.empty() ? nullptr : &tx.m_rulesMessages.front();
         modsecurity::ModSecurityIntervention observed{};
         const bool intervened = tx.intervention(&observed);
-        std::cout << "CALL transaction=post stage=connection state=called return_code=" << c << '\n'
-                  << "CALL transaction=post stage=uri state=called return_code=" << u << '\n'
-                  << "CALL transaction=post stage=header state=called return_code=" << h << '\n'
-                  << "CALL transaction=post stage=request_headers state=called return_code=" << phase << '\n';
         std::cout << "KAT method=POST expected_outcome=Continue phase_return=" << phase << " host_effect=" << (intervened ? "intervention" : "continue") << (intervened ? " status=" + std::to_string(observed.status) : "") << " messages=" << tx.m_rulesMessages.size() << " id=" << (m ? m->m_rule.m_ruleId : 0) << " msg=" << (m ? m->m_message : "") << " data=" << (m ? m->m_data : "") << " tags=" << (m && !m->m_tags.empty() ? m->m_tags.front() : "") << ',' << (m && m->m_tags.size() > 1 ? m->m_tags.back() : "") << '\n';
         modsecurity::intervention::free(&observed);
         modsecurity::Transaction miss(&engine, &rules, nullptr);
         const int mc = miss.processConnection("127.0.0.1", 12345, "127.0.0.1", 80);
+        std::cout << "CALL transaction=fresh_get stage=connection state=called return_code=" << mc << '\n';
         const int mu = mc < 0 ? mc : miss.processURI("/fruit/item", "GET", "1.1");
+        if (mc >= 0) std::cout << "CALL transaction=fresh_get stage=uri state=called return_code=" << mu << '\n';
         const int mp = mu < 0 ? mu : miss.processRequestHeaders();
+        if (mu >= 0) std::cout << "CALL transaction=fresh_get stage=request_headers state=called return_code=" << mp << '\n';
         if (mc < 0 || mu < 0) { std::cerr << "NONMATCH_ERROR\n"; return 6; }
         modsecurity::ModSecurityIntervention miss_observed{};
         const bool miss_intervened = miss.intervention(&miss_observed);
-        std::cout << "CALL transaction=fresh_get stage=connection state=called return_code=" << mc << '\n'
-                  << "CALL transaction=fresh_get stage=uri state=called return_code=" << mu << '\n'
-                  << "CALL transaction=fresh_get stage=request_headers state=called return_code=" << mp << '\n';
         std::cout << "NONMATCH method=GET expected_outcome=Continue phase_return=" << mp << " host_effect=" << (miss_intervened ? "intervention" : "continue") << (miss_intervened ? " status=" + std::to_string(miss_observed.status) : "") << " messages=" << miss.m_rulesMessages.size() << '\n';
         modsecurity::intervention::free(&miss_observed);
         return 0;
