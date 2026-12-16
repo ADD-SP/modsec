@@ -157,10 +157,10 @@ fn submission_errors_and_transactions_are_isolated_and_old_attachment_is_unchang
 }
 
 #[test]
-fn submission_preserves_later_typed_error_for_ineligible_empty_body_macro() {
+fn unavailable_response_body_macro_expands_empty_in_message_and_logdata() {
     let rules = Engine
         .load(
-            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecAction \"id:990601,phase:5,pass,log,msg:'P5',logdata:'%{RESPONSE_BODY}'\"\n",
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecRule RESPONSE_BODY \"@rx ^$\" \"id:990603,phase:5,pass,log,msg:'EMPTY_BODY_TARGET'\"\nSecAction \"id:990601,phase:5,pass,log,msg:'P5<%{RESPONSE_BODY}>',logdata:'D<%{RESPONSE_BODY}>'\"\n",
         )
         .unwrap();
     let headers = [Header {
@@ -176,13 +176,41 @@ fn submission_preserves_later_typed_error_for_ineligible_empty_body_macro() {
         transaction.process_response_body().unwrap(),
         Outcome::Continue
     );
-    let error = transaction.process_logging().unwrap_err();
-    assert_eq!(
-        format!("{error:?}"),
-        "State(InvalidMacro(\"RESPONSE_BODY\"))"
-    );
+    assert_eq!(transaction.process_logging().unwrap(), Outcome::Continue);
+    assert_eq!(transaction.messages().len(), 1);
+    assert_eq!(transaction.messages()[0].message.as_deref(), Some("P5<>"));
+    assert_eq!(transaction.messages()[0].logdata.as_deref(), Some("D<>"));
     assert_eq!(transaction.response_body(), Some(&b"pear"[..]));
     assert_eq!(transaction.retained_response_body(), Some(&b""[..]));
+
+    let selected_headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut explicitly_empty =
+        rules.transaction(Request::new("GET").with_response_headers(&selected_headers));
+    explicitly_empty.process_response_headers().unwrap();
+    explicitly_empty.submit_response_body(b"").unwrap();
+    assert_eq!(
+        explicitly_empty.process_response_body().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        explicitly_empty.process_logging().unwrap(),
+        Outcome::Continue
+    );
+    let empty_message = explicitly_empty
+        .messages()
+        .iter()
+        .find(|message| message.message.as_deref() == Some("P5<>"))
+        .unwrap();
+    assert_eq!(empty_message.logdata.as_deref(), Some("D<>"));
+    assert!(
+        explicitly_empty
+            .messages()
+            .iter()
+            .any(|message| { message.message.as_deref() == Some("EMPTY_BODY_TARGET") })
+    );
 }
 
 #[test]
@@ -231,4 +259,40 @@ fn mime_list_clear_keeps_its_measured_limit_and_phase_behavior() {
                 .any(|message| message.message.as_deref() == Some("P5"))
         );
     }
+}
+
+#[test]
+fn logging_macro_uses_retained_body_for_submission_and_legacy_attachment() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\nSecResponseBodyLimit 3\nSecResponseBodyLimitAction ProcessPartial\nSecAction \"id:990602,phase:5,pass,log,msg:'body=%{RESPONSE_BODY}',logdata:'data=%{RESPONSE_BODY}'\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let body = b"pear";
+
+    let mut submitted = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    submitted.process_response_headers().unwrap();
+    submitted.submit_response_body(body).unwrap();
+    assert_eq!(
+        submitted.process_response_body().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(submitted.response_body(), Some(&body[..]));
+    assert_eq!(submitted.retained_response_body(), Some(&b"pea"[..]));
+    assert_eq!(submitted.process_logging().unwrap(), Outcome::Continue);
+    assert_eq!(submitted.messages()[0].message.as_deref(), Some("body=pea"));
+    assert_eq!(submitted.messages()[0].logdata.as_deref(), Some("data=pea"));
+
+    let mut attached = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    attached.attach_response_body(body).unwrap();
+    assert_eq!(attached.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(attached.response_body(), Some(&body[..]));
+    assert_eq!(attached.retained_response_body(), Some(&b"pea"[..]));
+    assert_eq!(attached.process_logging().unwrap(), Outcome::Continue);
+    assert_eq!(attached.messages()[0].message.as_deref(), Some("body=pea"));
+    assert_eq!(attached.messages()[0].logdata.as_deref(), Some("data=pea"));
 }

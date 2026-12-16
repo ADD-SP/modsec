@@ -67,8 +67,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
         let phase5 = tx.process_logging();
         println!(
-            "phase5={phase5:?} retained={:?}",
-            tx.retained_response_body()
+            "phase5={phase5:?} retained={:?} messages={:?}",
+            tx.retained_response_body(),
+            tx.messages()
+                .iter()
+                .map(|message| (message.message.as_deref(), message.logdata.as_deref()))
+                .collect::<Vec<_>>()
         );
     }
     Ok(())

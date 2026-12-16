@@ -1,0 +1,4 @@
+src/transaction.cc matches-release= True sha256= c67ae4dd9f4473a2d8c53a3750d850fc418085c1292464ffee4a73f0f765a60b
+headers/modsecurity/transaction.h matches-release= True sha256= a025c9e233e2fd2f7fefc7bcaaaff62e938095a3f34acdce2859f98323b71691
+headers/modsecurity/rule_message.h matches-release= True sha256= 440bf1dc9fb85f525764d95f3948423349f65213d59d7df2374c2b32b1e878c7
+src/variables/response_body.h matches-release= True sha256= 8bc0451a91d2c3f0f35733a910eca066bd23b58a8c5d0026b85d85cc1e851842
