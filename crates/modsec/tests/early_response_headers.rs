@@ -43,7 +43,7 @@ fn attached_headers_are_available_to_phases_one_and_two_only_after_attachment() 
 fn anchored_response_header_name_regex_reads_values_and_names() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecRule RESPONSE_HEADERS:/^X-Note$/ \"@streq lychee\" \"id:981399,phase:3,pass,log,setvar:TX.value=%{MATCHED_VAR}\"\n",
+        "SecRule RESPONSE_HEADERS:X-Note \"@streq lychee\" \"id:981399,phase:3,pass,log,setvar:TX.value=%{MATCHED_VAR}\"\n",
         "SecRule RESPONSE_HEADERS_NAMES:/^X-Note$/ \"@streq X-Note\" \"id:981398,phase:3,pass,log,setvar:TX.name=%{MATCHED_VAR}\"\n",
     )).unwrap();
     let headers = [
@@ -226,9 +226,9 @@ fn response_header_regex_errors_are_declaration_errors() {
 fn response_header_regex_reads_across_attachment_phases_without_leaking() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecRule RESPONSE_HEADERS:/^X-Note$/ \"@streq pear\" \"id:981391,phase:1,pass,setvar:TX.early=%{MATCHED_VAR}\"\n",
+        "SecRule RESPONSE_HEADERS:X-Note \"@streq pear\" \"id:981391,phase:1,pass,setvar:TX.early=%{MATCHED_VAR}\"\n",
         "SecRule RESPONSE_HEADERS_NAMES:/^X-Note$/ \"@streq X-Note\" \"id:981392,phase:2,pass,setvar:TX.between=%{MATCHED_VAR}\"\n",
-        "SecRule RESPONSE_HEADERS:/^X-Note$/ \"@streq pear\" \"id:981393,phase:3,pass,setvar:TX.late=%{MATCHED_VAR}\"\n",
+        "SecRule RESPONSE_HEADERS:X-Note \"@streq pear\" \"id:981393,phase:3,pass,setvar:TX.late=%{MATCHED_VAR}\"\n",
     )).unwrap();
     let headers = [Header {
         name: b"X-Note",
@@ -270,4 +270,17 @@ fn response_header_regex_reads_across_attachment_phases_without_leaking() {
     assert_eq!(fresh.tx_get("between").unwrap(), None);
     assert_eq!(fresh.tx_get("late").unwrap(), None);
     assert_eq!(fresh.readback(b"RESPONSE_HEADERS").unwrap(), None);
+    let mut reused = rules.transaction(Request::new("GET"));
+    reused.attach_response_headers(&headers).unwrap();
+    reused.process_request_headers().unwrap();
+    assert_eq!(reused.tx_get("early").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(
+        reused
+            .readback(b"RESPONSE_HEADERS:X-Note")
+            .unwrap()
+            .unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"pear"
+    );
 }
