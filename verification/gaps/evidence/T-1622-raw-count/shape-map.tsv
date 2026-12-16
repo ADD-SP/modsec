@@ -1,0 +1,9 @@
+1001	apple	&ARGS
+1004	apricot	&ARGS|!ARGS:apricot
+1007	guava	&ARGS|!ARGS:apricot|!ARGS:guava
+1010	fig	&ARGS|!ARGS:apricot|!ARGS:apricot
+1013	lime	&ARGS|!ARGS:peach
+1016	melon	&ARGS|!ARGS:apricot|!ARGS:peach
+1019	kiwi	&ARGS|!ARGS:fig
+1022	orange	&ARGS|!ARGS:apricot|!ARGS:guava|!ARGS:fig
+1025	peach	&ARGS|!ARGS:peach|!ARGS:plum
