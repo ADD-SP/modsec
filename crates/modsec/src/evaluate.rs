@@ -219,7 +219,10 @@ fn ordinary_debug_rule(rule: &Rule) -> bool {
 /// metadata. For an explicit target union, ModSecurity's collection is
 /// populated in target-declaration order; that is distinct from the scalar
 /// match context, which follows candidate evaluation order.
-fn plural_metadata_name(rule: &Rule, matched_values: &[(Vec<u8>, Vec<u8>)]) -> Option<Vec<u8>> {
+fn plural_metadata_match(
+    rule: &Rule,
+    matched_values: &[(Vec<u8>, Vec<u8>)],
+) -> Option<(Vec<u8>, Vec<u8>)> {
     let selectors = conditions(&rule.condition)
         .next()
         .and_then(|(condition, _, _, _)| match condition {
@@ -234,9 +237,9 @@ fn plural_metadata_name(rule: &Rule, matched_values: &[(Vec<u8>, Vec<u8>)]) -> O
             matched_values
                 .iter()
                 .find(|(_, name)| name.eq_ignore_ascii_case(selector.as_bytes()))
-                .map(|(_, name)| name.clone())
+                .cloned()
         })
-        .or_else(|| matched_values.first().map(|(_, name)| name.clone()))
+        .or_else(|| matched_values.first().cloned())
 }
 
 fn has_explicit_target_union(rule: &Rule) -> bool {
@@ -297,7 +300,7 @@ pub(super) fn request_headers(
     }) {
         // Plural textual macro context is per top-level rule, unlike the
         // transaction's retained singular MATCHED_VAR state.
-        state.set_plural_matched_name(None);
+        state.set_plural_matched(None);
         if let RuleCondition::Marker { name } = &rule.condition {
             if skip_to_marker == Some(name.as_str()) {
                 skip_to_marker = None;
@@ -1943,7 +1946,8 @@ pub(super) fn request_headers(
         }
         // Native retained metadata reads the collection projection, which
         // can differ from the scalar context selected by the final candidate.
-        state.set_plural_matched_name(plural_metadata_name(rule, &matched_values));
+        let plural_projection = plural_metadata_match(rule, &matched_values);
+        state.set_plural_matched(plural_projection.clone());
         if let Some(severity) = &rule.default_severity {
             state.update_highest_severity(severity);
         }
@@ -2081,7 +2085,7 @@ pub(super) fn request_headers(
         // unions; other selectors retain their existing replay-specific macro
         // context (notably multi-match TX assignments).
         if !has_explicit_target_union(rule) {
-            state.set_plural_matched_name(None);
+            state.set_plural_matched(None);
         }
         // Keep initcol deferred until the matched rule's action list finishes.
         let mut pending_ip_key = None;
@@ -2935,6 +2939,7 @@ pub(super) fn request_headers(
         }
         // Native v3.0.17 projects TX values after the matched rule's actions:
         // a setvar on this rule is visible in its own message.
+        state.set_plural_matched(plural_projection);
         let mut retained_logdata_bytes = None;
         let mut retained_message_bytes = None;
         let mut retained_tags_bytes = None;

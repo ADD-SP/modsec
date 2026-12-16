@@ -11,8 +11,8 @@ pub struct TransactionState {
     values: BTreeMap<String, Vec<u8>>,
     matched_value: Option<Vec<u8>>,
     matched_name: Option<Vec<u8>>,
-    // Text projection used only by MATCHED_VARS_NAMES during the current rule.
-    plural_matched_name: Option<Vec<u8>>,
+    // Rule-local collection projection used by MATCHED_VARS(_NAMES).
+    plural_matched: Option<(Vec<u8>, Vec<u8>)>,
     web_app_id: Option<Vec<u8>>,
     highest_severity: i32,
     request_body_processor_error: Option<bool>,
@@ -26,7 +26,7 @@ impl Default for TransactionState {
             values: BTreeMap::new(),
             matched_value: None,
             matched_name: None,
-            plural_matched_name: None,
+            plural_matched: None,
             web_app_id: None,
             highest_severity: 255,
             request_body_processor_error: None,
@@ -134,8 +134,8 @@ impl TransactionState {
         self.matched_value = Some(value);
         self.matched_name = Some(name);
     }
-    pub(crate) fn set_plural_matched_name(&mut self, name: Option<Vec<u8>>) {
-        self.plural_matched_name = name;
+    pub(crate) fn set_plural_matched(&mut self, matched: Option<(Vec<u8>, Vec<u8>)>) {
+        self.plural_matched = matched;
     }
 }
 
@@ -672,7 +672,12 @@ impl TransactionState {
             if reference.eq_ignore_ascii_case("MATCHED_VAR")
                 || reference.eq_ignore_ascii_case("MATCHED_VARS")
             {
-                let Some((value, name)) = matched else {
+                let plural = reference.eq_ignore_ascii_case("MATCHED_VARS");
+                let projected = plural
+                    .then_some(self.plural_matched.as_ref())
+                    .flatten()
+                    .map(|(value, name)| (value.as_slice(), name.as_slice()));
+                let Some((value, name)) = projected.or(matched) else {
                     if !missing_matched_is_empty {
                         return Err(StateError::MissingVariable(reference.to_owned()));
                     }
@@ -698,7 +703,7 @@ impl TransactionState {
             // message metadata v3.0.17 emits the selected matched name (not
             // a joined list of every candidate name).
             if reference.eq_ignore_ascii_case("MATCHED_VARS_NAMES") {
-                if let Some(name) = &self.plural_matched_name {
+                if let Some((_, name)) = &self.plural_matched {
                     output.extend_from_slice(name);
                     remaining = &after[end + 1..];
                     continue;

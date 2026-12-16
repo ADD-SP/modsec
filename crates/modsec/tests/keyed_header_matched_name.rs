@@ -337,3 +337,36 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
         );
     }
 }
+
+#[test]
+fn keyed_union_plural_value_and_name_projection_are_independent_of_scalar_match() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit-Kiwi|REQUEST_HEADERS:X-Fruit-Papaya|REQUEST_HEADERS:X-Fruit-Mango \"@rx .+\" \"id:14660,phase:1,pass,log,msg:'%{MATCHED_VAR_NAME}|%{MATCHED_VARS_NAMES}|%{MATCHED_VAR}|%{MATCHED_VARS}',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VARS_NAMES}|%{MATCHED_VAR}|%{MATCHED_VARS}',setvar:TX.copy_name=%{MATCHED_VARS_NAMES},setvar:TX.copy_value=%{MATCHED_VARS}\"\nSecAction \"id:14661,phase:1,pass,log,msg:'copy=%{TX.copy_name}|%{TX.copy_value}'\"\n",
+        )
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Fruit-Kiwi",
+            value: b"kiwi",
+        },
+        Header {
+            name: b"X-Fruit-Papaya",
+            value: b"papaya",
+        },
+        Header {
+            name: b"X-Fruit-Mango",
+            value: b"mango",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 2);
+    let expected = "REQUEST_HEADERS:X-Fruit-Mango|REQUEST_HEADERS:X-Fruit-Kiwi|mango|kiwi";
+    assert_eq!(tx.messages()[0].message.as_deref(), Some(expected));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
+    assert_eq!(
+        tx.messages()[1].message.as_deref(),
+        Some("copy=REQUEST_HEADERS:X-Fruit-Kiwi|kiwi")
+    );
+}
