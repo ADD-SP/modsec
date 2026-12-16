@@ -1,0 +1,10 @@
+pair	BEGIN		
+pair	request	Fruit-Pear	Apple
+pair	request	fruit-pear	Banana
+pair	response	Fruit-Pear	Apple
+pair	response	fruit-pear	Banana
+pair-reverse	BEGIN		
+pair-reverse	request	fruit-pear	Banana
+pair-reverse	request	Fruit-Pear	Apple
+pair-reverse	response	fruit-pear	Banana
+pair-reverse	response	Fruit-Pear	Apple
