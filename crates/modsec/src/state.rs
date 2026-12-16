@@ -352,7 +352,7 @@ impl TransactionState {
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
     ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(input, None, request_method, Some(request), true, None)
+        self.expand_bytes_with_context_inner(input, None, request_method, Some(request), false, None)
     }
 
     /// Expand an ordinary rule message, where an absent TX reference projects
