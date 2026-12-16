@@ -254,7 +254,7 @@ fn named_count_multimatch_retains_each_registered_logdata_expansion() {
     config.variables_mut().register("FRUIT", Fruit).unwrap();
     let rules = Engine
         .load_with_config(
-            "SecRuleEngine On\nSecAction \"id:175207,phase:1,pass,nolog,setvar:tx.round=0\"\nSecRule &ARGS_GET:guava \"@contains 3\" \"id:175208,phase:1,pass,log,multiMatch,t:none,t:hexEncode,t:hexEncode,msg:round,logdata:'round=%{TX.round},fruit=%{FRUIT}',setvar:tx.round=+1\"",
+            "SecRuleEngine On\nSecAction \"id:175207,phase:1,pass,nolog,setvar:tx.round=0\"\nSecRule &ARGS_GET:guava \"@contains 3\" \"id:175208,phase:1,pass,log,multiMatch,t:none,t:hexEncode,t:hexEncode,msg:'round=%{TX.round},fruit=%{FRUIT}',logdata:'round=%{TX.round},fruit=%{FRUIT}',setvar:tx.round=+1\"",
             &config,
         )
         .unwrap();
@@ -271,6 +271,20 @@ fn named_count_multimatch_retains_each_registered_logdata_expansion() {
         .collect();
     assert_eq!(
         data,
+        [
+            Some("round=1,fruit=pear"),
+            Some("round=2,fruit=pear"),
+            Some("round=3,fruit=pear"),
+        ]
+    );
+    let messages: Vec<_> = tx
+        .messages()
+        .iter()
+        .filter(|message| message.rule_id == 175208)
+        .map(|message| message.message.as_deref())
+        .collect();
+    assert_eq!(
+        messages,
         [
             Some("round=1,fruit=pear"),
             Some("round=2,fruit=pear"),
