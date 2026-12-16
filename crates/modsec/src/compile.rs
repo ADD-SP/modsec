@@ -106,6 +106,7 @@ pub(super) enum Statement {
         actions: String,
         actions_omitted: bool,
         terminal_action_eof: bool,
+        terminal_physical_ending: String,
         line: usize,
         source_path: Option<std::path::PathBuf>,
     },
@@ -1207,6 +1208,7 @@ pub(super) fn compile(
                 actions,
                 actions_omitted,
                 terminal_action_eof,
+                terminal_physical_ending,
                 line,
                 source_path,
             } => {
@@ -1231,7 +1233,10 @@ pub(super) fn compile(
                     match crate::action_list::parse(&actions) {
                         Ok(parsed) => parsed,
                         Err(_) if terminal_action_eof => {
-                            match crate::action_list::parse_terminal_message(&actions)
+                            match crate::action_list::parse_terminal_message(
+                                &actions,
+                                &terminal_physical_ending,
+                            )
                                 .map_err(|_| LoadError::new(line, "invalid action list"))?
                             {
                                 Some((parsed, message)) => {

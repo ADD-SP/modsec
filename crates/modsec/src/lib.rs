@@ -3081,6 +3081,20 @@ impl Engine {
                             })
                     },
                 );
+            let terminal_physical_ending = if terminal_action_eof {
+                source_line.map_or_else(String::new, |origin| {
+                    let remainder = &origin.source[origin.bytes.end..];
+                    if remainder.starts_with("\r\n") {
+                        "\r\n".to_owned()
+                    } else if remainder.starts_with('\n') {
+                        "\n".to_owned()
+                    } else {
+                        String::new()
+                    }
+                })
+            } else {
+                String::new()
+            };
             let actions_omitted = parsed.actions.is_empty();
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
@@ -3088,6 +3102,7 @@ impl Engine {
                 actions: actions.to_owned(),
                 actions_omitted,
                 terminal_action_eof,
+                terminal_physical_ending,
                 line,
                 source_path: rule_source_path,
             });
