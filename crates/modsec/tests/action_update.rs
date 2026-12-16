@@ -50,6 +50,38 @@ fn malformed_or_unsupported_update_is_rejected() {
 }
 
 #[test]
+fn tag_updates_append_after_declared_and_inherited_tags_and_expand_per_event() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,tag:'inherited-%{REQUEST_METHOD}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42370,phase:1,pass,msg:'event',tag:'declared',tag:'dup'\"\n",
+        "SecRuleUpdateActionById 42370 \"tag:'added-%{REQUEST_METHOD}',tag:'dup'\"\n",
+        "SecRuleUpdateActionById 42370 \"tag:'last'\"\n",
+    )).unwrap();
+    for method in ["GET", "GET"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages()[0].tags, [
+            format!("inherited-{method}"), "declared".into(), "dup".into(),
+            format!("added-{method}"), "dup".into(), "last".into(),
+        ]);
+    }
+}
+
+#[test]
+fn tag_update_is_a_noop_for_missing_id_and_empty_tag_is_retained() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42371,phase:1,pass,msg:'event'\"\n",
+        "SecRuleUpdateActionById 99999 \"tag:'unused'\"\n",
+        "SecRuleUpdateActionById 42371 \"tag:''\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].tags, [""]);
+}
+
+#[test]
 fn explicit_severity_wins_updates_while_message_and_other_metadata_are_preserved() {
     let rules = Engine
         .load(concat!(
