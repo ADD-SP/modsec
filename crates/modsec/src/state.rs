@@ -648,9 +648,15 @@ impl TransactionState {
             };
             let reference = std::str::from_utf8(&after[..end])
                 .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
-            if reference.eq_ignore_ascii_case("MATCHED_VAR") {
-                let (value, name) =
-                    matched.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+            if reference.eq_ignore_ascii_case("MATCHED_VAR")
+                || reference.eq_ignore_ascii_case("MATCHED_VARS") {
+                let Some((value, name)) = matched else {
+                    if !missing_tx_is_empty {
+                        return Err(StateError::MissingVariable(reference.to_owned()));
+                    }
+                    remaining = &after[end + 1..];
+                    continue;
+                };
                 output.extend_from_slice(value);
                 // v3.0.17's textual matched-variable projection formats this
                 // aggregate numeric scalar as a floating-point value. Keep
@@ -665,10 +671,20 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
-            if reference.eq_ignore_ascii_case("MATCHED_VAR_NAME") {
-                let value = matched
-                    .map(|(_, name)| name)
-                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+            // MATCHED_VARS_NAMES is the textual name projection of the
+            // current match, just as MATCHED_VAR_NAME is. In retained
+            // message metadata v3.0.17 emits the selected matched name (not
+            // a joined list of every candidate name).
+            if reference.eq_ignore_ascii_case("MATCHED_VAR_NAME")
+                || reference.eq_ignore_ascii_case("MATCHED_VARS_NAMES")
+            {
+                let Some((_, value)) = matched else {
+                    if !missing_tx_is_empty {
+                        return Err(StateError::MissingVariable(reference.to_owned()));
+                    }
+                    remaining = &after[end + 1..];
+                    continue;
+                };
                 output.extend_from_slice(value);
                 remaining = &after[end + 1..];
                 continue;
