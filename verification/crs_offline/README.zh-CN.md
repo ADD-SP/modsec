@@ -231,3 +231,5 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 此前 #768 实现关联了进程/加载身份，却只保留了每个客户端汇总数据的子集，因而无法审查完整阶段计数、ID 摘要、链总数及有效设置。`actual_same_load.fields()` 现在要求每项必需字段恰好出现一次且格式有效，并将完整观测保留在其原始加载实例上：完整阶段数组（包含 Rust/native 两种空格形式）、SHA-256 键、链计数及五项 Rust 有效设置。重复矛盾、格式错误或设置不完整均拒绝；不会从声明填补测量值。Native 读取回执及来源信息仍明确不可用，不会从汇总计数推断来源或一致性。
 
 运行精确格式合成 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_actual_same_load.py'`；关联回归：`python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`。KAT 覆盖完整 Rust/native 客户端记录，以及缺失、格式错误、重复和矛盾字段的反例。§5.5 记录为 `verification/gaps/T1050-startup-aggregate-retention.md`。真实关联结果仅使用经审查的固定配置启动、仅加载客户端；不读取场景内容，也不执行事务。
+
+同一实例观测还携带 `raw_aggregates`，仅含该生产者输出且通过校验的允许字段原始词元（Rust 的 `load`、`receipts`、`id_buckets`；native 的 `profile_loaded`、`marker_placements`，以及共同汇总和设置字段）。类型化字段保持原样。两端阶段统计均为有效直方图不含无效 phase，因此满足 `sum(bins) + invalid_phase == groups`；无效 phase 仍保留且不影响该恒等式。未知输出词元及其他进程输出不会保留。Native 读取回执/认证仍不可用。
