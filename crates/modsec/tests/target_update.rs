@@ -495,10 +495,8 @@ fn added_selector_projection_is_not_query_source_order() {
     let control = Engine
         .load("SecRuleEngine On\nSecRule ARGS_GET:fruit|ARGS_GET:citrus \"@rx ^(pear|apple)$\" \"id:32131,phase:2,pass,log,msg:'fruit-label',logdata:'%{MATCHED_VARS_NAMES}|%{MATCHED_VARS}'\"\n")
         .unwrap();
-    let mut control_tx = control.transaction(Request::with_uri(
-        b"GET",
-        b"/fruit?citrus=apple&fruit=pear",
-    ));
+    let mut control_tx =
+        control.transaction(Request::with_uri(b"GET", b"/fruit?citrus=apple&fruit=pear"));
     control_tx.process_request_headers().unwrap();
     control_tx.process_request_body().unwrap();
     assert_eq!(
