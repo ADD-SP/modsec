@@ -25,7 +25,10 @@ fn quoted_rhs_extra_equals_is_rejected_in_rules_and_actions() {
         "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:999009,phase:1,pass,log,setvar:TX.trace='lychee=guava'\"\n",
         "SecRuleEngine On\nSecAction \"id:999010,phase:1,setvar:TX.trace='%{TX.seed}=%{TX.label}',pass,log\"\n",
     ] {
-        assert!(Engine.load(source).is_err(), "unexpected admission: {source}");
+        assert!(
+            Engine.load(source).is_err(),
+            "unexpected admission: {source}"
+        );
     }
 }
 
