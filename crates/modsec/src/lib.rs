@@ -4404,6 +4404,15 @@ pub struct RuleMessageContext {
 pub enum MatchReason {
     /// `REQUEST_METHOD @streq` compared these method and operand bytes.
     RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
+    /// A successful ordinary literal `REQUEST_HEADERS:key @streq` match.
+    /// `matched_name` is the engine's selected variable identity, `matched`
+    /// is the actual compared field value, and `expected` is the literal
+    /// operand. This carries no byte offsets or transformation/chain claims.
+    RequestHeaderEquals {
+        matched_name: Vec<u8>,
+        matched: Vec<u8>,
+        expected: Vec<u8>,
+    },
     /// A successful method string comparison, retaining its subject identity,
     /// original and transformed bytes, operator spelling, and literal operand.
     RequestMethodMatch {
