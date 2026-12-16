@@ -276,16 +276,46 @@ fn response_content_type_count_is_a_distinct_numeric_target() {
         // byte value is empty; this is intentionally not header cardinality.
         (None, true),
         (Some(&[][..]), true),
-        (Some(&[Header { name: b"Content-Type", value: b"text/pear; charset=utf-8" }][..]), true),
-        (Some(&[
-            Header { name: b"Content-Type", value: b"text/plum" },
-            Header { name: b"Content-Type", value: b"text/pear" },
-        ][..]), true),
+        (
+            Some(
+                &[Header {
+                    name: b"Content-Type",
+                    value: b"text/pear; charset=utf-8",
+                }][..],
+            ),
+            true,
+        ),
+        (
+            Some(
+                &[
+                    Header {
+                        name: b"Content-Type",
+                        value: b"text/plum",
+                    },
+                    Header {
+                        name: b"Content-Type",
+                        value: b"text/pear",
+                    },
+                ][..],
+            ),
+            true,
+        ),
     ] {
-        let request = headers.map_or_else(|| Request::new("GET"), |h| Request::new("GET").with_response_headers(h));
+        let request = headers.map_or_else(
+            || Request::new("GET"),
+            |h| Request::new("GET").with_response_headers(h),
+        );
         let mut tx = rules.transaction(request);
-        assert_eq!(tx.process_response_headers().unwrap(), if expected {
-            Outcome::Deny { status: 481, rule_id: 53741 }
-        } else { Outcome::Continue });
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            if expected {
+                Outcome::Deny {
+                    status: 481,
+                    rule_id: 53741,
+                }
+            } else {
+                Outcome::Continue
+            }
+        );
     }
 }
