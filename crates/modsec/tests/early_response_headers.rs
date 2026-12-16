@@ -196,6 +196,46 @@ fn anchored_duplicate_logdata_respects_attachment_phase_and_empty_match_values()
 }
 
 #[test]
+fn wildcard_and_case_variant_controls_remain_separate_from_logdata() {
+    let headers = [
+        Header {
+            name: b"x-basket",
+            value: b"kumquat",
+        },
+        Header {
+            name: b"X-Basket",
+            value: b"nectarine",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+    ];
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule RESPONSE_HEADERS:/^X-.*$/ \"@rx .*\" \"id:981380,phase:1,pass,log,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        "SecRule RESPONSE_HEADERS:/^X-Basket$/ \"@streq kumquat\" \"id:981381,phase:1,pass,setvar:TX.case=matched\"\n",
+        "SecRule &RESPONSE_HEADERS_NAMES:/^X-Basket$/ \"@ge 0\" \"id:981382,phase:1,pass,setvar:TX.regex_count=%{MATCHED_VAR}\"\n",
+        "SecRule &RESPONSE_HEADERS:X-Basket \"@ge 0\" \"id:981383,phase:1,pass,setvar:TX.literal_count=%{MATCHED_VAR}\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let logs: Vec<_> = tx
+        .messages()
+        .iter()
+        .filter(|m| m.rule_id == 981380)
+        .map(|m| m.logdata.as_deref().unwrap())
+        .collect();
+    assert_eq!(logs.len(), 1);
+    assert!(logs[0].starts_with("RESPONSE_HEADERS:"));
+    // Preserve the separately observed case-predicate discrepancy as its own gap.
+    assert_eq!(tx.tx_get("case").unwrap(), None);
+    // Count behavior is not changed by retained-logdata selection.
+    assert_eq!(tx.tx_get("regex_count").unwrap(), Some(b"0".as_slice()));
+    assert_eq!(tx.tx_get("literal_count").unwrap(), Some(b"2".as_slice()));
+}
+
+#[test]
 fn preattached_header_collection_is_visible_in_phase_one_and_empty_is_distinct() {
     let rules = Engine
         .load(concat!(

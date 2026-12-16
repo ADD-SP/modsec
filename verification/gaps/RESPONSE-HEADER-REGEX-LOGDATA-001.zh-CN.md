@@ -46,3 +46,7 @@ SecRule RESPONSE_HEADERS:/^X-Basket$/ "@rx .*" "id:893209,phase:1,pass,log,msg:'
 范围仅为本地合成 ASCII 标签：无完整原始私有夹具、phase 4/5、完整 audit sink、任意字节 msg/tag、并发、sanitizer/Miri 或 unsafe 专项测试。未运行官方语料、外部流量、插桩、干预或安全测试。计数差异和大小写变体谓词差异仍未解决，不得与本 logdata 修复混为一谈。未更改依赖，也未添加生产 native 链接。
 
 未修改 `unsafe` 代码或契约。响应候选/顺序路径与 `modsec::variables::collection_indices` 及其 `modsec_header_indices` FFI 调用/本地 helper 存在间接关联；该 helper 已为 plural metadata 提供集合顺序。当前 head 仍需针对该受影响路径完成 §6.4 逐对象验证；PR #923 的旧报告 #7777648362、#7777719350 仅为旧版本清单/证据，不构成当前 head 的放行结论。
+
+最终公开源码转录保存在 `verification/gaps/evidence/T1923/original-public-repro.md`，逐字来自公开 #923 评论 #7780760202（补充 #7779953515）。它保存精确公开规则配置、12 行 TSV 用例、keys、原生和 Rust 观察客户端、比较脚本、全部 10 个标签及 20 个计数差异快照、历史命令矩阵和局限。产品集成 SHA 为 `e505ad1c3466b3281ef2cad57bacf11507e62161`，关联 PR head `188b3cb8216c49f96d0a5b6e643f24f918a48d8` 并非产品 SHA。转录不是新运行；配对归档仍属参与者证据。原始最终归档 `3cdeb35f-4859-450a-8e68-9c586753b2f7`（SHA-256 `297cf87f0fd9e94f9f9508d485449792bc52e8df64af0fce563ccd41ead4a841`）的受限二进制内容未被访问。
+
+共享 `early_response_headers` 测试二进制包括锚定重复/反转与字面选择器、更宽 `/^X-.*$/` 正则比较、大小写不同重复项谓词、fresh/延迟/阶段附加、空值/缺失值及独立正则名称计数和字面计数断言。当前 Rust 的谓词/计数结果仅作为回归固定，不宣称与原生兼容；对应 Gap 仍未解决。未断言 `*` 目标选择器语法。
