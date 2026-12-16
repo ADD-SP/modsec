@@ -891,7 +891,11 @@ fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
                 Some("")
             );
         }
-        let ids = tx.messages().iter().map(|message| message.rule_id).collect::<Vec<_>>();
+        let ids = tx
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>();
         let expected = if method == "POST" {
             vec![86732, 86733, 86735]
         } else {
@@ -907,7 +911,11 @@ fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
     fresh.process_request_headers().unwrap();
     assert_eq!(fresh.tx_get("empty").unwrap(), Some(b"".as_slice()));
     assert_eq!(
-        fresh.messages().iter().map(|message| message.rule_id).collect::<Vec<_>>(),
+        fresh
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
         [86732, 86735]
     );
 }
