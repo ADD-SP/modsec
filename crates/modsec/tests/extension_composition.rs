@@ -242,6 +242,38 @@ fn every_custom_exclusion_must_name_a_member_in_any_position() {
     }
 }
 
+#[derive(Debug)]
+struct KeyedSelectorFruit;
+impl Variable for KeyedSelectorFruit {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+    fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        match selector {
+            b"ORCHARD" => Some(vec![
+                fruit_value(Some(b"apricot"), b"pear"),
+                fruit_value(Some(b"guava"), b"plum"),
+            ]),
+            // Deliberately make a named selector independently selectable.
+            b"ORCHARD:apricot" => Some(vec![fruit_value(Some(b"apricot"), b"pear")]),
+            _ => None,
+        }
+    }
+}
+
+#[test]
+fn custom_exclusion_does_not_reselect_excluded_member_as_positive() {
+    let seen = Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("ORCHARD", KeyedSelectorFruit).unwrap();
+    config.operators_mut().register("capture", CaptureInputs(Arc::clone(&seen))).unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule ORCHARD|!ORCHARD:apricot|!ORCHARD:guava \"@capture\" \"id:9986,phase:1,pass,nolog\"\n",
+        &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(seen.lock().unwrap().is_empty(), "excluded named selectors must not be reevaluated");
+}
+
 #[test]
 fn multiple_custom_named_exclusions_remove_all_matching_keys_and_keep_repeats() {
     let values = vec![
