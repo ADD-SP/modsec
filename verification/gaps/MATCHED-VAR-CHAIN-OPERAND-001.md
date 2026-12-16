@@ -17,3 +17,7 @@ The fixed-literal native logs avoid conflating operand resolution with retained 
 ## Limits and reproduction
 
 The attached native runs are author-side observations, not independent Rust verification. To reproduce, run the commands in the bundle README against unchanged fixture files and local public v3.0.17, using separate output/build directories for native and Rust. No production reference dependency, network, instrumentation, security input, or authored `unsafe`/FFI change is involved. Unmeasured scalar/collection/TX and target-side `MATCHED-VAR-CHAIN-LATEST-001` behaviors remain explicitly out of scope.
+
+### Rust before/after result
+
+Exact raw targeted test outputs and commands are retained in `T-1706-native-position/rust/`. The pre-fix detached revision `09245272` failed four chain-context tests with `State(MissingVariable("MATCHED_VAR"))`; the corrected head passed all 11 tests. Both use separate Cargo target directories and the same copied unchanged native `three_value.conf` / ordered `inputs.txt` fixture for the shared-fixture case. These are author-side results, not independent verification.

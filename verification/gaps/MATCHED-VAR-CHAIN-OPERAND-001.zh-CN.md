@@ -17,3 +17,7 @@
 ## 局限与复现
 
 随附原生运行是作者侧观测，不是独立 Rust 验证。按包内 README 命令，使用未修改的共享夹具和本地公开 v3.0.17 复现；原生与 Rust 使用不同构建/输出目录。未新增生产参考依赖、网络、插桩、安全输入或自写 `unsafe`/FFI。未测标量/集合/TX 及目标侧 `MATCHED-VAR-CHAIN-LATEST-001` 行为仍明确不在范围内。
+
+### Rust 修复前后结果
+
+定向测试的原始输出与命令保存在 `T-1706-native-position/rust/`。修复前分离检出的 `09245272` 有四个链上下文测试因 `State(MissingVariable("MATCHED_VAR"))` 失败；修复后当前 head 的 11 个测试全部通过。两次使用不同 Cargo target 目录，并在共享夹具测试中使用同一份未修改的 `three_value.conf` 与有序 `inputs.txt`。这是作者侧结果，不是独立验证。
