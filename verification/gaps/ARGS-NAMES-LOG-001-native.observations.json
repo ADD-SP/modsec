@@ -1,0 +1,77 @@
+[
+  {
+    "transaction": "fruit-0 GET /fruit?fruit=apple headers=0 request_body=0 response_headers=0 response_body=0",
+    "messages": [
+      "phase=1 &ARGS_NAMES=1",
+      "phase=1 &ARGS=1",
+      "phase=1 ARGS_COMBINED_SIZE=10",
+      "p2",
+      "phase=2 &ARGS_NAMES=1",
+      "phase=2 &ARGS=1",
+      "phase=2 ARGS_COMBINED_SIZE=10",
+      "p5",
+      "args",
+      "phase=5 &ARGS_NAMES=1",
+      "phase=5 &ARGS=1",
+      "phase=5 ARGS_COMBINED_SIZE=10"
+    ]
+  },
+  {
+    "transaction": "fruit-1 GET /fruit headers=0 request_body=0 response_headers=0 response_body=0",
+    "messages": [
+      "phase=1 &ARGS_NAMES=0",
+      "phase=1 &ARGS=0",
+      "phase=1 ARGS_COMBINED_SIZE=0",
+      "phase=2 &ARGS_NAMES=0",
+      "phase=2 &ARGS=0",
+      "phase=2 ARGS_COMBINED_SIZE=0",
+      "phase=5 &ARGS_NAMES=0",
+      "phase=5 &ARGS=0",
+      "phase=5 ARGS_COMBINED_SIZE=0"
+    ]
+  },
+  {
+    "transaction": "fruit-2 GET /fruit?fruit=apple&fruit=pear headers=0 request_body=0 response_headers=0 response_body=0",
+    "messages": [
+      "phase=1 &ARGS_NAMES=2",
+      "phase=1 &ARGS=2",
+      "phase=1 ARGS_COMBINED_SIZE=19",
+      "phase=2 &ARGS_NAMES=2",
+      "phase=2 &ARGS=2",
+      "phase=2 ARGS_COMBINED_SIZE=19",
+      "p5two",
+      "phase=5 &ARGS_NAMES=2",
+      "phase=5 &ARGS=2",
+      "phase=5 ARGS_COMBINED_SIZE=19"
+    ]
+  },
+  {
+    "transaction": "fruit-3 GET /fruit?fruit=apple&color=red headers=0 request_body=0 response_headers=0 response_body=0",
+    "messages": [
+      "phase=1 &ARGS_NAMES=2",
+      "phase=1 &ARGS=2",
+      "phase=1 ARGS_COMBINED_SIZE=18",
+      "phase=2 &ARGS_NAMES=2",
+      "phase=2 &ARGS=2",
+      "phase=2 ARGS_COMBINED_SIZE=18",
+      "p5two",
+      "phase=5 &ARGS_NAMES=2",
+      "phase=5 &ARGS=2",
+      "phase=5 ARGS_COMBINED_SIZE=18"
+    ]
+  },
+  {
+    "transaction": "fruit-4 GET /fruit headers=0 request_body=0 response_headers=0 response_body=0",
+    "messages": [
+      "phase=1 &ARGS_NAMES=0",
+      "phase=1 &ARGS=0",
+      "phase=1 ARGS_COMBINED_SIZE=0",
+      "phase=2 &ARGS_NAMES=0",
+      "phase=2 &ARGS=0",
+      "phase=2 ARGS_COMBINED_SIZE=0",
+      "phase=5 &ARGS_NAMES=0",
+      "phase=5 &ARGS=0",
+      "phase=5 ARGS_COMBINED_SIZE=0"
+    ]
+  }
+]

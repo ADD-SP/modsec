@@ -3317,6 +3317,63 @@ fn xml_projected_arguments_survive_later_phases_and_host_readback() {
 }
 
 #[test]
+fn retained_phase_two_logdata_expands_query_and_selected_json_arguments() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRequestBodyAccess On
+SecRequestBodyNoFilesLimit 16
+SecRule REQUEST_HEADERS:Content-Type "@streq application/json" "id:1318101,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON"
+SecAction "id:1318102,phase:2,pass,log,msg:'snapshot',logdata:'q=[%{ARGS:q}];fruit=[%{ARGS:json.fruit}];missing=[%{ARGS:missing}]'"
+"#,
+        )
+        .unwrap();
+    for (content_type, body, expected) in [
+        (
+            &b"application/json"[..],
+            &br#"{"fruit":"apple"}"#[..],
+            "q=[plum];fruit=[];missing=[]",
+        ),
+        (
+            &b"application/json"[..],
+            &br#"{"fruit":"pear"}"#[..],
+            "q=[plum];fruit=[pear];missing=[]",
+        ),
+        (
+            &b"application/json"[..],
+            &br#"{"fruit":"fig"}"#[..],
+            "q=[plum];fruit=[fig];missing=[]",
+        ),
+        (
+            &b"text/plain"[..],
+            &br#"{"fruit":"pear"}"#[..],
+            "q=[plum];fruit=[];missing=[]",
+        ),
+    ] {
+        let content_length = body.len().to_string();
+        let headers = [
+            Header {
+                name: b"Content-Type",
+                value: content_type,
+            },
+            Header {
+                name: b"Content-Length",
+                value: content_length.as_bytes(),
+            },
+        ];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/fruit?q=plum")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        assert_eq!(tx.messages()[0].rule_id, 1318102);
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
+    }
+}
+
+#[test]
 fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -3355,6 +3412,10 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
                 tx.request_body_arguments()
                     .is_none_or(|args| args.is_empty())
             );
+            assert_eq!(
+                tx.request_body_error_message(),
+                Some("Request body excluding files is bigger than the maximum expected.")
+            );
         } else {
             assert_eq!(
                 result,
@@ -3364,6 +3425,7 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
                 }
             );
             assert!(!tx.request_body_error());
+            assert_eq!(tx.request_body_error_message(), None);
         }
     }
     let mut fresh = rules.transaction(
@@ -3379,6 +3441,68 @@ fn explicit_json_processor_obeys_no_files_limit_and_is_transaction_local() {
             rule_id: 98122
         }
     );
+    assert_eq!(fresh.request_body_error_message(), None);
+}
+
+#[test]
+fn json_no_files_limit_retains_measured_error_message_without_changing_parser_policy() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRequestBodyAccess On\n",
+        "SecRequestBodyLimit 100\n",
+        "SecRequestBodyNoFilesLimit 16\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:98124,phase:1,pass,nolog,ctl:requestBodyProcessor=JSON\"\n",
+        "SecRule REQBODY_ERROR \"@eq 1\" \"id:98125,phase:2,pass,log,msg:'body error',logdata:%{REQBODY_ERROR_MSG}\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/json",
+    }];
+    let limit_message = b"Request body excluding files is bigger than the maximum expected.";
+    for (body, is_over) in [
+        (br#"{"fruit":"pear"}"#.as_slice(), false),
+        (br#"{"fruit":"peach"}"#, true),
+    ] {
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.request_body_error(), is_over);
+        assert_eq!(
+            tx.request_body_error_message(),
+            is_over.then_some("Request body excluding files is bigger than the maximum expected.")
+        );
+        let message = tx.messages().iter().find(|m| m.rule_id == 98125);
+        assert_eq!(message.is_some(), is_over);
+        if is_over {
+            assert_eq!(tx.message_logdata_bytes(0), Some(limit_message.as_slice()));
+            assert!(
+                tx.request_body_arguments()
+                    .is_none_or(|args| args.is_empty())
+            );
+        } else {
+            assert!(tx.message_logdata_bytes(0).is_none());
+            assert_eq!(
+                tx.request_body_arguments()
+                    .and_then(|args| args.first())
+                    .map(|a| a.value.as_bytes()),
+                Some(&b"pear"[..])
+            );
+        }
+    }
+    // A fresh ordinary request remains unaffected by the prior over-cap diagnostic.
+    let mut fresh = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(br#"{"fruit":"pear"}"#),
+    );
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+    assert!(!fresh.request_body_error());
+    assert_eq!(fresh.request_body_error_message(), None);
 }
 
 #[test]

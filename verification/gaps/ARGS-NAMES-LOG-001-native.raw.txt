@@ -1,0 +1,9 @@
+LOAD 4
+P1 1
+P2 ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_NAMES' (Value: `1' ) [file "<<reference missing or not informed>>"] [line "2"] [id "98103"] [rev ""] [msg "p2"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "x"] [ref ""]
+1
+P3 1
+P4 1
+P5 ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_NAMES' (Value: `1' ) [file "<<reference missing or not informed>>"] [line "3"] [id "98104"] [rev ""] [msg "p5"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "x"] [ref ""]
+ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS' (Value: `1' ) [file "<<reference missing or not informed>>"] [line "5"] [id "98106"] [rev ""] [msg "args"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "x"] [ref ""]
+1

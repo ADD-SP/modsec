@@ -541,6 +541,9 @@ pub enum Transformation {
 /// Resolve a SecLang transformation name to its built-in implementation.
 /// Built-in spellings use the ASCII case-insensitive matching of the v3 SecLang scanner.
 pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
+    if name.eq_ignore_ascii_case("none") {
+        return Some(Transformation::None);
+    }
     let canonical = [
         ("lowercase", "lowercase"),
         ("uppercase", "uppercase"),

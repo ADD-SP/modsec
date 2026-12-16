@@ -398,7 +398,9 @@ impl TransformationRegistry {
     }
     /// Look up a registered transformation by its SecLang name.
     pub fn get(&self, name: &str) -> Option<Arc<dyn Transformation>> {
-        self.transformations.get(name).cloned()
+        self.transformations
+            .get(&name.to_ascii_lowercase())
+            .cloned()
     }
     /// Resolve a built-in or registered transformation into an immutable execution plan.
     ///
@@ -450,10 +452,11 @@ impl TransformationRegistry {
         if crate::transformations::resolve_builtin(&name).is_some() {
             return Err(TransformationRegistrationError::Builtin(name));
         }
-        if self.transformations.contains_key(&name) {
+        let key = name.to_ascii_lowercase();
+        if self.transformations.contains_key(&key) {
             return Err(TransformationRegistrationError::Duplicate(name));
         }
-        self.transformations.insert(name, value);
+        self.transformations.insert(key, value);
         Ok(())
     }
 }

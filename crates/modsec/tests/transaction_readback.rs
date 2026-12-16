@@ -4,7 +4,7 @@ use modsec::{Argument, Engine, Header, Request, TransactionReadError};
 fn args_names_count_is_numeric_in_phases_two_and_five_and_preserves_operator_limits() {
     let rules = Engine
         .load(
-            "SecRuleEngine On\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98101,phase:2,pass,nolog,setvar:tx.phase2=matched\"\nSecRule &ARGS_NAMES \"@ge 0\" \"id:98102,phase:5,pass,nolog,setvar:tx.phase5=matched\"\n",
+            "SecRuleEngine On\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98101,phase:2,pass,nolog,setvar:tx.phase2=matched\"\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98102,phase:5,pass,nolog,setvar:tx.phase5=matched\"\n",
         )
         .unwrap();
     let mut matching = rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=apple"));
@@ -29,13 +29,154 @@ fn args_names_count_is_numeric_in_phases_two_and_five_and_preserves_operator_lim
     empty.process_response_headers().unwrap();
     empty.process_response_body().unwrap();
     empty.process_logging().unwrap();
-    assert_eq!(empty.tx_get("phase5").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(empty.tx_get("phase5").unwrap(), None);
 
     assert!(
         Engine
             .load("SecRuleEngine On\nSecRule &ARGS_NAMES \"@streq 1\" \"id:98103,phase:1,deny\"\n")
             .is_err()
     );
+}
+
+#[test]
+fn logging_projection_counts_repeated_query_names_without_changing_args_count() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule &ARGS_NAMES \"@eq 2\" \"id:98103,phase:2,pass,nolog,setvar:tx.names2=matched\"\nSecRule &ARGS_NAMES \"@eq 2\" \"id:98104,phase:5,pass,nolog,setvar:tx.names5=matched\"\nSecRule &ARGS \"@eq 2\" \"id:98105,phase:5,pass,nolog,setvar:tx.args5=matched\"\n").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=apple&fruit=pear"));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.tx_get("names2").unwrap(), Some(b"matched".as_slice()));
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.tx_get("names5").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(tx.tx_get("args5").unwrap(), Some(b"matched".as_slice()));
+
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    fresh.process_request_headers().unwrap();
+    fresh.process_request_body().unwrap();
+    assert_eq!(fresh.tx_get("names2").unwrap(), None);
+    fresh.process_response_headers().unwrap();
+    fresh.process_response_body().unwrap();
+    fresh.process_logging().unwrap();
+    assert_eq!(fresh.tx_get("names5").unwrap(), None);
+    assert_eq!(fresh.tx_get("args5").unwrap(), None);
+}
+
+#[test]
+fn shared_logging_query_rules_cover_single_repeated_and_absent_query_inputs() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/ARGS-NAMES-LOG-001.rules"
+        ))
+        .unwrap();
+
+    fn assert_counts(tx: &modsec::Transaction<'_, '_>, phase: u32, values: (u64, u64, u64)) {
+        let (names, args, size) = values;
+        let base: u64 = match phase {
+            1 => 98200,
+            2 => 98212,
+            5 => 98224,
+            _ => unreachable!(),
+        };
+        let matched: Vec<_> = tx
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect();
+        for (offset, expected) in [(0, names), (4, args)] {
+            for count in 0..=3 {
+                assert_eq!(
+                    matched.contains(&(base + offset + count)),
+                    count == expected,
+                    "phase {phase}: expected count {expected}, observed {matched:?}"
+                );
+            }
+        }
+        for (offset, expected) in [(8, 0), (9, 10), (10, 18), (11, 19)] {
+            assert_eq!(
+                matched.contains(&(base + offset)),
+                expected == size,
+                "phase {phase}: expected combined size {size}, observed {matched:?}"
+            );
+        }
+    }
+
+    let cases = [
+        ("fruit-0", b"/fruit?fruit=apple".as_slice(), (1, 1, 10)),
+        ("fruit-1", b"/fruit".as_slice(), (0, 0, 0)),
+        (
+            "fruit-2",
+            b"/fruit?fruit=apple&fruit=pear".as_slice(),
+            (2, 2, 19),
+        ),
+        (
+            "fruit-3",
+            b"/fruit?fruit=apple&color=red".as_slice(),
+            (2, 2, 18),
+        ),
+        ("fruit-4", b"/fruit".as_slice(), (0, 0, 0)),
+    ];
+    for (id, uri, expected) in cases {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        tx.process_request_headers().unwrap();
+        assert_counts(&tx, 1, expected);
+        tx.process_request_body().unwrap();
+        assert_counts(&tx, 2, expected);
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        tx.process_logging().unwrap();
+        assert_counts(&tx, 5, expected);
+        println!(
+            "{id} GET {} phases=1,2,5 counts={expected:?}",
+            String::from_utf8_lossy(uri)
+        );
+    }
+}
+
+#[test]
+fn logging_projection_preserves_explicit_host_argument_source_precedence() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98110,phase:2,pass,nolog,setvar:tx.p2=matched\"\nSecRule &ARGS_NAMES \"@eq 1\" \"id:98111,phase:5,pass,nolog,setvar:tx.p5=matched\"\n")
+        .unwrap();
+    // Explicit query arguments supersede the URI query; the URI-only second
+    // name must not be merged into the host-provided source.
+    let host_query = [Argument {
+        name: b"host",
+        value: b"yes",
+    }];
+    let mut explicit = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit?uri=ignored")
+            .with_argument_sources(Some(&host_query), None),
+    );
+    explicit.process_request_headers().unwrap();
+    explicit.process_request_body().unwrap();
+    assert_eq!(explicit.tx_get("p2").unwrap(), Some(b"matched".as_slice()));
+    explicit.process_response_headers().unwrap();
+    explicit.process_response_body().unwrap();
+    explicit.process_logging().unwrap();
+    assert_eq!(explicit.tx_get("p5").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(explicit.readback(b"ARGS_GET:uri").unwrap(), Some(vec![]));
+    assert_eq!(
+        explicit.readback(b"ARGS_GET:host").unwrap().unwrap().len(),
+        1
+    );
+
+    // The legacy flat source is likewise authoritative, rather than being
+    // combined with URI-parsed arguments during a later logging pass.
+    let legacy = [Argument {
+        name: b"legacy",
+        value: b"yes",
+    }];
+    let mut tx =
+        rules.transaction(Request::with_uri(b"GET", b"/fruit?uri=ignored").with_arguments(&legacy));
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.tx_get("p5").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(tx.readback(b"ARGS:uri").unwrap(), Some(vec![]));
+    assert_eq!(tx.readback(b"ARGS:legacy").unwrap().unwrap().len(), 1);
 }
 
 #[test]

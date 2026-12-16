@@ -137,14 +137,22 @@ fn civil_time_macros_expand_in_assignments_without_changing_epoch() {
 
 #[test]
 fn hour_numeric_thresholds_use_direct_scalar_target() {
-    // Both thresholds are strictly outside the legal hour endpoints; neither
-    // assumes two clock reads observe the same hour.
+    // Both thresholds lie outside the legal hour range, so results stay stable
+    // across midnight and do not assume successive clock reads match.
     for (id, op, threshold) in [(9450, "@gt", "-1"), (9451, "@lt", "24")] {
         let rules = Engine.load(&format!("SecRuleEngine On\nSecRule TIME_HOUR \"{op} {threshold}\" \"id:{id},phase:1,deny\"\n")).unwrap();
         let mut tx = rules.transaction(Request::new("plum"));
         assert!(
             matches!(tx.process_request_headers().unwrap(), Outcome::Deny { rule_id, .. } if rule_id == id)
         );
+    }
+
+    // Negative controls ensure numeric operators still reject values outside
+    // the civil-hour range, rather than merely matching any scalar target.
+    for (id, op, threshold) in [(9452, "@lt", "0"), (9453, "@gt", "23")] {
+        let rules = Engine.load(&format!("SecRuleEngine On\nSecRule TIME_HOUR \"{op} {threshold}\" \"id:{id},phase:1,deny\"\n")).unwrap();
+        let mut tx = rules.transaction(Request::new("plum"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     }
 }
 
