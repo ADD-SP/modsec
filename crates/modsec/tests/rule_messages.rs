@@ -1240,6 +1240,26 @@ fn secaction_inherits_phase_default_log_unless_explicitly_overridden() {
 }
 
 #[test]
+fn inherited_nolog_keeps_secaction_tx_effects_for_fresh_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,nolog\"\n",
+        "SecAction \"id:917430,phase:1,pass,setvar:TX.fruit=pear\"\n",
+        "SecRule TX:fruit \"@streq pear\" \"id:917432,phase:1,pass,log,msg:'fruit-readback',logdata:'%{TX.fruit}'\"\n",
+    )).unwrap();
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"pear".as_slice()));
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            [917432]
+        );
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("pear"));
+    }
+}
+
+#[test]
 fn message_list_excludes_tag_only_and_keeps_later_messages() {
     let rules = Engine
         .load(concat!(
