@@ -64,7 +64,11 @@ fn secaction_message_update_creates_logged_event_without_changing_rule_readback(
     assert_eq!(
         tx.messages()
             .iter()
-            .map(|message| (message.rule_id, message.message.as_deref(), message.logdata.as_deref()))
+            .map(|message| (
+                message.rule_id,
+                message.message.as_deref(),
+                message.logdata.as_deref()
+            ))
             .collect::<Vec<_>>(),
         [
             (42430, Some("fruit-HEAD"), None),
