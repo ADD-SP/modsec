@@ -316,3 +316,51 @@ fn memory_root_receipt_captures_actual_ordered_reads_only_when_requested() {
     assert!(matches!(failed, Err(SourceError::Io { .. })));
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn receipt_and_ordinary_loaders_preserve_nested_physical_failure_origin() {
+    use modsec::{EngineConfig, LoadErrorKind};
+    let dir = scratch();
+    fs::create_dir_all(dir.join("nested")).unwrap();
+    let root = dir.join("memory.conf");
+    let child = dir.join("nested/child.conf");
+    // Keep the failing rule's physical line distinct from its flattened line.
+    let child_bytes = "# fruit child\nSecRule REQUEST_METHOD \"@fruit-no-such-operator\" \"id:43111,phase:1,pass\"\n";
+    fs::write(&child, child_bytes).unwrap();
+    fs::write(
+        dir.join("nested/container.conf"),
+        "# container\nInclude child.conf\n",
+    )
+    .unwrap();
+    let root_bytes = "# root\nInclude nested/container.conf\n";
+    for config in [None, Some(EngineConfig::default())] {
+        let ordinary = match &config {
+            Some(config) => {
+                Engine.load_with_source_and_includes_and_config(root_bytes, &root, config)
+            }
+            None => Engine.load_with_source_and_includes(root_bytes, &root),
+        }
+        .unwrap_err();
+        let captured = match &config {
+            Some(config) => Engine
+                .load_with_source_and_includes_with_config_and_receipt(root_bytes, &root, config)
+                .map(|v| v.0),
+            None => Engine
+                .load_with_source_and_includes_with_receipt(root_bytes, &root)
+                .map(|v| v.0),
+        }
+        .unwrap_err();
+        for error in [ordinary, captured] {
+            match error {
+                SourceError::RuleAt { path, source } => {
+                    assert_eq!(path, child);
+                    assert_eq!(source.line(), 2);
+                    assert_eq!(source.kind(), LoadErrorKind::Unsupported);
+                }
+                other => panic!("unexpected diagnostic: {other}"),
+            }
+        }
+    }
+    assert_eq!(fs::read(&child).unwrap(), child_bytes.as_bytes());
+    fs::remove_dir_all(dir).unwrap();
+}

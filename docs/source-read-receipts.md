@@ -10,3 +10,5 @@ let (rules, reads) = modsec::Engine::new().load_file_with_receipt("rules.conf")?
 ```
 
 For one explicit in-memory root that includes local files, use `load_with_source_and_includes_with_receipt`; its configured counterpart accepts `EngineConfig`. The in-memory root is never opened or included in receipts; ancestry begins with actual containing disk files. Ordinary memory-root loading remains non-capturing.
+
+For in-memory-root failures, receipt and ordinary loaders report the same typed error and physical source path/line when the source map identifies them. This is diagnostic context for the attempted load, not a partial receipt: failed loads return no receipt. Parser errors with ambiguous or unavailable origins may not have a physical span. See `verification/gaps/T1592-receipt-origin.md` for the preserved counterexample and tested API boundary.

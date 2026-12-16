@@ -12,7 +12,7 @@ use std::sync::{
 struct FruitCollection;
 impl Variable for FruitCollection {
     fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>> {
-        (selector == b"FRUIT").then(|| vec![b"pear".to_vec(), b"plum".to_vec()])
+        (selector == b"FRUIT").then(|| vec![b"plum".to_vec()])
     }
 }
 #[derive(Debug)]
@@ -198,8 +198,8 @@ fn custom_exclusion_rejects_unknown_provider_and_unsupported_mixing() {
         .unwrap();
     for target in [
         "FRUIT|!FRUIT:second|REQUEST_METHOD",
-        "FRUIT|!FRUIT:second|!FRUIT:first",
         "FRUIT|!UNKNOWN:second",
+        "FRUIT|!FRUIT:second|!FRUIT:first|REQUEST_METHOD",
     ] {
         let source = format!(
             "SecRuleEngine On\nSecRule {target} \"@streq pear\" \"id:9988,phase:1,pass,nolog\"\n"
@@ -209,6 +209,118 @@ fn custom_exclusion_rejects_unknown_provider_and_unsupported_mixing() {
             "unsupported custom exclusion combination unexpectedly loaded: {target}"
         );
     }
+}
+
+#[test]
+fn every_custom_exclusion_must_name_a_member_in_any_position() {
+    use modsec::LoadErrorKind;
+
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", FruitCollection)
+        .unwrap();
+    let engine = Engine;
+    for target in [
+        "FRUIT|!FRUIT:fig|!FRUIT",
+        "!FRUIT|!FRUIT:fig|FRUIT",
+        "FRUIT|!FRUIT|!FRUIT:fig",
+        "FRUIT|!FRUIT:fig|!FRUIT|!FRUIT:plum",
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule {target} \"@streq pear\" \"id:9986,phase:1,pass,nolog\"\n"
+        );
+        let error = engine.load_with_config(&source, &config).unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Unsupported, "{target}");
+    }
+    for target in [
+        "FRUIT|!FRUIT:fig|!FRUIT:fig",
+        "!FRUIT:fig|FRUIT",
+        "FRUIT|!FRUIT:missing",
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule {target} \"@streq pear\" \"id:9986,phase:1,pass,nolog\"\n"
+        );
+        assert!(
+            engine.load_with_config(&source, &config).is_ok(),
+            "{target}"
+        );
+    }
+}
+
+#[derive(Debug)]
+struct KeyedSelectorFruit;
+impl Variable for KeyedSelectorFruit {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        None
+    }
+    fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        match selector {
+            b"ORCHARD" => Some(vec![
+                fruit_value(Some(b"apricot"), b"pear"),
+                fruit_value(Some(b"guava"), b"plum"),
+            ]),
+            // Deliberately make a named selector independently selectable.
+            b"ORCHARD:apricot" => Some(vec![fruit_value(Some(b"apricot"), b"pear")]),
+            _ => None,
+        }
+    }
+}
+
+#[test]
+fn custom_exclusion_does_not_reselect_excluded_member_as_positive() {
+    let seen = Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("ORCHARD", KeyedSelectorFruit)
+        .unwrap();
+    config
+        .operators_mut()
+        .register("capture", CaptureInputs(Arc::clone(&seen)))
+        .unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule ORCHARD|!ORCHARD:apricot \"@capture\" \"id:9986,phase:1,pass,nolog\"\n",
+        &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        *seen.lock().unwrap(),
+        vec![b"plum".to_vec()],
+        "the keyed apricot slot must not reintroduce an excluded value"
+    );
+}
+
+#[test]
+fn multiple_custom_named_exclusions_remove_all_matching_keys_and_keep_repeats() {
+    let values = vec![
+        fruit_value(Some(b"First"), b"pear"),
+        fruit_value(Some(b"keep"), b"pear"),
+        fruit_value(Some(b"keep"), b"pear"),
+        fruit_value(Some(b"second"), b"plum"),
+        fruit_value(None, b"pear"),
+    ];
+    let seen = Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", CountedFruit(Arc::new(AtomicUsize::new(0)), values))
+        .unwrap();
+    config
+        .operators_mut()
+        .register("capture", CaptureInputs(Arc::clone(&seen)))
+        .unwrap();
+    let rules = Engine.load_with_config(
+        "SecRuleEngine On\nSecRule FRUIT|!FRUIT:first|!FRUIT:SECOND|!FRUIT:first|!FRUIT:missing \"@capture\" \"id:9989,phase:1,pass,nolog\"\n",
+        &config,
+    ).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        *seen.lock().unwrap(),
+        vec![b"pear".to_vec(), b"pear".to_vec(), b"pear".to_vec()]
+    );
 }
 
 #[derive(Debug)]

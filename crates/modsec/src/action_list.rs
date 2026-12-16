@@ -38,7 +38,14 @@ peg::parser! {
         rule name() = (!("," / ":" / "\"" / "'") [_])+
         rule bare() = (!("," / "\"" / "'") [_])+
         rule value() = quoted() / bare()
-        rule item() -> (usize, usize) = ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) }
+        rule setvar_name() = ['s' | 'S'] ['e' | 'E'] ['t' | 'T'] ['v' | 'V'] ['a' | 'A'] ['r' | 'R']
+        // Once setvar takes its unquoted path, apostrophes (including lone or
+        // unbalanced ones) are value bytes in v3.0.17, not quote delimiters.
+        // A balanced single-quoted argument is consumed by `quoted()` first.
+        rule setvar_bare() = (!("," / "\"") [_])+
+        rule setvar_item() -> (usize, usize) = ws() start:position!() setvar_name() ":" (quoted() / setvar_bare()) end:position!() ws() { (start,end) }
+        rule ordinary_item() -> (usize, usize) = ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) }
+        rule item() -> (usize, usize) = setvar_item() / ordinary_item()
         pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
     }
 }
@@ -84,12 +91,22 @@ pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
 /// The caller must establish that the outer action field is closed and ends
 /// at the physical end of the complete source document. The native retained
 /// message includes that outer double quote, so it is returned separately.
-pub(crate) fn parse_terminal_message(
-    source: &str,
-) -> Result<Option<(Vec<Entry<'_>>, String)>, ParseError> {
+pub(crate) fn parse_terminal_message<'a>(
+    source: &'a str,
+    physical_ending: &str,
+) -> Result<Option<(Vec<Entry<'a>>, String)>, ParseError> {
+    if (source.ends_with("\r\n") || source.ends_with('\n')) && physical_ending.is_empty() {
+        return Ok(None);
+    }
     let separator = source.rfind(',').map_or(0, |index| index + 1);
     let prefix = source[..separator].trim_end_matches(',');
     let tail = &source[separator..];
+    // The action payload is a logical record and omits the physical record
+    // terminator. Preserve it from the original source-line provenance.
+    let tail = tail
+        .strip_suffix("\r\n")
+        .or_else(|| tail.strip_suffix('\n'))
+        .unwrap_or(tail);
     if tail.trim() != tail {
         return Ok(None);
     }
@@ -111,10 +128,19 @@ pub(crate) fn parse_terminal_message(
     // path's exclusive [^%'] longest-match branch therefore consumes the
     // suffix as text. This is not a claim about other prefixes or full native
     // label syntax; see FINAL-ACTION-DELIMITER-001.
+    // Apply the scanner state's byte class to the source bytes, rather than
+    // treating punctuation as a Rust character category. In this measured
+    // ordinary-text subset, `%` begins macro syntax and `'` closes the inner
+    // predicate; whitespace/control bytes, backslash escapes, and physical
+    // line breaks remain outside the recovery subset. A colon is ordinary
+    // free text in the native `[^%']` branch, but this narrowly recovered
+    // action-list form keeps colon outside the subset because it also serves
+    // as the action name/argument boundary in the generated action parser.
     if label.is_empty()
-        || !label.chars().all(|ch| {
-            ch.is_ascii_alphanumeric()
-                || (!ch.is_ascii() && !ch.is_whitespace() && !ch.is_control())
+        || label.bytes().any(|byte| {
+            byte.is_ascii_whitespace()
+                || byte.is_ascii_control()
+                || matches!(byte, b'%' | b'\'' | b':' | b'\\')
         })
     {
         return Ok(None);
@@ -126,6 +152,7 @@ pub(crate) fn parse_terminal_message(
     };
     let mut message = label.to_owned();
     message.push('"');
+    message.push_str(physical_ending);
     Ok(Some((actions, message)))
 }
 
@@ -153,6 +180,26 @@ mod tests {
             assert!(error.offset <= input.len(), "{input}: {error:?}");
         }
         assert_eq!(parse("").unwrap_err().offset, 0);
+    }
+
+    #[test]
+    fn setvar_accepts_unquoted_inner_apostrophes_without_weakening_other_actions() {
+        for literal in ["''", "can't", "pear's skin"] {
+            let source = format!("id:1,phase:1,setvar:GLOBAL.label={literal},pass");
+            let parsed = parse(&source).unwrap();
+            assert_eq!(parsed[2].name, "setvar");
+            assert_eq!(
+                parsed[2].argument,
+                Some(format!("GLOBAL.label={literal}").as_str())
+            );
+        }
+        for literal in ["setvar:TX.label=unfinished'", "setvar:TX.label='unfinished"] {
+            assert!(parse(literal).is_ok(), "rejected literal bytes {literal:?}");
+        }
+        assert!(parse("setvar:TX.label=unfinished\"").is_err());
+        assert!(parse("msg:can't").is_err());
+        assert!(parse("msg:'ordinary label'").is_ok());
+        assert!(parse("setvar:'TX.label=pear'").is_ok());
     }
 
     #[test]
@@ -213,32 +260,35 @@ msg:'piña";
             "梨‍桃",
         ] {
             let source = format!("id:98641,phase:1,pass,log,msg:'{label}");
-            let parsed = parse_terminal_message(&source).unwrap();
+            let parsed = parse_terminal_message(&source, "").unwrap();
             assert!(parsed.is_some(), "measured plain token {label:?}");
         }
-        let parsed = parse_terminal_message("id:98641,phase:1,pass,log,msg:'🥝李").unwrap();
+        let parsed = parse_terminal_message("id:98641,phase:1,pass,log,msg:'🥝李", "").unwrap();
         let (actions, message) = parsed.expect("terminal metadata form");
         assert_eq!(
             actions.iter().map(|entry| entry.name).collect::<Vec<_>>(),
             ["id", "phase", "pass", "log"]
         );
         assert_eq!(message, "🥝李\"");
+        for label in ["pear!", "pear?", "pear;", "pear-"] {
+            assert!(
+                parse_terminal_message(&format!("id:1,phase:1,pass,msg:'{label}"), "\n",)
+                    .unwrap()
+                    .is_some()
+            );
+        }
         for other in [
             "id:1,phase:1,pass,msg:'ordinary label",
-            "id:1,phase:1,pass,msg:'label!",
-            "id:1,phase:1,pass,msg:'label?",
-            "id:1,phase:1,pass,msg:'label;",
             "id:1,phase:1,pass,msg:'label%",
             "id:1,phase:1,pass,msg:'label ",
             "id:1,phase:1,pass,msg:'label:tag",
-            "id:1,phase:1,pass,msg:'label-continued",
             "id:1,phase:1,pass,msg:'label',logdata:'trailing",
             "id:1,phase:1,pass,msg:'label,tag:'fruit",
             "id:1,phase:1,pass,msg:'label\\",
             "id:1,phase:1,pass,msg:'label\n",
         ] {
             assert!(
-                parse_terminal_message(other).unwrap().is_none(),
+                parse_terminal_message(other, "").unwrap().is_none(),
                 "{other:?}"
             );
         }

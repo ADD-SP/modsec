@@ -1,0 +1,4 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+   Compiling t1606-paired-rust v0.1.0 (/workspace/verification/t1606-header-name-replay)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.63s
+     Running `verification/t1606-header-name-replay/target/debug/t1606-paired-rust /workspace/verification/t1606-header-name-replay/REQUEST_HEADERS-names-none.conf /workspace/verification/t1606-header-name-replay/new.tsv`

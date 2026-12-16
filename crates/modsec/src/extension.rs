@@ -62,6 +62,35 @@ impl ExtensionContext {
 /// assert_eq!(tx.process_request_headers()?, Outcome::Deny { status: 403, rule_id: 42 });
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
+///
+/// Multiple named exclusions on one registered collection compose by key.
+/// Matching is ASCII-case-insensitive for keys; absent and unkeyed members
+/// remain eligible, repeated exclusions are harmless, and duplicate retained
+/// members preserve provider order:
+///
+/// ```
+/// use modsec::{CustomVariableValue, Engine, EngineConfig, Outcome, Request, Variable};
+/// #[derive(Debug)] struct Fruit;
+/// impl Variable for Fruit {
+///     fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> { None }
+///     fn resolve_values(&self, name: &[u8]) -> Option<Vec<CustomVariableValue>> {
+///         (name == b"FRUIT").then(|| vec![
+///             CustomVariableValue { key: Some(b"keep".to_vec()), value: b"pear".to_vec() },
+///             CustomVariableValue { key: Some(b"keep".to_vec()), value: b"pear".to_vec() },
+///             CustomVariableValue { key: Some(b"drop".to_vec()), value: b"pear".to_vec() },
+///         ])
+///     }
+/// }
+/// let mut config = EngineConfig::new();
+/// config.variables_mut().register("FRUIT", Fruit)?;
+/// let rules = Engine.load_with_config(
+///     "SecRuleEngine On\nSecRule FRUIT|!FRUIT:drop|!FRUIT:other \"@streq pear\" \"id:42,phase:1,deny,status:403\"",
+///     &config,
+/// )?;
+/// assert_eq!(rules.transaction(Request::new("GET")).process_request_headers()?,
+///     Outcome::Deny { status: 403, rule_id: 42 });
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
 pub trait Variable: Send + Sync + fmt::Debug {
     /// Resolve a selector. `None` means unknown; an empty vector means known-empty.
     fn resolve(&self, selector: &[u8]) -> Option<Vec<Vec<u8>>>;

@@ -1,0 +1,9 @@
+[package]
+name = "t1606-paired-rust"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+
+[dependencies]
+modsec = { path = "../../crates/modsec" }
