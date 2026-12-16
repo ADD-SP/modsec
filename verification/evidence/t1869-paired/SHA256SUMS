@@ -459,9 +459,9 @@ e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./raw/native-s
 acf8ac41f1d8f4c95e87a09ee9f08d029bc45a89b82e93fe953c1fc8a6120ce7  ./raw/native-smoke.stdout
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./raw/run-summary.stderr
 552d649c8b1a8875e3027293c476373d78355af1f3913ffaafab242f626166a8  ./raw/run-summary.stdout
-02cfbd55f95625c83986e4ffe79cf3def7c8c910d8ffa58960d6fcfc8716708c  ./raw/rust-after-build.stderr
+aeb3592661d2ee631533f44a8a1f4e541ff8bb568b4b3c7da4cf923769cff211  ./raw/rust-after-build.stderr
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./raw/rust-after-build.stdout
-8749b9c222c2b7c0157523169f6cb345afc5506c1850e067b10fd08c22e058ff  ./raw/rust-before-build.stderr
+f9a520239850b128a1e155d1da0d6baedbe62d1ee63b74cb655a0ecbad7187cb  ./raw/rust-before-build.stderr
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./raw/rust-before-build.stdout
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./raw/sibling-crlf-child-crlf-earlier-crlf.after.stderr
 84d011ba7de1e7c78cf0e0623e44d6ebfc9b21b0eb2322971b6d014691326182  ./raw/sibling-crlf-child-crlf-earlier-crlf.after.stdout
