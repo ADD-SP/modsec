@@ -231,6 +231,10 @@ impl LogicalLine {
     pub fn start_byte(&self) -> usize {
         self.start
     }
+    /// Whether this logical record reaches the end of its physical source.
+    pub(crate) fn reaches_source_eof(&self, source: &str) -> bool {
+        self.eof_origin == source.len()
+    }
     /// Whether this logical line was assembled across physical lines.
     pub fn is_continued(&self) -> bool {
         self.origins.windows(2).any(|pair| pair[1] > pair[0] + 1)

@@ -408,16 +408,27 @@ pub fn parse_msg_target_update(source: &str) -> Result<RuleMsgTargetUpdate<'_>, 
 
 /// Parse a generated-grammar `SecRuleUpdateActionById` statement.
 pub fn parse_action_update(source: &str) -> Result<RuleActionUpdate<'_>, ParseError> {
+    parse_action_update_with_boundary(source, true)
+}
+
+pub(crate) fn parse_action_update_with_boundary(
+    source: &str,
+    at_physical_eof: bool,
+) -> Result<RuleActionUpdate<'_>, ParseError> {
     let (id_start, id_end, action_start, action_end) =
         statement::action_update(source).map_err(|e| ParseError {
             offset: parser_byte_offset(source, e.location.column),
         })?;
+    let action = &source[action_start..action_end];
+    if !at_physical_eof && !action.starts_with('"') {
+        return Err(ParseError { offset: action_end });
+    }
     let rule_id = source[id_start..id_end]
         .parse()
         .map_err(|_| ParseError { offset: id_start })?;
     Ok(RuleActionUpdate {
         rule_id,
-        actions: &source[action_start..action_end],
+        actions: action,
     })
 }
 

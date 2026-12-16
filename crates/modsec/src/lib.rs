@@ -2863,7 +2863,10 @@ impl Engine {
                 continue;
             }
             if text.trim_start().starts_with("SecRuleUpdateActionById") {
-                let update = statement::parse_action_update(text).map_err(|cause| {
+                let update = statement::parse_action_update_with_boundary(
+                    text,
+                    logical.reaches_source_eof(source_map.source()),
+                ).map_err(|cause| {
                     declaration_parse_error(line, text, cause, &source_map, source_line)
                 })?;
                 statements.push(compile::Statement::ActionUpdate {
