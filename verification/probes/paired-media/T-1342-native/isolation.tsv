@@ -1,0 +1,3 @@
+before	text/plain	pear
+reject_or_partial	text/plain	banana
+after	text/plain	peach
