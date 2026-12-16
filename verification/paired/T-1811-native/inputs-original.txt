@@ -1,0 +1,8 @@
+/fruit?a=PeAr&b=PeAr
+/fruit?a=ApPlE&b=PeAr
+/fruit?a=ApPlE&b=APPLE
+/fruit?a=banana&b=PeAr
+/fruit?empty=
+/fruit?a=PeAr&b=PeAr
+/fruit?a=ApPlE&b=PeAr
+/fruit?a=pear&b=pear
