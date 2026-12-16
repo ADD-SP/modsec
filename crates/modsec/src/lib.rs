@@ -4600,7 +4600,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// their original keys, order, multiplicity, and empty-value distinction.
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
     /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_HEADERS[:name]`,
-    /// `RESPONSE_CONTENT_TYPE`, and `RESPONSE_HEADERS[:name]` /
+    /// `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
+    /// `RESPONSE_HEADERS[:name]` /
     /// `RESPONSE_HEADERS_NAMES[:name]`.
     /// Selector matching is ASCII case-insensitive; returned key bytes are not.
     ///
@@ -4611,6 +4612,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// after response headers have been attached; `RESPONSE_CONTENT_TYPE`
     /// returns the effective content-type token (before `;`), including an
     /// empty borrowed value when the attached headers have no Content-Type.
+    /// The response scalar selectors yield one unkeyed value when the field
+    /// is supplied; status is decimal ASCII and protocol preserves its raw
+    /// bytes. An empty supplied protocol is present, unlike `None`. These are
+    /// host-field readbacks, not a claim that native ModSecurity exposes an
+    /// equivalent Rust host API. `STATUS` and `STATUS_LINE` are not aliases.
     /// This readback does not run a
     /// phase. Header values and names retain caller-provided bytes and order.
     ///
@@ -4630,6 +4636,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// assert_eq!(media_type.len(), 1);
     /// assert_eq!(media_type[0].key, None);
     /// assert_eq!(media_type[0].bytes.as_ref(), b"text/plain");
+    /// let scalars = rules.transaction(
+    ///     Request::new("GET")
+    ///         .with_response_status(201)
+    ///         .with_response_protocol(&[0xff, b'2']),
+    /// );
+    /// assert_eq!(scalars.readback(b"RESPONSE_STATUS")?.unwrap()[0].bytes.as_ref(), b"201");
+    /// assert_eq!(scalars.readback(b"RESPONSE_PROTOCOL")?.unwrap()[0].bytes.as_ref(), &[0xff, b'2']);
     /// # Ok::<(), Box<dyn std::error::Error>>(())
     /// ```
     pub fn readback(
@@ -4637,6 +4650,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
         selector: &[u8],
     ) -> Result<Option<Vec<VariableValue<'_>>>, TransactionReadError> {
         let upper: Vec<u8> = selector.iter().map(u8::to_ascii_uppercase).collect();
+        // Scalar response metadata follows the same presence semantics as the
+        // typed field accessors: None is unavailable, while an empty protocol
+        // is a present value. Status is exposed as decimal ASCII for the
+        // ordinary SecLang scalar representation; protocol remains raw bytes.
+        if upper == b"RESPONSE_STATUS" {
+            return Ok(self.request.response_status().map(|status| {
+                vec![VariableValue {
+                    key: None,
+                    bytes: std::borrow::Cow::Owned(status.to_string().into_bytes()),
+                }]
+            }));
+        }
+        if upper == b"RESPONSE_PROTOCOL" {
+            return Ok(self.request.response_protocol().map(|protocol| {
+                vec![VariableValue {
+                    key: None,
+                    bytes: std::borrow::Cow::Borrowed(protocol),
+                }]
+            }));
+        }
         if upper == b"RESPONSE_CONTENT_TYPE" {
             let Some(_headers) = self.request.response_headers() else {
                 return Ok(None);

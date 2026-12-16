@@ -1,6 +1,8 @@
 # 事务只读回读
 
-`Transaction::readback` 同步读取显式选择的 `TX`、`ARGS`、`ARGS_GET`、`ARGS_POST`、`REQUEST_HEADERS`、`RESPONSE_HEADERS` 或 `RESPONSE_HEADERS_NAMES`，不会运行阶段或修改事务。不支持的选择器返回 `TransactionReadError`；来源缺失或尚不可用时返回 `None`，可用但无匹配项时返回 `Some(vec![])`。值保留原始字节、顺序和重复项；键保留原始字节。名称采用 ASCII 不区分大小写匹配。
+`Transaction::readback` 同步读取显式选择的值，不会运行阶段或修改事务。支持的选择器包括 `TX`、`ARGS`、`ARGS_GET`、`ARGS_POST`、`REQUEST_HEADERS`、`RESPONSE_HEADERS`、`RESPONSE_HEADERS_NAMES`、`RESPONSE_STATUS` 和 `RESPONSE_PROTOCOL`。不支持的选择器返回 `TransactionReadError`；来源缺失或尚不可用时返回 `None`，可用但无匹配项时返回 `Some(vec![])`。值保留原始字节、顺序和重复项；键保留原始字节。名称采用 ASCII 不区分大小写匹配。
+
+标量选择器 `RESPONSE_STATUS` 和 `RESPONSE_PROTOCOL` 在对应响应字段存在时各返回一个无键值，否则返回 `None`。状态码为十进制 ASCII（例如 `201`）；协议以原始字节借用返回，不进行 UTF-8 转换；已提供的空协议与不可用协议不同。它们依据事务收到的响应字段提供给宿主读取，不要求先运行响应阶段。这是 Rust 宿主 API 的契约说明，并不声称原生库提供等价的 Rust 宿主回读 API。此 API 不接受 `STATUS` 或 `STATUS_LINE` 别名。
 
 响应头附加到事务后即可读取响应头集合，即使尚未执行 phase 3；读取本身不会执行或发布该阶段。`RESPONSE_HEADERS` 返回原始值，并以原始名称作为条目 key；`RESPONSE_HEADERS_NAMES` 返回原始名称作为值和 key。空值、重复字段及原始字节均保留。此宿主 API 表示调用方提供的集合，不定义 evaluator 候选顺序；keyed/unkeyed evaluator 顺序未更改，并与 #808 keyed 及 T1567 unkeyed 行为区分。
 
@@ -8,6 +10,6 @@ T-1558 原版 native count/value 观测见 `verification/gaps/evidence/t1558-nat
 
 URI 查询解析由正常的请求头阶段处理执行，而不是由回读触发。该阶段之后，`ARGS_GET` 和合并的 `ARGS` 会提供已解析的 URI 查询参数（包括空值和重复项）。阶段执行前，回读不会解析 URI；显式由宿主提供的参数来源仍可读取。显式宿主查询参数优先于 URI 解析。`ARGS_POST` 和合并的 `ARGS` 仅在请求体阶段处理受支持的正文后才包含正文参数；回读不会触发解析。事务生命周期内继续借用宿主请求。标量 TX 便捷读取 `tx_get` 保持不变。
 
-当前 API 仅公开所列集合选择器，不是完整的 ModSecurity 变量目录，也不公开标量别名。尤其是，缺少键对应的 `Some(vec![])` 不应视为原生引擎对内部变量存储的保证。`verification/gaps/READBACK-QUERY-001.md` 记录的原生对照确认了谓词/宿主决策，但未确认原生对空值、缺失项或重复选择器的原始回读值。
+当前 API 仅公开所列选择器，不是完整的 ModSecurity 变量目录。尤其是，缺少键对应的 `Some(vec![])` 不应视为原生引擎对内部变量存储的保证。`verification/gaps/READBACK-QUERY-001.md` 记录的原生对照确认了谓词/宿主决策，但未确认原生对空值、缺失项或重复选择器的原始回读值。
 
 对于 `SecParseXmlIntoArgs On` 或 `OnlyArgs` 选中的 XML 请求体，phase 2 后解析出的 XML 叶节点参数由事务持有，并参与合并的 `ARGS`/`ARGS_NAMES`，而不属于 `ARGS_POST`。后续普通阶段复用同一投影，不会重新解析请求体。宿主 `Transaction::readback` 可读取合并的 `ARGS` 值（包括 phase 5 之后）；此来源的 `ARGS_POST` 为空。`OnlyArgs` 单独控制 XML 选择器的可见性。当前实现支持 XML 解析器文档所述的叶节点值。**已测但尚未修复的兼容差异：**原生参考实测可在 phase 5 匹配 XML 派生的 `ARGS` 规则，而 Rust 当前不匹配。本次仅覆盖投影和宿主读取，不声称支持 phase-5 规则分派。原始配对证据及复现方法见 [XML-ARGS-STAGES-001](../verification/gaps/XML-ARGS-STAGES-001.md)。
