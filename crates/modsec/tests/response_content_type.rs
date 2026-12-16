@@ -78,6 +78,57 @@ fn response_content_type_preserves_token_whitespace() {
 }
 
 #[test]
+fn repeated_content_type_uses_first_field_for_scalar_projection() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule RESPONSE_CONTENT_TYPE \"@streq application/x-pear\" \"id:53730,phase:3,pass,nolog,setvar:TX.kind=%{RESPONSE_CONTENT_TYPE}\"\n",
+        "SecRule TX:kind \"@streq application/x-pear\" \"id:53731,phase:3,deny,status:471\"\n",
+    )).unwrap();
+    for (headers, expected) in [
+        (
+            [
+                Header {
+                    name: b"cOnTeNt-TyPe",
+                    value: b"application/x-pear; charset=utf-8",
+                },
+                Header {
+                    name: b"Content-Type",
+                    value: b"application/x-plum",
+                },
+            ],
+            true,
+        ),
+        (
+            [
+                Header {
+                    name: b"Content-Type",
+                    value: b"application/x-plum",
+                },
+                Header {
+                    name: b"cOnTeNt-TyPe",
+                    value: b"application/x-pear; charset=utf-8",
+                },
+            ],
+            false,
+        ),
+    ] {
+        let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            if expected {
+                Outcome::Deny {
+                    status: 471,
+                    rule_id: 53731,
+                }
+            } else {
+                Outcome::Continue
+            }
+        );
+        assert_eq!(tx.response_headers().unwrap().len(), 2);
+    }
+}
+
+#[test]
 fn response_content_type_is_available_in_runtime_macro_operands() {
     let rules = Engine
         .load(concat!(

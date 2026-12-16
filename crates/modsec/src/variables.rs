@@ -538,13 +538,7 @@ impl RequestVariables {
             // trimming its bytes. Whitespace around the token is observable.
             b"RESPONSE_CONTENT_TYPE" => Some(vec![Value {
                 key: None,
-                bytes: Cow::Borrowed(request.response_headers().map_or(&[][..], |headers| {
-                    let value = headers
-                        .iter()
-                        .find(|header| header.name.eq_ignore_ascii_case(b"Content-Type"))
-                        .map_or(&[][..], |header| header.value);
-                    value.split(|byte| *byte == b';').next().unwrap_or_default()
-                })),
+                bytes: Cow::Borrowed(request.response_content_type().unwrap_or_default()),
             }]),
             // This is the length of the response body supplied for inspection,
             // not the potentially unrelated Content-Length response header.
