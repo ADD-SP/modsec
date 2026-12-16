@@ -459,3 +459,51 @@ SecRule WEBAPPID "@streq fruit" "id:933,phase:1,pass,msg:'direct',logdata:'direc
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.messages()[0].message.as_deref(), Some("direct"));
 }
+
+#[test]
+fn ordinary_bare_webappid_preserves_cr_from_physical_crlf_line() {
+    let lf = Engine.load("SecWebAppId Plum\n").unwrap();
+    let crlf = Engine.load("SecWebAppId Plum\r\n").unwrap();
+    assert_eq!(lf.web_app_id().as_bytes(), b"Plum");
+    assert_eq!(crlf.web_app_id().as_bytes(), b"Plum\r");
+
+    for (rules, expected, matched) in [
+        (&lf, b"Plum".as_slice(), true),
+        (&crlf, b"Plum\r".as_slice(), false),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecWebAppId {}\nSecRule WEBAPPID \"@streq Plum\" \"id:991,phase:1,pass,log,msg:'exact-label',logdata:'label=%{{WEBAPPID}}'\"",
+            rules.web_app_id()
+        );
+        let rules = Engine.load(&source).unwrap();
+        assert_eq!(rules.web_app_id().as_bytes(), expected);
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(!tx.messages().is_empty(), matched);
+        if matched {
+            assert_eq!(tx.messages()[0].message.as_deref(), Some("exact-label"));
+            assert_eq!(tx.message_logdata_bytes(0), Some(b"label=Plum".as_slice()));
+        }
+    }
+}
+
+#[test]
+fn ordinary_bare_webappid_preserves_cr_from_included_physical_line() {
+    let dir = std::env::temp_dir().join(format!("modsec-webappid-crlf-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let child = dir.join("child.conf");
+    let root = dir.join("root.conf");
+    std::fs::write(
+        &child,
+        "SecWebAppId Plum\r\nSecRuleEngine On\r\nSecRule REQUEST_METHOD \"@streq GET\" \"id:82930,phase:1,pass,log,msg:'method-known'\"\r\nSecRule WEBAPPID \"@streq Plum\" \"id:82931,phase:1,pass,log,msg:'exact-Plum'\"\r\n",
+    )
+    .unwrap();
+    std::fs::write(&root, format!("Include {}\n", child.display())).unwrap();
+    let rules = Engine.load_file(&root).unwrap();
+    assert_eq!(rules.web_app_id().as_bytes(), b"Plum\r");
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("method-known"));
+    std::fs::remove_dir_all(dir).unwrap();
+}

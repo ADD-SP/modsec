@@ -1,0 +1,8 @@
+lf-memory exit=0
+lf-memory-root exit=0
+lf-file exit=0
+lf-file-root exit=0
+crlf-memory exit=0
+crlf-memory-root exit=0
+crlf-file exit=0
+crlf-file-root exit=0

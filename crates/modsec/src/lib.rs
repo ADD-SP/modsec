@@ -2783,7 +2783,33 @@ impl Engine {
                         } else {
                             value
                         };
-                        web_app_id = value.to_owned();
+                        let physical_ending = if let Some(origin) = source_line {
+                            origin.source.as_bytes().get(origin.bytes.end) == Some(&b'\r')
+                                && origin.source.as_bytes().get(origin.bytes.end + 1)
+                                    == Some(&b'\n')
+                        } else {
+                            let physical_end = logical
+                                .map_span(0..text.len(), &source_map)
+                                .map(|range| range.end.byte)
+                                .unwrap_or(text.len());
+                            source_map.source().as_bytes().get(physical_end) == Some(&b'\r')
+                                && source_map.source().as_bytes().get(physical_end + 1)
+                                    == Some(&b'\n')
+                        };
+                        let value = if !value.starts_with(['"', '\''])
+                            && directive.separator == " "
+                            && directive.body == value
+                            && value.is_ascii()
+                            && !value.bytes().any(|byte| byte.is_ascii_whitespace())
+                            && physical_ending
+                        {
+                            // Logical line framing excludes CRLF. This ordinary bare
+                            // label's observed physical value includes the CR byte.
+                            format!("{value}\r")
+                        } else {
+                            value.to_owned()
+                        };
+                        web_app_id = value;
                         continue;
                     }
                     "SecDebugLogLevel" => {
