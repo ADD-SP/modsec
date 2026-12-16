@@ -58,14 +58,27 @@ fn late_phase_one_nolog_default_suppresses_explicit_phase_one_but_not_explicit_l
 
 #[test]
 fn future_phase_two_default_controls_explicit_phase_two_logging() {
-    for defaults in [
-        "SecDefaultAction \"phase:1,pass,log\"\nSecDefaultAction \"phase:2,pass,nolog\"\n",
-        "SecDefaultAction \"phase:2,pass,nolog\"\nSecDefaultAction \"phase:1,pass,log\"\n",
+    for source in [
+        concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq Peach\" \"id:188731,phase:2,pass,msg:'fruit'\"\n",
+            "SecDefaultAction \"phase:1,pass,log\"\n",
+            "SecDefaultAction \"phase:2,pass,nolog\"\n",
+        ),
+        concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq Peach\" \"id:188731,phase:2,pass,msg:'fruit'\"\n",
+            "SecDefaultAction \"phase:2,pass,nolog\"\n",
+            "SecDefaultAction \"phase:1,pass,log\"\n",
+        ),
+        concat!(
+            "SecRuleEngine On\n",
+            "SecDefaultAction \"phase:1,pass,log\"\n",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq Peach\" \"id:188731,phase:2,pass,msg:'fruit'\"\n",
+            "SecDefaultAction \"phase:2,pass,nolog\"\n",
+        ),
     ] {
-        let source = format!(
-            "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"@streq Peach\" \"id:188731,phase:2,pass,msg:'fruit'\"\n{defaults}"
-        );
-        let rules = Engine.load(&source).unwrap();
+        let rules = Engine.load(source).unwrap();
         let headers = [Header {
             name: b"X-Fruit",
             value: b"Peach",
@@ -76,6 +89,31 @@ fn future_phase_two_default_controls_explicit_phase_two_logging() {
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
         assert!(tx.messages().is_empty());
     }
+}
+
+#[test]
+fn future_phase_two_nolog_keeps_default_tx_effects_for_later_readback() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq Peach\" \"id:188733,phase:2,pass,msg:'producer'\"\n",
+            "SecRule TX:fruit \"@streq Plum\" \"id:188734,phase:2,pass,log,msg:'readback'\"\n",
+            "SecDefaultAction \"phase:2,pass,nolog,setvar:TX.fruit=Plum\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"Peach",
+    }];
+    let mut tx = rules.transaction(Request::new("PUT").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [188734]
+    );
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("readback"));
 }
 
 #[test]
