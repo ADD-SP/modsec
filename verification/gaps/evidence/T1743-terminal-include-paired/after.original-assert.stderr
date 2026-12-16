@@ -1,0 +1,6 @@
+
+thread 'main' (5195) panicked at crates/modsec/examples/t1743_participating_pair.rs:61:9:
+assertion `left == right` failed: original no-newline positive, deliberately preserved for paired observation
+  left: Some("bilberry-7!\"\n")
+ right: Some("bilberry-7!\"")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

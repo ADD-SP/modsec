@@ -1,0 +1,3 @@
+before {'accepted': 72, 'label_equal': 36, 'host_equal': 36, 'retained_equal': 36, 'origin_equal': 72, 'stage_equal': 72, 'fresh_equal': 72, 'label_different': 36, 'host_different': 36, 'retained_different': 36, 'rejected': 5}
+after {'accepted': 72, 'label_equal': 42, 'host_equal': 42, 'retained_equal': 42, 'origin_equal': 72, 'stage_equal': 72, 'fresh_equal': 72, 'label_different': 30, 'host_different': 30, 'retained_different': 30, 'rejected': 5}
+PASS consumer completeness, typed rejection presence, stage sequence, direct TX readbacks and freshness; compatibility differences are listed, NOT counted as passed.
