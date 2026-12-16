@@ -1819,7 +1819,6 @@ pub(super) fn request_headers(
                                 .map(|(value, name)| (value.as_slice(), name.as_slice()))
                                 .collect()
                         }
-
                     } else {
                         Vec::new()
                     };
@@ -1909,6 +1908,28 @@ pub(super) fn request_headers(
                 }));
             }
             continue;
+        }
+        // Keyed RESPONSE_HEADERS unions retain the first successful candidate
+        // from the final declared selector as the singular rule-event context.
+        // TX replay below has its own measured candidate order and must not
+        // overwrite this direct MATCHED_VAR association.
+        if !is_chain
+            && matched_values.len() > 1
+            && let RuleCondition::RequestVariables { selectors, .. } = &rule.condition
+            && let Some(selector) = selectors.last()
+            && let Some((_, key)) = selector.split_once(':')
+            && selectors.iter().all(|selector| {
+                selector.split_once(':').is_some_and(|(family, key)| {
+                    family.eq_ignore_ascii_case("RESPONSE_HEADERS") && !key.is_empty()
+                })
+            })
+            && let Some(context) = matched_values.iter().find(|(_, name)| {
+                name.split(|byte| *byte == b':')
+                    .nth(1)
+                    .is_some_and(|candidate| candidate.eq_ignore_ascii_case(key.as_bytes()))
+            })
+        {
+            matched = Some(context.clone());
         }
         if let Some((value, name)) = &matched {
             state.set_matched(value.clone(), name.clone());
@@ -2537,15 +2558,26 @@ pub(super) fn request_headers(
                                         // association observed by MATCHED_VAR_NAME macros.
                                         let mut done = vec![false; effects.len()];
                                         for start in 0..effects.len() {
-                                            if done[start] { continue; }
-                                            let key = effects[start].1;
-                                            let indexes: Vec<_> = effects.iter().enumerate()
-                                                .filter_map(|(i, (_, name))| name.eq_ignore_ascii_case(key).then_some(i))
-                                                .collect();
-                                            for pair in 0..indexes.len()/2 {
-                                                effects.swap(indexes[pair], indexes[indexes.len()-1-pair]);
+                                            if done[start] {
+                                                continue;
                                             }
-                                            for index in indexes { done[index] = true; }
+                                            let key = effects[start].1;
+                                            let indexes: Vec<_> = effects
+                                                .iter()
+                                                .enumerate()
+                                                .filter_map(|(i, (_, name))| {
+                                                    name.eq_ignore_ascii_case(key).then_some(i)
+                                                })
+                                                .collect();
+                                            for pair in 0..indexes.len() / 2 {
+                                                effects.swap(
+                                                    indexes[pair],
+                                                    indexes[indexes.len() - 1 - pair],
+                                                );
+                                            }
+                                            for index in indexes {
+                                                done[index] = true;
+                                            }
                                         }
                                     }
                                     // The native keyed request-header selector
@@ -2589,7 +2621,6 @@ pub(super) fn request_headers(
                                     }
                                     effects
                                 }
-
                             } else {
                                 Vec::new()
                             };

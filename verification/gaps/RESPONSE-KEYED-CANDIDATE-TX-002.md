@@ -17,15 +17,15 @@ At the integrated #795 endpoint, the same reproduction still yielded count 2 but
 
 ## Correction and regression
 
-For a standalone keyed response-header selector, apply the successful candidate contexts to ordinary TX assignments in reverse candidate order, matching the measured native order. This does not reverse operator traversal, truth, or the retained singular match context. Ordinary unkeyed response assignment behavior remains forward-order and its existing two/three-candidate regression remains in the same test target. The permanent test checks the duplicate count, full trace, final label, and a phase-5 reader of that label.
+For a standalone keyed response-header selector, apply successful candidate contexts to ordinary TX assignments in reverse per-key candidate order, matching measured native replay. Separately, for a keyed multi-selector `RESPONSE_HEADERS` rule, the direct rule-event `MATCHED_VAR(_NAME)` context is the first successful candidate of the final declared selector; it is not the final TX replay context. The permanent regression asserts both independently, for both physical header orientations and selector orders, as well as count, full trace, final TX label/value, and a later phase-5 reader. Ordinary unkeyed response assignment behavior remains forward-order and its existing regression remains unchanged.
 
 Reproduce the engine regression with:
 
 ```sh
-cargo test --locked -p modsec --test response_header_candidate_setvar
+cargo test --locked -p modsec --test keyed_response_replay
 ```
 
-The paired original reproduction commands and exact source versions are in PR #795 comment 7757841308. The comparison is a synthetic local conformance check, not a claim of broad ordering compatibility. Unique, miss, transform, fresh-transaction, chain, and keyed request controls are outside the new Rust regression's current assertions and remain bounded by the public reproduction's reported controls.
+The paired original reproduction commands and exact source versions are in PR #795 comment 7757841308. The comparison is a synthetic local conformance check, not a claim of broad ordering compatibility. The author-side paired comparison against the original public v3.0.17 client at exact endpoint `8ca5d540dd1ebc49a50ff3388eab764801820fed` covers 48 transactions across eight accepted configurations (Basket-only, Peach-only, both selector orders; `t:none`/`t:lowercase`) and pair, reversed physical input, unique, miss, fresh, and transform cases. On that endpoint, before this direct-context correction, all 48 phase-3/phase-5 TX summaries, hit counts and later count readers agreed; complete retained `msg`/`logdata` candidate sequences agreed in 28/48, and the singular direct candidate association agreed in 28/48. This evidence isolates the remaining direct-context discrepancy from already-correct TX replay. The current focused Rust regression checks both selector orders and both physical orientations; it does not assert every one of the 48 paired cases. No claim is made for interleaved unrelated groups or broader order semantics.
 
 ## Retained paired reproduction
 

@@ -20,10 +20,22 @@ fn run<'a>(headers: &'a [Header<'a>], lowercase: bool) -> modsec::Transaction<'s
 #[test]
 fn keyed_response_value_pairs_follow_selector_and_physical_candidate_order() {
     let basket_first = [
-        Header { name: b"X-Basket", value: b"plum" },
-        Header { name: b"x-bASKET", value: b"plum" },
-        Header { name: b"X-Peach", value: b"pear" },
-        Header { name: b"x-pEACH", value: b"pear" },
+        Header {
+            name: b"X-Basket",
+            value: b"plum",
+        },
+        Header {
+            name: b"x-bASKET",
+            value: b"plum",
+        },
+        Header {
+            name: b"X-Peach",
+            value: b"pear",
+        },
+        Header {
+            name: b"x-pEACH",
+            value: b"pear",
+        },
     ];
     let reverse_input = basket_first.iter().rev().cloned().collect::<Vec<_>>();
     let peach_first = [
@@ -39,38 +51,90 @@ fn keyed_response_value_pairs_follow_selector_and_physical_candidate_order() {
     // headers were supplied. Native v3.0.17 groups candidates by selector.
     for (headers, reverse_physical) in [(&basket_first[..], false), (&reverse_input[..], true)] {
         let tx = run(headers, false);
-        let expected = if reverse_physical { basket_first_trace[1] } else { basket_first_trace[0] };
+        let expected = if reverse_physical {
+            basket_first_trace[1]
+        } else {
+            basket_first_trace[0]
+        };
         assert_eq!(tx.tx_get("hits").unwrap(), Some(b"4".as_slice()));
         assert_eq!(tx.tx_get("trace").unwrap(), Some(expected.as_bytes()));
-        let final_name = if reverse_physical { "RESPONSE_HEADERS:x-pEACH" } else { "RESPONSE_HEADERS:X-Peach" };
+        let final_name = if reverse_physical {
+            "RESPONSE_HEADERS:x-pEACH"
+        } else {
+            "RESPONSE_HEADERS:X-Peach"
+        };
         assert_eq!(tx.tx_get("label").unwrap(), Some(final_name.as_bytes()));
         assert_eq!(tx.tx_get("val").unwrap(), Some(b"pear".as_slice()));
-        assert_candidate_message(&tx, final_name, "pear");
-        assert!(tx.messages().iter().any(|m| m.message.as_deref() == Some("phase5-reader-4")));
+        let direct_name = if reverse_physical {
+            "RESPONSE_HEADERS:x-pEACH"
+        } else {
+            "RESPONSE_HEADERS:X-Peach"
+        };
+        assert_candidate_message(&tx, direct_name, "pear");
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("phase5-reader-4"))
+        );
 
         let tx = run_with_selector_order(headers, false, true);
-        let expected = if reverse_physical { peach_first[1] } else { peach_first[0] };
+        let expected = if reverse_physical {
+            peach_first[1]
+        } else {
+            peach_first[0]
+        };
         assert_eq!(tx.tx_get("hits").unwrap(), Some(b"4".as_slice()));
         assert_eq!(tx.tx_get("trace").unwrap(), Some(expected.as_bytes()));
-        let final_name = if reverse_physical { "RESPONSE_HEADERS:x-bASKET" } else { "RESPONSE_HEADERS:X-Basket" };
+        let final_name = if reverse_physical {
+            "RESPONSE_HEADERS:x-bASKET"
+        } else {
+            "RESPONSE_HEADERS:X-Basket"
+        };
         assert_eq!(tx.tx_get("label").unwrap(), Some(final_name.as_bytes()));
         assert_eq!(tx.tx_get("val").unwrap(), Some(b"plum".as_slice()));
-        assert_candidate_message(&tx, final_name, "plum");
-        assert!(tx.messages().iter().any(|m| m.message.as_deref() == Some("phase5-reader-4")));
+        let direct_name = if reverse_physical {
+            "RESPONSE_HEADERS:x-bASKET"
+        } else {
+            "RESPONSE_HEADERS:X-Basket"
+        };
+        assert_candidate_message(&tx, direct_name, "plum");
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|m| m.message.as_deref() == Some("phase5-reader-4"))
+        );
     }
     let tx = run(&basket_first, true);
     assert_eq!(tx.tx_get("hits").unwrap(), Some(b"4".as_slice()));
 }
 
 fn assert_candidate_message(tx: &modsec::Transaction<'static, '_>, name: &str, value: &str) {
-    assert!(tx.messages().iter().filter(|m| m.rule_id == 976501).any(|m| {
-        m.message.as_deref().unwrap_or_default().contains(&format!("name={name} value={value}"))
-            && m.logdata.as_deref().unwrap_or_default().contains(&format!("direct name={name} value={value}"))
-    }), "candidate name/value association mismatch");
+    assert!(
+        tx.messages()
+            .iter()
+            .filter(|m| m.rule_id == 976501)
+            .any(|m| {
+                m.message
+                    .as_deref()
+                    .unwrap_or_default()
+                    .contains(&format!("name={name} value={value}"))
+                    && m.logdata
+                        .as_deref()
+                        .unwrap_or_default()
+                        .contains(&format!("direct name={name} value={value}"))
+            }),
+        "candidate name/value association mismatch"
+    );
 }
 
-fn run_with_selector_order<'a>(headers: &'a [Header<'a>], lowercase: bool, reverse: bool) -> modsec::Transaction<'static, 'a> {
-    if !reverse { return run(headers, lowercase); }
+fn run_with_selector_order<'a>(
+    headers: &'a [Header<'a>],
+    lowercase: bool,
+    reverse: bool,
+) -> modsec::Transaction<'static, 'a> {
+    if !reverse {
+        return run(headers, lowercase);
+    }
     let transform = if lowercase { "t:lowercase," } else { "" };
     let rules = Box::leak(Box::new(Engine.load(&format!(concat!(
         "SecRuleEngine On\n",

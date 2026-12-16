@@ -22,7 +22,7 @@
 运行引擎回归：
 
 ```sh
-cargo test --locked -p modsec --test response_header_candidate_setvar
+cargo test --locked -p modsec --test keyed_response_replay
 ```
 
 原版配对复现的命令及精确源码版本见 PR #795 评论 7757841308。本对照是合成输入上的本地兼容性检查，不代表广泛顺序兼容性。唯一项、未命中、转换、新事务、规则链及键控请求控制尚未纳入新增 Rust 回归断言；其范围仅限公开复现报告所述控制。
@@ -39,4 +39,4 @@ cargo run --locked -p modsec --example probe795 -- verification/gaps/RESPONSE-KE
 cargo run --locked -p modsec --example probe795 -- verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-keyed-lower.conf verification/gaps/RESPONSE-KEYED-CANDIDATE-TX-002-cases.tsv
 ```
 
-两端均接受两份配置，且在共同输入案例上一致。pair 输入下，`t:none` 和 `t:lowercase` 均得到 `seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket`，最终标签为 `RESPONSE_HEADERS:X-Basket`；反转输入会反转保留的标签。原夹具还包含三项、全新事务、未命中、唯一项和混合值案例。这是修复后的实测；修复前 Rust 与原版观测保存在 PR #795 评论 7757841308。
+两端均接受两份配置，且在共同输入案例上一致。pair 输入下，`t:none` 和 `t:lowercase` 均得到 `seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket`，最终标签为 `RESPONSE_HEADERS:X-Basket`；反转输入会反转保留的标签。原夹具还包含三项、全新事务、未命中、唯一项和混合值案例。这是修复后的实测；修复前 Rust 与原版观测保存在 PR #795 评论 7757841308。作者侧在精确端点 `8ca5d540dd1ebc49a50ff3388eab764801820fed` 对原版 v3.0.17 公共 API 客户端进行了 48 个事务的配对比较，覆盖八种配置（Basket、Peach、两种选择器顺序；`t:none`/`t:lowercase`）以及成对、反转物理输入、唯一、未命中、新事务和转换案例。在本次直接上下文修复之前，phase-3/phase-5 TX 摘要、命中数和后续计数读取均为 48/48 一致；完整保留的 `msg`/`logdata` 候选序列为 28/48 一致，直接候选关联为 28/48 一致。该证据将剩余的直接上下文差异与已正确的 TX 回放区分开。当前永久 Rust 回归覆盖两种选择器顺序和两种物理顺序，不声称断言全部 48 个配对案例。无关交错组及更广泛排序语义不在此结论内。
