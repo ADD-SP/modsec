@@ -670,6 +670,22 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            // Native v3 projects a bare header-name collection macro as the
+            // first header name, just like its other collection text macros.
+            // This is deliberately separate from selector evaluation/counts.
+            if reference.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+                || reference.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
+            {
+                if let Some(request) = request
+                    && let Some(value) =
+                        crate::RequestVariables::resolve(request, reference.as_bytes())
+                            .and_then(|values| values.into_iter().next())
+                {
+                    output.extend_from_slice(value.bytes.as_ref());
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("WEBAPPID") {
                 let value = self
                     .web_app_id
