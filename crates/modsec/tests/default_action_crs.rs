@@ -127,6 +127,59 @@ fn late_phase_two_default_admits_ordinary_rules_without_phase_two_transforms() {
 }
 
 #[test]
+fn late_phase_two_default_ordinary_controls_preserve_precedence_and_scope() {
+    use modsec::{ConfigSource, Engine, Header, Request};
+
+    let base = "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"@streq pomelo\" \"id:71911,msg:'late-pomelo'\"\n";
+    let late = format!("{base}SecDefaultAction \"phase:2,pass,log,t:lowercase\"\n");
+    let early = format!(
+        "SecRuleEngine On\nSecDefaultAction \"phase:2,pass,log,t:lowercase\"\n{}",
+        &base["SecRuleEngine On\n".len()..]
+    );
+    let rules = Engine.load(&late).unwrap();
+    let early_rules = Engine.load(&early).unwrap();
+    for (fruit, expected) in [
+        (b"pomelo".as_slice(), true),
+        (b"pOmElO", false),
+        (b"apricot", false),
+        (b"POMELO", false),
+    ] {
+        for rules in [&rules, &early_rules] {
+            let headers = [Header {
+                name: b"X-Fruit",
+                value: fruit,
+            }];
+            let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+            tx.process_request_headers().unwrap();
+            assert_eq!(
+                tx.messages().iter().any(|m| m.rule_id == 71911),
+                expected,
+                "{fruit:?}"
+            );
+            if expected {
+                assert_eq!(tx.messages()[0].message.as_deref(), Some("late-pomelo"));
+            }
+        }
+    }
+
+    assert!(
+        Engine.load(base).is_err(),
+        "omitted action without any default must remain rejected"
+    );
+
+    // The deliberately restricted method-unit loader remains restricted; this
+    // engine behavior does not silently broaden its accepted grammar.
+    assert!(
+        Engine
+            .load_method_sources(&[
+                ConfigSource::new("rule.conf", base),
+                ConfigSource::new("default.conf", "SecDefaultAction \"phase:2,pass,log\"\n"),
+            ])
+            .is_err()
+    );
+}
+
+#[test]
 fn phase_metadata_order_and_rule_message_are_ordinary() {
     use modsec::{Engine, Request};
 
