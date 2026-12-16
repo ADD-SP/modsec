@@ -1,0 +1,14 @@
+Local published CHANGES metadata only, no issue details or testing.
+1:v3.0.17 - 2026-Sep-29
+32:CVE-2026-52761
+34:CVE-2026-52747
+48:CVE-2026-42268
+50:CVE-2026-30923
+142:CVE-2025-27110
+
+Source origin: Appendix A local release archive; license:
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
