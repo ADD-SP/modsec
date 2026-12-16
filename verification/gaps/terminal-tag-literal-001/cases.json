@@ -1,0 +1,308 @@
+[
+  {
+    "name": "original-97603",
+    "root": "/tmp/t1943-pair/inputs/original-97603/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "direct-lf-eof-closed",
+    "root": "/tmp/t1943-pair/inputs/direct-lf-eof-closed/root.conf",
+    "kind": "tag",
+    "closed": true
+  },
+  {
+    "name": "direct-lf-lf-open",
+    "root": "/tmp/t1943-pair/inputs/direct-lf-lf-open/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "direct-lf-lf-closed",
+    "root": "/tmp/t1943-pair/inputs/direct-lf-lf-closed/root.conf",
+    "kind": "tag",
+    "closed": true
+  },
+  {
+    "name": "direct-lf-crlf-open",
+    "root": "/tmp/t1943-pair/inputs/direct-lf-crlf-open/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "direct-lf-crlf-closed",
+    "root": "/tmp/t1943-pair/inputs/direct-lf-crlf-closed/root.conf",
+    "kind": "tag",
+    "closed": true
+  },
+  {
+    "name": "direct-crlf-eof-open",
+    "root": "/tmp/t1943-pair/inputs/direct-crlf-eof-open/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "direct-crlf-eof-closed",
+    "root": "/tmp/t1943-pair/inputs/direct-crlf-eof-closed/root.conf",
+    "kind": "tag",
+    "closed": true
+  },
+  {
+    "name": "direct-crlf-lf-open",
+    "root": "/tmp/t1943-pair/inputs/direct-crlf-lf-open/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "direct-crlf-lf-closed",
+    "root": "/tmp/t1943-pair/inputs/direct-crlf-lf-closed/root.conf",
+    "kind": "tag",
+    "closed": true
+  },
+  {
+    "name": "direct-crlf-crlf-open",
+    "root": "/tmp/t1943-pair/inputs/direct-crlf-crlf-open/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "direct-crlf-crlf-closed",
+    "root": "/tmp/t1943-pair/inputs/direct-crlf-crlf-closed/root.conf",
+    "kind": "tag",
+    "closed": true
+  },
+  {
+    "name": "nested-eof-eof-eof",
+    "root": "/tmp/t1943-pair/inputs/nested-eof-eof-eof/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-eof-eof-lf",
+    "root": "/tmp/t1943-pair/inputs/nested-eof-eof-lf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-eof-eof-crlf",
+    "root": "/tmp/t1943-pair/inputs/nested-eof-eof-crlf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-eof-lf-eof",
+    "root": "/tmp/t1943-pair/inputs/nested-eof-lf-eof/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-eof-lf-lf",
+    "root": "/tmp/t1943-pair/inputs/nested-eof-lf-lf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-eof-lf-crlf",
+    "root": "/tmp/t1943-pair/inputs/nested-eof-lf-crlf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-eof-crlf-eof",
+    "root": "/tmp/t1943-pair/inputs/nested-eof-crlf-eof/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-eof-crlf-lf",
+    "root": "/tmp/t1943-pair/inputs/nested-eof-crlf-lf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-eof-crlf-crlf",
+    "root": "/tmp/t1943-pair/inputs/nested-eof-crlf-crlf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-lf-eof-eof",
+    "root": "/tmp/t1943-pair/inputs/nested-lf-eof-eof/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-lf-eof-lf",
+    "root": "/tmp/t1943-pair/inputs/nested-lf-eof-lf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-lf-eof-crlf",
+    "root": "/tmp/t1943-pair/inputs/nested-lf-eof-crlf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-lf-lf-eof",
+    "root": "/tmp/t1943-pair/inputs/nested-lf-lf-eof/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-lf-lf-lf",
+    "root": "/tmp/t1943-pair/inputs/nested-lf-lf-lf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-lf-lf-crlf",
+    "root": "/tmp/t1943-pair/inputs/nested-lf-lf-crlf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-lf-crlf-eof",
+    "root": "/tmp/t1943-pair/inputs/nested-lf-crlf-eof/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-lf-crlf-lf",
+    "root": "/tmp/t1943-pair/inputs/nested-lf-crlf-lf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-lf-crlf-crlf",
+    "root": "/tmp/t1943-pair/inputs/nested-lf-crlf-crlf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-crlf-eof-eof",
+    "root": "/tmp/t1943-pair/inputs/nested-crlf-eof-eof/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-crlf-eof-lf",
+    "root": "/tmp/t1943-pair/inputs/nested-crlf-eof-lf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-crlf-eof-crlf",
+    "root": "/tmp/t1943-pair/inputs/nested-crlf-eof-crlf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-crlf-lf-eof",
+    "root": "/tmp/t1943-pair/inputs/nested-crlf-lf-eof/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-crlf-lf-lf",
+    "root": "/tmp/t1943-pair/inputs/nested-crlf-lf-lf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-crlf-lf-crlf",
+    "root": "/tmp/t1943-pair/inputs/nested-crlf-lf-crlf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-crlf-crlf-eof",
+    "root": "/tmp/t1943-pair/inputs/nested-crlf-crlf-eof/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-crlf-crlf-lf",
+    "root": "/tmp/t1943-pair/inputs/nested-crlf-crlf-lf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "nested-crlf-crlf-crlf",
+    "root": "/tmp/t1943-pair/inputs/nested-crlf-crlf-crlf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "prior-sibling-lf-eof",
+    "root": "/tmp/t1943-pair/inputs/prior-sibling-lf-eof/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "prior-sibling-lf-lf",
+    "root": "/tmp/t1943-pair/inputs/prior-sibling-lf-lf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "prior-sibling-lf-crlf",
+    "root": "/tmp/t1943-pair/inputs/prior-sibling-lf-crlf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "prior-sibling-crlf-eof",
+    "root": "/tmp/t1943-pair/inputs/prior-sibling-crlf-eof/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "prior-sibling-crlf-lf",
+    "root": "/tmp/t1943-pair/inputs/prior-sibling-crlf-lf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "prior-sibling-crlf-crlf",
+    "root": "/tmp/t1943-pair/inputs/prior-sibling-crlf-crlf/root.conf",
+    "kind": "tag",
+    "closed": false
+  },
+  {
+    "name": "message-control-eof",
+    "root": "/tmp/t1943-pair/inputs/message-control-eof/root.conf",
+    "kind": "msg",
+    "closed": false
+  },
+  {
+    "name": "ordered-closed-eof",
+    "root": "/tmp/t1943-pair/inputs/ordered-closed-eof/root.conf",
+    "kind": "tag",
+    "closed": true
+  },
+  {
+    "name": "message-control-lf",
+    "root": "/tmp/t1943-pair/inputs/message-control-lf/root.conf",
+    "kind": "msg",
+    "closed": false
+  },
+  {
+    "name": "ordered-closed-lf",
+    "root": "/tmp/t1943-pair/inputs/ordered-closed-lf/root.conf",
+    "kind": "tag",
+    "closed": true
+  },
+  {
+    "name": "message-control-crlf",
+    "root": "/tmp/t1943-pair/inputs/message-control-crlf/root.conf",
+    "kind": "msg",
+    "closed": false
+  },
+  {
+    "name": "ordered-closed-crlf",
+    "root": "/tmp/t1943-pair/inputs/ordered-closed-crlf/root.conf",
+    "kind": "tag",
+    "closed": true
+  }
+]
