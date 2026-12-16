@@ -1,0 +1,5 @@
+# T1906-NO-DEFAULT-LOAD-001
+
+**Status:** unresolved / out of scope for PR #955. **Source:** public #943 independent post-merge report comment `7779695076`, tested integrated `b15643de8e9cd2d60ce5624d68589f2fde95ea33`; participating paired raw replay is in `verification/fixtures/T1915-paired-replay.tar.gz` (SHA-256 `7c54efd6ea2dabb9dbc60488e3973741e34491090d59bdb9518bd91445ac492c`), `t1915/fixtures/no-default-implicit/`.
+
+Native v3.0.17 accepts an implicit-action rule without a `SecDefaultAction`; Rust ordinary routes reject missing phase/action. The native fixture's selected inputs do not match the omitted-action rule, so its effective default-action behavior was not exercised. `no-default-explicit` (local phase:1/pass/log) is a positive control, not proof that the no-default difference is fixed. Exact inputs, joined/split forms, commands and raw native/Rust results are retained in the archive. No result is counted as a match for rejected Rust loads. This is a separate missing-default boundary and is not solved by T1906-LATE-P2-LOAD-001.

@@ -1659,6 +1659,16 @@ pub(super) fn compile(
                         (requested_phase.is_none() && parent.is_none())
                             .then(|| future_phase_defaults[0].as_ref())
                             .flatten()
+                    })
+                    // Native ruleset loading accepts an ordinary rule before
+                    // a later phase default. Its non-transform actions are
+                    // retained for the rule just like a preceding default;
+                    // transforms remain selected only from the rule's actual
+                    // phase below (implicit rules still execute in phase 1).
+                    .or_else(|| {
+                        (requested_phase.is_none() && parent.is_none())
+                            .then(|| future_phase_defaults.iter().rev().find_map(Option::as_ref))
+                            .flatten()
                     });
                 let effective_log_default = effective_log_phase
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
