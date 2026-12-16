@@ -4,7 +4,8 @@ fn main() {
     if std::env::args().nth(1).as_deref() == Some("fixed-crs-load-only") {
         match enrollment_readback::load_fixed_crs() {
             Ok((_rules, summary)) => println!(
-                "load=success receipts=29 groups={} groups_by_phase={:?} invalid_phase={} id_buckets={} id_multiset_sha256={} missing_ids={} chain_starters={} engine_on={:?} request_body_access={:?} request_body_limit={:?} request_body_no_files_limit={:?} response_body_access={:?}",
+                "load=success load_instance=rust-pid-{} receipts=29 groups={} groups_by_phase={:?} invalid_phase={} id_buckets={} id_multiset_sha256={} missing_ids={} chain_starters={} engine_on={:?} request_body_access={:?} request_body_limit={:?} request_body_no_files_limit={:?} response_body_access={:?}",
+                std::process::id(),
                 summary.groups,
                 summary.by_phase,
                 summary.invalid_phase,
