@@ -23,4 +23,6 @@ cargo test -p modsec --test method_units --locked
 
 ## 有界阶段 1 默认转换
 
-同一有序 API 最多接受一个候选级阶段 1 `SecDefaultAction`，限定为 `pass,log` 及已有 `lowercase`/`trim` 转换。该默认值可位于普通阶段 1 `REQUEST_METHOD` 或命名 `ARGS_GET` 规则之前或之后，并通过现有编译器应用于匹配规则。不是每个源一个默认值。不支持的动作/转换及第二个默认值均返回带来源标签的类型化错误；此不可变候选限制不表示原生多次独立加载会拒绝重复默认值，也不支持任意可变策略加载。永久回归覆盖规则前后顺序、命中/未命中/新事务、转换及拒绝路径。原生有序来源测量及更广泛限制记录于 `verification/gaps/default-action-crs` 证据；仅使用合成的本地水果用例。
+同一有序 API 最多接受一个候选级阶段 1 `SecDefaultAction`，限定为 `pass,log` 及已有 `lowercase`/`trim` 转换。该默认值可位于普通阶段 1 `REQUEST_METHOD` 或命名 `ARGS_GET` 规则之前或之后，并通过现有编译器应用于匹配规则。不是每个源一个默认值。不支持的动作/转换及第二个默认值均返回带来源标签的类型化错误；此不可变候选限制不表示原生多次独立加载会拒绝重复默认值，也不支持任意可变策略加载。永久回归覆盖规则前后顺序、命中/未命中/新事务、转换及拒绝路径。参与者提供的原生源文件、夹具、命令、原始输出及限制保存在 `native-ordered-evidence/`，详见其中双语 README 和 §5.5 记录 `gaps/default-action-crs.md`。仅使用本地合成水果用例。
+
+已检入的 `native-ordered-evidence/` 保留原生源文件、精确夹具字节、运行脚本及原始 stdout/stderr/status。其 README 记录独立的 `RulesSet::load` 调用、公开读回、有序规则/消息以及新事务命中/未命中/命中观察和范围限制。同一物理源文件中的同阶段重复默认项在原生端拒绝；同一源文件分两次加载则接受两次。Rust 不可变候选在第二个候选级默认项处返回类型化错误。这是有意的 Rust 合约边界，并非声称与原生重复行为相同。
