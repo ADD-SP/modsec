@@ -3303,17 +3303,26 @@ impl Engine {
             // continuation, or an expanded Include boundary. Keep EOF
             // eligibility tied to the original terminal bytes and the final
             // generated statement only.
-            let terminal_action_eof = parsed.actions_closed
-                && origins.map_or_else(
-                    || logical.ends_at_source_eof(source.len()) && !source.ends_with('\n'),
-                    |items| {
-                        line == items.len()
-                            && source_line.is_some_and(|origin| {
-                                origin.bytes.end == origin.source.len()
-                                    && !origin.source.ends_with('\n')
-                            })
-                    },
-                );
+            // Recovery is limited to the final physical record of its source
+            // document. A record's content range excludes its line ending, so
+            // accept only the exact empty/LF/CRLF suffix through physical EOF.
+            // This preserves provenance and cannot consume another declaration.
+            let terminal_suffix = |document: &str, end: usize| -> Option<String> {
+                let suffix = document.get(end..)?;
+                matches!(suffix, "" | "\n" | "\r\n").then(|| suffix.to_owned())
+            };
+            let physical_ending = origins.map_or_else(
+                || terminal_suffix(source, logical.content_end_byte()),
+                |_| {
+                    source_line.and_then(|origin| {
+                        (line == origins.map_or(0, |items| items.len()))
+                            .then(|| terminal_suffix(&origin.source, origin.bytes.end))
+                            .flatten()
+                    })
+                },
+            );
+            let terminal_action_eof = parsed.actions_closed && physical_ending.is_some();
+            let terminal_physical_ending = physical_ending.unwrap_or_default();
             let actions_omitted = parsed.actions.is_empty();
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),
@@ -3321,6 +3330,7 @@ impl Engine {
                 actions: actions.to_owned(),
                 actions_omitted,
                 terminal_action_eof,
+                terminal_physical_ending,
                 line,
                 source_path: rule_source_path,
             });

@@ -289,6 +289,10 @@ impl LogicalLine {
         let content_end = self.origins.last().map_or(self.start, |offset| offset + 1);
         source.get(content_end..self.record_end).unwrap_or("")
     }
+    /// Byte offset immediately after this logical line's source content.
+    pub fn content_end_byte(&self) -> usize {
+        self.eof_origin
+    }
     /// Whether this logical line was assembled across physical lines.
     pub fn is_continued(&self) -> bool {
         self.origins.windows(2).any(|pair| pair[1] > pair[0] + 1)

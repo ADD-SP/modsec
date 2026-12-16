@@ -1,0 +1,5 @@
+mode=file
+path=/tmp/pear-evidence/fixtures/open-lf.conf
+config_hex=53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f4420224073747265712047455422202269643a39383634322c70686173653a312c706173732c6c6f672c6d73673a2770656172212331220a
+load=reject
+error=RuleAt { path: "/tmp/pear-evidence/fixtures/open-lf.conf", source: LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None } }
