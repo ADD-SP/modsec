@@ -1274,3 +1274,116 @@ SecAction "id:889012,phase:1,pass,nolog,setvar:tx.copy=%{tx.round}""#;
         vec![Some("32"), Some("3332")]
     );
 }
+
+#[test]
+fn named_count_round_observations_cover_partial_miss_fresh_and_disabled_controls() {
+    let source = |operator: &str, multimatch: &str| {
+        format!(
+            "SecRuleEngine On\nSecAction \"id:889020,phase:1,pass,nolog,setvar:tx.round=0\"\nSecRule &ARGS_GET:guava \"{operator}\" \"id:889021,phase:1,pass,log,{multimatch}t:none,t:hexEncode,t:hexEncode,msg:round,logdata:%{{tx.round}},setvar:tx.round=+1\"\nSecAction \"id:889022,phase:1,pass,nolog,setvar:tx.copy=%{{tx.round}}\""
+        )
+    };
+    let request = || Request::with_uri(b"GET", b"/basket?guava=green&guava=gold");
+
+    // Only the final transformed candidate contains "33"; its message sees
+    // the one successful round, and the next rule reads the same TX state.
+    let rules = Engine.load(&source("@contains 33", "multiMatch,")).unwrap();
+    let mut partial = rules.transaction(request());
+    partial.process_request_headers().unwrap();
+    let partial_data = partial
+        .messages()
+        .iter()
+        .filter(|message| message.rule_id == 889021)
+        .map(|message| message.logdata.as_deref())
+        .collect::<Vec<_>>();
+    assert_eq!(partial_data, [Some("1")]);
+    assert_eq!(partial.tx_get("tx.copy").unwrap(), Some(&b"1"[..]));
+    let mut fresh = rules.transaction(request());
+    fresh.process_request_headers().unwrap();
+    assert_eq!(fresh.tx_get("tx.copy").unwrap(), Some(&b"1"[..]));
+    assert_eq!(fresh.messages().len(), 1);
+
+    // A true operator miss is not the same as an absent named key: it has no
+    // rule message and leaves the initialized state unchanged.
+    let miss_rules = Engine.load(&source("@streq 99", "multiMatch,")).unwrap();
+    let mut miss = miss_rules.transaction(request());
+    miss.process_request_headers().unwrap();
+    assert!(
+        miss.messages()
+            .iter()
+            .all(|message| message.rule_id != 889021)
+    );
+    assert_eq!(miss.tx_get("tx.copy").unwrap(), Some(&b"0"[..]));
+
+    // Without multiMatch, only the final transformed count is compared and
+    // the one successful rule effect is retained.
+    let off_rules = Engine.load(&source("@streq 3332", "")).unwrap();
+    let mut off = off_rules.transaction(request());
+    off.process_request_headers().unwrap();
+    assert_eq!(
+        off.messages()
+            .iter()
+            .filter(|message| message.rule_id == 889021)
+            .map(|message| message.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        [Some("1")]
+    );
+    assert_eq!(off.tx_get("tx.copy").unwrap(), Some(&b"1"[..]));
+
+    // Unchanged transformation rounds are deduplicated for effects. An
+    // unrelated one-round count rule retains its ordinary single effect.
+    let unchanged = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &ARGS_GET:guava \"@streq 2\" \"id:889031,phase:1,pass,log,multiMatch,t:lowercase,t:lowercase,msg:round,logdata:%{TX:round},setvar:tx.round=+1\"\n"
+        ))
+        .unwrap();
+    let mut stable = unchanged.transaction(request());
+    stable.process_request_headers().unwrap();
+    assert_eq!(stable.tx_get("tx.round").unwrap(), Some(&b"1"[..]));
+    assert_eq!(stable.messages().len(), 1);
+    assert_eq!(stable.messages()[0].logdata.as_deref(), Some("1"));
+
+    let ordinary = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &ARGS_GET:guava \"@streq 2\" \"id:889032,phase:1,pass,log,msg:round,logdata:%{MATCHED_VAR},setvar:tx.round=+1\"\n"
+        ))
+        .unwrap();
+    let mut one_round = ordinary.transaction(request());
+    one_round.process_request_headers().unwrap();
+    assert_eq!(one_round.tx_get("tx.round").unwrap(), Some(&b"1"[..]));
+    assert_eq!(one_round.messages()[0].logdata.as_deref(), Some("2"));
+}
+
+#[test]
+fn named_post_count_round_messages_follow_phase_two_tx_state() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecRequestBodyAccess On\n",
+            "SecAction \"id:889041,phase:1,pass,nolog,setvar:tx.round=0\"\n",
+            "SecRule &ARGS_POST:guava \"@contains 2\" \"id:889042,phase:2,pass,log,multiMatch,t:none,t:hexEncode,t:hexEncode,msg:round,logdata:%{tx.round},setvar:tx.round=+1\"\n",
+            "SecRule TX:round \"@ge 2\" \"id:889043,phase:2,pass,log,msg:copy,logdata:%{tx.round}\"\n"
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/basket")
+            .with_headers(&headers)
+            .with_request_body(b"guava=green&guava=gold"),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("tx.round").unwrap(), Some(&b"0"[..]));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|message| message.rule_id == 889042)
+            .map(|message| message.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        [Some("1"), Some("2"), Some("3")]
+    );
+    assert_eq!(tx.messages().last().unwrap().logdata.as_deref(), Some("3"));
+}
