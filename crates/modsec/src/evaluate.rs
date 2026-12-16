@@ -92,7 +92,9 @@ fn has_present_empty_tx_macro(
             .or_else(|| macro_name.strip_prefix(b"TX."));
         if let Some(name) = tx_name
             && let Ok(name) = std::str::from_utf8(name)
-            && state.get(&format!("TX.{name}"))?.is_some_and(<[u8]>::is_empty)
+            && state
+                .get(&format!("TX.{name}"))?
+                .is_some_and(<[u8]>::is_empty)
         {
             return Ok(true);
         }
@@ -3057,10 +3059,7 @@ pub(super) fn request_headers(
             if matches!(rule.condition, RuleCondition::Always)
                 && rule.message.is_some()
                 && message.message.as_deref() == Some("")
-                && has_present_empty_tx_macro(
-                    rule.message.as_deref().unwrap_or_default(),
-                    state,
-                )?
+                && has_present_empty_tx_macro(rule.message.as_deref().unwrap_or_default(), state)?
             {
                 None
             } else {

@@ -856,9 +856,7 @@ fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
             message.rule_id == 86732 && message.message.as_deref() == Some("updated")
         }));
         assert_eq!(
-            tx.messages()
-                .iter()
-                .any(|message| message.rule_id == 86733),
+            tx.messages().iter().any(|message| message.rule_id == 86733),
             method == "POST"
         );
         if method == "POST" {
