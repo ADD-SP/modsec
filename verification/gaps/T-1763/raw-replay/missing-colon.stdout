@@ -1,0 +1,138 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 4 
+TX 0 PATCH kumquat
+READ initial absent 0 
+READ initial fruit 0 
+READ initial copy 0 
+READ initial before 0 
+READ initial after 0 
+CONNECT 1
+URI 1
+PHASE 1 1
+READ phase1 absent 0 
+READ phase1 fruit 0 
+READ phase1 copy 1 
+READ phase1 before 1 706c756d
+READ phase1 after 1 72616d627574616e
+PHASE 2 1
+PHASE 3 1
+READ phase3 absent 0 
+READ phase3 fruit 0 
+READ phase3 copy 1 
+READ phase3 before 1 706c756d
+READ phase3 after 1 72616d627574616e
+PHASE 4 1
+PHASE 5 1
+READ final absent 0 
+READ final fruit 0 
+READ final copy 1 
+READ final before 1 706c756d
+READ final after 1 72616d627574616e
+RETAINED 917419 1 6b756d71756174 
+RETAINED 917420 1 74616d6172696c6c6f 
+RETAINED 917421 3 73616c616b 
+RETAINED 917422 3 736f7572736f70 
+CALLBACK 917419 1 6b756d71756174 
+CALLBACK 917420 1 74616d6172696c6c6f 
+CALLBACK 917421 3 73616c616b 
+CALLBACK 917422 3 736f7572736f70 
+TX 1 PATCH medlar
+READ initial absent 0 
+READ initial fruit 0 
+READ initial copy 0 
+READ initial before 0 
+READ initial after 0 
+CONNECT 1
+URI 1
+PHASE 1 1
+READ phase1 absent 0 
+READ phase1 fruit 0 
+READ phase1 copy 0 
+READ phase1 before 0 
+READ phase1 after 0 
+PHASE 2 1
+PHASE 3 1
+READ phase3 absent 0 
+READ phase3 fruit 0 
+READ phase3 copy 0 
+READ phase3 before 0 
+READ phase3 after 0 
+PHASE 4 1
+PHASE 5 1
+READ final absent 0 
+READ final fruit 0 
+READ final copy 0 
+READ final before 0 
+READ final after 0 
+RETAINED 917420 1 74616d6172696c6c6f 
+RETAINED 917421 3 73616c616b 
+CALLBACK 917420 1 74616d6172696c6c6f 
+CALLBACK 917421 3 73616c616b 
+TX 2 PATCH -
+READ initial absent 0 
+READ initial fruit 0 
+READ initial copy 0 
+READ initial before 0 
+READ initial after 0 
+CONNECT 1
+URI 1
+PHASE 1 1
+READ phase1 absent 0 
+READ phase1 fruit 0 
+READ phase1 copy 0 
+READ phase1 before 0 
+READ phase1 after 0 
+PHASE 2 1
+PHASE 3 1
+READ phase3 absent 0 
+READ phase3 fruit 0 
+READ phase3 copy 0 
+READ phase3 before 0 
+READ phase3 after 0 
+PHASE 4 1
+PHASE 5 1
+READ final absent 0 
+READ final fruit 0 
+READ final copy 0 
+READ final before 0 
+READ final after 0 
+RETAINED 917420 1 74616d6172696c6c6f 
+RETAINED 917421 3 73616c616b 
+CALLBACK 917420 1 74616d6172696c6c6f 
+CALLBACK 917421 3 73616c616b 
+TX 3 GET kumquat
+READ initial absent 0 
+READ initial fruit 0 
+READ initial copy 0 
+READ initial before 0 
+READ initial after 0 
+CONNECT 1
+URI 1
+PHASE 1 1
+READ phase1 absent 0 
+READ phase1 fruit 0 
+READ phase1 copy 1 
+READ phase1 before 1 706c756d
+READ phase1 after 1 72616d627574616e
+PHASE 2 1
+PHASE 3 1
+READ phase3 absent 0 
+READ phase3 fruit 0 
+READ phase3 copy 1 
+READ phase3 before 1 706c756d
+READ phase3 after 1 72616d627574616e
+PHASE 4 1
+PHASE 5 1
+READ final absent 0 
+READ final fruit 0 
+READ final copy 1 
+READ final before 1 706c756d
+READ final after 1 72616d627574616e
+RETAINED 917419 1 6b756d71756174 
+RETAINED 917420 1 74616d6172696c6c6f 
+RETAINED 917421 3 73616c616b 
+RETAINED 917422 3 736f7572736f70 
+CALLBACK 917419 1 6b756d71756174 
+CALLBACK 917420 1 74616d6172696c6c6f 
+CALLBACK 917421 3 73616c616b 
+CALLBACK 917422 3 736f7572736f70 

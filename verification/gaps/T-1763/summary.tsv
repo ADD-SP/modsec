@@ -1,0 +1,73 @@
+config	transaction	copy_present	copy_value
+case-control-colon	0	1	
+case-control-colon	1	0	
+case-control-colon	2	0	
+case-control-colon	3	1	
+case-control-dot	0	1	
+case-control-dot	1	0	
+case-control-dot	2	0	
+case-control-dot	3	1	
+empty-colon	0	1	
+empty-colon	1	0	
+empty-colon	2	0	
+empty-colon	3	1	
+empty-dot	0	1	
+empty-dot	1	0	
+empty-dot	2	0	
+empty-dot	3	1	
+exact-public-colon	0	1	
+exact-public-colon	1	0	
+exact-public-colon	2	0	
+exact-public-colon	3	1	
+exact-public-dot	0	1	
+exact-public-dot	1	0	
+exact-public-dot	2	0	
+exact-public-dot	3	1	
+method-missing-colon	0	1	
+method-missing-colon	1	1	
+method-missing-colon	2	1	
+method-missing-colon	3	0	
+method-missing-dot	0	1	
+method-missing-dot	1	1	
+method-missing-dot	2	1	
+method-missing-dot	3	0	
+missing-colon	0	1	
+missing-colon	1	0	
+missing-colon	2	0	
+missing-colon	3	1	
+missing-dot	0	1	
+missing-dot	1	0	
+missing-dot	2	0	
+missing-dot	3	1	
+ordered-colon	0	1	pear
+ordered-colon	1	0	
+ordered-colon	2	0	
+ordered-colon	3	1	pear
+ordered-dot	0	1	pear
+ordered-dot	1	0	
+ordered-dot	2	0	
+ordered-dot	3	1	pear
+present-colon	0	1	medlar
+present-colon	1	0	
+present-colon	2	0	
+present-colon	3	1	
+present-dot	0	1	medlar
+present-dot	1	0	
+present-dot	2	0	
+present-dot	3	1	
+surround-missing-colon	0	1	salaktamarillo
+surround-missing-colon	1	0	
+surround-missing-colon	2	0	
+surround-missing-colon	3	1	salaktamarillo
+surround-missing-dot	0	1	salaktamarillo
+surround-missing-dot	1	0	
+surround-missing-dot	2	0	
+surround-missing-dot	3	1	salaktamarillo
+surround-present-colon	0	1	salakmedlartamarillo
+surround-present-colon	1	0	
+surround-present-colon	2	0	
+surround-present-colon	3	1	salaktamarillo
+surround-present-dot	0	1	salakmedlartamarillo
+surround-present-dot	1	0	
+surround-present-dot	2	0	
+surround-present-dot	3	1	salaktamarillo
