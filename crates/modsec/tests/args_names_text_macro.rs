@@ -25,6 +25,7 @@ fn retained_macro_tracks_first_name_for_empty_ordered_and_duplicate_queries() {
     observed(b"/fruit?plum=1&pear=2", "names=plum");
     observed(b"/fruit?pear=2&plum=1", "names=pear");
     observed(b"/fruit?plum=1&plum=2", "names=plum");
+    observed(b"/fruit?pear=1&plum=2&pear=3", "names=pear");
 }
 
 fn observed_form(uri: &'static [u8], body: &'static [u8], expected: &'static str) {
@@ -54,6 +55,11 @@ fn observed_form(uri: &'static [u8], body: &'static [u8], expected: &'static str
 
 #[test]
 fn retained_macro_with_form_names_and_query_precedence() {
-    observed_form(b"/fruit", b"plum=1&pear=2", "names=plum");
-    observed_form(b"/fruit?pear=2", b"plum=1&lime=3", "names=pear");
+    observed_form(b"/fruit", b"apple=1&melon=2", "names=apple");
+    observed_form(b"/fruit?pear=1", b"apple=1&melon=2", "names=pear");
+}
+
+#[test]
+fn empty_form_body_does_not_create_names() {
+    observed_form(b"/fruit", b"", "names=");
 }
