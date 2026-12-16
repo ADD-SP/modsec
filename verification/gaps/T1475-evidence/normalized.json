@@ -1,0 +1,3989 @@
+{
+  "native": [
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4103,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4113,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4103,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4113,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4303,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4313,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4302,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4312,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=apple;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4302,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=apple;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4312,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=plum;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=plum;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=plum;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=plum;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=plum;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=plum;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=plum;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=plum;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4103,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4113,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4103,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4113,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4303,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4313,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4302,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4312,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=banana;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=banana;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4113,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=banana;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=banana;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4113,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=banana;name=RESPONSE_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=banana;name=RESPONSE_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4313,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4302,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4312,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "unique",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "unique",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "unique",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "unique",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=plum;name=RESPONSE_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=plum;name=RESPONSE_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=plum;name=RESPONSE_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=plum;name=RESPONSE_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    }
+  ],
+  "rust": [
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4103,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4113,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4103,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4113,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4302,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4312,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4303,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4313,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "BA",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4303,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4313,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AB_reverse_values",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4302,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4312,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "ABA",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4103,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4113,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4103,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4113,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4302,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4312,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4303,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4313,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "AA_reverse",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4103,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4113,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 1,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4103,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4113,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4130,
+      "message": "candidate=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4131,
+      "message": "saved=pear;name=REQUEST_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4133,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4302,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4312,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4330,
+      "message": "candidate=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4331,
+      "message": "saved=pear;name=RESPONSE_HEADERS:x-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "interleaved",
+      "snapshot": 3,
+      "rule": 4333,
+      "message": "saved-is-pear",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 1,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4102,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4112,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4120,
+      "message": "candidate=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4121,
+      "message": "saved=apple;name=REQUEST_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4122,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4302,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4312,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4320,
+      "message": "candidate=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "direct"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4321,
+      "message": "saved=apple;name=RESPONSE_HEADERS:X-Fruit-Stand",
+      "data": "later"
+    },
+    {
+      "case": "fresh",
+      "snapshot": 3,
+      "rule": 4322,
+      "message": "saved-is-apple",
+      "data": "later-predicate"
+    },
+    {
+      "case": "unique",
+      "snapshot": 1,
+      "rule": 4100,
+      "message": "candidate=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "unique",
+      "snapshot": 1,
+      "rule": 4101,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "unique",
+      "snapshot": 1,
+      "rule": 4110,
+      "message": "candidate=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "unique",
+      "snapshot": 1,
+      "rule": 4111,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4100,
+      "message": "candidate=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4101,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4110,
+      "message": "candidate=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4111,
+      "message": "saved=plum;name=REQUEST_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4300,
+      "message": "candidate=plum;name=RESPONSE_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4301,
+      "message": "saved=plum;name=RESPONSE_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4310,
+      "message": "candidate=plum;name=RESPONSE_HEADERS:X-Fruit-Basket",
+      "data": "direct"
+    },
+    {
+      "case": "unique",
+      "snapshot": 3,
+      "rule": 4311,
+      "message": "saved=plum;name=RESPONSE_HEADERS:X-Fruit-Basket",
+      "data": "later"
+    }
+  ]
+}

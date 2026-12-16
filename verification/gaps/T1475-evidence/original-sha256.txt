@@ -1,0 +1,6 @@
+8440d506c91e20c457e3de4471c32a11448d312eef8639c0ac7360c21b5e97e8  /tmp/value-pair/original/inputs.tsv
+662310a359eb6c0d2320b1e2e2b0e7f54282b37a9cd11283ff7aa299151bdd7e  /tmp/value-pair/original/native.cpp
+92898db6983a3c18e514bc5c220359a71c4f64ed4873e756dbe933d4a5bda568  /tmp/value-pair/original/native.raw
+7779a382afef622b8eaf25b5585936f77cea40b519e29c88dff6b0107a756d56  /tmp/value-pair/original/rust.raw
+9c706945d935d3d3a20b66fbf221e8f0b807ad7da64c5f0bd4aa2547f7a8b5a8  /tmp/value-pair/original/rust.rs
+2c4558663acf7b358b15bca5770d64cb9b1b870258568f6d019428736fd246b0  /tmp/value-pair/original/shared.conf
