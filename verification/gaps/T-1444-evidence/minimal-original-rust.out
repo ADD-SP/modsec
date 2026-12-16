@@ -1,0 +1,2 @@
+CASE minimal LOAD rejected
+ERROR line 3: unsupported rule-update action `tag`

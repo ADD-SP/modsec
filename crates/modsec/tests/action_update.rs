@@ -94,6 +94,28 @@ fn tag_update_is_a_noop_for_missing_id_and_rejects_empty_or_missing_values() {
         );
         assert!(Engine.load(&source).is_err(), "accepted {update}");
     }
+    assert!(
+        Engine
+            .load("SecRuleEngine On\nSecRuleUpdateActionById 99998 \"tag:''\"\n")
+            .is_err()
+    );
+}
+
+#[test]
+fn updated_tags_expand_after_rule_actions_and_nolog_hides_the_record() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42372,phase:1,pass,log,msg:'event',setvar:tx.label=pear,tag:'declared-%{TX.label}'\"\n",
+        "SecRuleUpdateActionById 42372 \"tag:'updated-%{TX.label}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:42373,phase:1,pass,nolog,tag:'hidden'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].tags, ["declared-pear", "updated-pear"]);
+
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().is_empty());
 }
 
 #[test]

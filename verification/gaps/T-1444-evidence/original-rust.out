@@ -1,0 +1,24 @@
+CASE ordered LOAD rejected
+ERROR line 5: unsupported rule-update action `tag`
+CASE empty LOAD rejected
+ERROR line 3: unsupported rule-update action `tag`
+CASE missing LOAD rejected
+ERROR line 3: unsupported rule-update action `tag`
+CASE before LOAD rejected
+ERROR line 2: unsupported rule-update action `tag`
+CASE nolog LOAD rejected
+ERROR line 3: unsupported rule-update action `tag`
+CASE direct_control LOAD accepted
+TX 0 GET headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple]
+TX 1 POST headers=Ok(Continue) logging=Ok(Continue) count=0
+TX 2 GET headers=Ok(Continue) logging=Ok(Continue) count=1
+MSG id=85101 message=[fruit] data=[] tags=[apple]
+CASE missing_operand LOAD rejected
+ERROR line 3: unsupported rule-update action `tag`
+CASE empty_actions LOAD rejected
+ERROR line 3: invalid action list at byte 0
+CASE fresh_dynamic LOAD rejected
+ERROR line 4: unsupported rule-update action `tag`
+CASE empty_missing_target LOAD rejected
+ERROR line 3: unsupported rule-update action `tag`
