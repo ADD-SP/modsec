@@ -566,13 +566,7 @@ impl RequestVariables {
             // part of its semantic URI projection. RAW preserves caller bytes.
             b"REQUEST_URI" => Some(vec![Value {
                 key: None,
-                bytes: Cow::Owned(decode_uri(
-                    request
-                        .uri()
-                        .split(|b| *b == b'#')
-                        .next()
-                        .unwrap_or(request.uri()),
-                )),
+                bytes: Cow::Owned(decode_uri(request.uri_semantic())),
             }]),
             b"REQUEST_URI_RAW" => one(request.uri()),
             // REQUEST_URI_PATH is the native engine's separately exposed raw

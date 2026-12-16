@@ -481,21 +481,18 @@ impl<'a> Request<'a> {
 
     /// URI path bytes before the first `?`, or the full URI if absent.
     pub fn uri_path(&self) -> Option<&'a [u8]> {
-        let uri = self
-            .uri
-            .split(|byte| *byte == b'#')
-            .next()
-            .unwrap_or(self.uri);
+        let uri = self.uri_semantic();
         Some(uri.split(|byte| *byte == b'?').next().unwrap_or(uri))
+    }
+
+    /// Ordinary request-target semantic projection; caller bytes remain in `uri`.
+    pub(crate) fn uri_semantic(&self) -> &'a [u8] {
+        self.uri.split(|byte| *byte == b'#').next().unwrap_or(self.uri)
     }
 
     /// URI query bytes after the first `?`, without the delimiter.
     pub fn uri_query(&self) -> Option<&'a [u8]> {
-        let uri = self
-            .uri
-            .split(|byte| *byte == b'#')
-            .next()
-            .unwrap_or(self.uri);
+        let uri = self.uri_semantic();
         uri.iter()
             .position(|byte| *byte == b'?')
             .map(|i| &uri[i + 1..])

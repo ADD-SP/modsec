@@ -819,7 +819,7 @@ impl TransactionState {
                         return Err(StateError::MissingVariable(reference.to_owned()));
                     }
                 } else if reference.eq_ignore_ascii_case("REQUEST_URI") {
-                    output.extend_from_slice(&crate::variables::decode_uri(request.uri()));
+                    output.extend_from_slice(&crate::variables::decode_uri(request.uri_semantic()));
                 } else if reference.eq_ignore_ascii_case("REQUEST_URI_RAW") {
                     output.extend_from_slice(request.uri());
                 } else if reference.eq_ignore_ascii_case("QUERY_STRING") {
