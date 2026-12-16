@@ -1,0 +1,7 @@
+all-hit	GET	/fruit?fruit=apple&middle=plum&child=melon	nectarine	pear
+child-miss	GET	/fruit?fruit=apple&middle=plum&child=kiwi	nectarine	pear
+starter-miss	GET	/fruit?fruit=kiwi&middle=plum&child=melon	persimmon	plum
+middle-miss	GET	/fruit?fruit=apple&middle=kiwi&child=melon	nectarine	pear
+absent	GET	/fruit	-	-
+all-miss	GET	/fruit?fruit=kiwi&middle=kiwi&child=kiwi	persimmon	plum
+repeat-hit	GET	/fruit?fruit=apple&middle=plum&child=melon	nectarine	pear

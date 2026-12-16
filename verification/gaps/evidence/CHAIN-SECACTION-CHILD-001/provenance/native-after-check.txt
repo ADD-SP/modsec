@@ -1,0 +1,5 @@
+/opt/modsecurity-v3.0.17.tar.gz: OK
+/usr/local/lib/libmodsecurity.so.3: OK
+/opt/modsecurity-3.0.17/src/rules_set.cc: OK
+/opt/modsecurity-3.0.17/src/rule_with_operator.cc: OK
+/opt/modsecurity-3.0.17/src/rule_with_actions.cc: OK

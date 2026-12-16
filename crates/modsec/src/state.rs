@@ -220,6 +220,7 @@ pub enum StateError {
 #[derive(Clone, Copy)]
 pub(crate) struct AssignmentMacroContext<'a> {
     pub(crate) allow_rule_hyphen: bool,
+    pub(crate) ordinary_rule: bool,
     pub(crate) rule_revision: Option<&'a [u8]>,
     pub(crate) rule_id: Option<crate::RuleId>,
     pub(crate) rule_message: Option<&'a [u8]>,
@@ -1266,6 +1267,7 @@ impl TransactionState {
             request,
             AssignmentMacroContext {
                 allow_rule_hyphen: false,
+                ordinary_rule: false,
                 rule_message: None,
                 rule_logdata: None,
                 rule_revision: None,
@@ -1340,6 +1342,7 @@ impl TransactionState {
                     request,
                     AssignmentMacroContext {
                         allow_rule_hyphen,
+                        ordinary_rule: macro_context.ordinary_rule,
                         rule_message: macro_context.rule_message,
                         rule_logdata: macro_context.rule_logdata,
                         rule_revision,
@@ -1367,6 +1370,7 @@ impl TransactionState {
             request,
             AssignmentMacroContext {
                 allow_rule_hyphen,
+                ordinary_rule: macro_context.ordinary_rule,
                 rule_message: macro_context.rule_message,
                 rule_logdata: macro_context.rule_logdata,
                 rule_revision,
@@ -1485,10 +1489,12 @@ impl TransactionState {
                             None,
                         )?
                     } else {
-                        // The native dotted RULE.logdata assignment alias uses
-                        // the same missing-TX-as-empty interpolation as retained
-                        // logdata. Keep canonical RULE:logdata assignment behavior.
-                        if selector == b"RULE.logdata" {
+                        // Ordinary SecRule logdata metadata is interpolated using
+                        // message semantics for both documented spellings. SecAction
+                        // has no declaration-time RULE metadata in this context.
+                        if macro_context.ordinary_rule
+                            && (selector == b"RULE.logdata" || selector == b"RULE:logdata")
+                        {
                             self.expand_bytes_with_context_inner(
                                 template,
                                 matched,
@@ -1660,6 +1666,7 @@ mod tests {
                 None,
                 AssignmentMacroContext {
                     allow_rule_hyphen: true,
+                    ordinary_rule: false,
                     rule_message: None,
                     rule_logdata: None,
                     rule_revision: None,
@@ -1722,6 +1729,7 @@ mod tests {
                 None,
                 AssignmentMacroContext {
                     allow_rule_hyphen: true,
+                    ordinary_rule: false,
                     rule_message: None,
                     rule_logdata: None,
                     rule_revision: None,
@@ -1745,6 +1753,7 @@ mod tests {
                 None,
                 AssignmentMacroContext {
                     allow_rule_hyphen: true,
+                    ordinary_rule: false,
                     rule_message: None,
                     rule_logdata: None,
                     rule_revision: None,

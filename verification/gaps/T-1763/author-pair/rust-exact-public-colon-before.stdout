@@ -1,0 +1,11 @@
+
+running 1 test
+test exact_public_kumquat_colon_rule_copy_matches_retention_and_observer ... FAILED
+
+failures:
+
+failures:
+    exact_public_kumquat_colon_rule_copy_matches_retention_and_observer
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

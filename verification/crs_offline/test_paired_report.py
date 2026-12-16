@@ -6,20 +6,27 @@ from paired_report import native_observations, paired_report, rust_observations
 
 def inventory():
     ident = {"path": "fruit.yaml", "sha256": "source-digest", "ordinal": 0}
+    loads = {producer: {"load_instance": f"{producer}:fruit:load-0",
+                       "profile_identity": {"logical_profile": "fruit", "sha256": "fruit-profile"}}
+             for producer in ("native", "rust")}
     return {"files": [{"path": ident["path"], "sha256": ident["sha256"], "tests": [{
         "identity": ident, "ordinal": 0, "stages": [
-            {"ordinal": 0, "identity": {**ident, "stage_ordinal": 0},
+            {"ordinal": 0, "identity": {**ident, "stage_ordinal": 0}, "load_identity": loads,
              "expectation": {"log": {"expect_ids": [41], "no_expect_id": 42}}},
-            {"ordinal": 1, "identity": {**ident, "stage_ordinal": 1},
+            {"ordinal": 1, "identity": {**ident, "stage_ordinal": 1}, "load_identity": loads,
              "expectation": {"log": {"expect_id": 42, "no_expect_ids": [41]}}},
         ]}]}]}
 
 
 def observation(producer, stage, ids):
+    profile = {"logical_profile": "fruit", "sha256": "fruit-profile"}
     return {"path": "fruit.yaml", "sha256": "source-digest", "ordinal": 0,
             "stage_ordinal": stage, "producer": producer,
             "logging_completed": True, "native_stage_boundary": True,
             "stored_channel_observed": True, "actual_ordered_ids": ids,
+            "transaction_association": {"load_instance": f"{producer}:fruit:load-0",
+                                        "profile_identity": profile,
+                                        "startup_observations": [["ENGINE_STATE", "On"]]},
             "raw_ref": f"{producer}-record-{stage}"}
 
 
@@ -76,6 +83,17 @@ class PairedReportTests(unittest.TestCase):
             self.assertEqual(observed['actual_ordered_ids'], None)
             self.assertEqual(observed['assertions'], [])
 
+    def test_missing_load_receipt_cannot_be_complete_or_comparable(self):
+        native = observation("native", 0, [41])
+        native.pop("transaction_association")
+        rust = observation("rust", 0, [41])
+        result = paired_report(inventory(), [native], [rust])
+        observed = result["rows"][0]["native"][0]
+        self.assertEqual(observed["load_binding_status"], "unavailable")
+        self.assertEqual(observed["observation_status"], "load_evidence_unavailable")
+        self.assertIsNone(observed["actual_ordered_ids"])
+        self.assertEqual(result["rows"][0]["actual_ids_comparison"], "unavailable")
+
     def test_native_marker_integrity_and_process_logging_outcome_gate_assertions(self):
         # Producer-shaped records model mutations in the native runner stream;
         # adaptation must carry the exact outcome/status into the final pair.
@@ -85,7 +103,7 @@ class PairedReportTests(unittest.TestCase):
             with self.subTest(marker_status=marker_status):
                 replay = {"fixture": "fruit.yaml", "fixture_sha256": "source-digest",
                     "ordinal": 0, "callback_observation": "registered", "native_output": "raw transcript",
-                    "native_returncode": 0, "stage_observations": [{"stage": 1,
+                    "native_returncode": 0, "transaction_association": observation("native", 0, [41])["transaction_association"], "stage_observations": [{"stage": 1,
                     "logging_completed": True, "logging_outcome": outcome,
                     "logging_marker_status": marker_status, "stage_boundary": True,
                     "stored_channel_observed": True, "observed_log_ids": [41]}]}
@@ -99,12 +117,12 @@ class PairedReportTests(unittest.TestCase):
     def test_actual_producer_adapters_keep_channel_completion_and_raw_transcript(self):
         native = native_observations({"fixture": "fruit.yaml", "fixture_sha256": "source-digest",
             "ordinal": 0, "callback_observation": "registered", "native_output": "raw",
-            "native_returncode": 0, "stage_observations": [{"stage": 1,
+            "native_returncode": 0, "transaction_association": observation("native", 0, [41])["transaction_association"], "stage_observations": [{"stage": 1,
                 "logging_completed": True, "stage_boundary": True,
                 "stored_channel_observed": True, "observed_log_ids": [41, 41],
                 "native_result": "0"}]})
         rust = rust_observations({"path": "fruit.yaml", "sha256": "source-digest", "ordinal": 0},
-            {"raw_output": "rust raw", "stage_records": [{"logging_completed": True,
+            {"raw_output": "rust raw", "transaction_association": observation("rust", 0, [41])["transaction_association"], "stage_records": [{"logging_completed": True,
              "stage_boundary": True, "stored_channel_observed": True,
              "actual_ordered_ids": []}]})
         result = paired_report(inventory(), native, rust)
@@ -238,6 +256,29 @@ class PairedReportTests(unittest.TestCase):
         self.assertEqual(result["rows"][0]["rust_vs_expected"], "unavailable")
         self.assertEqual(result["run_status"], "incomplete")
         self.assertEqual(result["rows"][1]["native"], [])
+
+    def test_mixed_supported_and_unrecognized_expectations_are_not_full_pass(self):
+        inv = inventory()
+        stages = inv["files"][0]["tests"][0]["stages"]
+        stages[:] = [stages[0]]
+        stages[0]["expectation"] = {"log": {"expect_id": 41}, "headers": {"x": "y"}}
+        result = paired_report(inv, [observation("native", 0, [41])], [])
+        row = result["rows"][0]
+        self.assertEqual(row["native_vs_expected"], "partial_pass")
+        self.assertEqual(next(a for a in row["native"][0]["assertions"] if a["predicate"] == "headers")["disposition"], "not_evaluated")
+        self.assertEqual(result["run_status"], "incomplete")
+
+    def test_unknown_log_predicate_and_empty_expectation_are_explicit(self):
+        inv = inventory()
+        stages = inv["files"][0]["tests"][0]["stages"]
+        stages[:] = [stages[0]]
+        stages[0]["expectation"] = {"log": {"expect_id": 41, "message": "fruit"}}
+        row = paired_report(inv, [observation("native", 0, [41])], [])['rows'][0]
+        self.assertEqual(row["native_vs_expected"], "partial_pass")
+        self.assertEqual(next(a for a in row["native"][0]["assertions"] if a["predicate"] == "message")["reason"], "unsupported_log_predicate")
+        stages[0]["expectation"] = {}
+        row = paired_report(inv, [observation("native", 0, [41])], [])['rows'][0]
+        self.assertEqual(row["native_vs_expected"], "unavailable")
 
     def test_unaccounted_extra_source_entries_prevent_pass_and_remain_traceable(self):
         inv = inventory()

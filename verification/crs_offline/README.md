@@ -169,12 +169,13 @@ configuration-presence readback remains unavailable; no FNV observation is
 promoted to SHA-256. Raw phase records are retained. This limited trial does not
 prove engine file-read provenance or full profile admission.
 
-The generic `paired_report` consumer validates that receipt when an inventory
-stage declares `load_identity`: the producer's load instance and logical profile
-identity must match exactly, and startup observations must be present. Missing or
-cross-profile receipts make the observation unusable for IDs and predicates.
-Stages without a declared load identity retain legacy reporting behavior and
-report the binding as unavailable. Effective measurements and declaration
+The generic `paired_report` consumer requires an inventory `load_identity` and
+an explicit transaction association receipt for every comparable observation:
+producer load instance and logical profile identity must match exactly, and
+startup observations must be present. Missing, undeclared, or cross-profile
+receipts make the observation unusable for IDs, predicates, and comparison.
+There is no unbound legacy-comparable mode; older records remain visible but
+unavailable. Effective measurements and declaration
 presence remain separate evidence; absent, explicitly unset, unknown, and a
 measured false value must not be collapsed.
 
@@ -428,7 +429,22 @@ The earlier #768 implementation joined the measured process/load identities but 
 Run the exact-format synthetic KATs with `python3 -m unittest discover -s verification/crs_offline -p 'test_actual_same_load.py'` and association regressions with `python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`. The KATs exercise complete Rust and native client records and missing, malformed, duplicate, and contradictory-field negatives. The retained §5.5 record is `verification/gaps/T1050-startup-aggregate-retention.md`. Actual joined output is restricted to the reviewed fixed-profile startup load-only clients; no scenario content or transactions are read or run.
 
 Each same-instance observation now also carries `raw_aggregates`, containing only the validated original lexemes for the allowlisted fields emitted by that producer (`load`, `receipts`, `id_buckets` for Rust; `profile_loaded` and `marker_placements` for native, plus the shared aggregates and settings). Typed fields remain unchanged. Phase accounting follows both producers: valid histogram bins exclude invalid phases, so `sum(bins) + invalid_phase == groups`; invalid phases are preserved and do not invalidate this accounting identity. Unknown output tokens and other process output are never retained. Native read receipts/authentication remain unavailable. The exact current fixed-profile fields and reconciliation of the earlier native projection/digest are documented in both adjacent `verification/enrollment-readback/README.md` language versions: historical `0,0,182,294,43,105,13` / `85aa…` belonged to the pre-`eb6b1ef8` lifecycle-phase probe, while this run emits `0,182,294,43,105,13,0` and digest `037e…` on both producers. This is source-backed projection history, not an inferred parity claim.
-
 #### Producer transcript converter contract
 
 `producer_conversion.py` accepts the current Rust `STAGE ... audit=<decision> <IDs>` logging record and the explicitly supported older `STAGE ... <IDs>` record. It preserves the current audit decision (`true`, `false`, or `unavailable`) and ordered stored IDs; older records expose audit as unknown (`None`), never a default. The native converter accepts the current PHASE/TX/BOUND/RETAIN stored-message receipts and the older request/rule/stage projection. Callback `log` messages stay a distinct channel. Both converters reject malformed or incomplete receipts and chronological gaps/regressions; they do not sort producer output into apparent validity. Compatibility here concerns converter framing only, not engine parity or suite verdicts. Reproduce using `cd verification/crs_offline && python3 -m unittest test_producer_conversion.py` (synthetic fruit-label KATs only).
+
+# Paired report expectation coverage
+
+`paired_report.py` currently evaluates only `log.expect_id(s)` and
+`log.no_expect_id(s)`. Other original expectation families and unknown log
+predicates are retained as `not_evaluated`; a mixture yields `partial_pass` or
+`partial_fail`, never a full assertion verdict. An empty or absent assertion
+set is unavailable. Full stage completeness still requires a unique complete
+observation from each producer and attributable records. Legacy output remains
+a reporting subset, not evidence that an original suite stage fully passed.
+
+Run deterministic hand-built controls with:
+
+```sh
+cd verification/crs_offline && python -m unittest test_paired_report
+```

@@ -1,0 +1,15 @@
+child-id before:accept=False differences=['load acceptance'] lines=[] | after:accept=True differences=[] lines=[(918702, 3, 0), (918704, 5, 0)]
+child-phase before:accept=False differences=['load acceptance'] lines=[] | after:accept=True differences=[] lines=[(918702, 3, 0), (918704, 5, 0)]
+invalid-orphan before:accept=False differences=[] lines=[] | after:accept=False differences=[] lines=[]
+invalid-pass before:accept=False differences=[] lines=[] | after:accept=False differences=[] lines=[]
+named-completed before:accept=True differences=[] lines=[(918702, 4, 0), (918704, 6, 0)] | after:accept=True differences=[] lines=[(918702, 4, 0), (918704, 6, 0)]
+named-one-action before:accept=False differences=['load acceptance'] lines=[] | after:accept=True differences=[] lines=[(918702, 3, 0), (918704, 6, 0)]
+named-tail-only before:accept=True differences=[] lines=[(918702, 3, 0), (918704, 4, 0)] | after:accept=True differences=[] lines=[(918702, 3, 0), (918704, 4, 0)]
+named-three-links before:accept=False differences=['load acceptance'] lines=[] | after:accept=True differences=[] lines=[(918702, 3, 0), (918703, 5, 0), (918704, 8, 0)]
+named-two-actions before:accept=False differences=['load acceptance'] lines=[] | after:accept=True differences=[] lines=[(918702, 3, 0), (918703, 4, 0), (918704, 7, 0)]
+ordinary-default-phase before:accept=True differences=[] lines=[] | after:accept=True differences=[] lines=[]
+public-original before:accept=True differences=[] lines=[(976901, 3, 0)] | after:accept=True differences=[] lines=[(976901, 3, 0)]
+public-reconstructed-child-after-action before:accept=False differences=['load acceptance'] lines=[] | after:accept=True differences=[] lines=[(917422, 3, 0), (917423, 5, 0)]
+public-two-tail before:accept=True differences=[] lines=[(917422, 3, 0), (917423, 4, 0)] | after:accept=True differences=[] lines=[(917422, 3, 0), (917423, 4, 0)]
+Completed Rust transactions: {'before': 70, 'after': 154}
+PASS: all 13 configurations agree after fix on acceptance, root identity/extent/order and all measured ordered messages/TX; source line limitations retained separately.

@@ -1,0 +1,10 @@
+
+running 1 test
+TX PATCH Some("kumquat") copy=Some([]) retained=[(917419, Some("kumquat"), Some("")), (917420, Some("tamarillo"), Some("")), (917421, Some("salak"), Some("")), (917422, Some("soursop"), None)] observer=[(1, RuleEvent { rule_id: 917419, matched: true, intervention: None }), (1, RuleEvent { rule_id: 917420, matched: true, intervention: None }), (3, RuleEvent { rule_id: 917421, matched: true, intervention: None }), (3, RuleEvent { rule_id: 917422, matched: true, intervention: None })]
+TX PATCH Some("medlar") copy=None retained=[(917420, Some("tamarillo"), Some("")), (917421, Some("salak"), Some(""))] observer=[(1, RuleEvent { rule_id: 917419, matched: false, intervention: None }), (1, RuleEvent { rule_id: 917420, matched: true, intervention: None }), (3, RuleEvent { rule_id: 917421, matched: true, intervention: None }), (3, RuleEvent { rule_id: 917422, matched: false, intervention: None })]
+TX PATCH None copy=None retained=[(917420, Some("tamarillo"), Some("")), (917421, Some("salak"), Some(""))] observer=[(1, RuleEvent { rule_id: 917419, matched: false, intervention: None }), (1, RuleEvent { rule_id: 917420, matched: true, intervention: None }), (3, RuleEvent { rule_id: 917421, matched: true, intervention: None }), (3, RuleEvent { rule_id: 917422, matched: false, intervention: None })]
+TX GET Some("kumquat") copy=Some([]) retained=[(917419, Some("kumquat"), Some("")), (917420, Some("tamarillo"), Some("")), (917421, Some("salak"), Some("")), (917422, Some("soursop"), None)] observer=[(1, RuleEvent { rule_id: 917419, matched: true, intervention: None }), (1, RuleEvent { rule_id: 917420, matched: true, intervention: None }), (3, RuleEvent { rule_id: 917421, matched: true, intervention: None }), (3, RuleEvent { rule_id: 917422, matched: true, intervention: None })]
+test exact_public_kumquat_colon_rule_copy_matches_retention_and_observer ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

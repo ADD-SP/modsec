@@ -9,6 +9,25 @@ from test_paired_report import inventory
 SOURCE = {"path": "fruit.yaml", "sha256": "a" * 64, "ordinal": 0}
 
 
+def bind_synthetic_load_receipts(rows, inv):
+    """Add independently supplied synthetic receipts for consumer integration KATs.
+
+    The text converters deliberately do not invent producer load provenance;
+    these test-only records model the explicit receipt a caller must supply.
+    """
+    stages = inv["files"][0]["tests"][0]["stages"]
+    profile = {"logical_profile": "fruit", "sha256": "fruit-profile"}
+    for row in rows:
+        producer = row["producer"]
+        declaration = stages[row["stage_ordinal"]]["load_identity"][producer]
+        row["transaction_association"] = {
+            "load_instance": declaration["load_instance"],
+            "profile_identity": profile,
+            "startup_observations": [["ENGINE_STATE", "On"]],
+        }
+    return rows
+
+
 def native(ids):
     lines = ["log_callback\tregistered", "load\t0"]
     for stage, values in enumerate(ids, 1):
@@ -51,8 +70,15 @@ class ProducerConversionTests(unittest.TestCase):
         inv["files"][0]["sha256"] = SOURCE["sha256"]
         inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
         discovered = discover_source(inv, "fruit.yaml", 0)
-        native_rows = convert_native(native([[41], [42]]), discovered)
-        rust_rows = convert_rust(rust([[41], [42]]), discovered)
+        native_rows = bind_synthetic_load_receipts(convert_native(native([[41], [42]]), discovered), inv)
+        rust_rows = bind_synthetic_load_receipts(convert_rust(rust([[41], [42]]), discovered), inv)
+        # Conversion establishes transcript framing and source attribution, not
+        # a load/transaction association. The consumer must reject it unbound.
+        unbound = paired_report(inv, convert_native(native([[41], [42]]), discovered),
+                                convert_rust(rust([[41], [42]]), discovered))
+        self.assertEqual(unbound["run_status"], "incomplete")
+        self.assertEqual([row["actual_ids_comparison"] for row in unbound["rows"]],
+                         ["unavailable", "unavailable"])
         report = paired_report(inv, native_rows, rust_rows)
         self.assertEqual([r["actual_ids_comparison"] for r in report["rows"]], ["equal", "equal"])
         self.assertEqual(report["rows"][1]["native"][0]["actual_ordered_ids"], [42])
@@ -64,8 +90,9 @@ class ProducerConversionTests(unittest.TestCase):
         inv["files"][0]["tests"][0]["identity"]["sha256"] = SOURCE["sha256"]
         for stage in inv["files"][0]["tests"][0]["stages"]:
             stage["expectation"] = {"log": {"expect_ids": [9, 10]}}
-        report = paired_report(inv, convert_native(native([[7], [8]]), SOURCE),
-                               convert_rust(rust([[7], [6]]), SOURCE))
+        report = paired_report(inv,
+                               bind_synthetic_load_receipts(convert_native(native([[7], [8]]), SOURCE), inv),
+                               bind_synthetic_load_receipts(convert_rust(rust([[7], [6]]), SOURCE), inv))
         self.assertEqual(report["rows"][0]["actual_ids_comparison"], "equal")
         self.assertEqual(report["rows"][1]["actual_ids_comparison"], "different")
         self.assertEqual([p["disposition"] for p in report["rows"][0]["native"][0]["assertions"]], ["failed", "failed"])

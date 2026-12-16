@@ -239,6 +239,52 @@ fn completed_chain_before_action_and_later_rule_keeps_ordered_effects() {
 }
 
 #[test]
+fn pending_chain_crosses_actions_and_attaches_later_idless_child() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:fruit \"@streq pear\" \"id:7110,phase:1,pass,chain,log,msg:'group',setvar:TX.order=starter\"\n",
+        "SecAction \"id:7111,phase:1,pass,log,msg:'action-one',setvar:TX.order=%{TX.order}-one\"\n",
+        "SecAction \"id:7112,phase:1,pass,log,msg:'action-two',setvar:TX.order=%{TX.order}-two\"\n",
+        "SecRule ARGS_GET:child \"@streq apple\" \"nolog,setvar:TX.order=%{TX.order}-child\"\n",
+    )).unwrap();
+    let groups: Vec<_> = rules.enrolled_rules().collect();
+    assert_eq!(groups.len(), 3);
+    assert_eq!(
+        (groups[0].declared_id, groups[0].member_count),
+        (Some(7110), 2)
+    );
+    assert_eq!(groups[1].declared_id, Some(7111));
+    assert_eq!(groups[2].declared_id, Some(7112));
+
+    for (query, expected_order, messages) in [
+        (
+            "fruit=pear&child=apple",
+            b"starter-child-one-two".as_slice(),
+            vec![7110, 7111, 7112],
+        ),
+        (
+            "fruit=pear&child=plum",
+            b"starter-one-two".as_slice(),
+            vec![7111, 7112],
+        ),
+        (
+            "fruit=plum&child=apple",
+            b"-one-two".as_slice(),
+            vec![7111, 7112],
+        ),
+    ] {
+        let uri = format!("/?{query}");
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("order").unwrap(), Some(expected_order));
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            messages
+        );
+    }
+}
+
+#[test]
 fn ordinary_open_chain_before_sec_action_is_independent_and_suppressed() {
     let source = concat!(
         "SecRuleEngine On\n",
@@ -265,6 +311,21 @@ fn ordinary_open_chain_before_sec_action_is_independent_and_suppressed() {
         assert_eq!(tx.messages()[0].rule_id, 7092);
         assert_eq!(tx.messages()[0].message.as_deref(), Some("action"));
     }
+}
+
+#[test]
+fn pending_chain_does_not_cross_component_signature() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7120,phase:1,pass,chain\"\n",
+        "SecComponentSignature \"synthetic/1\"\n",
+        "SecRule TX:ready \"@streq yes\" \"nolog,setvar:TX.child=attached\"\n",
+    );
+    let error = Engine.load(source).expect_err(
+        "component signature is not an independent SecAction and must end a pending chain",
+    );
+    assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax);
+    assert_eq!(error.line(), 4);
 }
 
 #[test]
