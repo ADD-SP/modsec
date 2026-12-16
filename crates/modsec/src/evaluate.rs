@@ -87,9 +87,10 @@ fn has_present_empty_tx_macro(
             break;
         };
         let macro_name = &rest[start + 2..start + 2 + end];
-        let tx_name = macro_name
-            .strip_prefix(b"TX:")
-            .or_else(|| macro_name.strip_prefix(b"TX."));
+        let tx_name = macro_name.get(..3).and_then(|prefix| {
+            (prefix.eq_ignore_ascii_case(b"TX:") || prefix.eq_ignore_ascii_case(b"TX."))
+                .then_some(&macro_name[3..])
+        });
         if let Some(name) = tx_name
             && let Ok(name) = std::str::from_utf8(name)
             && state

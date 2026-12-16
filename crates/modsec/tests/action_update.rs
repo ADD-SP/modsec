@@ -836,6 +836,9 @@ fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
             "SecRuleUpdateActionById 86731 \"msg:'before'\"\n",
             "SecAction \"id:86731,phase:1,pass,log,msg:'%{TX:empty}'\"\n",
             "SecRuleUpdateActionById 86731 \"msg:'after'\"\n",
+            "SecRuleUpdateActionById 86736 \"msg:'before'\"\n",
+            "SecAction \"id:86736,phase:1,pass,log,msg:'%{tx:empty}'\"\n",
+            "SecRuleUpdateActionById 86736 \"msg:'after'\"\n",
             "SecRuleUpdateActionById 86732 \"msg:'updated'\"\n",
             "SecAction \"id:86732,phase:1,pass,log\"\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:86733,phase:1,pass,log,msg:'%{TX:empty}'\"\n",
@@ -848,6 +851,7 @@ fn secaction_present_empty_declared_template_omits_event_even_after_updates() {
         let mut tx = rules.transaction(Request::new(method));
         tx.process_request_headers().unwrap();
         assert!(!tx.messages().iter().any(|message| message.rule_id == 86731));
+        assert!(!tx.messages().iter().any(|message| message.rule_id == 86736));
         assert!(!tx.messages().iter().any(|message| message.rule_id == 86734));
         assert!(tx.messages().iter().any(|message| {
             message.rule_id == 86735 && message.message.as_deref() == Some("later-witness")
