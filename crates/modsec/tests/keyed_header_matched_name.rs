@@ -272,18 +272,14 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
         name: b"X-Fruit-B",
         value: b"pear",
     };
-    for (targets, selected, plural_names, plural_values) in [
+    for (targets, selected) in [
         (
             "REQUEST_HEADERS:X-Fruit-A|REQUEST_HEADERS:X-Fruit-B",
             "REQUEST_HEADERS:X-Fruit-B",
-            "REQUEST_HEADERS:X-Fruit-A",
-            "apple",
         ),
         (
             "REQUEST_HEADERS:X-Fruit-B|REQUEST_HEADERS:X-Fruit-A",
             "REQUEST_HEADERS:X-Fruit-A",
-            "REQUEST_HEADERS:X-Fruit-B",
-            "apple",
         ),
     ] {
         let rules = Engine
@@ -291,23 +287,22 @@ fn keyed_union_plural_readback_for_both_and_single_hits_in_both_target_orders() 
                 "SecRuleEngine On\nSecRule {targets} \"@streq apple\" \"id:14658,phase:1,pass,log,msg:'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VARS_NAMES}}|%{{MATCHED_VARS}}',logdata:'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VARS_NAMES}}|%{{MATCHED_VARS}}',setvar:TX.copy=%{{MATCHED_VARS_NAMES}}\"\nSecAction \"id:14659,phase:1,pass,log,msg:'copy=%{{TX.copy}}'\"\n"
             ))
             .unwrap();
-        // Both targets match. Direct context follows candidate evaluation;
-        // Plural metadata follows declaration order, not the scalar context
-        // selected by the final candidate. A later rule has no direct context.
-        // while the explicitly copied TX value survives.
+        // Both targets match. The singular macro follows candidate traversal;
+        // plural metadata projects the stable collection name order regardless
+        // of target declaration or request-header order. Copied TX state lasts
+        // beyond this rule while direct matched context does not.
         for both in [[a, b], [b, a]] {
             let mut tx = rules.transaction(Request::new("GET").with_headers(&both));
             assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
             assert_eq!(tx.messages().len(), 2);
-            let expected = format!("{selected}|{plural_names}|{plural_values}");
+            let expected = format!("{selected}|REQUEST_HEADERS:X-Fruit-A|apple");
             assert_eq!(tx.messages()[0].message.as_deref(), Some(expected.as_str()));
             assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected.as_str()));
-            let copied = format!("copy={plural_names}");
-            assert_eq!(tx.messages()[1].message.as_deref(), Some(copied.as_str()));
+            let copied = "copy=REQUEST_HEADERS:X-Fruit-A";
+            assert_eq!(tx.messages()[1].message.as_deref(), Some(copied));
         }
 
-        // Only A is a hit: the selected direct/plural context now identifies
-        // A regardless of target order, and excludes the non-matching B.
+        // Only A is a hit, so singular and plural contexts coincide.
         let one_hit = [a, b_miss];
         let mut tx = rules.transaction(Request::new("GET").with_headers(&one_hit));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
