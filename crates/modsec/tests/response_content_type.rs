@@ -370,3 +370,88 @@ fn response_content_type_count_uses_scalar_cardinality_not_header_count() {
         );
     }
 }
+
+#[test]
+fn response_content_type_count_accepts_plain_text_comparators() {
+    let matching = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &RESPONSE_CONTENT_TYPE \"@streq 1\" \"id:53760,phase:3,deny,status:493\"\n",
+        ))
+        .unwrap();
+    let nonmatching = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &RESPONSE_CONTENT_TYPE \"@contains pear\" \"id:53761,phase:3,deny,status:494\"\n",
+        ))
+        .unwrap();
+
+    for request in [
+        Request::new("GET"),
+        Request::new("GET").with_response_headers(&[]),
+        Request::new("GET").with_response_headers(&[Header {
+            name: b"Content-Type",
+            value: b"application/x-pear; charset=utf-8",
+        }]),
+        Request::new("GET").with_response_headers(&[
+            Header {
+                name: b"Content-Type",
+                value: b"application/x-plum",
+            },
+            Header {
+                name: b"Content-Type",
+                value: b"application/x-pear",
+            },
+        ]),
+    ] {
+        let mut tx = matching.transaction(request);
+        assert_eq!(
+            tx.process_response_headers().unwrap(),
+            Outcome::Deny {
+                status: 493,
+                rule_id: 53760,
+            }
+        );
+    }
+
+    let mut tx = nonmatching.transaction(Request::new("GET").with_response_headers(&[
+        Header {
+            name: b"Content-Type",
+            value: b"application/x-pear",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"application/x-plum",
+        },
+    ]));
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn response_content_type_count_is_available_early_and_rejects_typed_suffixes() {
+    let early = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &RESPONSE_CONTENT_TYPE \"@streq 1\" \"id:53770,phase:1,pass,nolog,setvar:TX.counted=1\"\n",
+            "SecRule TX:counted \"@streq 1\" \"id:53771,phase:3,deny,status:495\"\n",
+        ))
+        .unwrap();
+    let mut tx = early.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 495,
+            rule_id: 53771,
+        }
+    );
+
+    let invalid = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule &RESPONSE_CONTENT_TYPE:fruit \"@eq 1\" \"id:53772,phase:3,pass\"\n",
+    ));
+    assert!(
+        invalid.is_err(),
+        "typed suffix must not be silently ignored"
+    );
+}
