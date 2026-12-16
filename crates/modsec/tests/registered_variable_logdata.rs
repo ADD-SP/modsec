@@ -45,6 +45,21 @@ fn registered_scalar_is_expanded_in_ordinary_message() {
 }
 
 #[test]
+fn ordinary_builtin_literal_control_uses_same_rule_files() {
+    // The registered-provider path is Rust-specific; this parallel control
+    // exercises the ordinary native literal macro with the same rule text.
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD @streq GET \"id:175210,phase:1,pass,log,msg:'fruit=%{TX.fruit}'\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.tx_set("TX.fruit", b"pear").unwrap();
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit=pear"));
+}
+
+#[test]
 fn registered_scalar_is_collected_from_updated_message_template() {
     let mut config = EngineConfig::new();
     config.variables_mut().register("FRUIT", Fruit).unwrap();
