@@ -3073,12 +3073,11 @@ impl Engine {
             // generated statement only.
             let terminal_action_eof = parsed.actions_closed
                 && origins.map_or_else(
-                    || logical.ends_at_source_eof(source.len()) && !source.ends_with('\n'),
+                    || logical.ends_at_source_eof(source.len()),
                     |items| {
                         line == items.len()
                             && source_line.is_some_and(|origin| {
                                 origin.bytes.end == origin.source.len()
-                                    && !origin.source.ends_with('\n')
                             })
                     },
                 );

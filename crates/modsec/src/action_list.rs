@@ -90,6 +90,13 @@ pub(crate) fn parse_terminal_message(
     let separator = source.rfind(',').map_or(0, |index| index + 1);
     let prefix = source[..separator].trim_end_matches(',');
     let tail = &source[separator..];
+    let (tail, ending) = if let Some(tail) = tail.strip_suffix("\r\n") {
+        (tail, "\r\n")
+    } else if let Some(tail) = tail.strip_suffix('\n') {
+        (tail, "\n")
+    } else {
+        (tail, "")
+    };
     if tail.trim() != tail {
         return Ok(None);
     }
@@ -111,12 +118,10 @@ pub(crate) fn parse_terminal_message(
     // path's exclusive [^%'] longest-match branch therefore consumes the
     // suffix as text. This is not a claim about other prefixes or full native
     // label syntax; see FINAL-ACTION-DELIMITER-001.
-    if label.is_empty()
-        || !label.chars().all(|ch| {
-            ch.is_ascii_alphanumeric()
-                || (!ch.is_ascii() && !ch.is_whitespace() && !ch.is_control())
-        })
-    {
+    // Mirrors the scanner's [^%'] free-text class for this final msg state:
+    // delimiters, macro introducers and line breaks are excluded, ordinary
+    // punctuation and UTF-8 text are data.
+    if label.is_empty() || label.contains(['%', '\'', '\r', '\n', '\\']) {
         return Ok(None);
     }
     let actions = if prefix.is_empty() {
@@ -126,6 +131,7 @@ pub(crate) fn parse_terminal_message(
     };
     let mut message = label.to_owned();
     message.push('"');
+    message.push_str(ending);
     Ok(Some((actions, message)))
 }
 
