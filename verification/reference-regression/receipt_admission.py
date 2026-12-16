@@ -98,11 +98,21 @@ def admit(inventory: dict, native_rows: list, rust_rows: list,
                   "duplicate_identity" if key_counts[key] != 1 else
                   "incomplete_or_duplicate_rows" if len(np) != 1 or len(rp) != 1 else
                   "missing_trusted_scope_binding")
+        raw_test = p["test"] if isinstance(p["test"], dict) else {}
+        declared_fields = {name: {"status": "known", "value": value}
+                           for name, value in raw_test.items()}
+        raw_case = raw_test.get("raw_case")
+        expected = raw_case.get("expected") if isinstance(raw_case, dict) else raw_test.get("expected")
+        if isinstance(expected, dict):
+            for name, value in expected.items():
+                declared_fields["expected:" + str(name)] = {"status": "known", "value": value}
+        else:
+            declared_fields["expected"] = {"status": "unknown_or_unresolved", "value": None}
         result.append(Admission(PositionReceipt(p["file_position"], p["case_position"],
             p["occurrence"], SourceIdentity(path if isinstance(path, str) else None,
                 digest if isinstance(digest, str) else None,
                 ordinal if type(ordinal) is int else None),
             "declared" if p["valid"] else "unknown_or_invalid",
-            tuple(sorted((k, v) for k, v in (p["test"].items() if isinstance(p["test"], dict) else ())))),
+            tuple(sorted(declared_fields.items()))),
             np, rp, reliable, reason))
     return tuple(result)
