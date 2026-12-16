@@ -1433,13 +1433,24 @@ pub(super) fn request_headers(
                         usize::from(rule.severity.is_some())
                     } else if selector.eq_ignore_ascii_case("RULE:logdata") {
                         usize::from(rule.logdata.is_some())
-                    } else if selector.get(..6).is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
-                        && selector.as_bytes().get(6).is_some_and(|separator| *separator == b':' || *separator == b'.') {
+                    } else if selector
+                        .get(..6)
+                        .is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
+                        && selector
+                            .as_bytes()
+                            .get(6)
+                            .is_some_and(|separator| *separator == b':' || *separator == b'.')
+                    {
                         let name = selector.split_once(':').map(|(_, name)| name).unwrap_or("");
-                        usize::from(global_binding
-                            .get_for(global_collection_key.as_deref().unwrap_or(""), &name.to_ascii_lowercase())
-                            .map_err(StateError::from)?
-                            .is_some())
+                        usize::from(
+                            global_binding
+                                .get_for(
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    &name.to_ascii_lowercase(),
+                                )
+                                .map_err(StateError::from)?
+                                .is_some(),
+                        )
                     } else if let Some(provider) = custom_provider {
                         provider
                             .try_resolve_borrowed_values_with_context(

@@ -130,7 +130,7 @@ On the repository revision containing `crates/modsec/tests/global_presence_count
 The test loads this exact `rules.conf` once, creates 14 new GET transactions on
 that reused RuleSet using `uris.txt`, and compares all observed ordered retained
 rule IDs. It also loads this exact `negative.conf` and checks the structured
-`LoadErrorKind::Syntax` result. At author revision `TBD`, both tests passed (2
+`LoadErrorKind::Syntax` result. At author revision `8fc5d1d57e8e3a7c7fd2fac9a81825ebcc7204de`, both tests passed (2
 passed, 0 failed). The main positive observation is one count-rule match per
 label and transaction: absence is `@eq 0`, present empty and nonempty are
 `@eq 1`; labels and literal initcol namespaces remain independent. Scalar
@@ -145,7 +145,7 @@ compatibility claim.
 
 测试仅加载一次相同的 `rules.conf`，在复用规则集上按 `uris.txt` 创建 14 个
 独立 GET 事务，并核对实际有序保留规则 ID；另加载相同 `negative.conf`，断言
-结构化 `LoadErrorKind::Syntax`。作者修订 `TBD` 上两项测试通过（2 通过、0 失败）。
+结构化 `LoadErrorKind::Syntax`。作者修订 `8fc5d1d57e8e3a7c7fd2fac9a81825ebcc7204de` 上两项测试通过（2 通过、0 失败）。
 主要结果为各事务中每个标签按可见性返回一个计数匹配：缺失为 `@eq 0`，已存在
 空值及非空值为 `@eq 1`；标签和字面 initcol 命名空间相互独立。苹果/空值/葡萄、
 梨/李子标量控制及常量 GET 规则仍可观察。独立空宏回归测试验证创建空值、计数为

@@ -4,7 +4,10 @@ use modsec::{Engine, Outcome, Request};
 fn global_key_selection_survives_phase_boundary_and_is_transaction_local() {
     use modsec::collections::GlobalCollection;
     let state = GlobalCollection::new();
-    state.bind().create_for("fruit", "label", Vec::<u8>::new()).unwrap();
+    state
+        .bind()
+        .create_for("fruit", "label", Vec::<u8>::new())
+        .unwrap();
     let host = state.bind();
     let rules = Engine
         .load(concat!(
@@ -721,8 +724,23 @@ fn global_member_count_numeric_equality_tracks_presence_and_empty_values() {
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     let messages = tx.messages();
-    assert!(messages.iter().any(|m| m.message.as_deref().unwrap_or("").contains("absent-count-zero")));
-    assert!(messages.iter().any(|m| m.message.as_deref().unwrap_or("").contains("empty-is-present")));
-    assert!(messages.iter().any(|m| m.message.as_deref().unwrap_or("").contains("unset-count-zero")));
+    assert!(messages.iter().any(|m| {
+        m.message
+            .as_deref()
+            .unwrap_or("")
+            .contains("absent-count-zero")
+    }));
+    assert!(messages.iter().any(|m| {
+        m.message
+            .as_deref()
+            .unwrap_or("")
+            .contains("empty-is-present")
+    }));
+    assert!(messages.iter().any(|m| {
+        m.message
+            .as_deref()
+            .unwrap_or("")
+            .contains("unset-count-zero")
+    }));
     assert_eq!(state.bind().get_for("fruit", "label").unwrap(), None);
 }
