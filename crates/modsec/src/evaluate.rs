@@ -3893,7 +3893,10 @@ mod tests {
             messages,
             vec![
                 crate::RuleMessage {
-                    rule_id: 1,
+                    // These synthetic rules have no declared identity. Keep
+                    // vector order asserted below; the public message ID is
+                    // zero rather than an evaluator-generated ordinal.
+                    rule_id: 0,
                     message: None,
                     logdata: None,
                     tags: Vec::new(),
@@ -3905,7 +3908,7 @@ mod tests {
                     audit_logging: None,
                 },
                 crate::RuleMessage {
-                    rule_id: 2,
+                    rule_id: 0,
                     message: None,
                     logdata: None,
                     tags: Vec::new(),
