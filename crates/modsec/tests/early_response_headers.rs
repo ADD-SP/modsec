@@ -94,6 +94,108 @@ fn pattern_selector_keeps_duplicate_response_value_associations_in_native_order(
 }
 
 #[test]
+fn anchored_duplicate_response_value_logdata_uses_native_associated_candidate() {
+    let headers = vec![
+        Header {
+            name: b"X-Basket",
+            value: b"kumquat",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+        Header {
+            name: b"X-Basket",
+            value: b"nectarine",
+        },
+    ];
+    let reversed = headers.iter().rev().cloned().collect::<Vec<_>>();
+    for (selector, candidate_headers, expected) in [
+        (
+            "RESPONSE_HEADERS:/^X-Basket$/",
+            &headers,
+            "RESPONSE_HEADERS:X-Basket=nectarine",
+        ),
+        (
+            "RESPONSE_HEADERS:/^X-Basket$/",
+            &reversed,
+            "RESPONSE_HEADERS:X-Basket=kumquat",
+        ),
+        (
+            "RESPONSE_HEADERS:X-Basket",
+            &headers,
+            "RESPONSE_HEADERS:X-Basket=kumquat",
+        ),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {selector} \"@rx .*\" \"id:981396,phase:1,pass,log,msg:'basket',logdata:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}',tag:'orchard',setvar:TX.basket=%{{MATCHED_VAR}}\"\n"
+            ))
+            .unwrap();
+        let mut tx =
+            rules.transaction(Request::new("PATCH").with_response_headers(candidate_headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.tx_get("basket").unwrap(),
+            Some(expected.split('=').nth(1).unwrap().as_bytes())
+        );
+        let message = tx
+            .messages()
+            .iter()
+            .find(|message| message.rule_id == 981396)
+            .unwrap();
+        assert_eq!(message.message.as_deref(), Some("basket"));
+        assert_eq!(message.logdata.as_deref(), Some(expected));
+        assert_eq!(message.tags, ["orchard"]);
+    }
+}
+
+#[test]
+fn anchored_duplicate_logdata_respects_attachment_phase_and_empty_match_values() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:/^X-Basket$/ \"@rx .*\" \"id:981395,phase:2,pass,log,msg:'phase2',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Basket",
+            value: b"",
+        },
+        Header {
+            name: b"X-Basket",
+            value: b"nectarine",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("PATCH"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+    tx.attach_response_headers(&headers).unwrap();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("RESPONSE_HEADERS:X-Basket=nectarine")
+    );
+
+    let empty = [Header {
+        name: b"X-Basket",
+        value: b"",
+    }];
+    let mut empty_tx = rules.transaction(Request::new("PATCH").with_response_headers(&empty));
+    empty_tx.process_request_headers().unwrap();
+    empty_tx.process_request_body().unwrap();
+    assert_eq!(
+        empty_tx.messages()[0].logdata.as_deref(),
+        Some("RESPONSE_HEADERS:X-Basket=")
+    );
+
+    let missing = rules.transaction(Request::new("PATCH"));
+    assert_eq!(missing.readback(b"RESPONSE_HEADERS").unwrap(), None);
+}
+
+#[test]
 fn preattached_header_collection_is_visible_in_phase_one_and_empty_is_distinct() {
     let rules = Engine
         .load(concat!(
