@@ -25,7 +25,7 @@ RuleObservation { transaction_id: 42, phase: 2, rule: RuleEvent { rule_id: 7002,
 
 阶段边界可通过 `on_phase_context(PhaseObservation)` 获取，其中包含与规则观察相同的不透明 `transaction_id`。新增的 `Transaction::observer_transaction_id()` 访问器允许宿主在回调前读取该令牌。现有实现无需修改：默认上下文钩子恰好调用一次旧版 `on_phase`。需要直接获取关联信息时可重写上下文钩子。令牌仅用于进程内关联，不是外部标识、请求 ID 或持久 ID。可运行 `cargo test -p modsec --test phase_observer_context` 查看示例。
 
-每次显式响应头、响应体和日志阶段调用均可通过 `on_phase_call` 获得有限且类型化的结果（包括重复调用及先前错误后的调用）。调用序号按阶段和事务分别计数，进程内事务令牌可区分交错事务。它保留直接的 `Result<Outcome, TransactionError>`，不复制错误文本或正文数据。该回调为可选启用，旧阶段回调保持不变。参见 `cargo test -p modsec --test phase_call_observer`。
+每次显式响应头、响应体和日志阶段调用均可通过 `on_phase_call` 获得有限且类型化的结果（包括重复调用及先前错误后的调用）。`PhaseCallObservation::phase` 直接标识公开入口（`ResponseHeaders`、`ResponseBody` 或 `Logging`），宿主无需从旧回调推断；旧回调的送达行为和次数保持不变。调用序号按阶段和事务分别计数，进程内事务令牌可区分交错事务。结果保留 `Result<Outcome, TransactionError>` 的类型分类，不复制错误文本或正文数据。该回调为可选启用。参见 `cargo test -p modsec --test phase_call_observer`。
 
 事件结果区分 `Continue`、各类干预决策及类型化失败类别，不携带诊断字符串。phase 3 拒绝后的重复调用仍返回既有的 `Continue`，并报告第二次完成，但不会重新执行规则。缺少响应头不一定构成错误。此观察器仅为 Rust 宿主功能，不宣称与原生回调等价。crate 级 rustdoc 提供交错 apple/pear 标签的可执行示例。
 

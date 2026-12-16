@@ -1,4 +1,4 @@
-use modsec::{Engine, Header, Observer, PhaseCallObservation, PhaseCallResult, Request};
+use modsec::{Engine, Header, Observer, PhaseCall, PhaseCallObservation, PhaseCallResult, Request};
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Debug, Default)]
@@ -59,6 +59,10 @@ fn reports_each_phase_three_invocation_without_changing_results() {
     );
     let got = events.0.lock().unwrap().clone();
     assert_eq!(got.len(), 3);
+    assert!(
+        got.iter()
+            .all(|event| event.phase == PhaseCall::ResponseHeaders)
+    );
     assert_eq!(
         (got[0].transaction_id, got[0].invocation, got[0].result),
         (a.observer_transaction_id(), 1, PhaseCallResult::Deny)
@@ -136,14 +140,39 @@ fn response_body_and_logging_calls_have_independent_ordinals_and_legacy_events()
     let got = events.typed.0.lock().unwrap().clone();
     assert_eq!(
         got.iter()
-            .map(|e| (e.transaction_id, e.invocation, e.result))
+            .map(|e| (e.transaction_id, e.phase, e.invocation, e.result))
             .collect::<Vec<_>>(),
         vec![
-            (a.observer_transaction_id(), 1, PhaseCallResult::Deny),
-            (b.observer_transaction_id(), 1, PhaseCallResult::Continue),
-            (a.observer_transaction_id(), 1, PhaseCallResult::Continue),
-            (b.observer_transaction_id(), 1, PhaseCallResult::Continue),
-            (a.observer_transaction_id(), 2, PhaseCallResult::Continue),
+            (
+                a.observer_transaction_id(),
+                PhaseCall::ResponseBody,
+                1,
+                PhaseCallResult::Deny
+            ),
+            (
+                b.observer_transaction_id(),
+                PhaseCall::Logging,
+                1,
+                PhaseCallResult::Continue
+            ),
+            (
+                a.observer_transaction_id(),
+                PhaseCall::Logging,
+                1,
+                PhaseCallResult::Continue
+            ),
+            (
+                b.observer_transaction_id(),
+                PhaseCall::ResponseBody,
+                1,
+                PhaseCallResult::Continue
+            ),
+            (
+                a.observer_transaction_id(),
+                PhaseCall::ResponseBody,
+                2,
+                PhaseCallResult::Continue
+            ),
         ]
     );
     let legacy = events.legacy.lock().unwrap();
