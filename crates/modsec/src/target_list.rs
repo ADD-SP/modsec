@@ -510,7 +510,6 @@ mod tests {
 
     #[test]
     fn syntax_error_offsets_are_utf8_bytes_and_multiline_aware() {
-        let source = "msg:'piña";
         assert_eq!(parse("ARGS:'piña").unwrap_err().offset, "ARGS:'piña".len());
         assert_eq!(parse("msg:'pear").unwrap_err().offset, "msg:'pear".len());
         let source = "
