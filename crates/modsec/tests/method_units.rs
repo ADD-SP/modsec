@@ -355,7 +355,10 @@ fn composed_defaults_do_not_shift_rule_message_origin_lines() {
     let rules = Engine.load_method_sources_composed(&units).unwrap();
     let mut tx = rules.transaction(Request::new(" PEAR "));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.message_contexts()[0].origin.as_ref().unwrap().path, std::path::Path::new("fruit.conf"));
+    assert_eq!(
+        tx.message_contexts()[0].origin.as_ref().unwrap().path,
+        std::path::Path::new("fruit.conf")
+    );
     assert_eq!(tx.message_contexts()[0].origin.as_ref().unwrap().line, 3);
 }
 
