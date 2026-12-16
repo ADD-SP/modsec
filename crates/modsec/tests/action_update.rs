@@ -112,6 +112,17 @@ fn log_and_logdata_updates_apply_when_the_target_uses_defaults() {
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
     assert!(tx.messages().iter().all(|message| message.rule_id != 42400));
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42401 \"nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42401,phase:1,pass,msg:'fruit-rule'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().iter().all(|message| message.rule_id != 42401));
 }
 
 #[test]
