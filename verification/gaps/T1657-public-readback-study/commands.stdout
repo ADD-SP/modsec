@@ -1,0 +1,9 @@
+build=0
+native-client-build=0
+rust-client-build=0
+host-client-build=0
+native-run=0
+rust-run=0
+host-run=0
+count-target-native-run=0
+count-target-rust-run=1 (expected existing unsupported load error)
