@@ -118,7 +118,10 @@ fn response_content_type_is_available_in_runtime_macro_operands() {
     let mut absent = absent_rules.transaction(Request::new("GET"));
     assert_eq!(
         absent.process_response_headers().unwrap(),
-        Outcome::Continue
+        Outcome::Deny {
+            status: 456,
+            rule_id: 53706
+        }
     );
 }
 
@@ -181,4 +184,31 @@ fn response_content_type_projection_and_assignment_are_phase_scoped() {
     }];
     let mut tx = early.transaction(Request::new("GET").with_response_headers(&headers));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn absent_content_type_is_an_empty_scalar_for_direct_and_assigned_predicates() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule RESPONSE_CONTENT_TYPE \"@rx ^$\" \"id:53721,phase:3,pass,nolog,setvar:TX.kind=%{RESPONSE_CONTENT_TYPE}\"\n",
+        "SecRule TX:kind \"@rx ^$\" \"id:53722,phase:3,deny,status:464\"\n",
+    )).unwrap();
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        absent.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 464,
+            rule_id: 53722
+        }
+    );
+    assert_eq!(absent.tx_get("kind").unwrap(), Some(b"".as_slice()));
+
+    let media = [Header {
+        name: b"Content-Type",
+        value: b"text/pear; charset=utf-8",
+    }];
+    let mut fresh = rules.transaction(Request::new("GET").with_response_headers(&media));
+    assert_eq!(fresh.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("kind").unwrap(), None);
 }

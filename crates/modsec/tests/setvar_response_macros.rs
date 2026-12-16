@@ -83,3 +83,48 @@ fn response_assignment_is_unavailable_before_response_phase() {
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("status").unwrap(), Some(b"".as_slice()));
 }
+
+#[test]
+fn response_status_and_protocol_empty_scalars_match_direct_and_assigned_predicates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_STATUS \"@rx ^$\" \"id:91631,phase:1,pass,nolog,setvar:TX.status=%{RESPONSE_STATUS}\"\n",
+            "SecRule TX:status \"@rx ^$\" \"id:91632,phase:1,pass,nolog\"\n",
+            "SecRule RESPONSE_PROTOCOL \"@rx ^$\" \"id:91633,phase:1,pass,nolog,setvar:TX.protocol=%{RESPONSE_PROTOCOL}\"\n",
+            "SecRule TX:protocol \"@rx ^$\" \"id:91634,phase:1,pass,nolog\"\n",
+            "SecRule RESPONSE_STATUS \"@streq 201\" \"id:91635,phase:3,pass,nolog\"\n",
+            "SecRule RESPONSE_PROTOCOL \"@streq HTTP/1.1\" \"id:91636,phase:3,deny,status:423\"\n",
+        ))
+        .unwrap();
+    let mut request_phase = rules.transaction(Request::new("GET"));
+    // Even pre-attached future response values are invisible at phase 1.
+    request_phase.attach_response_status(201).unwrap();
+    request_phase.attach_response_protocol(b"HTTP/1.1").unwrap();
+    assert_eq!(
+        request_phase.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        request_phase.tx_get("status").unwrap(),
+        Some(b"".as_slice())
+    );
+    assert_eq!(
+        request_phase.tx_get("protocol").unwrap(),
+        Some(b"".as_slice())
+    );
+
+    let mut response_phase = rules.transaction(Request::new("GET"));
+    response_phase.process_request_headers().unwrap();
+    response_phase.attach_response_status(201).unwrap();
+    response_phase
+        .attach_response_protocol(b"HTTP/1.1")
+        .unwrap();
+    assert_eq!(
+        response_phase.process_response_headers().unwrap(),
+        Outcome::Deny {
+            status: 423,
+            rule_id: 91636
+        }
+    );
+}

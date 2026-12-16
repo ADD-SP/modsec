@@ -744,7 +744,13 @@ pub(super) fn request_headers(
                             && phase != 4
                             && phase != 5
                         {
-                            None
+                            // Scalar response variables are present as an
+                            // empty value before response phases; attached
+                            // future metadata must not leak into the request.
+                            Some(vec![crate::variables::Value {
+                                key: None,
+                                bytes: std::borrow::Cow::Borrowed(b""),
+                            }])
                         } else if custom_variables
                             .get(selector_index)
                             .is_some_and(Option::is_some)
