@@ -98,3 +98,24 @@ unknown macros, or complete compatibility. Preserve real unsupported macro
 errors in Rust; this native run does not justify silencing any unknown.
 The Rust author must run the exact shared config/input sequence and preserve
 its own current revision, client, raw output, comparison, and permanent tests.
+
+## Paired Rust observation (author run)
+
+The permanent Rust client is `crates/modsec/tests/t1403_shared_config.rs`; it
+includes this exact physical configuration via `include_str!`, constructs A/B/C
+transactions in order, and asserts phase visibility, retained-message counts,
+message bytes, logdata bytes, and fresh-transaction behavior. Its source is the
+reproduction client (no archive binary/script was executed).
+
+Command from repository root, locked stable configuration:
+`cargo test -p modsec --test t1403_shared_config --locked`
+Result at revision `cdf92586c68de2d78aaee600b088d00cabccd534` plus the new
+Rust test change: 1 test passed. The raw harness output was: `running 1 test`;
+`test paired_shared_native_configuration_a_b_c_order ... ok`;
+`test result: ok. 1 passed; 0 failed`. Native raw bytes above agree with
+Rust assertions: request key outputs `X-Fruit` (`58 2d 46 72 75 69 74`),
+response outputs `X-FRUIT` (`58 2d 46 52 55 49 54`), missing outputs empty;
+phase-1 retained counts A/B/C 18/16/18 and phase-3 counts 38/32/38. The Rust
+test additionally validates corresponding UTF-8 ASCII bytes in public retained
+message/logdata accessors. This is a paired targeted observation, not an
+independent verification and does not claim full equivalence.

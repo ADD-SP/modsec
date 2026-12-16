@@ -31,3 +31,19 @@ A/C 阶段 1，请求键 X-Fruit 和 x-fruit 均返回名称字节 X-Fruit（十
 source-license-advisories.txt 保存原版源码 Apache 2.0 许可证、SECURITY.md 和已发布版本说明中的 v3.0.17 GHSA 修复引用。这是本地公开来源/公告核对，不是在线数据库扫描或安全测试。没有新增升级依赖，没有 Cargo.lock 变更或 crate 发布时间例外，也未涉及 cargo audit/deny。
 
 本测量仅覆盖以上合成 ASCII 名称和值、每键一次出现、一个规则集与三个事务。不涵盖非 ASCII 名称、重复键拼接、选择器/排除、仅值宏、ARGS_NAMES、RESPONSE_BODY、正文处理器、持久化、非法或未知宏，更不证明完整兼容。Rust 必须保留真实未知宏错误；本测量不支持吞错。Rust 作者仍需用精确同配置/输入执行，并保存自己的当前版本、客户端、原始输出、对照及永久回归。
+
+## Rust 配对观测（作者自测）
+
+永久 Rust 客户端为 `crates/modsec/tests/t1403_shared_config.rs`，通过
+`include_str!` 使用本目录的同一物理配置，依次构造 A/B/C 事务，并断言阶段可见性、
+保留消息数量、消息字节、logdata 字节及新事务隔离。客户端源码可直接复现；未执行归档二进制或脚本。
+
+在仓库根目录以锁定依赖运行：`cargo test -p modsec --test t1403_shared_config --locked`。
+在 revision `cdf92586c68de2d78aaee600b088d00cabccd534` 加上本次 Rust 测试改动后，
+1 项测试通过。原始摘要：`running 1 test`；
+`test paired_shared_native_configuration_a_b_c_order ... ok`；
+`test result: ok. 1 passed; 0 failed`。Rust 断言与原生观测的原始字节一致：请求键返回
+`X-Fruit`（`58 2d 46 72 75 69 74`），响应键返回 `X-FRUIT`
+（`58 2d 46 52 55 49 54`），缺失键为空；阶段 1 保留计数 A/B/C 为 18/16/18，
+阶段 3 为 38/32/38。Rust 测试通过公开保留消息及 logdata 接口验证相应 ASCII 字节。
+这是作者的定向配对观测，不是独立验证，也不代表完整等价性。
