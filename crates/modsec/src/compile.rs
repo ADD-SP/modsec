@@ -5,10 +5,10 @@ use crate::{
     StringOperator,
 };
 
-/// The native action lexer treats an unquoted second equals sign as the start
-/// of another action. Keep this check scoped to literal ordinary TX values;
-/// Macro expansion does not make an extra action delimiter valid: the
-/// native action lexer still sees an unquoted `=` between macro references.
+/// The native action lexer treats a second equals sign in an ordinary TX
+/// assignment as an action delimiter, including when the value is quoted.
+/// Keep this check scoped to ordinary TX values; equals signs in macros do not
+/// make the surrounding assignment syntax valid.
 fn ordinary_tx_literal_has_extra_equals(expression: &[u8]) -> bool {
     let Some(tail) = expression
         .get(..10)
@@ -21,7 +21,7 @@ fn ordinary_tx_literal_has_extra_equals(expression: &[u8]) -> bool {
         return false;
     };
     let value = &tail[separator + 1..];
-    value.contains(&b'=') && !value.contains(&b'\'') && !value.contains(&b'"')
+    value.contains(&b'=')
 }
 
 /// Remove only a matching pair of action-level delimiters. Apostrophes in an

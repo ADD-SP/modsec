@@ -61,9 +61,7 @@ fn public_rust_consumer_loads_the_same_physical_fixtures_as_native_probe() {
         ("ordinary-extra-equals.conf", false),
         ("quoted-action-colon.conf", true),
         ("whole-quoted-simple.conf", true),
-        // This adjacent spelling is an existing native/Rust divergence, recorded
-        // explicitly below rather than folded into the ordinary literal claim.
-        ("argument-value-quoted.conf", true),
+        ("argument-value-quoted.conf", false),
         ("whole-quoted-extra.conf", false),
     ];
 
