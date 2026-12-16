@@ -42,7 +42,7 @@ peg::parser! {
         // v3.0.17 treats apostrophes embedded in an unquoted setvar value as
         // data. Keep quote-delimited arguments on the normal quoted path and
         // require the special empty spelling to be exactly two apostrophes.
-        rule setvar_bare() = "''" / (!("," / "\"" / "'") [_])+ ("'" !("," / ![_]) [_] / !("," / "\"" / "'") [_])*
+        rule setvar_bare() = "''" / (!("," / "\"" / "'") [_])+ ("''" / "'" !("," / ![_]) [_] / !("," / "\"" / "'") [_])*
         rule setvar_item() -> (usize, usize) = ws() start:position!() setvar_name() ":" (quoted() / setvar_bare()) end:position!() ws() { (start,end) }
         rule ordinary_item() -> (usize, usize) = ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) }
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()

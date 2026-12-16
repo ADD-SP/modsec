@@ -5,6 +5,18 @@ use crate::{
     StringOperator,
 };
 
+/// Remove only a matching pair of action-level delimiters. Apostrophes in an
+/// unquoted setvar operand are value bytes, not decoration to trim away.
+fn strip_matching_action_quotes(value: &str) -> &str {
+    for quote in ['\'', '"'] {
+        if value.starts_with(quote) && value.ends_with(quote) && value.len() >= quote.len_utf8() * 2
+        {
+            return &value[quote.len_utf8()..value.len() - quote.len_utf8()];
+        }
+    }
+    value
+}
+
 fn is_plain_string_count_family(selector: &str) -> bool {
     let family = selector.split(':').next().unwrap_or("");
     [
@@ -1064,13 +1076,13 @@ pub(super) fn compile(
                             .get(..7)
                             .is_some_and(|prefix| prefix.eq_ignore_ascii_case("setvar:"))
                     {
-                        let normalized = if action.eq_ignore_ascii_case("setvar") {
-                            format!("setvar:{}", argument.unwrap_or(""))
+                        let raw = if action.eq_ignore_ascii_case("setvar") {
+                            argument.unwrap_or("")
                         } else {
-                            format!("setvar:{}", &action[7..])
-                                .trim_end_matches('\'')
-                                .to_owned()
+                            &action[7..]
                         };
+                        let raw = strip_matching_action_quotes(raw);
+                        let normalized = format!("setvar:{raw}");
                         if normalized.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
@@ -1781,7 +1793,7 @@ pub(super) fn compile(
                             ));
                         }
                     } else if action.eq_ignore_ascii_case("setvar") {
-                        let expression = value.unwrap_or("").trim_matches(['\'', '"']);
+                        let expression = strip_matching_action_quotes(value.unwrap_or(""));
                         if expression.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
