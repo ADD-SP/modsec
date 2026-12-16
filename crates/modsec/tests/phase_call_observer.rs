@@ -96,6 +96,52 @@ fn provider_error_is_classified_and_typed_observer_panic_is_contained() {
     );
 }
 
+#[test]
+fn explicit_response_header_reprocessing_replays_rule_without_reopening_inputs() {
+    let source = "SecRuleEngine On\nSecRule RESPONSE_HEADERS:X-Orchard \"@streq quince\" \"id:963103,phase:3,pass,log,msg:'quince-header',tag:'orchard-3'\"";
+    let rules = Engine.load(source).unwrap();
+    let events = Events::default();
+    let rules = rules.with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("PATCH").with_response_headers(&[Header {
+        name: b"X-Orchard",
+        value: b"quince",
+    }]));
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [963103]
+    );
+    assert_eq!(
+        tx.process_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [963103]
+    );
+    assert_eq!(
+        tx.reprocess_response_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [963103, 963103]
+    );
+    let calls = events.0.lock().unwrap();
+    assert_eq!(
+        calls.iter().map(|call| call.invocation).collect::<Vec<_>>(),
+        [1, 2, 3]
+    );
+    assert!(
+        calls
+            .iter()
+            .all(|call| call.phase == PhaseCall::ResponseHeaders)
+    );
+}
+
 #[derive(Clone, Debug, Default)]
 struct Both {
     typed: Events,
