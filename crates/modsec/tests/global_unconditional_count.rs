@@ -22,6 +22,31 @@ fn unconditional_operator_on_literal_global_counts_checks_presence_and_keeps_eff
 }
 
 #[test]
+fn setvar_global_rhs_projects_absent_tx_as_empty_and_preserves_surrounding_literals() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:162390,phase:1,pass,nolog,initcol:global=fruit\"\n",
+        "SecAction \"id:162391,phase:1,pass,nolog,setvar:GLOBAL.rind=raw-%{TX.unset}-tail\"\n",
+        "SecRule &GLOBAL:rind \"@eq 1\" \"id:162392,phase:1,pass,log,msg:'raw=1;scalar='\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:162393,phase:1,pass,log,msg:'later-observed'\"\n",
+        "SecRule &GLOBAL:plum \"@eq 0\" \"id:162394,phase:1,pass,log,msg:'count-control'\"\n",
+    )).expect("ordinary literal GLOBAL setvar rules load");
+    let namespace = GlobalCollection::new();
+    let binding = namespace.bind();
+    let configured = rules.with_global_state(&namespace);
+    let mut tx = configured.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let events = tx.messages();
+    assert!(events.iter().any(|event| event.rule_id == 162392));
+    assert!(events.iter().any(|event| event.rule_id == 162393));
+    assert!(events.iter().any(|event| event.rule_id == 162394));
+    assert_eq!(
+        binding.get_for("fruit", "rind").unwrap().as_deref(),
+        Some(b"raw--tail".as_slice())
+    );
+}
+
+#[test]
 fn unconditional_count_distinguishes_absent_from_present_empty_and_populated() {
     let rules = Engine
         .load(concat!(

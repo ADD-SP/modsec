@@ -1,0 +1,499 @@
+{
+  "method": "Cargo offline locked metadata plus explicitly inherited local previously published advisory metadata; not a fresh online query. No dependencies introduced; no security tests.",
+  "packages": [
+    {
+      "name": "beef",
+      "version": "0.5.2",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "beef",
+        "version": "0.5.2",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=beef%400.5.2&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "bitflags",
+      "version": "2.13.2",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "bitflags",
+        "version": "2.13.2",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=bitflags%402.13.2&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "block-buffer",
+      "version": "0.12.1",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "block-buffer",
+        "version": "0.12.1",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=block-buffer%400.12.1&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "cc",
+      "version": "1.2.40",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "cc",
+        "version": "1.2.40",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=cc%401.2.40&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "cfg-if",
+      "version": "1.0.5",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "cfg-if",
+        "version": "1.0.5",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=cfg-if%401.0.5&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "cfg_aliases",
+      "version": "0.2.2",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT",
+      "prior_local_published_advisory_metadata": {
+        "name": "cfg_aliases",
+        "version": "0.2.2",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=cfg_aliases%400.2.2&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "cpufeatures",
+      "version": "0.3.1",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "cpufeatures",
+        "version": "0.3.1",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=cpufeatures%400.3.1&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "crypto-common",
+      "version": "0.2.2",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "crypto-common",
+        "version": "0.2.2",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=crypto-common%400.2.2&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "digest",
+      "version": "0.11.3",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "digest",
+        "version": "0.11.3",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=digest%400.11.3&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "find-msvc-tools",
+      "version": "0.1.5",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "find-msvc-tools",
+        "version": "0.1.5",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=find-msvc-tools%400.1.5&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "fnv",
+      "version": "1.0.7",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "Apache-2.0 / MIT",
+      "prior_local_published_advisory_metadata": {
+        "name": "fnv",
+        "version": "1.0.7",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=fnv%401.0.7&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "hybrid-array",
+      "version": "0.4.15",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "hybrid-array",
+        "version": "0.4.15",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=hybrid-array%400.4.15&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "jobserver",
+      "version": "0.1.32",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "jobserver",
+        "version": "0.1.32",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=jobserver%400.1.32&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "json-event-parser",
+      "version": "0.3.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "json-event-parser",
+        "version": "0.3.0",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=json-event-parser%400.3.0&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "lazy_static",
+      "version": "1.5.1",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "lazy_static",
+        "version": "1.5.1",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=lazy_static%401.5.1&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "libc",
+      "version": "0.2.191",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "libc",
+        "version": "0.2.191",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=libc%400.2.191&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "log",
+      "version": "0.4.35",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "log",
+        "version": "0.4.35",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=log%400.4.35&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "logos",
+      "version": "0.14.4",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "logos",
+        "version": "0.14.4",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=logos%400.14.4&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "logos-codegen",
+      "version": "0.14.4",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "logos-codegen",
+        "version": "0.14.4",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=logos-codegen%400.14.4&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "logos-derive",
+      "version": "0.14.4",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "logos-derive",
+        "version": "0.14.4",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=logos-derive%400.14.4&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "md-5",
+      "version": "0.11.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "md-5",
+        "version": "0.11.0",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=md-5%400.11.0&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "nix",
+      "version": "0.29.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT",
+      "prior_local_published_advisory_metadata": {
+        "name": "nix",
+        "version": "0.29.0",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=nix%400.29.0&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "pcre2",
+      "version": "0.2.11",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "Unlicense OR MIT",
+      "prior_local_published_advisory_metadata": {
+        "name": "pcre2",
+        "version": "0.2.11",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=pcre2%400.2.11&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "pcre2-sys",
+      "version": "0.2.10",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "Unlicense OR MIT",
+      "prior_local_published_advisory_metadata": {
+        "name": "pcre2-sys",
+        "version": "0.2.10",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=pcre2-sys%400.2.10&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "peg",
+      "version": "0.8.4",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT",
+      "prior_local_published_advisory_metadata": {
+        "name": "peg",
+        "version": "0.8.4",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=peg%400.8.4&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "peg-macros",
+      "version": "0.8.4",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT",
+      "prior_local_published_advisory_metadata": {
+        "name": "peg-macros",
+        "version": "0.8.4",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=peg-macros%400.8.4&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "peg-runtime",
+      "version": "0.8.3",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT",
+      "prior_local_published_advisory_metadata": {
+        "name": "peg-runtime",
+        "version": "0.8.3",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=peg-runtime%400.8.3&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "pkg-config",
+      "version": "0.3.34",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "pkg-config",
+        "version": "0.3.34",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=pkg-config%400.3.34&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "proc-macro2",
+      "version": "1.0.107",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "proc-macro2",
+        "version": "1.0.107",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=proc-macro2%401.0.107&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "quote",
+      "version": "1.0.47",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "quote",
+        "version": "1.0.47",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=quote%401.0.47&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "regex-syntax",
+      "version": "0.8.12",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "regex-syntax",
+        "version": "0.8.12",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=regex-syntax%400.8.12&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "roxmltree",
+      "version": "0.20.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "roxmltree",
+        "version": "0.20.0",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=roxmltree%400.20.0&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "sha1",
+      "version": "0.11.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "sha1",
+        "version": "0.11.0",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=sha1%400.11.0&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "shlex",
+      "version": "1.3.0",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "shlex",
+        "version": "1.3.0",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=shlex%401.3.0&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "syn",
+      "version": "2.0.119",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "syn",
+        "version": "2.0.119",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=syn%402.0.119&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "typenum",
+      "version": "1.20.1",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "typenum",
+        "version": "1.20.1",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=typenum%401.20.1&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "tz-rs",
+      "version": "0.7.3",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "MIT OR Apache-2.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "tz-rs",
+        "version": "0.7.3",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=tz-rs%400.7.3&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    },
+    {
+      "name": "unicode-ident",
+      "version": "1.0.27",
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+      "prior_local_published_advisory_metadata": {
+        "name": "unicode-ident",
+        "version": "1.0.27",
+        "url": "https://api.github.com/advisories?ecosystem=rust&affects=unicode-ident%401.0.27&per_page=100",
+        "status": "ok",
+        "published_advisories": []
+      }
+    }
+  ]
+}
