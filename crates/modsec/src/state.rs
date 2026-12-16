@@ -1494,7 +1494,7 @@ impl TransactionState {
                                 matched,
                                 request_method,
                                 request,
-                                (true, true),
+                                (true, false),
                                 None,
                             )?
                         } else {
