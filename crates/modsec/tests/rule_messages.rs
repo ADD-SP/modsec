@@ -66,6 +66,23 @@ fn default_severity_and_explicit_severity_keep_native_retained_and_execution_eff
 }
 
 #[test]
+fn default_severity_applies_to_secaction_execution_and_retained_message() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecDefaultAction \"phase:1,pass,log,severity:4\"\n",
+        "SecAction \"id:52794,phase:1,log,msg:'action fruit'\"\n",
+        "SecRule HIGHEST_SEVERITY \"@unconditionalMatch\" \"id:52795,phase:2,pass,log,msg:'action readback',logdata:'high=%{HIGHEST_SEVERITY}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let action = tx.messages().iter().find(|m| m.rule_id == 52794).unwrap();
+    assert_eq!(action.severity, Some(Severity::Numeric(4)));
+    let readback = tx.messages().iter().find(|m| m.rule_id == 52795).unwrap();
+    assert_eq!(readback.logdata.as_deref(), Some("high=4"));
+}
+
+#[test]
 fn rule_severity_and_logdata_are_current_rule_members_only() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
