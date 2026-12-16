@@ -1254,3 +1254,23 @@ SecRule TX:copy "@ge 0" "id:889004,phase:1,pass,log,msg:copy,logdata:%{tx.copy}"
         .collect();
     assert_eq!(data, ["1", "2", "3"]);
 }
+
+#[test]
+fn named_count_multimatch_retains_each_transformed_candidate() {
+    let source = r#"SecRuleEngine On
+SecRule &ARGS_GET:guava "@contains 3" "id:889011,phase:1,pass,log,multiMatch,t:hexEncode,t:hexEncode,msg:round,logdata:%{MATCHED_VAR},setvar:tx.round=+1"
+SecAction "id:889012,phase:1,pass,nolog,setvar:tx.copy=%{tx.round}""#;
+    let rules = Engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?guava=green&guava=gold"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("tx.round").unwrap(), Some(&b"2"[..]));
+    assert_eq!(tx.tx_get("tx.copy").unwrap(), Some(&b"2"[..]));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|message| message.rule_id == 889011)
+            .map(|message| message.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("32"), Some("3332")]
+    );
+}
