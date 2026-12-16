@@ -1,4 +1,15 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Observer, Outcome, PhaseCallObservation, PhaseCallResult, Request};
+use std::sync::{Arc, Mutex};
+
+#[derive(Clone, Debug, Default)]
+struct Calls(Arc<Mutex<Vec<PhaseCallObservation>>>);
+
+impl Observer for Calls {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_phase_call(&self, observation: PhaseCallObservation) {
+        self.0.lock().unwrap().push(observation);
+    }
+}
 
 #[test]
 fn explicit_evaluations_then_final_logging_run_real_rules_three_times() {
@@ -34,6 +45,43 @@ fn finalized_logging_cannot_be_reopened() {
             modsec::state::StateError::ConnectionPhaseOutOfOrder
         ))
     ));
+}
+
+#[test]
+fn every_explicit_and_final_logging_invocation_is_observed() {
+    let calls = Calls::default();
+    let rules = Engine
+        .load("SecRuleEngine On\n")
+        .unwrap()
+        .with_phase_observer(calls.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.evaluate_logging().unwrap();
+    tx.evaluate_logging().unwrap();
+    tx.process_logging().unwrap();
+    assert!(matches!(
+        tx.evaluate_logging(),
+        Err(modsec::TransactionError::State(_))
+    ));
+    let observations = calls.0.lock().unwrap();
+    assert_eq!(observations.len(), 4);
+    assert!(
+        observations[..3]
+            .iter()
+            .all(|call| call.result == PhaseCallResult::Continue)
+    );
+    assert!(matches!(observations[3].result, PhaseCallResult::Error(_)));
+    assert!(
+        observations
+            .iter()
+            .all(|call| call.phase == modsec::PhaseCall::Logging)
+    );
+    assert_eq!(
+        observations
+            .iter()
+            .map(|call| call.invocation)
+            .collect::<Vec<_>>(),
+        [1, 2, 3, 4]
+    );
 }
 
 #[test]

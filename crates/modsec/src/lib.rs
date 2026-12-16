@@ -5658,14 +5658,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Evaluate ordinary phase-five rules without finalizing logging.
     ///
     /// This opt-in call may be repeated before [`process_logging`](Self::process_logging).
-    /// It runs the same phase-five evaluator against the transaction's retained,
-    /// borrowed projections and state. It does not select audit eligibility or
-    /// publish audit facts; the ordinary final call remains once-only and performs
-    /// that finalization. After finalization this method returns the typed state
-    /// error and never reopens attachments. Each invocation is reported to phase
-    /// observers. As with other execution failures, a failed evaluation poisons
-    /// subsequent execution. Rule messages and effects are produced by the real
-    /// evaluator, not synthesized.
+    /// It runs the same phase-five evaluator against the transaction's retained
+    /// borrowed request, response-header and response-body projections and current
+    /// transaction state; it does not reattach or reopen inputs. The normal
+    /// attachment boundaries remain in force (in particular, finalization closes
+    /// phase processing). This call does not select audit eligibility or publish
+    /// finalized audit facts. The ordinary final call remains once-only and
+    /// determines eligibility/facts, but does not dispatch them to a sink.
+    ///
+    /// Every invocation, including an out-of-order error, is reported to the phase
+    /// observer. A real evaluator error follows the usual transaction failure
+    /// semantics and prevents subsequent execution; calling this method again
+    /// does not clear or recover that failure. After `process_logging` has
+    /// finalized the transaction, this method returns the typed out-of-order
+    /// state error and never reopens attachments. Rule messages and effects are
+    /// produced by the ordinary evaluator, not synthesized. This Rust call
+    /// sequence does not assert parity with all native repeated-finalization
+    /// behavior.
     pub fn evaluate_logging(&mut self) -> Result<Outcome, TransactionError> {
         self.logging_call_count = self.logging_call_count.saturating_add(1);
         self.observe_phase_number(5, PhaseBoundary::Started, None);
