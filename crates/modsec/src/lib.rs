@@ -2799,8 +2799,7 @@ impl Engine {
                             value
                         };
                         let physical_ending = if let Some(origin) = source_line {
-                            origin.source.as_bytes().get(origin.bytes.end)
-                                == Some(&b'\r')
+                            origin.source.as_bytes().get(origin.bytes.end) == Some(&b'\r')
                                 && origin.source.as_bytes().get(origin.bytes.end + 1)
                                     == Some(&b'\n')
                         } else {
