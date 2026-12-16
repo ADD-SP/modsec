@@ -1,0 +1,65 @@
+RUNTIME	ModSecurity v3.0.17 (Linux)
+LOAD	7
+INPUT	three	GET	/basket?guava=green&guava=gold&guava=pink	
+RET	connection	1
+RET	uri	1
+RET	headers	1
+SNAP	three	headers
+MSG	0	889004	1	copy	0
+MSG	1	889007	1	later_zero	0
+TX	guava	0
+TX	copy	0
+RET	body	1
+SNAP	three	body
+MSG	0	889004	1	copy	0
+MSG	1	889007	1	later_zero	0
+TX	guava	0
+TX	copy	0
+RET	logging	1
+SNAP	three	logging
+MSG	0	889004	1	copy	0
+MSG	1	889007	1	later_zero	0
+TX	guava	0
+TX	copy	0
+INPUT	fresh_miss	GET	/basket?peach=gold	
+RET	connection	1
+RET	uri	1
+RET	headers	1
+SNAP	fresh_miss	headers
+MSG	0	889004	1	copy	0
+MSG	1	889007	1	later_zero	0
+TX	guava	0
+TX	copy	0
+RET	body	1
+SNAP	fresh_miss	body
+MSG	0	889004	1	copy	0
+MSG	1	889007	1	later_zero	0
+TX	guava	0
+TX	copy	0
+RET	logging	1
+SNAP	fresh_miss	logging
+MSG	0	889004	1	copy	0
+MSG	1	889007	1	later_zero	0
+TX	guava	0
+TX	copy	0
+INPUT	fresh_three	GET	/basket?guava=green&guava=gold&guava=pink	
+RET	connection	1
+RET	uri	1
+RET	headers	1
+SNAP	fresh_three	headers
+MSG	0	889004	1	copy	0
+MSG	1	889007	1	later_zero	0
+TX	guava	0
+TX	copy	0
+RET	body	1
+SNAP	fresh_three	body
+MSG	0	889004	1	copy	0
+MSG	1	889007	1	later_zero	0
+TX	guava	0
+TX	copy	0
+RET	logging	1
+SNAP	fresh_three	logging
+MSG	0	889004	1	copy	0
+MSG	1	889007	1	later_zero	0
+TX	guava	0
+TX	copy	0

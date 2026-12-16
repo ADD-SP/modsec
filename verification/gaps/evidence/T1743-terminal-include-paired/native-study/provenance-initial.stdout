@@ -1,0 +1,7 @@
+Official archive path: /opt/modsecurity-v3.0.17.tar.gz
+Official archive SHA256: f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50
+Unmodified source/header/parser files matching release archive: 1455
+Native library SHA256: /usr/local/lib/libmodsecurity.so.3.0.17 e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0
+Native library SHA256: /opt/modsecurity-3.0.17/src/.libs/libmodsecurity.so.3.0.17 e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0
+LICENSE c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4
+SECURITY.md 9d09006024fce45fbbba99af30706621909747b651137028d069c5515673b17e

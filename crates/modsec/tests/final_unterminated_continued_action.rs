@@ -194,7 +194,7 @@ fn continued_terminal_message_remains_eligible_at_included_file_eof() {
     assert_eq!(matched.messages().len(), 1);
     assert_eq!(
         matched.messages()[0].message.as_deref(),
-        Some("quince-8!#2\"")
+        Some("quince-8!#2\"\n")
     );
 
     let malformed = fixture.0.join("malformed.conf");
@@ -406,4 +406,65 @@ fn terminal_message_recovery_does_not_apply_with_a_final_newline_or_following_ru
             .collect::<Vec<_>>(),
         [Some("pear")]
     );
+}
+
+#[test]
+fn included_terminal_label_uses_parent_physical_line_ending() {
+    let fixture = Fixture::new();
+    let child = fixture.0.join("fruit.conf");
+    let root = fixture.0.join("root.conf");
+    let child_text = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n \"@streq GET\" \"id:91305,phase:1,pass,log,msg:'bilberry-7!\"";
+    fs::write(&child, child_text.as_bytes()).unwrap();
+
+    for ending in ["", "\n", "\r\n"] {
+        fs::write(&root, format!("Include {}{ending}", child.display())).unwrap();
+        let rules = Engine
+            .load_file(&root)
+            .expect("included terminal label loads");
+        let mut hit = rules.transaction(Request::new("GET"));
+        assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+        let expected = format!("bilberry-7!\"{ending}");
+        assert_eq!(hit.messages().len(), 1);
+        assert_eq!(
+            hit.messages()[0].message.as_deref(),
+            Some(expected.as_str())
+        );
+        let mut miss = rules.transaction(Request::new("POST"));
+        assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+        assert!(miss.messages().is_empty());
+    }
+}
+
+#[test]
+fn included_terminal_label_accumulates_child_and_parent_endings() {
+    let fixture = Fixture::new();
+    let child = fixture.0.join("fruit.conf");
+    let root = fixture.0.join("root.conf");
+    let rule = "SecRule REQUEST_METHOD \\
+ \"@streq PUT\" \"id:98103,phase:1,pass,log,setvar:tx.late=medlar,msg:'elderberry-42!\"";
+    for child_ending in ["", "\n", "\r\n"] {
+        fs::write(&child, format!("{rule}{child_ending}").as_bytes()).unwrap();
+        for parent_ending in ["", "\n", "\r\n"] {
+            fs::write(
+                &root,
+                format!(
+                    "SecRuleEngine On\nInclude {}{parent_ending}",
+                    child.display()
+                ),
+            )
+            .unwrap();
+            let rules = Engine
+                .load_file(&root)
+                .expect("terminal included rule loads");
+            let mut hit = rules.transaction(Request::new("PUT"));
+            assert_eq!(hit.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(
+                hit.messages()[0].message.as_deref(),
+                Some(format!("elderberry-42!\"{child_ending}{parent_ending}").as_str())
+            );
+            let mut miss = rules.transaction(Request::new("POST"));
+            assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+            assert!(miss.messages().is_empty());
+        }
+    }
 }

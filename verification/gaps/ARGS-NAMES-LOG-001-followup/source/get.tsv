@@ -1,0 +1,3 @@
+three	GET	/basket?guava=green&guava=gold&guava=pink	
+fresh_miss	GET	/basket?peach=gold	
+fresh_three	GET	/basket?guava=green&guava=gold&guava=pink	

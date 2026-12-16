@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/t1743-native-study/provenance.py", line 31, in <module>
+    assert source.is_file() and p.read_bytes() == source.read_bytes(), p
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: /usr/local/include/modsecurity/reading_logs_via_rule_message.h

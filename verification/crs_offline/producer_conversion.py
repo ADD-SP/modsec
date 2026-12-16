@@ -24,6 +24,46 @@ def _identity(value: dict[str, Any], stage: int, producer: str) -> dict[str, Any
     return {**value, "stage_ordinal": stage, "producer": producer}
 
 
+def bind_load_observations(rows: list[dict[str, Any]], observations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Attach caller-measured load/startup facts by explicit source stage position.
+
+    This is a binding operation, not a producer attestation.  In particular a
+    Rust LOAD/STAGE transcript does not measure startup state or registration.
+    """
+    if not isinstance(observations, list):
+        raise ValueError("load observations must be an explicit list")
+    by_position: dict[tuple[Any, ...], dict[str, Any]] = {}
+    for item in observations:
+        if not isinstance(item, dict):
+            raise ValueError("malformed load observation")
+        key = tuple(item.get(k) for k in ("path", "sha256", "ordinal", "stage_ordinal", "producer"))
+        if key in by_position or not isinstance(key[0], str) or not key[0] or not isinstance(key[1], str) or len(key[1]) != 64 or any(c not in "0123456789abcdef" for c in key[1]) or type(key[2]) is not int or key[2] < 0 or type(key[3]) is not int or key[3] < 0 or key[4] not in {"native", "rust"}:
+            raise ValueError("duplicate or invalid load observation position")
+        if not isinstance(item.get("load_instance"), str) or not item["load_instance"] or not isinstance(item.get("profile_identity"), dict) or not isinstance(item.get("startup_observations"), list) or not item["startup_observations"]:
+            raise ValueError("load observation lacks explicit identity or startup facts")
+        if item["producer"] == "native" and not isinstance(item.get("registration_observation"), list):
+            raise ValueError("native registration observation is required")
+        by_position[key] = item
+    output = []
+    seen = set()
+    for row in rows:
+        key = tuple(row.get(k) for k in ("path", "sha256", "ordinal", "stage_ordinal", "producer"))
+        item = by_position.get(key)
+        if item is None or key in seen:
+            raise ValueError("missing or duplicated externally bound load observation")
+        if row.get("startup_observations") is not None and row["startup_observations"] != item["startup_observations"]:
+            raise ValueError("supplied startup observation conflicts with transcript observation")
+        seen.add(key)
+        output.append({**row, "startup_observations": item["startup_observations"],
+                       "transaction_association": {"load_instance": item["load_instance"],
+                           "profile_identity": item["profile_identity"],
+                           "startup_observations": item["startup_observations"]},
+                       **({"registration_observation": item["registration_observation"]} if item["producer"] == "native" else {})})
+    if seen != set(by_position):
+        raise ValueError("unmatched externally bound load observation")
+    return output
+
+
 def discover_source(inventory: dict[str, Any], path: str, ordinal: int) -> dict[str, Any]:
     """Resolve a producer's caller-known path/ordinal to inventory's exact digest."""
     matches = []

@@ -181,6 +181,234 @@ fn lower_case_rule_logdata_assignment_aliases_project_declared_value() {
 }
 
 #[test]
+fn mixed_ascii_rule_family_case_projects_lowercase_logdata_for_targets_and_assignments() {
+    // Family matching is ASCII-insensitive, while the member remains exact.
+    // Dot and colon macro spellings must select the ordinary SecRule's own
+    // projected logdata; assignment variants read it at the same action point.
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:979801,phase:1,pass,nolog,logdata:'fruit=%{TX.fruit}',setvar:TX.dot=%{rUlE.logdata}\"\n",
+            "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:979803,phase:1,pass,nolog,logdata:'fruit=%{TX.fruit}',setvar:TX.colon=%{RuLe:logdata}\"\n",
+            "SecRule &TX:dot \"@eq 1\" \"id:979804,phase:1,pass,log,msg:'dot-present'\"\n",
+            "SecRule TX:dot \"@streq fruit=pear\" \"id:979805,phase:1,pass,log,msg:'dot-value'\"\n",
+            "SecRule &TX:colon \"@eq 1\" \"id:979806,phase:1,pass,log,msg:'colon-present'\"\n",
+            "SecRule TX:colon \"@streq fruit=pear\" \"id:979807,phase:1,pass,log,msg:'colon-value'\"\n",
+            "SecRule &TX:empty \"@eq 1\" \"id:979808,phase:1,pass,log,msg:'uppercase-member-present'\"\n",
+            "SecRule TX:empty \"@rx ^$\" \"id:979809,phase:1,pass,log,msg:'uppercase-member-empty'\"\n",
+            "SecRule &TX:mixed \"@eq 1\" \"id:979810,phase:1,pass,log,msg:'mixed-member-present'\"\n",
+            "SecRule TX:mixed \"@rx ^$\" \"id:979811,phase:1,pass,log,msg:'mixed-member-empty'\"\n",
+            "SecAction \"id:979812,phase:1,pass,nolog,setvar:TX.empty=%{rUlE.LOGDATA},setvar:TX.mixed=%{RULE.logData}\"\n",
+        ))
+        .unwrap();
+
+    for (fruit, expected) in [
+        (
+            Some(b"pear".as_slice()),
+            &[979804, 979805, 979806, 979807][..],
+        ),
+        (Some(b"plum".as_slice()), &[979804, 979806][..]),
+        (None, &[979804, 979806][..]),
+    ] {
+        let mut tx = rules.transaction(Request::new("PATCH"));
+        if let Some(fruit) = fruit {
+            tx.tx_set("fruit", fruit).unwrap();
+        }
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let ids: Vec<_> = tx
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect();
+        assert_eq!(ids, expected);
+        let projected = fruit.map_or(b"fruit=".as_slice(), |value| {
+            if value == b"pear" {
+                b"fruit=pear"
+            } else {
+                b"fruit=plum"
+            }
+        });
+        assert_eq!(tx.tx_get("dot").unwrap(), Some(projected));
+        assert_eq!(tx.tx_get("colon").unwrap(), Some(projected));
+        assert_eq!(tx.tx_get("empty").unwrap(), Some(b"".as_slice()));
+        assert_eq!(tx.tx_get("mixed").unwrap(), Some(b"".as_slice()));
+    }
+}
+
+#[test]
+fn public_native_979801_979803_dot_and_colon_fixtures_match_across_transactions() {
+    use modsec::Header;
+
+    let fixtures = [
+        include_str!("../../../verification/gaps/evidence/T1802/fixtures/original-dot.conf"),
+        include_str!("../../../verification/gaps/evidence/T1802/fixtures/original-colon.conf"),
+    ];
+    let inputs = include_str!("../../../verification/gaps/evidence/T1802/fixtures/inputs.tsv");
+    for fixture in fixtures {
+        let rules = Engine.load(fixture).unwrap();
+        for row in inputs.lines() {
+            let mut fields = row.split('\t');
+            let _label = fields.next().unwrap();
+            let method = fields.next().unwrap();
+            let uri = fields.next().unwrap();
+            let fruit = fields.next().unwrap();
+            let expected: &[u64] = if method == "PUT" {
+                &[979801, 979803]
+            } else {
+                &[]
+            };
+            let headers = [
+                Header {
+                    name: b"Host",
+                    value: b"fruit.invalid",
+                },
+                Header {
+                    name: b"X-Fruit",
+                    value: fruit.as_bytes(),
+                },
+            ];
+            let response_headers = [Header {
+                name: b"Content-Type",
+                value: b"text/plain",
+            }];
+            let mut tx = rules.transaction(
+                Request::with_uri(method.as_bytes(), uri.as_bytes())
+                    .with_headers(&headers)
+                    .with_response_headers(&response_headers),
+            );
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.tx_get("copy").unwrap().is_some(), method == "PUT");
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+            let ids: Vec<_> = tx
+                .messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect();
+            assert_eq!(ids, expected);
+            if method == "PUT" {
+                assert_eq!(tx.tx_get("copy").unwrap(), Some(b"tamarind".as_slice()));
+                assert_eq!(tx.messages()[0].logdata.as_deref(), Some("tamarind"));
+                assert_eq!(tx.messages()[1].logdata.as_deref(), Some("tamarind"));
+            } else {
+                assert_eq!(tx.tx_get("copy").unwrap(), None);
+                assert!(tx.messages().is_empty());
+            }
+        }
+    }
+}
+
+#[test]
+fn rule_logdata_projection_covers_ascii_family_member_delimiter_and_state_matrix() {
+    let mut families = Vec::new();
+    for casing in 0..16 {
+        let family: String = "RULE"
+            .chars()
+            .enumerate()
+            .map(|(index, character)| {
+                if casing & (1 << index) == 0 {
+                    character.to_ascii_lowercase()
+                } else {
+                    character
+                }
+            })
+            .collect();
+        families.push(family);
+    }
+
+    let mut cases = 0;
+    for family in &families {
+        for separator in [".", ":"] {
+            for member in ["logdata", "LOGDATA", "LogData", "unknown"] {
+                for source_kind in ["rule", "action"] {
+                    for initial in ["missing", "empty", "present"] {
+                        let mut config = String::from("SecRuleEngine On\n");
+                        if initial == "empty" {
+                            config.push_str(
+                                "SecAction \"id:981001,phase:1,pass,nolog,setvar:TX.fruit=%{TX.absent}\"\n",
+                            );
+                        } else if initial == "present" {
+                            config.push_str(
+                                "SecAction \"id:981001,phase:1,pass,nolog,setvar:TX.fruit=tamarind\"\n",
+                            );
+                        }
+                        let source = if source_kind == "rule" {
+                            "SecRule REQUEST_METHOD \"@streq PUT\""
+                        } else {
+                            "SecAction"
+                        };
+                        config.push_str(&format!(
+                            "{source} \"id:981010,phase:1,pass,log,msg:'rambutan',logdata:'crate-%{{TX.fruit}}',setvar:TX.copy=%{{{family}{separator}{member}}},setvar:TX.fruit=salak,setvar:TX.follow=%{{TX.fruit}}\"\n"
+                        ));
+                        config.push_str(
+                            "SecRule TX:copy \"@streq crate-tamarind\" \"id:981020,phase:2,pass,log,msg:'later-read'\"\n",
+                        );
+                        let rules = Engine.load(&config).unwrap_or_else(|error| {
+                            panic!("fixture should load ({family}{separator}{member}, {source_kind}, {initial}): {error}")
+                        });
+                        for method in ["PUT", "GET", "PUT"] {
+                            let mut tx = rules
+                                .transaction(Request::with_uri(method.as_bytes(), b"/orchard"));
+                            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                            let matched = source_kind == "action" || method == "PUT";
+                            let expected_copy = if !matched {
+                                None
+                            } else if source_kind == "rule" && member == "logdata" {
+                                Some(if initial == "present" {
+                                    b"crate-tamarind".as_slice()
+                                } else {
+                                    b"crate-".as_slice()
+                                })
+                            } else {
+                                Some(b"".as_slice())
+                            };
+                            assert_eq!(
+                                tx.tx_get("copy").unwrap(),
+                                expected_copy,
+                                "{family}{separator}{member}, {source_kind}, {initial}, {method}"
+                            );
+                            if matched {
+                                assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"salak".as_slice()));
+                                assert_eq!(tx.tx_get("follow").unwrap(), Some(b"salak".as_slice()));
+                                assert_eq!(
+                                    tx.messages()[0].logdata.as_deref(),
+                                    Some("crate-salak")
+                                );
+                            } else {
+                                assert_eq!(
+                                    tx.tx_get("fruit").unwrap(),
+                                    match initial {
+                                        "present" => Some(b"tamarind".as_slice()),
+                                        "empty" => Some(b"".as_slice()),
+                                        _ => None,
+                                    }
+                                );
+                                assert!(tx.messages().is_empty());
+                            }
+                            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+                            assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+                            assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+                            assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+                            let later_read = tx
+                                .messages()
+                                .iter()
+                                .any(|message| message.rule_id == 981020);
+                            assert_eq!(
+                                later_read,
+                                expected_copy == Some(b"crate-tamarind".as_slice())
+                            );
+                        }
+                        cases += 1;
+                    }
+                }
+            }
+        }
+    }
+    assert_eq!(cases, 768);
+}
+
+#[test]
 fn secaction_missing_match_logdata_assignment_continues() {
     // The public v3.0.17 paired fixture shows this SecAction has no match
     // context, but still expands MATCHED_VAR to empty and executes setvar.
@@ -321,7 +549,14 @@ fn retained_logdata_rule_member_family_is_case_and_delimiter_insensitive() {
 
 #[test]
 fn retained_logdata_rejects_unknown_families_and_empty_rule_selectors_at_load() {
-    for macro_text in ["%{REQUEST_BASENMAE}", "%{RULE:}", "%{RULE.}"] {
+    for macro_text in [
+        "%{REQUEST_BASENMAE}",
+        "%{RULE:}",
+        "%{RULE.}",
+        "%{ORCHARD.logdata}",
+        "%{ORCHARD:logdata}",
+        "%{orchard}",
+    ] {
         let rule = format!(
             "SecRuleEngine On\nSecAction \"id:975960,phase:1,pass,log,msg:'fruit',logdata:'{macro_text}'\"\n"
         );
