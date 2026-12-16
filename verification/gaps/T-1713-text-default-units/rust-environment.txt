@@ -1,0 +1,5 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+configuration: RUSTFLAGS=-D warnings; cargo build --locked --offline -p modsec --example fruit_measure; separate /tmp/fruit-target-old and /tmp/fruit-target-new
+old lock 3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/fruit-rust-old/Cargo.lock
+new lock 3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/fruit-rust-new/Cargo.lock

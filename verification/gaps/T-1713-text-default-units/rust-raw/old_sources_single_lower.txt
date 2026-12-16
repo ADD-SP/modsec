@@ -1,0 +1,63 @@
+INPUT path=fixtures/engine.conf origin=fruit-unit.conf bytes=17
+INPUT path=fixtures/before.conf origin=fruit-unit.conf bytes=7000
+INPUT path=fixtures/lower.conf origin=fruit-unit.conf bytes=48
+INPUT path=fixtures/between.conf origin=fruit-unit.conf bytes=7048
+INPUT path=fixtures/after.conf origin=fruit-unit.conf bytes=6952
+LOAD accepted
+TX 0 uri=/fruit?fruit=%20PEAR%20 method=PEAR version=1.1
+CONNECTION Ok(Continue)
+HOST id=710002 msg="before:REQUEST_METHOD:default:pear" data="pear"
+HOST id=710013 msg="before:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=710032 msg="before:ARGS:fruit:default: pear " data=" pear "
+HOST id=710043 msg="before:ARGS:fruit:reset: PEAR " data=" PEAR "
+HOST id=720002 msg="between:REQUEST_METHOD:default:pear" data="pear"
+HOST id=720013 msg="between:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=720032 msg="between:ARGS:fruit:default: pear " data=" pear "
+HOST id=720043 msg="between:ARGS:fruit:reset: PEAR " data=" PEAR "
+HOST id=730002 msg="after:REQUEST_METHOD:default:pear" data="pear"
+HOST id=730013 msg="after:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=730032 msg="after:ARGS:fruit:default: pear " data=" pear "
+HOST id=730043 msg="after:ARGS:fruit:reset: PEAR " data=" PEAR "
+HEADERS Ok(Continue) retained=12 host=12
+RETAINED id=710002 msg="before:REQUEST_METHOD:default:pear" data="pear"
+RETAINED id=710013 msg="before:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=710032 msg="before:ARGS:fruit:default: pear " data=" pear "
+RETAINED id=710043 msg="before:ARGS:fruit:reset: PEAR " data=" PEAR "
+RETAINED id=720002 msg="between:REQUEST_METHOD:default:pear" data="pear"
+RETAINED id=720013 msg="between:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=720032 msg="between:ARGS:fruit:default: pear " data=" pear "
+RETAINED id=720043 msg="between:ARGS:fruit:reset: PEAR " data=" PEAR "
+RETAINED id=730002 msg="after:REQUEST_METHOD:default:pear" data="pear"
+RETAINED id=730013 msg="after:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=730032 msg="after:ARGS:fruit:default: pear " data=" pear "
+RETAINED id=730043 msg="after:ARGS:fruit:reset: PEAR " data=" PEAR "
+TX 1 uri=/fruit?fruit=PLUM method=PLUM version=1.1
+CONNECTION Ok(Continue)
+HEADERS Ok(Continue) retained=0 host=0
+TX 2 uri=/fruit?fruit=%20PEAR%20 method=PEAR version=1.1
+CONNECTION Ok(Continue)
+HOST id=710002 msg="before:REQUEST_METHOD:default:pear" data="pear"
+HOST id=710013 msg="before:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=710032 msg="before:ARGS:fruit:default: pear " data=" pear "
+HOST id=710043 msg="before:ARGS:fruit:reset: PEAR " data=" PEAR "
+HOST id=720002 msg="between:REQUEST_METHOD:default:pear" data="pear"
+HOST id=720013 msg="between:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=720032 msg="between:ARGS:fruit:default: pear " data=" pear "
+HOST id=720043 msg="between:ARGS:fruit:reset: PEAR " data=" PEAR "
+HOST id=730002 msg="after:REQUEST_METHOD:default:pear" data="pear"
+HOST id=730013 msg="after:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=730032 msg="after:ARGS:fruit:default: pear " data=" pear "
+HOST id=730043 msg="after:ARGS:fruit:reset: PEAR " data=" PEAR "
+HEADERS Ok(Continue) retained=12 host=12
+RETAINED id=710002 msg="before:REQUEST_METHOD:default:pear" data="pear"
+RETAINED id=710013 msg="before:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=710032 msg="before:ARGS:fruit:default: pear " data=" pear "
+RETAINED id=710043 msg="before:ARGS:fruit:reset: PEAR " data=" PEAR "
+RETAINED id=720002 msg="between:REQUEST_METHOD:default:pear" data="pear"
+RETAINED id=720013 msg="between:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=720032 msg="between:ARGS:fruit:default: pear " data=" pear "
+RETAINED id=720043 msg="between:ARGS:fruit:reset: PEAR " data=" PEAR "
+RETAINED id=730002 msg="after:REQUEST_METHOD:default:pear" data="pear"
+RETAINED id=730013 msg="after:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=730032 msg="after:ARGS:fruit:default: pear " data=" pear "
+RETAINED id=730043 msg="after:ARGS:fruit:reset: PEAR " data=" PEAR "

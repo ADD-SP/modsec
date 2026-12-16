@@ -1,0 +1,2 @@
+NATIVE ModSecurity v3.0.17 (Linux)
+LOAD path=fixtures/combined_lower_lower.conf origin=fixtures/combined_lower_lower.conf bytes=21689 result=-1 error="Rules error. File: fixtures/combined_lower_lower.conf. Line: 98. Column: 174. SecDefaultActions can only be placed once per phase and configuration context. Phase 1 was informed already. "

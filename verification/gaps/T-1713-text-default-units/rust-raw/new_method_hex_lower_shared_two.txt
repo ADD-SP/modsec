@@ -1,0 +1,3 @@
+INPUT path=fixtures/hex_lower_unit1.conf origin=fruit-unit.conf bytes=14113
+INPUT path=fixtures/hex_lower_unit2.conf origin=fruit-unit.conf bytes=7000
+LOAD rejected debug=RuleAt { path: "fruit-unit.conf", source: LoadError { line: 26, message: "composition accepts only ordinary REQUEST_METHOD or named ARGS_GET rules", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=fruit-unit.conf: line 26: composition accepts only ordinary REQUEST_METHOD or named ARGS_GET rules

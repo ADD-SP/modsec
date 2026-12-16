@@ -1,0 +1,7 @@
+INPUT path=fixtures/engine.conf origin=fixtures/engine.conf bytes=17
+INPUT path=fixtures/before.conf origin=fixtures/before.conf bytes=7192
+INPUT path=fixtures/hex.conf origin=fixtures/hex.conf bytes=48
+INPUT path=fixtures/between.conf origin=fixtures/between.conf bytes=7240
+INPUT path=fixtures/lower.conf origin=fixtures/lower.conf bytes=48
+INPUT path=fixtures/after.conf origin=fixtures/after.conf bytes=7144
+LOAD rejected debug=RuleAt { path: "fixtures/hex.conf", source: LoadError { line: 1, message: "composed defaults support only phase:1, pass, log, and lowercase/trim transformations", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } } display=fixtures/hex.conf: line 1: composed defaults support only phase:1, pass, log, and lowercase/trim transformations

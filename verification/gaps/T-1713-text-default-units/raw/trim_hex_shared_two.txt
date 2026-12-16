@@ -1,0 +1,63 @@
+NATIVE ModSecurity v3.0.17 (Linux)
+LOAD path=fixtures/trim_hex_unit1.conf origin=fruit-unit.conf bytes=14108 result=96 error=""
+LOAD path=fixtures/trim_hex_unit2.conf origin=fruit-unit.conf bytes=7000 result=48 error=""
+TX 0 uri=/fruit?fruit=%20PEAR%20 method=PEAR version=1.1
+CONNECTION 1
+URI 1
+HOST id=710003 msg="before:REQUEST_METHOD:default:50454152" data="50454152"
+HOST id=710013 msg="before:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=710027 msg="before:ARGS:fruit:default:50454152" data="50454152"
+HOST id=710043 msg="before:ARGS:fruit:reset: PEAR " data=" PEAR "
+HOST id=720003 msg="between:REQUEST_METHOD:default:50454152" data="50454152"
+HOST id=720013 msg="between:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=720027 msg="between:ARGS:fruit:default:50454152" data="50454152"
+HOST id=720043 msg="between:ARGS:fruit:reset: PEAR " data=" PEAR "
+HOST id=730003 msg="after:REQUEST_METHOD:default:50454152" data="50454152"
+HOST id=730013 msg="after:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=730027 msg="after:ARGS:fruit:default:50454152" data="50454152"
+HOST id=730043 msg="after:ARGS:fruit:reset: PEAR " data=" PEAR "
+HEADERS 1 retained=12 host=12
+RETAINED id=710003 msg="before:REQUEST_METHOD:default:50454152" data="50454152"
+RETAINED id=710013 msg="before:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=710027 msg="before:ARGS:fruit:default:50454152" data="50454152"
+RETAINED id=710043 msg="before:ARGS:fruit:reset: PEAR " data=" PEAR "
+RETAINED id=720003 msg="between:REQUEST_METHOD:default:50454152" data="50454152"
+RETAINED id=720013 msg="between:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=720027 msg="between:ARGS:fruit:default:50454152" data="50454152"
+RETAINED id=720043 msg="between:ARGS:fruit:reset: PEAR " data=" PEAR "
+RETAINED id=730003 msg="after:REQUEST_METHOD:default:50454152" data="50454152"
+RETAINED id=730013 msg="after:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=730027 msg="after:ARGS:fruit:default:50454152" data="50454152"
+RETAINED id=730043 msg="after:ARGS:fruit:reset: PEAR " data=" PEAR "
+TX 1 uri=/fruit?fruit=PLUM method=PLUM version=1.1
+CONNECTION 1
+URI 1
+HEADERS 1 retained=0 host=0
+TX 2 uri=/fruit?fruit=%20PEAR%20 method=PEAR version=1.1
+CONNECTION 1
+URI 1
+HOST id=710003 msg="before:REQUEST_METHOD:default:50454152" data="50454152"
+HOST id=710013 msg="before:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=710027 msg="before:ARGS:fruit:default:50454152" data="50454152"
+HOST id=710043 msg="before:ARGS:fruit:reset: PEAR " data=" PEAR "
+HOST id=720003 msg="between:REQUEST_METHOD:default:50454152" data="50454152"
+HOST id=720013 msg="between:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=720027 msg="between:ARGS:fruit:default:50454152" data="50454152"
+HOST id=720043 msg="between:ARGS:fruit:reset: PEAR " data=" PEAR "
+HOST id=730003 msg="after:REQUEST_METHOD:default:50454152" data="50454152"
+HOST id=730013 msg="after:REQUEST_METHOD:reset:PEAR" data="PEAR"
+HOST id=730027 msg="after:ARGS:fruit:default:50454152" data="50454152"
+HOST id=730043 msg="after:ARGS:fruit:reset: PEAR " data=" PEAR "
+HEADERS 1 retained=12 host=12
+RETAINED id=710003 msg="before:REQUEST_METHOD:default:50454152" data="50454152"
+RETAINED id=710013 msg="before:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=710027 msg="before:ARGS:fruit:default:50454152" data="50454152"
+RETAINED id=710043 msg="before:ARGS:fruit:reset: PEAR " data=" PEAR "
+RETAINED id=720003 msg="between:REQUEST_METHOD:default:50454152" data="50454152"
+RETAINED id=720013 msg="between:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=720027 msg="between:ARGS:fruit:default:50454152" data="50454152"
+RETAINED id=720043 msg="between:ARGS:fruit:reset: PEAR " data=" PEAR "
+RETAINED id=730003 msg="after:REQUEST_METHOD:default:50454152" data="50454152"
+RETAINED id=730013 msg="after:REQUEST_METHOD:reset:PEAR" data="PEAR"
+RETAINED id=730027 msg="after:ARGS:fruit:default:50454152" data="50454152"
+RETAINED id=730043 msg="after:ARGS:fruit:reset: PEAR " data=" PEAR "

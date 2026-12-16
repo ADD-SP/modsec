@@ -1,0 +1,28 @@
+. new composed rejected 61
+. new load accepted 4
+. new load rejected 57
+. new method rejected 61
+. new sources accepted 4
+. new sources rejected 57
+. old load accepted 4
+. old load rejected 57
+. old method rejected 61
+. old sources accepted 4
+. old sources rejected 57
+get-scope new composed accepted 15
+get-scope new composed rejected 46
+get-scope new load accepted 4
+get-scope new load rejected 57
+get-scope new method accepted 3
+get-scope new method rejected 58
+get-scope new sources accepted 4
+get-scope new sources rejected 57
+get-scope old load accepted 4
+get-scope old load rejected 57
+get-scope old method accepted 3
+get-scope old method rejected 58
+get-scope old sources accepted 4
+get-scope old sources rejected 57
+Rust accepted mismatches 0
+
+PASS 854 Rust loads; every accepted Rust case has equal ordered native host/retained ID/message/data and hit/miss/fresh outcomes. Explicit load rejections are tabulated, not compatibility passes.
