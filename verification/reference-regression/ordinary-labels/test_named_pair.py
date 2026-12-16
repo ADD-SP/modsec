@@ -16,10 +16,12 @@ class CoordinatorValidation(unittest.TestCase):
     def test_native_call_ledger_requires_real_ordered_records_and_retains_position(self):
         valid = ("READ binding=ordinary-labels/explicit-named-kat bytes=286 "
                  f"bytes_hex={coordinator.EXPECTED.hex()}\n")
+        # The public v3.0.17 methods used by this KAT return true (1), including
+        # processConnection, processURI, addRequestHeader and processRequestHeaders.
         calls = [("post", stage, code) for stage, code in
-                 (("connection", 0), ("uri", 0), ("header", 0), ("request_headers", 1))]
+                 (("connection", 1), ("uri", 1), ("header", 1), ("request_headers", 1))]
         calls += [("fresh_get", stage, code) for stage, code in
-                  (("connection", 0), ("uri", 0), ("request_headers", 1))]
+                  (("connection", 1), ("uri", 1), ("request_headers", 1))]
         raw = "".join(f"CALL transaction={tx} stage={stage} state=called return_code={code}\n"
                       for tx, stage, code in calls)
         raw += ("KAT method=POST expected_outcome=Continue phase_return=1 host_effect=continue messages=1 id=6501 msg=fruit method data=method-data tags=fruit:synthetic,fruit:ordered\n"
@@ -29,7 +31,7 @@ class CoordinatorValidation(unittest.TestCase):
         record = observation.stage_record("native", {"suite": "kat"})
         ledger = record["observation"]["lifecycle_calls"]
         self.assertEqual([item["source_index"] for item in ledger], list(range(7)))
-        self.assertEqual([item["return_code"] for item in ledger], [0, 0, 0, 1, 0, 0, 1])
+        self.assertEqual([item["return_code"] for item in ledger], [1] * 7)
         with self.assertRaises(SystemExit):
             coordinator.parse_client("native", (valid + raw.replace("stage=uri", "stage=header", 1)).encode(),
                                      b"", 0, coordinator.EXPECTED_SHA256, 286)
