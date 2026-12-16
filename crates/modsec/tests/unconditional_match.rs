@@ -78,3 +78,25 @@ fn negated_unconditional_match_requires_a_resolved_candidate() {
         );
     }
 }
+
+#[test]
+fn no_match_is_a_supported_constant_false_operator() {
+    let request = Request::with_uri(b"GET", b"/").with_headers(&[Header {
+        name: b"X-Fruit",
+        value: b"pear",
+    }]);
+    for (operator, expected) in [
+        ("@noMatch", Outcome::Continue),
+        (
+            "!@NoMaTcH anything",
+            Outcome::Deny {
+                status: 403,
+                rule_id: 906,
+            },
+        ),
+    ] {
+        let rules = Engine.load(&format!("SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"{operator}\" \"id:906,phase:1,deny,status:403\"\n")).unwrap();
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), expected);
+    }
+}

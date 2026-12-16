@@ -404,6 +404,7 @@ pub(super) fn request_headers(
                                         .try_evaluate(candidate, operator_parameter)
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => false,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -487,6 +488,7 @@ pub(super) fn request_headers(
                                 let candidate = transformed.as_ref();
                                 let matched = match operator {
                                     MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => false,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -563,6 +565,7 @@ pub(super) fn request_headers(
                                         .try_evaluate(candidate, operator_parameter)
                                         .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                     MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => false,
                                     MethodOperator::String(op) => {
                                         op.evaluate(candidate, operator_parameter)
                                     }
@@ -898,6 +901,7 @@ pub(super) fn request_headers(
                                             .try_evaluate(candidate, operator_parameter)
                                             .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
                                         MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => false,
                                         MethodOperator::String(op) => {
                                             op.evaluate(candidate, operator_parameter)
                                         }
@@ -1055,8 +1059,10 @@ pub(super) fn request_headers(
                     }
                     let yes = if matches!(operator, MethodOperator::Phrase(_)) {
                         crate::operators::negate(any, *negated)
-                    } else if matches!(operator, MethodOperator::UnconditionalMatch)
-                        && !has_candidate
+                    } else if matches!(
+                        operator,
+                        MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                    ) && !has_candidate
                     {
                         false
                     } else {
@@ -1119,6 +1125,7 @@ pub(super) fn request_headers(
                                         crate::extension::OperatorFailure::into_transaction_error,
                                     )?,
                                     MethodOperator::UnconditionalMatch => true,
+                                    MethodOperator::NoMatch => false,
                                     MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                     MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -1225,6 +1232,7 @@ pub(super) fn request_headers(
                                     .evaluate(subject, &rhs)
                                     .map_err(crate::TransactionError::Operator)?,
                                 MethodOperator::UnconditionalMatch => true,
+                                MethodOperator::NoMatch => false,
                                 MethodOperator::String(op) => op.evaluate(subject, &rhs),
                                 MethodOperator::Numeric(op) => op.evaluate(subject, &rhs),
                                 MethodOperator::Phrase(matcher) => matcher.is_match(subject),
@@ -1256,8 +1264,10 @@ pub(super) fn request_headers(
                             }
                         }
                     }
-                    let yes = if matches!(operator, MethodOperator::UnconditionalMatch)
-                        && !has_candidate
+                    let yes = if matches!(
+                        operator,
+                        MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                    ) && !has_candidate
                     {
                         false
                     } else {
@@ -1407,6 +1417,7 @@ pub(super) fn request_headers(
                                 .evaluate(value, &rhs)
                                 .map_err(crate::TransactionError::Operator)?,
                             MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => false,
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                             MethodOperator::Phrase(matcher) => matcher.is_match(value),
@@ -1430,8 +1441,10 @@ pub(super) fn request_headers(
                             .is_some(),
                         },
                     };
-                    let yes = if matches!(operator, MethodOperator::UnconditionalMatch)
-                        && value.is_none()
+                    let yes = if matches!(
+                        operator,
+                        MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                    ) && value.is_none()
                     {
                         false
                     } else {
@@ -1467,6 +1480,7 @@ pub(super) fn request_headers(
                                 .evaluate(value, &rhs)
                                 .map_err(crate::TransactionError::Operator)?,
                             MethodOperator::UnconditionalMatch => true,
+                            MethodOperator::NoMatch => false,
                             MethodOperator::String(op) => op.evaluate(value, &rhs),
                             MethodOperator::Numeric(op) => op.evaluate(value, &rhs),
                             MethodOperator::Phrase(matcher) => matcher.is_match(value),

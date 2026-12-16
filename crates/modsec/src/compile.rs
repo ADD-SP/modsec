@@ -257,6 +257,7 @@ pub(crate) fn is_builtin_operator_name(name: &str) -> bool {
 fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
     Some(match name.to_ascii_lowercase().as_str() {
         "@unconditionalmatch" => "@unconditionalMatch",
+        "@nomatch" => "@noMatch",
         "@pm" => "@pm",
         "@pmfromfile" | "@pmf" => "@pmFromFile",
         "@rx" => "@rx",
@@ -1306,6 +1307,7 @@ pub(super) fn compile(
                 let strmatch_operator = name.eq_ignore_ascii_case("@strmatch");
                 let operator = match name {
                     "@unconditionalMatch" => MethodOperator::UnconditionalMatch,
+                    "@noMatch" => MethodOperator::NoMatch,
                     "@pm" => MethodOperator::Phrase(
                         phrase_matcher
                             .ok_or_else(|| LoadError::new(line, "invalid phrase operand"))?,
@@ -2027,6 +2029,7 @@ pub(super) fn compile(
                                 | MethodOperator::DetectSqli
                                 | MethodOperator::DetectXss
                                 | MethodOperator::UnconditionalMatch
+                                | MethodOperator::NoMatch
                                 | MethodOperator::Phrase(_)
                                 | MethodOperator::Regex { .. }
                                 | MethodOperator::Custom(_)
