@@ -10,3 +10,6 @@ mod json_args_membership;
 mod json_argument_limit;
 #[path = "arguments/keyword_case.rs"]
 mod keyword_case;
+
+#[path = "arguments/method_units.rs"]
+mod method_units;
