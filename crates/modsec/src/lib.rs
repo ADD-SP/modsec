@@ -5519,12 +5519,31 @@ impl<'s, 'r> Transaction<'s, 'r> {
             b"RESPONSE_HEADERS",
             b"RESPONSE_HEADERS_NAMES",
             b"UNIQUE_ID",
+            // These scalar request labels already have rule-engine projections;
+            // expose those same projections through the host readback API.
+            b"REQUEST_METHOD",
+            b"REQUEST_PROTOCOL",
+            b"REQUEST_URI",
+            b"REQUEST_URI_RAW",
+            b"QUERY_STRING",
         ]
         .iter()
         .any(|family| {
             upper == *family
                 || (upper.starts_with(family) && upper.get(family.len()) == Some(&b':'))
         }) {
+            return Err(TransactionReadError::UnsupportedSelector(selector.to_vec()));
+        }
+        if [
+            b"REQUEST_METHOD".as_slice(),
+            b"REQUEST_PROTOCOL",
+            b"REQUEST_URI",
+            b"REQUEST_URI_RAW",
+            b"QUERY_STRING",
+        ]
+        .iter()
+        .any(|family| upper.starts_with(family) && upper.get(family.len()) == Some(&b':'))
+        {
             return Err(TransactionReadError::UnsupportedSelector(selector.to_vec()));
         }
         let is_post = upper == b"ARGS_POST" || upper.starts_with(b"ARGS_POST:");
