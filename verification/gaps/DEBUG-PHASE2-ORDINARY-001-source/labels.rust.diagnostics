@@ -1,0 +1,12 @@
+transaction:1 phase_started:1
+transaction:1 phase_finished:1
+transaction:1 rule_evaluated:phase:2:rule:731201:matched:true
+transaction:1 rule_evaluated:phase:2:rule:731202:matched:true
+transaction:2 phase_started:1
+transaction:2 phase_finished:1
+transaction:2 rule_evaluated:phase:2:rule:731201:matched:false
+transaction:2 rule_evaluated:phase:2:rule:731202:matched:false
+transaction:3 phase_started:1
+transaction:3 phase_finished:1
+transaction:3 rule_evaluated:phase:2:rule:731201:matched:true
+transaction:3 rule_evaluated:phase:2:rule:731202:matched:true
