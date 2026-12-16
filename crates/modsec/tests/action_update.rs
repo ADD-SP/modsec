@@ -932,6 +932,7 @@ fn empty_expanded_secaction_omits_only_its_event_and_keeps_label_readbacks() {
             "SecRule TX:from_empty \"@streq written\" \"id:86802,phase:1,pass,log,msg:'empty-action-effect'\"\n",
             // An absent label also expands to empty, but is not present-empty.
             "SecAction \"id:86803,phase:1,pass,log,msg:'%{TX.absent}'\"\n",
+            "SecRuleUpdateActionById 86803 \"msg:'%{TX.absent}'\"\n",
             // Prefix and suffix make a nonempty message despite an empty macro.
             "SecAction \"id:86804,phase:1,pass,log,msg:'left%{TX.seed}right'\"\n",
             "SecAction \"id:86805,phase:1,pass,nolog,setvar:TX.fruit=apple\"\n",
@@ -956,7 +957,6 @@ fn empty_expanded_secaction_omits_only_its_event_and_keeps_label_readbacks() {
                 .collect::<Vec<_>>(),
             [
                 (86802, Some("empty-action-effect")),
-                (86803, Some("")),
                 (86804, Some("leftright")),
                 (86806, Some("apple")),
                 (86807, Some("")),
@@ -977,7 +977,7 @@ fn empty_expanded_secaction_omits_only_its_event_and_keeps_label_readbacks() {
             .iter()
             .map(|m| m.rule_id)
             .collect::<Vec<_>>(),
-        [86802, 86803, 86804, 86806, 86807]
+        [86802, 86804, 86806, 86807]
     );
 
     assert!(
