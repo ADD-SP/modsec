@@ -1,0 +1,7 @@
+native Counter({'ACCEPT': 60, 'REJECT': 18})
+before Counter({'REJECT': 46, 'ACCEPT': 32})
+Counter({'SAME': 46, 'LOAD_DIFFERENCE': 32})
+fork Counter({'REJECT': 63, 'ACCEPT': 15})
+Counter({'LOAD_DIFFERENCE': 45, 'SAME': 33})
+fixed Counter({'ACCEPT': 60, 'REJECT': 18})
+Counter({'SAME': 78})

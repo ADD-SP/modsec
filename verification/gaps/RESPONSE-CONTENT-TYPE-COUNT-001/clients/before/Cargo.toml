@@ -1,0 +1,6 @@
+[package]
+name="media-count-client"
+version="0.1.0"
+edition="2024"
+[dependencies]
+modsec={path="/tmp/t1663/roots/before/crates/modsec"}

@@ -49,6 +49,7 @@ fn is_plain_string_count_family(selector: &str) -> bool {
         "ARGS_POST_NAMES",
         "RESPONSE_HEADERS",
         "RESPONSE_HEADERS_NAMES",
+        "RESPONSE_CONTENT_TYPE",
     ]
     .iter()
     .any(|name| family.eq_ignore_ascii_case(name))
@@ -1461,6 +1462,7 @@ pub(super) fn compile(
                         "RESPONSE_HEADERS",
                         "REQUEST_HEADERS_NAMES",
                         "RESPONSE_HEADERS_NAMES",
+                        "RESPONSE_CONTENT_TYPE",
                         "REQUEST_COOKIES",
                         "MULTIPART_PART_HEADERS",
                         "MULTIPART_NAME",
@@ -1476,6 +1478,20 @@ pub(super) fn compile(
                             .iter()
                             .any(|name| selector.eq_ignore_ascii_case(name))
                 });
+                if let Some(selector) = variable.strip_prefix('&')
+                    && selector
+                        .split_once(':')
+                        .or_else(|| selector.split_once('.'))
+                        .is_some_and(|(family, _)| {
+                            family.eq_ignore_ascii_case("RESPONSE_CONTENT_TYPE")
+                        })
+                    && !selector.eq_ignore_ascii_case("RESPONSE_CONTENT_TYPE")
+                {
+                    return Err(LoadError::unsupported(
+                        line,
+                        "typed RESPONSE_CONTENT_TYPE count selectors are unsupported",
+                    ));
+                }
                 // SecRule's simple TX target accepts both public spellings.
                 // Normalize only this selector boundary; setvar expressions
                 // retain their distinct literal/dynamic parsing semantics.
@@ -2175,7 +2191,7 @@ pub(super) fn compile(
                         _ => {
                             return Err(LoadError::new(
                                 line,
-                                "request header count supports numeric and ordinary string operators",
+                                "collection count supports numeric and ordinary string operators",
                             ));
                         }
                     };
