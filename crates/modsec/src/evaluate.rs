@@ -2110,7 +2110,7 @@ pub(super) fn request_headers(
                     .logdata
                     .as_ref()
                     .map(|text| {
-                        if rule.chain {
+                        if rule.chain || !rule.logdata_variables.is_empty() {
                             return Ok(text.clone());
                         }
                         let with_body_error = text
@@ -3177,21 +3177,29 @@ pub(super) fn request_headers(
                     process_cpu_start,
                     false,
                 )?;
-                let expanded = state.expand_logdata_for_rule(
+                let expanded = expand_registered_logdata(
                     &with_duration,
-                    matched
-                        .as_ref()
-                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
-                    Some(request.method()),
+                    &rule.logdata_variables,
                     request,
-                    (
-                        global_binding,
-                        global_collection_key.as_deref().unwrap_or(""),
-                        rule.revision.as_deref(),
-                        collections,
-                        ip_collection_key.as_deref(),
-                        resource_collection_key.as_deref(),
-                    ),
+                    extension_context,
+                    |chunk| {
+                        state.expand_logdata_for_rule(
+                            chunk,
+                            matched
+                                .as_ref()
+                                .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                            Some(request.method()),
+                            request,
+                            (
+                                global_binding,
+                                global_collection_key.as_deref().unwrap_or(""),
+                                rule.revision.as_deref(),
+                                collections,
+                                ip_collection_key.as_deref(),
+                                resource_collection_key.as_deref(),
+                            ),
+                        )
+                    },
                 )?;
                 message.logdata = Some(String::from_utf8_lossy(&expanded).into_owned());
                 // Retain ordinary logdata from every phase. A later phase may
@@ -3421,6 +3429,7 @@ mod tests {
                 message: None,
                 action_update_message: None,
                 logdata: None,
+                logdata_variables: Default::default(),
                 action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
@@ -3456,6 +3465,7 @@ mod tests {
                 message: None,
                 action_update_message: None,
                 logdata: None,
+                logdata_variables: Default::default(),
                 action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
@@ -3491,6 +3501,7 @@ mod tests {
                 message: None,
                 action_update_message: None,
                 logdata: None,
+                logdata_variables: Default::default(),
                 action_update_logdata: None,
                 tags: Vec::new(),
                 version: None,
@@ -3660,6 +3671,7 @@ mod tests {
             message: None,
             action_update_message: None,
             logdata: None,
+            logdata_variables: Default::default(),
             action_update_logdata: None,
             tags: Vec::new(),
             version: None,
@@ -3824,4 +3836,51 @@ mod tests {
         ));
         assert_eq!(state.get("x").unwrap(), Some(b"".as_slice()));
     }
+}
+
+fn expand_registered_logdata(
+    input: &[u8],
+    providers: &std::collections::BTreeMap<String, std::sync::Arc<dyn crate::Variable>>,
+    request: &Request<'_>,
+    context: &crate::ExtensionContext,
+    mut native: impl FnMut(&[u8]) -> Result<Vec<u8>, StateError>,
+) -> Result<Vec<u8>, TransactionError> {
+    if providers.is_empty() {
+        return Ok(native(input)?);
+    }
+    let mut output = Vec::with_capacity(input.len());
+    let mut scan = 0;
+    let mut pending = 0;
+    while let Some(start) = input[scan..].windows(2).position(|w| w == b"%{") {
+        let start = scan + start;
+        let Some(end) = input[start + 2..].iter().position(|b| *b == b'}') else {
+            break;
+        };
+        let end = start + 2 + end;
+        let selector = &input[start + 2..end];
+        if let Some(provider) = std::str::from_utf8(selector)
+            .ok()
+            .and_then(|name| providers.get(&name.to_ascii_uppercase()))
+        {
+            output.extend(native(&input[pending..start])?);
+            let canonical = selector.to_ascii_uppercase();
+            if let Some(values) = provider
+                .try_resolve_borrowed_values_with_context(&canonical, request, context)
+                .map_err(TransactionError::Variable)?
+            {
+                if values.len() > 1 || values.iter().any(|value| value.key.is_some()) {
+                    return Err(TransactionError::Variable(crate::VariableError::new(
+                        crate::RegisteredLogdataShapeError,
+                    )));
+                }
+                if let Some(value) = values.first() {
+                    output.extend_from_slice(&value.value);
+                }
+            }
+            pending = end + 1;
+        }
+        scan = end + 1;
+    }
+    output.extend(native(&input[pending..])?);
+    Ok(output)
 }
