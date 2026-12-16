@@ -347,8 +347,9 @@ fn message_named_args_target_retains_added_candidate_metadata() {
         let rule = format!(
             "SecRule ARGS_GET:original \"@streq apple\" \"id:{id},phase:2,pass,log,t:none,tag:'fruit-tag',msg:'fruit-message',setvar:TX.fruit=%{{MATCHED_VAR_NAME}},logdata:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}'\""
         );
+        let source = format!("SecRuleEngine On\n{rule}\n{update}\n");
         let rules = Engine
-            .load(&format!("SecRuleEngine On\n{rule}\n{update}\n"))
+            .load_sources(&[ConfigSource::new("fruit.conf", &source)])
             .unwrap();
         let mut tx = rules.transaction(Request::with_uri(
             b"GET",
@@ -357,6 +358,11 @@ fn message_named_args_target_retains_added_candidate_metadata() {
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
         assert_eq!(tx.messages().len(), 1, "{update}");
+        assert_eq!(
+            tx.message_contexts()[0].origin.as_ref().unwrap().line,
+            2,
+            "{update}"
+        );
         assert_eq!(
             tx.messages()[0].logdata.as_deref(),
             Some("ARGS:added=apple"),
