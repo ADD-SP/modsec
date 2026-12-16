@@ -1760,10 +1760,27 @@ pub(super) fn request_headers(
                         ))
                         && !leaf_matched_contexts.is_empty()
                     {
-                        leaf_matched_contexts
+                        let mut effects: Vec<_> = leaf_matched_contexts
                             .iter()
                             .map(|(value, name)| (value.as_slice(), name.as_slice()))
-                            .collect()
+                            .collect();
+                        // Native keyed request-header selectors retain the
+                        // ordinary forward candidate for MATCHED_VAR, while
+                        // replaying the resulting TX assignment contexts in
+                        // reverse input order. Keep this separate from the
+                        // singular match context and from unkeyed selectors.
+                        let keyed_request_header = matches!(condition,
+                            RuleCondition::RequestVariables { selectors, .. }
+                                if selectors.iter().all(|selector| {
+                                    selector.split_once(':').is_some_and(|(family, key)| {
+                                        family.eq_ignore_ascii_case("REQUEST_HEADERS") && !key.is_empty()
+                                    })
+                                })
+                        );
+                        if keyed_request_header {
+                            effects.reverse();
+                        }
+                        effects
                     } else {
                         Vec::new()
                     };
