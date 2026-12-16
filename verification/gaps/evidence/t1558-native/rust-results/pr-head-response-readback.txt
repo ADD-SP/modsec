@@ -1,0 +1,8 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 1.86s
+     Running tests/request_count.rs (target/debug/build/modsec/ff3e87724af29627/out/request_count-ff3e87724af29627)
+
+running 1 test
+test t1558_native_physical_configs_and_transactions_replay_on_rust ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 13 filtered out; finished in 0.14s

@@ -1,0 +1,9 @@
+case	get_uri	post_body	response_fields
+zero	/fruit		
+single	/fruit?fruit=apple	fruit=apple	fruit=apple
+repeat	/fruit?fruit=apple&fruit=pear	fruit=apple&fruit=pear	fruit=apple&fruit=pear
+ten	/fruit?fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple	fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple	fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple&fruit=apple
+empty-value	/fruit?empty=	empty=	empty=
+other-name	/fruit?plum=lime	plum=lime	plum=lime
+present-empty	/fruit?		
+fresh	/fruit		

@@ -12,5 +12,5 @@
   - `python3 -m unittest verification/unit-inventory/test_admit_string_units.py` — 3 项通过；五个未变文件/28 个位置均准入，28 项均报告为配对且可断言。
   - `python3 -m unittest verification/unit-inventory/test_admit_no_match.py` — 5 项通过；三个未变位置均准入，3 项均报告为配对且可断言。
 - 准入断言检查原始生产者身份与结果，并确保不可用行不计入配对。合成投影 KAT 输入模拟解码器输出的 `unreliable-not-run` 且含貌似有效原始 verdict 的行，检查其保留不可用状态、原始字节/错误；同时保留已测量的 false 结果及其期望不一致作为实际测量失败。上述重跑亦覆盖既有预检/拒绝控制。
-- 复现：`python3 -m unittest verification/unit-inventory/test_fruit_operator_batch.py` 覆盖实际解码器→投影→配对报告，包括重复帧、漏身份及不可靠的 `None` 原始证据；后续工作版本 17 项通过。漏身份 KAT 保留正常兄弟项，且不把不可用项计为测量。实际解码器对缺行/数量/截断的处理仅限于现有 `replay_cases` 帧协议逻辑；不声称进行了更广泛 runner 执行。
+- 复现：`python3 -m unittest verification/unit-inventory/test_fruit_operator_batch.py` 覆盖实际解码器→投影→配对报告，包括重复帧、漏身份及不可靠的 `None` 原始证据。已集成结果：[PR #819](https://github.com/ADD-SP/modsec/pull/819) 纳入了解码器/投影/配对账本增量。重复首帧 KAT 中，重复响应身份存在歧义，因此**没有任何行（包括首行）是可靠测量**；所有行均不可用并保留原始帧。此情形不同于“身份唯一的完整兄弟行 + 缺失或截断行”：完整兄弟行仍可测量，仅不可用行不计。合成缺失/截断 KAT 保留完整兄弟行结果，并在不可用行保存精确收到的批次字节（包括非 UTF-8 尾字节）。不声称进行了更广泛 runner 执行。
 - 范围与限制：无法恢复确切生产路径的历史汇总数据均不在可靠范围内；不推断大规模失效或历史认证。宣称刷新范围前，仅对未变字节执行已审查的有界准入重跑。不运行任意场景、语料发现、其他官方执行、网络或安全测试。

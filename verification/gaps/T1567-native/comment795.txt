@@ -1,0 +1,415 @@
+# Independent integrated comparison of #795: FAST §5.1, not acceptance
+
+## Identity and paired conditions
+Actual product git rev-parse HEAD: 30d93dc4cf2ea99807ce5f95f72b338851f50d9a. Previous endpoint: 2cbb061ba05e038111bb844a6c3914a505a389a6. PR head, separately verified: 4b06acd796978bd7737eeeb8f51b6dcbcd02619a. Delta inspected: RESPONSE_HEADERS added to two candidate-effect allowlists. No tracked product edits, dependency changes or instrumentation; only an uncommitted independent example.
+
+Both newly written consumers compiled from source and read the SAME absolute physical .conf and cases.tsv files. New plum/fig fixtures and distinct original X-Basket/x-bASKET/X-Peach and X-Req/x-rEQ names differ from author inputs. Each reuses a compiled ruleset across ten fresh transactions in identical TSV order; fresh repeats pair after other transactions. Both receive identical ordered request and response headers, GET /orchard-probe, HTTP/1.1, response 200, empty bodies and loopback connection metadata (no sockets). Both invoke request headers/body, response headers/body, logging in that order. Native additionally calls required connection/URI setup, URI then method then version. Actual rule 976400 confirms GET. Rust attaches host data up front, native response headers before phase 3; fixtures do not inspect responses before phase 3.
+
+Six configs: ordinary response and request, each t:none/t:lowercase; keyed response X-Basket and keyed request X-Req controls. They initialize counter/trace/label/value, perform per-match assignments, read summary and count 0/1/2/3, separately save ordinary-unkeyed value/name, then read again in phases 3 and 5. Final programs, fixtures, exact commands, raw stdout/stderr, normalized messages and metadata are retained.
+
+## Observations
+All six configs load (native load=10, Rust accepted). Every native connection, URI and phase 1–5 return is 1; every Rust phase result Continue. Integers alone are NOT compatibility proof: complete ordered public rule-message IDs/content, including later TX readers, were compared. Native TX values are observed through public m_rulesMessages and actual later SecAction/SecRule reads, not inferred/directly fetched. Rust tx_get outputs are additional raw evidence. No intervention rules or intervention-status observations.
+
+Each ordinary response/request configuration has 9/10 complete ordered message sequences equal. Positive two/three, reversed mixed-case, unique, miss, distinct request/response values, ordinary saved-value retention and fresh cases agree. PLUM,plum yields count=1 with t:none and 2 with t:lowercase on both. Response pair: count=2, trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET, retained label=RESPONSE_HEADERS:x-bASKET. Reverse retains RESPONSE_HEADERS:X-Basket; triple retains RESPONSE_HEADERS:X-Peach; unique count=1; miss count=0/label=none. Actual readers are 976412/976413/976411/976410. Ordered messages: 976400, [976401 on positive], 976402, numeric reader, 976421, 976422. Retention input plum,fig leaves saved=fig and original savedname=x-bASKET (response) or x-rEQ (request) on both, including phase-5 reader.
+
+The previous exact endpoint was additionally checked out and executed using the same Rust source and physical response/keyed-response fixtures. Ordinary response pair/triple count was 1 there, now 2/3 matching native: these independent inputs discriminate the integrated fix.
+
+### Open A: arbitrary interleaved cross-group order
+Response input X-Basket=plum;X-Peach=plum;x-bASKET=plum gives count=3/reader 976413 on both, BUT:
+- Rust trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:X-Peach/RESPONSE_HEADERS:x-bASKET; label and savedname=RESPONSE_HEADERS:x-bASKET.
+- Native trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Peach; label and savedname=RESPONSE_HEADERS:X-Peach.
+Summary 976402, later 976421 and logging 976422 expose this difference. Both request configs have analogous X-Req/X-Peach/x-rEQ versus X-Req/x-rEQ/X-Peach behavior. Transformation does not remove it. This is observable retained TX/log behavior, not merely disconnected internal iteration. A six-line reduced config and isolated input were actually executed too (minimal-response.conf/minimal.tsv). Keep this scope open separately from the count fix.
+
+### Open B: keyed assignment order, separate from A
+Keyed RESPONSE_HEADERS:X-Basket with X-Basket=plum;x-bASKET=plum:
+- Rust count=2, trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET, label=RESPONSE_HEADERS:x-bASKET.
+- Native count=2, trace=seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket, label=RESPONSE_HEADERS:X-Basket.
+Later TX label reads retain this difference even when subsequent ordinary unkeyed savedname agrees. Reversing records reverses each endpoint's respective order, leaving the difference. Keyed REQUEST_HEADERS:X-Req is analogous. Each keyed config has 5/10 full message sequences equal: pair/triple/reverse/interleaved/fresh differ. Baseline keyed response actually had count=1, label=X-Basket on pair; integrated count=2, so keyed observable effects also change despite exclusion of generalized keyed compatibility from the PR claim. Do not infer keyed compatibility from counts. Reduced keyed config also executed.
+
+## Separate checks and environment
+- cargo build --locked -p modsec --example probe795: passed, dev configuration at fixed main.
+- RUSTFLAGS='-D warnings' cargo build --locked -p modsec --example probe795: passed; final formatted source rebuilt.
+- g++ -std=c++17 native.cpp -o native $(pkg-config --cflags --libs modsecurity): passed.
+- Six paired executions completed successfully operationally; semantic differences remain, not blanket passes.
+- cargo test --locked -p modsec --test response_header_candidate_setvar: passed, exactly one named test on fixed main (regression.log).
+- Baseline response/keyed-response consumers executed successfully at printed exact baseline checkout.
+- Temporary example formatted with rustfmt --edition 2024. Workspace fmt check, Clippy, workspace tests and clean uncached build NOT run here. No results claimed for untested revisions/configurations.
+
+pkg-config/runtime identify v3.0.17 at /usr/local. Required tarball SHA256 matches f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50; installed-source transaction.cc matches release tar entry. No native changes/instrumentation. Environment, source/component hashes, optional library configuration, compiler versions, linker dependencies, Cargo.lock and package/source/license metadata retained. Native license Apache-2.0 copied. Cargo metadata licenses comprise Apache-2.0/MIT/Unicode-3.0/Unlicense combinations. No new/updated dependency, hence no release-age admission decision here.
+
+Published advisory metadata queried from GitHub: all 38 locked Rust package/version queries succeeded and returned no matching advisories. Upstream native endpoint returned 30 published advisories, including ranges covering 3.0.17 (e.g. GHSA-qf32-9h56-9jp3). Full responses retained. This is metadata checking, not security testing or safety endorsement. Native is an isolated reference, never production. No advisory reproductions or security inputs. Audit/deny not run or required.
+
+## Limits and normalization
+Not acceptance; no load errors, chains, negation, name variables, unrelated control flow, observers/extensions, persistent state, unsafe assessment, random counts, performance, official suites/CRS, audit destination or external error-log delivery covered. Phase 4 called but body inspection disabled; no phase-4 reader observation claimed. Intervention status unmeasured. Normalization extracts exact message IDs/text/order and transaction case; no semantic message fields dropped. Original phase returns and Rust-only TX reads remain raw. Fresh repeats are isolation controls, not independent random samples.
+
+## Reproduction
+In clean fixed-main checkout, copy retained probe795.rs to crates/modsec/examples (uncommitted), compile native.cpp, then run each on the SAME absolute response.conf/cases.tsv paths. Repeat for five other physical configs. Full commands in reproduce.sh are source text for inspection/manual reproduction, not an archived binary. No executable/target tree is archived. For causal baseline, check out 2cbb061ba05e038111bb844a6c3914a505a389a6 separately, copy same Rust example, and run response/keyed-response on the same physical fixtures. Minimal configs use minimal.tsv. Do not generate separate client configs.
+
+## Retained evidence
+Final local durable artifact `585bf181-6dc3-418a-a246-1a8eccce76f3` (SHA256 `365055561929121bad17786363612f0829910bfdb6b25f090d6d080e8d5a2dba`) contains both complete executable sources, all shared fixtures, both endpoints’ raw stdout/stderr, baseline observations, normalized.json, build/test logs and origin/advisory/license metadata. Standalone report artifact: `6a05891a-871f-4ef5-a60e-21a334ff4f2a`. Public source/fixtures follow so the reproduction does not depend on artifact access.
+
+<details><summary>probe795.rs</summary>
+
+```rust
+use modsec::{Engine, Header, Request};
+use std::{env, fs};
+fn headers(s: &str) -> Vec<Header<'_>> {
+    s.split(';')
+        .map(|v| {
+            let (n, v) = v.split_once('=').unwrap();
+            Header {
+                name: n.as_bytes(),
+                value: v.as_bytes(),
+            }
+        })
+        .collect()
+}
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let a: Vec<_> = env::args().collect();
+    let rules = Engine.load(&fs::read_to_string(&a[1])?)?;
+    println!("load=accepted");
+    let data = fs::read_to_string(&a[2])?;
+    for line in data.lines() {
+        let f: Vec<_> = line.split('\t').collect();
+        let req = headers(f[1]);
+        let resp = headers(f[2]);
+        let request = Request::with_uri(b"GET", b"/orchard-probe")
+            .with_protocol(b"HTTP/1.1")
+            .with_remote_addr(b"127.0.0.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"127.0.0.1")
+            .with_server_port(b"80")
+            .with_headers(&req)
+            .with_response_headers(&resp)
+            .with_response_status(200)
+            .with_response_protocol(b"HTTP/1.1");
+        let mut tx = rules.transaction(request);
+        println!("case={}", f[0]);
+        println!("p1={:?}", tx.process_request_headers()?);
+        println!("p2={:?}", tx.process_request_body()?);
+        println!("p3={:?}", tx.process_response_headers()?);
+        println!("p4={:?}", tx.process_response_body()?);
+        println!("p5={:?}", tx.process_logging()?);
+        for m in tx.messages() {
+            println!(
+                "message={}:{}",
+                m.rule_id,
+                m.message.as_deref().unwrap_or("")
+            );
+        }
+        for k in ["hits", "trace", "label", "val", "saved", "savedname"] {
+            println!("tx={k}:{:?}", tx.tx_get(k)?.map(String::from_utf8_lossy));
+        }
+    }
+    Ok(())
+}
+
+```
+</details>
+
+<details><summary>native.cpp</summary>
+
+```cpp
+#include <modsecurity/modsecurity.h>
+#include <modsecurity/rules_set.h>
+#include <modsecurity/transaction.h>
+#include <modsecurity/rule_message.h>
+#include <fstream>
+#include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+std::vector<std::string> split(const std::string&s,char c){std::vector<std::string>v;std::istringstream in(s);std::string x;while(std::getline(in,x,c))v.push_back(x);return v;}
+int main(int argc,char**argv){if(argc!=3)return 2;modsecurity::ModSecurity engine;modsecurity::RulesSet rules;std::cout<<"version="<<engine.whoAmI()<<"\n";int loaded=rules.loadFromUri(argv[1]);std::cout<<"load="<<loaded<<"\n";if(loaded<0){std::cerr<<rules.m_parserError.str();return 2;}
+std::ifstream in(argv[2]);std::string line;while(std::getline(in,line)){auto f=split(line,'\t');modsecurity::Transaction tx(&engine,&rules,nullptr);std::cout<<"case="<<f[0]<<"\n";
+std::cout<<"connection="<<tx.processConnection("127.0.0.1",1234,"127.0.0.1",80)<<"\n";std::cout<<"uri="<<tx.processURI("/orchard-probe","GET","1.1")<<"\n";
+for(auto &h:split(f[1],';')){auto n=h.find('=');tx.addRequestHeader(h.substr(0,n),h.substr(n+1));}
+std::cout<<"p1="<<tx.processRequestHeaders()<<"\n";std::cout<<"p2="<<tx.processRequestBody()<<"\n";
+for(auto &h:split(f[2],';')){auto n=h.find('=');tx.addResponseHeader(h.substr(0,n),h.substr(n+1));}
+std::cout<<"p3="<<tx.processResponseHeaders(200,"HTTP/1.1")<<"\n";std::cout<<"p4="<<tx.processResponseBody()<<"\n";std::cout<<"p5="<<tx.processLogging()<<"\n";
+for(const auto&m:tx.m_rulesMessages)std::cout<<"message="<<m.m_rule.m_ruleId<<":"<<m.m_message<<"\n";
+}}
+
+```
+</details>
+
+<details><summary>cases.tsv</summary>
+
+```text
+pair	X-Req=plum;x-rEQ=plum	X-Basket=plum;x-bASKET=plum
+triple	X-Req=plum;x-rEQ=plum;X-Peach=plum	X-Basket=plum;x-bASKET=plum;X-Peach=plum
+reverse	x-rEQ=plum;X-Req=plum	x-bASKET=plum;X-Basket=plum
+unique	X-Peach=plum	X-Peach=plum
+miss	X-Req=fig	X-Basket=fig
+transform	X-Req=PLUM;x-rEQ=plum	X-Basket=PLUM;x-bASKET=plum
+distinct	X-Req=plum;X-Peach=fig	X-Basket=fig;X-Peach=plum
+interleaved	X-Req=plum;X-Peach=plum;x-rEQ=plum	X-Basket=plum;X-Peach=plum;x-bASKET=plum
+retention	X-Req=plum;x-rEQ=fig	X-Basket=plum;x-bASKET=fig
+fresh	X-Req=plum;x-rEQ=plum	X-Basket=plum;x-bASKET=plum
+
+```
+</details>
+
+<details><summary>response.conf</summary>
+
+```apache
+SecRuleEngine On
+SecRequestBodyAccess Off
+SecResponseBodyAccess Off
+SecRule REQUEST_METHOD "@streq GET" "id:976400,phase:1,pass,log,msg:'method-known-answer',setvar:TX.hits=0,setvar:TX.trace=seed,setvar:TX.label=none,setvar:TX.val=none"
+SecRule RESPONSE_HEADERS "@streq plum" "id:976401,phase:3,t:none,pass,log,msg:'candidate',setvar:TX.hits=+1,setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR_NAME},setvar:TX.label=%{MATCHED_VAR_NAME},setvar:TX.val=%{MATCHED_VAR}"
+SecAction "id:976402,phase:3,pass,log,msg:'summary hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val}'"
+SecRule TX:hits "@eq 0" "id:976410,phase:3,pass,log,msg:'reader-0'"
+SecRule TX:hits "@eq 1" "id:976411,phase:3,pass,log,msg:'reader-1'"
+SecRule TX:hits "@eq 2" "id:976412,phase:3,pass,log,msg:'reader-2'"
+SecRule TX:hits "@eq 3" "id:976413,phase:3,pass,log,msg:'reader-3'"
+SecRule RESPONSE_HEADERS "@rx ^(plum|fig|PLUM)$" "id:976420,phase:3,t:none,pass,nolog,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.savedname=%{MATCHED_VAR_NAME}"
+SecAction "id:976421,phase:3,pass,log,msg:'later hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val} saved=%{TX.saved} savedname=%{TX.savedname}'"
+SecAction "id:976422,phase:5,pass,log,msg:'logging hits=%{TX.hits} saved=%{TX.saved} savedname=%{TX.savedname}'"
+
+```
+</details>
+
+<details><summary>lower.conf</summary>
+
+```apache
+SecRuleEngine On
+SecRequestBodyAccess Off
+SecResponseBodyAccess Off
+SecRule REQUEST_METHOD "@streq GET" "id:976400,phase:1,pass,log,msg:'method-known-answer',setvar:TX.hits=0,setvar:TX.trace=seed,setvar:TX.label=none,setvar:TX.val=none"
+SecRule RESPONSE_HEADERS "@streq plum" "id:976401,phase:3,t:lowercase,pass,log,msg:'candidate',setvar:TX.hits=+1,setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR_NAME},setvar:TX.label=%{MATCHED_VAR_NAME},setvar:TX.val=%{MATCHED_VAR}"
+SecAction "id:976402,phase:3,pass,log,msg:'summary hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val}'"
+SecRule TX:hits "@eq 0" "id:976410,phase:3,pass,log,msg:'reader-0'"
+SecRule TX:hits "@eq 1" "id:976411,phase:3,pass,log,msg:'reader-1'"
+SecRule TX:hits "@eq 2" "id:976412,phase:3,pass,log,msg:'reader-2'"
+SecRule TX:hits "@eq 3" "id:976413,phase:3,pass,log,msg:'reader-3'"
+SecRule RESPONSE_HEADERS "@rx ^(plum|fig|PLUM)$" "id:976420,phase:3,t:none,pass,nolog,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.savedname=%{MATCHED_VAR_NAME}"
+SecAction "id:976421,phase:3,pass,log,msg:'later hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val} saved=%{TX.saved} savedname=%{TX.savedname}'"
+SecAction "id:976422,phase:5,pass,log,msg:'logging hits=%{TX.hits} saved=%{TX.saved} savedname=%{TX.savedname}'"
+
+```
+</details>
+
+<details><summary>request.conf</summary>
+
+```apache
+SecRuleEngine On
+SecRequestBodyAccess Off
+SecResponseBodyAccess Off
+SecRule REQUEST_METHOD "@streq GET" "id:976400,phase:1,pass,log,msg:'method-known-answer',setvar:TX.hits=0,setvar:TX.trace=seed,setvar:TX.label=none,setvar:TX.val=none"
+SecRule REQUEST_HEADERS "@streq plum" "id:976401,phase:1,t:none,pass,log,msg:'candidate',setvar:TX.hits=+1,setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR_NAME},setvar:TX.label=%{MATCHED_VAR_NAME},setvar:TX.val=%{MATCHED_VAR}"
+SecAction "id:976402,phase:3,pass,log,msg:'summary hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val}'"
+SecRule TX:hits "@eq 0" "id:976410,phase:3,pass,log,msg:'reader-0'"
+SecRule TX:hits "@eq 1" "id:976411,phase:3,pass,log,msg:'reader-1'"
+SecRule TX:hits "@eq 2" "id:976412,phase:3,pass,log,msg:'reader-2'"
+SecRule TX:hits "@eq 3" "id:976413,phase:3,pass,log,msg:'reader-3'"
+SecRule REQUEST_HEADERS "@rx ^(plum|fig|PLUM)$" "id:976420,phase:3,t:none,pass,nolog,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.savedname=%{MATCHED_VAR_NAME}"
+SecAction "id:976421,phase:3,pass,log,msg:'later hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val} saved=%{TX.saved} savedname=%{TX.savedname}'"
+SecAction "id:976422,phase:5,pass,log,msg:'logging hits=%{TX.hits} saved=%{TX.saved} savedname=%{TX.savedname}'"
+
+```
+</details>
+
+<details><summary>request-lower.conf</summary>
+
+```apache
+SecRuleEngine On
+SecRequestBodyAccess Off
+SecResponseBodyAccess Off
+SecRule REQUEST_METHOD "@streq GET" "id:976400,phase:1,pass,log,msg:'method-known-answer',setvar:TX.hits=0,setvar:TX.trace=seed,setvar:TX.label=none,setvar:TX.val=none"
+SecRule REQUEST_HEADERS "@streq plum" "id:976401,phase:1,t:lowercase,pass,log,msg:'candidate',setvar:TX.hits=+1,setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR_NAME},setvar:TX.label=%{MATCHED_VAR_NAME},setvar:TX.val=%{MATCHED_VAR}"
+SecAction "id:976402,phase:3,pass,log,msg:'summary hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val}'"
+SecRule TX:hits "@eq 0" "id:976410,phase:3,pass,log,msg:'reader-0'"
+SecRule TX:hits "@eq 1" "id:976411,phase:3,pass,log,msg:'reader-1'"
+SecRule TX:hits "@eq 2" "id:976412,phase:3,pass,log,msg:'reader-2'"
+SecRule TX:hits "@eq 3" "id:976413,phase:3,pass,log,msg:'reader-3'"
+SecRule REQUEST_HEADERS "@rx ^(plum|fig|PLUM)$" "id:976420,phase:3,t:none,pass,nolog,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.savedname=%{MATCHED_VAR_NAME}"
+SecAction "id:976421,phase:3,pass,log,msg:'later hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val} saved=%{TX.saved} savedname=%{TX.savedname}'"
+SecAction "id:976422,phase:5,pass,log,msg:'logging hits=%{TX.hits} saved=%{TX.saved} savedname=%{TX.savedname}'"
+
+```
+</details>
+
+<details><summary>keyed-response.conf</summary>
+
+```apache
+SecRuleEngine On
+SecRequestBodyAccess Off
+SecResponseBodyAccess Off
+SecRule REQUEST_METHOD "@streq GET" "id:976400,phase:1,pass,log,msg:'method-known-answer',setvar:TX.hits=0,setvar:TX.trace=seed,setvar:TX.label=none,setvar:TX.val=none"
+SecRule RESPONSE_HEADERS:X-Basket "@streq plum" "id:976401,phase:3,t:none,pass,log,msg:'candidate',setvar:TX.hits=+1,setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR_NAME},setvar:TX.label=%{MATCHED_VAR_NAME},setvar:TX.val=%{MATCHED_VAR}"
+SecAction "id:976402,phase:3,pass,log,msg:'summary hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val}'"
+SecRule TX:hits "@eq 0" "id:976410,phase:3,pass,log,msg:'reader-0'"
+SecRule TX:hits "@eq 1" "id:976411,phase:3,pass,log,msg:'reader-1'"
+SecRule TX:hits "@eq 2" "id:976412,phase:3,pass,log,msg:'reader-2'"
+SecRule TX:hits "@eq 3" "id:976413,phase:3,pass,log,msg:'reader-3'"
+SecRule RESPONSE_HEADERS "@rx ^(plum|fig|PLUM)$" "id:976420,phase:3,t:none,pass,nolog,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.savedname=%{MATCHED_VAR_NAME}"
+SecAction "id:976421,phase:3,pass,log,msg:'later hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val} saved=%{TX.saved} savedname=%{TX.savedname}'"
+SecAction "id:976422,phase:5,pass,log,msg:'logging hits=%{TX.hits} saved=%{TX.saved} savedname=%{TX.savedname}'"
+
+```
+</details>
+
+<details><summary>keyed-request.conf</summary>
+
+```apache
+SecRuleEngine On
+SecRequestBodyAccess Off
+SecResponseBodyAccess Off
+SecRule REQUEST_METHOD "@streq GET" "id:976400,phase:1,pass,log,msg:'method-known-answer',setvar:TX.hits=0,setvar:TX.trace=seed,setvar:TX.label=none,setvar:TX.val=none"
+SecRule REQUEST_HEADERS:X-Req "@streq plum" "id:976401,phase:1,t:none,pass,log,msg:'candidate',setvar:TX.hits=+1,setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR_NAME},setvar:TX.label=%{MATCHED_VAR_NAME},setvar:TX.val=%{MATCHED_VAR}"
+SecAction "id:976402,phase:3,pass,log,msg:'summary hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val}'"
+SecRule TX:hits "@eq 0" "id:976410,phase:3,pass,log,msg:'reader-0'"
+SecRule TX:hits "@eq 1" "id:976411,phase:3,pass,log,msg:'reader-1'"
+SecRule TX:hits "@eq 2" "id:976412,phase:3,pass,log,msg:'reader-2'"
+SecRule TX:hits "@eq 3" "id:976413,phase:3,pass,log,msg:'reader-3'"
+SecRule REQUEST_HEADERS "@rx ^(plum|fig|PLUM)$" "id:976420,phase:3,t:none,pass,nolog,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.savedname=%{MATCHED_VAR_NAME}"
+SecAction "id:976421,phase:3,pass,log,msg:'later hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val} saved=%{TX.saved} savedname=%{TX.savedname}'"
+SecAction "id:976422,phase:5,pass,log,msg:'logging hits=%{TX.hits} saved=%{TX.saved} savedname=%{TX.savedname}'"
+
+```
+</details>
+
+<details><summary>reproduce.sh</summary>
+
+```bash
+#!/bin/bash
+# Run only this newly authored source recipe after inspecting it. No archived executable is included.
+set -euo pipefail
+root=${1:?path to clean product checkout}; fixtures=${2:?path to extracted evidence directory}
+cd "$root"
+git rev-parse HEAD
+cp "$fixtures/probe795.rs" crates/modsec/examples/probe795.rs
+RUSTFLAGS='-D warnings' cargo build --locked -p modsec --example probe795
+c++ -std=c++17 "$fixtures/native.cpp" -o /tmp/probe795-native-rebuilt $(pkg-config --cflags --libs modsecurity)
+for config in response lower request request-lower keyed-response keyed-request; do
+  cargo run --locked -q -p modsec --example probe795 -- "$fixtures/$config.conf" "$fixtures/cases.tsv" > "$fixtures/$config.rust.out"
+  /tmp/probe795-native-rebuilt "$fixtures/$config.conf" "$fixtures/cases.tsv" > "$fixtures/$config.native.out"
+done
+cargo test --locked -p modsec --test response_header_candidate_setvar
+
+```
+</details>
+
+<details><summary>minimal-response.conf</summary>
+
+```apache
+SecRuleEngine On
+SecRequestBodyAccess Off
+SecResponseBodyAccess Off
+SecRule REQUEST_METHOD "@streq GET" "id:976400,phase:1,pass,log,msg:'method-known-answer',setvar:TX.hits=0,setvar:TX.trace=seed,setvar:TX.label=none,setvar:TX.val=none"
+SecRule RESPONSE_HEADERS "@streq plum" "id:976401,phase:3,t:none,pass,log,msg:'candidate',setvar:TX.hits=+1,setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR_NAME},setvar:TX.label=%{MATCHED_VAR_NAME},setvar:TX.val=%{MATCHED_VAR}"
+SecAction "id:976402,phase:3,pass,log,msg:'summary hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val}'"
+
+```
+</details>
+
+<details><summary>minimal-keyed-response.conf</summary>
+
+```apache
+SecRuleEngine On
+SecRequestBodyAccess Off
+SecResponseBodyAccess Off
+SecRule REQUEST_METHOD "@streq GET" "id:976400,phase:1,pass,log,msg:'method-known-answer',setvar:TX.hits=0,setvar:TX.trace=seed,setvar:TX.label=none,setvar:TX.val=none"
+SecRule RESPONSE_HEADERS:X-Basket "@streq plum" "id:976401,phase:3,t:none,pass,log,msg:'candidate',setvar:TX.hits=+1,setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR_NAME},setvar:TX.label=%{MATCHED_VAR_NAME},setvar:TX.val=%{MATCHED_VAR}"
+SecAction "id:976402,phase:3,pass,log,msg:'summary hits=%{TX.hits} trace=%{TX.trace} label=%{TX.label} val=%{TX.val}'"
+
+```
+</details>
+
+<details><summary>minimal.tsv</summary>
+
+```text
+isolated	X-Req=plum;x-rEQ=plum	X-Basket=plum;X-Peach=plum;x-bASKET=plum
+
+```
+</details>
+
+<details><summary>minimal-response.native.out</summary>
+
+```text
+version=ModSecurity v3.0.17 (Linux)
+load=3
+case=isolated
+connection=1
+uri=1
+p1=1
+p2=1
+p3=1
+p4=1
+p5=1
+message=976400:method-known-answer
+message=976401:candidate
+message=976402:summary hits=3 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Peach label=RESPONSE_HEADERS:X-Peach val=plum
+
+```
+</details>
+
+<details><summary>minimal-response.rust.out</summary>
+
+```text
+load=accepted
+case=isolated
+p1=Continue
+p2=Continue
+p3=Continue
+p4=Continue
+p5=Continue
+message=976400:method-known-answer
+message=976401:candidate
+message=976402:summary hits=3 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:X-Peach/RESPONSE_HEADERS:x-bASKET label=RESPONSE_HEADERS:x-bASKET val=plum
+tx=hits:Some("3")
+tx=trace:Some("seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:X-Peach/RESPONSE_HEADERS:x-bASKET")
+tx=label:Some("RESPONSE_HEADERS:x-bASKET")
+tx=val:Some("plum")
+tx=saved:None
+tx=savedname:None
+
+```
+</details>
+
+<details><summary>minimal-keyed-response.native.out</summary>
+
+```text
+version=ModSecurity v3.0.17 (Linux)
+load=3
+case=isolated
+connection=1
+uri=1
+p1=1
+p2=1
+p3=1
+p4=1
+p5=1
+message=976400:method-known-answer
+message=976401:candidate
+message=976402:summary hits=2 trace=seed/RESPONSE_HEADERS:x-bASKET/RESPONSE_HEADERS:X-Basket label=RESPONSE_HEADERS:X-Basket val=plum
+
+```
+</details>
+
+<details><summary>minimal-keyed-response.rust.out</summary>
+
+```text
+load=accepted
+case=isolated
+p1=Continue
+p2=Continue
+p3=Continue
+p4=Continue
+p5=Continue
+message=976400:method-known-answer
+message=976401:candidate
+message=976402:summary hits=2 trace=seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET label=RESPONSE_HEADERS:x-bASKET val=plum
+tx=hits:Some("2")
+tx=trace:Some("seed/RESPONSE_HEADERS:X-Basket/RESPONSE_HEADERS:x-bASKET")
+tx=label:Some("RESPONSE_HEADERS:x-bASKET")
+tx=val:Some("plum")
+tx=saved:None
+tx=savedname:None
+
+```
+</details>
+
+
+<!-- kon-swarm:300d3d82cad807e30c28ac50ca733719b19720f58a6a19a9aac61c71dcc59df8 -->

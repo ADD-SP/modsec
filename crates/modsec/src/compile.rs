@@ -1995,6 +1995,13 @@ pub(super) fn compile(
                         {
                             operator
                         }
+                        MethodOperator::String(
+                            crate::StringOperator::ContainsWord
+                            | crate::StringOperator::Strmatch
+                            | crate::StringOperator::Within
+                            | crate::StringOperator::BeginsWith
+                            | crate::StringOperator::EndsWith,
+                        ) if is_plain_string_count_family(family) => operator,
                         MethodOperator::Regex { global: false, .. }
                             if family.starts_with("REQUEST_HEADERS") =>
                         {

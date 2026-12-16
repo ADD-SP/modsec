@@ -1,0 +1,13 @@
+# 无键完整头部变量采用原生多重映射迭代顺序
+
+- **类别/状态：** 可观察语义差异 / 已实现局部修正；等待独立确认。
+- **范围：** 在提供的 Debian 13 amd64/GCC 14.2.0-19/libstdc++ 构建（`__GLIBCXX__` 20250315，C++17）上，无键完整 `REQUEST_HEADERS` 和 `RESPONSE_HEADERS` 候选值投影。不声明适用于其他标准库、平台、编译器版本、任意字节头名称或其他字典。
+- **观测原因：** 提供的源码将 `AnchoredSetVariable` 定义为 `std::unordered_multimap<std::string, VariableValue*, MyHash, MyEqual>`，预留 10 个元素，使用 `emplace` 插入；解析完整集合时遍历映射，并将每个值插入结果向量头部。哈希是 `tolower` 字节之和；相等判断不区分大小写。按键 `equal_range` 属于不同路径。
+- **设计决策：** 已评估安全 Rust 模拟方案。它须维护实际 bucket/global-list 状态、重复项插入位置、rehash 阈值及固定 libstdc++ 的 prime-resize 策略；仅按首次出现分组、按哈希排序或固定小规模处理均不正确。选用狭窄的标准库索引调用，是为了将这种实现相关的物理索引语义交由成熟容器精确处理，同时让值和标签保留在 Rust 借用存储中。不作可移植性声明，兼容范围即提供的构建。方案采用项目自写 unsafe FFI，不引入第三方运行时依赖，也不链接或调用生产 libmodsecurity。
+- **安全审查门槛：** 检查点 `5da0aa2147ad8de82857761f3c527db0633c0c82` 的受影响对象：安全 Rust 包装器 `modsec::variables::header_indices`；私有 `unsafe extern "C" modsec_header_indices` 声明；唯一 unsafe 调用块；C++ 入口 `modsec_header_indices`；C++ `HeaderHash`、`HeaderEqual`、`ascii_lower`；`crates/modsec/build.rs` 的构建集成。未新增 `unsafe fn` 或 `unsafe impl`。包装器说明输入指针/长度数组有效期、恰好大小的输出、不会保留指针并校验返回结果。合并前仍必须取得当前 head 对应的 §6.4 报告及两项独立审查。
+- **永久回归：** `crates/modsec/src/variables.rs` 单元测试覆盖请求和响应无键完整变量上的交错重复项、原始拼写和值关联、借用宿主存储，以及一个原生分组顺序不同于首次出现顺序的八项列表。仍须运行现有 keyed selector、名称变量及 chain 回归。
+- **原生证据：** `REPORT-participating-designer.md` 及本目录中的公开复现源码、配置、夹具和原始结果。环境为任务提供的未修改 ModSecurity v3.0.17 与 C++17 工具链。精确源码输入及 SHA-256 清单均保存在此目录。需匹配记录中的绝对 `/opt` 路径及 `/usr/local` 库环境后运行 `sh reproduce.sh`。
+- **构建/依赖审查：** 未更改 Cargo 依赖或锁文件；复用已有构建依赖 `cc = 1.2.40`。C++ 辅助程序使用宿主 C++ 标准库，并在 Rust 产物中链接 `libstdc++`，部署时须提供兼容的 C++ runtime。Debian 本地包版权记录将 libstdc++ 标为 GPL-3.0-or-later 加 GCC Runtime Library Exception 3.1；分发时应遵守适用的 runtime 声明及条款。未复制上游实现源码或头文件。参与者原生源码包附有适用范围的 advisories 和许可证核查；本变更不引入 libmodsecurity runtime 依赖。结论不超出已检查的公开 advisory 元数据。
+- **观测示例：** 输入 `X-Basket=Apple, X-Peach=Peach, X-Basket=Pear` 按 Basket:Apple、Basket:Pear、Peach:Peach 投影。较长输入的物理组序列 Apple、Peach、Req、Basket、Peach、Apple、Req、Basket 投影为 Apple、Peach、Basket、Req，等价键组内保留物理顺序。这些仅是记录构建上的观测，不是可移植保证。
+- **配对测量：** `PAIRED-REPORT.md` 记录精确基线 `5500bfd96500299f674d00ca514cbc9d8c4005fe` 的未修改 Rust 结果；`post-paired-summary.stdout`、`post-paired-summary.tsv`、`post-paired-normalized.json` 与 `post-rust-*` 是作者在相同物理 native 文件上执行当前源码得到的结果。四个原始 10 行配置的有序消息/数据匹配从 36/40 提升到 40/40，40 个阶段序列均相同；一个最小响应案例的日志匹配从 0/1 提升到 1/1，阶段相同。扩展 56 行族仍无法测量顺序：48 个非空 Rust 运行因既存 `InvalidMacro("MATCHED_VARS_NAMES")` 失败，8 个空/新鲜事务因既存 `MissingVariable("MATCHED_VAR_NAME")` 失败。未削弱这些失败或将其算作顺序结果；native 成功完成全部 56 项。
+- **局限：** 原生预测量来自参与设计者，并非独立验证。Rust 修正前/后的结果由作者自测，尚未独立确认。对其他标准库、任意输入规模、非 ASCII 名称、按键行为、`*_NAMES` 或 chain 行为不作声明，仅保留现有回归。扩展 Rust 运行时问题仍未解决且不属于本次修复。无安全或性能结论。

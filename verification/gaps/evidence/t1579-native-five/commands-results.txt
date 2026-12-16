@@ -1,0 +1,13 @@
+Measured in /tmp/t1579-native; no repository edits.
+python3 generate.py: exit0
+g++ -std=c++17 -Wall -Wextra native.cpp $(pkg-config --cflags --libs modsecurity) -o native >build.stdout 2>build.stderr: exit0, no warnings
+./native args-get.conf transactions.tsv get >native-get.txt 2>native-get.stderr: exit0; load888
+./native args-post.conf transactions.tsv post >native-post.txt 2>native-post.stderr: exit0; load888
+./native response.conf transactions.tsv response >native-response.txt 2>native-response.stderr: exit0; load296
+./native decimal-get.conf transactions.tsv get >decimal-get.txt 2>decimal-get.stderr: exit0
+./native decimal-post.conf transactions.tsv post >decimal-post.txt 2>decimal-post.stderr: exit0
+./native decimal-response.conf transactions.tsv response >decimal-response.txt 2>decimal-response.stderr: exit0
+./native minimal.conf transactions.tsv get >minimal.txt 2>minimal.stderr: exit0; load5
+python3 check.py >check.stdout 2>check.stderr: exit0; exact IDs/readbacks/default log association/public decimal text/minimal checked
+cp -a /tmp/t1579-native /tmp/t1579-replay; cd /tmp/t1579-replay; sh run.sh >/tmp/t1579-run.stdout 2>/tmp/t1579-run.stderr: exit0, reproducible executable commands confirmed separately; archived raw outputs remain from original /tmp/t1579-native runs.
+Build, native runs and checker are separate observations. No Rust build/test/Clippy/fmt command run or asserted.
