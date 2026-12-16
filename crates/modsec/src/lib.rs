@@ -1503,6 +1503,36 @@ pub struct FinalizedAuditRecord<'a> {
 /// Caller-supplied framing context for the bounded native-text serializer.
 /// `transaction_id` is rendered as ASCII and `boundary` must be a nonempty
 /// printable ASCII token (no whitespace or delimiter dashes).
+///
+/// The serializer is opt-in; the host supplies framing values and receives
+/// bytes directly. This example emits only the current A/Z subset after an
+/// eligible transaction has reached logging finalization:
+///
+/// ```
+/// use modsec::{AuditTextContext, Engine, Request};
+///
+/// let rules = Engine.load(r#"
+/// SecAuditEngine On
+/// SecAuditLogType Serial
+/// SecAuditLog /synthetic/audit.log
+/// SecAuditLogParts AZ
+/// SecRuleEngine On
+/// SecAction "id:991,phase:1,auditlog,pass"
+/// "#).unwrap();
+/// let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+/// tx.process_request_headers().unwrap();
+/// tx.process_logging().unwrap();
+/// let bytes = tx.serialize_audit_text(AuditTextContext {
+///     transaction_id: "fruit-tx-1",
+///     boundary: "fruit-boundary",
+///     timestamp: "20261216-120000",
+/// }).unwrap().expect("eligible audit record");
+/// assert!(bytes.windows(4).any(|part| part == b"-A--"));
+/// assert!(bytes.ends_with(b"--fruit-boundary-Z--\n"));
+/// ```
+///
+/// This narrow API does not provide complete ModSecurity v3 audit-format
+/// compatibility; sections other than A and Z fail explicitly.
 #[derive(Debug, Clone, Copy)]
 pub struct AuditTextContext<'a> {
     pub transaction_id: &'a str,
