@@ -619,6 +619,34 @@ pub struct PhaseObservation {
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
     /// Observe values committed by a custom action through `ActionContext::set_extension_values`.
+    ///
+    /// ```
+    /// use modsec::{Action, ActionContext, ActionError, ActionRegistry, Engine, Observer, Request};
+    /// use std::sync::{Arc, Mutex};
+    /// #[derive(Debug)] struct Put;
+    /// impl Action for Put {
+    ///     fn execute(&self, c: &mut ActionContext<'_>) -> Result<(), ActionError> {
+    ///         c.set_extension_values(b"FRUIT", vec![b"pear".to_vec()]); Ok(())
+    ///     }
+    /// }
+    /// #[derive(Debug, Default, Clone)] struct Seen(Arc<Mutex<Vec<(u64, u8, u64, Vec<u8>, Vec<u8>)>>>);
+    /// impl Observer for Seen {
+    ///     fn on_phase(&self, _: modsec::PhaseEvent) {}
+    ///     fn on_extension_values(&self, e: modsec::ExtensionValuesObservation<'_>) {
+    ///         self.0.lock().unwrap().push((e.transaction_id, e.phase, e.rule_id, e.name.to_vec(), e.values[0].clone()));
+    ///     }
+    /// }
+    /// let mut actions = ActionRegistry::new(); actions.register("put", Put)?;
+    /// let rules = Engine.load_with_actions("SecRuleEngine On\nSecAction \"id:99090,phase:1,pass,put\"", &actions)?;
+    /// let seen = Seen::default();
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers()?;
+    /// assert_eq!(seen.0.lock().unwrap().len(), 0); // observer is opt-in
+    /// let rules = Engine.load_with_actions("SecRuleEngine On\nSecAction \"id:99090,phase:1,pass,put\"", &actions)?.with_phase_observer(seen.clone());
+    /// let mut tx = rules.transaction(Request::new("GET")); tx.process_request_headers()?;
+    /// assert_eq!(seen.0.lock().unwrap()[0].1, 1);
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     /// The exact label key and complete resulting value list are borrowed for this synchronous
     /// callback only. Repeated writes produce repeated events; writes are reported immediately,
     /// including writes made before an action later returns an error. Unexecuted actions,
