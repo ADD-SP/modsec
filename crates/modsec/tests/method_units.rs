@@ -344,6 +344,35 @@ fn ordinary_sources_still_reject_duplicate_defaults_and_composed_units_are_reusa
 }
 
 #[test]
+fn composed_defaults_apply_hex_encode_in_unit_order_and_keep_t_none_reset() {
+    let units = [
+        ConfigSource::new(
+            "fruit.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\nSecRule REQUEST_METHOD \"@streq 6170706c65\" \"id:996053,phase:1,pass,log,msg:'encoded fruit'\"\n",
+        ),
+        ConfigSource::new(
+            "colour.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:hexEncode\"\n",
+        ),
+        ConfigSource::new(
+            "reset.conf",
+            "SecRule REQUEST_METHOD \"@streq APPLE\" \"id:996054,phase:1,pass,log,t:none,msg:'reset'\"\n",
+        ),
+    ];
+    let rules = Engine.load_method_sources_composed(&units).unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::new("APPLE"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let messages: Vec<_> = tx
+            .messages()
+            .iter()
+            .filter_map(|m| m.message.as_deref())
+            .collect();
+        assert_eq!(messages, ["encoded fruit", "reset"]);
+    }
+}
+
+#[test]
 fn unsupported_or_duplicate_candidate_defaults_keep_source_typed_diagnostics() {
     for sources in [
         vec![ConfigSource::new(
