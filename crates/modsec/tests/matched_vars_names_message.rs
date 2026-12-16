@@ -1,9 +1,11 @@
 use modsec::{Engine, Outcome, Request};
 
+type RetainedMessage = (u64, Option<String>, Option<String>);
+
 fn messages(
     rules: &modsec::RuleSet,
     uri: &[u8],
-) -> Result<Vec<(u64, Option<String>, Option<String>)>, modsec::TransactionError> {
+) -> Result<Vec<RetainedMessage>, modsec::TransactionError> {
     let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
     assert_eq!(tx.process_request_headers()?, Outcome::Continue);
     Ok(tx
