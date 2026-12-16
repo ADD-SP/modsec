@@ -598,6 +598,10 @@ pub(super) fn compile(
                 omitted_terminal_chain_link = None;
             }
             Statement::ComponentSignature { value } => {
+                // Only a literal SecAction may intervene without ending an
+                // ordinary pending chain. Other directives retain their
+                // historical boundary semantics.
+                continuation = None;
                 // The native RulesSet exposes the closing quote as part of
                 // each effective component entry (the opening quote is not).
                 component_signatures.push(format!("{value}\""));

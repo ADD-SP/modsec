@@ -314,6 +314,21 @@ fn ordinary_open_chain_before_sec_action_is_independent_and_suppressed() {
 }
 
 #[test]
+fn pending_chain_does_not_cross_component_signature() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7120,phase:1,pass,chain\"\n",
+        "SecComponentSignature \"synthetic/1\"\n",
+        "SecRule TX:ready \"@streq yes\" \"nolog,setvar:TX.child=attached\"\n",
+    );
+    let error = Engine.load(source).expect_err(
+        "component signature is not an independent SecAction and must end a pending chain",
+    );
+    assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax);
+    assert_eq!(error.line(), 4);
+}
+
+#[test]
 fn terminal_chain_actions_keep_ordered_setvar_and_skip_behavior() {
     // v3.0.17 rejects a continuation without an explicit chain starter.
     let invalid = concat!(
