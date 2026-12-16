@@ -495,6 +495,8 @@ fn canonical_builtin_operator_name(name: &str) -> Option<&'static str> {
         "@rx" => "@rx",
         "@rxglobal" => "@rxGlobal",
         "@streq" => "@streq",
+        "@containsword" => "@containsWord",
+        "@strmatch" => "@strmatch",
         "@validatebyterange" => "@validateByteRange",
         "@validateurlencoding" => "@validateUrlEncoding",
         "@validateutf8encoding" => "@validateUtf8Encoding",
