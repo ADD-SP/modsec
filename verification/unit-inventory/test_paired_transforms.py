@@ -37,18 +37,22 @@ class PairedTransformTests(unittest.TestCase):
         self.assertEqual(row["actual_output_hex"], b"apple".hex())
         self.assertEqual(row["execution_state"], "observed")
         self.assertEqual(row["assertion"], "not_asserted")
-        stream = {"side": "native", "producer": report_module.PRODUCERS["native"],
+        # replay_entry is specifically the Rust producer format. Keep the
+        # native stream absent rather than mislabelling a replay row as native.
+        stream = {"side": "rust", "producer": report_module.PRODUCERS["rust"],
                   "source_sha256": digest, "rows": [row]}
-        result = report_module.report(discovery, stream, None)
+        result = report_module.report(discovery, None, stream)
         comparison = result["comparisons"][0]
         self.assertEqual(comparison["identity"], ("transformations", source, 0))
         self.assertEqual(comparison["status"], "unavailable")
-        projected = comparison["native"][0]
+        projected = comparison["rust"][0]
         self.assertEqual(projected["status"], "comparable")
         self.assertTrue(projected["measurement_valid"])
         self.assertEqual(projected["measured_output_hex"], b"apple".hex())
         self.assertFalse(projected["expected_assertion_valid"])
         self.assertEqual(projected["outcomes"][0]["actual_output_hex"], b"apple".hex())
+        self.assertEqual(result["accounting"]["unavailable_cases"], 1)
+        self.assertEqual(result["streams"]["rust"]["status"], "available")
 
     def test_unattested_replay_entry_cannot_be_promoted_to_report_evidence(self):
         # replay_entry deliberately cannot authenticate this in-memory source:
