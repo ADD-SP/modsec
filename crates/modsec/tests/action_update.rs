@@ -102,6 +102,21 @@ fn logdata_updates_supply_omitted_value_and_last_update_wins() {
 }
 
 #[test]
+fn omitted_logdata_update_is_event_data_not_rule_declaration_metadata() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateActionById 42381 \"logdata:'fruit=%{REQUEST_METHOD}'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:42381,phase:1,pass,log,msg:'fruit',setvar:TX.declared=%{RULE:logdata}\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("fruit=GET"));
+    assert_eq!(tx.tx_get("declared").unwrap(), Some(b"".as_slice()));
+}
+
+#[test]
 fn explicit_logdata_is_preserved_by_updates_after_declaration() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

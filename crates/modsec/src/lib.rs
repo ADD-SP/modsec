@@ -1188,6 +1188,9 @@ struct Rule {
     log: bool,
     message: Option<String>,
     logdata: Option<String>,
+    /// Runtime event data supplied by SecRuleUpdateActionById when no
+    /// declaration-time logdata is present. This is not RULE:logdata metadata.
+    action_update_logdata: Option<String>,
     tags: Vec<String>,
     version: Option<String>,
     revision: Option<String>,

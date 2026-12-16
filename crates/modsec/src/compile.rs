@@ -425,6 +425,7 @@ pub(super) fn compile(
                     log: false,
                     message: None,
                     logdata: None,
+                    action_update_logdata: None,
                     tags: Vec::new(),
                     version: None,
                     revision: None,
@@ -1161,6 +1162,7 @@ pub(super) fn compile(
                     log,
                     message,
                     logdata,
+                    action_update_logdata: None,
                     tags,
                     version,
                     revision,
@@ -2441,6 +2443,7 @@ pub(super) fn compile(
                         })
                     }),
                     logdata,
+                    action_update_logdata: None,
                     tags: effective_tags,
                     version,
                     revision,
@@ -2491,7 +2494,7 @@ pub(super) fn compile(
                 // values retain precedence, while an omitted value is supplied
                 // by the last matching update.
                 if !explicit_logdata_ids.contains(&rule_id) {
-                    rule.logdata = Some(logdata);
+                    rule.action_update_logdata = Some(logdata);
                 }
             }
         }

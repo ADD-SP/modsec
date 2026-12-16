@@ -2778,7 +2778,11 @@ pub(super) fn request_headers(
             } else {
                 message
             };
-            if let Some(template) = &rule.logdata {
+            if let Some(template) = rule
+                .action_update_logdata
+                .as_ref()
+                .or(rule.logdata.as_ref())
+            {
                 let with_body_error = template
                     .replace(
                         "%{REQBODY_ERROR_MSG}",
