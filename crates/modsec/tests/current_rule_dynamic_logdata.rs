@@ -58,7 +58,7 @@ fn inherited_parent_logdata_is_expanded_when_later_chain_member_selects_it() {
 }
 
 #[test]
-fn retained_logdata_can_reference_the_declared_current_rule_message() {
+fn retained_logdata_treats_rule_message_as_empty_in_projection_context() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
@@ -74,7 +74,7 @@ fn retained_logdata_can_reference_the_declared_current_rule_message() {
         if matched {
             let event = &tx.messages()[0];
             assert_eq!(event.message.as_deref(), Some("longan"));
-            assert_eq!(event.logdata.as_deref(), Some("self=longan"));
+            assert_eq!(event.logdata.as_deref(), Some("self="));
         }
     }
 }

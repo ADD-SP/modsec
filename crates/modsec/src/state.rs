@@ -423,7 +423,6 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
-        rule_message: Option<&str>,
         context: (
             &crate::collections::GlobalBinding,
             &str,
@@ -446,14 +445,9 @@ impl TransactionState {
             };
             let selector = &after[..end];
             if selector == b"RULE:msg" {
-                if let Some(message) = rule_message {
-                    staged.extend_from_slice(&self.expand_message_with_request(
-                        message.as_bytes(),
-                        matched,
-                        request_method,
-                        request,
-                    )?);
-                }
+                // A retained logdata macro is expanded independently of the
+                // event's message metadata; v3.0.17 yields an empty value for
+                // RULE:msg in this context.
                 rest = &after[end + 1..];
                 continue;
             }
@@ -1870,7 +1864,6 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
-                None,
                 (&globals.bind(), "", None, &collections, Some("melon"), None),
             )
         };
@@ -1908,7 +1901,6 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
-                None,
                 (&globals.bind(), "", None, &collections, None, Some("fruit")),
             )
         };
@@ -1932,7 +1924,6 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
-                None,
                 (&globals.bind(), "", None, &collections, Some("mango"), None),
             )
         };

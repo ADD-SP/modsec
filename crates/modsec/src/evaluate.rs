@@ -2000,7 +2000,6 @@ pub(super) fn request_headers(
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 request,
-                                rule.message.as_deref(),
                                 (
                                     global_binding,
                                     global_collection_key.as_deref().unwrap_or(""),
@@ -2985,7 +2984,6 @@ pub(super) fn request_headers(
                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
                     Some(request.method()),
                     request,
-                    rule.message.as_deref(),
                     (
                         global_binding,
                         global_collection_key.as_deref().unwrap_or(""),
