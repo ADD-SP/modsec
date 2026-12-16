@@ -1508,6 +1508,7 @@ pub(super) fn request_headers(
                         request,
                     )?;
                     let matched = match operator {
+                        MethodOperator::UnconditionalMatch => true,
                         MethodOperator::Numeric(operator) => operator.evaluate(&transformed, &rhs),
                         MethodOperator::String(operator) => operator.evaluate(&transformed, &rhs),
                         MethodOperator::Regex { regex, negated, .. } => {
