@@ -2,6 +2,58 @@ use modsec::{Engine, Observer, Outcome, PhaseEvent, Request, TxAssignment};
 use std::sync::{Arc, Mutex};
 
 #[test]
+fn measured_default_action_boundary_fixtures_preserve_chain_members() {
+    let cases = [
+        (
+            include_str!(
+                "../../../verification/gaps/evidence/CHAIN-DEFAULT-DIRECTIVE-BOUNDARY-001/public-quoted.conf"
+            ),
+            [
+                (
+                    b"fruit=quince&child=lime".as_slice(),
+                    Some(b"quince-lime-kiwi".as_slice()),
+                ),
+                (
+                    b"fruit=quince&child=apple".as_slice(),
+                    Some(b"quince-kiwi".as_slice()),
+                ),
+                (
+                    b"fruit=apple&child=lime".as_slice(),
+                    Some(b"-kiwi".as_slice()),
+                ),
+                (b"".as_slice(), Some(b"-kiwi".as_slice())),
+            ],
+        ),
+        (
+            include_str!(
+                "../../../verification/gaps/evidence/CHAIN-DEFAULT-DIRECTIVE-BOUNDARY-001/public-reduction.conf"
+            ),
+            [
+                (
+                    b"fruit=quince&child=lime".as_slice(),
+                    Some(b"quince-lime".as_slice()),
+                ),
+                (
+                    b"fruit=quince&child=apple".as_slice(),
+                    Some(b"quince".as_slice()),
+                ),
+                (b"fruit=apple&child=lime".as_slice(), None),
+                (b"".as_slice(), None),
+            ],
+        ),
+    ];
+    for (source, transactions) in cases {
+        let rules = Engine.load(source).expect("measured fixture loads");
+        for (query, expected) in transactions {
+            let uri = format!("/fruit?{}", String::from_utf8_lossy(query));
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.tx_get("order").unwrap(), expected);
+        }
+    }
+}
+
+#[test]
 fn default_action_between_chain_members_preserves_chain() {
     let rules = Engine
         .load(concat!(
