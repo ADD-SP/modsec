@@ -200,6 +200,29 @@ fn interrupted_or_unterminated_chains_are_rejected() {
 }
 
 #[test]
+fn ordinary_open_chain_before_sec_action_is_independent_and_suppressed() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7091,phase:1,pass,log,msg:'starter',chain,setvar:TX.starter=yes\"\n",
+        "SecAction \"id:7092,phase:1,pass,nolog,setvar:TX.action=ran\"\n",
+        "SecRule TX:starter \"@streq yes\" \"id:7093,phase:1,pass,nolog,setvar:TX.hit=yes\"\n",
+        "SecRule TX:action \"@streq ran\" \"id:7094,phase:1,pass,nolog,setvar:TX.action_seen=yes\"\n",
+    );
+    let rules = Engine.load(source).expect("literal SecAction closes the textual boundary");
+    let enrolled: Vec<_> = rules.enrolled_rules().collect();
+    assert_eq!(enrolled.len(), 4);
+    assert_eq!(enrolled[0].member_count, 1);
+    assert!(enrolled[0].chain_starter);
+    assert_eq!(enrolled[1].kind, modsec::EnrolledRuleKind::SecAction);
+    for (method, expected) in [("POST", true), ("GET", false)] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("starter").unwrap(), expected.then_some(b"yes".as_slice()));
+        assert_eq!(tx.tx_get("action_seen").unwrap(), Some(b"yes".as_slice()));
+    }
+}
+
+#[test]
 fn terminal_chain_actions_keep_ordered_setvar_and_skip_behavior() {
     // v3.0.17 rejects a continuation without an explicit chain starter.
     let invalid = concat!(

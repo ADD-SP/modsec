@@ -2917,7 +2917,11 @@ pub(super) fn compile(
                 // chain message to retain. This is deliberately limited to
                 // EOF; an intervening non-continuation remains an error, and
                 // chains are never continued across separately loaded sources.
-                if index == rules.len() {
+                if index == rules.len()
+                    || rules.get(index).is_some_and(|rule| {
+                        rule.inventory_kind == Some(crate::EnrolledRuleKind::SecAction)
+                    })
+                {
                     starter.chain = false;
                     starter.log = false;
                     starter.message = None;
