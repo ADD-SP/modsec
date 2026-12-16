@@ -79,9 +79,18 @@ fn keyed_header_replay_preserves_candidate_count_and_transaction_isolation() {
         ))
         .unwrap();
     let duplicates = [
-        Header { name: b"X-Pear-Basket", value: b"Quince" },
-        Header { name: b"x-PEAR-basket", value: b"Plum" },
-        Header { name: b"X-pear-BASKET", value: b"Guava" },
+        Header {
+            name: b"X-Pear-Basket",
+            value: b"Quince",
+        },
+        Header {
+            name: b"x-PEAR-basket",
+            value: b"Plum",
+        },
+        Header {
+            name: b"X-pear-BASKET",
+            value: b"Guava",
+        },
     ];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&duplicates));
     tx.process_request_headers().unwrap();
@@ -90,13 +99,19 @@ fn keyed_header_replay_preserves_candidate_count_and_transaction_isolation() {
     assert_eq!(tx.tx_get("hits").unwrap(), Some(b"3".as_slice()));
     assert_eq!(tx.tx_get("copy").unwrap(), Some(b"Quince".as_slice()));
 
-    let single = [Header { name: b"x-PEAR-basket", value: b"Lychee" }];
+    let single = [Header {
+        name: b"x-PEAR-basket",
+        value: b"Lychee",
+    }];
     let mut fresh = rules.transaction(Request::new("GET").with_headers(&single));
     fresh.process_request_headers().unwrap();
     assert_eq!(fresh.tx_get("hits").unwrap(), Some(b"1".as_slice()));
     assert_eq!(fresh.tx_get("copy").unwrap(), Some(b"Lychee".as_slice()));
 
-    let miss = [Header { name: b"X-Melon", value: b"Papaya" }];
+    let miss = [Header {
+        name: b"X-Melon",
+        value: b"Papaya",
+    }];
     let mut fresh_miss = rules.transaction(Request::new("GET").with_headers(&miss));
     fresh_miss.process_request_headers().unwrap();
     assert_eq!(fresh_miss.tx_get("hits").unwrap(), None);
