@@ -2200,6 +2200,8 @@ impl Engine {
         let mut transforms = Vec::new();
         let mut rewritten = Vec::with_capacity(units.len());
         let mut default_origin: Option<std::path::PathBuf> = None;
+        let mut default_unit = None;
+        let mut default_line = None;
         for unit in units {
             let mut kept = Vec::new();
             let mut unit_has_default = false;
@@ -2238,10 +2240,17 @@ impl Engine {
                             ),
                         });
                     }
-                    default_origin.get_or_insert_with(|| unit.path.clone());
+                    if default_origin.is_none() {
+                        default_origin = Some(unit.path.clone());
+                        default_unit = Some(rewritten.len());
+                        default_line = Some(index);
+                    }
                     transforms.extend(default.transformations);
+                    // Retain this physical line so all subsequent parser line
+                    // numbers continue to identify the caller's source.
+                    kept.push(String::new());
                 } else {
-                    kept.push(line);
+                    kept.push(line.to_owned());
                 }
             }
             rewritten.push((unit.path.clone(), kept.join("\n")));
@@ -2252,12 +2261,16 @@ impl Engine {
                 default.push_str(",t:");
                 default.push_str(&name);
             }
-            default.push_str("\"\n");
-            if let Some((_, text)) = rewritten.iter_mut().find(|(path, _)| *path == origin) {
-                text.insert_str(0, &default);
-            } else if let Some((_, text)) = rewritten.first_mut() {
-                text.insert_str(0, &default);
-            } else {
+            default.push('\"');
+            if let (Some(unit), Some(line)) = (default_unit, default_line) {
+                if let Some((_, text)) = rewritten.get_mut(unit) {
+                    let mut physical: Vec<_> = text.split('\n').map(str::to_owned).collect();
+                    if let Some(slot) = physical.get_mut(line) {
+                        *slot = default;
+                    }
+                    *text = physical.join("\n");
+                }
+            } else if rewritten.is_empty() {
                 rewritten.push((origin, default));
             }
         }

@@ -1,0 +1,6 @@
+RUST modsec=0.1.0 revision=eb2212d7cb3381b229becab2b18a5de501148d6a route=legacy
+INPUT path="fixtures/on.conf" origin="repeated-fruit.conf" bytes=17
+INPUT path="fixtures/lowercase.conf" origin="repeated-fruit.conf" bytes=48
+INPUT path="fixtures/rule-unit.conf" origin="repeated-fruit.conf" bytes=257
+INPUT path="fixtures/trim.conf" origin="repeated-fruit.conf" bytes=43
+LOAD reject display=repeated-fruit.conf: line 1: only one phase-1 SecDefaultAction is supported across method-unit composition debug=RuleAt { path: "repeated-fruit.conf", source: LoadError { line: 1, message: "only one phase-1 SecDefaultAction is supported across method-unit composition", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }
