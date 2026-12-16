@@ -2393,10 +2393,8 @@ pub(super) fn compile(
                                         | "ARGS_GET_NAMES"
                                         | "ARGS_POST_NAMES"
                                         | "REQUEST_COOKIES"
-                                ) && (t.excluded || targets.iter().any(|excluded| {
-                                    excluded.excluded
-                                        && excluded.variable.eq_ignore_ascii_case(t.variable)
-                                })) && variables.get(&t.variable.to_ascii_uppercase()).is_some()
+                                ) && t.excluded
+                                    && variables.get(&t.variable.to_ascii_uppercase()).is_some()
                                 {
                                     String::new()
                                 } else {
