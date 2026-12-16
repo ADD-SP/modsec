@@ -27,7 +27,7 @@ fn length_tracks_inspected_body_not_content_length_header() {
 }
 
 #[test]
-fn empty_body_has_zero_and_omitted_body_does_not_match() {
+fn empty_and_selected_absent_bodies_have_zero_length() {
     let rules = engine(true, 4, 0);
     let mut empty = rules.transaction(Request::new("GET").with_response_body(b""));
     assert_eq!(
@@ -38,7 +38,13 @@ fn empty_body_has_zero_and_omitted_body_does_not_match() {
         }
     );
     let mut absent = rules.transaction(Request::new("GET"));
-    assert_eq!(absent.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        absent.process_response_body().unwrap(),
+        Outcome::Deny {
+            status: 451,
+            rule_id: 53711
+        }
+    );
 }
 
 #[test]
@@ -49,4 +55,18 @@ fn body_access_off_hides_length_and_phase_three_never_sees_it() {
     let headers_rule = engine(true, 3, 0);
     let mut tx = headers_rule.transaction(Request::new("GET").with_response_body(b""));
     assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn unavailable_phase_five_content_length_macro_is_empty() {
+    let rules = Engine.load(
+        "SecRuleEngine On\nSecResponseBodyAccess Off\nSecAction \"id:53712,phase:5,pass,log,msg:'LEN=<%{RESPONSE_CONTENT_LENGTH}>',logdata:'DATA=[%{RESPONSE_CONTENT_LENGTH}]'\"\n",
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+    let msg = tx.messages().iter().find(|m| m.rule_id == 53712).unwrap();
+    assert_eq!(msg.message.as_deref(), Some("LEN=<>"));
+    assert_eq!(msg.logdata.as_deref(), Some("DATA=[]"));
 }
