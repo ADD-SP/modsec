@@ -42,7 +42,11 @@ class ActualLoadFieldTests(unittest.TestCase):
                  "response_body_access=Some(false)")
         for output in (valid.replace("chain_starters=0 ", ""),
                        valid.replace("groups_by_phase=[1]", "groups_by_phase=[x]"),
-                       valid + " groups=2", valid.replace("request_body_limit=Some(1)", "request_body_limit=1")):
+                       valid + " groups=2", valid.replace("request_body_limit=Some(1)", "request_body_limit=1"),
+                       valid.replace("retained_members_v1=1 ", ""),
+                       valid.replace("extent_histogram_v1={1: 1}", "extent_histogram_v1={x: 1}"),
+                       valid.replace("retained_members_v1=1", "retained_members_v1=2"),
+                       valid.replace("standalone_groups_v1=1", "standalone_groups_v1=2")):
             with self.subTest(output=output), self.assertRaises(RuntimeError):
                 fields(output)
 
