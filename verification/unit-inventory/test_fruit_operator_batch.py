@@ -56,6 +56,41 @@ class MeasuredFruitBatchKat(unittest.TestCase):
         finally:
             batch["_temporary_directory"].cleanup()
 
+    def test_mutated_source_metadata_cannot_pass_through_pair_report(self):
+        """The consumer rejects a forged source digest on an otherwise valid row."""
+        import json
+
+        cases = [{"type": "op", "name": "streq", "input": "pear",
+                  "param": "pear", "ret": 1}]
+        batch = fruit_operator_batch.fruit_batch_ledger.discover({
+            "operators/fruit-meta.json": json.dumps(cases).encode()})
+        try:
+            canned = b"id:operators:operators/fruit-meta.json#0\tobserved\t1\n"
+            rust_rows = fruit_operator_batch._rust_rows(batch["bindings"], canned_output=canned)
+            rust_rows[0]["source_sha256"] = "0" * 64  # synthetic metadata mutation
+            native_rows = copy.deepcopy(rust_rows)
+            for rows in (native_rows, rust_rows):
+                # Preserve a valid counterpart, so only Rust's mutated metadata
+                # is responsible for the failed pair.
+                rows[0]["source_sha256"] = batch["bindings"][0]["source_sha256"]
+            rust_rows[0]["source_sha256"] = "0" * 64
+            streams = {
+                "native": {"side": "native", "producer": paired_report.PRODUCERS["native"],
+                           "source_sha256": "per-row", "rows": native_rows},
+                "rust": {"side": "rust", "producer": paired_report.PRODUCERS["rust"],
+                         "source_sha256": "per-row", "rows": rust_rows},
+            }
+            result = paired_report.report(batch["discovery"], streams["native"], streams["rust"])
+            comparison = result["comparisons"][0]
+            self.assertEqual(comparison["status"], "unavailable")
+            self.assertIsNone(comparison["actuals_equal"])
+            rust = comparison["rust"]
+            self.assertEqual(rust["status"], "unreliable")
+            self.assertFalse(rust["measurement_valid"])
+            self.assertEqual(result["accounting"]["paired_cases"], 0)
+        finally:
+            batch["_temporary_directory"].cleanup()
+
     def test_decoder_to_paired_ledger_rejects_repeated_first_frame(self):
         """Exercise the real frame decoder and final ledger with a synthetic transport."""
         import json
