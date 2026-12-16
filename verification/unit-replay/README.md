@@ -209,3 +209,5 @@ lowercase fruit, empty bytes, unequal output, stale/missing digest, malformed
 expectations and strict transport framing. This is focused contract evidence,
 not corpus replay, exhaustive transformation coverage, or native compatibility
 proof.
+
+The explicit synthetic KAT `python3 -m unittest -v verification.unit-replay.test_replay.ExpectationTests.test_synthetic_main_projection_paired_report_both_modes` checks actual `replay.main` stream and batch output through paired reporting, with the worker call stubbed in memory. It verifies valid typed assertion behavior and retention of observations for missing/null/invalid expectations. It does not execute or validate real producers, worker builds, process behavior, or general upstream compatibility; no suite credit.
