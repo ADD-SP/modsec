@@ -416,10 +416,13 @@ impl Error for LoadError {
 }
 
 fn physical_diagnostic_range(
-    range: Option<&source_map::SourceRange>,
+    error: &LoadError,
     line: &sources::SourceLine,
 ) -> Option<Box<source_map::SourceRange>> {
-    let range = range?;
+    if error.web_app_id_cause.is_none() {
+        return error.diagnostic_range.clone();
+    }
+    let range = error.diagnostic_range.as_deref()?;
     let start = line
         .bytes
         .start
@@ -2303,10 +2306,7 @@ impl Engine {
                     path: line.path.clone(),
                     source: LoadError {
                         line: line.line,
-                        diagnostic_range: physical_diagnostic_range(
-                            error.diagnostic_range.as_deref(),
-                            line,
-                        ),
+                        diagnostic_range: physical_diagnostic_range(&error, line),
                         parse_cause: error.parse_cause,
                         web_app_id_cause: error.web_app_id_cause,
                         ..error
@@ -2377,10 +2377,7 @@ impl Engine {
                     path: line.path.clone(),
                     source: LoadError {
                         line: line.line,
-                        diagnostic_range: physical_diagnostic_range(
-                            error.diagnostic_range.as_deref(),
-                            line,
-                        ),
+                        diagnostic_range: physical_diagnostic_range(&error, line),
                         parse_cause: error.parse_cause,
                         web_app_id_cause: error.web_app_id_cause,
                         ..error
@@ -3434,10 +3431,7 @@ impl Engine {
                         path: line.path.clone(),
                         source: LoadError {
                             line: line.line,
-                            diagnostic_range: physical_diagnostic_range(
-                                error.diagnostic_range.as_deref(),
-                                line,
-                            ),
+                            diagnostic_range: physical_diagnostic_range(&error, line),
                             parse_cause: error.parse_cause,
                             web_app_id_cause: error.web_app_id_cause,
                             ..error
