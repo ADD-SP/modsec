@@ -82,7 +82,7 @@ fn final_continued_action_is_consistent_between_memory_and_file_sources() {
 
 #[test]
 fn continued_terminal_messages_match_for_file_and_memory_eof_endings() {
-    let labels = ["quince-8!#2", "guava,durian", "pomelo.note_6!"];
+    let labels = ["quince-8!#2", "pomelo.note_6!", "rambutan", "guava,durian"];
     let fixture = Fixture::new();
     let path = fixture.0.join("rules.conf");
 
@@ -132,6 +132,42 @@ fn continued_terminal_messages_match_for_file_and_memory_eof_endings() {
                         ]
                     );
                 }
+            }
+        }
+    }
+}
+
+#[test]
+fn public_minimal_continued_message_loads_and_reads_back_from_both_sources() {
+    const SOURCE: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq PATCH\" \"id:87421,phase:1,pass,log,msg:'quince-8!#2\"";
+    let fixture = Fixture::new();
+    let path = fixture.0.join("public-minimal.conf");
+    fs::write(&path, SOURCE.as_bytes()).unwrap();
+
+    for rules in [
+        Engine
+            .load(SOURCE)
+            .expect("public minimal memory rule loads"),
+        Engine
+            .load_file(&path)
+            .expect("public minimal file rule loads"),
+    ] {
+        for method in ["PATCH", "GET", "PATCH"] {
+            let mut transaction = rules.transaction(Request::new(method));
+            assert_eq!(
+                transaction.process_request_headers().unwrap(),
+                Outcome::Continue
+            );
+            if method == "PATCH" {
+                assert_eq!(transaction.messages().len(), 1);
+                assert_eq!(transaction.messages()[0].rule_id, 87421);
+                assert_eq!(
+                    transaction.messages()[0].message.as_deref(),
+                    Some("quince-8!#2\"")
+                );
+                assert!(transaction.messages()[0].logdata.is_none());
+            } else {
+                assert!(transaction.messages().is_empty());
             }
         }
     }
