@@ -81,6 +81,96 @@ fn final_continued_action_is_consistent_between_memory_and_file_sources() {
 }
 
 #[test]
+fn continued_terminal_messages_match_for_file_and_memory_eof_endings() {
+    let labels = ["quince-8!#2", "guava,durian", "pomelo.note_6!"];
+    let fixture = Fixture::new();
+    let path = fixture.0.join("rules.conf");
+
+    for prefix_ending in ["\n", "\r\n"] {
+        for ending in ["", "\n", "\r\n"] {
+            for (index, label) in labels.into_iter().enumerate() {
+                let source = format!(
+                    "SecRuleEngine On{prefix_ending}SecRule REQUEST_METHOD \\{prefix_ending}  \"@streq GET\" \"id:{id},phase:1,pass,log,msg:'{label}\"{ending}",
+                    id = 76200 + index as u64,
+                );
+                fs::write(&path, source.as_bytes()).unwrap();
+                for rules in [
+                    Engine.load(&source).expect("continued memory rule loads"),
+                    Engine.load_file(&path).unwrap_or_else(|error| {
+                        panic!(
+                            "continued file rule loads for {label:?}, prefix={prefix_ending:?}, ending={ending:?}: {error}"
+                        )
+                    }),
+                ] {
+                    let expected = format!("{label}\"{ending}");
+                    let mut matched = rules.transaction(Request::new("GET"));
+                    assert_eq!(
+                        matched.process_request_headers().unwrap(),
+                        Outcome::Continue
+                    );
+                    assert_eq!(matched.messages().len(), 1);
+                    assert_eq!(
+                        matched.messages()[0].message.as_deref(),
+                        Some(expected.as_str())
+                    );
+
+                    let mut missed = rules.transaction(Request::new("POST"));
+                    assert_eq!(
+                        missed.process_request_headers().unwrap(),
+                        Outcome::Continue
+                    );
+                    assert!(missed.messages().is_empty());
+
+                    let mut fresh = rules.transaction(Request::new("GET"));
+                    fresh.process_request_headers().unwrap();
+                    assert_eq!(
+                        fresh.messages()[0].message.as_deref(),
+                        Some(expected.as_str())
+                    );
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn continued_terminal_message_remains_eligible_at_included_file_eof() {
+    let fixture = Fixture::new();
+    let child = fixture.0.join("child.conf");
+    let root = fixture.0.join("root.conf");
+    fs::write(
+        &child,
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq GET\" \"id:76210,phase:1,pass,log,msg:'quince-8!#2\"",
+    )
+    .unwrap();
+    fs::write(&root, "Include child.conf\n").unwrap();
+
+    let rules = Engine.load_file(&root).expect("included file rule loads");
+    let mut matched = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(matched.messages().len(), 1);
+    assert_eq!(
+        matched.messages()[0].message.as_deref(),
+        Some("quince-8!#2\"")
+    );
+
+    let malformed = fixture.0.join("malformed.conf");
+    fs::write(
+        &malformed,
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq GET\" \"id:76211,phase:1,pass,log,unknown:1,msg:'quince-8!#2\"",
+    )
+    .unwrap();
+    let error = Engine
+        .load_file(&malformed)
+        .expect_err("unknown action rejected");
+    assert!(error.to_string().contains("malformed.conf"));
+    assert!(error.to_string().contains("unsupported action `unknown`"));
+}
+
+#[test]
 fn continued_unterminated_action_preserves_message_and_tag_effects() {
     let source = "SecRuleEngine On\nSecRule REQUEST_METHOD \\\n  \"@streq POST\" \"id:76126,phase:1,deny,status:403,msg:'ripe pear',tag:'fruit:pear'\n";
     let rules = Engine.load(source).expect("labeled continued rule loads");
