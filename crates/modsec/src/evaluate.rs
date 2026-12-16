@@ -1433,7 +1433,8 @@ pub(super) fn request_headers(
                         usize::from(rule.severity.is_some())
                     } else if selector.eq_ignore_ascii_case("RULE:logdata") {
                         usize::from(rule.logdata.is_some())
-                    } else if selector.get(..7).is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL")) {
+                    } else if selector.get(..6).is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
+                        && selector.as_bytes().get(6).is_some_and(|separator| *separator == b':' || *separator == b'.') {
                         let name = selector.split_once(':').map(|(_, name)| name).unwrap_or("");
                         usize::from(global_binding
                             .get_for(global_collection_key.as_deref().unwrap_or(""), &name.to_ascii_lowercase())
@@ -2633,7 +2634,13 @@ pub(super) fn request_headers(
                             .map_err(|_| StateError::InvalidCollectionKey)?,
                     );
                 }
-                RuleAction::InitGlobal { key } => pending_global_key = Some(key.clone()),
+                RuleAction::InitGlobal { key } => {
+                    // Initcol changes the selector for following rules in this phase.
+                    // Keep the pending value too so a terminating action retains its
+                    // established commit behavior.
+                    *global_collection_key = Some(key.clone());
+                    pending_global_key = Some(key.clone());
+                }
                 RuleAction::InitResource { key } => {
                     let expanded =
                         state.expand_resource_key(key, Some(request.method()), Some(request))?;
