@@ -1,0 +1,3 @@
+hit	PUT	/orchard	rambutan
+miss	GET	/orchard	rambutan
+repeat	PUT	/orchard	rambutan

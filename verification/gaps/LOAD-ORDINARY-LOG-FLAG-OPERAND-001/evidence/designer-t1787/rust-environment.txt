@@ -1,0 +1,20 @@
+Rust comparison endpoints
+f43926d137cc85782bb01aafac6f14892c96fc0b
+de8859d4d9c3f018406dacc7116128de4d152cc3
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Linux x86_64
+Allowlisted build settings
+RUSTFLAGS=<unset>
+CARGO_ENCODED_RUSTFLAGS=<unset>
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/t1787/before-tree/Cargo.lock
+3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124  /tmp/t1787/after-tree/Cargo.lock
+2b237a6f1ebf5c8d38c84a520c46e1498d910437f6e48f5d637e4b9d5e14be37  /tmp/t1787/flag_observe.rs
+Both builds: default features; dev profile; offline locked; custom example only.
+Both build exit codes=0. Both execution exit codes=0. Fixture pre/post SHA256 checks=0.

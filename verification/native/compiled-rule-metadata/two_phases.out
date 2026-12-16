@@ -1,0 +1,24 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 ERROR ""
+TX 1 fresh count=0
+URI 1
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/workspace/verification/native/compiled-rule-metadata/two_phases.conf"] [line "2"] [id "184606"] [rev ""] [msg "banana"] [data "peach"] [severity "4"] [ver ""] [maturity "0"] [accuracy "0"] [tag "kiwi"] [tag "plum"] [hostname ""] [uri "/apple"] [unique_id "179743592077.918687"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743592077.918687"]
+HEADERS 1
+TX 1 headers count=1
+REC id=184606 phase=1 msg="banana" data="peach" record_severity=4 rule_has_severity=0 maturity=0 accuracy=0 rev="" ver="" tags="kiwi","plum",
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/workspace/verification/native/compiled-rule-metadata/two_phases.conf"] [line "3"] [id "184607"] [rev ""] [msg "mango"] [data "melon"] [severity "2"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fig"] [tag "plum"] [hostname ""] [uri "/apple"] [unique_id "179743592077.918687"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743592077.918687"]
+BODY 1
+TX 1 body count=2
+REC id=184606 phase=1 msg="banana" data="peach" record_severity=4 rule_has_severity=0 maturity=0 accuracy=0 rev="" ver="" tags="kiwi","plum",
+REC id=184607 phase=2 msg="mango" data="melon" record_severity=2 rule_has_severity=0 maturity=0 accuracy=0 rev="" ver="" tags="fig","plum",
+TX 2 fresh count=0
+URI 1
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/workspace/verification/native/compiled-rule-metadata/two_phases.conf"] [line "2"] [id "184606"] [rev ""] [msg "banana"] [data "peach"] [severity "4"] [ver ""] [maturity "0"] [accuracy "0"] [tag "kiwi"] [tag "plum"] [hostname ""] [uri "/apple"] [unique_id "179743592058.437987"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743592058.437987"]
+HEADERS 1
+TX 2 headers count=1
+REC id=184606 phase=1 msg="banana" data="peach" record_severity=4 rule_has_severity=0 maturity=0 accuracy=0 rev="" ver="" tags="kiwi","plum",
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/workspace/verification/native/compiled-rule-metadata/two_phases.conf"] [line "3"] [id "184607"] [rev ""] [msg "mango"] [data "melon"] [severity "2"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fig"] [tag "plum"] [hostname ""] [uri "/apple"] [unique_id "179743592058.437987"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743592058.437987"]
+BODY 1
+TX 2 body count=2
+REC id=184606 phase=1 msg="banana" data="peach" record_severity=4 rule_has_severity=0 maturity=0 accuracy=0 rev="" ver="" tags="kiwi","plum",
+REC id=184607 phase=2 msg="mango" data="melon" record_severity=2 rule_has_severity=0 maturity=0 accuracy=0 rev="" ver="" tags="fig","plum",

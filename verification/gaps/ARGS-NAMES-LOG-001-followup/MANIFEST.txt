@@ -1,0 +1,8 @@
+T-1746 current-head local comparison
+Rust source: ADD-SP/modsec HEAD 82a6c661f7f8d85f62705817c4d39f620f4f2e70 (verified git rev-parse HEAD)
+Native: unmodified public ModSecurity 3.0.17 via pkg-config, API client native.cpp retained from source-only comparison artifact.
+Inputs: source/fixtures/{get,post}.tsv and six configurations per method, exact copies from designer artifact 012f5384-f845-4fda-b6d3-2da8f9f30c5b.
+Commands: native `cd source && ./run.sh`; Rust checkout `git archive HEAD` into isolated /tmp tree; copy source/rust.rs as crates/modsec/examples/guava_public.rs; `CARGO_TARGET_DIR=/tmp/t1746/target-current RUSTFLAGS='-D warnings' cargo build --offline --locked -p modsec --example guava_public --manifest-path /tmp/t1746/current/Cargo.toml`; execute the built example for each method={get,post}, variant={minimal,on,off,unchanged,partial,miss} with corresponding config and TSV, redirecting stdout/stderr to rust/.
+Result: native run/check passed; Rust locked offline build succeeded; all 12 invocations succeeded with stderr captured. Python parsed ordered message records and TX maps; compared corresponding 9 snapshots per configuration (108 snapshots total), asserting exact equality of message tuples and TX maps (216 assertions); passed.
+Scope/limitations: local synthetic fruit labels only; ordered message and TX maps only. Native host return values remain 1 vs Rust Continue and were not equated; all other aspects outside comparison are not asserted. No security behavior, network/live traffic, instrumentation or unsafe code.
+Allowlisted native environment in native/environment.txt. Rust build stdout/stderr and per-invocation stdout/stderr are included. No process environment dump.

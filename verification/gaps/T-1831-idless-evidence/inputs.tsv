@@ -1,0 +1,4 @@
+GET	/peach	peach
+POST	/melon	melon
+GET	/peach	peach
+POST	/melon	melon

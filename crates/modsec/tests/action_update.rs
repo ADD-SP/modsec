@@ -1,6 +1,64 @@
 use modsec::{Engine, Header, Request};
 
 #[test]
+fn updated_tx_assignment_runs_after_original_and_is_visible_later_only_on_match() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:99970,phase:1,pass,log,msg:'value=%{TX.fruit}',setvar:TX.fruit=pear\"\n",
+        "SecRuleUpdateActionById 99970 \"setvar:TX.fruit=apple\"\n",
+        "SecRule TX.fruit \"@streq apple\" \"id:99971,phase:1,pass,log,msg:'later=%{TX.fruit}'\"\n",
+    )).unwrap();
+    for (method, expected_messages, expected_value) in [
+        (
+            "POST",
+            vec![(99970, "value=apple"), (99971, "later=apple")],
+            Some(&b"apple"[..]),
+        ),
+        ("GET", vec![], None),
+    ] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|m| (m.rule_id, m.message.as_deref().unwrap_or("")))
+                .collect::<Vec<_>>(),
+            expected_messages
+        );
+        assert_eq!(tx.tx_get("fruit").unwrap(), expected_value);
+    }
+    let fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.tx_get("fruit").unwrap(), None);
+}
+
+#[test]
+fn repeated_tx_action_updates_are_ordered_and_invalid_operands_rejected() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:99972,phase:1,pass,nolog,setvar:TX.fruit=pear\"\n",
+        "SecRuleUpdateActionById 99972 \"setvar:TX.fruit=apple\"\n",
+        "SecRuleUpdateActionById 99972 \"setvar:TX.fruit=plum\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"plum".as_slice()));
+    for update in [
+        "setvar:TX.fruit=",
+        "setvar:TX.fruit=apple=pear",
+        "setvar:ARGS.x=pear",
+    ] {
+        let source = format!("SecRuleEngine On\nSecRuleUpdateActionById 99972 \"{update}\"\n");
+        assert!(Engine.load(&source).is_err(), "accepted {update}");
+    }
+    let absent = Engine
+        .load("SecRuleEngine On\nSecRuleUpdateActionById 99973 \"setvar:TX.fruit=apple\"\n")
+        .unwrap();
+    let mut tx = absent.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("fruit").unwrap(), None);
+}
+
+#[test]
 fn empty_tx_assignment_continues_without_creating_a_member() {
     let rules = Engine
         .load(concat!(

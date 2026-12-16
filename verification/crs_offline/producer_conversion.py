@@ -24,6 +24,46 @@ def _identity(value: dict[str, Any], stage: int, producer: str) -> dict[str, Any
     return {**value, "stage_ordinal": stage, "producer": producer}
 
 
+def bind_load_observations(rows: list[dict[str, Any]], observations: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Attach caller-measured load/startup facts by explicit source stage position.
+
+    This is a binding operation, not a producer attestation.  In particular a
+    Rust LOAD/STAGE transcript does not measure startup state or registration.
+    """
+    if not isinstance(observations, list):
+        raise ValueError("load observations must be an explicit list")
+    by_position: dict[tuple[Any, ...], dict[str, Any]] = {}
+    for item in observations:
+        if not isinstance(item, dict):
+            raise ValueError("malformed load observation")
+        key = tuple(item.get(k) for k in ("path", "sha256", "ordinal", "stage_ordinal", "producer"))
+        if key in by_position or not isinstance(key[0], str) or not key[0] or not isinstance(key[1], str) or len(key[1]) != 64 or any(c not in "0123456789abcdef" for c in key[1]) or type(key[2]) is not int or key[2] < 0 or type(key[3]) is not int or key[3] < 0 or key[4] not in {"native", "rust"}:
+            raise ValueError("duplicate or invalid load observation position")
+        if not isinstance(item.get("load_instance"), str) or not item["load_instance"] or not isinstance(item.get("profile_identity"), dict) or not isinstance(item.get("startup_observations"), list) or not item["startup_observations"]:
+            raise ValueError("load observation lacks explicit identity or startup facts")
+        if item["producer"] == "native" and not isinstance(item.get("registration_observation"), list):
+            raise ValueError("native registration observation is required")
+        by_position[key] = item
+    output = []
+    seen = set()
+    for row in rows:
+        key = tuple(row.get(k) for k in ("path", "sha256", "ordinal", "stage_ordinal", "producer"))
+        item = by_position.get(key)
+        if item is None or key in seen:
+            raise ValueError("missing or duplicated externally bound load observation")
+        if row.get("startup_observations") is not None and row["startup_observations"] != item["startup_observations"]:
+            raise ValueError("supplied startup observation conflicts with transcript observation")
+        seen.add(key)
+        output.append({**row, "startup_observations": item["startup_observations"],
+                       "transaction_association": {"load_instance": item["load_instance"],
+                           "profile_identity": item["profile_identity"],
+                           "startup_observations": item["startup_observations"]},
+                       **({"registration_observation": item["registration_observation"]} if item["producer"] == "native" else {})})
+    if seen != set(by_position):
+        raise ValueError("unmatched externally bound load observation")
+    return output
+
+
 def discover_source(inventory: dict[str, Any], path: str, ordinal: int) -> dict[str, Any]:
     """Resolve a producer's caller-known path/ordinal to inventory's exact digest."""
     matches = []
@@ -43,7 +83,11 @@ def discover_source(inventory: dict[str, Any], path: str, ordinal: int) -> dict[
 
 
 def convert_native(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
-    """Convert native_runner's rule/stage records; callback lines are ignored."""
+    """Convert native_runner transcripts, validating current lifecycle receipts.
+
+    The older request/rule/stage projection remains accepted as an explicit
+    legacy format. Current PHASE/TX output is not reduced to that projection.
+    """
     lines = _framed(raw)
     if not lines or lines[0] != "log_callback\tregistered" or len(lines) < 2:
         raise ValueError("missing native callback registration framing")
@@ -55,6 +99,9 @@ def convert_native(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             raise ValueError("native ruleset load did not succeed")
     except ValueError as exc:
         raise ValueError("malformed native load record") from exc
+    current = any(line.startswith(("PHASE\t", "TX\t", "ENGINE_STATE\t", "BIND\t", "BOUND\t", "RETAIN\t", "logging\t", "log\t")) for line in lines)
+    if current:
+        return _convert_native_current(lines, source)
     groups: list[list[int]] = [[]]
     ended = 0
     transaction_state = "request"
@@ -122,12 +169,157 @@ def convert_native(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             for i, ids in enumerate(groups[:-1])]
 
 
-def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
+def _convert_native_current(lines: list[str], source: dict[str, Any]) -> list[dict[str, Any]]:
+    phases = ("CONNECTION", "URI", "REQUEST_HEADERS", "REQUEST_BODY",
+              "RESPONSE_HEADERS", "RESPONSE_BODY", "LOGGING")
+    calls: dict[int, list[tuple[str, str, str]]] = {}
+    txids: dict[int, str] = {}
+    ids: dict[int, list[int]] = {}
+    boundaries: dict[int, tuple[str, int]] = {}
+    request_results: dict[int, int] = {}
+    engine_states: dict[int, tuple[str, str]] = {}
+    bound_states: dict[int, tuple[str, int, str]] = {}
+    phase_results: dict[int, dict[str, int | None]] = {}
+    callback_logs: list[dict[str, Any]] = []
+    retained: dict[int, list[dict[str, Any]]] = {}
+    seen_logging: set[int] = set()
+    logging_results: dict[int,int] = {}
+    stage_ends: list[tuple[int, int]] = []
+    for line in lines[2:]:
+        f = line.split("\t")
+        try:
+            if f[0] == "TX" and len(f) == 5:
+                n = int(f[1]); ident = f[3]
+                if n != len(stage_ends) + 1 or n in txids or n in calls or f[2] != "native.m_id" or not ident or not f[4] or len(f[4]) % 2 or any(c not in "0123456789abcdef" for c in f[4]): raise ValueError()
+                txids[n] = ident
+            elif f[0] == "ENGINE_STATE" and len(f) == 6:
+                n=int(f[1]); state=int(f[4]); names={0:"Disabled",1:"Enabled",2:"DetectionOnly"}
+                if n != len(stage_ends) + 1 or n not in txids or n in engine_states or n in calls or f[2:4] != ["initial", "native.getRuleEngineState"] or state not in names or f[5] != names[state]: raise ValueError()
+                engine_states[n]=(f[2], f[5])
+            elif f[0] == "BIND" and len(f) == 7:
+                n=int(f[1]); state=int(f[5])
+                if (n != len(stage_ends) + 1 or n not in engine_states or n in bound_states or n in calls or f[2:4] != ["initial", "native.getRuleEngineState"] or
+                        not f[4] or state not in (0,1,2) or f[6] != {0:"Disabled",1:"Enabled",2:"DetectionOnly"}[state]): raise ValueError()
+                bound_states[n]=(f[4],state,f[6])
+            elif f[0] == "PHASE" and len(f) == 6:
+                n=int(f[1]); phase=f[4]; value=f[5]
+                if f[2] != "native.m_id" or phase not in phases or not value: raise ValueError()
+                seq=calls.setdefault(n, [])
+                # Preserve the producer's actual phase chronology at parse time;
+                # validating a sorted projection later would accept time-shifted
+                # observations and records emitted after a stage had ended.
+                phase_order = {name: i for i, name in enumerate(phases)}
+                if n != len(stage_ends) + 1 or (seq and phase_order[phase] <= phase_order[seq[-1][0]]):
+                    raise ValueError()
+                if any(item[0] == phase for item in seq): raise ValueError()
+                seq.append((phase, f[3], value))
+                phase_results.setdefault(n,{})[phase]=None if value == "unavailable" else int(value)
+            elif f[0] == "BOUND" and len(f) in (6,8):
+                n=int(f[1]); phase=f[2]
+                if phase not in {"HEADERS", "LOGGING"} or f[3] != "native.m_id" or not f[4]: raise ValueError()
+                result=int(f[5]); extras=f[6:]
+                if phase == "HEADERS":
+                    if n != len(stage_ends) + 1 or "LOGGING" not in phase_results.get(n, {}): raise ValueError()
+                    if len(extras)!=2 or not extras[0].startswith("intervention=") or not extras[1].startswith("status="): raise ValueError()
+                    disrupted=int(extras[0][13:]); status=int(extras[1][7:])
+                    if disrupted not in (0,1) or status < 0 or (not disrupted and status): raise ValueError()
+                    if n in boundaries: raise ValueError()
+                    boundaries[n]=(f[4],result)
+                else:
+                    if extras: raise ValueError()
+                    if n in seen_logging: raise ValueError()
+                    if n not in phase_results or phase_results[n].get("LOGGING") is None: raise ValueError()
+                    if n in seen_logging: raise ValueError()
+                    seen_logging.add(n); logging_results[n]=result
+            elif f[0] == "RETAIN" and len(f)==8:
+                n=int(f[1]); rid=int(f[5]); phase=int(f[6])
+                if n != len(stage_ends) + 1 or n not in seen_logging:
+                    raise ValueError()
+                if f[2:5] != ["LOGGING", "native.RuleMessage.m_transaction.m_id", f[4]] or rid < 0 or phase < 0: raise ValueError()
+                if len(f[7])%2 or any(c not in "0123456789abcdef" for c in f[7]): raise ValueError()
+                retained.setdefault(n, []).append({"rule_id": rid, "transaction_id": f[4],
+                    "phase": phase, "message_hex": f[7]})
+            elif f[0] == "logging" and len(f)==4:
+                n=int(f[1]); result=int(f[2])
+                if n != len(stage_ends) + 1 or n in ids or n not in seen_logging or f[3] != "stored_channel=observed" or result < 0: raise ValueError()
+                ids[n]=[]
+            elif f[0] == "rule" and len(f)==3 and f[2].startswith("phase="):
+                rid=int(f[1]); phase=int(f[2][6:]);
+                if rid<0 or phase<0: raise ValueError()
+                active = len(stage_ends) + 1
+                ids.setdefault(active, []).append(rid)
+            elif f[0] in {"request", "response"} and len(f)==4:
+                n=len(stage_ends)+1
+                result=int(f[1]); disrupted=int(f[2][13:]); status=int(f[3][7:])
+                if disrupted not in (0,1) or status<0 or (not disrupted and status): raise ValueError()
+                if result < 0: raise ValueError()
+                if f[0]=="request":
+                    if n in request_results: raise ValueError()
+                    request_results[n]=result
+            elif f[0] == "stage" and len(f)==3 and f[2].startswith("result="):
+                n=int(f[1]); result=int(f[2][7:])
+                if (n != len(stage_ends)+1 or result < 0 or n not in ids or
+                        n not in boundaries or n not in seen_logging): raise ValueError()
+                stage_ends.append((n,result))
+            elif f[0] == "log" and len(f)>=2:
+                # Callback messages are a distinct, semantically preserved channel;
+                # they are validated, never mistaken for retained messages.
+                if f[1] != "null":
+                    if len(f)!=5 or not f[2].startswith("phase=") or not f[3].startswith("tx=") or not f[4].startswith("bytes="): raise ValueError()
+                    rid=int(f[1]); phase=int(f[2][6:]); txid=f[3][3:]; raw=f[4][6:]
+                    if rid < 0 or phase < 0 or not txid or len(raw)%2 or any(c not in "0123456789abcdef" for c in raw): raise ValueError()
+                    callback_logs.append({"rule_id":rid,"phase":phase,"transaction_id":txid,"message_hex":raw})
+            else: raise ValueError()
+        except (ValueError, IndexError) as exc:
+            raise ValueError("malformed native current transcript record") from exc
+    count=len(stage_ends)
+    if count==0 or set(txids)!=set(range(1,count+1)) or set(engine_states)!=set(txids) or set(bound_states)!=set(txids) or set(boundaries)!=set(txids) or set(request_results)!=set(txids) or set(ids)!=set(txids) or set(calls)!=set(txids) or set(seen_logging)!=set(txids):
+        raise ValueError("native current transcript has incomplete stage receipts")
+    output=[]
+    for n in range(1,count+1):
+        ident=txids[n]; sequence=calls[n]
+        if (any(x[1]!=ident for x in sequence) or boundaries[n][0]!=ident or
+                bound_states[n][0]!=ident or engine_states[n][1] != bound_states[n][2]): raise ValueError("native stage receipts have mixed transaction IDs")
+        if any(v is None for p,v in phase_results.get(n,{}).items() if p in {"CONNECTION","URI","REQUEST_HEADERS","LOGGING"}): raise ValueError("mandatory native phase was not called")
+        if phase_results[n].get("LOGGING") is None or logging_results.get(n) != phase_results[n]["LOGGING"]: raise ValueError("native logging receipts disagree")
+        if request_results.get(n) != boundaries[n][1]: raise ValueError("native request and bound results disagree")
+        callbacks = [x for x in callback_logs if x["transaction_id"] == ident]
+        if any(x["transaction_id"] not in txids.values() for x in callback_logs): raise ValueError("native callback has unknown transaction ID")
+        actual=[]
+        for phase, _id, value in sequence:
+            if value != "unavailable":
+                result=int(value)
+                if result<0: raise ValueError("negative native phase result")
+                actual.append(phase)
+        expected=("CONNECTION","URI","REQUEST_HEADERS","REQUEST_BODY","RESPONSE_HEADERS","RESPONSE_BODY","LOGGING")
+        if (not all(p in actual for p in ("CONNECTION","URI","REQUEST_HEADERS","LOGGING")) or
+                any(expected.index(a) >= expected.index(b) for a,b in zip(actual,actual[1:]))):
+            raise ValueError("native lifecycle phase receipts incomplete or out of order")
+        if stage_ends[n-1][1] != 0 or boundaries[n][1] < 0: raise ValueError("invalid native stage outcome")
+        # Current format uses RETAIN as the authoritative per-transaction channel;
+        # legacy rule rows are only accepted by the legacy parser above.
+        if [x["rule_id"] for x in retained.get(n, [])] != ids[n]: raise ValueError("native retained and stored channels disagree")
+        if any(x["transaction_id"] != ident for x in retained.get(n, [])): raise ValueError("native retained message has a mixed transaction ID")
+        output.append({**_identity(source,n-1,"native"), "logging_completed": True,
+                       "native_stage_boundary": True,"stored_channel_observed":True,
+                       "actual_ordered_ids":ids[n],"phase_results":phase_results[n],
+                       # Retain observed startup facts as their own channel; a
+                       # later supplied load receipt must agree with these.
+                       "startup_observations": [["ENGINE_STATE", engine_states[n][1]],
+                                                ["BOUND_ENGINE_STATE", bound_states[n][2]]],
+                       "callback_logs":callbacks,"stored_messages":retained.get(n, []),"status":"complete"})
+    return output
+
+
+def convert_rust(raw: str, source: dict[str, Any],
+                 retained_messages: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
     """Convert engine-stage's measured STAGE LOGGING field after full transcript validation."""
     lines = _framed(raw)
     load_count = 0
     calls: dict[int, list[str]] = {}
     ids: dict[int, list[int]] = {}
+    audits: dict[int, str | None] = {}
+    last_stage = -1
     for row_number, line in enumerate(lines):
         f = line.split("\t")
         if f[0] == "LOAD":
@@ -135,7 +327,7 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             if row_number != 0 or load_count != 1 or f != ["LOAD", "ok", "1"]:
                 raise ValueError("Rust ruleset load is malformed or misplaced")
         elif f[0] == "STAGE":
-            if len(f) != 5:
+            if len(f) not in (5, 6):
                 raise ValueError("Rust stage record has invalid field count")
             try:
                 index = int(f[1])
@@ -144,12 +336,32 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             if (index < 0 or f[3] == "error" or not
                     (f[3] == "Continue" or f[3].startswith(("Deny {", "RequestBodyRejected {", "ResponseBodyRejected {")))):
                 raise ValueError("invalid Rust stage completion record")
+            # Rows are emitted synchronously by stage, not as a bag.  Reopening
+            # an earlier transaction would sever receipts from their invocation.
+            if index < last_stage or index > last_stage + 1:
+                raise ValueError("Rust stage records are not chronological")
+            last_stage = index
             calls.setdefault(index, []).append(f[2])
             if f[2] == "LOGGING":
                 try:
-                    ids[index] = [] if f[4] == "" else [int(v) for v in f[4].split(",")]
+                    if len(f) == 5:  # explicitly supported legacy transcript
+                        audit, id_field = None, f[4]
+                    else:
+                        if not f[4].startswith("audit="):
+                            raise ValueError("missing audit channel")
+                        audit = f[4][6:]
+                        if audit not in {"true", "false", "unavailable"}:
+                            raise ValueError("invalid audit channel")
+                        id_field = f[5]
+                    parsed = [] if id_field == "" else [int(v) for v in id_field.split(",")]
+                    if any(v < 0 for v in parsed):
+                        raise ValueError("negative stored ID")
+                    ids[index] = parsed
+                    audits[index] = audit
                 except ValueError as exc:
                     raise ValueError("malformed Rust stored rule ID channel") from exc
+            elif len(f) != 5:
+                raise ValueError("unexpected channel on non-logging Rust stage")
         elif f[0] == "FRAME" and len(f) > 1 and f[1] == "error":
             raise ValueError("Rust bridge framing error")
         else:
@@ -169,5 +381,32 @@ def convert_rust(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
             raise ValueError("Rust stage phases are not in lifecycle order")
         output.append({**_identity(source, index, "rust"), "logging_completed": True,
                        "native_stage_boundary": True, "stored_channel_observed": True,
-                       "actual_ordered_ids": ids[index], "status": "complete"})
+                       "actual_ordered_ids": ids[index], "audit_decision": audits[index],
+                       "status": "complete"})
+    # Optional caller-supplied observation, kept distinct from the transcript's
+    # ID-only stored channel. This is data, not producer attestation.
+    if retained_messages is not None:
+        if not isinstance(retained_messages, list):
+            raise ValueError("retained message observations must be a list")
+        by_stage: dict[int, list[dict[str, Any]]] = {i: [] for i in range(len(output))}
+        positions: set[tuple[int, int]] = set()
+        for item in retained_messages:
+            if not isinstance(item, dict):
+                raise ValueError("malformed retained message observation")
+            stage, position, rule_id = item.get("stage_ordinal"), item.get("position"), item.get("rule_id")
+            label = item.get("label")
+            if (type(stage) is not int or stage not in by_stage or type(position) is not int or position < 0 or
+                    type(rule_id) is not int or rule_id < 0 or position >= len(ids[stage]) or
+                    ids[stage][position] != rule_id or (stage, position) in positions or
+                    item.get("phase") != "LOGGING" or not isinstance(label, str) or not label):
+                raise ValueError("invalid or mismatched retained message observation")
+            positions.add((stage, position))
+            by_stage[stage].append({"position": position, "rule_id": rule_id,
+                                    "phase": "LOGGING", "label": label})
+        for stage, messages in by_stage.items():
+            messages.sort(key=lambda message: message["position"])
+            if [m["position"] for m in messages] != list(range(len(ids[stage]))):
+                raise ValueError("retained message observation count mismatch")
+            output[stage]["retained_message_observations"] = messages
+            output[stage]["retained_message_observations_available"] = True
     return output

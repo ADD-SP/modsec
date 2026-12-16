@@ -1,0 +1,4 @@
+client.cc: In function 'int main(int, char**)':
+client.cc:23:43: error: 'RuleMessageLogProperty' is not a member of 'modsecurity::ModSecurity'
+   23 |  engine.setServerLogCb(logcb,ModSecurity::RuleMessageLogProperty);
+      |                                           ^~~~~~~~~~~~~~~~~~~~~~

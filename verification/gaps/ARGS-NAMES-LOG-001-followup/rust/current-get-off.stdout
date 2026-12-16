@@ -1,0 +1,70 @@
+LOAD	accepted
+INPUT	three	GET	/basket?guava=green&guava=gold&guava=pink	
+RET	connection	Continue
+RET	headers	Continue
+SNAP	three	headers
+MSG	0	889002	1	guava	1
+MSG	1	889004	1	copy	1
+MSG	2	889006	1	later_one	1
+TX	guava	1
+TX	copy	1
+RET	body	Continue
+SNAP	three	body
+MSG	0	889002	1	guava	1
+MSG	1	889004	1	copy	1
+MSG	2	889006	1	later_one	1
+TX	guava	1
+TX	copy	1
+RET	logging	Continue
+SNAP	three	logging
+MSG	0	889002	1	guava	1
+MSG	1	889004	1	copy	1
+MSG	2	889006	1	later_one	1
+TX	guava	1
+TX	copy	1
+INPUT	fresh_miss	GET	/basket?peach=gold	
+RET	connection	Continue
+RET	headers	Continue
+SNAP	fresh_miss	headers
+MSG	0	889002	1	guava	1
+MSG	1	889004	1	copy	1
+MSG	2	889006	1	later_one	1
+TX	guava	1
+TX	copy	1
+RET	body	Continue
+SNAP	fresh_miss	body
+MSG	0	889002	1	guava	1
+MSG	1	889004	1	copy	1
+MSG	2	889006	1	later_one	1
+TX	guava	1
+TX	copy	1
+RET	logging	Continue
+SNAP	fresh_miss	logging
+MSG	0	889002	1	guava	1
+MSG	1	889004	1	copy	1
+MSG	2	889006	1	later_one	1
+TX	guava	1
+TX	copy	1
+INPUT	fresh_three	GET	/basket?guava=green&guava=gold&guava=pink	
+RET	connection	Continue
+RET	headers	Continue
+SNAP	fresh_three	headers
+MSG	0	889002	1	guava	1
+MSG	1	889004	1	copy	1
+MSG	2	889006	1	later_one	1
+TX	guava	1
+TX	copy	1
+RET	body	Continue
+SNAP	fresh_three	body
+MSG	0	889002	1	guava	1
+MSG	1	889004	1	copy	1
+MSG	2	889006	1	later_one	1
+TX	guava	1
+TX	copy	1
+RET	logging	Continue
+SNAP	fresh_three	logging
+MSG	0	889002	1	guava	1
+MSG	1	889004	1	copy	1
+MSG	2	889006	1	later_one	1
+TX	guava	1
+TX	copy	1

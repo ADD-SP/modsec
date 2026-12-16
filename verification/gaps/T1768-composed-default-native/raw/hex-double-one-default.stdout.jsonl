@@ -1,0 +1,19 @@
+{"kind":"version","value":"ModSecurity v3.0.17 (Linux)"}
+{"kind":"load","path":"fixtures/hex-double-one-default/00.conf","rc":6,"error":""}
+{"kind":"begin","method":"fig"}
+{"kind":"host","id":1302,"message":"late-2-363636393637","data":"363636393637"}
+{"kind":"host","id":1400,"message":"reset-0-fig","data":"fig"}
+{"kind":"returns","connection":1,"uri":1,"headers":1}
+{"kind":"retained","id":1302,"message":"late-2-363636393637","data":"363636393637"}
+{"kind":"retained","id":1400,"message":"reset-0-fig","data":"fig"}
+{"kind":"end"}
+{"kind":"begin","method":"pear"}
+{"kind":"returns","connection":1,"uri":1,"headers":1}
+{"kind":"end"}
+{"kind":"begin","method":"fig"}
+{"kind":"host","id":1302,"message":"late-2-363636393637","data":"363636393637"}
+{"kind":"host","id":1400,"message":"reset-0-fig","data":"fig"}
+{"kind":"returns","connection":1,"uri":1,"headers":1}
+{"kind":"retained","id":1302,"message":"late-2-363636393637","data":"363636393637"}
+{"kind":"retained","id":1400,"message":"reset-0-fig","data":"fig"}
+{"kind":"end"}

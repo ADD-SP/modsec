@@ -36,6 +36,7 @@ def native_observations(replay: dict[str, Any]) -> list[dict[str, Any]]:
                        "stored_channel_observed": stage.get("stored_channel_observed") is True,
                        "callback_observation": replay.get("callback_observation"),
                        "transaction_association": stage.get("transaction_association", replay.get("transaction_association")),
+                       "startup_observations": stage.get("startup_observations"),
                        "host_status": stage.get("native_result"), "actual_ordered_ids": ids,
                        "raw_output": replay.get("native_output"), "raw_stderr": replay.get("native_stderr"),
                        "process_returncode": replay.get("native_returncode"),
@@ -58,6 +59,7 @@ def rust_observations(identity: dict[str, Any], assessment: dict[str, Any]) -> l
                        "stored_channel_observed": record.get("stored_channel_observed") is True,
                        "actual_ordered_ids": record.get("actual_ordered_ids"),
                        "transaction_association": record.get("transaction_association", assessment.get("transaction_association")),
+                       "startup_observations": record.get("startup_observations"),
                        "raw_output": assessment.get("raw_output")})
     return result
 
@@ -118,7 +120,9 @@ def _assertions(expectation: object, actual: object) -> list[dict[str, Any]]:
     return result
 
 
-def _load_binding_status(stage: dict[str, Any], record: dict[str, Any]) -> str:
+def _load_binding_status(stage: dict[str, Any], record: dict[str, Any],
+                         declarations: dict[str, Any] | None = None,
+                         declarations_supplied: bool = False) -> str:
     """Validate optional producer load receipt against the inventory declaration.
 
     Every comparable observation requires an explicit inventory identity and
@@ -128,23 +132,50 @@ def _load_binding_status(stage: dict[str, Any], record: dict[str, Any]) -> str:
     association = record.get("transaction_association")
     if not isinstance(association, dict):
         return "unavailable"
-    identity = stage.get("load_identity")
+    # New callers supply load declarations as a separate, independently
+    # maintained input. The embedded field remains a legacy input only.
+    # Explicit declaration mode is authoritative: a missing/ambiguous match
+    # must not silently fall back to the embedded legacy inventory field.
+    identity = (declarations if declarations_supplied else
+                stage.get("load_identity"))
     profile = association.get("profile_identity")
     if not isinstance(identity, dict) or not isinstance(profile, dict):
         return "unavailable"
     producer = record.get("producer")
     expected = identity.get(producer)
     startup = association.get("startup_observations")
+    observed_startup = record.get("startup_observations")
     actual = {"load_instance": association.get("load_instance"),
               "profile_identity": profile}
     if not isinstance(expected, dict):
         return "unavailable"
-    if (actual != expected or not isinstance(startup, list) or not startup):
+    if (actual != expected or not isinstance(startup, list) or not startup or
+            not isinstance(observed_startup, list) or startup != observed_startup):
         return "mismatch"
     return "valid"
 
 
-def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any]) -> dict[str, Any]:
+def _declaration_for(declarations: dict[str, Any], identity: object,
+                    stage: dict[str, Any]) -> dict[str, Any] | None:
+    """Select exactly one separately supplied declaration by full source position."""
+    if not isinstance(identity, dict):
+        return None
+    key = (identity.get("path"), identity.get("sha256"), identity.get("ordinal"),
+           stage.get("ordinal"))
+    entries = declarations.get("entries")
+    if not isinstance(entries, list):
+        return None
+    matches = [entry for entry in entries if isinstance(entry, dict) and
+               (entry.get("path"), entry.get("sha256"), entry.get("ordinal"),
+                entry.get("stage_ordinal")) == key]
+    if len(matches) != 1:
+        return None
+    producers = matches[0].get("producers")
+    return producers if isinstance(producers, dict) else None
+
+
+def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any],
+                  load_declarations: dict[str, Any] | None = None) -> dict[str, Any]:
     """Join each producer independently to inventory; never cross-assign rows."""
     sources = {"native": native, "rust": rust}
     indexed: dict[str, dict[tuple[object, ...], list[dict[str, Any]]]] = {}
@@ -185,12 +216,33 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
                         # completion and a stored-channel observation at logging.
                         marker_status = record.get("logging_marker_status")
                         marker_valid = marker_status in (None, "valid")
-                        binding = _load_binding_status(stage, record)
+                        binding = _load_binding_status(
+                            stage, record,
+                            _declaration_for(load_declarations, identity, stage)
+                            if load_declarations is not None else None,
+                            declarations_supplied=load_declarations is not None)
                         ready = (marker_valid and binding == "valid" and record.get("logging_completed") is True and
                                  record.get("native_stage_boundary") is True and
                                  record.get("stored_channel_observed") is True and
                                  isinstance(record.get("actual_ordered_ids"), list) and
                                  all(_nat(v) for v in record["actual_ordered_ids"]))
+                        retained_present = "retained_message_observations_available" in record
+                        retained = record.get("retained_message_observations")
+                        if retained_present:
+                            if (record.get("retained_message_observations_available") is not True or
+                                    not isinstance(retained, list) or not isinstance(record.get("actual_ordered_ids"), list)):
+                                raise ValueError("malformed retained-message observation channel")
+                            positions = []
+                            for message in retained:
+                                if (not isinstance(message, dict) or message.get("phase") != "LOGGING" or
+                                        type(message.get("position")) is not int or message["position"] < 0 or
+                                        type(message.get("rule_id")) is not int or message["rule_id"] < 0 or
+                                        not isinstance(message.get("label"), str) or not message["label"]):
+                                    raise ValueError("malformed retained-message observation")
+                                positions.append(message["position"])
+                            if (positions != list(range(len(record["actual_ordered_ids"]))) or
+                                    [m["rule_id"] for m in retained] != record["actual_ordered_ids"]):
+                                raise ValueError("retained-message observation mismatch")
                         if not marker_valid:
                             status = "logging_marker_" + str(marker_status)
                         elif binding == "mismatch":
@@ -211,12 +263,18 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any])
                             status = "stored_channel_unavailable"
                         else:
                             status = "stored_channel_malformed"
-                        observations.append({"source_record_index": index, "raw": record, "observation_status": status,
-                                             "load_binding_status": binding,
-                                             "actual_ordered_ids": record.get("actual_ordered_ids") if ready else None,
-                                             "callback_observation": record.get("callback_observation"),
-                                             "host_status": record.get("host_status"),
-                                             "assertions": _assertions(stage.get("expectation"), record.get("actual_ordered_ids")) if status == "complete" and ready else []})
+                        observation = {"source_record_index": index, "raw": record, "observation_status": status,
+                                       "load_binding_status": binding,
+                                       "actual_ordered_ids": record.get("actual_ordered_ids") if ready else None,
+                                       "callback_observation": record.get("callback_observation"),
+                                       "host_status": record.get("host_status"),
+                                       "assertions": _assertions(stage.get("expectation"), record.get("actual_ordered_ids")) if status == "complete" and ready else []}
+                        # Preserve the historical report schema unless this optional
+                        # observation channel was explicitly supplied.
+                        if retained_present:
+                            observation["retained_message_observations_available"] = True
+                            observation["retained_message_observations"] = retained
+                        observations.append(observation)
                     paired[producer] = observations
                 comparable = (len(paired["native"]) == 1 and len(paired["rust"]) == 1 and
                               paired["native"][0]["observation_status"] == "complete" and

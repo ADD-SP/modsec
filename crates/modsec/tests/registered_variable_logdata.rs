@@ -190,3 +190,195 @@ fn unknown_and_malformed_macro_forms_are_not_silently_swallowed() {
         "{error:?}"
     );
 }
+
+#[test]
+fn named_count_multimatch_retains_each_registered_logdata_expansion() {
+    let mut config = EngineConfig::new();
+    config.variables_mut().register("FRUIT", Fruit).unwrap();
+    let rules = Engine
+        .load_with_config(
+            "SecRuleEngine On\nSecAction \"id:175207,phase:1,pass,nolog,setvar:tx.round=0\"\nSecRule &ARGS_GET:guava \"@contains 3\" \"id:175208,phase:1,pass,log,multiMatch,t:none,t:hexEncode,t:hexEncode,msg:round,logdata:'round=%{TX.round},fruit=%{FRUIT}',setvar:tx.round=+1\"",
+            &config,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/basket?guava=green&guava=gold&guava=pink",
+    ));
+    tx.process_request_headers().unwrap();
+    let data: Vec<_> = tx
+        .messages()
+        .iter()
+        .filter(|message| message.rule_id == 175208)
+        .map(|message| message.logdata.as_deref())
+        .collect();
+    assert_eq!(
+        data,
+        [
+            Some("round=1,fruit=pear"),
+            Some("round=2,fruit=pear"),
+            Some("round=3,fruit=pear"),
+        ]
+    );
+
+    let mut broken = EngineConfig::new();
+    broken
+        .variables_mut()
+        .register("FRUIT", BrokenFruit)
+        .unwrap();
+    let rules = Engine
+        .load_with_config(
+            "SecRuleEngine On\nSecRule &ARGS_GET:guava \"@contains 3\" \"id:175209,phase:1,pass,log,multiMatch,t:none,t:hexEncode,t:hexEncode,msg:round,logdata:'round=%{TX.round},fruit=%{FRUIT}',setvar:tx.round=+1\"",
+            &broken,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/basket?guava=green&guava=gold&guava=pink",
+    ));
+    let error = tx.process_request_headers().unwrap_err();
+    match error {
+        modsec::TransactionError::Variable(error) => {
+            assert!(error.source().unwrap().is::<FruitFailure>());
+        }
+        other => panic!("unexpected error: {other:?}"),
+    }
+    assert!(tx.messages().is_empty());
+}
+
+#[derive(Debug)]
+struct KeyedFruit;
+impl Variable for KeyedFruit {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        None
+    }
+    fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        selector.eq_ignore_ascii_case(b"FRUIT:PEAR").then(|| {
+            vec![
+                CustomVariableValue {
+                    key: Some(b"pear".to_vec()),
+                    value: b"apple".to_vec(),
+                },
+                CustomVariableValue {
+                    key: Some(b"plum".to_vec()),
+                    value: b"plum".to_vec(),
+                },
+            ]
+        })
+    }
+}
+
+#[test]
+fn registered_keyed_provider_projects_one_case_insensitive_member_in_logdata() {
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", KeyedFruit)
+        .unwrap();
+    let rule = "SecRule REQUEST_METHOD @streq GET \"id:175207,phase:1,pass,log,msg:'fruit',logdata:'%{FRUIT:PEAR}'\"";
+    let rules = Engine
+        .load_with_config(&format!("SecRuleEngine On\n{rule}"), &config)
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("apple"));
+}
+
+#[derive(Debug)]
+struct KeyedValues(Vec<CustomVariableValue>);
+impl Variable for KeyedValues {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        None
+    }
+    fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        selector
+            .eq_ignore_ascii_case(b"FRUIT:PEAR")
+            .then(|| self.0.clone())
+    }
+}
+
+fn keyed_result(values: Vec<CustomVariableValue>) -> Result<Vec<String>, modsec::TransactionError> {
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", KeyedValues(values))
+        .unwrap();
+    let rules = Engine.load_with_config("SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175208,phase:1,pass,log,msg:'fruit',logdata:'[%{FRUIT:PEAR}]'\"", &config).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers()?;
+    Ok(tx
+        .messages()
+        .iter()
+        .filter_map(|m| m.logdata.clone())
+        .collect())
+}
+
+fn keyed_value(key: Option<&[u8]>, value: &[u8]) -> CustomVariableValue {
+    CustomVariableValue {
+        key: key.map(<[u8]>::to_vec),
+        value: value.to_vec(),
+    }
+}
+
+#[test]
+fn keyed_projection_distinguishes_absent_empty_and_wrong_name() {
+    assert_eq!(
+        keyed_result(vec![keyed_value(Some(b"plum"), b"plum")]).unwrap(),
+        ["[]"]
+    );
+    assert_eq!(
+        keyed_result(vec![keyed_value(Some(b"pear"), b"")]).unwrap(),
+        ["[]"]
+    );
+    assert_eq!(
+        keyed_result(vec![keyed_value(Some(b"pear"), b"guava")]).unwrap(),
+        ["[guava]"]
+    );
+}
+
+#[test]
+fn keyed_projection_rejects_multiple_selected_values_with_typed_cause() {
+    let error = keyed_result(vec![
+        keyed_value(Some(b"pear"), b"guava"),
+        keyed_value(Some(b"PEAR"), b"mango"),
+    ])
+    .unwrap_err();
+    let modsec::TransactionError::Variable(error) = error else {
+        panic!("unexpected error: {error:?}")
+    };
+    assert!(
+        error
+            .source()
+            .unwrap()
+            .is::<modsec::RegisteredLogdataShapeError>()
+    );
+}
+
+#[derive(Debug)]
+struct DotSelector;
+impl Variable for DotSelector {
+    fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+        None
+    }
+    fn resolve_values(&self, selector: &[u8]) -> Option<Vec<CustomVariableValue>> {
+        (selector == b"FRUIT.PEAR").then(|| vec![keyed_value(Some(b"pear"), b"plum")])
+    }
+}
+
+#[test]
+fn dot_delimiter_binds_provider_and_member_at_the_first_boundary() {
+    let mut config = EngineConfig::new();
+    config
+        .variables_mut()
+        .register("FRUIT", DotSelector)
+        .unwrap();
+    let rules = Engine
+        .load_with_config(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD @streq GET \"id:175209,phase:1,pass,log,msg:'fruit',logdata:'%{FRUIT.PEAR}'\"",
+            &config,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("plum"));
+}

@@ -1,0 +1,5 @@
+GET	/fruit?fruit=quince&child=lime
+GET	/fruit?fruit=quince&child=apple
+GET	/fruit?fruit=apple&child=lime
+GET	/fruit
+GET	/fruit?fruit=quince&child=lime

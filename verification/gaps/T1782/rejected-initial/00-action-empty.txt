@@ -1,0 +1,2 @@
+version=ModSecurity v3.0.17 (Linux)
+load=-1 error="Rules error. File: configs/00-action-empty.conf. Line: 5. Column: 9. syntax error, unexpected CONFIG_DIR_SEC_ACTION "

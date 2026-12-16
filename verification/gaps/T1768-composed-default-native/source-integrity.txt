@@ -1,0 +1,4 @@
+Reference source files compared byte-for-byte against pinned public archive: 487
+Mismatches: []
+/usr/local/lib/libmodsecurity.so.3.0.17 e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0
+/opt/modsecurity-3.0.17/src/.libs/libmodsecurity.so.3.0.17 e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0

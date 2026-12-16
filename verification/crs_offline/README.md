@@ -148,6 +148,18 @@ producer 配对。每条记录保留原始 producer transcript。已完成但为
 分别保留；重复 producer 记录不合并。只有完成且边界明确后才检查存储通道 ID，
 不从回调或断言推断结果。
 
+`producer_conversion.py` accepts the current Rust `LOGGING` row with its explicit
+`audit=true|false|unavailable` and final stored-ID channel, plus the older
+five-field ID-only logging row (whose audit result remains unknown). Stage rows
+must arrive chronologically and exactly once through logging; malformed,
+unknown, incomplete, or reopened-stage transcripts are rejected. Verify with
+`cd verification/crs_offline && python3 -m unittest test_producer_conversion.py`.
+
+Rust `LOGGING` 记录须包含当前格式中明确的 `audit=true|false|unavailable` 和末尾存储
+ID 通道；亦兼容旧五字段 ID-only 记录（其 audit 结果仍为未知）。阶段记录必须按实际
+时间顺序且恰好一次到达 logging；畸形、未知、不完整或重新打开阶段的转录均拒绝。
+验证命令：`cd verification/crs_offline && python3 -m unittest test_producer_conversion.py`。
+
 
 The opt-in `association_trial.py --named-fruit-kat` report attaches validated
 startup getter rows to each synthetic stage, with a logical profile label, SHA-256
@@ -417,6 +429,10 @@ The earlier #768 implementation joined the measured process/load identities but 
 Run the exact-format synthetic KATs with `python3 -m unittest discover -s verification/crs_offline -p 'test_actual_same_load.py'` and association regressions with `python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`. The KATs exercise complete Rust and native client records and missing, malformed, duplicate, and contradictory-field negatives. The retained §5.5 record is `verification/gaps/T1050-startup-aggregate-retention.md`. Actual joined output is restricted to the reviewed fixed-profile startup load-only clients; no scenario content or transactions are read or run.
 
 Each same-instance observation now also carries `raw_aggregates`, containing only the validated original lexemes for the allowlisted fields emitted by that producer (`load`, `receipts`, `id_buckets` for Rust; `profile_loaded` and `marker_placements` for native, plus the shared aggregates and settings). Typed fields remain unchanged. Phase accounting follows both producers: valid histogram bins exclude invalid phases, so `sum(bins) + invalid_phase == groups`; invalid phases are preserved and do not invalidate this accounting identity. Unknown output tokens and other process output are never retained. Native read receipts/authentication remain unavailable. The exact current fixed-profile fields and reconciliation of the earlier native projection/digest are documented in both adjacent `verification/enrollment-readback/README.md` language versions: historical `0,0,182,294,43,105,13` / `85aa…` belonged to the pre-`eb6b1ef8` lifecycle-phase probe, while this run emits `0,182,294,43,105,13,0` and digest `037e…` on both producers. This is source-backed projection history, not an inferred parity claim.
+#### Producer transcript converter contract
+
+`producer_conversion.py` accepts the current Rust `STAGE ... audit=<decision> <IDs>` logging record and the explicitly supported older `STAGE ... <IDs>` record. It preserves the current audit decision (`true`, `false`, or `unavailable`) and ordered stored IDs; older records expose audit as unknown (`None`), never a default. The native converter accepts the current PHASE/TX/BOUND/RETAIN stored-message receipts and the older request/rule/stage projection. Callback `log` messages stay a distinct channel. Both converters reject malformed or incomplete receipts and chronological gaps/regressions; they do not sort producer output into apparent validity. Compatibility here concerns converter framing only, not engine parity or suite verdicts. Reproduce using `cd verification/crs_offline && python3 -m unittest test_producer_conversion.py` (synthetic fruit-label KATs only).
+
 # Paired report expectation coverage
 
 `paired_report.py` currently evaluates only `log.expect_id(s)` and
@@ -432,3 +448,45 @@ Run deterministic hand-built controls with:
 ```sh
 cd verification/crs_offline && python -m unittest test_paired_report
 ```
+
+### Stage linkage and startup evidence (PR #913)
+
+Current native PHASE/TX/BOUND/RETAIN conversion preserves observed startup state separately from any caller-supplied effective-load receipt. Pairing requires those startup facts to agree; contradiction withholds comparison and assertions. The two-stage end-to-end synthetic KAT includes repeated IDs and a receipt mutation. Older transcript shapes only establish their emitted fields and do not manufacture startup provenance. Historic records depending on ambiguous or shifted stage association are unverified for the affected stage; no historic run was rerun or reclassified. See `verification/gaps/T1050-stage-receipt-linkage.md`. These are offline adapter controls, not producer/engine or suite results.
+
+**T1051 partial slice:** `bind_load_observations` links caller-supplied startup/load facts by exact path, digest, test ordinal, explicit stage ordinal and producer. It rejects missing, duplicate, extra, malformed, or conflicting bindings; equal load labels do not erase stage position. Rust LOAD/STAGE transcripts contain no independent ENGINE_STATE witness, so legacy rows stay unknown unless separately supplied. Native registration remains a separate native-only observation. These synthetic KATs are not producer authenticity, suite, or compatibility evidence; unmeasured fields remain unknown.
+
+### Separate load declaration input (T-1830)
+
+`paired_report(..., load_declarations=...)` accepts declarations independently
+of inventory expectations. Its `entries` list binds `path`, `sha256`, case
+`ordinal`, and `stage_ordinal` to a `producers` mapping. A position must resolve
+exactly once; absent or duplicate positions remain unavailable. This establishes
+linkage only, not authenticity. Measurements are never derived from declarations.
+
+Reproduce using the verification-only pinned dependency (Python 3.11):
+
+```sh
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install --requirement requirements.txt
+python -m unittest discover -s . -p 'test_producer_conversion.py'
+```
+
+### Cross-adapter admission boundary (unavailable)
+
+Converted positions in this adapter are not admitted by `verification/reference-regression/inventory_report.py`'s `receipt_admission.admit`. The interfaces do not share a declared identity/position contract: this adapter uses its own inventory and producer-association shape, while reference-regression admission requires `files[].tests[].identity` and paired native/Rust row envelopes. No checked converter-to-admission bridge supplies side-specific source, stage, and registration evidence. Consequently these converted positions remain unavailable for reference-regression receipt admission; no field renaming or inferred identity is performed. The first missing boundary is an explicit typed mapping from converted position records to retained inventory positions, validated against each side's actual source identity/digest and stage evidence. This is not a suite result.
+
+The scoped negative-boundary component KAT is `python3 verification/reference-regression/test_cross_adapter_admission_kat.py` (one test; passed). It calls the current `_identity` and `inventory_report.report` interfaces with hand-authored synthetic fruit records, confirms that the converted-side identity has no admitted inventory join, and checks the receipt's unpaired/ambiguous disposition. It does not call the converter/binder pipeline or implement the missing bridge, and establishes no positive cross-adapter admission, engine behavior, or suite coverage.
+## Native retained-message observations
+
+Current native transcript conversion preserves each supplied `RETAIN` record, in order, as `stored_messages` with rule ID, transaction ID, phase and original message hex bytes. `actual_ordered_ids` remains the existing ID-only projection/judgment. Callback `log` records remain separately available as `callback_logs`; the converter makes no equivalence claim between callback and retained channels. Hex framing is validated, but empty bytes are preserved. This is transcript conversion evidence only; it does not authenticate a producer or establish undocumented Rust-side behavior. See `verification/gaps/CRS-RETAINED-BYTES-001.md`.
+
+The earlier broad discovery disclosed three failures outside this focused check. Their tested revision, test identities, command/environment limits and unknown causes are recorded as open verification issues in `verification/gaps/CRS-RETAINED-BYTES-001.md`; they are not suite credit and were not rerun during the scoped follow-up.
+
+### Optional supplied retained-message labels
+
+`convert_rust(raw, source, retained_messages=...)` accepts only an explicit caller-supplied sequence of inert data records (`stage_ordinal`, `position`, `phase="LOGGING"`, `rule_id`, nonempty `label`). It validates exact positional correspondence to transcript IDs, including repeated IDs, then carries the separate channel through load binding and paired reporting. Omitting the argument means unavailable; supplying `[]` means an explicitly observed empty sequence (valid only where the ID list is empty). This channel never derives bytes from bridge output, callback text, rule messages, or engine execution; it does not establish authenticity or alter ID-only comparisons. KAT: `python3 -m unittest test_producer_conversion test_paired_report` from this directory.
+
+### Legacy schema compatibility correction
+
+The initial opt-in implementation added default keys to report observations without an explicit retained-message channel. The corrected implementation preserves the exact prior observation key set on that path; retained-message keys appear only when the Rust converter receives an explicit observation argument. Independent static counting found **11 + 20 = 31** test methods in the two named modules; an earlier 11 + 21 statement was erroneous. Of 23 independent legacy-shaped differential observations, 11 had the unintended added keys (not behavior/judgment changes); 12 were byte-identical. This correction removes the keys when unavailable. Historical discovery failures remain unknown and unclassified; they were not rerun and receive no suite credit.

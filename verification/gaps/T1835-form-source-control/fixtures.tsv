@@ -1,0 +1,6 @@
+post-mixed	POST	/fruit?fruit=pear	fruit=plum&fruit=apple&empty=	pear.local
+get-mixed	GET	/fruit?fruit=pear	fruit=plum&fruit=apple&empty=	plum.local
+post-body	POST	/fruit	fruit=plum&fruit=apple&empty=	apple.local
+post-empty	POST	/fruit?fruit=pear		pear.local
+get-query-repeat	GET	/fruit?fruit=pear&fruit=plum&empty=		plum.local
+fresh-empty	GET	/fruit		apple.local

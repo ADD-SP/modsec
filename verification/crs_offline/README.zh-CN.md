@@ -235,6 +235,10 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 同一实例观测还携带 `raw_aggregates`，仅含该生产者输出且通过校验的允许字段原始词元（Rust 的 `load`、`receipts`、`id_buckets`；native 的 `profile_loaded`、`marker_placements`，以及共同汇总和设置字段）。类型化字段保持原样。两端阶段统计均为有效直方图不含无效 phase，因此满足 `sum(bins) + invalid_phase == groups`；无效 phase 仍保留且不影响该恒等式。未知输出词元及其他进程输出不会保留。Native 读取回执/认证仍不可用。
 
 当前固定 profile 的精确原始汇总字段及旧 native 投影/摘要的协调说明，见相邻 `verification/enrollment-readback/README.md` 及其中文版：历史 `0,0,182,294,43,105,13` / `85aa…` 来自 `eb6b1ef8` 之前按生命周期 phase 编号的 probe；本次运行两端均发出 `0,182,294,43,105,13,0` 和 `037e…` 摘要。该结论由源码投影变更支持，不是推断行为一致。
+#### 生产者 transcript 转换器契约
+
+`producer_conversion.py` 接受当前 Rust `STAGE ... audit=<decision> <IDs>` logging 记录，以及明确支持的旧式 `STAGE ... <IDs>` 记录。它保留当前 audit 决策（`true`、`false` 或 `unavailable`）和有序存储 ID；旧记录的 audit 保持未知（`None`），不会填入默认值。Native 转换器接受当前 PHASE/TX/BOUND/RETAIN 存储消息回执及旧式 request/rule/stage 投影。回调 `log` 消息仍为独立通道。两种转换器均拒绝格式错误、不完整或有时间顺序缺口/倒退的回执；不会通过排序把错误输出伪装为有效。此处兼容性仅指转换器 framing，不代表引擎一致性或测试套件结论。复现：`cd verification/crs_offline && python3 -m unittest test_producer_conversion.py`（仅合成 fruit-label KAT）。
+
 # 配对报告的期望覆盖范围
 
 `paired_report.py` 当前仅评估 `log.expect_id(s)` 与
@@ -248,3 +252,54 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 ```sh
 cd verification/crs_offline && python -m unittest test_paired_report
 ```
+
+### 阶段关联与启动观测（PR #913）
+
+当前 native PHASE/TX/BOUND/RETAIN 转换会独立保留实测启动状态与调用方提供的有效加载回执。配对时二者必须一致；矛盾时不提供比较或断言。两阶段端到端合成 KAT 包含重复 ID 和回执变更控制。旧 transcript 形状只能证明其实际发出的字段，不会凭空产生启动来源信息。依赖有歧义或阶段错位关联的历史记录，在受影响阶段应视为未验证；本次未重跑或重分类历史运行。详见 `verification/gaps/T1050-stage-receipt-linkage.md`。这些仅是离线适配器控制，不是生产者、引擎或套件结果。
+
+**T1051 部分实现：** `bind_load_observations` 按精确路径、摘要、测试序号、显式阶段序号和生产者，关联调用方单独提供的启动/加载事实；缺失、重复、额外、格式错误或冲突绑定均拒绝。即使加载标签相同，也保留阶段位置。Rust LOAD/STAGE 转录本身不包含独立 ENGINE_STATE 观测，因此旧记录仍为未知，除非另行提供观测。Native 注册仍是独立的 native 专属观测。合成 KAT 不构成生产者真实性、套件或兼容性证据；未测字段保持未知。
+
+### 独立的加载声明输入（T-1830）
+
+`paired_report(..., load_declarations=...)` 接受独立于清单预期的声明。
+`entries` 中每项以 `path`、`sha256`、用例 `ordinal` 和 `stage_ordinal`
+绑定到 `producers` 映射。每个位置必须且只能解析一次；缺失或重复位置均保持
+不可用。这只证明关联，不证明真实性；不会从声明推导测量值。
+
+使用固定的验证专用依赖（Python 3.11）复现：
+
+```sh
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install --requirement requirements.txt
+python -m unittest discover -s . -p 'test_producer_conversion.py'
+```
+
+### 跨适配器准入边界（不可用）
+
+本适配器转换的位置尚未进入 `verification/reference-regression/inventory_report.py` 的
+`receipt_admission.admit`。两种接口没有共同声明的身份/位置契约：本适配器使用自身的清单和
+producer 关联结构，而 reference-regression 准入要求 `files[].tests[].identity` 及成对的
+native/Rust 行封套。目前没有经过核验的转换器到准入桥接，可提供按侧区分的来源、阶段和注册证据。
+因此这些转换位置对于 reference-regression 准入明确保持不可用；不进行字段改名或推断身份。
+首个缺失边界是将转换后的位置记录显式、类型化地映射到保留的清单位置，并按每侧实际来源身份、摘要
+及阶段证据验证。这不构成套件结果。
+
+范围受限的负边界组件 KAT 命令为
+`python3 verification/reference-regression/test_cross_adapter_admission_kat.py`（1 项测试，通过）。
+它使用手写合成水果记录调用现有 `_identity` 和 `inventory_report.report` 接口，确认转换侧身份没有与
+清单准入关联，并检查回执的未配对/歧义状态。它不调用完整转换器/绑定器流水线，也不实现缺失桥接；
+不证明跨适配器正向准入、引擎行为或套件覆盖。
+## 原生保留消息观察
+
+当前原生 transcript 转换按序保留每条提供的 `RETAIN` 记录为 `stored_messages`，包含规则 ID、事务 ID、阶段及原始消息十六进制字节。`actual_ordered_ids` 仍保持既有的仅按 ID 投影/判断。回调 `log` 记录仍单独置于 `callback_logs`；转换器不声称回调与保留通道等价。会验证十六进制记录格式，并保留空字节。这仅是 transcript 转换证据，不认证 producer，也不推断未记录的 Rust 侧行为。见 `verification/gaps/CRS-RETAINED-BYTES-001.zh-CN.md`。
+
+此前披露的宽范围 discovery 中有三个失败，超出本专项检查范围。测试版本、测试名称、命令/环境限制及未知原因作为未解决验证问题记录在 `verification/gaps/CRS-RETAINED-BYTES-001.zh-CN.md` 中；这些失败不计入套件成绩，本次受限后续工作未重跑。
+
+### 显式提供的可选保留消息标签
+
+`convert_rust(raw, source, retained_messages=...)` 仅接受调用方明确提供的惰性数据记录序列（`stage_ordinal`、`position`、`phase="LOGGING"`、`rule_id`、非空 `label`）。它验证与 transcript ID 的位置完全对应（包括重复 ID），并经加载绑定与配对报告保留独立通道。省略参数表示不可用；提供 `[]` 表示明确观测到空序列（仅在 ID 列表为空时有效）。此通道不会从桥接输出、回调文本、规则消息或引擎执行推导字节，不证明真实性，也不改变仅按 ID 比较。KAT：在此目录运行 `python3 -m unittest test_producer_conversion test_paired_report`。
+
+### 旧报告结构兼容性修正
+
+最初的可选通道实现即使未显式提供保留消息观测，也会给报告观测添加默认键。修正后该路径精确保留原有观测键集合；只有 Rust 转换器收到显式观测参数时才输出保留消息键。独立静态计数确认两个指定模块共有 **11 + 20 = 31** 个测试方法；此前的 11 + 21 说法有误。23 个独立旧格式差分观测中，11 个出现了不应新增的键（并非行为/判断变化），12 个字节级相同。本修正会在通道不可用时移除这些键。历史 discovery 失败原因仍未知且未分类；未重跑，也不计套件成绩。

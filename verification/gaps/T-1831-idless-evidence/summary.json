@@ -1,0 +1,320 @@
+{
+  "00-published-minimal.conf.stdout": {
+    "load": "1",
+    "phase_calls": 20,
+    "host_equals_retained": true,
+    "events": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  },
+  "10-new-log-p1.conf.stdout": {
+    "load": "9",
+    "phase_calls": 20,
+    "host_equals_retained": true,
+    "events": {
+      "1": [
+        "RETAINED tx=1 callphase=1 id=864291 msg=\"peach-prior\" data=\"\"",
+        "RETAINED tx=1 callphase=1 id=0 msg=\"apricot-early\" data=\"\"",
+        "RETAINED tx=1 callphase=1 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=1 callphase=1 id=864211 msg=\"apricot-later\" data=\"\"",
+        "RETAINED tx=1 callphase=1 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=1 callphase=3 id=864215 msg=\"plum-isolated\" data=\"\"",
+        "RETAINED tx=1 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ],
+      "2": [
+        "RETAINED tx=2 callphase=1 id=0 msg=\"apricot-early\" data=\"\"",
+        "RETAINED tx=2 callphase=1 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=2 callphase=1 id=864211 msg=\"apricot-later\" data=\"\"",
+        "RETAINED tx=2 callphase=1 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=2 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ],
+      "3": [
+        "RETAINED tx=3 callphase=1 id=864291 msg=\"peach-prior\" data=\"\"",
+        "RETAINED tx=3 callphase=1 id=0 msg=\"apricot-early\" data=\"\"",
+        "RETAINED tx=3 callphase=1 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=3 callphase=1 id=864211 msg=\"apricot-later\" data=\"\"",
+        "RETAINED tx=3 callphase=1 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=3 callphase=3 id=864215 msg=\"plum-isolated\" data=\"\"",
+        "RETAINED tx=3 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ],
+      "4": [
+        "RETAINED tx=4 callphase=1 id=0 msg=\"apricot-early\" data=\"\"",
+        "RETAINED tx=4 callphase=1 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=4 callphase=1 id=864211 msg=\"apricot-later\" data=\"\"",
+        "RETAINED tx=4 callphase=1 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=4 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ]
+    }
+  },
+  "10-new-log-p2.conf.stdout": {
+    "load": "9",
+    "phase_calls": 20,
+    "host_equals_retained": true,
+    "events": {
+      "1": [
+        "RETAINED tx=1 callphase=1 id=864291 msg=\"peach-prior\" data=\"\"",
+        "RETAINED tx=1 callphase=2 id=0 msg=\"apricot-early\" data=\"\"",
+        "RETAINED tx=1 callphase=2 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=1 callphase=2 id=864211 msg=\"apricot-later\" data=\"\"",
+        "RETAINED tx=1 callphase=2 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=1 callphase=3 id=864215 msg=\"plum-isolated\" data=\"\"",
+        "RETAINED tx=1 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ],
+      "2": [
+        "RETAINED tx=2 callphase=2 id=0 msg=\"apricot-early\" data=\"\"",
+        "RETAINED tx=2 callphase=2 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=2 callphase=2 id=864211 msg=\"apricot-later\" data=\"\"",
+        "RETAINED tx=2 callphase=2 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=2 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ],
+      "3": [
+        "RETAINED tx=3 callphase=1 id=864291 msg=\"peach-prior\" data=\"\"",
+        "RETAINED tx=3 callphase=2 id=0 msg=\"apricot-early\" data=\"\"",
+        "RETAINED tx=3 callphase=2 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=3 callphase=2 id=864211 msg=\"apricot-later\" data=\"\"",
+        "RETAINED tx=3 callphase=2 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=3 callphase=3 id=864215 msg=\"plum-isolated\" data=\"\"",
+        "RETAINED tx=3 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ],
+      "4": [
+        "RETAINED tx=4 callphase=2 id=0 msg=\"apricot-early\" data=\"\"",
+        "RETAINED tx=4 callphase=2 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=4 callphase=2 id=864211 msg=\"apricot-later\" data=\"\"",
+        "RETAINED tx=4 callphase=2 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=4 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ]
+    }
+  },
+  "10-new-nolog-p1.conf.stdout": {
+    "load": "9",
+    "phase_calls": 20,
+    "host_equals_retained": true,
+    "events": {
+      "1": [
+        "RETAINED tx=1 callphase=1 id=864291 msg=\"peach-prior\" data=\"\"",
+        "RETAINED tx=1 callphase=1 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=1 callphase=1 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=1 callphase=2 id=0 msg=\"papaya-other\" data=\"\"",
+        "RETAINED tx=1 callphase=3 id=864215 msg=\"plum-isolated\" data=\"\"",
+        "RETAINED tx=1 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ],
+      "2": [
+        "RETAINED tx=2 callphase=1 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=2 callphase=1 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=2 callphase=2 id=0 msg=\"papaya-other\" data=\"\"",
+        "RETAINED tx=2 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ],
+      "3": [
+        "RETAINED tx=3 callphase=1 id=864291 msg=\"peach-prior\" data=\"\"",
+        "RETAINED tx=3 callphase=1 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=3 callphase=1 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=3 callphase=2 id=0 msg=\"papaya-other\" data=\"\"",
+        "RETAINED tx=3 callphase=3 id=864215 msg=\"plum-isolated\" data=\"\"",
+        "RETAINED tx=3 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ],
+      "4": [
+        "RETAINED tx=4 callphase=1 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=4 callphase=1 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=4 callphase=2 id=0 msg=\"papaya-other\" data=\"\"",
+        "RETAINED tx=4 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ]
+    }
+  },
+  "10-new-nolog-p2.conf.stdout": {
+    "load": "9",
+    "phase_calls": 20,
+    "host_equals_retained": true,
+    "events": {
+      "1": [
+        "RETAINED tx=1 callphase=1 id=864291 msg=\"peach-prior\" data=\"\"",
+        "RETAINED tx=1 callphase=1 id=0 msg=\"papaya-other\" data=\"\"",
+        "RETAINED tx=1 callphase=2 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=1 callphase=2 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=1 callphase=3 id=864215 msg=\"plum-isolated\" data=\"\"",
+        "RETAINED tx=1 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ],
+      "2": [
+        "RETAINED tx=2 callphase=1 id=0 msg=\"papaya-other\" data=\"\"",
+        "RETAINED tx=2 callphase=2 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=2 callphase=2 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=2 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ],
+      "3": [
+        "RETAINED tx=3 callphase=1 id=864291 msg=\"peach-prior\" data=\"\"",
+        "RETAINED tx=3 callphase=1 id=0 msg=\"papaya-other\" data=\"\"",
+        "RETAINED tx=3 callphase=2 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=3 callphase=2 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=3 callphase=3 id=864215 msg=\"plum-isolated\" data=\"\"",
+        "RETAINED tx=3 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ],
+      "4": [
+        "RETAINED tx=4 callphase=1 id=0 msg=\"papaya-other\" data=\"\"",
+        "RETAINED tx=4 callphase=2 id=0 msg=\"apricot-explicit\" data=\"copy=fig;first=lime\"",
+        "RETAINED tx=4 callphase=2 id=864212 msg=\"fig-copy\" data=\"copy=fig;first=lime;silent=pear\"",
+        "RETAINED tx=4 callphase=5 id=0 msg=\"mango-five\" data=\"copy=fig;first=lime\""
+      ]
+    }
+  },
+  "20-absent.conf.stdout": {
+    "load": "1",
+    "phase_calls": 20,
+    "host_equals_retained": true,
+    "events": {
+      "1": [
+        "RETAINED tx=1 callphase=1 id=0 msg=\"apple\" data=\"\""
+      ],
+      "2": [
+        "RETAINED tx=2 callphase=1 id=0 msg=\"apple\" data=\"\""
+      ],
+      "3": [
+        "RETAINED tx=3 callphase=1 id=0 msg=\"apple\" data=\"\""
+      ],
+      "4": [
+        "RETAINED tx=4 callphase=1 id=0 msg=\"apple\" data=\"\""
+      ]
+    }
+  },
+  "21-zero.conf.stdout": {
+    "load": "1",
+    "phase_calls": 20,
+    "host_equals_retained": true,
+    "events": {
+      "1": [
+        "RETAINED tx=1 callphase=1 id=0 msg=\"apple\" data=\"\""
+      ],
+      "2": [
+        "RETAINED tx=2 callphase=1 id=0 msg=\"apple\" data=\"\""
+      ],
+      "3": [
+        "RETAINED tx=3 callphase=1 id=0 msg=\"apple\" data=\"\""
+      ],
+      "4": [
+        "RETAINED tx=4 callphase=1 id=0 msg=\"apple\" data=\"\""
+      ]
+    }
+  },
+  "22-missing-operand.conf.stdout": {
+    "load": "-1",
+    "phase_calls": 0,
+    "host_equals_retained": true,
+    "events": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  },
+  "23-empty-operand.conf.stdout": {
+    "load": "-1",
+    "phase_calls": 0,
+    "host_equals_retained": true,
+    "events": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  },
+  "24-bad-operand.conf.stdout": {
+    "load": "-1",
+    "phase_calls": 0,
+    "host_equals_retained": true,
+    "events": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  },
+  "25-log-without-msg.conf.stdout": {
+    "load": "1",
+    "phase_calls": 20,
+    "host_equals_retained": true,
+    "events": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  },
+  "26-log-empty-msg.conf.stdout": {
+    "load": "-1",
+    "phase_calls": 0,
+    "host_equals_retained": true,
+    "events": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  },
+  "27-nolog-msg.conf.stdout": {
+    "load": "1",
+    "phase_calls": 20,
+    "host_equals_retained": true,
+    "events": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  },
+  "30-rule-absent.conf.stdout": {
+    "load": "-1",
+    "phase_calls": 0,
+    "host_equals_retained": true,
+    "events": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  },
+  "31-rule-zero.conf.stdout": {
+    "load": "-1",
+    "phase_calls": 0,
+    "host_equals_retained": true,
+    "events": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  },
+  "32-rule-missing.conf.stdout": {
+    "load": "-1",
+    "phase_calls": 0,
+    "host_equals_retained": true,
+    "events": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  },
+  "33-rule-empty.conf.stdout": {
+    "load": "-1",
+    "phase_calls": 0,
+    "host_equals_retained": true,
+    "events": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  },
+  "34-rule-bad.conf.stdout": {
+    "load": "-1",
+    "phase_calls": 0,
+    "host_equals_retained": true,
+    "events": {
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": []
+    }
+  }
+}

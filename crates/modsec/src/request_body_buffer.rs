@@ -35,6 +35,80 @@ impl Error for RequestBodyBufferError {
 /// An empty buffer is still a present body when attached; not attaching it means absent.
 #[derive(Debug, Default)]
 pub struct RequestBodyBuffer(Vec<u8>);
+
+/// Borrowed request-body fragments collected before explicit completion.
+///
+/// Append retains ordinary non-`'static` slices without copying. Once input is
+/// complete, [`finish_into`](Self::finish_into) coalesces exactly once into
+/// caller-owned storage; attach that storage using `Transaction::set_request_body`
+/// before phase two. Keep both storage and the fragments' backing data alive and
+/// immutable until the transaction and borrowed results are dropped. This is
+/// synchronous staging, not streaming parsing or append-time policy enforcement.
+///
+/// ```
+/// use modsec::{Engine, Request, RequestBodyBuffer, RequestBodySegments};
+/// let rules = Engine.load("SecRuleEngine On\n").unwrap();
+/// let first = b"fruit=pe";
+/// let last = b"ar";
+/// let mut segments = RequestBodySegments::new();
+/// segments.append(first).unwrap();
+/// segments.append(b"").unwrap();
+/// segments.append(last).unwrap();
+/// let mut body = RequestBodyBuffer::new();
+/// let mut tx = rules.transaction(Request::new("POST"));
+/// tx.process_request_headers().unwrap();
+/// tx.set_request_body_segments(&segments, &mut body).unwrap();
+/// assert_eq!(tx.request_body(), Some(b"fruit=pear".as_slice()));
+/// ```
+#[derive(Debug, Default)]
+pub struct RequestBodySegments<'a> {
+    parts: Vec<&'a [u8]>,
+    len: usize,
+}
+impl<'a> RequestBodySegments<'a> {
+    /// Start collecting a present request body.
+    pub fn new() -> Self {
+        Self::default()
+    }
+    /// Retain one ordinary borrowed segment; empty segments are valid.
+    pub fn append(&mut self, part: &'a [u8]) -> Result<(), RequestBodyBufferError> {
+        let len = self
+            .len
+            .checked_add(part.len())
+            .ok_or(RequestBodyBufferError::LengthOverflow)?;
+        self.parts
+            .try_reserve(1)
+            .map_err(RequestBodyBufferError::Allocation)?;
+        self.parts.push(part);
+        self.len = len;
+        Ok(())
+    }
+    /// Complete the logical body in reusable caller-owned contiguous storage.
+    /// On failure `output` is unchanged. Empty parts preserve present-empty semantics.
+    pub fn finish_into(
+        &self,
+        output: &mut RequestBodyBuffer,
+    ) -> Result<(), RequestBodyBufferError> {
+        output
+            .0
+            .try_reserve(self.len)
+            .map_err(RequestBodyBufferError::Allocation)?;
+        output.0.clear();
+        for part in &self.parts {
+            output.0.extend_from_slice(part);
+        }
+        Ok(())
+    }
+    /// Number of bytes in the logical body.
+    pub fn len(&self) -> usize {
+        self.len
+    }
+    /// Whether all retained segments are empty (completion still yields a present body).
+    pub fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+}
+
 impl RequestBodyBuffer {
     /// Create an empty staging buffer.
     pub fn new() -> Self {

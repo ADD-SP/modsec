@@ -1,0 +1,1 @@
+PASS: six sequential fresh transactions; phase2–5 readbacks/macros/rule hits, present-empty vs absent, returns=1.

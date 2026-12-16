@@ -1,6 +1,83 @@
 use modsec::{Engine, Observer, Outcome, PhaseEvent, Request, TxAssignment};
 use std::sync::{Arc, Mutex};
 
+#[test]
+fn measured_default_action_boundary_fixtures_preserve_chain_members() {
+    let cases = [
+        (
+            include_str!(
+                "../../../verification/gaps/evidence/CHAIN-DEFAULT-DIRECTIVE-BOUNDARY-001/public-quoted.conf"
+            ),
+            [
+                (
+                    b"fruit=quince&child=lime".as_slice(),
+                    Some(b"quince-lime-kiwi".as_slice()),
+                ),
+                (
+                    b"fruit=quince&child=apple".as_slice(),
+                    Some(b"quince-kiwi".as_slice()),
+                ),
+                (
+                    b"fruit=apple&child=lime".as_slice(),
+                    Some(b"-kiwi".as_slice()),
+                ),
+                (b"".as_slice(), Some(b"-kiwi".as_slice())),
+            ],
+        ),
+        (
+            include_str!(
+                "../../../verification/gaps/evidence/CHAIN-DEFAULT-DIRECTIVE-BOUNDARY-001/public-reduction.conf"
+            ),
+            [
+                (
+                    b"fruit=quince&child=lime".as_slice(),
+                    Some(b"quince-lime".as_slice()),
+                ),
+                (
+                    b"fruit=quince&child=apple".as_slice(),
+                    Some(b"quince".as_slice()),
+                ),
+                (b"fruit=apple&child=lime".as_slice(), None),
+                (b"".as_slice(), None),
+            ],
+        ),
+    ];
+    for (source, transactions) in cases {
+        let rules = Engine.load(source).expect("measured fixture loads");
+        for (query, expected) in transactions {
+            let uri = format!("/fruit?{}", String::from_utf8_lossy(query));
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.tx_get("order").unwrap(), expected);
+        }
+    }
+}
+
+#[test]
+fn default_action_between_chain_members_preserves_chain() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7991,phase:1,pass,nolog,chain\"\n",
+            "SecDefaultAction \"phase:1,pass,log,msg:'default fruit'\"\n",
+            "SecRule TX:FRUIT \"@streq apple\" \"setvar:TX.result=pear\"\n",
+        ))
+        .unwrap();
+
+    let mut matching = rules.transaction(Request::new("POST"));
+    matching.tx_set("FRUIT", b"apple").unwrap();
+    assert_eq!(
+        matching.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(matching.tx_get("result").unwrap(), Some(&b"pear"[..]));
+
+    let mut missed = rules.transaction(Request::new("POST"));
+    missed.tx_set("FRUIT", b"plum").unwrap();
+    assert_eq!(missed.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(missed.tx_get("result").unwrap(), None);
+}
+
 #[derive(Debug, Default, Clone)]
 struct AssignmentObserver(Arc<Mutex<Vec<ObservedAssignment>>>);
 

@@ -163,7 +163,11 @@ def adapt_native_batch(record, manifest):
             "source_sha256": record.get("source_sha256"), "ordinal": ordinal,
             "base": manifest.get("base"), "reliability": "reliable" if record.get("execution") == "child_result_valid" and type(record.get("child_exit_code")) is int and record.get("child_exit_code") == 0 and lifecycle and intervention_status_valid and stage_bindings_valid else "unreliable",
             "raw_reference": manifest.get("raw_reference"), "original": record,
-            "assertion": record.get("http_assertion"), "observation": {"stages": projected},
+            # Native run_batch assertion verdict is independent of raw stage
+            # measurements; preserve the producer's complete fields verbatim.
+            "assertion": record.get("http_assertion"),
+            "expected_assertions": record.get("expected_assertions"),
+            "assertions": record.get("assertions"), "observation": {"stages": projected},
             "actual": {"stages": projected}}
 
 
@@ -178,6 +182,20 @@ def _stage(record, section, identity):
                type(item.get("stage")) is str and item.get("stage") == identity.get("stage") and
                type(item.get("transaction")) is str and item.get("transaction") == identity.get("transaction")]
     return matches[0] if len(matches) == 1 else None
+
+
+def _indexed_stage(record, section, identity, binding):
+    """Resolve a stage only at its explicitly declared position, if supplied."""
+    index = binding.get("source_index") if isinstance(binding, dict) else None
+    if index is None:
+        return _stage(record, section, identity)
+    parent = record.get(section)
+    stages = parent.get("stages") if isinstance(parent, dict) else None
+    if (type(index) is not int or not isinstance(stages, list) or index >= len(stages)):
+        return None
+    item = stages[index]
+    return item if (isinstance(item, dict) and item.get("stage") == identity.get("stage")
+                    and item.get("transaction") == identity.get("transaction")) else None
 
 
 def project_pair(native, rust, declaration, fields):
@@ -235,12 +253,8 @@ def project_pair(native, rust, declaration, fields):
     bindings = declaration.get("bindings", {})
     nb = bindings.get("native", {}) if isinstance(bindings, dict) else {}
     rb = bindings.get("rust", {}) if isinstance(bindings, dict) else {}
-    ns = _stage(native, "observation", {**identity, "stage": nb.get("stage"), "transaction": nb.get("transaction")})
-    rs = _stage(rust, "actual", {**identity, "stage": rb.get("stage"), "transaction": rb.get("transaction")})
-    if ns is not None and nb.get("source_index") is not None and nb.get("source_index") != next((i for i, item in enumerate(native.get("observation", {}).get("stages", [])) if item is ns), None):
-        ns = None
-    if rs is not None and rb.get("source_index") is not None and rb.get("source_index") != next((i for i, item in enumerate(rust.get("actual", {}).get("stages", [])) if item is rs), None):
-        rs = None
+    ns = _indexed_stage(native, "observation", {**identity, "stage": nb.get("stage"), "transaction": nb.get("transaction")}, nb)
+    rs = _indexed_stage(rust, "actual", {**identity, "stage": rb.get("stage"), "transaction": rb.get("transaction")}, rb)
     correspondence = correspondence and ns is not None and rs is not None
     reliability = ("reliable" if correspondence and native.get("reliability") == "reliable"
                    and rust.get("reliability") == "reliable" else "unavailable_or_unreliable")

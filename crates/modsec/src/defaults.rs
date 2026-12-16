@@ -150,8 +150,14 @@ pub(crate) fn lower_with_metadata(body: &str) -> Result<(DefaultAction, Metadata
                     "`block` default is not executable by this engine",
                 ));
             }
-            ("log", None) => log = true,
-            ("nolog", None) => log = false,
+            (name, None) if name.eq_ignore_ascii_case("log") => log = true,
+            (name, None) if name.eq_ignore_ascii_case("nolog") => log = false,
+            (name, Some(_)) if name.eq_ignore_ascii_case("log") => {
+                return Err(err(a.span.start, "log takes no argument"));
+            }
+            (name, Some(_)) if name.eq_ignore_ascii_case("nolog") => {
+                return Err(err(a.span.start, "nolog takes no argument"));
+            }
             ("auditlog", None) => {
                 audit_log = true;
                 audit_log_explicit = true;
@@ -279,8 +285,8 @@ pub fn inherit(default: &DefaultAction, rule_actions: &str) -> Result<DefaultAct
             // ModSecurity's block action evaluates the phase default's
             // disruptive action; it does not replace that action.
             ("block", None) => {}
-            ("log", None) => result.log = true,
-            ("nolog", None) => result.log = false,
+            (name, None) if name.eq_ignore_ascii_case("log") => result.log = true,
+            (name, None) if name.eq_ignore_ascii_case("nolog") => result.log = false,
             ("auditlog", None) => {
                 result.audit_log = true;
                 result.audit_log_explicit = true;

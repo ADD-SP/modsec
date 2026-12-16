@@ -159,12 +159,17 @@ def _native_rows(discovery, bindings):
                              "effective_param_hex": raw.get("effective_param_hex"),
                              "conversion_evidence": "unit_test_upstream_input_v1+utf8_param_v1"})
                 continue
+            expectation_state = run_reference.expectation_state(case, "operators")
+            expected = bool(case["ret"]) if expectation_state == "declared" else None
             rows.append({**common, "expected_raw": case.get("ret"),
-                         "expected": bool(case["ret"]),
+                         "expected_state": expectation_state,
+                         "expected": expected,
                          "observation": None if unsupported else verdict,
                          "adapter_error": "unsupported_operator" if unsupported else None,
-                         "assertion": None if unsupported else
-                             ("pass" if verdict is bool(case["ret"]) else "fail"),
+                         "assertion": ("unavailable" if not measured else
+                             None if unsupported else
+                             "not_asserted" if expectation_state != "declared" else
+                             "pass" if verdict is expected else "fail"),
                          "effective_input_hex": input_bytes.hex(),
                          "effective_input_sha256": hashlib.sha256(input_bytes).hexdigest(),
                          "effective_param_hex": raw["effective_param_hex"],
@@ -232,7 +237,7 @@ def _native_rows(discovery, bindings):
     return rows
 
 
-def _rust_rows(bindings):
+def _rust_rows(bindings, *, canned_output=None):
     """Invoke the exact operator/transform component adapter on admitted bytes."""
     requests = []
     for item in bindings:
@@ -246,12 +251,17 @@ def _rust_rows(bindings):
         else:
             request = f"transform-{case['name']}\t{input_hex}"
         requests.append(f"{request_id}\t{request}\n")
-    completed = subprocess.run(
+    if canned_output is None:
+        completed = subprocess.run(
         ["cargo", "run", "--quiet", "--manifest-path",
          str(HERE.parent / "unit-replay" / "Cargo.toml")],
         input="".join(requests).encode("ascii"), capture_output=True, check=True,
         cwd=HERE.parents[1])
-    output = completed.stdout
+        output = completed.stdout
+    else:
+        # Component boundary injection for isolated KATs: responses are
+        # ordinary protocol bytes, never executable commands or process data.
+        output = canned_output
     if output and not output.endswith(b"\n"):
         raise ValueError("truncated Rust component output")
     response_lines = output[:-1].split(b"\n") if output else []
@@ -280,11 +290,16 @@ def _rust_rows(bindings):
             observed = response.endswith(b"1") if not unsupported else None
             input_bytes = item["input_bytes"]
             param_bytes = case["param"].encode("utf-8")
-            rows.append({**common, "expected_raw": case.get("ret"), "expected": bool(case["ret"]) if case.get("ret") in (0, 1) else None,
+            expectation = case.get("ret")
+            expected_valid = type(expectation) is int and expectation in (0, 1)
+            observed = response.endswith(b"1") if not unsupported else None
+            rows.append({**common, "expected_raw": expectation,
+                         "expected": bool(expectation) if expected_valid else None,
                          "raw_observation": response.decode("ascii"),
                          "raw_response_base64": base64.b64encode(response).decode("ascii"),
                          "observation": observed,
-                         "assertion": (None if unsupported else "pass" if observed is bool(case["ret"]) else "fail"),
+                         "expectation_status": "assertable" if expected_valid else "missing" if "ret" not in case else "invalid",
+                         "assertion": (None if unsupported else "unavailable" if not expected_valid else "pass" if observed is bool(expectation) else "fail"),
                          "effective_input_hex": input_bytes.hex(),
                          "effective_input_sha256": hashlib.sha256(input_bytes).hexdigest(),
                          "effective_param_hex": param_bytes.hex(),

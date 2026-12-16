@@ -1,0 +1,310 @@
+[
+  {
+    "id": "GHSA-qf32-9h56-9jp3",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-qf32-9h56-9jp3",
+    "versions": [
+      {
+        "range": "<= 3.0.17",
+        "patched": "3.0.18"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-q75x-f9fj-wfrh",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-q75x-f9fj-wfrh",
+    "versions": [
+      {
+        "range": ">= 2.9.8, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-67wx-88wj-22fj",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-67wx-88wj-22fj",
+    "versions": [
+      {
+        "range": ">= 3.0.5, <= 3.0.17",
+        "patched": "3.0.18"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-c6wv-j462-v962",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-c6wv-j462-v962",
+    "versions": [
+      {
+        "range": ">= 2.5.0, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-686g-x7hq-qvqf",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-686g-x7hq-qvqf",
+    "versions": [
+      {
+        "range": ">= 2.9.9, <= 2.9.15",
+        "patched": "2.9.16"
+      },
+      {
+        "range": ">= 3.0.15, <= 3.0.17",
+        "patched": "3.0.18"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-2h3m-xwfc-8qw3",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-2h3m-xwfc-8qw3",
+    "versions": [
+      {
+        "range": ">= 3.0.0, <= 3.0.17",
+        "patched": "3.0.18"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-chwp-3pfw-qxhq",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-chwp-3pfw-qxhq",
+    "versions": [
+      {
+        "range": ">= 3.0.0, <= 3.0.17",
+        "patched": "3.0.18"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-77pg-9cpm-6q99",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-77pg-9cpm-6q99",
+    "versions": [
+      {
+        "range": ">= 3.0.0, <= 3.0.17",
+        "patched": "3.0.18"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-w9w4-g8f2-6x2w",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-w9w4-g8f2-6x2w",
+    "versions": [
+      {
+        "range": "<= 3.0.17",
+        "patched": "3.0.18"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-j26w-g42c-6wqm",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-j26w-g42c-6wqm",
+    "versions": [
+      {
+        "range": ">= 3.0.1, <= 3.0.17",
+        "patched": "3.0.18"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-vgfq-qpqm-wp66",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vgfq-qpqm-wp66",
+    "versions": [
+      {
+        "range": "<= 3.0.17",
+        "patched": "3.0.18"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-xf4x-wc54-3v5x",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-xf4x-wc54-3v5x",
+    "versions": [
+      {
+        "range": "<= 3.0.17",
+        "patched": "3.0.18"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-hhp7-5f32-7h29",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-hhp7-5f32-7h29",
+    "versions": [
+      {
+        "range": ">= 2.8.0, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-3p8c-f4gh-qmr2",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-3p8c-f4gh-qmr2",
+    "versions": [
+      {
+        "range": ">= 2.7.0, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-2wgm-6fw5-w2jj",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-2wgm-6fw5-w2jj",
+    "versions": [
+      {
+        "range": ">= 2.8.0, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-367x-ppw2-2mrv",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-367x-ppw2-2mrv",
+    "versions": [
+      {
+        "range": "<= 2.9.15",
+        "patched": "2.9.16"
+      },
+      {
+        "range": "<= 3.0.17",
+        "patched": "3.0.18"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-jwhj-jp4f-rq9j",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-jwhj-jp4f-rq9j",
+    "versions": [
+      {
+        "range": ">= 2.1.0-rc7, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-m2x3-5856-wpc4",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-m2x3-5856-wpc4",
+    "versions": [
+      {
+        "range": ">= 2.7.0-rc1, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-gqr8-pcqh-5qrg",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-gqr8-pcqh-5qrg",
+    "versions": [
+      {
+        "range": ">= 2.6.0-rc1, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-gxgv-4gmx-22mh",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-gxgv-4gmx-22mh",
+    "versions": [
+      {
+        "range": ">= 2.6.0-rc1, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-269h-m99f-jggq",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-269h-m99f-jggq",
+    "versions": [
+      {
+        "range": ">= 2.6.0-rc1, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-vcj8-7765-996h",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vcj8-7765-996h",
+    "versions": [
+      {
+        "range": ">= 2.7.0-rc1, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-vqfv-73j7-qw33",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-vqfv-73j7-qw33",
+    "versions": [
+      {
+        "range": ">= 2.9.1-rc1, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-3968-x6q8-p2hf",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-3968-x6q8-p2hf",
+    "versions": [
+      {
+        "range": ">= 2.6.0-rc1, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-p2ph-88xv-4v43",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-p2ph-88xv-4v43",
+    "versions": [
+      {
+        "range": ">= 2.1.0-rc7, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-7vh9-8384-6jwq",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-7vh9-8384-6jwq",
+    "versions": [
+      {
+        "range": ">= 2.9.3, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-9qx2-v93v-6hh8",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-9qx2-v93v-6hh8",
+    "versions": [
+      {
+        "range": ">= 2.7.0-rc1, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-fh6q-9qf9-qj72",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-fh6q-9qf9-qj72",
+    "versions": [
+      {
+        "range": ">= 2.6.0-rc1, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-q8jp-jrgg-wq7w",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-q8jp-jrgg-wq7w",
+    "versions": [
+      {
+        "range": ">= 2.5.0, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  },
+  {
+    "id": "GHSA-4hvv-h853-6gpm",
+    "url": "https://github.com/owasp-modsecurity/ModSecurity/security/advisories/GHSA-4hvv-h853-6gpm",
+    "versions": [
+      {
+        "range": ">= 2.9.7, <= 2.9.15",
+        "patched": "2.9.16"
+      }
+    ]
+  }
+]

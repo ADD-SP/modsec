@@ -116,6 +116,21 @@ fallible overrides. Missing labels remain distinguishable (`None`); values are
 not persisted, shared between transactions, or exposed to native variables.
 Selectors/counts use the same provider path as other custom variable targets.
 
+## Retained logdata selectors
+
+For an ordinary matching, non-chain `SecRule`, retained `logdata` can expand a
+registered selector as `%{FRUIT:pear}` or `%{FRUIT.pear}`. The registration
+binds by the provider family (`FRUIT`); the provider receives the complete
+uppercased selector and returns keyed values, of which the named member is
+selected case-insensitively. No match contributes empty bytes; exactly one
+member contributes its bytes, including an empty value. Multiple selected
+members are a typed shape error. Unkeyed scalar `%{FRUIT}` retains its existing
+at-most-one-unkeyed-value contract. Evaluation is lazy until the rule matches;
+provider errors abort evaluation and preserve their typed source. Chains and
+other consumers are outside this support. This Rust extension has no
+corresponding native registered-provider capability, so native parity is not
+claimed. See `verification/gaps/REGISTERED-LOGDATA-KEYED-001.md`.
+
 ## Borrowed request-derived results
 
 Providers may override `try_resolve_borrowed_values_with_context` to return `CustomVariableValueRef` values whose `Cow::Borrowed` bytes point into the call-scoped request. The lifetime is tied to that request borrow; do not retain either the request or returned values. The default delegates through the fallible context-aware legacy hook and adapts owned bytes, preserving old providers and errors. This works for ordinary targets and `&NAME` count targets; counts still count members, including duplicates.

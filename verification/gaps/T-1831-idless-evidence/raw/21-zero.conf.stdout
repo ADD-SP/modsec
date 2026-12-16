@@ -1,0 +1,46 @@
+RUNTIME ModSecurity v3.0.17 (Linux)
+LOAD 1 ERROR ""
+INPUT tx=1 method=GET uri=/peach fruit=peach
+CONNECT 1
+URI 1
+HOST tx=1 callphase=1 id=0 msg="apple" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/21-zero.conf\"] [line \"3\"] [id \"0\"] [rev \"\"] [msg \"apple\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086718.137690\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086718.137690\"]"
+PHASE tx=1 phase=1 rc=1 retained=1
+RETAINED tx=1 callphase=1 id=0 msg="apple" data=""
+PHASE tx=1 phase=2 rc=1 retained=1
+PHASE tx=1 phase=3 rc=1 retained=1
+PHASE tx=1 phase=4 rc=1 retained=1
+PHASE tx=1 phase=5 rc=1 retained=1
+INPUT tx=2 method=POST uri=/melon fruit=melon
+CONNECT 1
+URI 1
+HOST tx=2 callphase=1 id=0 msg="apple" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/21-zero.conf\"] [line \"3\"] [id \"0\"] [rev \"\"] [msg \"apple\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086783.231397\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086783.231397\"]"
+PHASE tx=2 phase=1 rc=1 retained=1
+RETAINED tx=2 callphase=1 id=0 msg="apple" data=""
+PHASE tx=2 phase=2 rc=1 retained=1
+PHASE tx=2 phase=3 rc=1 retained=1
+PHASE tx=2 phase=4 rc=1 retained=1
+PHASE tx=2 phase=5 rc=1 retained=1
+INPUT tx=3 method=GET uri=/peach fruit=peach
+CONNECT 1
+URI 1
+HOST tx=3 callphase=1 id=0 msg="apple" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/21-zero.conf\"] [line \"3\"] [id \"0\"] [rev \"\"] [msg \"apple\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086734.794858\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/peach\"] [unique_id \"179743086734.794858\"]"
+PHASE tx=3 phase=1 rc=1 retained=1
+RETAINED tx=3 callphase=1 id=0 msg="apple" data=""
+PHASE tx=3 phase=2 rc=1 retained=1
+PHASE tx=3 phase=3 rc=1 retained=1
+PHASE tx=3 phase=4 rc=1 retained=1
+PHASE tx=3 phase=5 rc=1 retained=1
+INPUT tx=4 method=POST uri=/melon fruit=melon
+CONNECT 1
+URI 1
+HOST tx=4 callphase=1 id=0 msg="apple" data=""
+HOST_RENDERED "[client 127.0.0.1] ModSecurity: Warning.  [file \"configs/21-zero.conf\"] [line \"3\"] [id \"0\"] [rev \"\"] [msg \"apple\"] [data \"\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086758.383840\"] [ref \"\"] [hostname \"127.0.0.1\"] [uri \"/melon\"] [unique_id \"179743086758.383840\"]"
+PHASE tx=4 phase=1 rc=1 retained=1
+RETAINED tx=4 callphase=1 id=0 msg="apple" data=""
+PHASE tx=4 phase=2 rc=1 retained=1
+PHASE tx=4 phase=3 rc=1 retained=1
+PHASE tx=4 phase=4 rc=1 retained=1
+PHASE tx=4 phase=5 rc=1 retained=1

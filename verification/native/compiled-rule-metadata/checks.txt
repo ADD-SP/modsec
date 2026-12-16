@@ -1,0 +1,1 @@
+PASS: 8 accepted fixtures, 2 rejected default metadata controls; each accepted reused in 2 fresh transactions, all phase return/count controls.

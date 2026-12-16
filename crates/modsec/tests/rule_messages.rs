@@ -1625,6 +1625,22 @@ fn accuracy_maturity_first_action_wins_for_both_loader_paths() {
             Some("repeated rule")
         ]
     );
+
+    // The opposite declaration order must not let explicit nolog retroactively
+    // erase the earlier occurrence's independently inherited log choice.
+    let reverse = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:98106,phase:1,pass,msg:'inherited pear'\"\n",
+            "SecAction \"id:98106,phase:1,pass,nolog\"\n",
+            "SecDefaultAction \"phase:1,pass,log\"\n",
+        ))
+        .unwrap();
+    let mut tx = reverse.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 98106);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("inherited pear"));
 }
 
 #[test]
@@ -2403,6 +2419,64 @@ fn late_phase_default_message_projects_to_rules_and_secactions() {
     assert_eq!(messages[0].message.as_deref(), Some("default apple"));
     assert_eq!(messages[1].message.as_deref(), Some("default apple"));
     assert_eq!(messages[2].message.as_deref(), Some("own pear"));
+}
+
+#[test]
+fn duplicate_secaction_ids_keep_log_explicitness_per_declaration() {
+    use modsec::{Observer, PhaseEvent, PhaseObservation, RuleObservation};
+    use std::sync::{Arc, Mutex};
+
+    #[derive(Clone, Debug, Default)]
+    struct Events(Arc<Mutex<Vec<RuleObservation>>>);
+    impl Observer for Events {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_rule_context(&self, event: RuleObservation) {
+            self.0.lock().unwrap().push(event);
+        }
+        fn on_phase_context(&self, _: PhaseObservation) {}
+    }
+
+    // IDs are deliberately duplicated: explicit nolog applies only to its
+    // declaration, while the later implicit occurrence inherits final log.
+    let events = Events::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:98105,phase:1,pass,nolog\"\n",
+            "SecAction \"id:98105,phase:1,pass,msg:'inherited apple'\"\n",
+            "SecDefaultAction \"phase:1,pass,log\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(events.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    let transaction_id = tx.observer_transaction_id();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 98105);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("inherited apple"));
+    assert_eq!(
+        events.0.lock().unwrap().as_slice(),
+        &[
+            RuleObservation {
+                transaction_id,
+                phase: 1,
+                rule: modsec::RuleEvent {
+                    rule_id: 98105,
+                    matched: true,
+                    intervention: None,
+                },
+            },
+            RuleObservation {
+                transaction_id,
+                phase: 1,
+                rule: modsec::RuleEvent {
+                    rule_id: 98105,
+                    matched: true,
+                    intervention: None,
+                },
+            },
+        ]
+    );
 }
 
 #[test]

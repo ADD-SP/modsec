@@ -110,3 +110,5 @@ operator `param`。原生 KAT 使用无害合成水果字符串证明：字面�
 ## 转换字节证据（T-1073）
 
 `replay_transformations.py` 现在对源夹具的原始文件字节计算 SHA-256，并与转换后输入摘要分开记录。即使输出缺失或不能用于断言，也保留实际输出字节。投影器对源输入和预期输出均使用上游 `unit_test.cc` 的 `json2bin` 转换验证，并要求十六进制为偶数长度且无空白等非规范字符。没有预期值时仍可记录测量值，但不声称相等；格式错误或含糊的预期值不可比较。合成 KAT 覆盖普通及转义小写水果、空字节、错误输出、过期/缺失摘要、格式错误预期和严格传输帧。此证据仅针对契约，不是语料重放、转换完整性覆盖或原生兼容性证明。
+
+显式合成 KAT：`python3 -m unittest -v verification.unit-replay.test_replay.ExpectationTests.test_synthetic_main_projection_paired_report_both_modes` 将实际 `replay.main` 的流式和批处理输出送入配对报告，并在内存中替换 worker 调用。它验证有效类型化断言，以及缺失/null/无效期望时仍保留观测值。它不执行或验证真实 producer、worker 构建、进程行为或一般上游兼容性；不计套件通过。
