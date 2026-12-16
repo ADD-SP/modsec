@@ -1,7 +1,7 @@
 # T1864 — positive named-argument target additions by identity and metadata
 
 - Category: functionality/compatibility gap
-- Status: partial fix in this PR; independent verification pending
+- Status as of published head `316b2958347fe872a34adb05636786c5cf1b7275`: scoped partial fix; paired participant replay is bound to `04535f50996e8a2846034178c010204b9521839f` only; independent compatibility verification is not claimed. §6.4 remains blocked as detailed below.
 - Scope: ordinary nonchain pass/log rules; `SecRuleUpdateTargetById`, `ByTag`, and `ByMsg`; positive named `ARGS`, `ARGS_GET`, and `ARGS_POST` additions only.
 - Found on: `167db8bbd0ac0ec1a0fbda3662d1c67ea95f7a7f`
 - Expected: unchanged v3.0.17 accepts these additions before or after matching rules, preserves original candidates, and applies them only to exact metadata matches or the matching ID.
@@ -12,4 +12,16 @@
 - Regression coverage: `named_target_updates_by_identity_tag_and_message_cover_ordinary_argument_families` checks ById/ByTag/ByMsg × ARGS/ARGS_GET/ARGS_POST, declarations before and after, repeated update declarations and duplicate fields, transform, original-only, added-only, no-match, source origin and fresh transactions. `message_named_args_target_retains_added_candidate_metadata` checks TX readback and retained logdata association for all three directives. Existing tests retain partial forms, filters, unknown/missing targets and typed malformed/unsupported errors.
 - Native-order limitation: native traces show originals first, then metadata target additions, then ID additions. Across selector classes native order is Tag, Msg, ID even when declarations were ID, Msg, Tag. Native `ByMsg` multi-addition container order differs from literal operand order and repeated identically in three processes. Rust currently applies separate update subsets; this PR does not claim full mixed-selector ordering equivalence. This is an unresolved compatibility limitation, not a generalized ordering guarantee.
 - Other limitations: paired exact-matrix replay still has native/Rust acceptance gaps (21 native-only cases) and source-origin differences (20 cases); do not imply equivalence for those cases. Cross-selector fixture uses quoted ById operands accepted by native but currently rejected by Rust parser; do not use it as an execution parity claim. No claims for chains, exclusions, counts, patterns, security/policy, or interventions.
-- Implementation revision referenced by prior review: `b5894c36ac138a8a54a47dcb8db4a095aeea7219` (code revision, not the measured paired-replay SHA). Subsequent committed revisions in this PR are documentation/evidence-only; current PR head must be obtained from `read_pr`. Independent reviews on the implementation revision requested changes. Reviewer `agent-4499` identifies unresolved §6.4 evidence for the indirect `plural_metadata_match` → `variables::collection_indices` → native helper path; this evidence record does not claim that unsafe objects are cleared, that the path is harmless, or that no undefined behavior exists. A current-head per-object Safety conclusion is outstanding. Reviewer `agent-4443` review pertains prior head `1564a0d...`; see PR discussion for findings and disposition.
+
+## Revision reconciliation (published PR #938)
+
+This record was reconciled against the actual source-tree history from measured code SHA `04535f50996e8a2846034178c010204b9521839f` through published head `316b2958347fe872a34adb05636786c5cf1b7275`, not inferred from PR base metadata. For both records, source blobs at the measured SHA and current head are:
+
+| Path | Blob at measured `04535f5` | Blob at published `316b295` | Change after measurement |
+|---|---|---|---|
+| `verification/gaps/T1864-target-addition-evidence.md` | `fb9fc64e06acd66fc982aaee4ae2f9bac5dca82b` | `2e306cc0068633652aac9339b0d79515a313732f` | documentation/evidence edits only |
+| `verification/gaps/T-1864-NAMED-TARGET-ADDITION-001.md` | `8767ddae05be061e7909bddb07cc1a207a4adbbb` | `878172ebea87437a10280fe88a5ea7003b1a6c4d` | documentation/evidence edits only |
+
+The code-bearing implementation revisions follow the measured SHA in history; the commits after `04535f5` through `316b295` change only these evidence records, not production or test code. Thus the matrix counts and outputs above are measurements at `04535f5`, not a run at the current documentation-only head; the changes cannot contain a self-referential current SHA. The prior phrase “independent verification pending” described status at earlier review points, not a claim of completed independent verification. At this head the participant replay remains participant evidence, and independent compatibility verification is still unclaimed.
+
+Current §6.4 evidence: Safety Agent `agent-4523` posted exact-head evidence in PR #938 discussion comment `7779542186` (head `316b295...`). It traces the indirect fallback `plural_metadata_match` → `collection_indices` → `modsec_header_indices`/C++ helper, and explicitly finds evidence insufficient for the fallback and foreign-boundary objects; no defect or UB is reported. This record does not treat it as clearance. The scoped feature's §6.4 gate therefore remains open.
