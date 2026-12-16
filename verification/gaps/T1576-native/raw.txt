@@ -1,0 +1,91 @@
+runtime=ModSecurity v3.0.17 (Linux)
+config=/tmp/t1576-several/plural-absent.conf load=4 error=""
+repeat=1 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+repeat=2 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+config=/tmp/t1576-several/plural-empty.conf load=2 error=""
+repeat=1 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+repeat=2 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+config=/tmp/t1576-several/plural-match.conf load=4 error=""
+repeat=1 connection=1 uri=1 headers=1 messages=3
+id=157610 msg="empty=[]" data="empty=[]"
+id=157612 msg="match=[TX:kiwi]" data="match=[TX:kiwi]"
+id=157613 msg="later=[] copy=[TX:kiwi]" data="later=[] copy=[TX:kiwi]"
+repeat=2 connection=1 uri=1 headers=1 messages=3
+id=157610 msg="empty=[]" data="empty=[]"
+id=157612 msg="match=[TX:kiwi]" data="match=[TX:kiwi]"
+id=157613 msg="later=[] copy=[TX:kiwi]" data="later=[] copy=[TX:kiwi]"
+config=/tmp/t1576-several/plural-miss.conf load=4 error=""
+repeat=1 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+repeat=2 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+config=/tmp/t1576-several/singular-absent.conf load=4 error=""
+repeat=1 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+repeat=2 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+config=/tmp/t1576-several/singular-empty.conf load=2 error=""
+repeat=1 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+repeat=2 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+config=/tmp/t1576-several/singular-match.conf load=4 error=""
+repeat=1 connection=1 uri=1 headers=1 messages=3
+id=157610 msg="empty=[]" data="empty=[]"
+id=157612 msg="match=[TX:papaya]" data="match=[TX:papaya]"
+id=157613 msg="later=[] copy=[TX:papaya]" data="later=[] copy=[TX:papaya]"
+repeat=2 connection=1 uri=1 headers=1 messages=3
+id=157610 msg="empty=[]" data="empty=[]"
+id=157612 msg="match=[TX:papaya]" data="match=[TX:papaya]"
+id=157613 msg="later=[] copy=[TX:papaya]" data="later=[] copy=[TX:papaya]"
+config=/tmp/t1576-several/singular-miss.conf load=4 error=""
+repeat=1 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+repeat=2 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+config=/tmp/t1576-several/values-absent.conf load=4 error=""
+repeat=1 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+repeat=2 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+config=/tmp/t1576-several/values-empty.conf load=2 error=""
+repeat=1 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+repeat=2 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+config=/tmp/t1576-several/values-match.conf load=4 error=""
+repeat=1 connection=1 uri=1 headers=1 messages=3
+id=157610 msg="empty=[]" data="empty=[]"
+id=157612 msg="match=[pear]" data="match=[pear]"
+id=157613 msg="later=[] copy=[pear]" data="later=[] copy=[pear]"
+repeat=2 connection=1 uri=1 headers=1 messages=3
+id=157610 msg="empty=[]" data="empty=[]"
+id=157612 msg="match=[pear]" data="match=[pear]"
+id=157613 msg="later=[] copy=[pear]" data="later=[] copy=[pear]"
+config=/tmp/t1576-several/values-miss.conf load=4 error=""
+repeat=1 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
+repeat=2 connection=1 uri=1 headers=1 messages=2
+id=157610 msg="empty=[]" data="empty=[]"
+id=157613 msg="later=[] copy=[]" data="later=[] copy=[]"
