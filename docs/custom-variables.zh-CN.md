@@ -72,3 +72,7 @@ let rules = Engine.load_with_variables(
 现有实现（包括 fallible 覆盖）保持原行为。缺失标签仍可区分（`None`）；这些值
 不会持久化、跨事务共享，也不会暴露给原生变量。选择器和计数目标沿用其他注册变量
 目标的同一 provider 路径。
+
+## 借用请求数据的结果
+
+提供者可覆盖 `try_resolve_borrowed_values_with_context`，返回 `CustomVariableValueRef`，其 `Cow::Borrowed` 字节直接指向本次调用期间的请求数据。生命周期受请求借用约束；不得保留请求或返回值。默认实现沿用可失败的上下文旧钩子并适配为拥有所有权的字节，因此旧提供者及其错误行为保持兼容。普通目标和 `&NAME` 计数目标均适用；计数仍按成员数量计算，包括重复成员。

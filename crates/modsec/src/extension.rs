@@ -1373,6 +1373,54 @@ mod compiler_lookup_tests {
             }
         );
     }
+
+    #[test]
+    fn borrowed_provider_is_used_by_count_target() {
+        use std::borrow::Cow;
+        #[derive(Debug)]
+        struct BorrowedCount;
+        impl Variable for BorrowedCount {
+            fn resolve(&self, _: &[u8]) -> Option<Vec<Vec<u8>>> {
+                None
+            }
+            fn try_resolve_borrowed_values_with_context<'a>(
+                &self,
+                _: &[u8],
+                request: &'a crate::Request<'_>,
+                _: &ExtensionContext,
+            ) -> Result<Option<Vec<CustomVariableValueRef<'a>>>, VariableError> {
+                Ok(Some(
+                    request
+                        .headers()
+                        .iter()
+                        .map(|header| CustomVariableValueRef {
+                            key: None,
+                            value: Cow::Borrowed(header.value),
+                        })
+                        .collect(),
+                ))
+            }
+        }
+        let mut registry = VariableRegistry::new();
+        registry.register("borrowed_count", BorrowedCount).unwrap();
+        let rules = crate::Engine.load_with_variables(
+            "SecRuleEngine On\nSecRule &BORROWED_COUNT \"@eq 1\" \"id:9902,phase:1,deny,status:403\"", &registry,
+        ).unwrap();
+        let name = b"X".to_vec();
+        let value = b"body-backed".to_vec();
+        let headers = [crate::Header {
+            name: &name,
+            value: &value,
+        }];
+        let mut tx = rules.transaction(crate::Request::new("GET").with_headers(&headers));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            crate::Outcome::Deny {
+                status: 403,
+                rule_id: 9902
+            }
+        );
+    }
     #[test]
     fn configured_loader_executes_registered_operator_and_unregistered_loader_rejects_it() {
         #[derive(Debug)]
