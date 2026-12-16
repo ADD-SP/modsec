@@ -1026,11 +1026,17 @@ impl TransactionState {
             } else if reference_bytes
                 .get(..9)
                 .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_GET:"))
+                || reference_bytes
+                    .get(..9)
+                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_GET."))
             {
                 Some((Some(true), &reference_bytes[9..]))
             } else if reference_bytes
                 .get(..10)
                 .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_POST:"))
+                || reference_bytes
+                    .get(..10)
+                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_POST."))
             {
                 Some((Some(false), &reference_bytes[10..]))
             } else {
