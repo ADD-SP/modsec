@@ -1,0 +1,194 @@
+version=ModSecurity v3.0.17 (Linux) mode=each
+load=3 errors=
+case=text/plain-4 mime=text/plain host_len=4 host="pear"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+ poll=connection active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=uri rc=1 managed_len=0 managed="" messages=0
+ poll=uri active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+ poll=p1 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+ poll=p2 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p3 rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=p3 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=append rc=1 managed_len=4 managed="pear" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=append active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p4 rc=1 managed_len=4 managed="pear" messages=2
+ marker id=981301 msg="FRUIT_P3" data=""
+ marker id=981401 msg="FRUIT_P4" data="pear"
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=4 managed="pear" messages=3
+ marker id=981301 msg="FRUIT_P3" data=""
+ marker id=981401 msg="FRUIT_P4" data="pear"
+ marker id=981501 msg="FRUIT_P5" data="pear"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="pear"
+case=text/plain-5 mime=text/plain host_len=5 host="peach"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+ poll=connection active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=uri rc=1 managed_len=0 managed="" messages=0
+ poll=uri active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+ poll=p1 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+ poll=p2 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p3 rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=p3 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=append rc=1 managed_len=5 managed="peach" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=append active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p4 rc=1 managed_len=5 managed="peach" messages=2
+ marker id=981301 msg="FRUIT_P3" data=""
+ marker id=981401 msg="FRUIT_P4" data="peach"
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=5 managed="peach" messages=3
+ marker id=981301 msg="FRUIT_P3" data=""
+ marker id=981401 msg="FRUIT_P4" data="peach"
+ marker id=981501 msg="FRUIT_P5" data="peach"
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="peach"
+case=text/plain-6 mime=text/plain host_len=6 host="banana"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+ poll=connection active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=uri rc=1 managed_len=0 managed="" messages=0
+ poll=uri active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+ poll=p1 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+ poll=p2 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p3 rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=p3 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=append rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=append active=1 status=403 disruptive=1 log="Response body limit is marked to reject the request"
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p4 rc=1 managed_len=0 managed="" messages=2
+ marker id=981301 msg="FRUIT_P3" data=""
+ marker id=981401 msg="FRUIT_P4" data=""
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=3
+ marker id=981301 msg="FRUIT_P3" data=""
+ marker id=981401 msg="FRUIT_P4" data=""
+ marker id=981501 msg="FRUIT_P5" data=""
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="banana"
+case=application/octet-stream-4 mime=application/octet-stream host_len=4 host="pear"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+ poll=connection active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=uri rc=1 managed_len=0 managed="" messages=0
+ poll=uri active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+ poll=p1 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+ poll=p2 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p3 rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=p3 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=append rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=append active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p4 rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=2
+ marker id=981301 msg="FRUIT_P3" data=""
+ marker id=981501 msg="FRUIT_P5" data=""
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="pear"
+case=application/octet-stream-5 mime=application/octet-stream host_len=5 host="peach"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+ poll=connection active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=uri rc=1 managed_len=0 managed="" messages=0
+ poll=uri active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+ poll=p1 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+ poll=p2 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p3 rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=p3 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=append rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=append active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p4 rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=2
+ marker id=981301 msg="FRUIT_P3" data=""
+ marker id=981501 msg="FRUIT_P5" data=""
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="peach"
+case=application/octet-stream-6 mime=application/octet-stream host_len=6 host="banana"
+stage=connection rc=1 managed_len=0 managed="" messages=0
+ poll=connection active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=uri rc=1 managed_len=0 managed="" messages=0
+ poll=uri active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p1 rc=1 managed_len=0 managed="" messages=0
+ poll=p1 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p2 rc=1 managed_len=0 managed="" messages=0
+ poll=p2 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p3 rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=p3 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=append rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=append active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p4 rc=1 managed_len=0 managed="" messages=1
+ marker id=981301 msg="FRUIT_P3" data=""
+ poll=p4 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+stage=p5 rc=1 managed_len=0 managed="" messages=2
+ marker id=981301 msg="FRUIT_P3" data=""
+ marker id=981501 msg="FRUIT_P5" data=""
+ poll=p5 active=0 status=200 disruptive=0 log=""
+ poll=repeat active=0 status=200 disruptive=0 log=""
+host_after="banana"

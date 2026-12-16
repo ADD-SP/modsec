@@ -728,6 +728,16 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            // In message/logdata interpolation, an unavailable response-body
+            // view is an empty value. This is distinct from rule-target
+            // resolution, where an unavailable body has no values to match.
+            if reference.eq_ignore_ascii_case("RESPONSE_BODY") {
+                if let Some(body) = request.and_then(crate::Request::response_body) {
+                    output.extend_from_slice(body);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             // Response metadata is transaction-owned. The evaluator applies
             // selector-specific phase visibility before resolving targets.
             if reference.eq_ignore_ascii_case("RESPONSE_STATUS")
