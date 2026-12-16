@@ -574,12 +574,16 @@ pub(super) fn compile(
     // A phase default can occur after a rule declaration. Keep its transform
     // list available to rule lowering, while the ordered pass below remains
     // responsible for validating declarations and duplicate defaults.
-    let mut future_phase_transforms: [Option<Vec<String>>; 5] = std::array::from_fn(|_| None);
+    let mut future_phase_defaults: [Option<(
+        crate::defaults::DefaultAction,
+        crate::defaults::Metadata,
+    )>; 5] = std::array::from_fn(|_| None);
     for statement in &statements {
         if let Statement::DefaultAction { body, .. } = statement
-            && let Ok((default, _)) = crate::defaults::lower_with_metadata(body)
+            && let Ok((default, metadata)) = crate::defaults::lower_with_metadata(body)
         {
-            future_phase_transforms[default.phase as usize - 1] = Some(default.transformations);
+            let slot = default.phase as usize - 1;
+            future_phase_defaults[slot] = Some((default, metadata));
         }
     }
     let mut mode = None;
@@ -823,6 +827,7 @@ pub(super) fn compile(
                                                 .to_ascii_uppercase()
                                                 .as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -846,6 +851,7 @@ pub(super) fn compile(
                                                 .to_ascii_uppercase()
                                                 .as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -877,6 +883,7 @@ pub(super) fn compile(
                                         if matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -914,6 +921,7 @@ pub(super) fn compile(
                                         matches!(
                                             item.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -1012,6 +1020,7 @@ pub(super) fn compile(
                 let mut updated_tags = Vec::new();
                 let mut logdata = None;
                 let mut updated_log = None;
+                let mut updated_setvars = Vec::new();
                 let mut updated_transformations = Vec::new();
                 let mut reset_updated_transformations = false;
                 for entry in parsed {
@@ -1071,6 +1080,37 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "tag requires a non-empty value"));
                         }
                         updated_tags.push(format!("{tag}{ending}"));
+                    } else if entry.name.eq_ignore_ascii_case("setvar")
+                        || entry
+                            .name
+                            .get(..7)
+                            .is_some_and(|p| p.eq_ignore_ascii_case("setvar:"))
+                    {
+                        // Action updates compile ordinary literal TX assignments through
+                        // the same runtime action path as declared actions. Other setvar
+                        // namespaces/expressions remain outside this supported increment.
+                        let raw = if entry.name.eq_ignore_ascii_case("setvar") {
+                            entry.argument.unwrap_or("")
+                        } else {
+                            &entry.name[7..]
+                        };
+                        let raw = strip_matching_action_quotes(raw);
+                        let normalized = format!("setvar:{raw}");
+                        if !normalized
+                            .get(..10)
+                            .is_some_and(|p| p.eq_ignore_ascii_case("setvar:TX."))
+                            || !raw.contains('=')
+                            || raw.ends_with('=')
+                            || ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
+                        {
+                            return Err(LoadError::new(
+                                line,
+                                "unsupported or invalid action-update setvar",
+                            ));
+                        }
+                        updated_setvars.push(RuleAction::SetVar {
+                            expression: normalized.into_bytes(),
+                        });
                     } else {
                         return Err(LoadError::new(
                             line,
@@ -1087,6 +1127,7 @@ pub(super) fn compile(
                     updated_tags,
                     logdata,
                     updated_log,
+                    updated_setvars,
                 ));
             }
             Statement::Action { actions, line } => {
@@ -1452,7 +1493,11 @@ pub(super) fn compile(
                         }
                     }
                 }
-                let id = id.ok_or_else(|| LoadError::new(line, "missing id"))?;
+                // A standalone SecAction may omit id entirely. Zero is only
+                // the private sentinel for an absent ID; explicit zero remains
+                // invalid below and must never be exposed as a rule identity.
+                let id_was_explicit = id.is_some();
+                let id = id.unwrap_or(0);
                 // Native SecAction rules default to request headers (phase 1), independent
                 // of SecDefaultAction declarations; those defaults affect actions,
                 // not scheduling.
@@ -1472,7 +1517,7 @@ pub(super) fn compile(
                 // SecAction declarations. In particular, repeated includes
                 // containing SecAction retain both actions; the `ids` set is
                 // populated and checked only for conditional SecRule entries.
-                if id == 0 || !(0..=5).contains(&phase) {
+                if !(0..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
                 // Retained SecAction messages have the declaration's source
@@ -1513,7 +1558,7 @@ pub(super) fn compile(
                     maturity,
                     audit_logging,
                     inventory_kind: Some(crate::EnrolledRuleKind::SecAction),
-                    inventory_declared_id: Some(id),
+                    inventory_declared_id: id_was_explicit.then_some(id),
                     inventory_chained: false,
                 });
             }
@@ -1593,7 +1638,12 @@ pub(super) fn compile(
                     });
                 let inherited_default = effective_phase
                     .and_then(|phase| phase_defaults[phase as usize - 1].as_ref())
-                    .or_else(|| phase_defaults[0].as_ref());
+                    .or_else(|| phase_defaults[0].as_ref())
+                    .or_else(|| {
+                        (requested_phase.is_none() && parent.is_none())
+                            .then(|| future_phase_defaults[0].as_ref())
+                            .flatten()
+                    });
                 // Rule scheduling defaults to phase 1 even when a later
                 // SecDefaultAction exists. Its non-transform metadata has
                 // historically been selected from the latest declared
@@ -1836,7 +1886,11 @@ pub(super) fn compile(
                 let mut compiled_actions = Vec::new();
                 let selected_transforms = transform_default
                     .map(|default| default.0.transformations.as_slice())
-                    .or_else(|| future_phase_transforms[transform_phase as usize - 1].as_deref());
+                    .or_else(|| {
+                        future_phase_defaults[transform_phase as usize - 1]
+                            .as_ref()
+                            .map(|default| default.0.transformations.as_slice())
+                    });
                 let prepared_future_transforms = selected_transforms
                     .into_iter()
                     .flat_map(|names| names.iter())
@@ -2467,6 +2521,22 @@ pub(super) fn compile(
                     let targets = crate::target_list::parse(&variable)
                         .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
                     let has_exclusions = targets.iter().any(|t| t.excluded);
+                    // Response selectors use the compiled matcher; malformed
+                    // request-name regexes historically remain ordinary literal
+                    // selectors and must not become load errors as a side effect.
+                    let has_regex_selector = targets.iter().any(|target| {
+                        if matches!(
+                            target.variable.to_ascii_uppercase().as_str(),
+                            "RESPONSE_HEADERS" | "RESPONSE_HEADERS_NAMES"
+                        ) {
+                            target.selector.is_some_and(|selector| {
+                                let selector = selector.trim_matches(['\'', '"']);
+                                selector.starts_with('/') && selector.ends_with('/')
+                            })
+                        } else {
+                            false
+                        }
+                    });
                     let custom_excluded = targets
                         .iter()
                         .filter(|t| {
@@ -2790,7 +2860,7 @@ pub(super) fn compile(
                                 }
                             })
                             .collect(),
-                        compiled_targets: has_exclusions
+                        compiled_targets: (has_exclusions || has_regex_selector)
                             .then(|| {
                                 // The compiled selector operates on collection members;
                                 // retain scalar targets in the legacy resolver.
@@ -2801,6 +2871,7 @@ pub(super) fn compile(
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -2829,6 +2900,7 @@ pub(super) fn compile(
                                         matches!(
                                             target.variable.to_ascii_uppercase().as_str(),
                                             "REQUEST_HEADERS"
+                                                | "RESPONSE_HEADERS"
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
@@ -2976,8 +3048,17 @@ pub(super) fn compile(
         }
     }
     let mut transforms_by_id = std::collections::HashMap::new();
-    for (rule_id, transformations, reset_transformations, message, severity, tags, logdata, log) in
-        action_updates
+    for (
+        rule_id,
+        transformations,
+        reset_transformations,
+        message,
+        severity,
+        tags,
+        logdata,
+        log,
+        setvars,
+    ) in action_updates
     {
         let updated = transforms_by_id.entry(rule_id).or_insert_with(Vec::new);
         if reset_transformations {
@@ -3014,6 +3095,8 @@ pub(super) fn compile(
                     rule.action_update_logdata = Some(logdata);
                 }
             }
+            // Native applies updated actions after the rule's original actions.
+            rule.actions.extend(setvars);
         }
     }
     for rule in &mut rules {

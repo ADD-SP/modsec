@@ -209,3 +209,28 @@ lowercase fruit, empty bytes, unequal output, stale/missing digest, malformed
 expectations and strict transport framing. This is focused contract evidence,
 not corpus replay, exhaustive transformation coverage, or native compatibility
 proof.
+
+The explicit synthetic KAT `python3 -m unittest -v verification.unit-replay.test_replay.ExpectationTests.test_synthetic_main_projection_paired_report_both_modes` checks actual `replay.main` stream and batch output through paired reporting, with the worker call stubbed in memory. It verifies valid typed assertion behavior and retention of observations for missing/null/invalid expectations. It does not execute or validate real producers, worker builds, process behavior, or general upstream compatibility; no suite credit. This KAT also covers malformed numeric (`ret: 2`) and container (`ret: [1]`) expectations: their exact raw values and successful synthetic observations survive projection, while assertion outcomes remain invalid and actual-pair equality remains unavailable. A prior test edit mistakenly expected a nonexistent `raw_ret` field; it was corrected to check the emitted `expected_raw` evidence.
+
+显式合成 KAT `python3 verification/unit-replay/test_replay.py ExpectationTests.test_synthetic_main_projection_paired_report_both_modes` 在内存中 stub worker，验证 `replay.main` 的 stream 和 batch 实际输出经过 paired report。它覆盖畸形数字（`ret: 2`）及容器值（`ret: [1]`）：原始值和成功的合成观测均保留，但断言仍无效，实际配对比较不可用。一次测试修改曾误用不存在的 `raw_ret` 字段，已改为断言实际输出字段 `expected_raw`。本测试不执行或验证真实 producer、worker 构建、进程行为或一般上游兼容性，也不计入测试套件成绩。
+
+### Expectation availability vs. measured actual (T-1893)
+
+Replay keeps fixture assertions separate from adapter reliability. Missing,
+null, unsupported-type, and malformed `ret` values yield
+`assertion=invalid_expectation` and a specific `assertion_error`; they never
+pass the fixture assertion. They do not overwrite `adapter_error`, so a
+reliable observed boolean remains available to the paired report. Conversely,
+actuals from unavailable or malformed adapter responses remain incomparable.
+The targeted in-memory KAT exercises the stream and batch `main` paths with
+canned worker responses and the same inert mango equality labels on both sides;
+it drives the supplied byte snapshot through the feeder, checks native input
+conversion, preserves raw expectations and assertion state in the report, and
+checks replay counts. It distinguishes a reliable differing boolean actual
+under equally invalid assertions from an absent actual (unavailable, not
+`false`). The existing transformation KAT separately preserves empty output
+bytes as distinct from absent output. This invalidates prior paired accounting
+that treated invalid expectations as adapter errors. It does not invalidate
+measured adapter bytes or prove engine compatibility.
+No producer process, corpus, or real engine was run; this
+verification-only KAT earns no suite or acceptance credit.

@@ -1,0 +1,28 @@
+HTTP/2 200 
+date: Wed, 16 Dec 2026 14:21:26 GMT
+content-type: application/json; charset=utf-8
+cache-control: public, max-age=60, s-maxage=60
+vary: Accept,Accept-Encoding, Accept, X-Requested-With
+etag: W/"e367cb70c31c8e2ba9af86b2ed58291c2ea291a7b505f6ca1ef053ae3ab9a8f5"
+last-modified: Mon, 14 Dec 2026 16:23:01 GMT
+x-github-media-type: github.v3; format=json
+link: <https://api.github.com/repositories/1320594/security-advisories?per_page=10&after=Y3Vyc29yOnYyOpHOAAqupw%3D%3D>; rel="next"
+x-github-api-version-selected: 2022-11-28
+access-control-expose-headers: ETag, Link, Location, Retry-After, X-GitHub-OTP, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Used, X-RateLimit-Resource, X-RateLimit-Reset, X-OAuth-Scopes, X-Accepted-OAuth-Scopes, X-Poll-Interval, X-GitHub-Media-Type, X-GitHub-SSO, X-GitHub-Request-Id, Deprecation, Sunset, Warning
+access-control-allow-origin: *
+strict-transport-security: max-age=31536000; includeSubdomains; preload
+x-frame-options: deny
+x-content-type-options: nosniff
+x-xss-protection: 0
+referrer-policy: origin-when-cross-origin, strict-origin-when-cross-origin
+content-security-policy: default-src 'none'
+server: github.com
+accept-ranges: bytes
+x-ratelimit-limit: 60
+x-ratelimit-remaining: 42
+x-ratelimit-used: 18
+x-ratelimit-resource: core
+x-ratelimit-reset: 1797433239
+x-github-request-id: 39B1:1572B1:79A5CB:C05AFE:6B229E66
+x-github-edge-region: southeastasia
+

@@ -1,0 +1,6 @@
+PASS: 6 configs x 20 fresh transactions x 3 phases = 360 snapshots.
+PASS: all setup/attachment/phase calls return 1; all configs load.
+PASS: both repetitions identical after omitting repeat index.
+PASS: exact and pattern normalized results equal in both published fixture pairs.
+OBSERVED: equivalent duplicates differ in value_pN TX/logdata: exact quince; pattern lychee.
+PASS: published positive/negative timing ID assertions; TX name/quince/lychee/empty/fresh assertions.

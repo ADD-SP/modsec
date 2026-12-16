@@ -1,0 +1,2 @@
+RUNTIME ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR "Rules error. File: configs/26-log-empty-msg.conf. Line: 4. Column: 0. syntax error, unexpected end of file "

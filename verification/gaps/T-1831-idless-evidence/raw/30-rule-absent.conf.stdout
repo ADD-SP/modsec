@@ -1,0 +1,3 @@
+RUNTIME ModSecurity v3.0.17 (Linux)
+LOAD -1 ERROR "Rules must have an ID. File: configs/30-rule-absent.conf at line: 3
+"

@@ -32,6 +32,28 @@ fn selected_h_exposes_occurrence_aligned_original_logdata_bytes() {
     );
 }
 
+#[test]
+fn selected_h_keeps_nonempty_utf8_logdata_bytes_in_sync_with_transaction() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:7334,phase:1,pass,log,msg:'fruit',logdata:'ripe fruit'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let h = tx.finalized_audit_record().unwrap();
+    let section = h
+        .sections
+        .iter()
+        .find(|section| section.part == AuditLogPart::H)
+        .unwrap();
+    let bytes = section.message_logdata_bytes.unwrap();
+    assert_eq!(tx.message_logdata_bytes(0), Some(b"ripe fruit".as_slice()));
+    assert_eq!(bytes[0].as_deref(), Some(b"ripe fruit".as_slice()));
+}
+
 #[derive(Default)]
 struct Facts(Vec<Vec<AuditLogPart>>);
 impl modsec::AuditFactsSink for Facts {
