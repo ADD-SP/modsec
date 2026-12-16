@@ -10,6 +10,8 @@ python3 -m unittest verification/unit-inventory/test_fruit_operator_batch.py
 
 `test_decoder_to_paired_ledger_rejects_repeated_first_frame` 使用合成的三条操作符批次，并将第一条有效线路响应重复三次。它实际运行原生帧解码器、原生投影和配对账本：仅第 0 行是测量值；第 1、2 行保留关联错误/原始帧并保持不可用。该测试补充投影单元 KAT，在不执行任意语料的前提下验证从解码器到最终账本的全链路。
 
+`test_decoder_to_paired_ledger_retains_missing_count_and_truncation` 仅使用两条合成操作符请求，分别注入空/缺失数量输出和未终止输出。每个请求仍以不可用状态保留；若存在接收字节则保留原始证据；配对账本计为零项测量。解码批次错误绝不转换为 verdict。
+
 原生生产者调用前后都会重新读取已准入源文件，并核对原始字节/摘要及发现清单。负向 KAT 会修改并删除源文件，确认两者均不能被当作有效测量。
 
 生产者路径还支持按文件稀疏投影：选中的用例携带源文件序号，而非压缩后的请求序号。`test_sparse_operator_projection_keeps_original_file_ordinals` 在两条合成操作符用例之间放置一条不支持的 JSON 行，并运行两个组件生产者，检查原始序号和有效输入。旧版按位置索引的流水线仍未改造；此增量范围有限，不涵盖该旧路径。

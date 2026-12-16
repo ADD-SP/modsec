@@ -99,8 +99,23 @@ def _native_rows(discovery, bindings):
         observed_by_identity[key] = raw
     expected_keys = {(item["identity"]["category"], item["identity"]["path"],
                       item["identity"]["ordinal"]) for item in bindings}
+    # Decoder failures still carry one ledger row per requested case. Do not
+    # discard the entire batch because one frame was absent or truncated.
     if set(observed_by_identity) != expected_keys:
-        raise ValueError("native producer identities do not match requested discovery cases")
+        missing = expected_keys - set(observed_by_identity)
+        extra = set(observed_by_identity) - expected_keys
+        if extra:
+            raise ValueError("native producer returned identities outside requested discovery cases")
+        for category, source, ordinal in missing:
+            item = next(item for item in bindings if item["identity"]["category"] == category
+                        and item["identity"]["path"] == source
+                        and item["identity"]["ordinal"] == ordinal)
+            observed_by_identity[(category, source, ordinal)] = {
+                "identity": {"category": category, "source": source, "ordinal": ordinal},
+                "source_sha256": item["source_sha256"], "case": item["case"],
+                "effective_input_hex": item["input_bytes"].hex(),
+                "status": "unreliable-not-run", "error": "native decoder omitted requested identity",
+                "raw_observation": None}
     rows = []
     for item in bindings:
         ident = item["identity"]
@@ -117,7 +132,6 @@ def _native_rows(discovery, bindings):
                   "assertion": raw.get("judgment")}
         if ident["category"] == "operators":
             input_bytes = bytes.fromhex(raw["effective_input_hex"])
-            fields = raw.get("raw_observation", "").split("\t")
             # Trust decoder status/typed value, never re-parse a raw frame:
             # a miscorrelated or malformed frame may contain a plausible verdict.
             unsupported = raw.get("status") == "unreliable-not-run" and raw.get("error") == "unknown operator"
@@ -128,7 +142,14 @@ def _native_rows(discovery, bindings):
             if verdict is not None and type(verdict) is not bool:
                 measured = False
                 verdict = None
-            evidence = base64.b64encode((raw.get("raw_observation") or "").encode("ascii", "replace")).decode("ascii")
+            observation = raw.get("raw_observation")
+            if isinstance(observation, dict):
+                evidence_bytes = json.dumps(observation, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            elif isinstance(observation, str):
+                evidence_bytes = observation.encode("utf-8", "surrogateescape")
+            else:
+                evidence_bytes = b""
+            evidence = base64.b64encode(evidence_bytes).decode("ascii")
             if not measured and not unsupported:
                 rows.append({**common, "observation": None,
                              "adapter_error": raw.get("error") or raw.get("status") or "missing_observation",
