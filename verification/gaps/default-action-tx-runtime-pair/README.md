@@ -35,3 +35,25 @@ The committed copies `native.rerun.raw.txt` and `rust.rerun.raw.txt` preserve bo
 引擎通过普通运行时 RHS 支持 `SecDefaultAction` 中的 TX 宏，并将其按事务状态求值。上文命令对同一物理配置分别运行未修改的 v3.0.17 公共 API C++ 客户端与 Rust 公共 API 示例。POST 事务中匹配 SecRule 将 `TX.seed` 设为 pear，随后 SecAction 继承默认赋值；普通后续规则读取 TX.copy 并记录消息。GET 新事务中无 seed，观测到空值。两端加载结果、阶段结果、后续读值及消息内容/顺序一致。原始结果保留在本目录。范围仅限所测合成用例，不构成对任意表达式或完整兼容性的声明。
 
 复核证据（#6363023244）：已从干净检查点 `742930d09d62de64459b7a2d370707406e551584` 重跑。Rust/C++ 客户端、共享物理配置的 SHA-256、`rustc 1.100.1`、`cargo 1.100.1`、本地 ModSecurity `3.0.17`、源归档 SHA、精确命令和完整原始输出均记录于本节及 `*.rerun.raw.txt`。重跑结果仍一致；不扩展至未测表达式。
+
+### Paired ordinary-rule inherited-default assertion (review #6363065344)
+
+Extended the same physical fixture so its matching seed `SecRule` also inherits the macro-backed `SecDefaultAction` `msg`. This distinguishes the ordinary-rule path from the `SecAction` path: native output and Rust public messages both include ordinary rule `1:default copy [pear]`, followed by SecAction rule 2 and the later TX reader rule 3 (`rule copy [pear]`). The subsequent TX reader proves the inherited default assignment remains observable in the transaction. GET remains a fresh nonmatching transaction and emits only the SecAction message with empty TX values. No ordering inference is made; rules are declared in fixture order and both clients observe that order.
+
+This trial was executed on workspace source checkpoint `ac5e9d2a86d1b3953f6e737f97da4e64f1243e65` before the fixture/evidence edit. Fixture SHA-256: `546010bea4f89a5c66da41c97f451d23d0d223973f815a031e38f8b5e1577831`; Rust client `crates/modsec/examples/default_action_tx_pair.rs` SHA-256 `fe182374ed2d0d564cfb85f8d2f253f764fe412e55d3b6162c52d59db466993f`; native client `native.cpp` SHA-256 `4b2e7193ab2b080fda6daf903643a3b1996e60fd644fb0951bd666fc5c239704`. Toolchain: `rustc 1.100.1 (20ddd0171 2026-11-25)`, Cargo `1.100.1 (3acc79c0c 2026-11-05)`, native ModSecurity `3.0.17`; source archive SHA-256 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`.
+
+Exact commands from repository root:
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror verification/gaps/default-action-tx-runtime-pair/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/default-action-native
+/tmp/default-action-native verification/gaps/default-action-tx-runtime-pair/rules.conf > /tmp/t1401-native-paired-rule.raw.txt 2>&1
+cargo run -p modsec --locked --example default_action_tx_pair -- verification/gaps/default-action-tx-runtime-pair/rules.conf > /tmp/t1401-rust-paired-rule.raw.txt 2>&1
+```
+
+Complete raw outputs are committed as `native.ordinary-rule.raw.txt` (SHA-256 `b0c7e0bacf890fb3cd736920d7d674e4c6d1e4160780ed5f6b033e8dc757a118`) and `rust.ordinary-rule.raw.txt` (SHA-256 `347892e108bdcfc2b7a9fbfbec6a307adcf896a57efb7d5e7785176bedf635b3`). Native transaction message order and Rust messages agree for both methods; Rust exposes `TX.copy` as `pear` and empty respectively. Native runtime logs show inherited ordinary rule message and later reader match. This remains a bounded synthetic comparison.
+
+### 普通规则继承默认动作的配对断言（审查 #6363065344）
+
+扩展同一物理配置：匹配的种子 `SecRule` 也继承含宏的 `SecDefaultAction` 消息。这样可区分普通规则路径与 `SecAction` 路径：原生输出和 Rust 公共消息均依次包含普通规则 `1:default copy [pear]`、SecAction 规则 2，以及后续 TX 读取规则 3（`rule copy [pear]`）。后续 TX 读取证明继承默认赋值在事务中可观察。GET 是新的非匹配事务，仅产生空 TX 值的 SecAction 消息。规则按配置声明顺序排列，不对默认/显式动作的内部顺序作推断。
+
+本次试验在修改夹具/证据前的工作区检查点 `ac5e9d2a86d1b3953f6e737f97da4e64f1243e65` 执行。夹具 SHA-256 为 `546010bea4f89a5c66da41c97f451d23d0d223973f815a031e38f8b5e1577831`；Rust 客户端 SHA-256 为 `fe182374ed2d0d564cfb85f8d2f253f764fe412e55d3b6162c52d59db466993f`；原生客户端 SHA-256 为 `4b2e7193ab2b080fda6daf903643a3b1996e60fd644fb0951bd666fc5c239704`. 工具链、命令和归档版本与摘要见上文。完整原始输出及其摘要均已提交。结果仅适用于此合成对照。

@@ -1,0 +1,11 @@
+load=3 error=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "verification/gaps/default-action-tx-runtime-pair/rules.conf"] [line "3"] [id "1"] [rev ""] [msg "default copy [pear]"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/synthetic"] [unique_id "179738296718.416400"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/synthetic"] [unique_id "179738296718.416400"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "verification/gaps/default-action-tx-runtime-pair/rules.conf"] [line "4"] [id "2"] [rev ""] [msg "action copy [pear] seed [pear]"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/synthetic"] [unique_id "179738296718.416400"] [ref ""] [hostname "127.0.0.1"] [uri "/synthetic"] [unique_id "179738296718.416400"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `pear' against variable `TX:copy' (Value: `pear' ) [file "verification/gaps/default-action-tx-runtime-pair/rules.conf"] [line "5"] [id "3"] [rev ""] [msg "rule copy [pear]"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/synthetic"] [unique_id "179738296718.416400"] [ref ""] [hostname "127.0.0.1"] [uri "/synthetic"] [unique_id "179738296718.416400"]
+method=POST headers=1
+message=1:default copy [pear]
+message=2:action copy [pear] seed [pear]
+message=3:rule copy [pear]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "verification/gaps/default-action-tx-runtime-pair/rules.conf"] [line "4"] [id "2"] [rev ""] [msg "action copy [] seed []"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/synthetic"] [unique_id "179738296723.022356"] [ref ""] [hostname "127.0.0.1"] [uri "/synthetic"] [unique_id "179738296723.022356"]
+method=GET headers=1
+message=2:action copy [] seed []
