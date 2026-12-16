@@ -95,7 +95,7 @@ fn named_argument_count_multi_match_checks_original_and_ordered_intermediate_rou
             // Count input is the decimal argument count, `1`. The first
             // ordinary transformation produces `MQ==`; the second produces
             // `mq==`. The rule matches only if the ordered rounds are checked.
-            "SecRule &ARGS_GET \"@streq mq==\" \"id:8,phase:1,pass,multiMatch,t:base64Encode,t:lowercase,setvar:TX.round=+1\"\n",
+            "SecRule &ARGS_GET:fruit \"@streq mq==\" \"id:8,phase:1,pass,multiMatch,t:base64Encode,t:lowercase,setvar:TX.round=+1\"\n",
             "SecRule TX:round \"@streq 1\" \"id:9,phase:1,deny,status:409\"\n",
         ))
         .unwrap();
@@ -119,7 +119,7 @@ fn named_argument_count_multi_match_checks_original_and_ordered_intermediate_rou
     let final_only = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule &ARGS_GET \"@streq MQ==\" \"id:12,phase:1,deny,status:411,t:base64Encode,t:lowercase\"\n",
+            "SecRule &ARGS_GET:fruit \"@streq MQ==\" \"id:12,phase:1,deny,status:411,t:base64Encode,t:lowercase\"\n",
         ))
         .unwrap();
     let mut tx = final_only.transaction(Request::with_uri(b"GET", b"/?fruit=pear"));
@@ -131,8 +131,10 @@ fn named_argument_count_multi_match_retains_original_and_checks_repeated_rounds_
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule &ARGS_POST \"@streq 2\" \"id:10,phase:2,pass,multiMatch,t:lowercase,t:lowercase,t:none,t:lowercase,setvar:TX.round=+1\"\n",
-            "SecRule TX:round \"@streq 1\" \"id:11,phase:2,deny,status:410\"\n",
+            "SecRule &ARGS_POST:fruit \"@streq 2\" \"id:10,phase:2,pass,multiMatch,t:lowercase,t:lowercase,t:none,t:lowercase,setvar:TX.round=+1\"\n",
+            "SecRule TX:round \"@streq 1\" \"id:11,phase:2,pass,log,msg:'plum',logdata:'%{TX:round}'\"\n",
+            "SecRule &ARGS_POST:fruit \"@contains 2\" \"id:12,phase:2,pass,log,msg:'apple',logdata:'pear',multiMatch,t:hexEncode,t:hexEncode,setvar:TX.repeat=+1\"\n",
+            "SecRule TX:repeat \"@streq 3\" \"id:13,phase:2,deny,status:412\"\n",
         ))
         .unwrap();
     let mut tx = rules.transaction(
@@ -141,17 +143,26 @@ fn named_argument_count_multi_match_retains_original_and_checks_repeated_rounds_
                 name: b"Content-Type",
                 value: b"application/x-www-form-urlencoded",
             }])
-            .with_request_body(b"fruit=pear&color=green"),
+            .with_request_body(b"fruit=pear&fruit=green"),
     );
     tx.process_request_headers().unwrap();
     assert_eq!(
         tx.process_request_body().unwrap(),
         Outcome::Deny {
-            status: 410,
-            rule_id: 11
+            status: 412,
+            rule_id: 13
         }
     );
     assert_eq!(tx.tx_get("TX.round").unwrap(), Some(&b"1"[..]));
+    assert_eq!(tx.tx_get("TX.repeat").unwrap(), Some(&b"3"[..]));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|message| message.rule_id == 12)
+            .map(|message| (message.message.as_deref(), message.logdata.as_deref()))
+            .collect::<Vec<_>>(),
+        vec![(Some("apple"), Some("pear")); 3]
+    );
 }
 
 #[test]
