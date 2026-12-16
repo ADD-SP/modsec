@@ -1416,6 +1416,10 @@ pub(super) fn compile(
                 if id == 0 || !(0..=5).contains(&phase) {
                     return Err(LoadError::new(line, "invalid SecAction id or phase"));
                 }
+                // Retained SecAction messages have the declaration's source
+                // location too. Keep this alongside ordinary rule origins;
+                // the transaction later enriches message context by rule ID.
+                declaration_lines.insert(id, line);
                 if explicit_log {
                     explicit_log_ids.insert(id);
                 }
