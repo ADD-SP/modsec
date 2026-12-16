@@ -17,6 +17,18 @@ fn comma_in_quoted_setvar_is_an_action_separator_and_keeps_adjacent_assignment()
 }
 
 #[test]
+fn comma_split_quoted_setvar_in_sec_rule_preserves_trailing_quote_on_next_value() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:274130,phase:1,pass,nolog,setvar:'TX.label=Quince,setvar:TX.after=Pear'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(modsec::Request::with_uri(b"GET", b"/"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("label").unwrap(), Some(b"Quince".as_slice()));
+    assert_eq!(tx.tx_get("after").unwrap(), Some(b"Pear'".as_slice()));
+}
+
+#[test]
 fn commas_in_message_and_tag_values_are_not_rejected() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

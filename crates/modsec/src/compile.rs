@@ -1808,7 +1808,14 @@ pub(super) fn compile(
                             ));
                         }
                     } else if action.eq_ignore_ascii_case("setvar") {
-                        let expression = strip_matching_action_quotes(raw_value.unwrap_or(""));
+                        let raw = raw_value.unwrap_or("");
+                        let expression = if raw.starts_with('\'') && !raw.ends_with('\'') {
+                            &raw[1..]
+                        } else if raw.starts_with(['\'', '"']) {
+                            strip_matching_action_quotes(raw)
+                        } else {
+                            raw
+                        };
                         if expression.ends_with('=') {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
