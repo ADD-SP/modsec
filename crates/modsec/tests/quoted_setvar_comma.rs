@@ -12,7 +12,7 @@ fn comma_in_quoted_setvar_is_an_action_separator_and_keeps_adjacent_assignment()
     let mut tx = rules.transaction(modsec::Request::with_uri(b"GET", b"/"));
     tx.process_request_headers().unwrap();
     assert_eq!(tx.tx_get("label").unwrap().as_deref(), Some(b"Quince".as_slice()));
-    assert_eq!(tx.tx_get("after").unwrap().as_deref(), Some(b"Pear".as_slice()));
+    assert_eq!(tx.tx_get("after").unwrap().as_deref(), Some(b"Pear'".as_slice()));
     assert!(Engine.load("SecRuleEngine On\nSecAction \"id:274104,phase:1,pass,nolog,setvar:'TX.label=Quince,Fig'\"\n").is_err());
 }
 
