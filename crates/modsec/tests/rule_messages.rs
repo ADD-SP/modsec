@@ -2506,3 +2506,72 @@ fn retained_message_bytes_match_shared_native_phase_one_fixtures() {
         }
     }
 }
+
+#[test]
+fn keyed_header_macros_choose_last_duplicate_without_changing_collections() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:52730,phase:1,pass,log,msg:'name=%{REQUEST_HEADERS_NAMES:X-Fruit};value=%{REQUEST_HEADERS:X-Fruit}',logdata:'[%{REQUEST_HEADERS:X-Fruit}]',setvar:TX.request_value=%{REQUEST_HEADERS:X-Fruit}\"\n",
+        "SecRule TX:request_value \"@streq pear\" \"id:52731,phase:1,pass,logdata:'later=[%{TX.request_value}]'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:52732,phase:3,pass,log,msg:'name=%{RESPONSE_HEADERS_NAMES:X-Fruit};value=%{RESPONSE_HEADERS:X-Fruit}',logdata:'[%{RESPONSE_HEADERS:X-Fruit}]'\"\n",
+    )).unwrap();
+    let request = [
+        Header {
+            name: b"X-Fruit",
+            value: b"apple",
+        },
+        Header {
+            name: b"x-Fruit",
+            value: b"pear",
+        },
+    ];
+    let response = [
+        Header {
+            name: b"X-Fruit",
+            value: b"apple",
+        },
+        Header {
+            name: b"x-Fruit",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_headers(&request)
+            .with_response_headers(&response),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let first = tx
+        .messages()
+        .iter()
+        .position(|m| m.rule_id == 52730)
+        .unwrap();
+    assert_eq!(
+        tx.messages()[first].message.as_deref(),
+        Some("name=x-Fruit;value=pear")
+    );
+    assert_eq!(tx.message_logdata_bytes(first), Some(b"[pear]".as_slice()));
+    let later = tx
+        .messages()
+        .iter()
+        .position(|m| m.rule_id == 52731)
+        .unwrap();
+    assert_eq!(
+        tx.message_logdata_bytes(later),
+        Some(b"later=[pear]".as_slice())
+    );
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    let response_i = tx
+        .messages()
+        .iter()
+        .position(|m| m.rule_id == 52732)
+        .unwrap();
+    assert_eq!(
+        tx.messages()[response_i].message.as_deref(),
+        Some("name=x-Fruit;value=pear")
+    );
+    assert_eq!(
+        tx.message_logdata_bytes(response_i),
+        Some(b"[pear]".as_slice())
+    );
+}
