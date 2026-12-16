@@ -116,3 +116,51 @@ fn missing_tx_macros_in_ordinary_assignment_rhs_expand_to_empty() {
         assert_eq!(tx.tx_get("empty").unwrap(), Some(b"".as_slice()));
     }
 }
+
+#[test]
+fn current_rule_metadata_is_expanded_in_assignment_rhs_at_read_time() {
+    // This is the exact physical fixture consumed by the paired v3.0.17 C++ client.
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/T1460-rule-metadata-rhs/rules.conf"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 452,
+            rule_id: 99835,
+        }
+    );
+    assert_eq!(
+        tx.tx_get("message").unwrap(),
+        Some(b"fruit=apple".as_slice())
+    );
+    assert_eq!(tx.tx_get("data").unwrap(), Some(b"picked=apple".as_slice()));
+    let message = tx.messages().iter().find(|m| m.rule_id == 99833).unwrap();
+    assert_eq!(message.message.as_deref(), Some("message-readback"));
+    assert_eq!(message.logdata.as_deref(), Some("fruit=apple"));
+    let logdata = tx.messages().iter().find(|m| m.rule_id == 99834).unwrap();
+    assert_eq!(logdata.message.as_deref(), Some("logdata-readback"));
+    assert_eq!(logdata.logdata.as_deref(), Some("picked=apple"));
+}
+
+#[test]
+fn assignment_rhs_metadata_missing_nolog_nomatch_and_fresh_controls() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:99841,phase:1,pass,nolog,setvar:TX.no_match=%{RULE:msg}|%{RULE:logdata}\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:99842,phase:1,pass,nolog,setvar:TX.without=%{RULE:msg}|%{RULE:logdata}\"\n",
+        "SecRule TX:without \"@streq |\" \"id:99843,phase:1,pass,nolog,setvar:TX.read=ok\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("without").unwrap(), Some(b"|".as_slice()));
+    assert_eq!(tx.tx_get("no_match").unwrap(), None);
+    assert_eq!(tx.tx_get("read").unwrap(), Some(b"ok".as_slice()));
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(fresh.tx_get("without").unwrap(), None);
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("without").unwrap(), Some(b"|".as_slice()));
+}

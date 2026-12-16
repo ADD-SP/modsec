@@ -213,8 +213,11 @@ pub enum StateError {
 
 #[derive(Clone, Copy)]
 pub(crate) struct AssignmentMacroContext<'a> {
+    pub(crate) allow_rule_hyphen: bool,
     pub(crate) rule_revision: Option<&'a [u8]>,
     pub(crate) rule_id: Option<crate::RuleId>,
+    pub(crate) rule_message: Option<&'a [u8]>,
+    pub(crate) rule_logdata: Option<&'a [u8]>,
     pub(crate) duration_start: Option<Result<f64, nix::errno::Errno>>,
 }
 
@@ -1155,8 +1158,14 @@ impl TransactionState {
             matched,
             request_method,
             request,
-            (None, None, false),
-            None,
+            AssignmentMacroContext {
+                allow_rule_hyphen: false,
+                rule_message: None,
+                rule_logdata: None,
+                rule_revision: None,
+                rule_id: None,
+                duration_start: None,
+            },
         )
     }
 
@@ -1170,14 +1179,7 @@ impl TransactionState {
         request: Option<&crate::Request<'_>>,
         macro_context: AssignmentMacroContext<'_>,
     ) -> Result<(), StateError> {
-        self.apply_setvar_bytes_impl(
-            action,
-            matched,
-            request_method,
-            request,
-            (macro_context.rule_revision, macro_context.rule_id, true),
-            macro_context.duration_start,
-        )
+        self.apply_setvar_bytes_impl(action, matched, request_method, request, macro_context)
     }
 
     fn apply_setvar_bytes_impl(
@@ -1186,10 +1188,12 @@ impl TransactionState {
         matched: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: Option<&crate::Request<'_>>,
-        rule_context: (Option<&[u8]>, Option<crate::RuleId>, bool),
-        duration_start: Option<Result<f64, nix::errno::Errno>>,
+        macro_context: AssignmentMacroContext<'_>,
     ) -> Result<(), StateError> {
-        let (rule_revision, rule_id, allow_rule_hyphen) = rule_context;
+        let rule_revision = macro_context.rule_revision;
+        let rule_id = macro_context.rule_id;
+        let duration_start = macro_context.duration_start;
+        let allow_rule_hyphen = macro_context.allow_rule_hyphen;
         let display_action = || String::from_utf8_lossy(action).into_owned();
         let Some(expression) = action
             .get(..7)
@@ -1229,6 +1233,9 @@ impl TransactionState {
                     request_method,
                     request,
                     AssignmentMacroContext {
+                        allow_rule_hyphen,
+                        rule_message: macro_context.rule_message,
+                        rule_logdata: macro_context.rule_logdata,
                         rule_revision,
                         rule_id,
                         duration_start: None,
@@ -1253,6 +1260,9 @@ impl TransactionState {
             request_method,
             request,
             AssignmentMacroContext {
+                allow_rule_hyphen,
+                rule_message: macro_context.rule_message,
+                rule_logdata: macro_context.rule_logdata,
                 rule_revision,
                 rule_id,
                 duration_start,
@@ -1328,6 +1338,21 @@ impl TransactionState {
             {
                 // The native macro names are case-sensitive: recognized spellings above
                 // read the current rule, while case variants expand to empty.
+            } else if selector == b"RULE:msg" || selector == b"RULE:logdata" {
+                let template = if selector == b"RULE:msg" {
+                    macro_context.rule_message
+                } else {
+                    macro_context.rule_logdata
+                };
+                if let Some(template) = template {
+                    let expanded =
+                        self.expand_bytes_with_request(template, matched, request_method, request)?;
+                    output.extend_from_slice(&expanded);
+                }
+            } else if selector.eq_ignore_ascii_case(b"RULE:msg")
+                || selector.eq_ignore_ascii_case(b"RULE:logdata")
+            {
+                // Current-rule metadata selectors are case-sensitive.
             } else if selector == b"DURATION" {
                 let macro_text =
                     String::from_utf8_lossy(&rest[start..start + 2 + end + 1]).into_owned();
@@ -1464,6 +1489,9 @@ mod tests {
                 None,
                 None,
                 AssignmentMacroContext {
+                    allow_rule_hyphen: true,
+                    rule_message: None,
+                    rule_logdata: None,
                     rule_revision: None,
                     rule_id: None,
                     duration_start: Some(Err(nix::errno::Errno::EINVAL)),
@@ -1523,6 +1551,9 @@ mod tests {
                 None,
                 None,
                 AssignmentMacroContext {
+                    allow_rule_hyphen: true,
+                    rule_message: None,
+                    rule_logdata: None,
                     rule_revision: None,
                     rule_id: None,
                     duration_start: None,
@@ -1543,6 +1574,9 @@ mod tests {
                 None,
                 None,
                 AssignmentMacroContext {
+                    allow_rule_hyphen: true,
+                    rule_message: None,
+                    rule_logdata: None,
                     rule_revision: None,
                     rule_id: None,
                     duration_start: Some(Err(nix::errno::Errno::EINVAL)),
