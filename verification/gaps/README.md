@@ -51,3 +51,4 @@ engine behavior from verification-adapter faults.
 - [MEMORY-INCLUDE-ORIGIN-001.zh-CN](MEMORY-INCLUDE-ORIGIN-001.zh-CN.md) — 显式来源的内存根配置及普通本地 Include；有限的参与者原生和 Rust 物理夹具观察。
 - [TX-ASSIGNMENT-EXTRA-EQUALS-001](TX-ASSIGNMENT-EXTRA-EQUALS-001.md) — public v3.0.17 rejects an extra unquoted equals in ordinary TX literal RHS; Rust typed load rejection and colon controls recorded.
 - [T-1716-count-multimatch](T-1716-count-multimatch.md) — ordered multiMatch effects for plain named ARGS_GET/ARGS_POST counts; bounded paired evidence, independent verification pending.
+- [T-1716-count-multimatch.zh-CN](T-1716-count-multimatch.zh-CN.md) — 命名参数计数的有序 multiMatch 轮次；有界配对证据，待独立验证。

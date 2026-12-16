@@ -4,6 +4,7 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/../../../../.." && pwd)
 EVIDENCE="$ROOT/verification/gaps/evidence/t1716-count-multimatch"
 NATIVE="$EVIDENCE/native"
 RUST="$EVIDENCE/rust"
+cd "$ROOT"
 # Keep Cargo artifacts isolated from project or prior-reference targets.
 export CARGO_TARGET_DIR=/tmp/modsec-t1716-corrected-rust-target
 export RUSTFLAGS='-D warnings'
