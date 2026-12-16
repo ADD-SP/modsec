@@ -1,0 +1,12 @@
+# WEBAPPID-TARGET-UPDATE-001: bare application label target addition
+
+- Category/status: measured compatibility behavior; implemented, independent confirmation pending.
+- Scope: positive bare `WEBAPPID` scalar additions to an ordinary phase-1 pass rule whose original target is `REQUEST_METHOD`; configured synthetic labels only. No exclusions, removals, or disruptive actions.
+- Native: unmodified local ModSecurity v3.0.17 shared library, public C++17 `ModSecurity`, `RulesSet`, and `Transaction` APIs. Probe source: `verification/gaps/WEBAPPID-TARGET-UPDATE-001/native-probe.cpp`.
+- Reproduce native: `g++ -std=c++17 verification/gaps/WEBAPPID-TARGET-UPDATE-001/native-probe.cpp -o /tmp/webapp-target-update $(pkg-config --cflags --libs modsecurity) && /tmp/webapp-target-update`.
+- Native measurements: output `ModSecurity v3.0.17 (Linux)`. Configured `fruit` with the update loaded (`load=1`) and emitted one message with `data "label=fruit"`. The same source without update loaded and emitted no messages. Configured `pear` with the update loaded and emitted no messages. Thus native public APIs demonstrate effective target addition and positive/negative label cases.
+- Minimal differential: configured `fruit`; rule tests `REQUEST_METHOD @streq fruit`; after-definition `SecRuleUpdateTargetById <id> "WEBAPPID"`. No update produces no message; update matches the configured label and logs `label=fruit`. With configured `pear` and the same `fruit` condition, it does not match. Rust public-API permanent test: `crates/modsec/tests/web_app_id.rs::bare_webappid_update_adds_configured_scalar_target`.
+- Direct lookup control remains covered by a direct `SecRule WEBAPPID` assertion in that test. Existing `webappid_setvar_expands_from_its_ruleset_for_later_tx_rules` covers a later TX consumer, and existing ruleset isolation tests remain. Existing source-order tests in `target_update.rs` and load-error controls are unchanged.
+- Change is intentionally narrow: `WEBAPPID` is admitted in scalar target-update validation; existing target parsing and evaluation handle execution. No collection or other rule-management behavior changed.
+- Commands: `cargo test -p modsec --test web_app_id --locked` (11 passed). The ordinary pass rule's `msg` and `logdata` are observed through public transaction messages; no instrumentation or external traffic.
+- Limits: this targeted probe does not claim exhaustive ordering combinations, every error case, concurrent ruleset behavior, or full v3.0.17 compatibility. Independent review/reverification pending.

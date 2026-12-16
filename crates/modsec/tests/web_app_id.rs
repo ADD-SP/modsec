@@ -316,3 +316,50 @@ fn webappid_tx_assignments_stay_isolated_across_concurrent_rulesets() {
         }
     );
 }
+
+#[test]
+fn bare_webappid_update_adds_configured_scalar_target() {
+    fn rules(label: &str, condition: &str, update: bool, id: u32) -> modsec::RuleSet {
+        let update = if update {
+            format!(
+                r#"SecRuleUpdateTargetById {id} "WEBAPPID"
+"#
+            )
+        } else {
+            String::new()
+        };
+        Engine.load(&format!(
+            r#"SecRuleEngine On
+SecWebAppId {label}
+SecRule REQUEST_METHOD "@streq {condition}" "id:{id},phase:1,pass,msg:'label-match',logdata:'label=%{{WEBAPPID}}'"
+{update}"#
+        )).unwrap()
+    }
+    let configured = rules("fruit", "fruit", true, 930);
+    let mut tx = configured.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("label-match"));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("label=fruit"));
+    assert_eq!(tx.message_logdata_bytes(0), Some(b"label=fruit".as_slice()));
+
+    let absent_update = rules("fruit", "fruit", false, 931);
+    let mut tx = absent_update.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+
+    let negative = rules("pear", "fruit", true, 932);
+    let mut tx = negative.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+
+    let direct = Engine
+        .load(
+            r#"SecRuleEngine On
+SecWebAppId fruit
+SecRule WEBAPPID "@streq fruit" "id:933,phase:1,pass,msg:'direct',logdata:'direct=%{WEBAPPID}'"#,
+        )
+        .unwrap();
+    let mut tx = direct.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("direct"));
+}
