@@ -71,6 +71,55 @@ fn keyed_header_tx_replay_tracks_input_orientation_and_transformations() {
 }
 
 #[test]
+fn keyed_header_replay_keeps_each_effect_name_paired_with_its_value() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:92335,phase:1,pass,nolog,setvar:TX.trace=start\"\n",
+            "SecRule REQUEST_HEADERS:x-fruit \"@rx ^(apple|pear)$\" \"id:92336,phase:1,pass,log,t:none,setvar:'TX.trace=%{TX.trace}>%{MATCHED_VAR_NAME}~%{MATCHED_VAR}',setvar:TX.last_name=%{MATCHED_VAR_NAME},setvar:TX.last_value=%{MATCHED_VAR}\"\n",
+        ))
+        .unwrap();
+    for (headers, expected_trace, expected_name, expected_value) in [
+        (
+            [
+                Header {
+                    name: b"X-Fruit",
+                    value: b"apple",
+                },
+                Header {
+                    name: b"x-fruit",
+                    value: b"pear",
+                },
+            ],
+            b"start>REQUEST_HEADERS:x-fruit~pear>REQUEST_HEADERS:X-Fruit~apple".as_slice(),
+            b"REQUEST_HEADERS:X-Fruit".as_slice(),
+            b"apple".as_slice(),
+        ),
+        (
+            [
+                Header {
+                    name: b"x-fruit",
+                    value: b"pear",
+                },
+                Header {
+                    name: b"X-Fruit",
+                    value: b"apple",
+                },
+            ],
+            b"start>REQUEST_HEADERS:X-Fruit~apple>REQUEST_HEADERS:x-fruit~pear".as_slice(),
+            b"REQUEST_HEADERS:x-fruit".as_slice(),
+            b"pear".as_slice(),
+        ),
+    ] {
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("trace").unwrap(), Some(expected_trace));
+        assert_eq!(tx.tx_get("last_name").unwrap(), Some(expected_name));
+        assert_eq!(tx.tx_get("last_value").unwrap(), Some(expected_value));
+    }
+}
+
+#[test]
 fn keyed_header_replay_preserves_candidate_count_and_transaction_isolation() {
     let rules = Engine
         .load(concat!(
