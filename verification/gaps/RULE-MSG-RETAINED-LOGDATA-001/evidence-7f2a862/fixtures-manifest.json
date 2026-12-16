@@ -1,0 +1,97 @@
+[
+  {
+    "path": "/tmp/t1645-measure/fixtures/00-exact.conf",
+    "bytes": 124,
+    "sha256": "621cf9505abb6a1624548d7fa47b588357233180ffd3135695d0b2d8df711c49"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/01-fresh-literal.conf",
+    "bytes": 207,
+    "sha256": "601c51865352f150bb6e066c0c195e54cfab5612b94f4d9c57a5b4c87e737903"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/02-absent-message.conf",
+    "bytes": 194,
+    "sha256": "53cbd48f58ff06bc8c6c54655e7be3ddae8df098e5ba0fefbbc16cee58cdaa75"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/03-template-present.conf",
+    "bytes": 326,
+    "sha256": "a6ce552db1a517f3381e252f75273a55071afb8bb8b217ad34588f9979b6a044"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/04-template-absent.conf",
+    "bytes": 219,
+    "sha256": "d437199e093ab109a830b5b05866d473162e1de76b3f67d505a3b0773c093442"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/05-template-empty.conf",
+    "bytes": 213,
+    "sha256": "5be2bd915e9f1902090bc2957d803342c0d30cd06622ce2b2c9417384c9694e2"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/06-literal-data.conf",
+    "bytes": 206,
+    "sha256": "e95db45b780bf2c94eb123c4992d1b9aad6a0620311b1ea69c91fb9b00348d69"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/07-assignment-literal.conf",
+    "bytes": 357,
+    "sha256": "0eb2845b769d8cb7e90d3ab00a62e04dd9eee05b27c5e5844999125989931008"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/08-assignment-template.conf",
+    "bytes": 458,
+    "sha256": "22e4bd0e7749654f6b27766964ac4dd3c9d91ff96f31ae4c4468d590fc970285"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/09-assignment-absent.conf",
+    "bytes": 344,
+    "sha256": "f3ef30462a2d8214886a6e92497f3306eee11d9474d1746befb4bca224edb6c7"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/10-nolog-assignment.conf",
+    "bytes": 346,
+    "sha256": "963f570b39056dc3f474f0db4ba2b5259d5358f258f73686efcebc1c612aaf55"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/11-prior-message.conf",
+    "bytes": 301,
+    "sha256": "0d7b0e1aaa8c4474b30dd9cb2add928a10125f7126a2ee0f8a088d2aa2da371f"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/12-unknown-logdata.conf",
+    "bytes": 216,
+    "sha256": "9d1e09b1f048999082813a79c956caba3a09d8ea375e9e4e34aa706c4c17d0ea"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/13-unknown-rule-member.conf",
+    "bytes": 212,
+    "sha256": "50570bfbbecb1a4cac52a4f46f06c63455d0d7f864ee8c98e99ddca4ed11ee10"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/14-known-rule-rev.conf",
+    "bytes": 216,
+    "sha256": "46aee981d18ec5e47e0a699b157842d74121c05097cd1d7a4737cef2fe8c567b"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/15-known-request-method.conf",
+    "bytes": 214,
+    "sha256": "aaf0e505d1d79f02a931fff9d03537f14ef80725dca585b497ece2d6d5bf9ab3"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/16-assignment-only-literal.conf",
+    "bytes": 320,
+    "sha256": "5c6a4d02b2930ea07dbe45347c66bd4a07241fb656c56424c528e0198849e4fa"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/17-assignment-only-template.conf",
+    "bytes": 421,
+    "sha256": "79932a9410207c813ec8f786d541ba2010e0b28b22f1c740bb5d977e0347f0bf"
+  },
+  {
+    "path": "/tmp/t1645-measure/fixtures/18-assignment-only-absent.conf",
+    "bytes": 307,
+    "sha256": "2e7f8aca1a6a64dc49f6d76742eb7189aaf46acab30d556ff79fa8cfd541bad8"
+  }
+]

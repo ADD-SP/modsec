@@ -1,0 +1,4294 @@
+{
+  "00-exact": {
+    "native": {
+      "load": "LOAD ok raw=1",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              975930,
+              "longan",
+              "self="
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              975930,
+              "longan",
+              "self="
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              975930,
+              "longan",
+              "self=longan"
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              975930,
+              "longan",
+              "self=longan"
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              975930,
+              "longan",
+              "self="
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              975930,
+              "longan",
+              "self="
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    }
+  },
+  "01-fresh-literal": {
+    "native": {
+      "load": "LOAD ok raw=2",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976001,
+              "lychee",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976001,
+              "lychee",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976001,
+              "lychee",
+              "self=lychee"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976001,
+              "lychee",
+              "self=lychee"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976001,
+              "lychee",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976001,
+              "lychee",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    }
+  },
+  "02-absent-message": {
+    "native": {
+      "load": "LOAD ok raw=2",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976002,
+              "",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976002,
+              "",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976002,
+              "",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976002,
+              "",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976002,
+              "",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976002,
+              "",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    }
+  },
+  "03-template-present": {
+    "native": {
+      "load": "LOAD ok raw=3",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976003,
+              "fruit-pear",
+              "self=;fruit=pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976003,
+              "fruit-pear",
+              "self=;fruit=pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": null
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": "pear",
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": "pear",
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976003,
+              "fruit-pear",
+              "self=fruit-pear;fruit=pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976003,
+              "fruit-pear",
+              "self=fruit-pear;fruit=pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": null
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976003,
+              "fruit-pear",
+              "self=;fruit=pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976003,
+              "fruit-pear",
+              "self=;fruit=pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": null
+          }
+        }
+      ]
+    }
+  },
+  "04-template-absent": {
+    "native": {
+      "load": "LOAD ok raw=2",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976004,
+              "fruit-",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976004,
+              "fruit-",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976004,
+              "fruit-",
+              "self=fruit-"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976004,
+              "fruit-",
+              "self=fruit-"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976004,
+              "fruit-",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976004,
+              "fruit-",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    }
+  },
+  "05-template-empty": {
+    "native": {
+      "load": "LOAD ok raw=2",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976005,
+              "",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976005,
+              "",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976005,
+              "",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976005,
+              "",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976005,
+              "",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976005,
+              "",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    }
+  },
+  "06-literal-data": {
+    "native": {
+      "load": "LOAD ok raw=2",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976006,
+              "rambutan",
+              "self=rambutan"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976006,
+              "rambutan",
+              "self=rambutan"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976006,
+              "rambutan",
+              "self=rambutan"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976006,
+              "rambutan",
+              "self=rambutan"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976006,
+              "rambutan",
+              "self=rambutan"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976006,
+              "rambutan",
+              "self=rambutan"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976006,
+              "rambutan",
+              "self=rambutan"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976006,
+              "rambutan",
+              "self=rambutan"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    }
+  },
+  "07-assignment-literal": {
+    "native": {
+      "load": "LOAD ok raw=3",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "quince",
+              "self=;copy=quince"
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "quince",
+              "self=;copy=quince"
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "quince",
+              "self=quince;copy=quince"
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "quince",
+              "self=quince;copy=quince"
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "quince",
+              "self=;copy=quince"
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "quince",
+              "self=;copy=quince"
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        }
+      ]
+    }
+  },
+  "08-assignment-template": {
+    "native": {
+      "load": "LOAD ok raw=4",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "fruit-pear",
+              "self=;copy=fruit-pear"
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "fruit-pear",
+              "self=;copy=fruit-pear"
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": "pear",
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": "pear",
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "fruit-pear",
+              "self=fruit-pear;copy=fruit-pear"
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "fruit-pear",
+              "self=fruit-pear;copy=fruit-pear"
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "fruit-pear",
+              "self=;copy=fruit-pear"
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "fruit-pear",
+              "self=;copy=fruit-pear"
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        }
+      ]
+    }
+  },
+  "09-assignment-absent": {
+    "native": {
+      "load": "LOAD ok raw=3",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "",
+              "self=;copy="
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "",
+              "self=;copy="
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "",
+              "self=;copy="
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "",
+              "self=;copy="
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "",
+              "self=;copy="
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976007,
+              "",
+              "self=;copy="
+            ],
+            [
+              976008,
+              "copy-present",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        }
+      ]
+    }
+  },
+  "10-nolog-assignment": {
+    "native": {
+      "load": "LOAD ok raw=3",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976011,
+              "witness",
+              "copy=guava"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "guava"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976011,
+              "witness",
+              "copy=guava"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "guava"
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976011,
+              "witness",
+              "copy=guava"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "guava"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976011,
+              "witness",
+              "copy=guava"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "guava"
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976011,
+              "witness",
+              "copy=guava"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "guava"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976011,
+              "witness",
+              "copy=guava"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "guava"
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976011,
+              "witness",
+              "copy=guava"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "guava"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976011,
+              "witness",
+              "copy=guava"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "guava"
+          }
+        }
+      ]
+    }
+  },
+  "11-prior-message": {
+    "native": {
+      "load": "LOAD ok raw=3",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976012,
+              "previous-apple",
+              ""
+            ],
+            [
+              976013,
+              "current-pear",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976012,
+              "previous-apple",
+              ""
+            ],
+            [
+              976013,
+              "current-pear",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [
+            [
+              976012,
+              "previous-apple",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:msg\")))",
+          "phase_success": false,
+          "events": [
+            [
+              976012,
+              "previous-apple",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976012,
+              "previous-apple",
+              ""
+            ],
+            [
+              976013,
+              "current-pear",
+              "self=current-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976012,
+              "previous-apple",
+              ""
+            ],
+            [
+              976013,
+              "current-pear",
+              "self=current-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976012,
+              "previous-apple",
+              ""
+            ],
+            [
+              976013,
+              "current-pear",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976012,
+              "previous-apple",
+              ""
+            ],
+            [
+              976013,
+              "current-pear",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    }
+  },
+  "12-unknown-logdata": {
+    "native": {
+      "load": "LOAD error Rules error. File: /tmp/t1645-measure/fixtures/12-unknown-logdata.conf. Line: 2. Column: 116. Expecting a variable, got:  :  REQUEST_BASENMAE}'\"",
+      "transactions": []
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"REQUEST_BASENMAE\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    }
+  },
+  "13-unknown-rule-member": {
+    "native": {
+      "load": "LOAD ok raw=2",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976015,
+              "apricot",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976015,
+              "apricot",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:unknown\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:unknown\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:unknown\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:unknown\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:unknown\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Err(State(InvalidMacro(\"RULE:unknown\")))",
+          "phase_success": false,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    }
+  },
+  "14-known-rule-rev": {
+    "native": {
+      "load": "LOAD ok raw=2",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976016,
+              "apricot",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976016,
+              "apricot",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976016,
+              "apricot",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976016,
+              "apricot",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976016,
+              "apricot",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976016,
+              "apricot",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976016,
+              "apricot",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976016,
+              "apricot",
+              "self="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    }
+  },
+  "15-known-request-method": {
+    "native": {
+      "load": "LOAD ok raw=2",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976017,
+              "apricot",
+              "self=PATCH"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976017,
+              "apricot",
+              "self=PATCH"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976017,
+              "apricot",
+              "self=PATCH"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976017,
+              "apricot",
+              "self=PATCH"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976017,
+              "apricot",
+              "self=PATCH"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976017,
+              "apricot",
+              "self=PATCH"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976017,
+              "apricot",
+              "self=PATCH"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976017,
+              "apricot",
+              "self=PATCH"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        }
+      ]
+    }
+  },
+  "16-assignment-only-literal": {
+    "native": {
+      "load": "LOAD ok raw=3",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=quince"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": "quince"
+          }
+        }
+      ]
+    }
+  },
+  "17-assignment-only-template": {
+    "native": {
+      "load": "LOAD ok raw=4",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy=fruit-pear"
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": "pear",
+            "copied": "fruit-pear"
+          }
+        }
+      ]
+    }
+  },
+  "18-assignment-only-absent": {
+    "native": {
+      "load": "LOAD ok raw=3",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "connection=1 uri=1 headers=1",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        }
+      ]
+    },
+    "before": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        }
+      ]
+    },
+    "after": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        }
+      ]
+    },
+    "current": {
+      "load": "LOAD ok",
+      "transactions": [
+        {
+          "index": 0,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        },
+        {
+          "index": 1,
+          "method": "GET",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [],
+          "values": {
+            "fruit": null,
+            "copied": null
+          }
+        },
+        {
+          "index": 2,
+          "method": "PATCH",
+          "result": "headers=Ok(Continue)",
+          "phase_success": true,
+          "events": [
+            [
+              976019,
+              "witness",
+              "copy="
+            ],
+            [
+              976099,
+              "plum-tail",
+              ""
+            ]
+          ],
+          "values": {
+            "fruit": null,
+            "copied": ""
+          }
+        }
+      ]
+    }
+  }
+}
