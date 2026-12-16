@@ -2,7 +2,7 @@ VERSION ModSecurity v3.0.17 (Linux)
 LOAD 1 ERROR ""
 TX 1 fresh count=0
 URI 1
-Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/tmp/fruit-measure/absent.conf"] [line "2"] [id "184602"] [rev ""] [msg "apple"] [data "pear"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/apple"] [unique_id "179743348263.037525"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743348263.037525"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/workspace/verification/native/compiled-rule-metadata/absent.conf"] [line "2"] [id "184602"] [rev ""] [msg "apple"] [data "pear"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/apple"] [unique_id "179743592028.036956"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743592028.036956"]
 HEADERS 1
 TX 1 headers count=1
 REC id=184602 phase=1 msg="apple" data="pear" record_severity=0 rule_has_severity=0 maturity=0 accuracy=0 rev="" ver="" tags=
@@ -11,7 +11,7 @@ TX 1 body count=1
 REC id=184602 phase=1 msg="apple" data="pear" record_severity=0 rule_has_severity=0 maturity=0 accuracy=0 rev="" ver="" tags=
 TX 2 fresh count=0
 URI 1
-Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/tmp/fruit-measure/absent.conf"] [line "2"] [id "184602"] [rev ""] [msg "apple"] [data "pear"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/apple"] [unique_id "179743348265.702352"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743348265.702352"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/workspace/verification/native/compiled-rule-metadata/absent.conf"] [line "2"] [id "184602"] [rev ""] [msg "apple"] [data "pear"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/apple"] [unique_id "179743592056.278800"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743592056.278800"]
 HEADERS 1
 TX 2 headers count=1
 REC id=184602 phase=1 msg="apple" data="pear" record_severity=0 rule_has_severity=0 maturity=0 accuracy=0 rev="" ver="" tags=

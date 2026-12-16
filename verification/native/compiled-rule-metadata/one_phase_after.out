@@ -2,7 +2,7 @@ VERSION ModSecurity v3.0.17 (Linux)
 LOAD 1 ERROR ""
 TX 1 fresh count=0
 URI 1
-Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/tmp/fruit-measure/one_phase_after.conf"] [line "2"] [id "184605"] [rev ""] [msg "banana"] [data "peach"] [severity "4"] [ver ""] [maturity "0"] [accuracy "0"] [tag "kiwi"] [tag "plum"] [hostname ""] [uri "/apple"] [unique_id "179743348253.229793"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743348253.229793"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/workspace/verification/native/compiled-rule-metadata/one_phase_after.conf"] [line "2"] [id "184605"] [rev ""] [msg "banana"] [data "peach"] [severity "4"] [ver ""] [maturity "0"] [accuracy "0"] [tag "kiwi"] [tag "plum"] [hostname ""] [uri "/apple"] [unique_id "179743592077.926110"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743592077.926110"]
 HEADERS 1
 TX 1 headers count=1
 REC id=184605 phase=1 msg="banana" data="peach" record_severity=4 rule_has_severity=0 maturity=0 accuracy=0 rev="" ver="" tags="kiwi","plum",
@@ -11,7 +11,7 @@ TX 1 body count=1
 REC id=184605 phase=1 msg="banana" data="peach" record_severity=4 rule_has_severity=0 maturity=0 accuracy=0 rev="" ver="" tags="kiwi","plum",
 TX 2 fresh count=0
 URI 1
-Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/tmp/fruit-measure/one_phase_after.conf"] [line "2"] [id "184605"] [rev ""] [msg "banana"] [data "peach"] [severity "4"] [ver ""] [maturity "0"] [accuracy "0"] [tag "kiwi"] [tag "plum"] [hostname ""] [uri "/apple"] [unique_id "179743348218.150961"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743348218.150961"]
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/apple' against variable `REQUEST_URI' (Value: `/apple' ) [file "/workspace/verification/native/compiled-rule-metadata/one_phase_after.conf"] [line "2"] [id "184605"] [rev ""] [msg "banana"] [data "peach"] [severity "4"] [ver ""] [maturity "0"] [accuracy "0"] [tag "kiwi"] [tag "plum"] [hostname ""] [uri "/apple"] [unique_id "179743592031.431374"] [ref "v4,6"] [hostname ""] [uri "/apple"] [unique_id "179743592031.431374"]
 HEADERS 1
 TX 2 headers count=1
 REC id=184605 phase=1 msg="banana" data="peach" record_severity=4 rule_has_severity=0 maturity=0 accuracy=0 rev="" ver="" tags="kiwi","plum",

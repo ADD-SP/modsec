@@ -11,11 +11,10 @@ CVE references were checked read-only; this is not an exhaustive/current online
 advisory assessment, nor dependency admission. No Rust dependencies changed.
 
 ## Reproduce
-Extract bundle with: tar -xzf fruit-measure.tgz -C /tmp
-This creates /tmp/fruit-measure. In the reference image:
-  cd /tmp/fruit-measure
+From this directory in the reference image, run:
   ./reproduce.sh
   python3 check.py
+The script recompiles the checked-in client against the installed `pkg-config modsecurity`; checksums for exact configs and raw outputs are in SHA256SUMS.
 Build command is in reproduce.sh and build.log is retained separately (success,
 empty diagnostics); check controls pass in checks.txt. No Rust build, test,
 Clippy or formatting command was run: native-only assignment.

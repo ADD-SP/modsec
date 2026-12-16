@@ -1,5 +1,5 @@
 from pathlib import Path
-p=Path('/tmp/fruit-measure')
+p=Path(__file__).resolve().parent
 accepted=['explicit','absent','zero','one_phase_before','one_phase_after','two_phases','override','only_other_phase']
 for name in accepted:
  s=(p/(name+'.out')).read_text()
