@@ -55,6 +55,38 @@ class MeasuredFruitBatchKat(unittest.TestCase):
         finally:
             batch["_temporary_directory"].cleanup()
 
+    def test_decoder_to_paired_ledger_retains_missing_count_and_truncation(self):
+        """Incomplete transport retains batch bytes, ledger rows and good siblings where possible."""
+        import json
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        snapshots = {"operators/incomplete.json": json.dumps([
+            {"type": "op", "name": "contains", "input": "pear", "param": "pea", "ret": 1},
+            {"type": "op", "name": "contains", "input": "plum", "param": "plu", "ret": 1},
+        ]).encode()}
+        real_run = fruit_operator_batch.subprocess.run
+        for payload, expected_error in ((b"", "response count"),
+                                        (b"one\t70656172\tMATCH\t\npartial", "truncated")):
+            def incomplete(argv, **kwargs):
+                if argv and str(argv[0]) == str(fruit_operator_batch.run_reference.BINARY):
+                    return SimpleNamespace(stdout=payload)
+                return real_run(argv, **kwargs)
+            with self.subTest(expected_error=expected_error), \
+                 patch.object(fruit_operator_batch.run_reference, "build_runner"), \
+                 patch.object(fruit_operator_batch.subprocess, "run", side_effect=incomplete):
+                batch = fruit_operator_batch.measure(snapshots)
+            try:
+                rows = batch["native"]["rows"]
+                self.assertEqual(len(rows), 2)
+                self.assertTrue(all(row["assertion"] == "unavailable" for row in rows))
+                self.assertTrue(all(expected_error in row["adapter_error"] for row in rows))
+                if payload:
+                    self.assertTrue(all(row["raw_response_base64"] for row in rows))
+                self.assertTrue(all(row["status"] == "unavailable" for row in batch["report"]["comparisons"]))
+                self.assertEqual(batch["report"]["accounting"]["paired_cases"], 0)
+            finally:
+                batch["_temporary_directory"].cleanup()
+
     def test_native_projection_never_reparses_unreliable_verdicts(self):
         from unittest.mock import patch
         digest = "a" * 64

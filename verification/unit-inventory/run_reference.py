@@ -182,6 +182,7 @@ def replay_cases(case_groups, invoke):
             selected.append((row, encode_row((typ, case.get("name", ""), param, value, "1" if case.get("capture", False) else "0"))))
         if not selected:
             continue
+        observations = None
         try:
             observations = invoke([line for _, line in selected])
             if isinstance(observations, str): observations = observations.encode("ascii")
@@ -195,8 +196,18 @@ def replay_cases(case_groups, invoke):
                 raise ValueError("response count does not match request count")
             observations = [frame.decode("ascii") for frame in frames]
         except Exception as exc:
+            # Preserve the exact received bytes even when framing/count is
+            # invalid. They are batch evidence, not per-case observations.
+            raw_batch = observations
+            if isinstance(raw_batch, bytes):
+                raw_evidence = raw_batch.decode("ascii", "replace")
+            elif isinstance(raw_batch, str):
+                raw_evidence = raw_batch
+            else:
+                raw_evidence = None
             for row, _ in selected:
-                row.update(status="unreliable-not-run", error=f"{type(exc).__name__}: {exc}")
+                row.update(status="unreliable-not-run", error=f"{type(exc).__name__}: {exc}",
+                           raw_observation=raw_evidence)
             continue
         for i, (row, _) in enumerate(selected):
             if i >= len(observations):
