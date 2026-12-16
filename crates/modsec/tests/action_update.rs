@@ -80,6 +80,20 @@ fn bare_metadata_update_followed_by_declaration_is_rejected() {
 }
 
 #[test]
+fn continued_bare_update_uses_the_terminal_physical_record_boundary() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:42383,phase:1,pass,log\"\n",
+        "SecRuleUpdateActionById 42383 \\\n",
+        "  msg:fruit\r\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit\r\n"));
+}
+
+#[test]
 fn quoted_controls_keep_physical_statement_boundaries() {
     for ending in ["\n", "\r\n"] {
         let source = format!(
