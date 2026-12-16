@@ -27,9 +27,11 @@ Observed `3 passed; 0 failed`: `attached_headers_are_available_to_phases_one_and
 No project-authored `unsafe` code was added or modified in this increment. Paths requiring Safety Agent disposition because they are directly or indirectly in the read/evaluation path:
 
 * `crates/modsec/src/fields.rs`: `Request::with_response_headers`, `Request::response_headers` (safe borrowed attachment storage and presence).
-* `crates/modsec/src/variables.rs`: response-header variable resolution and response header/name projection (`headers`, `header_names`), named and total count lookup; `header_indices` and `collection_indices`; `modsec_header_indices` extern declaration, matching C++ helper implementation/build path, pointer/length/order helper, and its call. These unsafe/FFI objects are pre-existing but the collection projection is transitively exercised by this change. Review must follow its reachable effects, not infer safety from this functional test.
+* `crates/modsec/src/variables.rs`: response-header variable resolution and response header/name projection (`headers`, `header_names`), named and total count lookup; `header_indices` and `collection_indices`; `modsec_header_indices` extern declaration and unsafe call. The matching native entry/helper is `crates/modsec/header_index_order.cpp`, plus its existing build integration and pointer/length/order helper. These unsafe/FFI objects are pre-existing but the collection projection is transitively exercised by this change. Review must follow its reachable effects, not infer safety from this functional test.
 * `crates/modsec/src/lib.rs`: `Transaction::attach_response_headers`, response-header safe readback/count accessors, phase-1/phase-2 evaluation and transaction construction. Builder and transaction API paths retain borrowed input; no lifetime or thread contract was intentionally changed.
 * `crates/modsec/src/target_list.rs`: target expansion can resolve response headers, indirectly reaching the same variable projection.
+
+The existing detector wrappers/extern and C shim are unrelated to this change's reachable path; no detector objects are included in the affected-object inventory.
 
 The inventory is a scope declaration, not Safety evidence. No §6.4 conclusion is claimed here. Independent current-head reports must identify every affected unsafe function/block/impl and report measured legal-call scope, or explicitly identify that none apply; unreviewed evidence blocks merge. No change is claimed for response scalar/status/protocol/body publication, tag or ById scopes, or phases 3+.
 

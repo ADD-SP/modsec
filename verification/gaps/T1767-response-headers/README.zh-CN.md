@@ -27,9 +27,11 @@ cargo test -p modsec --test early_response_headers --locked
 本增量未新增或修改项目自写 `unsafe` 代码。因直接或间接处于读取/求值路径，需 Safety Agent 判定的路径：
 
 * `crates/modsec/src/fields.rs`：`Request::with_response_headers`、`Request::response_headers`（安全借用存储及存在性）。
-* `crates/modsec/src/variables.rs`：响应头变量求值、响应头/名称投影（`headers`、`header_names`）、具名和总数查询；`header_indices`、`collection_indices`；`modsec_header_indices` extern 声明、C++ helper 实现/构建路径、指针/长度/顺序 helper 及调用。相关 unsafe/FFI 对象为既有代码，但本次集合投影会间接触达。审查须跟踪可达影响，不能以功能测试推断安全。
+* `crates/modsec/src/variables.rs`：响应头变量求值、响应头/名称投影（`headers`、`header_names`）、具名和总数查询；`header_indices`、`collection_indices`；`modsec_header_indices` extern 声明及 unsafe 调用。对应原生入口/helper 位于 `crates/modsec/header_index_order.cpp`，并涉及既有构建集成及指针/长度/顺序 helper。相关 unsafe/FFI 对象为既有代码，但本次集合投影会间接触达。审查须跟踪可达影响，不能以功能测试推断安全。
 * `crates/modsec/src/lib.rs`：`Transaction::attach_response_headers`、响应头安全 readback/计数器、阶段 1/2 求值和事务创建。builder 与事务 API 保留借用输入；本次未有意改变生命周期或线程约束。
 * `crates/modsec/src/target_list.rs`：目标展开可解析响应头，间接到达相同变量投影。
+
+既有 detector wrappers/extern 与 C shim 不在本次可达路径中，不列入受影响对象清单。
 
 此清单是范围声明，不是 Safety 证据。本文不宣称任何 §6.4 结论。独立的当前提交报告必须逐项标识受影响 unsafe 函数/块/impl 并说明合法调用实测范围，或明确说明无适用对象；缺少审查结论将阻止合并。本文未声称更改响应标量/状态/协议/正文发布、tag 或 ById 范围，也未声称阶段 3+ 语义发生变化。
 
