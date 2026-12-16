@@ -4686,6 +4686,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditTextContext<'_>,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        // This initial serializer contract excludes transactions for which the
+        // request-header phase already requested host intervention. Audit
+        // selection alone does not make an intervened transaction eligible.
+        if self.request_headers_intervened || self.processing_failed {
+            return Ok(None);
+        }
         let Some(facts) = self.finalized_audit_record() else {
             return Ok(None);
         };

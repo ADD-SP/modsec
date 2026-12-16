@@ -61,3 +61,31 @@ fn selected_unsupported_parts_and_bad_context_are_explicit() {
         Err(modsec::AuditTextError::InvalidContext)
     );
 }
+
+#[test]
+fn does_not_serialize_request_header_intervention() {
+    let rules = Engine
+        .load(concat!(
+            "SecAuditEngine On\n",
+            "SecAuditLogParts AZ\n",
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,deny,status:403\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert!(matches!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Deny { status: 403, .. }
+    ));
+    tx.process_logging().unwrap();
+    assert_eq!(tx.audit_decision(), Some(true));
+    assert_eq!(
+        tx.serialize_audit_text(AuditTextContext {
+            transaction_id: "tx-denied",
+            boundary: "fruit",
+            timestamp: "20261216-120000",
+        })
+        .unwrap(),
+        None
+    );
+}
