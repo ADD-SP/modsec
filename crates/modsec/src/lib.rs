@@ -415,6 +415,25 @@ impl Error for LoadError {
     }
 }
 
+fn physical_diagnostic_range(
+    range: Option<&source_map::SourceRange>,
+    line: &sources::SourceLine,
+) -> Option<Box<source_map::SourceRange>> {
+    let range = range?;
+    let start = line
+        .bytes
+        .start
+        .checked_add(range.start.column.checked_sub(1)?)?;
+    let end = line
+        .bytes
+        .start
+        .checked_add(range.end.column.checked_sub(1)?)?;
+    source_map::SourceMap::new(&line.source)
+        .range(start..end)
+        .ok()
+        .map(Box::new)
+}
+
 fn declaration_parse_error(
     line: usize,
     text: &str,
@@ -2284,7 +2303,10 @@ impl Engine {
                     path: line.path.clone(),
                     source: LoadError {
                         line: line.line,
-                        diagnostic_range: error.diagnostic_range,
+                        diagnostic_range: physical_diagnostic_range(
+                            error.diagnostic_range.as_deref(),
+                            line,
+                        ),
                         parse_cause: error.parse_cause,
                         web_app_id_cause: error.web_app_id_cause,
                         ..error
@@ -2355,7 +2377,10 @@ impl Engine {
                     path: line.path.clone(),
                     source: LoadError {
                         line: line.line,
-                        diagnostic_range: error.diagnostic_range,
+                        diagnostic_range: physical_diagnostic_range(
+                            error.diagnostic_range.as_deref(),
+                            line,
+                        ),
                         parse_cause: error.parse_cause,
                         web_app_id_cause: error.web_app_id_cause,
                         ..error
@@ -3409,10 +3434,10 @@ impl Engine {
                         path: line.path.clone(),
                         source: LoadError {
                             line: line.line,
-                            // Included lines are mapped from parser-relative byte offsets
-                            // to their original physical file above. Cross-file mappings
-                            // remain unavailable rather than implying a false range.
-                            diagnostic_range: error.diagnostic_range,
+                            diagnostic_range: physical_diagnostic_range(
+                                error.diagnostic_range.as_deref(),
+                                line,
+                            ),
                             parse_cause: error.parse_cause,
                             web_app_id_cause: error.web_app_id_cause,
                             ..error
