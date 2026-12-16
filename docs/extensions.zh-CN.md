@@ -11,3 +11,5 @@ Rust 扩展 API 通过 `EngineConfig` 配置，采用同步调用。已注册的
 匹配成功的非链式规则可在普通 `msg` 模板中展开 `FRUIT` 等已注册裸标量；仅在规则匹配后才调用 provider。provider 必须返回零个或一个无键值。缺失值展开为空文本；显式空值仍是成功的空值；多个值或带键值会产生带类型的事务错误。Provider 错误保留其类型。使用字节元数据的消息回调观察到的字节与保存的消息一致，不会规范化无效 UTF-8。更新后的消息模板遵循同样规则。本增量不支持 TX 赋值展开、链式续行或键选择器中的已注册 provider。原生内建宏仍独立支持；Rust provider 不代表原生扩展能力。
 
 回归套件包含使用 `TX.fruit` 的原生字面量控制，以及等价物理规则文本上的 Rust 专属 provider 用例。前者不测试已注册 provider。赋值展开和后续 TX 读取属于后续范围。
+
+合并后的公开消费者回归二进制为 `cargo test --locked -p modsec --test custom_extensions`；`combined::` 与 `transformations::` 模块仍支持单项测试过滤。
