@@ -32,11 +32,17 @@ Native observations are in `raw/`; the first Rust prior/corrected pairing agains
 these exact seven files is retained in `paired-bare-tx/`. It shows six files with
 unsupported bare `&TX` count targets rejected at load on both Rust revisions, so
 those six do not provide Rust runtime observations. The public-comment minimal file
-loads on both and demonstrates the corrected ordered continuation. To satisfy the
-both-load condition for conditional/count/nonempty controls, the designer is
-preparing a second shared-file set using supported named `&TX:<key>` counts; its
-native and Rust outcomes will be appended rather than replacing these original
-observations. These reports must not be described as independent verification.
+loads on both and demonstrates the corrected ordered continuation. The retained
+`intermediate-named-whole-tx/` shows that replacing counts alone still leaves the
+unsupported whole-`TX` target, so native loads while Rust rejects six files at line
+10; these failures are recorded rather than suppressed. A separately paired subset
+in `paired-named-count/` uses the same seven fixture files and input for native and
+both Rust versions: generic `&TX` counts were replaced with named counts and
+unsupported whole-`TX` matching omitted, allowing all seven to load.
+This provides conditional hit/miss, named count/readback and nonempty controls,
+but not Rust whole-TX enumeration compatibility. It complements rather than
+replaces the original native whole-TX storage/count evidence. All reports are
+author/participating-designer measurements, not independent verification.
 
 ## Measured results
 
@@ -150,6 +156,10 @@ Tx_DynamicElement 生效。本结论不推广到动态展开空名，不支持�
 首轮 Rust 配对材料保存在 `paired-bare-tx/`：六份包含裸 `&TX` 计数目标的配置在
 两版 Rust 均于加载时因不支持而失败，因此这些文件没有 Rust 运行时观测；公开评论
 最小配置在两版均加载，并显示修复后的有序继续行为。该结果不能代表六项功能兼容。
-为满足两端加载的配对条件，设计者正在制作使用受支持命名计数目标 `&TX:<key>` 的
-共享物理文件组；新增原版和 Rust 结果将追加保存，不覆盖首轮证据。这些都是作者侧
-测量，不是独立复验。
+`intermediate-named-whole-tx/` 记录只替换计数、仍保留不支持的 whole-TX 目标时，原版
+可加载而两版 Rust 在第 10 行拒绝六份配置的真实失败。`paired-named-count/` 保存另一个
+配对子集：原版和两版 Rust 使用相同七个配置和输入，
+将通用 `&TX` 计数改为命名计数，并省略 Rust 不支持的整个 `TX` 集合匹配，因此七份配置
+均成功加载。该子集覆盖条件命中/未命中、命名计数/读取和非空对照，但不代表 Rust
+整个 TX 集合枚举兼容。它补充而不替代首轮原版的 whole-TX 存储/计数证据。所有测量
+均为作者/参与设计者结果，不是独立复验。
