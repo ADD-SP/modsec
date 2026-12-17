@@ -58,3 +58,6 @@ mod tx_pattern_exclusion;
 mod tx_label_spelling;
 #[path = "labels/tx_mixed_projection.rs"]
 mod tx_mixed_projection;
+
+#[path = "labels/tx_dot_exclusion.rs"]
+mod tx_dot_exclusion;

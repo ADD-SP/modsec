@@ -1,0 +1,146 @@
+file=verification/tx-dot-exclusion/all-colon.conf
+load=accepted
+callback id=315303 message=Some("later") data=Some("")
+method=POST headers=Continue
+id=315303 message=Some("later") data=Some("")
+echo=None trail=None retained=1
+callback id=315303 message=Some("later") data=Some("")
+method=GET headers=Continue
+id=315303 message=Some("later") data=Some("")
+echo=None trail=None retained=1
+callback id=315303 message=Some("later") data=Some("")
+method=POST headers=Continue
+id=315303 message=Some("later") data=Some("")
+echo=None trail=None retained=1
+file=verification/tx-dot-exclusion/all-dot.conf
+load=rejected error=line 3: invalid TX regex target
+file=verification/tx-dot-exclusion/exclude-first-colon.conf
+load=accepted
+callback id=315302 message=Some("TX:Melon|papaya") data=Some("TX:Melon|papaya")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:Melon|papaya]")
+callback id=315304 message=Some("consumer") data=Some("papaya")
+method=POST headers=Continue
+id=315302 message=Some("TX:Melon|papaya") data=Some("TX:Melon|papaya")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:Melon|papaya]")
+id=315304 message=Some("consumer") data=Some("papaya")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93, 62, 91, 84, 88, 58, 77, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=3
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+callback id=315304 message=Some("consumer") data=Some("peach")
+method=GET headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+id=315304 message=Some("consumer") data=Some("peach")
+echo=Some([112, 101, 97, 99, 104]) trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=3
+callback id=315302 message=Some("TX:Melon|papaya") data=Some("TX:Melon|papaya")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:Melon|papaya]")
+callback id=315304 message=Some("consumer") data=Some("papaya")
+method=POST headers=Continue
+id=315302 message=Some("TX:Melon|papaya") data=Some("TX:Melon|papaya")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:Melon|papaya]")
+id=315304 message=Some("consumer") data=Some("papaya")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93, 62, 91, 84, 88, 58, 77, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=3
+file=verification/tx-dot-exclusion/exclude-first-dot.conf
+load=rejected error=line 3: unsupported variable
+file=verification/tx-dot-exclusion/missing-colon.conf
+load=accepted
+callback id=315302 message=Some("TX:Kiwi|lychee") data=Some("TX:Kiwi|lychee")
+callback id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]>[TX:Kiwi|lychee]")
+callback id=315304 message=Some("consumer") data=Some("lychee")
+method=POST headers=Continue
+id=315302 message=Some("TX:Kiwi|lychee") data=Some("TX:Kiwi|lychee")
+id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]>[TX:Kiwi|lychee]")
+id=315304 message=Some("consumer") data=Some("lychee")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 77, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 75, 105, 119, 105, 124, 108, 121, 99, 104, 101, 101, 93]) retained=3
+callback id=315303 message=Some("later") data=Some("")
+method=GET headers=Continue
+id=315303 message=Some("later") data=Some("")
+echo=None trail=None retained=1
+callback id=315302 message=Some("TX:Kiwi|lychee") data=Some("TX:Kiwi|lychee")
+callback id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]>[TX:Kiwi|lychee]")
+callback id=315304 message=Some("consumer") data=Some("lychee")
+method=POST headers=Continue
+id=315302 message=Some("TX:Kiwi|lychee") data=Some("TX:Kiwi|lychee")
+id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]>[TX:Kiwi|lychee]")
+id=315304 message=Some("consumer") data=Some("lychee")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 77, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 75, 105, 119, 105, 124, 108, 121, 99, 104, 101, 101, 93]) retained=3
+file=verification/tx-dot-exclusion/missing-dot.conf
+load=rejected error=line 3: invalid TX regex target
+file=verification/tx-dot-exclusion/mixed-colon.conf
+load=accepted
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+callback id=315304 message=Some("consumer") data=Some("peach")
+method=POST headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+id=315304 message=Some("consumer") data=Some("peach")
+echo=Some([112, 101, 97, 99, 104]) trail=Some([62, 91, 84, 88, 58, 77, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=3
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+callback id=315304 message=Some("consumer") data=Some("peach")
+method=GET headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+id=315304 message=Some("consumer") data=Some("peach")
+echo=Some([112, 101, 97, 99, 104]) trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=3
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+callback id=315304 message=Some("consumer") data=Some("peach")
+method=POST headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+id=315304 message=Some("consumer") data=Some("peach")
+echo=Some([112, 101, 97, 99, 104]) trail=Some([62, 91, 84, 88, 58, 77, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=3
+file=verification/tx-dot-exclusion/mixed-dot.conf
+load=rejected error=line 3: invalid TX regex target
+file=verification/tx-dot-exclusion/original.conf
+load=rejected error=line 2: invalid TX regex target
+file=verification/tx-dot-exclusion/query-excluded-colon.conf
+load=accepted
+callback id=315302 message=Some("TX:Melon|papaya") data=Some("TX:Melon|papaya")
+callback id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]")
+callback id=315304 message=Some("consumer") data=Some("papaya")
+method=POST headers=Continue
+id=315302 message=Some("TX:Melon|papaya") data=Some("TX:Melon|papaya")
+id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]")
+id=315304 message=Some("consumer") data=Some("papaya")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 77, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=3
+callback id=315303 message=Some("later") data=Some("")
+method=GET headers=Continue
+id=315303 message=Some("later") data=Some("")
+echo=None trail=None retained=1
+callback id=315302 message=Some("TX:Melon|papaya") data=Some("TX:Melon|papaya")
+callback id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]")
+callback id=315304 message=Some("consumer") data=Some("papaya")
+method=POST headers=Continue
+id=315302 message=Some("TX:Melon|papaya") data=Some("TX:Melon|papaya")
+id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]")
+id=315304 message=Some("consumer") data=Some("papaya")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 77, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=3
+file=verification/tx-dot-exclusion/query-excluded-dot.conf
+load=rejected error=line 3: invalid TX regex target
+file=verification/tx-dot-exclusion/tx-only-colon.conf
+load=accepted
+callback id=315302 message=Some("TX:Melon|papaya") data=Some("TX:Melon|papaya")
+callback id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]")
+callback id=315304 message=Some("consumer") data=Some("papaya")
+method=POST headers=Continue
+id=315302 message=Some("TX:Melon|papaya") data=Some("TX:Melon|papaya")
+id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]")
+id=315304 message=Some("consumer") data=Some("papaya")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 77, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=3
+callback id=315303 message=Some("later") data=Some("")
+method=GET headers=Continue
+id=315303 message=Some("later") data=Some("")
+echo=None trail=None retained=1
+callback id=315302 message=Some("TX:Melon|papaya") data=Some("TX:Melon|papaya")
+callback id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]")
+callback id=315304 message=Some("consumer") data=Some("papaya")
+method=POST headers=Continue
+id=315302 message=Some("TX:Melon|papaya") data=Some("TX:Melon|papaya")
+id=315303 message=Some("later") data=Some(">[TX:Melon|papaya]")
+id=315304 message=Some("consumer") data=Some("papaya")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 77, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=3
+file=verification/tx-dot-exclusion/tx-only-dot.conf
+load=rejected error=line 3: invalid TX regex target
