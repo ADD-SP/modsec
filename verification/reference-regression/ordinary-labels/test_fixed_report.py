@@ -95,6 +95,20 @@ class MeasuredPair(unittest.TestCase):
                 raw = changed['native_raw' if side == 1 else 'rust_raw'][0]
                 self.assertEqual(raw.get('assertions'), args[side][0].get('assertions'))
 
+    def test_native_release_token_is_exact_not_substring(self):
+        # The real runtime suffix is permitted, but another version merely
+        # containing the expected release must not pass strict raw validation.
+        args = copy.deepcopy(self.args)
+        row = args[1][0]
+        row['stdout'] = row['stdout'].replace(
+            'ModSecurity v3.0.17 (Linux)', 'ModSecurity v3.0.170 (Linux)')
+        self.assertEqual(self.call(args)['disposition'], 'invalid_binding_or_evidence')
+        args = copy.deepcopy(self.args)
+        row = args[1][0]
+        row['stdout'] = row['stdout'].replace(
+            'ModSecurity v3.0.17 (Linux)', 'ModSecurity v9.3.0.17 (Linux)')
+        self.assertEqual(self.call(args)['disposition'], 'invalid_binding_or_evidence')
+
     def test_source_and_declaration_reordering_rejected(self):
         for which in (0, 3):
             args = copy.deepcopy(self.args)
