@@ -56,6 +56,45 @@ fn request_phase_call_reports_typed_errors_without_replacing_them() {
     );
 }
 
+#[test]
+fn request_body_calls_report_completion_no_match_and_error_for_borrowed_bytes() {
+    let seen = RequestCalls::default();
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_BODY \"@streq apple\" \"id:993,phase:2,pass,log,msg:'apple'\"\n")
+        .unwrap()
+        .with_phase_observer(seen.clone());
+    let fruit = b"apple";
+    let mut matching = rules.transaction(Request::new("POST").with_request_body(fruit));
+    assert_eq!(
+        matching.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        matching.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(matching.messages().len(), 1);
+    let mut fresh = rules.transaction(Request::new("POST").with_request_body(b"pear"));
+    assert_eq!(
+        fresh.process_request_body().unwrap(),
+        modsec::Outcome::Continue
+    );
+    let events = seen.0.lock().unwrap();
+    assert_eq!(events.len(), 3);
+    assert_eq!(
+        events
+            .iter()
+            .map(|e| (e.phase, e.invocation, e.result))
+            .collect::<Vec<_>>(),
+        [
+            (2, 1, PhaseCallResult::Continue),
+            (2, 2, PhaseCallResult::Continue),
+            (2, 1, PhaseCallResult::Continue),
+        ]
+    );
+    assert_ne!(events[0].transaction_id, events[2].transaction_id);
+}
+
 #[derive(Debug)]
 struct ProviderFailure;
 impl std::fmt::Display for ProviderFailure {
