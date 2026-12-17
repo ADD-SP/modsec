@@ -1,0 +1,17 @@
+load=accepted
+tx=basket-E.42 fruit=apricot
+connection return=Ok(Continue) messages=[]
+p1 return=Ok(Continue) messages=[]
+p2 return=Ok(Continue) messages=[]
+p3 return=Ok(Continue) messages=[]
+p4 return=Ok(Continue) messages=[]
+p5 return=Ok(Continue) messages=[]
+serial=Ok(None)
+tx=basket-F.73 fruit=mulberry
+connection return=Ok(Continue) messages=[]
+p1 return=Ok(Continue) messages=[]
+p2 return=Ok(Continue) messages=[]
+p3 return=Ok(Continue) messages=[]
+p4 return=Ok(Continue) messages=[]
+p5 return=Ok(Continue) messages=[]
+serial=Ok(None)

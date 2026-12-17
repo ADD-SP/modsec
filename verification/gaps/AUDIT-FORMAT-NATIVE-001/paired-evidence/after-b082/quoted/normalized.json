@@ -1,0 +1,14 @@
+{
+  "case": "quoted",
+  "native_accept": false,
+  "rust_accept": false,
+  "native_records": 0,
+  "native_format": "none",
+  "rust_records": 0,
+  "normalized_physical_equal": null,
+  "message_id_order_equal": null,
+  "native_normalized": [],
+  "rust_normalized": [],
+  "native_phases": [],
+  "rust_phases": []
+}

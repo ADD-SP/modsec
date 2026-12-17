@@ -32,6 +32,9 @@ class KatObservation:
     rust_result: object
     host_effect: str
     status: object = None
+    # Complete ordered records supplied by a measuring caller; the legacy
+    # three-line protocol emits only one selected message, never this channel.
+    retained_messages: object = None
 
 @dataclass(frozen=True)
 class NonmatchObservation:
@@ -43,6 +46,9 @@ class NonmatchObservation:
     rust_result: object
     host_effect: str
     status: object = None
+    # Complete ordered records supplied by a measuring caller; the legacy
+    # three-line protocol emits only one selected message, never this channel.
+    retained_messages: object = None
 
 @dataclass(frozen=True)
 class ClientObservation:
@@ -80,6 +86,18 @@ class ClientObservation:
              "rust_result_availability": "available" if self.nonmatch.rust_result is not None else "unavailable",
              "host_effect": self.nonmatch.host_effect, "status": self.nonmatch.status},
         ]
+        for stage, observation in zip(stages, (self.kat, self.nonmatch)):
+            stage["messages"] = observation.retained_messages
+            stage["messages_availability"] = (
+                "unavailable" if observation.retained_messages is None else "available")
+        # id=0 is also the protocol's no-selected-message sentinel. A nonzero
+        # observed ID plus a positive count binds the selected flat labels;
+        # it does not attest the entire message list or infer expected identity.
+        if self.kat.messages > 0 and self.kat.rule_id > 0:
+            stages[0]["rule_id"] = self.kat.rule_id
+        else:
+            for field in ("message", "logdata", "tags"):
+                stages[0].pop(field)
         return {**identity, "reliability": "reliable", "raw_reference": f"{side}:stdout",
                 "original": {"stdout": self.stdout, "stderr": self.stderr,
                              "returncode": self.returncode, "binding": self.binding},
@@ -144,7 +162,7 @@ def parse_client(name, stdout, stderr, returncode, digest, size, *, require_call
                              KatObservation(method, outcome if name == "rust" else None, outcome if name == "native" else None,
                                             int(count), int(rule_id), message, data, (tag1, tag2), phase_return, rust_result, host_effect, int(status) if status else None),
                              NonmatchObservation("GET", nonmatch.group(2) if name == "rust" else None,
-                                                 nonmatch.group(2) if name == "native" else None, 0, nonmatch.group(3), nonmatch.group(4), nonmatch.group(5), int(nonmatch.group(6)) if nonmatch.group(6) else None), tuple(calls))
+                                                 nonmatch.group(2) if name == "native" else None, int(nonmatch.group(7)), nonmatch.group(3), nonmatch.group(4), nonmatch.group(5), int(nonmatch.group(6)) if nonmatch.group(6) else None), tuple(calls))
 
 def project_pair(native, rust, fixture):
     """Use the existing report projector with per-client measured output."""
@@ -164,7 +182,7 @@ def project_pair(native, rust, fixture):
                            "native": {"ordinal": 0, "source_index": 0 if stage == "named_post_kat" else 1, "stage": stage, "transaction": transaction},
                            "rust": {"ordinal": 0, "source_index": 0 if stage == "named_post_kat" else 1, "stage": stage, "transaction": transaction}}}
         report = report_pair(n, r, declaration, ["message_count", "outcome", "host_effect", "status",
-                             "native_phase_return", "rust_result", "message", "logdata", "tags"])
+                             "native_phase_return", "rust_result", "rule_id", "message", "logdata", "tags", "messages"])
         reports.append({"stage": stage, "transaction": transaction, "report": report})
     return {"stages": reports,
             "limitations": ["engine phase identity is not emitted by either KAT client"]}

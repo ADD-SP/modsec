@@ -1,0 +1,1 @@
+PASS: acceptance, two Native A/Z records, normalized physical equality, ordered per-phase rule IDs. Process success tested separately.
