@@ -5088,6 +5088,17 @@ pub struct RuleMessage {
     pub audit_logging: Option<bool>,
 }
 
+impl RuleMessage {
+    /// Return the native-compatible numeric severity projection for this
+    /// retained message. When no rule or phase-default severity was supplied,
+    /// ModSecurity v3.0.17 reports severity zero on the message record. The
+    /// [`severity`](Self::severity) field remains the optional supplied/effective
+    /// action metadata and is not rewritten by this projection.
+    pub fn message_severity(&self) -> Severity {
+        self.severity.clone().unwrap_or(Severity::Numeric(0))
+    }
+}
+
 /// Measured ordinary host-channel delivery and rule audit relevance.
 /// This projection does not render log bytes or implement a host callback sink.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
