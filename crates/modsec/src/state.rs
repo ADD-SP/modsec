@@ -656,15 +656,61 @@ impl TransactionState {
             rest = &after[end + 1..];
         }
         staged.extend_from_slice(rest);
-        self.expand_bytes_with_context_inner_and_plural_fallback(
-            &staged,
-            (matched, logdata_match),
-            request_method,
-            Some(request),
-            (true, true),
-            Some((global, scope)),
-            Some((collections, resources, resource_key)),
-        )
+        if logdata_match == matched {
+            return self.expand_bytes_with_context_inner(
+                &staged,
+                matched,
+                request_method,
+                Some(request),
+                (true, true),
+                Some((global, scope)),
+                Some((collections, resources, resource_key)),
+            );
+        }
+        // Keep plural projections and other macros on their original context; only
+        // singular MATCHED_VAR tokens use the retained-logdata context.
+        let expand = |part: &[u8], context| {
+            self.expand_bytes_with_context_inner(
+                part,
+                context,
+                request_method,
+                Some(request),
+                (true, true),
+                Some((global, scope)),
+                Some((collections, resources, resource_key)),
+            )
+        };
+        let mut output = Vec::with_capacity(staged.len());
+        let mut rest = staged.as_slice();
+        while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
+            let after = &rest[start + 2..];
+            let Some(end) = after.iter().position(|b| *b == b'}') else {
+                break;
+            };
+            let token_end = start + 2 + end + 1;
+            let reference = &after[..end];
+            if reference.eq_ignore_ascii_case(b"MATCHED_VAR")
+                || reference.eq_ignore_ascii_case(b"MATCHED_VAR_NAME")
+            {
+                output.extend(expand(&rest[..start], logdata_match)?);
+                output.extend(expand(&rest[start..token_end], matched)?);
+                rest = &rest[token_end..];
+            } else {
+                // Preserve non-matched tokens for ordinary expansion.
+                let next = rest[start + 2 + end + 1..]
+                    .windows(2)
+                    .position(|w| w == b"%{");
+                if let Some(n) = next {
+                    let cut = token_end + n;
+                    output.extend(expand(&rest[..cut], logdata_match)?);
+                    rest = &rest[cut..];
+                } else {
+                    break;
+                }
+            }
+        }
+        output.extend(expand(rest, logdata_match)?);
+        Ok(output)
     }
 
     /// Expand macros using borrowed request fields in addition to transaction state.
