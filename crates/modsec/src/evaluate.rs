@@ -2231,10 +2231,14 @@ pub(super) fn request_headers(
                         let mut nonmatching_candidates = Vec::new();
                         let mut last_nonmatching_candidate = None;
                         // Snapshot candidates so setvar mutations cannot alter which names this pass visits.
-                        let candidates: Vec<_> = state
-                            .entries()
-                            .map(|(name, value)| (name.to_owned(), value.to_vec()))
-                            .collect();
+                        let candidates: Vec<_> = if regex.is_none() {
+                            state.whole_tx_entries()
+                        } else {
+                            state.entries().collect()
+                        }
+                        .into_iter()
+                        .map(|(name, value)| (name.to_owned(), value.to_vec()))
+                        .collect();
                         for (name, value) in &candidates {
                             let selected = match regex {
                                 None => true,
