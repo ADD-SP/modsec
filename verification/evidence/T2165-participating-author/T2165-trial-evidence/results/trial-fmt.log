@@ -1,0 +1,12 @@
+Diff in /tmp/T2165-trial/crates/modsec/tests/replay_design_trial.rs:120:
+     ] {
+         let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+         tx.process_request_headers().unwrap();
+-        assert_eq!(tx.tx_get("path").unwrap(), (events > 0).then_some(expected.as_bytes()));
++        assert_eq!(
++            tx.tx_get("path").unwrap(),
++            (events > 0).then_some(expected.as_bytes())
++        );
+         assert_eq!(
+             tx.messages().iter().filter(|m| m.rule_id == 216321).count(),
+             events
