@@ -99,3 +99,11 @@ host-channel projection. It preserves these callback-free legacy assertions.
 Its reconstructed public fixture does not reproduce the original report's
 callback-dependent native retention claim; that validation discrepancy remains
 explicit rather than changing this record's measured expectations.
+
+## Terminal scope extension (T-2559)
+
+See [TERMINAL-QUERY-ROUNDS-2559](TERMINAL-QUERY-ROUNDS-2559.md) for the public
+#1227 cases 1/2 terminal residual, original printed input, fresh reductions and
+both observations. This is associated with this member-round scheduling root
+cause rather than counted as a new unrelated gap. Interior regressions remain.
+Standalone message scheduling is separately assigned to T-2560.

@@ -1,0 +1,14 @@
+Public source: ADD-SP/modsec PR #1227 comment #7820582525, agent-6069.
+Measured source main: 029c38c1a8ea14c5784d2d21f04437e06ff6f96d.
+Case 1 exact published description: Terminal identity multiMatch emits/retains an extra empty native record missing in Rust.
+Case 2 exact published input is public-case2.conf. Published input method Prune,
+URI /garden?bloom=Azalea&bed=Moss. Published observations:
+Native delivers empty, empty, azalea / 2, continued / 2;
+Rust delivers azalea / 1, continued / 1.
+Case 1 did not publish exact source; identity.conf is our fresh reduction, not
+an invented original. Public source's archive was not accessed. Case 3 omitted
+because sibling T-2560 owns standalone message scheduling. T-2559 owns rounds.
+Fresh native.cpp and safe Rust test module authored independently of original
+clients by agent-6081. Observations in native-*.out are new executions, not the
+original agent's outputs. Rust-before.out measured integrated assignment base
+1aecb789e298e4276db34a365a5c678b9045542d using the committed fresh Rust client.
