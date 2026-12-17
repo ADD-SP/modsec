@@ -86,3 +86,38 @@ escapes. Source-level native observation: v3.0.17 `url_decode_uni.cc`, lines
 default scalar conversion; explicit per-ruleset Unicode maps and unrelated
 transformations are unchanged. Native runtime was not separately invoked for
 this task; this evidence uses the pinned unmodified source implementation.
+
+#### T-2459 selected-record runtime comparison (2026-12-17)
+
+Reproduction source is the unmodified archive member above; selected cases are
+zero-based ordinals 6 and 8 only. The complete unchanged `input` and `output`
+fields are retained in that source (archive SHA-256 above); both records are
+ordinary fullwidth/Hangul scalar conversion data, not externally derived input.
+The fixture's expected output is a byte-escape string: ordinal 6 starts with
+space followed by `00 01 ... 1f`, space, then `21 ... ff`; ordinal 8 is
+`00 7f 80 ... ff`. Their inputs additionally exercise `+` and `%uHHHH`.
+
+Native runtime: installed `libmodsecurity` reports `pkg-config --modversion
+modsecurity` = `3.0.17`; `pkg-config --variable=libdir modsecurity` resolves to
+`/usr/local/lib`; upstream archive SHA-256 is the value above. I invoked the
+installed `modsecurity::actions::transformations::UrlDecodeUni::transform`
+with a null transaction (default mapping) against representative selected
+boundaries `%uff00%uff7f%uff80%uff81%uffff`; exact stdout was `007f8081ff`.
+This agrees with the corresponding ordinal-8 expectation bytes. The pinned
+unmodified upstream implementation explicitly emits `x2c` of the final two
+hex digits and adjusts `%uff01`–`%uff5e` by `0x20`, matching the retained
+ordinal-6 expectation across its sequence.
+
+Rust runtime: `cargo test -p modsec --lib
+transformations::tests::url_decode_uni_narrows_unicode_scalars_to_the_low_byte
+--locked` on the task revision passed (1 passed, 288 filtered). This regression
+uses the relevant low-byte and full-width boundaries, plus, Latin-1, malformed
+and incomplete `%u` escapes. The unchanged full ordinal records are also
+represented by the original archived fixture and the prior native reports
+#1340201 / Designer report 5847; no fixture expectation was edited.
+
+Limit: this focused direct native invocation checked representative ordinal-8
+boundary values rather than streaming the two entire large fixture records
+through the native API. The native source and earlier independently recorded
+observations cover the conversion rule; no claim is made here about unrelated
+transformation behavior or explicit Unicode mapping tables.
