@@ -68,6 +68,7 @@ class ProducerConversionTests(unittest.TestCase):
     def test_supplied_versioned_rust_receipts_bind_exact_load_and_transactions(self):
         rows = convert_rust(rust([[41], []]), SOURCE)
         bundle = {"format": "modsec-rust-load-receipts-v1",
+            "source_identity": SOURCE.copy(),
             "load_inputs": [{"ordinal": 0, "input_hex": "53656352756c65456e67696e65204f6e"}],
             "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "fruit-load-a"}],
             "transactions": [{"stage_ordinal": 0, "load_instance_id": "fruit-load-a", "transaction_id": "fruit-tx-a"},
@@ -83,6 +84,7 @@ class ProducerConversionTests(unittest.TestCase):
                      native_stage_boundary=True, stored_channel_observed=True,
                      actual_ordered_ids=[], status="complete")]
         bundle = {"format": "modsec-rust-load-receipts-v1",
+            "source_identity": SOURCE.copy(),
             "load_inputs": [{"ordinal": 0, "input_hex": ""}],
             "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "fruit-load"}],
             "transactions": [{"stage_ordinal": 0, "load_instance_id": "fruit-load",
@@ -103,10 +105,10 @@ class ProducerConversionTests(unittest.TestCase):
 
     def test_supplied_receipts_reject_missing_changed_and_detached_associations(self):
         rows = convert_rust(rust([[41]]), SOURCE)
-        good = {"format": "modsec-rust-load-receipts-v1", "load_inputs": [{"ordinal": 0, "input_hex": "61"}],
+        good = {"format": "modsec-rust-load-receipts-v1", "source_identity": SOURCE.copy(), "load_inputs": [{"ordinal": 0, "input_hex": "61"}],
             "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "load-a"}],
             "transactions": [{"stage_ordinal": 0, "load_instance_id": "load-a", "transaction_id": "tx-a"}]}
-        variants = [dict(good, format="v2"), dict(good, transactions=[]),
+        variants = [dict(good, format="v2"), {k: v for k, v in good.items() if k != "source_identity"}, dict(good, transactions=[]),
             dict(good, load_inputs=[{"ordinal": 0, "input_hex": "a"}]),
             {**good, "transactions": [{**good["transactions"][0], "load_instance_id": "sibling"}]},
             {**good, "load_instances": [{**good["load_instances"][0], "result": "failure"}]},
@@ -115,9 +117,17 @@ class ProducerConversionTests(unittest.TestCase):
             with self.subTest(bundle=bundle), self.assertRaises(ValueError):
                 bind_rust_receipt_bundle(rows, bundle)
 
+        sibling = {**good, "source_identity": {**SOURCE, "path": "sibling.yaml"}}
+        with self.assertRaisesRegex(ValueError, "source identity"):
+            bind_rust_receipt_bundle(rows, sibling)
+        non_rust = [{**rows[0], "producer": "native"}]
+        with self.assertRaisesRegex(ValueError, "source identity"):
+            bind_rust_receipt_bundle(non_rust, good)
+
     def test_receipt_bundle_rejects_boolean_positions_and_sibling_transactions(self):
         rows = convert_rust(rust([[41]]), SOURCE)
         bundle = {"format": "modsec-rust-load-receipts-v1",
+            "source_identity": SOURCE.copy(),
             "load_inputs": [{"ordinal": 0, "input_hex": ""}],
             "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "fruit-load"}],
             "transactions": [{"stage_ordinal": 0, "load_instance_id": "fruit-load",

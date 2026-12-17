@@ -74,6 +74,18 @@ def bind_rust_receipt_bundle(rows: list[dict[str, Any]], bundle: dict[str, Any])
         raise ValueError("unsupported Rust receipt bundle version")
     inputs, loads, transactions = (bundle.get("load_inputs"), bundle.get("load_instances"),
                                    bundle.get("transactions"))
+    source = bundle.get("source_identity")
+    if (not isinstance(source, dict) or not isinstance(source.get("path"), str) or
+            not source["path"] or not isinstance(source.get("sha256"), str) or
+            len(source["sha256"]) != 64 or
+            any(c not in "0123456789abcdef" for c in source["sha256"]) or
+            type(source.get("ordinal")) is not int or source["ordinal"] < 0):
+        raise ValueError("receipt bundle requires exact source identity")
+    if not isinstance(rows, list) or not rows or any(
+            not isinstance(row, dict) or row.get("producer") != "rust" or
+            any(row.get(key) != source[key] for key in ("path", "sha256", "ordinal"))
+            for row in rows):
+        raise ValueError("receipt bundle source identity does not match Rust rows")
     if not all(isinstance(value, list) for value in (inputs, loads, transactions)):
         raise ValueError("Rust receipt bundle requires explicit receipt lists")
     if len(inputs) != 1 or len(loads) != 1:

@@ -513,7 +513,7 @@ conversion and reporting.
 ### Supplied Rust load and transaction receipts (synthetic consumer)
 
 `bind_rust_receipt_bundle(rows, bundle)` binds a caller-supplied
-`modsec-rust-load-receipts-v1` object: one exact load input (hex, where `""`
+`modsec-rust-load-receipts-v1` object: an exact `source_identity` (path, SHA-256, and source ordinal) matching every supplied Rust row, one exact load input (hex, where `""`
 means explicitly empty and a missing field is invalid), one successful load
 instance, and one transaction receipt per stage ordinal tied to that instance.
 It preserves these inert supplied values on converted Rust rows and through
