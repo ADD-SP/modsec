@@ -4160,11 +4160,12 @@ pub(super) fn request_headers(
                                             ))
                                     {
                                         {
-                                            let effect_order = if response_header_pattern_selector(rule) {
-                                                native_order_indices(matched_values)
-                                            } else {
-                                                (0..matched_values.len()).collect()
-                                            };
+                                            let effect_order =
+                                                if response_header_pattern_selector(rule) {
+                                                    native_order_indices(matched_values)
+                                                } else {
+                                                    (0..matched_values.len()).collect()
+                                                };
                                             let mut effects: Vec<_> = effect_order
                                                 .iter()
                                                 .map(|index| {
