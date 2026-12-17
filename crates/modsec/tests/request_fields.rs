@@ -4187,6 +4187,44 @@ fn bare_argument_name_effects_replay_each_successful_physical_field_once() {
 }
 
 #[test]
+fn bare_argument_name_effects_group_repeated_physical_names_stably() {
+    let rules = Engine.load("SecRuleEngine On\nSecRequestBodyAccess On\nSecAuditEngine Off\nSecAction \"id:237170,phase:1,pass,nolog,setvar:tx.hits=0,setvar:tx.saved=empty,setvar:tx.trace=seed\"\nSecRule ARGS_NAMES \"@rx ^(nectarine|nashi)$\" \"id:237171,phase:2,pass,log,t:none,msg:fruit,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.hits=+1,setvar:tx.saved=%{MATCHED_VAR_NAME},setvar:tx.trace=%{tx.trace}/%{MATCHED_VAR_NAME}\"\nSecRule TX:hits \"@ge 0\" \"id:237172,phase:3,pass,log,msg:later,logdata:'%{TX.hits}|%{TX.saved}|%{TX.trace}'\"\n").unwrap();
+    for (uri, saved, trace, fruit) in [
+        (
+            b"/grove?nectarine=pear&nashi=fig&nectarine=plum".as_slice(),
+            b"ARGS_NAMES:nashi".as_slice(),
+            "3|ARGS_NAMES:nashi|seed/ARGS_NAMES:nectarine/ARGS_NAMES:nectarine/ARGS_NAMES:nashi",
+            "ARGS_NAMES:nashi=nashi",
+        ),
+        (
+            b"/grove?nashi=plum&nectarine=pear&nashi=fig".as_slice(),
+            b"ARGS_NAMES:nectarine".as_slice(),
+            "3|ARGS_NAMES:nectarine|seed/ARGS_NAMES:nashi/ARGS_NAMES:nashi/ARGS_NAMES:nectarine",
+            "ARGS_NAMES:nectarine=nectarine",
+        ),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        assert_eq!(
+            tx.readback(b"TX:hits").unwrap().unwrap()[0].bytes.as_ref(),
+            b"3"
+        );
+        assert_eq!(
+            tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(),
+            saved
+        );
+        tx.process_response_headers().unwrap();
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            [237171, 237172]
+        );
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(fruit));
+        assert_eq!(tx.messages()[1].logdata.as_deref(), Some(trace));
+    }
+}
+
+#[test]
 fn literal_argument_name_selector_retains_first_physical_spelling() {
     let rules = Engine.load("SecRuleEngine On\nSecRequestBodyAccess On\nSecAuditEngine Off\nSecRule ARGS_NAMES:PeAcH \"@streq peach\" \"id:229110,phase:1,pass,log,t:none,t:lowercase,msg:fruit,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.saved=%{MATCHED_VAR_NAME},setvar:tx.hits=+1,setvar:tx.effect=%{MATCHED_VAR_NAME}\"\nSecRule TX:saved \"@streq ARGS_NAMES:PEACH\" \"id:229111,phase:3,pass,log,t:none,msg:fruit,logdata:'%{TX.saved}'\"\nSecRule TX:saved \"@streq ARGS_NAMES:PeAcH\" \"id:229112,phase:3,pass,log,t:none,msg:fruit,logdata:'%{TX.saved}'\"\nSecRule TX:saved \"@streq ARGS_NAMES:Peach\" \"id:229113,phase:3,pass,log,t:none,msg:fruit,logdata:'%{TX.saved}'\"\n").unwrap();
     let headers = [Header {

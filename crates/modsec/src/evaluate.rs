@@ -1691,6 +1691,40 @@ pub(super) fn request_headers(
                     } else {
                         any
                     };
+                    if !chain_member
+                        && !multi_match
+                        && selectors.len() == 1
+                        && selectors.iter().any(|selector| {
+                            matches!(
+                                selector.to_ascii_uppercase().as_str(),
+                                "ARGS_NAMES" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES"
+                            )
+                        })
+                    {
+                        let mut groups: Vec<Vec<(Vec<u8>, Vec<u8>)>> = Vec::new();
+                        for context in leaf_matched_contexts.drain(..) {
+                            let key = context
+                                .1
+                                .iter()
+                                .position(|byte| *byte == b':')
+                                .map_or(context.1.as_slice(), |index| &context.1[index + 1..]);
+                            let group = groups.iter().position(|group| {
+                                let name = &group[0].1;
+                                let first_key = name
+                                    .iter()
+                                    .position(|byte| *byte == b':')
+                                    .map_or(name.as_slice(), |index| &name[index + 1..]);
+                                first_key.eq_ignore_ascii_case(key)
+                            });
+                            if let Some(group) = group {
+                                groups[group].push(context);
+                            } else {
+                                groups.push(vec![context]);
+                            }
+                        }
+                        leaf_matched_contexts = groups.into_iter().flatten().collect();
+                        matched_context = leaf_matched_contexts.last().cloned();
+                    }
                     (yes, if yes { matched_context } else { None })
                 }
                 RuleCondition::TxValue {
@@ -3238,6 +3272,18 @@ pub(super) fn request_headers(
                         })
                     })
             );
+            // Bare argument-name collections expose each physical field, but
+            // native collection iteration groups case-insensitively equal
+            // names while preserving occurrence order within each name.
+            // Keep this distinct from the reverse traversal of keyed names.
+            let bare_named_argument_effects = matches!(
+                &rule.condition,
+                RuleCondition::RequestVariables { selectors, .. }
+                    if selectors.len() == 1 && selectors.iter().any(|selector| {
+                        matches!(selector.to_ascii_uppercase().as_str(),
+                            "ARGS_NAMES" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES")
+                    })
+            );
             let replay_query = !is_chain
                 && matched_values.len() > 1
                 && (replay_count
@@ -3296,6 +3342,29 @@ pub(super) fn request_headers(
                         matched_values.iter().enumerate().collect();
                     if reverse_named_argument_effects {
                         candidate_contexts.reverse();
+                    } else if bare_named_argument_effects {
+                        let mut groups: Vec<Vec<(usize, &(Vec<u8>, Vec<u8>))>> = Vec::new();
+                        for candidate in candidate_contexts {
+                            let name = &candidate.1.1;
+                            let key = name
+                                .iter()
+                                .position(|byte| *byte == b':')
+                                .map_or(name.as_slice(), |index| &name[index + 1..]);
+                            let group = groups.iter().position(|group| {
+                                let first = &group[0].1.1;
+                                let first_key = first
+                                    .iter()
+                                    .position(|byte| *byte == b':')
+                                    .map_or(first.as_slice(), |index| &first[index + 1..]);
+                                first_key.eq_ignore_ascii_case(key)
+                            });
+                            if let Some(group) = group {
+                                groups[group].push(candidate);
+                            } else {
+                                groups.push(vec![candidate]);
+                            }
+                        }
+                        candidate_contexts = groups.into_iter().flatten().collect();
                     }
                     for (candidate_index, context) in candidate_contexts {
                         for action in &rule.actions[action_index..end] {
