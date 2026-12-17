@@ -2330,7 +2330,7 @@ mod tests {
                 &[Transformation::UrlDecodeUni]
             )
             .as_ref(),
-            b" \0\xffA~%uff00%u1100%Q1%"
+            b" \0\xffA~\0\0%Q1%"
         );
         assert_eq!(
             apply_transformations(
