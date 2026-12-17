@@ -8,7 +8,7 @@ This is not a complete ModSecurity v3 serial record: it does not synthesize clie
 
 `Transaction::serialize_audit_text` 是可选、同步、仅内存的部分序列化器；仅在日志阶段完成且审计符合条件后生成。当前支持 A/Z，以及事实可用时选中的 B/F（B 包含方法、URI、协议和有序请求头；F 包含响应协议、数字状态和有序响应头）。必需事实缺失返回类型化 `MissingSectionFacts`；A/B/F/Z 之外返回 `UnsupportedSection`，不会静默丢弃所选信息；无效帧参数返回 `InvalidContext`。尚未完成或不符合条件的事务返回 `Ok(None)`。
 
-这不是完整的 ModSecurity v3 串行审计记录：不会伪造客户端/服务器地址、端口、主机、原始请求行或其他缺失事实。不会访问文件或网络，也不会路由到 sink。时间戳只校验格式，日历有效性及来源由宿主负责。当前 A 部分仅包含时间戳和调用方提供的事务标识；这是有限的类原生格式增量，不代表完整格式兼容。
+这不是完整的 ModSecurity v3 串行审计记录：不会伪造客户端/服务器地址、端口、主机、原始请求行或其他缺失事实。不会访问文件或网络，也不会路由到 sink。时间戳只校验格式，日历有效性及来源由宿主负责。目前仅实现已观测到的 A/B/F/Z 有界行为，不代表完整格式兼容。
 
 `Transaction::deliver_audit_text` is the explicit synchronous delivery companion: it serializes first, then calls only the supplied `AuditSink` with the configured destination metadata. It never opens that path. Serialization errors and sink errors are distinct (`Result<Option<Result<(), S::Error>>, AuditTextError>`). Hosts may retry sink failures, but retries are not deduplicated and may duplicate a record if a sink committed before returning an error. A configured non-Serial destination yields no delivery.
 
