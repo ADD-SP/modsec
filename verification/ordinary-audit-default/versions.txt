@@ -1,0 +1,9 @@
+baseline=744339cd8fa68411fada54b3e7f713096baa0a3f
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+pkg-config=3.0.17
+ModSecurity v3.0.17 (Linux)
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+profile=debug; rust_build=offline locked; no environment variables archived

@@ -1,0 +1,116 @@
+LOAD_OK
+TX 0
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452811.916825  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+CALLBACK 223356 Quince false
+RETAIN 223356 Quince true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452811.916825  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/t2233-pairs/inputs/quince-rule-phase2-late.conf"] [line "4"] [id "223356"] [rev ""] [msg "Quince"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179749452811.916825"] [ref "v0,3"]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223356 Quince true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452811.916825  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/t2233-pairs/inputs/quince-rule-phase2-late.conf"] [line "4"] [id "223356"] [rev ""] [msg "Quince"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179749452811.916825"] [ref "v0,3"]
+
+--fruit-boundary-Z--
+
+H_END
+TX 1
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452871.464103  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452871.464103  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452871.464103  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+TX 2
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452861.831408  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+CALLBACK 223356 Quince false
+RETAIN 223356 Quince true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452861.831408  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/t2233-pairs/inputs/quince-rule-phase2-late.conf"] [line "4"] [id "223356"] [rev ""] [msg "Quince"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/plum"] [unique_id "179749452861.831408"] [ref "v0,3"]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223356 Quince true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452861.831408  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/t2233-pairs/inputs/quince-rule-phase2-late.conf"] [line "4"] [id "223356"] [rev ""] [msg "Quince"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/plum"] [unique_id "179749452861.831408"] [ref "v0,3"]
+
+--fruit-boundary-Z--
+
+H_END

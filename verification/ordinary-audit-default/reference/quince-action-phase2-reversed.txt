@@ -1,0 +1,121 @@
+LOAD_OK
+TX 0
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452866.045261  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+CALLBACK 223376 Quince false
+RETAIN 223376 Quince true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452866.045261  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/quince-action-phase2-reversed.conf"] [line "6"] [id "223376"] [rev ""] [msg "Quince"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179749452866.045261"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223376 Quince true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452866.045261  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/quince-action-phase2-reversed.conf"] [line "6"] [id "223376"] [rev ""] [msg "Quince"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179749452866.045261"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+TX 1
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452849.941071  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+CALLBACK 223376 Quince false
+RETAIN 223376 Quince true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452849.941071  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/quince-action-phase2-reversed.conf"] [line "6"] [id "223376"] [rev ""] [msg "Quince"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/pear"] [unique_id "179749452849.941071"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223376 Quince true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452849.941071  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/quince-action-phase2-reversed.conf"] [line "6"] [id "223376"] [rev ""] [msg "Quince"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/pear"] [unique_id "179749452849.941071"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+TX 2
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452853.853599  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+CALLBACK 223376 Quince false
+RETAIN 223376 Quince true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452853.853599  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/quince-action-phase2-reversed.conf"] [line "6"] [id "223376"] [rev ""] [msg "Quince"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/plum"] [unique_id "179749452853.853599"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223376 Quince true true false
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452853.853599  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/quince-action-phase2-reversed.conf"] [line "6"] [id "223376"] [rev ""] [msg "Quince"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/plum"] [unique_id "179749452853.853599"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END

@@ -1,0 +1,106 @@
+LOAD_OK
+TX 0
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452831.225255  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452831.225255  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452831.225255  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+TX 1
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452860.626025  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452860.626025  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452860.626025  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+TX 2
+URI_RETURN 1
+PHASE 1 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452859.104797  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452859.104797  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+MESSAGES 0 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:08 +0000] 179749452859.104797  0  0
+
+--fruit-boundary-H--
+
+--fruit-boundary-Z--
+
+H_END

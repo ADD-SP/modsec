@@ -1,0 +1,128 @@
+[
+  {
+    "tx": 0,
+    "phase": 1,
+    "phase_success": true,
+    "retained": [],
+    "legacy": [],
+    "message_count": 0,
+    "callbacks_cumulative": [],
+    "rendered_ids": []
+  },
+  {
+    "tx": 0,
+    "phase": 2,
+    "phase_success": true,
+    "retained": [
+      "223375 Quince true true false"
+    ],
+    "legacy": [],
+    "message_count": 1,
+    "callbacks_cumulative": [
+      "223375 Quince false"
+    ],
+    "rendered_ids": [
+      "223375"
+    ]
+  },
+  {
+    "tx": 0,
+    "phase": 5,
+    "phase_success": true,
+    "retained": [
+      "223375 Quince true true false"
+    ],
+    "legacy": [],
+    "message_count": 1,
+    "callbacks_cumulative": [
+      "223375 Quince false"
+    ],
+    "rendered_ids": [
+      "223375"
+    ]
+  },
+  {
+    "tx": 1,
+    "phase": 1,
+    "phase_success": true,
+    "retained": [],
+    "legacy": [],
+    "message_count": 0,
+    "callbacks_cumulative": [],
+    "rendered_ids": []
+  },
+  {
+    "tx": 1,
+    "phase": 2,
+    "phase_success": true,
+    "retained": [
+      "223375 Quince true true false"
+    ],
+    "legacy": [],
+    "message_count": 1,
+    "callbacks_cumulative": [
+      "223375 Quince false"
+    ],
+    "rendered_ids": [
+      "223375"
+    ]
+  },
+  {
+    "tx": 1,
+    "phase": 5,
+    "phase_success": true,
+    "retained": [
+      "223375 Quince true true false"
+    ],
+    "legacy": [],
+    "message_count": 1,
+    "callbacks_cumulative": [
+      "223375 Quince false"
+    ],
+    "rendered_ids": [
+      "223375"
+    ]
+  },
+  {
+    "tx": 2,
+    "phase": 1,
+    "phase_success": true,
+    "retained": [],
+    "legacy": [],
+    "message_count": 0,
+    "callbacks_cumulative": [],
+    "rendered_ids": []
+  },
+  {
+    "tx": 2,
+    "phase": 2,
+    "phase_success": true,
+    "retained": [
+      "223375 Quince true true false"
+    ],
+    "legacy": [],
+    "message_count": 1,
+    "callbacks_cumulative": [
+      "223375 Quince false"
+    ],
+    "rendered_ids": [
+      "223375"
+    ]
+  },
+  {
+    "tx": 2,
+    "phase": 5,
+    "phase_success": true,
+    "retained": [
+      "223375 Quince true true false"
+    ],
+    "legacy": [],
+    "message_count": 1,
+    "callbacks_cumulative": [
+      "223375 Quince false"
+    ],
+    "rendered_ids": [
+      "223375"
+    ]
+  }
+]

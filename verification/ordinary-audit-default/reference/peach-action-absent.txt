@@ -1,0 +1,127 @@
+LOAD_OK
+TX 0
+URI_RETURN 1
+PHASE 1 1
+CALLBACK 223321 Peach true
+RETAIN 223321 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452732.798299  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-absent.conf"] [line "4"] [id "223321"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179749452732.798299"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+RETAIN 223321 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452732.798299  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-absent.conf"] [line "4"] [id "223321"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179749452732.798299"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223321 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452732.798299  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-absent.conf"] [line "4"] [id "223321"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179749452732.798299"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+TX 1
+URI_RETURN 1
+PHASE 1 1
+CALLBACK 223321 Peach true
+RETAIN 223321 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452722.246451  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-absent.conf"] [line "4"] [id "223321"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/pear"] [unique_id "179749452722.246451"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+RETAIN 223321 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452722.246451  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-absent.conf"] [line "4"] [id "223321"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/pear"] [unique_id "179749452722.246451"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223321 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452722.246451  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-absent.conf"] [line "4"] [id "223321"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/pear"] [unique_id "179749452722.246451"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+TX 2
+URI_RETURN 1
+PHASE 1 1
+CALLBACK 223321 Peach true
+RETAIN 223321 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452734.492285  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-absent.conf"] [line "4"] [id "223321"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/plum"] [unique_id "179749452734.492285"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 2 1
+RETAIN 223321 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452734.492285  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-absent.conf"] [line "4"] [id "223321"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/plum"] [unique_id "179749452734.492285"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
+PHASE 5 1
+RETAIN 223321 Peach true true true
+MESSAGES 1 AUDIT_SELECTION_UNAVAILABLE
+H_BEGIN
+--fruit-boundary-A--
+[17/Dec/2026:08:02:07 +0000] 179749452734.492285  0  0
+
+--fruit-boundary-H--
+ModSecurity: Warning.  [file "/tmp/t2233-pairs/inputs/peach-action-absent.conf"] [line "4"] [id "223321"] [rev ""] [msg "Peach"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/plum"] [unique_id "179749452734.492285"] [ref ""]
+
+--fruit-boundary-Z--
+
+H_END
