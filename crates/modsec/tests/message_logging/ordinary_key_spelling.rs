@@ -136,8 +136,9 @@ fn invalid_literal_rule_is_rejected_without_affecting_valid_load() {
 #[test]
 fn physical_key_is_stored_and_read_back_with_or_without_producer_logging() {
     for mode in ["log", "nolog"] {
-        let text = include_str!("../../../../verification/ordinary-key-spelling/producer/rules.txt")
-            .replace("MODE", mode);
+        let text =
+            include_str!("../../../../verification/ordinary-key-spelling/producer/rules.txt")
+                .replace("MODE", mode);
         let rules = Engine.load(&text).unwrap();
         for (uri, stored, branch) in [
             ("/garden?PoT=seedling", Some("ARGS:PoT"), Some("physical")),
@@ -147,7 +148,11 @@ fn physical_key_is_stored_and_read_back_with_or_without_producer_logging() {
             let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
             assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
             assert_eq!(tx.tx_get("label").unwrap(), stored.map(str::as_bytes));
-            let messages: Vec<_> = tx.messages().iter().map(|m| m.message.as_deref().unwrap()).collect();
+            let messages: Vec<_> = tx
+                .messages()
+                .iter()
+                .map(|m| m.message.as_deref().unwrap())
+                .collect();
             let mut expected = Vec::new();
             if stored.is_some() && mode == "log" {
                 expected.push("producer");
@@ -157,7 +162,10 @@ fn physical_key_is_stored_and_read_back_with_or_without_producer_logging() {
             }
             expected.push("readback");
             assert_eq!(messages, expected, "{mode} {uri}");
-            assert_eq!(tx.messages().last().unwrap().logdata.as_deref(), Some(stored.unwrap_or("")));
+            assert_eq!(
+                tx.messages().last().unwrap().logdata.as_deref(),
+                Some(stored.unwrap_or(""))
+            );
         }
     }
 }
