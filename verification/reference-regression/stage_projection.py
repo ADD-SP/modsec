@@ -309,8 +309,9 @@ def project_pair(native, rust, declaration, fields):
                   all(type(tag) is str for tag in side) for side in (a, b))) or
               (field == "messages" and not all(
                   all(isinstance(item, dict) and
-                      all(key in ("message", "logdata", "tags") for key in item) and
+                      all(key in ("rule_id", "message", "logdata", "tags") for key in item) and
                       all((key in ("message", "logdata") and type(value) is str) or
+                          (key == "rule_id" and type(value) is int and value >= 0) or
                           (key == "tags" and isinstance(value, list) and
                            all(type(tag) is str for tag in value))
                           for key, value in item.items())

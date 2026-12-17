@@ -28,6 +28,25 @@ def records(a="apple", b="apple", assertions=("pass", "pass")):
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_observed_rule_association_and_label_availability(self):
+        n, r, d = records()
+        ns, rs = n["observation"]["stages"][0], r["actual"]["stages"][0]
+        ns["messages"] = [{"rule_id": 41, "tags": ["fruit:a", "fruit:b"]}]
+        rs["messages"] = [{"rule_id": 41, "tags": ["fruit:a", "fruit:b"]}]
+        out = project_pair(n, r, d, ["messages"])
+        self.assertEqual(out["actual_fields"][0]["disposition"], "equal")
+        rs["messages"][0]["rule_id"] = 42
+        out = project_pair(n, r, d, ["messages"])
+        self.assertEqual(out["actual_fields"][0]["disposition"], "different")
+        self.assertEqual(out["actual_fields"][0]["native"][0]["rule_id"], 41)
+        # A measured empty list is evidence, unlike absent or explicit null.
+        ns["tags"], rs["tags"] = [], []
+        self.assertEqual(project_pair(n, r, d, ["tags"])["actual_fields"][0]["disposition"], "equal")
+        rs["tags"] = None
+        self.assertEqual(project_pair(n, r, d, ["tags"])["actual_fields"][0]["disposition"], "invalid_or_missing")
+        del rs["tags"]
+        self.assertEqual(project_pair(n, r, d, ["tags"])["actual_fields"][0]["availability"], "unavailable")
+
     def test_malformed_list_items_rejected_symmetrically(self):
         from stage_projection import project_pair
         from inventory_report import assemble_summary
