@@ -42,10 +42,10 @@ mod duration;
 #[path = "phase_diagnostics/redirect_host_outcome.rs"]
 mod redirect_host_outcome;
 
-#[path = "message_logging/plural_selector_identity.rs"]
-mod plural_selector_identity;
 #[path = "message_logging/argument_substring.rs"]
 mod argument_substring;
+#[path = "message_logging/plural_selector_identity.rs"]
+mod plural_selector_identity;
 
 #[path = "message_logging/ordinary_host_observation.rs"]
 mod ordinary_host_observation;
