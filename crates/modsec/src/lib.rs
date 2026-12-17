@@ -9713,6 +9713,28 @@ SecRule MATCHED_VAR_NAME "@streq ARGS:color" "id:900098,phase:1,deny,status:462"
     }
 
     #[test]
+    fn matched_vars_regex_alternation_requires_quoting() {
+        let unquoted = Engine.load(
+            "SecRuleEngine On\nSecRule MATCHED_VARS:/^ARGS_GET:(?:quince|plum)$/ \"@streq pear\" \"id:900114,phase:1,pass,nolog\"\n",
+        );
+        assert!(unquoted.is_err());
+
+        let quoted = Engine
+            .load(
+                "SecRuleEngine On\nSecRule ARGS_GET:quince \"@streq pear\" \"id:900115,phase:1,pass,nolog,chain\"\nSecRule MATCHED_VARS:'/^ARGS_GET:(?:quince|plum)$/' \"@streq pear\" \"setvar:TX.regex_alternation=matched\"\nSecRule TX:regex_alternation \"@streq matched\" \"id:900116,phase:1,deny,status:468\"\n",
+            )
+            .unwrap();
+        let mut tx = quoted.transaction(Request::with_uri(b"GET", b"/?quince=pear"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 468,
+                rule_id: 900116
+            }
+        );
+    }
+
+    #[test]
     fn matched_var_absence_and_nonmatching_rules_do_not_invent_context() {
         let rules = Engine
             .load(

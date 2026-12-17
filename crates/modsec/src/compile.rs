@@ -2738,6 +2738,19 @@ pub(super) fn compile(
                     for target in &targets {
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
+                            "MATCHED_VARS" | "MATCHED_VARS_NAMES"
+                        ) && target.selector.is_some_and(|selector| {
+                            selector.contains('|')
+                                && !(selector.starts_with('\'') && selector.ends_with('\''))
+                                && !(selector.starts_with('"') && selector.ends_with('"'))
+                        }) {
+                            return Err(LoadError::new(
+                                line,
+                                "unquoted pipe is a target separator in matched-variable selectors",
+                            ));
+                        }
+                        if matches!(
+                            target.variable.to_ascii_uppercase().as_str(),
                             "REQUEST_HEADERS"
                                 | "REQUEST_HEADERS_NAMES"
                                 | "RESPONSE_HEADERS"
