@@ -43,10 +43,12 @@ not supported; shell commands are never executed.
 cargo test --workspace --locked
 cargo run -p modsec --example three_transactions
 # Optional, static PCRE2 compilation audit of the pinned CRS rules:
-MODSEC_CRS_ROOT=/opt/owasp-crs-4.31.0 cargo test -p modsec --test crs_regex_compile --locked -- --ignored --nocapture
+MODSEC_CRS_ROOT=/opt/owasp-crs-4.31.0 cargo test -p modsec --test opt_in_upstream_syntax --locked crs_regex_compile:: -- --ignored --nocapture
 ```
 
-The opt-in audit is a declaration-compilation self-test, not a CRS load or
+The opt-in audit is ignored by default. Select a particular ignored module test with
+the qualified module name and `-- --ignored`; avoid enabling all ignored checks
+unintentionally. It is a declaration-compilation self-test, not a CRS load or
 transaction compatibility test. It reports static compile successes/errors and
 dynamic patterns skipped separately; see `crates/modsec/DEPENDENCIES.md` for
 scope and PCRE2 dependency boundaries.
