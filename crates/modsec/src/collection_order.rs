@@ -249,6 +249,19 @@ mod tests {
     }
 
     #[test]
+    fn duplicate_hash_collisions_preserve_each_physical_occurrence() {
+        let cases: &[(&[&[u8]], &[usize])] = &[
+            (&[b"apple", b"paple", b"APPLE", b"pleap"], &[0, 2, 1, 3]),
+            (&[b"apple", b"paple", b"PAPLE", b"pleap"], &[0, 1, 2, 3]),
+            (&[b"a", b"l", b"A", b"w"], &[0, 2, 1, 3]),
+            (&[b"a", b"l", b"L", b"w"], &[0, 1, 2, 3]),
+        ];
+        for (names, expected) in cases {
+            assert_eq!(indices(names), Some(expected.to_vec()), "{names:?}");
+        }
+    }
+
+    #[test]
     fn aggregate_byte_length_overflow_is_unavailable() {
         assert_eq!(checked_total_length([usize::MAX, 1]), None);
         assert_eq!(checked_total_length([usize::MAX, 0]), Some(usize::MAX));
