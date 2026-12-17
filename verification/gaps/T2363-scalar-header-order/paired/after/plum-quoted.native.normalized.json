@@ -1,0 +1,1072 @@
+[
+  {
+    "case": "upper-first",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "upper-first",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "lower-first",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "lower-first",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "single-upper",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "single-upper",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "1|start/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "single-lower",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "single-lower",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "same-hits",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "same-hits",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "hit-miss",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "hit-miss",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "miss-hit",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "miss-hit",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "nonmatch",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "nonmatch",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954005,
+        "message": "count-path",
+        "data": "0|start",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "missing",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "missing",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954005,
+        "message": "count-path",
+        "data": "0|start",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "empty",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "empty",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954005,
+        "message": "count-path",
+        "data": "0|start",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "fresh-upper-first",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "fresh-upper-first",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "fresh-missing",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "fresh-missing",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954005,
+        "message": "count-path",
+        "data": "0|start",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "upper-hit-lower-miss",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "upper-hit-lower-miss",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "1|start/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "upper-miss-lower-hit",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "upper-miss-lower-hit",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "lower-hit-upper-miss",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "lower-hit-upper-miss",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "1|start/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "lower-miss-upper-hit",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "lower-miss-upper-hit",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "1|start/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "1|start/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "three-case-hits",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "3|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-pLUM/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "three-case-hits",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "3|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-pLUM/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-pLUM/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "three-case-middle-miss",
+    "phase": 1,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "case": "three-case-middle-miss",
+    "phase": 2,
+    "messages": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      }
+    ]
+  }
+]
