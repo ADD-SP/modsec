@@ -156,6 +156,16 @@ impl modsec::CustomTransformation for RustOnly {
     }
 }
 
+#[derive(Debug)]
+struct FailingRustOnly;
+impl modsec::CustomTransformation for FailingRustOnly {
+    fn transform(&self, _: &[u8]) -> Result<Vec<u8>, modsec::TransformationError> {
+        Err(modsec::TransformationError(
+            "configured fruit failure".into(),
+        ))
+    }
+}
+
 #[test]
 fn composed_ordinary_load_uses_registered_rust_transformation() {
     let mut config = modsec::EngineConfig::new();
@@ -176,6 +186,7 @@ fn composed_ordinary_load_uses_registered_rust_transformation() {
     let rules = Engine
         .load_sources_composed_with_config(&sources, &config)
         .unwrap();
+    assert!(Engine.load_sources_composed(&sources).is_err());
     let headers = [Header {
         name: b"X-Fruit",
         value: b"fig",
@@ -187,6 +198,33 @@ fn composed_ordinary_load_uses_registered_rust_transformation() {
             .iter()
             .any(|m| m.message.as_deref() == Some("extension"))
     );
+}
+
+#[test]
+fn composed_inherited_provider_failure_remains_a_typed_runtime_error() {
+    let mut config = modsec::EngineConfig::new();
+    config
+        .transformations_mut()
+        .register("brokenFruit", FailingRustOnly)
+        .unwrap();
+    let sources = [
+        ConfigSource::new(
+            "default.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:brokenFruit\"\n",
+        ),
+        ConfigSource::new(
+            "rule.conf",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:995024,msg:'failure'\"\n",
+        ),
+    ];
+    let rules = Engine
+        .load_sources_composed_with_config(&sources, &config)
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::Transformation(_))
+    ));
 }
 
 #[test]
