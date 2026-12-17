@@ -1,0 +1,6 @@
+/garden?Dill=pear&Basil=lime&Dill=plum
+426801|name=ARGS_GET:Basil;value=lime;capture=lime;trace=|ARGS_GET:Dill:pear|ARGS_GET:Dill:plum|ARGS_GET:Basil:lime
+426802|saved=ARGS_GET:Basil:lime;capture=lime;trace=|ARGS_GET:Dill:pear|ARGS_GET:Dill:plum|ARGS_GET:Basil:lime
+/garden?Basil=lime&Dill=plum&Dill=pear
+426801|name=ARGS_GET:Dill;value=pear;capture=pear;trace=|ARGS_GET:Basil:lime|ARGS_GET:Dill:plum|ARGS_GET:Dill:pear
+426802|saved=ARGS_GET:Dill:pear;capture=pear;trace=|ARGS_GET:Basil:lime|ARGS_GET:Dill:plum|ARGS_GET:Dill:pear

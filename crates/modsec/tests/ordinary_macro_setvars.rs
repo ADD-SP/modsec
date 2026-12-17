@@ -1,3 +1,5 @@
+#[path = "ordinary_macro_setvars/bare_query_capture.rs"]
+mod bare_query_capture;
 #[path = "ordinary_macro_setvars/inbound_data_error_macro.rs"]
 mod inbound_data_error_macro;
 #[path = "ordinary_macro_setvars/literal_combined_replay.rs"]

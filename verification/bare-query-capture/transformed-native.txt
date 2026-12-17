@@ -1,0 +1,11 @@
+/garden?leaf=Pear&leaf=PLUM&stem=Apple&stem=GUAVA
+261311|path=/pear:pear/plum:plum/apple:apple/guava:guava;capture=guava;visits=4
+261312|path=/pear:pear/plum:plum/apple:apple/guava:guava;capture=guava;visits=4
+/garden?leaf=Pear&stem=Apple&leaf=PLUM&stem=GUAVA
+261311|path=/pear:pear/plum:plum/apple:apple/guava:guava;capture=guava;visits=4
+261312|path=/pear:pear/plum:plum/apple:apple/guava:guava;capture=guava;visits=4
+/garden?leaf=PLUM&stem=GUAVA&leaf=Pear
+261311|path=/plum:plum/pear:pear/guava:guava;capture=guava;visits=3
+261312|path=/plum:plum/pear:pear/guava:guava;capture=guava;visits=3
+/garden?leaf=Fern&stem=Moss
+261312|path=;capture=;visits=
