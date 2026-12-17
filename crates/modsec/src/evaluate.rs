@@ -1450,11 +1450,13 @@ pub(super) fn request_headers(
                                 // The native named-query lookup traverses the selected
                                 // physical occurrences in reverse order. Keep this local
                                 // to one ordinary named ARGS_GET selector in non-chain
-                                // multiMatch rules; transformation rounds still run
+                                // multiMatch rules and the starter of an ordinary
+                                // named-query chain; transformation rounds still run
                                 // forward within each occurrence. In particular, don't
                                 // collapse equal-valued physical occurrences.
                                 let values = if multi_match
-                                    && !chain_member
+                                    && (!chain_member
+                                        || (early_query_rounds && member_position == 0))
                                     && selectors.len() == 1
                                     && selector.split_once(':').is_some_and(|(family, key)| {
                                         family.eq_ignore_ascii_case("ARGS_GET")
