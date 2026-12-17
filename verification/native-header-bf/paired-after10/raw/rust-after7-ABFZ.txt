@@ -1,0 +1,21 @@
+LOAD accepted
+TX apple request=Ok(Continue) response=Ok(Continue) logging=Ok(Continue)
+MESSAGE Some("X-Fruit apple")
+SERIAL bytes
+TEXT bytes
+TX pear request=Ok(Continue) response=Ok(Continue) logging=Ok(Continue)
+MESSAGE Some("X-Fruit apple")
+SERIAL bytes
+TEXT bytes
+TX plum request=Ok(Continue) response=Ok(Continue) logging=Ok(Continue)
+MESSAGE Some("X-Fruit apple")
+SERIAL Err(MissingSectionFacts(F))
+TEXT Err(MissingSectionFacts(F))
+TX peach request=Ok(Continue) response=Ok(Continue) logging=Ok(Continue)
+MESSAGE Some("X-Fruit peach")
+SERIAL bytes
+TEXT bytes
+TX apple-fresh request=Ok(Continue) response=Ok(Continue) logging=Ok(Continue)
+MESSAGE Some("X-Fruit apple")
+SERIAL bytes
+TEXT bytes

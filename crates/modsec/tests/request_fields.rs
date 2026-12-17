@@ -3872,3 +3872,138 @@ fn over_cap_selected_json_sets_error_without_automatic_host_rejection() {
     );
     assert!(tx.messages().is_empty());
 }
+
+#[test]
+fn request_line_and_path_readback_matches_rule_resolver_without_running_phase() {
+    use modsec::{RequestVariables, TransactionReadError};
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_LINE \"@streq GET /fruit?x=%2F HTTP/1.1\" \"id:220090,phase:1,pass,nolog,setvar:TX.seen=fruit\"\n"
+    )).unwrap();
+    let request = Request::with_uri(b"GET", b"/fruit?x=%2F").with_protocol(b"1.1");
+    let resolved_values: Vec<_> = [
+        b"REQUEST_LINE".as_slice(),
+        b"REQUEST_FILENAME",
+        b"REQUEST_BASENAME",
+    ]
+    .iter()
+    .map(|selector| {
+        RequestVariables::resolve(&request, selector)
+            .unwrap()
+            .remove(0)
+    })
+    .collect();
+    let mut tx = rules.transaction(request);
+    for (index, (selector, expected)) in [
+        (
+            b"REQUEST_LINE".as_slice(),
+            b"GET /fruit?x=%2F HTTP/1.1".as_slice(),
+        ),
+        (b"REQUEST_FILENAME", b"/fruit"),
+        (b"REQUEST_BASENAME", b"fruit"),
+    ]
+    .iter()
+    .enumerate()
+    {
+        let got = tx.readback(selector).unwrap().unwrap();
+        assert_eq!(got[0].bytes.as_ref(), *expected);
+        assert_eq!(got[0].bytes, resolved_values[index].bytes);
+    }
+    assert_eq!(
+        tx.readback(b"REQUEST_BASENAME:fruit"),
+        Err(TransactionReadError::UnsupportedSelector(
+            b"REQUEST_BASENAME:fruit".to_vec()
+        ))
+    );
+    assert_eq!(
+        tx.readback(b"REQUEST_LINE:fruit"),
+        Err(TransactionReadError::UnsupportedSelector(
+            b"REQUEST_LINE:fruit".to_vec()
+        ))
+    );
+    assert!(tx.readback(b"TX:seen").unwrap().is_none());
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.readback(b"TX:seen").unwrap().unwrap()[0].bytes.as_ref(),
+        b"fruit"
+    );
+
+    // Processed request state remains local to its transaction: a fresh
+    // transaction has neither the prior TX value nor the prior request path.
+    let fresh = rules.transaction(Request::with_uri(b"GET", b"/pear").with_protocol(b"1.0"));
+    assert!(fresh.readback(b"TX:seen").unwrap().is_none());
+    assert_eq!(
+        fresh.readback(b"REQUEST_LINE").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"GET /pear HTTP/1.0"
+    );
+    assert_eq!(
+        fresh.readback(b"REQUEST_FILENAME").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"/pear"
+    );
+
+    let explicit = Request::with_uri(b"GET", b"/ignored").with_request_line(b"RAW supplied line");
+    let tx = rules.transaction(explicit);
+    assert_eq!(
+        tx.readback(b"REQUEST_LINE").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"RAW supplied line"
+    );
+    assert!(matches!(
+        tx.readback(b"REQUEST_LINE").unwrap().unwrap()[0].bytes,
+        std::borrow::Cow::Borrowed(_)
+    ));
+    assert_eq!(
+        tx.readback(b"REQUEST_FILENAME").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"/ignored"
+    );
+    assert_eq!(
+        tx.readback(b"REQUEST_BASENAME").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ignored"
+    );
+    let root = rules.transaction(Request::with_uri(b"GET", b"/").with_protocol(b"HTTP/2"));
+    assert_eq!(
+        root.readback(b"REQUEST_LINE").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"GET / HTTP/2"
+    );
+    assert_eq!(root.readback(b"REQUEST_BASENAME").unwrap(), None);
+    let protocol_less = rules.transaction(Request::with_uri(b"GET", b"/plum"));
+    assert_eq!(protocol_less.readback(b"REQUEST_LINE").unwrap(), None);
+    assert_eq!(
+        protocol_less
+            .readback(b"REQUEST_FILENAME")
+            .unwrap()
+            .unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"/plum"
+    );
+    assert_eq!(
+        protocol_less
+            .readback(b"REQUEST_BASENAME")
+            .unwrap()
+            .unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"plum"
+    );
+    let trailing = rules.transaction(Request::with_uri(b"GET", b"/fruit/").with_protocol(b"2"));
+    assert_eq!(trailing.readback(b"REQUEST_BASENAME").unwrap(), None);
+    let encoded = rules.transaction(Request::with_uri(b"GET", b"/fr%75it?x=1"));
+    assert_eq!(
+        encoded.readback(b"REQUEST_FILENAME").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"/fruit"
+    );
+}

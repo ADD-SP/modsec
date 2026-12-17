@@ -1,0 +1,26 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 4 bytes=492 error=
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning.  [file "/tmp/t2122-evidence/fixtures/negative_absent.conf"] [line "5"] [id "210202"] [rev ""] [msg "negative-immediate"] [data "hits=0;children=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747980454.203228"] [ref ""]
+OBS 0 headers 210202 negative-immediate hits=0;children=0
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning.  [file "/tmp/t2122-evidence/fixtures/negative_absent.conf"] [line "6"] [id "210203"] [rev ""] [msg "negative-later"] [data "hits=0;children=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747980454.203228"] [ref ""]
+OBS 0 body 210203 negative-later hits=0;children=0
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning.  [file "/tmp/t2122-evidence/fixtures/negative_absent.conf"] [line "5"] [id "210202"] [rev ""] [msg "negative-immediate"] [data "hits=0;children=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747980454.909679"] [ref ""]
+OBS 1 headers 210202 negative-immediate hits=0;children=0
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning.  [file "/tmp/t2122-evidence/fixtures/negative_absent.conf"] [line "6"] [id "210203"] [rev ""] [msg "negative-later"] [data "hits=0;children=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747980454.909679"] [ref ""]
+OBS 1 body 210203 negative-later hits=0;children=0
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning.  [file "/tmp/t2122-evidence/fixtures/negative_absent.conf"] [line "5"] [id "210202"] [rev ""] [msg "negative-immediate"] [data "hits=0;children=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747980448.617625"] [ref ""]
+OBS 2 headers 210202 negative-immediate hits=0;children=0
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning.  [file "/tmp/t2122-evidence/fixtures/negative_absent.conf"] [line "6"] [id "210203"] [rev ""] [msg "negative-later"] [data "hits=0;children=0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747980448.617625"] [ref ""]
+OBS 2 body 210203 negative-later hits=0;children=0

@@ -160,6 +160,14 @@ impl ResourceCollection {
         Self { store }
     }
 
+    pub(crate) fn get_resource(
+        &self,
+        key: &str,
+        member: &str,
+    ) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store.get_resource(key, member)
+    }
+
     /// Bind a transaction to an exact, non-empty literal resource key.
     pub fn bind(&self, key: impl Into<String>) -> Result<ResourceBinding, ResourceBindingError> {
         let key = key.into();

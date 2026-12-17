@@ -1,0 +1,1 @@
+UTF-8 source/text-only archive, no binaries/symlinks/target tree. Fresh source/input bytes match committed files. Raw local synthetic log messages retained, including ordinary native server-log stderr; not an error-exit assertion. No full environment/config/cache dump collected.

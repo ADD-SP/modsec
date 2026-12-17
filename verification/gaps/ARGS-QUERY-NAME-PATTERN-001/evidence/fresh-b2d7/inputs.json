@@ -1,0 +1,254 @@
+[
+  {
+    "name": "public_pattern",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "public_literal",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "public_pattern_miss",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "public_literal_miss",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "simple_pattern",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "simple_literal",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "pattern_missing",
+    "uri": "/fruit?crate=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "pattern_reverse",
+    "uri": "/fruit?basket_11=PLUM&basket_02=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "pattern_same_name_repeated",
+    "uri": "/fruit?basket_02=MANGO&basket_02=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "pattern_renamed",
+    "uri": "/fruit?orchard_07=PAPAYA&orchard_09=FIG",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "pattern_suffix",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "pattern_exact_regex",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "literal_missing",
+    "uri": "/fruit?crate=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "named_forward",
+    "uri": "/fruit?crate=MANGO&crate=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "named_reverse",
+    "uri": "/fruit?crate=PLUM&crate=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "named_one",
+    "uri": "/fruit?crate=MANGO&crate=FIG",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "named_equal",
+    "uri": "/fruit?crate=MANGO&crate=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "named_absent",
+    "uri": "/fruit",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "negative_repeat",
+    "uri": "/basket?fruit=skip&fruit=skip",
+    "methods": [
+      "GET",
+      "GET",
+      "GET"
+    ]
+  },
+  {
+    "name": "negative_all_match",
+    "uri": "/basket?fruit=kiwi&fruit=kiwi",
+    "methods": [
+      "GET",
+      "GET",
+      "GET"
+    ]
+  },
+  {
+    "name": "negative_absent",
+    "uri": "/basket",
+    "methods": [
+      "GET",
+      "GET",
+      "GET"
+    ]
+  },
+  {
+    "name": "negative_mixed",
+    "uri": "/basket?fruit=kiwi&fruit=plum&fruit=plum",
+    "methods": [
+      "GET",
+      "GET",
+      "GET"
+    ]
+  },
+  {
+    "name": "pattern_candidates",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "pattern_candidates_reverse",
+    "uri": "/fruit?basket_11=PLUM&basket_02=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "pattern_repeat_mixed",
+    "uri": "/fruit?basket_02=MANGO&basket_02=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "count_pattern",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "count_pattern_missing",
+    "uri": "/fruit?crate=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  },
+  {
+    "name": "count_literal",
+    "uri": "/fruit?basket_02=MANGO&basket_02=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ]
+  }
+]

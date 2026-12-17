@@ -1,0 +1,2216 @@
+[
+  {
+    "case": "original",
+    "row": 0,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE"
+      ],
+      [
+        "final",
+        "n=2;capture=QUINCE"
+      ]
+    ]
+  },
+  {
+    "case": "original",
+    "row": 1,
+    "messages": [
+      [
+        "final",
+        "n=0;capture="
+      ]
+    ]
+  },
+  {
+    "case": "original",
+    "row": 2,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE"
+      ],
+      [
+        "final",
+        "n=2;capture=QUINCE"
+      ]
+    ]
+  },
+  {
+    "case": "original",
+    "row": 3,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE"
+      ],
+      [
+        "final",
+        "n=2;capture=QUINCE"
+      ]
+    ]
+  },
+  {
+    "case": "original",
+    "row": 4,
+    "messages": [
+      [
+        "final",
+        "n=0;capture="
+      ]
+    ]
+  },
+  {
+    "case": "original",
+    "row": 5,
+    "messages": [
+      [
+        "final",
+        "n=0;capture="
+      ]
+    ]
+  },
+  {
+    "case": "original",
+    "row": 6,
+    "messages": [
+      [
+        "final",
+        "n=0;capture="
+      ]
+    ]
+  },
+  {
+    "case": "original",
+    "row": 7,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE"
+      ],
+      [
+        "final",
+        "n=2;capture=QUINCE"
+      ]
+    ]
+  },
+  {
+    "case": "original",
+    "row": 8,
+    "messages": [
+      [
+        "final",
+        "n=0;capture="
+      ]
+    ]
+  },
+  {
+    "case": "cycle",
+    "row": 0,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase1",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase2",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase3",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase5",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ]
+    ]
+  },
+  {
+    "case": "cycle",
+    "row": 1,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "cycle",
+    "row": 2,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase1",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase2",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase3",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase5",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ]
+    ]
+  },
+  {
+    "case": "cycle",
+    "row": 3,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase1",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase2",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase3",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase5",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ]
+    ]
+  },
+  {
+    "case": "cycle",
+    "row": 4,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "cycle",
+    "row": 5,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "cycle",
+    "row": 6,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "cycle",
+    "row": 7,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase1",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase2",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase3",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase5",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ]
+    ]
+  },
+  {
+    "case": "cycle",
+    "row": 8,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "mixed_cycle",
+    "row": 0,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase1",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase2",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase3",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase5",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ]
+    ]
+  },
+  {
+    "case": "mixed_cycle",
+    "row": 1,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "mixed_cycle",
+    "row": 2,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase1",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase2",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase3",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase5",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ]
+    ]
+  },
+  {
+    "case": "mixed_cycle",
+    "row": 3,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase1",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase2",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase3",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase5",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ]
+    ]
+  },
+  {
+    "case": "mixed_cycle",
+    "row": 4,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "mixed_cycle",
+    "row": 5,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "mixed_cycle",
+    "row": 6,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "fruit",
+        "n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'"
+      ],
+      [
+        "phase1",
+        "n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'"
+      ],
+      [
+        "phase2",
+        "n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'"
+      ],
+      [
+        "phase3",
+        "n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'"
+      ],
+      [
+        "phase5",
+        "n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "mixed_cycle",
+    "row": 7,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "fruit",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase1",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase2",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase3",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ],
+      [
+        "phase5",
+        "n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'"
+      ]
+    ]
+  },
+  {
+    "case": "mixed_cycle",
+    "row": 8,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "lower",
+    "row": 0,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "lower",
+    "row": 1,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "lower",
+    "row": 2,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "lower",
+    "row": 3,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "lower",
+    "row": 4,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "lower",
+    "row": 5,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "lower",
+    "row": 6,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "lower",
+    "row": 7,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "lower",
+    "row": 8,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "repeated_lower",
+    "row": 0,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "repeated_lower",
+    "row": 1,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "repeated_lower",
+    "row": 2,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "repeated_lower",
+    "row": 3,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "repeated_lower",
+    "row": 4,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "repeated_lower",
+    "row": 5,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "repeated_lower",
+    "row": 6,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "repeated_lower",
+    "row": 7,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "repeated_lower",
+    "row": 8,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "identity",
+    "row": 0,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "identity",
+    "row": 1,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "identity",
+    "row": 2,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "identity",
+    "row": 3,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "identity",
+    "row": 4,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "identity",
+    "row": 5,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "identity",
+    "row": 6,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "identity",
+    "row": 7,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "identity",
+    "row": 8,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "unchanged",
+    "row": 0,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "unchanged",
+    "row": 1,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "unchanged",
+    "row": 2,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "unchanged",
+    "row": 3,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "unchanged",
+    "row": 4,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "unchanged",
+    "row": 5,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "unchanged",
+    "row": 6,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "unchanged",
+    "row": 7,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "unchanged",
+    "row": 8,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "final_only",
+    "row": 0,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "final_only",
+    "row": 1,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "final_only",
+    "row": 2,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "final_only",
+    "row": 3,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "final_only",
+    "row": 4,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "final_only",
+    "row": 5,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "final_only",
+    "row": 6,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "final_only",
+    "row": 7,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "final_only",
+    "row": 8,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "failed_upper",
+    "row": 0,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "failed_upper",
+    "row": 1,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "failed_upper",
+    "row": 2,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "failed_upper",
+    "row": 3,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "failed_upper",
+    "row": 4,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "failed_upper",
+    "row": 5,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "failed_upper",
+    "row": 6,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "failed_upper",
+    "row": 7,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase1",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase2",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase3",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ],
+      [
+        "phase5",
+        "n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'"
+      ]
+    ]
+  },
+  {
+    "case": "failed_upper",
+    "row": 8,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "altered_cycle",
+    "row": 0,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "altered_cycle",
+    "row": 1,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "altered_cycle",
+    "row": 2,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "altered_cycle",
+    "row": 3,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "altered_cycle",
+    "row": 4,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=lychee;path='seed>lychee';rhs='start[seed/lychee]'"
+      ],
+      [
+        "fruit",
+        "n=2;capture=LYCHEE;path=''seed>lychee'>LYCHEE';rhs=''start[seed/lychee]'['seed>lychee'/LYCHEE]'"
+      ],
+      [
+        "phase1",
+        "n=2;capture=LYCHEE;path=''seed>lychee'>LYCHEE';rhs=''start[seed/lychee]'['seed>lychee'/LYCHEE]'"
+      ],
+      [
+        "phase2",
+        "n=2;capture=LYCHEE;path=''seed>lychee'>LYCHEE';rhs=''start[seed/lychee]'['seed>lychee'/LYCHEE]'"
+      ],
+      [
+        "phase3",
+        "n=2;capture=LYCHEE;path=''seed>lychee'>LYCHEE';rhs=''start[seed/lychee]'['seed>lychee'/LYCHEE]'"
+      ],
+      [
+        "phase5",
+        "n=2;capture=LYCHEE;path=''seed>lychee'>LYCHEE';rhs=''start[seed/lychee]'['seed>lychee'/LYCHEE]'"
+      ]
+    ]
+  },
+  {
+    "case": "altered_cycle",
+    "row": 5,
+    "messages": [
+      [
+        "fruit",
+        "n=1;capture=lychee;path='seed>lychee';rhs='start[seed/lychee]'"
+      ],
+      [
+        "fruit",
+        "n=2;capture=LYCHEE;path=''seed>lychee'>LYCHEE';rhs=''start[seed/lychee]'['seed>lychee'/LYCHEE]'"
+      ],
+      [
+        "phase1",
+        "n=2;capture=LYCHEE;path=''seed>lychee'>LYCHEE';rhs=''start[seed/lychee]'['seed>lychee'/LYCHEE]'"
+      ],
+      [
+        "phase2",
+        "n=2;capture=LYCHEE;path=''seed>lychee'>LYCHEE';rhs=''start[seed/lychee]'['seed>lychee'/LYCHEE]'"
+      ],
+      [
+        "phase3",
+        "n=2;capture=LYCHEE;path=''seed>lychee'>LYCHEE';rhs=''start[seed/lychee]'['seed>lychee'/LYCHEE]'"
+      ],
+      [
+        "phase5",
+        "n=2;capture=LYCHEE;path=''seed>lychee'>LYCHEE';rhs=''start[seed/lychee]'['seed>lychee'/LYCHEE]'"
+      ]
+    ]
+  },
+  {
+    "case": "altered_cycle",
+    "row": 6,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "altered_cycle",
+    "row": 7,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "altered_cycle",
+    "row": 8,
+    "messages": [
+      [
+        "phase1",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase2",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase3",
+        "n=0;capture=;path=seed;rhs=start"
+      ],
+      [
+        "phase5",
+        "n=0;capture=;path=seed;rhs=start"
+      ]
+    ]
+  },
+  {
+    "case": "adapter",
+    "row": 0,
+    "messages": [
+      [
+        "uri",
+        ""
+      ],
+      [
+        "method",
+        ""
+      ],
+      [
+        "status",
+        ""
+      ]
+    ]
+  },
+  {
+    "case": "adapter",
+    "row": 1,
+    "messages": [
+      [
+        "uri",
+        ""
+      ],
+      [
+        "status",
+        ""
+      ]
+    ]
+  },
+  {
+    "case": "adapter",
+    "row": 2,
+    "messages": [
+      [
+        "uri",
+        ""
+      ],
+      [
+        "method",
+        ""
+      ],
+      [
+        "status",
+        ""
+      ]
+    ]
+  },
+  {
+    "case": "adapter",
+    "row": 3,
+    "messages": [
+      [
+        "uri",
+        ""
+      ],
+      [
+        "status",
+        ""
+      ]
+    ]
+  },
+  {
+    "case": "adapter",
+    "row": 4,
+    "messages": [
+      [
+        "uri",
+        ""
+      ],
+      [
+        "status",
+        ""
+      ]
+    ]
+  },
+  {
+    "case": "adapter",
+    "row": 5,
+    "messages": [
+      [
+        "uri",
+        ""
+      ],
+      [
+        "status",
+        ""
+      ]
+    ]
+  },
+  {
+    "case": "adapter",
+    "row": 6,
+    "messages": [
+      [
+        "status",
+        ""
+      ]
+    ]
+  },
+  {
+    "case": "adapter",
+    "row": 7,
+    "messages": [
+      [
+        "method",
+        ""
+      ],
+      [
+        "status",
+        ""
+      ]
+    ]
+  },
+  {
+    "case": "adapter",
+    "row": 8,
+    "messages": [
+      [
+        "uri",
+        ""
+      ],
+      [
+        "status",
+        ""
+      ]
+    ]
+  }
+]
