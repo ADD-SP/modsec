@@ -2414,7 +2414,14 @@ pub(super) fn request_headers(
                         yes.then(|| {
                             (
                                 value.unwrap_or_default(),
-                                format!("RESOURCE:{name}").into_bytes(),
+                                // A named RESOURCE candidate is exposed using
+                                // the bound collection's physical identity,
+                                // matching keyed collection-member variables.
+                                format!(
+                                    "RESOURCE:{}::::{name}",
+                                    resource_collection_key.as_deref().unwrap_or("")
+                                )
+                                .into_bytes(),
                             )
                         }),
                     )
