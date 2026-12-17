@@ -199,7 +199,6 @@ fn per_hit_captures_and_adjacent_readback_follow_selected_header_pairs() {
 }
 
 #[test]
-#[ignore = "Pre-existing form-name pattern replay gap; T-2583 owns repair, not #1239"]
 fn latest_main_union_query_form_header_captures_and_mixed_effects() {
     assert_union(
         include_str!("../../../../verification/header-capture-union/inputs.tsv"),

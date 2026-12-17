@@ -4166,9 +4166,25 @@ pub(super) fn request_headers(
                                 "ARGS_NAMES" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES")
                         })
                 );
+                // Combined/form name patterns use the same first-seen name groups
+                // as bare name collections for ordinary TX effects. Selection,
+                // singular message context, and captures remain independent.
+                let pattern_named_argument_effects = !rule.multi_match
+                    && matches!(
+                        &rule.condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                            if selectors.len() == 1 && selectors.iter().any(|selector| {
+                                selector.split_once(':').is_some_and(|(family, key)| {
+                                    (family.eq_ignore_ascii_case("ARGS_NAMES")
+                                        || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
+                                        && key.starts_with('/') && key.ends_with('/')
+                                })
+                            })
+                    );
                 let replay_query = !is_chain
                     && matched_values.len() > 1
                     && (replay_count
+                        || pattern_named_argument_effects
                         || header_projection.is_some()
                         || (has_target_updates
                             && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
@@ -4234,7 +4250,7 @@ pub(super) fn request_headers(
                             }
                         } else if reverse_named_argument_effects {
                             candidate_contexts.reverse();
-                        } else if bare_named_argument_effects {
+                        } else if bare_named_argument_effects || pattern_named_argument_effects {
                             candidate_contexts = bare_name_context_indices(matched_values)
                                 .into_iter()
                                 .map(|index| (index, &matched_values[index]))
@@ -4255,7 +4271,13 @@ pub(super) fn request_headers(
                     // Match snapshots and contexts are reversed together, so duplicate
                     // values keep their own physical occurrence and capture subject.
                     // Publish immediately before RHS expansion, not before scheduling.
-                    if (ordinary_query_capture_replay || header_projection.is_some())
+                    if (ordinary_query_capture_replay
+                        || header_projection.is_some()
+                        || (pattern_named_argument_effects
+                            && rule
+                                .actions
+                                .iter()
+                                .any(|action| matches!(action, RuleAction::Capture))))
                         && let Some(index) = candidate_index
                         && let Some((Some(ranges), Some(subject))) = query_round_captures.get(index)
                     {
