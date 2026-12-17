@@ -149,14 +149,28 @@ fn message_target_update_accepts_plain_message_operand_and_is_effective() {
         ))
         .expect("plain static message selector loads");
     let args = [
-        Argument { name: b"original", value: b"plum" },
-        Argument { name: b"added", value: b"pear" },
+        Argument {
+            name: b"original",
+            value: b"plum",
+        },
+        Argument {
+            name: b"added",
+            value: b"pear",
+        },
     ];
     let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    let ids: Vec<_> = tx.messages().iter().map(|message| message.rule_id).collect();
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
     assert_eq!(ids, [31990, 31992, 31991]);
-    assert!(tx.messages().iter().any(|message| message.message.as_deref() == Some("fruit-added")));
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|message| message.message.as_deref() == Some("fruit-added"))
+    );
 }
 
 #[test]
