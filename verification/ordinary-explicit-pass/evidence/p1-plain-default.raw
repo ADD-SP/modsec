@@ -1,0 +1,14 @@
+RUNTIME ModSecurity v3.0.17 (Linux) MODE default
+LOAD 1
+TX 0 GET
+PHASE 1 RESULT 1 CALLBACKS 0 RETAINED 0
+PHASE 2 RESULT 1 CALLBACKS 0 RETAINED 0
+TX 1 POST
+TEXT "ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"verification/ordinary-explicit-pass/inputs/p1-plain.conf\"] [line \"2\"] [id \"315210\"] [rev \"\"] [msg \"ordinary basket\"] [data \"papaya\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"179753566025.527992\"] [ref \"v0,4\"]"
+PHASE 1 RESULT 1 CALLBACKS 1 RETAINED 1
+RETAIN 315210 1 "ordinary basket" "papaya"
+PHASE 2 RESULT 1 CALLBACKS 1 RETAINED 1
+RETAIN 315210 1 "ordinary basket" "papaya"
+TX 2 GET
+PHASE 1 RESULT 1 CALLBACKS 0 RETAINED 0
+PHASE 2 RESULT 1 CALLBACKS 0 RETAINED 0

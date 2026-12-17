@@ -619,6 +619,7 @@ pub(super) fn request_headers(
         loop {
             let mut starter_commit = None;
             let mut interior_commit = None;
+            let mut uri_member_commit = false;
             let mut saved_chain_matches = None;
             for (
                 member_position,
@@ -659,6 +660,16 @@ pub(super) fn request_headers(
                             && selectors[0].split_once(':').is_some_and(|(family, key)|
                                 family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                                     && !key.starts_with('/') && !key.ends_with('/')));
+                // Scalar URI members, including the terminal member, publish
+                // successful changed rounds before any remaining chain gate.
+                let interior_uri_rounds = is_chain
+                    && member_position > 0
+                    && multi_match
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                        if selectors.len() == 1
+                            && matches!(operator, MethodOperator::String(_) | MethodOperator::Regex { negated: false, .. })
+                            && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
                 let prior_match_count = matched_values.len();
                 let prior_round_count = query_round_captures.len();
                 // A collection selector can yield several independently successful
@@ -1957,7 +1968,8 @@ pub(super) fn request_headers(
                                             }
                                             let retain_round = !multi_match
                                                 || !(((early_uri_rounds && member_position == 0)
-                                                    || standalone_uri_rounds)
+                                                    || standalone_uri_rounds
+                                                    || interior_uri_rounds)
                                                     && selector
                                                         .eq_ignore_ascii_case("REQUEST_URI"))
                                                     && !selector.eq_ignore_ascii_case("ARGS_GET")
@@ -2276,7 +2288,11 @@ pub(super) fn request_headers(
                         let mut nonmatching_candidates = Vec::new();
                         let mut last_nonmatching_candidate = None;
                         // Snapshot candidates so setvar mutations cannot alter which names this pass visits.
-                        let candidates: Vec<_> = if regex.is_none() {
+                        // Native whole and pattern-selected TX resolution both
+                        // reverse the same collection traversal. Positive selections
+                        // must replay actions in that order, not sorted key order.
+                        // Leave negated-selector semantics to its separate path.
+                        let candidates: Vec<_> = if regex.is_none() || !*negated {
                             state.whole_tx_entries()
                         } else {
                             state.entries().collect()
@@ -2937,7 +2953,8 @@ pub(super) fn request_headers(
                     starter_commit = Some(starter);
                     break;
                 }
-                if interior_query_rounds {
+                if interior_query_rounds || interior_uri_rounds {
+                    uri_member_commit = interior_uri_rounds;
                     // Reuse round action dispatch without replaying earlier members.
                     // These native records belong to the starter but contain no
                     // completed-chain message/data. The final parent still commits
@@ -2948,7 +2965,7 @@ pub(super) fn request_headers(
                     member.multi_match = true;
                     member.chain = false;
                     member.log = true;
-                    member.delivery_log = false;
+                    member.delivery_log = interior_uri_rounds && rule.delivery_log;
                     member.message = None;
                     member.action_update_message = None;
                     member.logdata = None;
@@ -3429,7 +3446,8 @@ pub(super) fn request_headers(
                 })));
             let execute_count_rounds = (execute_count_rounds
                 || (early_uri_rounds && starter_commit.is_some())
-                || standalone_uri_rounds)
+                || standalone_uri_rounds
+                || uri_member_commit)
                 && !is_chain;
             let count_rounds: Vec<_> = if execute_count_rounds {
                 matched_values.iter().cloned().map(Some).collect()
@@ -3492,7 +3510,16 @@ pub(super) fn request_headers(
             }
             _ => None,
         })
-        .flatten();
+        .flatten()
+        .or_else(|| {
+            // Ordinary positive TX metadata is retained after the final
+            // successful candidate; action replay still needs every candidate.
+            (!is_chain
+                && !rule.multi_match
+                && matches!(&rule.condition, RuleCondition::TxSelected { negated: false, .. }))
+            .then(|| tx_regex_matches.last().cloned())
+            .flatten()
+        });
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
                 let mut matched = count_round.clone().or_else(|| matched.clone());
                 let round_values;
@@ -3715,6 +3742,7 @@ pub(super) fn request_headers(
                 if execute_count_rounds
                     && (early_uri_rounds && starter_commit.is_some()
                         || standalone_uri_rounds
+                        || uri_member_commit
                         || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
                         if selectors.iter().all(|selector| {
                             selector.eq_ignore_ascii_case("REQUEST_METHOD")
@@ -5022,9 +5050,10 @@ pub(super) fn request_headers(
                                     && matches!(
                                         &rule.condition,
                                         RuleCondition::TxSelected { regex: None, .. }
+                                            | RuleCondition::TxSelected { negated: false, .. }
                                     )
                                 {
-                                    // Whole-TX actions replay each successful candidate,
+                                    // Positive TX selections replay each successful candidate,
                                     // but the single retained log record observes the
                                     // final candidate. Do not change the scalar match or
                                     // the action replay list to select this metadata.
@@ -5072,9 +5101,15 @@ pub(super) fn request_headers(
                                 state
                                     .expand_message_with_request(
                                         template.as_bytes(),
-                                        matched.as_ref().map(|(value, name)| {
-                                            (value.as_slice(), name.as_slice())
-                                        }),
+                                        if matches!(
+                                            &rule.condition,
+                                            RuleCondition::TxSelected { negated: false, .. }
+                                        ) {
+                                            retained_metadata_match.as_ref().or(matched.as_ref())
+                                        } else {
+                                            matched.as_ref()
+                                        }
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                         Some(request.method()),
                                         request,
                                     )
@@ -5194,7 +5229,12 @@ pub(super) fn request_headers(
                                 };
                                 observer.on_message_with_metadata(event, metadata)
                             }));
-                            if rule.log {
+                            // Ordinary callback delivery follows the same final ordered
+                            // save gate as native-compatible retention, independently
+                            // of the legacy message view. Keep chain paths unchanged.
+                            if rule.log
+                                && (rule.delivery_log || rule.chain || rule.continuation_member)
+                            {
                                 let event = crate::LogDeliveryObservation {
                                     transaction_id,
                                     phase,

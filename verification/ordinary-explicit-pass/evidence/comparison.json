@@ -1,0 +1,44 @@
+[
+  {
+    "case": "p1-plain",
+    "snapshots": 6,
+    "before_callback_differences": 0,
+    "after_callback_and_native_retention_differences": 0,
+    "legacy_view_unchanged": true
+  },
+  {
+    "case": "p1-noaudit",
+    "snapshots": 6,
+    "before_callback_differences": 2,
+    "after_callback_and_native_retention_differences": 0,
+    "legacy_view_unchanged": true
+  },
+  {
+    "case": "p1-reverse",
+    "snapshots": 6,
+    "before_callback_differences": 0,
+    "after_callback_and_native_retention_differences": 0,
+    "legacy_view_unchanged": true
+  },
+  {
+    "case": "p2-plain",
+    "snapshots": 6,
+    "before_callback_differences": 0,
+    "after_callback_and_native_retention_differences": 0,
+    "legacy_view_unchanged": true
+  },
+  {
+    "case": "p2-noaudit",
+    "snapshots": 6,
+    "before_callback_differences": 1,
+    "after_callback_and_native_retention_differences": 0,
+    "legacy_view_unchanged": true
+  },
+  {
+    "case": "p2-reverse",
+    "snapshots": 6,
+    "before_callback_differences": 0,
+    "after_callback_and_native_retention_differences": 0,
+    "legacy_view_unchanged": true
+  }
+]
