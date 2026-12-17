@@ -61,7 +61,7 @@ fn rule_message_absent_is_not_a_candidate_and_selector_case_is_insensitive() {
 
 #[test]
 fn dynamic_rule_message_predicate_uses_current_tx_metadata() {
-    let source = include_str!("../../../verification/gaps/RULE-MSG-DIRECT-001/fruit.conf");
+    let source = include_str!("../../../../verification/gaps/RULE-MSG-DIRECT-001/fruit.conf");
     let rules = Engine.load(source).unwrap();
     for method in ["GET", "POST", "GET", "POST"] {
         let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), b"/fruit"));
@@ -83,7 +83,7 @@ fn dynamic_rule_message_predicate_uses_current_tx_metadata() {
 #[test]
 fn sec_action_declared_message_readback_is_distinct_from_event_label() {
     let source = include_str!(
-        "../../../verification/gaps/SECACTION-LABEL-READBACK-001/native/fixtures/02-declared-copy.conf"
+        "../../../../verification/gaps/SECACTION-LABEL-READBACK-001/native/fixtures/02-declared-copy.conf"
     );
     let rules = Engine.load(source).unwrap();
     for method in ["GET", "POST", "PATCH", "GET"] {

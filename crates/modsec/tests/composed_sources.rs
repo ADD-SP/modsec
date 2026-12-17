@@ -156,6 +156,16 @@ impl modsec::CustomTransformation for RustOnly {
     }
 }
 
+#[derive(Debug)]
+struct FailingRustOnly;
+impl modsec::CustomTransformation for FailingRustOnly {
+    fn transform(&self, _: &[u8]) -> Result<Vec<u8>, modsec::TransformationError> {
+        Err(modsec::TransformationError(
+            "configured fruit failure".into(),
+        ))
+    }
+}
+
 #[test]
 fn composed_ordinary_load_uses_registered_rust_transformation() {
     let mut config = modsec::EngineConfig::new();
@@ -166,16 +176,17 @@ fn composed_ordinary_load_uses_registered_rust_transformation() {
     let sources = [
         ConfigSource::new(
             "default.conf",
-            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
+            "SecDefaultAction \"phase:1,pass,log,t:rustOnly\"\n",
         ),
         ConfigSource::new(
             "rules.conf",
-            "SecRule REQUEST_HEADERS:X-Fruit \"@streq rust:fig\" \"id:995021,msg:'extension',t:none,t:rustOnly\"\n",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq rust:fig\" \"id:995021,msg:'extension'\"\n",
         ),
     ];
     let rules = Engine
         .load_sources_composed_with_config(&sources, &config)
         .unwrap();
+    assert!(Engine.load_sources_composed(&sources).is_err());
     let headers = [Header {
         name: b"X-Fruit",
         value: b"fig",
@@ -190,13 +201,81 @@ fn composed_ordinary_load_uses_registered_rust_transformation() {
 }
 
 #[test]
+fn composed_inherited_provider_failure_remains_a_typed_runtime_error() {
+    let mut config = modsec::EngineConfig::new();
+    config
+        .transformations_mut()
+        .register("brokenFruit", FailingRustOnly)
+        .unwrap();
+    let sources = [
+        ConfigSource::new(
+            "default.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:brokenFruit\"\n",
+        ),
+        ConfigSource::new(
+            "rule.conf",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:995024,msg:'failure'\"\n",
+        ),
+    ];
+    let rules = Engine
+        .load_sources_composed_with_config(&sources, &config)
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        tx.process_request_headers(),
+        Err(modsec::TransactionError::Transformation(_))
+    ));
+}
+
+#[test]
+fn composed_defaults_resolve_other_builtins_and_are_loader_scoped() {
+    let sources = [
+        ConfigSource::new(
+            "encoded.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:base64Encode\"\n",
+        ),
+        ConfigSource::new(
+            "rules.conf",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq Zmln\" \"id:995022,msg:'base64 inherited'\"\n",
+        ),
+    ];
+    let rules = Engine.load_sources_composed(&sources).unwrap();
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"fig",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().iter().any(|m| m.rule_id == 995022));
+
+    // The ordinary loader does not inherit composed-source defaults.
+    let ordinary = Engine
+        .load_sources(&[ConfigSource::new(
+            "rule.conf",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq Zmln\" \"id:995023,phase:1,pass,log,msg:'base64 inherited'\"\n",
+        )])
+        .unwrap();
+    let mut tx = ordinary.transaction(Request::new("GET").with_headers(&headers));
+    tx.process_request_headers().unwrap();
+    assert!(!tx.messages().iter().any(|m| m.rule_id == 995022));
+
+    let malformed = [ConfigSource::new(
+        "bad-name.conf",
+        "SecDefaultAction \"phase:1,pass,log,t:bad-name\"\n",
+    )];
+    let error = Engine.load_sources_composed(&malformed).unwrap_err();
+    assert!(matches!(error, modsec::SourceError::RuleAt { path, source }
+        if path.ends_with("bad-name.conf") && source.kind() == modsec::LoadErrorKind::Unsupported));
+}
+
+#[test]
 fn composed_route_rejects_unsupported_default_and_keeps_origin() {
     let units = [
         ConfigSource::new(
             "ok.conf",
             "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
         ),
-        ConfigSource::new("bad.conf", "SecDefaultAction \"phase:2,pass,log\"\n"),
+        ConfigSource::new("bad.conf", "SecDefaultAction \"phase:2,deny,log\"\n"),
     ];
     let error = Engine.load_sources_composed(&units).unwrap_err();
     assert!(
@@ -239,9 +318,42 @@ fn composed_default_continuation_does_not_cross_source_units_or_accept_unsupport
     assert!(Engine.load_sources_composed(&sources).is_err());
     let unsupported = [ConfigSource::new(
         "unsupported.conf",
-        "SecDefaultAction \"phase:2,pass,log,\\\n    t:lowercase\"\n",
+        "SecDefaultAction \"phase:2,deny,log,\\\n    t:lowercase\"\n",
     )];
     assert!(Engine.load_sources_composed(&unsupported).is_err());
+}
+
+#[test]
+fn later_phase_defaults_compose_by_phase_and_preserve_order_and_reset() {
+    let units = [
+        ConfigSource::new(
+            "p1.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
+        ),
+        ConfigSource::new(
+            "p2a.conf",
+            "SecDefaultAction \"phase:2,pass,log,t:lowercase\"\n",
+        ),
+        ConfigSource::new(
+            "p2b.conf",
+            "SecDefaultAction \"phase:2,pass,log,t:uppercase\"\n",
+        ),
+        ConfigSource::new(
+            "rules.conf",
+            concat!(
+                "SecRule REQUEST_METHOD \"@streq pear\" \"id:995089,phase:1,msg:'phase one control'\"\n",
+                "SecRule REQUEST_METHOD \"@streq PEAR\" \"id:995090,phase:2,msg:'phase two'\"\n",
+                "SecRule REQUEST_METHOD \"@streq PeAr\" \"id:995091,phase:2,msg:'reset',t:none\"\n",
+            ),
+        ),
+    ];
+    let rules = Engine.load_sources_composed(&units).unwrap();
+    let mut tx = rules.transaction(Request::new("PeAr"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().iter().any(|m| m.rule_id == 995089));
+    tx.process_request_body().unwrap();
+    assert!(tx.messages().iter().any(|m| m.rule_id == 995090));
+    assert!(tx.messages().iter().any(|m| m.rule_id == 995091));
 }
 
 #[test]

@@ -1,0 +1,13 @@
+SecRuleEngine On
+SecRule &QUERY_STRING "@eq 1" "id:213011,phase:1,pass,log,t:none,msg:'QUERY_STRING-count-1-p1',logdata:'%{QUERY_STRING}'"
+SecRule &QUERY_STRING "@eq 0" "id:213010,phase:1,pass,log,t:none,msg:'QUERY_STRING-count-0-p1',logdata:'%{QUERY_STRING}'"
+SecRule &QUERY_STRING "@eq 2" "id:213012,phase:1,pass,log,t:none,msg:'QUERY_STRING-count-2-p1',logdata:'%{QUERY_STRING}'"
+SecRule QUERY_STRING "@rx ^.*$" "id:223010,phase:1,pass,log,t:none,msg:'QUERY_STRING-value-p1',logdata:'%{QUERY_STRING}'"
+SecRule &QUERY_STRING "@eq 1" "id:213021,phase:2,pass,log,t:none,msg:'QUERY_STRING-count-1-p2',logdata:'%{QUERY_STRING}'"
+SecRule &QUERY_STRING "@eq 0" "id:213020,phase:2,pass,log,t:none,msg:'QUERY_STRING-count-0-p2',logdata:'%{QUERY_STRING}'"
+SecRule &QUERY_STRING "@eq 2" "id:213022,phase:2,pass,log,t:none,msg:'QUERY_STRING-count-2-p2',logdata:'%{QUERY_STRING}'"
+SecRule QUERY_STRING "@rx ^.*$" "id:223020,phase:2,pass,log,t:none,msg:'QUERY_STRING-value-p2',logdata:'%{QUERY_STRING}'"
+SecRule &QUERY_STRING "@eq 1" "id:213051,phase:5,pass,log,t:none,msg:'QUERY_STRING-count-1-p5',logdata:'%{QUERY_STRING}'"
+SecRule &QUERY_STRING "@eq 0" "id:213050,phase:5,pass,log,t:none,msg:'QUERY_STRING-count-0-p5',logdata:'%{QUERY_STRING}'"
+SecRule &QUERY_STRING "@eq 2" "id:213052,phase:5,pass,log,t:none,msg:'QUERY_STRING-count-2-p5',logdata:'%{QUERY_STRING}'"
+SecRule QUERY_STRING "@rx ^.*$" "id:223050,phase:5,pass,log,t:none,msg:'QUERY_STRING-value-p5',logdata:'%{QUERY_STRING}'"

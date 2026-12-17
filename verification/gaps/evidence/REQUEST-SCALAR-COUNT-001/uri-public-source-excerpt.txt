@@ -1,0 +1,38 @@
+ * @name    processURI
+ * @brief   Perform the analysis on the URI and all the query string variables.
+ *
+ * This method should be called at very beginning of a request process, it is
+ * expected to be executed prior to the virtual host resolution, when the
+ * connection arrives on the server.
+ *
+ * @note There is no direct connection between this function and any phase of
+ *       the SecLanguage's phases. It is something that may occur between the
+ *       SecLanguage phase 1 and 2.
+ * @note Remember to check for a possible intervention.
+ *
+ * @param transaction ModSecurity transaction.
+ * @param uri   Uri.
+ * @param method   Method (GET, POST, PUT).
+ * @param http_version   Http version (1.0, 1.1, 2.0).
+ *
+ * @returns If the operation was successful or not.
+ * @retval true Operation was successful.
+ * @retval false Operation failed.
+ *
+ */
+int Transaction::processURI(const char *uri, const char *method,
+    const char *http_version) {
+
+    ms_dbg(4, "Starting phase URI. (SecRules 0 + 1/2)");
+
+    m_httpVersion = http_version;
+    m_uri = uri;
+    std::string uri_s(uri);
+
+    // any uri-fragment that was received should only be retained in
+    // - m_uri
+    // - m_variableRequestURIRaw
+    // - m_variableRequestLine
+    size_t pos_raw_fragment = uri_s.find("#");
+    if (pos_raw_fragment != std::string::npos) {
+        uri_s = uri_s.substr(0, pos_raw_fragment);

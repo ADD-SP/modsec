@@ -1,0 +1,13 @@
+SecRuleEngine On
+SecRule &REQUEST_URI "@eq 1" "id:211011,phase:1,pass,log,t:none,msg:'REQUEST_URI-count-1-p1',logdata:'%{REQUEST_URI}'"
+SecRule &REQUEST_URI "@eq 0" "id:211010,phase:1,pass,log,t:none,msg:'REQUEST_URI-count-0-p1',logdata:'%{REQUEST_URI}'"
+SecRule &REQUEST_URI "@eq 2" "id:211012,phase:1,pass,log,t:none,msg:'REQUEST_URI-count-2-p1',logdata:'%{REQUEST_URI}'"
+SecRule REQUEST_URI "@rx ^.*$" "id:221010,phase:1,pass,log,t:none,msg:'REQUEST_URI-value-p1',logdata:'%{REQUEST_URI}'"
+SecRule &REQUEST_URI "@eq 1" "id:211021,phase:2,pass,log,t:none,msg:'REQUEST_URI-count-1-p2',logdata:'%{REQUEST_URI}'"
+SecRule &REQUEST_URI "@eq 0" "id:211020,phase:2,pass,log,t:none,msg:'REQUEST_URI-count-0-p2',logdata:'%{REQUEST_URI}'"
+SecRule &REQUEST_URI "@eq 2" "id:211022,phase:2,pass,log,t:none,msg:'REQUEST_URI-count-2-p2',logdata:'%{REQUEST_URI}'"
+SecRule REQUEST_URI "@rx ^.*$" "id:221020,phase:2,pass,log,t:none,msg:'REQUEST_URI-value-p2',logdata:'%{REQUEST_URI}'"
+SecRule &REQUEST_URI "@eq 1" "id:211051,phase:5,pass,log,t:none,msg:'REQUEST_URI-count-1-p5',logdata:'%{REQUEST_URI}'"
+SecRule &REQUEST_URI "@eq 0" "id:211050,phase:5,pass,log,t:none,msg:'REQUEST_URI-count-0-p5',logdata:'%{REQUEST_URI}'"
+SecRule &REQUEST_URI "@eq 2" "id:211052,phase:5,pass,log,t:none,msg:'REQUEST_URI-count-2-p5',logdata:'%{REQUEST_URI}'"
+SecRule REQUEST_URI "@rx ^.*$" "id:221050,phase:5,pass,log,t:none,msg:'REQUEST_URI-value-p5',logdata:'%{REQUEST_URI}'"

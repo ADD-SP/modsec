@@ -2474,11 +2474,11 @@ impl Engine {
     }
 
     /// Compile ordinary configuration source units in order, composing their
-    /// phase-one `SecDefaultAction` transformation lists. Each unit may contain
-    /// at most one default, restricted to `phase:1,pass,log` and `t:lowercase`,
+    /// phase-indexed `SecDefaultAction` transformation lists. Each unit may contain
+    /// at most one default, restricted to `phase:1..=5,pass,log` and `t:lowercase`,
     /// `t:uppercase`, `t:trim`, or `t:hexEncode`. The listed transformations
-    /// are concatenated in source-unit and declaration order and applied to
-    /// rules without explicit transformations. All other directives and rules
+    /// are concatenated in source-unit and declaration order within their phase
+    /// and applied to rules without explicit transformations. All other directives and rules
     /// are parsed and compiled normally; this is not a general emulation of
     /// repeated native ruleset loading. Includes are not expanded.
     ///
@@ -2499,7 +2499,10 @@ impl Engine {
         units: &[ConfigSource<'_>],
         config: &EngineConfig,
     ) -> Result<RuleSet, SourceError> {
-        let mut transforms = Vec::new();
+        // Defaults are scoped by phase. Merge declarations from distinct
+        // physical units only within their own phase, preserving order.
+        let mut transforms: [Vec<String>; 6] = std::array::from_fn(|_| Vec::new());
+        let mut phases_seen = [false; 6];
         let mut rewritten = Vec::with_capacity(units.len());
         let mut origin = None;
         let mut origin_unit = None;
@@ -2540,8 +2543,7 @@ impl Engine {
                                 source: LoadError::new(index + 1, error.to_string()),
                             }
                         })?;
-                    if default.phase != crate::defaults::Phase::RequestHeaders
-                        || default.disruptive != crate::defaults::DisruptiveAction::Pass
+                    if default.disruptive != crate::defaults::DisruptiveAction::Pass
                         || !default.log
                         || default.audit_log
                         || default.status != 403
@@ -2551,17 +2553,14 @@ impl Engine {
                         || !metadata.setvars.is_empty()
                         || metadata.severity.is_some()
                         || default.transformations.iter().any(|name| {
-                            !matches!(
-                                name.as_str(),
-                                "lowercase" | "uppercase" | "trim" | "hexEncode"
-                            )
+                            crate::transformations::prepare(name, &config.transformations).is_err()
                         })
                     {
                         return Err(SourceError::RuleAt {
                             path: unit.path.clone(),
                             source: LoadError::unsupported(
                                 index + 1,
-                                "composed defaults support only phase:1, pass, log, and lowercase/uppercase/trim/hexEncode transformations",
+                                "composed defaults support pass/log and transformations registered with this loader",
                             ),
                         });
                     }
@@ -2570,7 +2569,8 @@ impl Engine {
                         origin_unit = Some(rewritten.len());
                         origin_line = Some(index);
                     }
-                    transforms.extend(default.transformations);
+                    phases_seen[default.phase as usize] = true;
+                    transforms[default.phase as usize].extend(default.transformations);
                     let record_end = logical_lines
                         .get(logical_index + 1)
                         .map_or(unit.text.len(), |next| next.start_byte());
@@ -2585,19 +2585,27 @@ impl Engine {
             rewritten.push((unit.path.clone(), kept.join("\n")));
         }
         if let Some(path) = origin {
-            let mut default = String::from("SecDefaultAction \"phase:1,pass,log");
-            for transform in transforms {
-                default.push_str(",t:");
-                default.push_str(&transform);
-            }
-            default.push('\"');
+            let defaults: Vec<_> = transforms
+                .iter()
+                .enumerate()
+                .filter(|(phase, _)| phases_seen[*phase])
+                .map(|(phase, ts)| {
+                    let mut default = format!("SecDefaultAction \"phase:{phase},pass,log");
+                    for transform in ts {
+                        default.push_str(",t:");
+                        default.push_str(transform);
+                    }
+                    default.push('\"');
+                    default
+                })
+                .collect();
             if let (Some(unit), Some(line)) = (origin_unit, origin_line) {
                 let physical: Vec<_> = rewritten[unit].1.split('\n').map(str::to_owned).collect();
                 let mut physical = physical;
-                physical[line] = default;
+                physical.splice(line..=line, defaults);
                 rewritten[unit].1 = physical.join("\n");
             } else {
-                rewritten.push((path, default));
+                rewritten.push((path, defaults.join("\n")));
             }
         }
         let sources: Vec<_> = rewritten
@@ -4427,6 +4435,15 @@ pub enum MatchReason {
         matched: Vec<u8>,
         expected: Vec<u8>,
     },
+    /// A successful positive literal `@streq` on a keyed request-header
+    /// selector with multiple matching candidates. The candidates retain the
+    /// evaluator's observed name/value facts in collection order; they do not
+    /// identify physical offsets or a unique occurrence. A single matching
+    /// candidate continues to use [`MatchReason::RequestHeaderEquals`].
+    RequestHeaderEqualsMultiple {
+        candidates: Vec<RequestHeaderMatchCandidate>,
+        expected: Vec<u8>,
+    },
     /// A successful method string comparison, retaining its subject identity,
     /// original and transformed bytes, operator spelling, and literal operand.
     RequestMethodMatch {
@@ -4436,6 +4453,16 @@ pub enum MatchReason {
         operator: String,
         operand: Vec<u8>,
     },
+}
+
+/// One observed successful keyed request-header candidate for an ambiguous
+/// literal equality explanation. This is not a physical occurrence ID.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RequestHeaderMatchCandidate {
+    /// Selected variable identity reported by the evaluator.
+    pub matched_name: Vec<u8>,
+    /// Compared field value bytes.
+    pub matched: Vec<u8>,
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
@@ -5389,6 +5416,36 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// The returned slice is borrowed from this transaction.
     pub fn tx_get(&self, name: &str) -> Result<Option<&[u8]>, state::StateError> {
         self.state.get(name)
+    }
+
+    /// Remove a transaction-local TX label and return its former bytes, if any.
+    ///
+    /// The name accepts the same `TX.name` or bare `name` forms as [`Self::tx_get`]
+    /// and is normalized case-insensitively. `Some(Vec::new())` means an assigned
+    /// empty value was removed; `None` means the label was absent. The change is
+    /// immediately visible to subsequent rule phases and [`Self::readback`], but
+    /// does not execute a phase or synthesize a rule-originated observer event.
+    /// This operates only on this transaction's local TX labels, not persistent
+    /// collections or other request data.
+    ///
+    /// # Errors
+    /// Returns the same typed name-validation errors as [`Self::tx_set`]. Invalid
+    /// names are rejected without changing transaction state.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.tx_set("Fruit", b"apple")?;
+    /// assert_eq!(tx.tx_remove("TX.fruit")?.as_deref(), Some(b"apple".as_slice()));
+    /// assert_eq!(tx.tx_get("fruit")?, None);
+    /// assert_eq!(tx.tx_remove("fruit")?, None);
+    /// tx.tx_set("fruit", b"")?;
+    /// assert_eq!(tx.tx_remove("fruit")?, Some(Vec::new()));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn tx_remove(&mut self, name: &str) -> Result<Option<Vec<u8>>, state::StateError> {
+        self.state.remove(name)
     }
 
     /// Read one explicitly selected effective transaction variable without

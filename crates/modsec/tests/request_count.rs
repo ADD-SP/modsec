@@ -125,6 +125,44 @@ fn named_argument_count_exclusions_reject_mixed_or_empty_targets() {
     }
 }
 
+#[test]
+fn scalar_request_counts_are_single_values_across_phases_and_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule &REQUEST_METHOD \"@eq 1\" \"id:201001,phase:1,pass,log,msg:'method-one',logdata:'%{REQUEST_METHOD}'\"\n",
+        "SecRule &REQUEST_URI \"@eq 1\" \"id:201003,phase:2,pass,log,msg:'uri-one',logdata:'%{REQUEST_URI}'\"\n",
+        "SecRule &REQUEST_URI_RAW \"@eq 1\" \"id:201004,phase:2,pass,log,msg:'raw-uri-one',logdata:'%{REQUEST_URI_RAW}'\"\n",
+        "SecRule &QUERY_STRING \"@eq 1\" \"id:201005,phase:2,pass,log,msg:'query-one',logdata:'%{QUERY_STRING}'\"\n",
+        "SecRule &REQUEST_METHOD \"@eq 2\" \"id:201006,phase:1,pass,log,msg:'wrong-count'\"\n",
+    )).unwrap();
+    for (method, uri) in [
+        ("HEAD", "/library?edition=4"),
+        ("OPTIONS", "/library"),
+        ("GET", "/library?"),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+        assert!(ids.contains(&201001), "{method} {uri}: {ids:?}");
+        assert!(ids.contains(&201003), "{method} {uri}: {ids:?}");
+        assert!(ids.contains(&201004), "{method} {uri}: {ids:?}");
+        assert!(ids.contains(&201005), "{method} {uri}: {ids:?}");
+        assert!(!ids.contains(&201006));
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("method-one"));
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(method));
+    }
+    for malformed in ["&REQUEST_METHOD:foo", "&QUERY_STRING.foo"] {
+        assert!(
+            Engine
+                .load(&format!(
+                    "SecRuleEngine On\nSecRule {malformed} \"@eq 1\" \"id:201007,phase:1,pass\"\n"
+                ))
+                .is_err()
+        );
+    }
+}
+
 fn run(rule: &str, request: Request<'_>) -> Outcome {
     Engine
         .load(&format!("SecRuleEngine On\n{rule}\n"))

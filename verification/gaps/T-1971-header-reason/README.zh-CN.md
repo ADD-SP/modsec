@@ -26,7 +26,7 @@ RUSTFLAGS='-D warnings' cargo run --quiet --offline --manifest-path /tmp/t1971/C
 
 上面的原始小型复现保持不变。另有一次全新容器中的公开客户端测量作为补充；全部源码、双方共用的物理规则/输入夹具、命令、版本、有序原始 stdout/stderr、规范化器、产品锁文件、来源核验和 SHA-256 清单均保存在 `matrix/`。完整范围、限制和逐项命令记录见 [`matrix/REPORT.md`](matrix/REPORT.md)；在兼容工作区可运行 `bash matrix/reproduce.sh` 复现。测量使用报告中记录的准确产品端点，双方客户端均从所含源码编译，未修改产品检出。
 
-矩阵涵盖正例、未匹配、键名大小写变化、空字段和重复字段（包括唯一匹配与歧义匹配）、缺失请求头、no-log、多阶段记录、新事务顺序和重复 phase-five 控制；另比较有限的转换、否定、contains 及不支持/加载错误案例。重复字段匹配有歧义时，原生保留了解释，Rust 按设计不猜测并返回无解释。no-log/缺失案例没有可寻址的逐消息原因；拒绝加载后没有事务。错误仅来自自然拒绝的输入（未强制制造运行时故障）。Rust 运行时 stderr 仍为空。原生数值引用按原样保存，不映射为虚构的 Rust 跨度。这仍是有限的合成公开观测，不代表一般引擎兼容性，也不声称 phase-five finalization 等价。
+矩阵涵盖正例、未匹配、键名大小写变化、空字段和重复字段（包括唯一匹配与歧义匹配）、缺失请求头、no-log、多阶段记录、新事务顺序和重复 phase-five 控制；另比较有限的转换、否定、contains 及不支持/加载错误案例。原始矩阵记录了当时 Rust 对歧义重复字段的行为。修复新增 `RequestHeaderEqualsMultiple`，按观察顺序保留 evaluator 的匹配名称/值候选及字面操作数，不分配物理 occurrence ID，也不选择某个 occurrence。修复后的精确配对反例及原始记录见 [`matrix/repeated-ambiguous/`](matrix/repeated-ambiguous/REPORT.md)。no-log/缺失案例没有可寻址的逐消息原因；拒绝加载后没有事务。错误仅来自自然拒绝的输入（未强制制造运行时故障）。Rust 运行时 stderr 仍为空。原生数值引用按原样保存，不映射为虚构的 Rust 跨度。这仍是有限的合成公开观测，不代表一般引擎兼容性，也不声称 phase-five finalization 等价。
 
 ## §6.4 受影响对象审计
 
