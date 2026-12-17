@@ -391,6 +391,7 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        let mut query_round_captures = Vec::new();
         for (
             member_position,
             (condition, member_transformations, member_multi_match, member_actions),
@@ -421,6 +422,7 @@ pub(super) fn request_headers(
             // candidates. Keep all of them as chain-link state; `matched` below
             // intentionally remains the first context for MATCHED_VAR/captures.
             let mut leaf_matched_contexts = Vec::new();
+            let mut leaf_query_captures = Vec::new();
             let (leaf_matches, leaf_matched) = match condition {
                 // `conditions` recursively flattens groups, so reaching this arm
                 // would indicate a malformed recursive traversal.
@@ -1065,6 +1067,7 @@ pub(super) fn request_headers(
                                         .into_owned(),
                                     ]
                                 };
+                                let mut previous_candidate: Option<&[u8]> = None;
                                 for candidate in &candidates {
                                     let matched = match operator {
                                         MethodOperator::Custom(op) => op
@@ -1271,9 +1274,23 @@ pub(super) fn request_headers(
                                         }
                                     }
                                     if effective_match {
-                                        leaf_matched_contexts
-                                            .push((candidate.to_vec(), matched_name));
+                                        let retain_round = !multi_match
+                                            || !selector.eq_ignore_ascii_case("ARGS_GET")
+                                                && !selector.split_once(':').is_some_and(
+                                                    |(family, key)| {
+                                                        family.eq_ignore_ascii_case("ARGS_GET")
+                                                            && !key.is_empty()
+                                                    },
+                                                )
+                                            || previous_candidate != Some(candidate.as_slice());
+                                        if retain_round {
+                                            leaf_matched_contexts
+                                                .push((candidate.to_vec(), matched_name));
+                                            leaf_query_captures
+                                                .push((captures.clone(), capture_subject.clone()));
+                                        }
                                     }
+                                    previous_candidate = Some(candidate);
                                     // ModSecurity applies regex negation to each candidate
                                     // before reducing a collection with OR.
                                     if !matches!(operator, MethodOperator::Phrase(_)) {
@@ -1929,6 +1946,7 @@ pub(super) fn request_headers(
                 }
             } else {
                 matched_values.extend(leaf_matched_contexts.iter().cloned());
+                query_round_captures.extend(leaf_query_captures);
             }
             // Each successful chain member advances the singular match context. A later MATCHED_VAR(_NAME) condition therefore tests the immediately preceding successful member, not the starter.
             if leaf_matched.is_some() {
@@ -2440,6 +2458,19 @@ pub(super) fn request_headers(
             // matched rule's setvar actions run, independent of source ordering.
             // Publish them at the action-scheduling boundary, before any action
             // can expand a TX macro.
+            if execute_count_rounds
+                && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
+                if selectors.iter().all(|selector| {
+                    selector.eq_ignore_ascii_case("ARGS_GET")
+                        || selector.split_once(':').is_some_and(|(family, key)| {
+                            family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                        })
+                }))
+                && let Some((round_captures, round_subject)) = query_round_captures.get(round_index)
+            {
+                captures = round_captures.clone();
+                capture_subject = round_subject.clone();
+            }
             if rule
                 .actions
                 .iter()
