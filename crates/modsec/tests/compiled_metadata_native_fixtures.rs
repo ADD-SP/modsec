@@ -228,9 +228,29 @@ fn ordinary_severity_labels_are_retained_and_projected_from_secaction_and_secrul
             assert_eq!(message.severity, Some(expected));
         }
     }
-    for bad in ["8.0", "fruit"] {
-        let config = format!("SecAction \"id:184799,phase:1,pass,severity:{bad}\"\n");
-        assert!(Engine.load(&config).is_err(), "{bad}");
+    for bad in ["-1", "8.0", "fruit"] {
+        let action = format!("SecAction \"id:184799,phase:1,pass,severity:{bad}\"\n");
+        let rule = format!(
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:184798,phase:1,pass,severity:{bad}\"\n"
+        );
+        assert!(Engine.load(&action).is_err(), "SecAction {bad}");
+        assert!(Engine.load(&rule).is_err(), "SecRule {bad}");
+    }
+    for (id, directive, severity) in [
+        (
+            184796,
+            "SecAction \"id:184796,phase:1,pass,severity:8\"\n",
+            8,
+        ),
+        (
+            184797,
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:184797,phase:1,pass,severity:8\"\n",
+            8,
+        ),
+    ] {
+        let rules = Engine.load(directive).unwrap();
+        let label = label(&rules, id);
+        assert_eq!(label.severity, Some(&Severity::Numeric(severity)));
     }
 }
 
