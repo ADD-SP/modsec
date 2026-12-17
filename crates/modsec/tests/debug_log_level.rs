@@ -136,6 +136,14 @@ fn level_five_reports_only_the_effective_disabled_audit_engine_once_per_transact
     let output = fs::read_to_string(&path).unwrap();
     assert_eq!(output.matches("Audit log engine was not set.").count(), 1);
 
+    // Deduplication belongs to a transaction, not the shared sink or ruleset.
+    let mut fresh_transaction = rules.transaction(Request::new("POST"));
+    fresh_transaction.process_request_headers().unwrap();
+    fresh_transaction.process_logging().unwrap();
+    fresh_transaction.process_logging().unwrap();
+    let output = fs::read_to_string(&path).unwrap();
+    assert_eq!(output.matches("Audit log engine was not set.").count(), 2);
+
     let enabled_path = directory.join("enabled.log");
     let enabled = Engine
         .load(&format!(
