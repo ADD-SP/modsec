@@ -38,7 +38,8 @@ def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
         fixture = Path(tmp) / "immutable-fruit.input"
         # The immutable source is the declared case list, not a detached marker.
         source_bytes = json.dumps([
-            {"type": "tfn", "name": name, "input": value.decode("ascii"), "output": wanted.decode("ascii")}
+            ({"type": "tfn", "name": name, "input": value.decode("ascii")} |
+             ({"output": wanted.decode("ascii")} if wanted is not None else {}))
             for (name, value, _), wanted in zip(CASES, expected)
         ], sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
         fixture.write_bytes(source_bytes)
@@ -47,15 +48,16 @@ def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
             raise ValueError("synthetic source changed before measurement")
         source_path = fixture.relative_to(ROOT).as_posix()
         # Create and verify the immutable source before invoking either producer.
-        native_cases = [{"type": "tfn", "name": n, "input": v.decode("ascii"),
-                         "output": e.decode("ascii")} for (n, v, _), e in zip(CASES, expected)]
+        native_cases = [{"type": "tfn", "name": n, "input": v.decode("ascii")} |
+                        ({"output": e.decode("ascii")} if e is not None else {})
+                        for (n, v, _), e in zip(CASES, expected)]
         # Authenticate the native batch against the captured bytes before it
         # runs; legacy three-field groups carry no producer-side provenance.
         native_rows = runner.replay_cases([("synthetic-fruit", native_cases, "transformations",
                                             digest, list(range(len(native_cases))), source_bytes)], native_invoke)
         for i, ((name, value, _), wanted) in enumerate(zip(CASES, expected)):
-            declared_case = {"type": "tfn", "name": name, "input": value.decode("ascii"),
-                             "output": wanted.decode("ascii")}
+            declared_case = {"type": "tfn", "name": name, "input": value.decode("ascii")} | (
+                {"output": wanted.decode("ascii")} if wanted is not None else {})
             # Bind the actual Rust producer observation to these exact trusted
             # in-memory source bytes and occurrence before invoking it.
             rust = replay_bound_entry(source_bytes, "synthetic-fruit", i,
@@ -81,8 +83,7 @@ def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
             # a detached ledger hex field or assertion is not a measurement.
             wire_actual, wire_error = runner_parse(raw_stdout, rust.get("adapter_returncode"))
             rust_valid = (source_current and rust.get("source_sha256") == digest
-                          and rust.get("source_case") == {"type": "tfn", "name": name,
-                              "input": value.decode("ascii"), "output": wanted.decode("ascii")}
+                          and rust.get("source_case") == declared_case
                           and rust.get("ordinal") == i and rust.get("id") == f"transformations:synthetic-fruit#{i}"
                           and rust.get("category") == "transformations" and rust.get("input_hex") == value.hex()
                           and rust.get("actual_output_hex") is not None and rust.get("adapter_returncode") == 0 and wire_error is None
