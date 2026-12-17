@@ -689,6 +689,7 @@ pub(super) fn request_headers(
                 if !matches!(operator, MethodOperator::Regex { negated: true, .. })
                     && selectors.len() == 1
                     && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
+        let member_count = conditions(&rule.condition).count();
         let mut members = conditions(&rule.condition).enumerate();
         let mut starter_committed = false;
         loop {
@@ -724,9 +725,18 @@ pub(super) fn request_headers(
                 let multi_match = member_multi_match.unwrap_or(rule.multi_match);
                 // Every ordinary named-query member, including the terminal member,
                 // commits successful multiMatch rounds before parent completion.
+                // Extend terminal scheduling only for the ordinary TX/capture
+                // effects handled by this dispatcher; keep other action paths intact.
                 let query_member_rounds = is_chain
                     && member_position > 0
                     && multi_match
+                    && (member_position + 1 < member_count
+                        || member_actions.is_some_and(|(actions, _)| {
+                            actions.iter().all(|action| {
+                                matches!(action, RuleAction::Capture)
+                                    || matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression))
+                            })
+                        }))
                     && matches!(condition,
                         RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
                         if selectors.len() == 1
