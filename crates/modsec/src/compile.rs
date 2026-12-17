@@ -5,6 +5,29 @@ use crate::{
     StringOperator,
 };
 
+fn parse_severity(value: &str, line: usize) -> Result<crate::Severity, LoadError> {
+    let severity = match value.to_ascii_lowercase().as_str() {
+        "emergency" => crate::Severity::Emergency,
+        "alert" => crate::Severity::Alert,
+        "critical" => crate::Severity::Critical,
+        "error" => crate::Severity::Error,
+        "warning" => crate::Severity::Warning,
+        "notice" => crate::Severity::Notice,
+        "info" => crate::Severity::Info,
+        "debug" => crate::Severity::Debug,
+        _ => {
+            let numeric = value
+                .parse::<i32>()
+                .map_err(|_| LoadError::new(line, "invalid severity"))?;
+            if numeric < 0 {
+                return Err(LoadError::new(line, "invalid severity"));
+            }
+            crate::Severity::Numeric(numeric)
+        }
+    };
+    Ok(severity)
+}
+
 /// The native action lexer treats a second equals sign in an ordinary TX
 /// assignment as an action delimiter, including when the value is quoted.
 /// Keep this check scoped to ordinary TX values; equals signs in macros do not
@@ -1078,21 +1101,7 @@ pub(super) fn compile(
                         message = Some(format!("{value}{ending}"));
                     } else if entry.name.eq_ignore_ascii_case("severity") {
                         let value = entry.argument.unwrap_or("");
-                        severity = Some(match value.to_ascii_lowercase().as_str() {
-                            "emergency" => crate::Severity::Emergency,
-                            "alert" => crate::Severity::Alert,
-                            "critical" => crate::Severity::Critical,
-                            "error" => crate::Severity::Error,
-                            "warning" => crate::Severity::Warning,
-                            "notice" => crate::Severity::Notice,
-                            "info" => crate::Severity::Info,
-                            "debug" => crate::Severity::Debug,
-                            _ => crate::Severity::Numeric(
-                                value
-                                    .parse()
-                                    .map_err(|_| LoadError::new(line, "invalid severity"))?,
-                            ),
-                        });
+                        severity = Some(parse_severity(value, line)?);
                     } else if entry.name.eq_ignore_ascii_case("logdata") {
                         let value = entry.argument.unwrap_or("").trim_matches(['\'', '"']);
                         if value.is_empty() {
@@ -1298,20 +1307,7 @@ pub(super) fn compile(
                         let v = argument
                             .filter(|v| !v.is_empty())
                             .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
-                        severity = Some(match v.to_ascii_lowercase().as_str() {
-                            "emergency" => crate::Severity::Emergency,
-                            "alert" => crate::Severity::Alert,
-                            "critical" => crate::Severity::Critical,
-                            "error" => crate::Severity::Error,
-                            "warning" => crate::Severity::Warning,
-                            "notice" => crate::Severity::Notice,
-                            "info" => crate::Severity::Info,
-                            "debug" => crate::Severity::Debug,
-                            _ => crate::Severity::Numeric(
-                                v.parse::<i32>()
-                                    .map_err(|_| LoadError::new(line, "invalid severity"))?,
-                            ),
-                        });
+                        severity = Some(parse_severity(v, line)?);
                     } else if action.eq_ignore_ascii_case("accuracy")
                         || action.eq_ignore_ascii_case("maturity")
                     {
@@ -2194,20 +2190,7 @@ pub(super) fn compile(
                         let v = value
                             .filter(|v| !v.is_empty())
                             .ok_or_else(|| LoadError::new(line, "severity requires a value"))?;
-                        severity = Some(match v.to_ascii_lowercase().as_str() {
-                            "emergency" => crate::Severity::Emergency,
-                            "alert" => crate::Severity::Alert,
-                            "critical" => crate::Severity::Critical,
-                            "error" => crate::Severity::Error,
-                            "warning" => crate::Severity::Warning,
-                            "notice" => crate::Severity::Notice,
-                            "info" => crate::Severity::Info,
-                            "debug" => crate::Severity::Debug,
-                            _ => crate::Severity::Numeric(
-                                v.parse::<i32>()
-                                    .map_err(|_| LoadError::new(line, "invalid severity"))?,
-                            ),
-                        });
+                        severity = Some(parse_severity(v, line)?);
                     } else if action.eq_ignore_ascii_case("accuracy")
                         || action.eq_ignore_ascii_case("maturity")
                     {

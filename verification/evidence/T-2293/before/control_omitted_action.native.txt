@@ -1,0 +1,7 @@
+load|ok
+tx|GET|uri=1|headers=1|body=1
+message|0|229301|1|0|apple|pear
+tx|POST|uri=1|headers=1|body=1
+message|0|229301|1|0|apple|pear
+tx|GET|uri=1|headers=1|body=1
+message|0|229301|1|0|apple|pear

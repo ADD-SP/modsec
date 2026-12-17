@@ -1,0 +1,370 @@
+LOAD	minimal	accepted
+CASE	minimal	public-minimal	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	public-minimal	426611	guava-minimal				
+MESSAGE	minimal	public-minimal	426612	guava-total	2			
+CASE	minimal	both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	both	426611	guava-minimal				
+MESSAGE	minimal	both	426612	guava-total	2			
+CASE	minimal	original	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	original	426611	guava-minimal				
+MESSAGE	minimal	original	426612	guava-total	1			
+CASE	minimal	query	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	query	426611	guava-minimal				
+MESSAGE	minimal	query	426612	guava-total	2			
+CASE	minimal	form	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	form	426611	guava-minimal				
+MESSAGE	minimal	form	426612	guava-total	1			
+CASE	minimal	neither	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	neither	426611	guava-minimal				
+MESSAGE	minimal	neither	426612	guava-total	1			
+CASE	minimal	query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	query-dupe	426611	guava-minimal				
+MESSAGE	minimal	query-dupe	426612	guava-total	3			
+CASE	minimal	query-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	query-reverse	426611	guava-minimal				
+MESSAGE	minimal	query-reverse	426612	guava-total	3			
+CASE	minimal	form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	form-dupe	426611	guava-minimal				
+MESSAGE	minimal	form-dupe	426612	guava-total	1			
+CASE	minimal	form-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	form-reverse	426611	guava-minimal				
+MESSAGE	minimal	form-reverse	426612	guava-total	1			
+CASE	minimal	wrong-source	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	wrong-source	426611	guava-minimal				
+MESSAGE	minimal	wrong-source	426612	guava-total	1			
+CASE	minimal	fresh-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	fresh-negative	426611	guava-minimal				
+MESSAGE	minimal	fresh-negative	426612	guava-total	1			
+CASE	minimal	changed-both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	changed-both	426611	guava-minimal				
+MESSAGE	minimal	changed-both	426612	guava-total	1			
+CASE	minimal	changed-query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	changed-query-dupe	426611	guava-minimal				
+MESSAGE	minimal	changed-query-dupe	426612	guava-total	1			
+CASE	minimal	changed-form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	changed-form-dupe	426611	guava-minimal				
+MESSAGE	minimal	changed-form-dupe	426612	guava-total	1			
+CASE	minimal	changed-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	minimal	changed-negative	426611	guava-minimal				
+MESSAGE	minimal	changed-negative	426612	guava-total	1			
+LOAD	ordinary	accepted
+CASE	ordinary	public-minimal	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	ordinary	public-minimal	427611	guava-ledger	ARGS_GET:vine=guava|ARGS_GET:vine|guava	fruit-v1	9	fruit-tag
+MESSAGE	ordinary	public-minimal	427612	fruit-total-p2	1|ARGS_GET:vine/guava			
+MESSAGE	ordinary	public-minimal	427614	fruit-total-p4	1|ARGS_GET:vine/guava			
+CASE	ordinary	both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	ordinary	both	427611	guava-ledger	ARGS_POST:crate=guava|TX:fruit|guava	fruit-v1	9	fruit-tag
+MESSAGE	ordinary	both	427612	fruit-total-p2	3|ARGS_POST:crate/guava			
+MESSAGE	ordinary	both	427614	fruit-total-p4	3|ARGS_POST:crate/guava			
+CASE	ordinary	original	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	ordinary	original	427611	guava-ledger	TX:fruit=guava|TX:fruit|guava	fruit-v1	9	fruit-tag
+MESSAGE	ordinary	original	427612	fruit-total-p2	1|TX:fruit/guava			
+MESSAGE	ordinary	original	427614	fruit-total-p4	1|TX:fruit/guava			
+CASE	ordinary	query	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	ordinary	query	427611	guava-ledger	ARGS_GET:vine=guava|ARGS_GET:vine|guava	fruit-v1	9	fruit-tag
+MESSAGE	ordinary	query	427612	fruit-total-p2	1|ARGS_GET:vine/guava			
+MESSAGE	ordinary	query	427614	fruit-total-p4	1|ARGS_GET:vine/guava			
+CASE	ordinary	form	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	ordinary	form	427611	guava-ledger	ARGS_POST:crate=guava|ARGS_POST:crate|guava	fruit-v1	9	fruit-tag
+MESSAGE	ordinary	form	427612	fruit-total-p2	1|ARGS_POST:crate/guava			
+MESSAGE	ordinary	form	427614	fruit-total-p4	1|ARGS_POST:crate/guava			
+CASE	ordinary	neither	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	ordinary	neither	427612	fruit-total-p2	0|none			
+MESSAGE	ordinary	neither	427614	fruit-total-p4	0|none			
+CASE	ordinary	query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	ordinary	query-dupe	427611	guava-ledger	ARGS_GET:vine=guava|ARGS_GET:vine|guava	fruit-v1	9	fruit-tag
+MESSAGE	ordinary	query-dupe	427612	fruit-total-p2	2|ARGS_GET:vine/guava			
+MESSAGE	ordinary	query-dupe	427614	fruit-total-p4	2|ARGS_GET:vine/guava			
+CASE	ordinary	query-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	ordinary	query-reverse	427611	guava-ledger	ARGS_GET:vine=guava|ARGS_GET:vine|guava	fruit-v1	9	fruit-tag
+MESSAGE	ordinary	query-reverse	427612	fruit-total-p2	2|ARGS_GET:vine/guava			
+MESSAGE	ordinary	query-reverse	427614	fruit-total-p4	2|ARGS_GET:vine/guava			
+CASE	ordinary	form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	ordinary	form-dupe	427611	guava-ledger	ARGS_POST:crate=guava|ARGS_POST:crate|guava	fruit-v1	9	fruit-tag
+MESSAGE	ordinary	form-dupe	427612	fruit-total-p2	2|ARGS_POST:crate/guava			
+MESSAGE	ordinary	form-dupe	427614	fruit-total-p4	2|ARGS_POST:crate/guava			
+CASE	ordinary	form-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	ordinary	form-reverse	427611	guava-ledger	ARGS_POST:crate=guava|ARGS_POST:crate|guava	fruit-v1	9	fruit-tag
+MESSAGE	ordinary	form-reverse	427612	fruit-total-p2	2|ARGS_POST:crate/guava			
+MESSAGE	ordinary	form-reverse	427614	fruit-total-p4	2|ARGS_POST:crate/guava			
+CASE	ordinary	wrong-source	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	ordinary	wrong-source	427612	fruit-total-p2	0|none			
+MESSAGE	ordinary	wrong-source	427614	fruit-total-p4	0|none			
+CASE	ordinary	fresh-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	ordinary	fresh-negative	427612	fruit-total-p2	0|none			
+MESSAGE	ordinary	fresh-negative	427614	fruit-total-p4	0|none			
+CASE	ordinary	changed-both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	ordinary	changed-both	427612	fruit-total-p2	0|none			
+MESSAGE	ordinary	changed-both	427614	fruit-total-p4	0|none			
+CASE	ordinary	changed-query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	ordinary	changed-query-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	ordinary	changed-query-dupe	427614	fruit-total-p4	0|none			
+CASE	ordinary	changed-form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	ordinary	changed-form-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	ordinary	changed-form-dupe	427614	fruit-total-p4	0|none			
+CASE	ordinary	changed-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	ordinary	changed-negative	427612	fruit-total-p2	0|none			
+MESSAGE	ordinary	changed-negative	427614	fruit-total-p4	0|none			
+LOAD	query	accepted
+CASE	query	public-minimal	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	query	public-minimal	427611	guava-ledger	ARGS_GET:vine=guava|ARGS_GET:vine|guava	fruit-v1	9	fruit-tag
+MESSAGE	query	public-minimal	427612	fruit-total-p2	1|ARGS_GET:vine/guava			
+MESSAGE	query	public-minimal	427614	fruit-total-p4	1|ARGS_GET:vine/guava			
+CASE	query	both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	query	both	427611	guava-ledger	ARGS_GET:vine=guava|TX:fruit|guava	fruit-v1	9	fruit-tag
+MESSAGE	query	both	427612	fruit-total-p2	2|ARGS_GET:vine/guava			
+MESSAGE	query	both	427614	fruit-total-p4	2|ARGS_GET:vine/guava			
+CASE	query	original	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	query	original	427611	guava-ledger	TX:fruit=guava|TX:fruit|guava	fruit-v1	9	fruit-tag
+MESSAGE	query	original	427612	fruit-total-p2	1|TX:fruit/guava			
+MESSAGE	query	original	427614	fruit-total-p4	1|TX:fruit/guava			
+CASE	query	query	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	query	query	427611	guava-ledger	ARGS_GET:vine=guava|ARGS_GET:vine|guava	fruit-v1	9	fruit-tag
+MESSAGE	query	query	427612	fruit-total-p2	1|ARGS_GET:vine/guava			
+MESSAGE	query	query	427614	fruit-total-p4	1|ARGS_GET:vine/guava			
+CASE	query	form	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	query	form	427612	fruit-total-p2	0|none			
+MESSAGE	query	form	427614	fruit-total-p4	0|none			
+CASE	query	neither	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	query	neither	427612	fruit-total-p2	0|none			
+MESSAGE	query	neither	427614	fruit-total-p4	0|none			
+CASE	query	query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	query	query-dupe	427611	guava-ledger	ARGS_GET:vine=guava|ARGS_GET:vine|guava	fruit-v1	9	fruit-tag
+MESSAGE	query	query-dupe	427612	fruit-total-p2	2|ARGS_GET:vine/guava			
+MESSAGE	query	query-dupe	427614	fruit-total-p4	2|ARGS_GET:vine/guava			
+CASE	query	query-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	query	query-reverse	427611	guava-ledger	ARGS_GET:vine=guava|ARGS_GET:vine|guava	fruit-v1	9	fruit-tag
+MESSAGE	query	query-reverse	427612	fruit-total-p2	2|ARGS_GET:vine/guava			
+MESSAGE	query	query-reverse	427614	fruit-total-p4	2|ARGS_GET:vine/guava			
+CASE	query	form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	query	form-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	query	form-dupe	427614	fruit-total-p4	0|none			
+CASE	query	form-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	query	form-reverse	427612	fruit-total-p2	0|none			
+MESSAGE	query	form-reverse	427614	fruit-total-p4	0|none			
+CASE	query	wrong-source	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	query	wrong-source	427612	fruit-total-p2	0|none			
+MESSAGE	query	wrong-source	427614	fruit-total-p4	0|none			
+CASE	query	fresh-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	query	fresh-negative	427612	fruit-total-p2	0|none			
+MESSAGE	query	fresh-negative	427614	fruit-total-p4	0|none			
+CASE	query	changed-both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	query	changed-both	427612	fruit-total-p2	0|none			
+MESSAGE	query	changed-both	427614	fruit-total-p4	0|none			
+CASE	query	changed-query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	query	changed-query-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	query	changed-query-dupe	427614	fruit-total-p4	0|none			
+CASE	query	changed-form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	query	changed-form-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	query	changed-form-dupe	427614	fruit-total-p4	0|none			
+CASE	query	changed-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	query	changed-negative	427612	fruit-total-p2	0|none			
+MESSAGE	query	changed-negative	427614	fruit-total-p4	0|none			
+LOAD	form	accepted
+CASE	form	public-minimal	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	form	public-minimal	427612	fruit-total-p2	0|none			
+MESSAGE	form	public-minimal	427614	fruit-total-p4	0|none			
+CASE	form	both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	form	both	427611	guava-ledger	ARGS_POST:crate=guava|TX:fruit|guava	fruit-v1	9	fruit-tag
+MESSAGE	form	both	427612	fruit-total-p2	2|ARGS_POST:crate/guava			
+MESSAGE	form	both	427614	fruit-total-p4	2|ARGS_POST:crate/guava			
+CASE	form	original	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	form	original	427611	guava-ledger	TX:fruit=guava|TX:fruit|guava	fruit-v1	9	fruit-tag
+MESSAGE	form	original	427612	fruit-total-p2	1|TX:fruit/guava			
+MESSAGE	form	original	427614	fruit-total-p4	1|TX:fruit/guava			
+CASE	form	query	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	form	query	427612	fruit-total-p2	0|none			
+MESSAGE	form	query	427614	fruit-total-p4	0|none			
+CASE	form	form	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	form	form	427611	guava-ledger	ARGS_POST:crate=guava|ARGS_POST:crate|guava	fruit-v1	9	fruit-tag
+MESSAGE	form	form	427612	fruit-total-p2	1|ARGS_POST:crate/guava			
+MESSAGE	form	form	427614	fruit-total-p4	1|ARGS_POST:crate/guava			
+CASE	form	neither	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	form	neither	427612	fruit-total-p2	0|none			
+MESSAGE	form	neither	427614	fruit-total-p4	0|none			
+CASE	form	query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	form	query-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	form	query-dupe	427614	fruit-total-p4	0|none			
+CASE	form	query-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	form	query-reverse	427612	fruit-total-p2	0|none			
+MESSAGE	form	query-reverse	427614	fruit-total-p4	0|none			
+CASE	form	form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	form	form-dupe	427611	guava-ledger	ARGS_POST:crate=guava|ARGS_POST:crate|guava	fruit-v1	9	fruit-tag
+MESSAGE	form	form-dupe	427612	fruit-total-p2	2|ARGS_POST:crate/guava			
+MESSAGE	form	form-dupe	427614	fruit-total-p4	2|ARGS_POST:crate/guava			
+CASE	form	form-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	form	form-reverse	427611	guava-ledger	ARGS_POST:crate=guava|ARGS_POST:crate|guava	fruit-v1	9	fruit-tag
+MESSAGE	form	form-reverse	427612	fruit-total-p2	2|ARGS_POST:crate/guava			
+MESSAGE	form	form-reverse	427614	fruit-total-p4	2|ARGS_POST:crate/guava			
+CASE	form	wrong-source	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	form	wrong-source	427612	fruit-total-p2	0|none			
+MESSAGE	form	wrong-source	427614	fruit-total-p4	0|none			
+CASE	form	fresh-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	form	fresh-negative	427612	fruit-total-p2	0|none			
+MESSAGE	form	fresh-negative	427614	fruit-total-p4	0|none			
+CASE	form	changed-both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	form	changed-both	427612	fruit-total-p2	0|none			
+MESSAGE	form	changed-both	427614	fruit-total-p4	0|none			
+CASE	form	changed-query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	form	changed-query-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	form	changed-query-dupe	427614	fruit-total-p4	0|none			
+CASE	form	changed-form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	form	changed-form-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	form	changed-form-dupe	427614	fruit-total-p4	0|none			
+CASE	form	changed-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	form	changed-negative	427612	fruit-total-p2	0|none			
+MESSAGE	form	changed-negative	427614	fruit-total-p4	0|none			
+LOAD	no-update	accepted
+CASE	no-update	public-minimal	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	public-minimal	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	public-minimal	427614	fruit-total-p4	0|none			
+CASE	no-update	both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	no-update	both	427611	guava-ledger	TX:fruit=guava|TX:fruit|guava	fruit-v1	9	fruit-tag
+MESSAGE	no-update	both	427612	fruit-total-p2	1|TX:fruit/guava			
+MESSAGE	no-update	both	427614	fruit-total-p4	1|TX:fruit/guava			
+CASE	no-update	original	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	no-update	original	427611	guava-ledger	TX:fruit=guava|TX:fruit|guava	fruit-v1	9	fruit-tag
+MESSAGE	no-update	original	427612	fruit-total-p2	1|TX:fruit/guava			
+MESSAGE	no-update	original	427614	fruit-total-p4	1|TX:fruit/guava			
+CASE	no-update	query	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	query	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	query	427614	fruit-total-p4	0|none			
+CASE	no-update	form	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	form	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	form	427614	fruit-total-p4	0|none			
+CASE	no-update	neither	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	neither	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	neither	427614	fruit-total-p4	0|none			
+CASE	no-update	query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	query-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	query-dupe	427614	fruit-total-p4	0|none			
+CASE	no-update	query-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	query-reverse	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	query-reverse	427614	fruit-total-p4	0|none			
+CASE	no-update	form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	form-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	form-dupe	427614	fruit-total-p4	0|none			
+CASE	no-update	form-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	form-reverse	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	form-reverse	427614	fruit-total-p4	0|none			
+CASE	no-update	wrong-source	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	wrong-source	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	wrong-source	427614	fruit-total-p4	0|none			
+CASE	no-update	fresh-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	fresh-negative	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	fresh-negative	427614	fruit-total-p4	0|none			
+CASE	no-update	changed-both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	changed-both	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	changed-both	427614	fruit-total-p4	0|none			
+CASE	no-update	changed-query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	changed-query-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	changed-query-dupe	427614	fruit-total-p4	0|none			
+CASE	no-update	changed-form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	changed-form-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	changed-form-dupe	427614	fruit-total-p4	0|none			
+CASE	no-update	changed-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	no-update	changed-negative	427612	fruit-total-p2	0|none			
+MESSAGE	no-update	changed-negative	427614	fruit-total-p4	0|none			
+LOAD	changed	accepted
+CASE	changed	public-minimal	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	public-minimal	427612	fruit-total-p2	0|none			
+MESSAGE	changed	public-minimal	427614	fruit-total-p4	0|none			
+CASE	changed	both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	both	427612	fruit-total-p2	0|none			
+MESSAGE	changed	both	427614	fruit-total-p4	0|none			
+CASE	changed	original	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	original	427612	fruit-total-p2	0|none			
+MESSAGE	changed	original	427614	fruit-total-p4	0|none			
+CASE	changed	query	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	query	427612	fruit-total-p2	0|none			
+MESSAGE	changed	query	427614	fruit-total-p4	0|none			
+CASE	changed	form	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	form	427612	fruit-total-p2	0|none			
+MESSAGE	changed	form	427614	fruit-total-p4	0|none			
+CASE	changed	neither	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	neither	427612	fruit-total-p2	0|none			
+MESSAGE	changed	neither	427614	fruit-total-p4	0|none			
+CASE	changed	query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	query-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	changed	query-dupe	427614	fruit-total-p4	0|none			
+CASE	changed	query-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	query-reverse	427612	fruit-total-p2	0|none			
+MESSAGE	changed	query-reverse	427614	fruit-total-p4	0|none			
+CASE	changed	form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	form-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	changed	form-dupe	427614	fruit-total-p4	0|none			
+CASE	changed	form-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	form-reverse	427612	fruit-total-p2	0|none			
+MESSAGE	changed	form-reverse	427614	fruit-total-p4	0|none			
+CASE	changed	wrong-source	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	wrong-source	427612	fruit-total-p2	0|none			
+MESSAGE	changed	wrong-source	427614	fruit-total-p4	0|none			
+CASE	changed	fresh-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	fresh-negative	427612	fruit-total-p2	0|none			
+MESSAGE	changed	fresh-negative	427614	fruit-total-p4	0|none			
+CASE	changed	changed-both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	changed	changed-both	427611	mango-ledger	ARGS_POST:box=mango|TX:fruit|mango	fruit-v1	9	orchard-tag
+MESSAGE	changed	changed-both	427612	fruit-total-p2	3|ARGS_POST:box/mango			
+MESSAGE	changed	changed-both	427614	fruit-total-p4	3|ARGS_POST:box/mango			
+CASE	changed	changed-query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	changed	changed-query-dupe	427611	mango-ledger	ARGS_GET:branch=mango|ARGS_GET:branch|mango	fruit-v1	9	orchard-tag
+MESSAGE	changed	changed-query-dupe	427612	fruit-total-p2	2|ARGS_GET:branch/mango			
+MESSAGE	changed	changed-query-dupe	427614	fruit-total-p4	2|ARGS_GET:branch/mango			
+CASE	changed	changed-form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	changed	changed-form-dupe	427611	mango-ledger	ARGS_POST:box=mango|ARGS_POST:box|mango	fruit-v1	9	orchard-tag
+MESSAGE	changed	changed-form-dupe	427612	fruit-total-p2	2|ARGS_POST:box/mango			
+MESSAGE	changed	changed-form-dupe	427614	fruit-total-p4	2|ARGS_POST:box/mango			
+CASE	changed	changed-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	changed	changed-negative	427612	fruit-total-p2	0|none			
+MESSAGE	changed	changed-negative	427614	fruit-total-p4	0|none			
+LOAD	absent-message	accepted
+CASE	absent-message	public-minimal	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	public-minimal	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	public-minimal	427614	fruit-total-p4	0|none			
+CASE	absent-message	both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	absent-message	both	427611	guava-ledger	TX:fruit=guava|TX:fruit|guava	fruit-v1	9	fruit-tag
+MESSAGE	absent-message	both	427612	fruit-total-p2	1|TX:fruit/guava			
+MESSAGE	absent-message	both	427614	fruit-total-p4	1|TX:fruit/guava			
+CASE	absent-message	original	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=3
+MESSAGE	absent-message	original	427611	guava-ledger	TX:fruit=guava|TX:fruit|guava	fruit-v1	9	fruit-tag
+MESSAGE	absent-message	original	427612	fruit-total-p2	1|TX:fruit/guava			
+MESSAGE	absent-message	original	427614	fruit-total-p4	1|TX:fruit/guava			
+CASE	absent-message	query	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	query	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	query	427614	fruit-total-p4	0|none			
+CASE	absent-message	form	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	form	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	form	427614	fruit-total-p4	0|none			
+CASE	absent-message	neither	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	neither	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	neither	427614	fruit-total-p4	0|none			
+CASE	absent-message	query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	query-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	query-dupe	427614	fruit-total-p4	0|none			
+CASE	absent-message	query-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	query-reverse	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	query-reverse	427614	fruit-total-p4	0|none			
+CASE	absent-message	form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	form-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	form-dupe	427614	fruit-total-p4	0|none			
+CASE	absent-message	form-reverse	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	form-reverse	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	form-reverse	427614	fruit-total-p4	0|none			
+CASE	absent-message	wrong-source	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	wrong-source	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	wrong-source	427614	fruit-total-p4	0|none			
+CASE	absent-message	fresh-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	fresh-negative	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	fresh-negative	427614	fruit-total-p4	0|none			
+CASE	absent-message	changed-both	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	changed-both	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	changed-both	427614	fruit-total-p4	0|none			
+CASE	absent-message	changed-query-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	changed-query-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	changed-query-dupe	427614	fruit-total-p4	0|none			
+CASE	absent-message	changed-form-dupe	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	changed-form-dupe	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	changed-form-dupe	427614	fruit-total-p4	0|none			
+CASE	absent-message	changed-negative	connection=1	uri=1	p1=1	attach=1	p2=1	p3=1	p4=1	p5=1	count=2
+MESSAGE	absent-message	changed-negative	427612	fruit-total-p2	0|none			
+MESSAGE	absent-message	changed-negative	427614	fruit-total-p4	0|none			

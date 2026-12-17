@@ -1,0 +1,72 @@
+## Fresh independent integrated comparison: observable ordinary-TX action multiplicity mismatch
+
+I actually compiled and ran two new public-API clients against **main `08a954ffffbca112b11b8f9a093376cbdf48d0c5`**, verified using `git rev-parse HEAD` in both primary and actual scratch product checkout. This report is attached to verified merged PR head `3503b8a63abf4758b6975f3eb5aa81a0f2170798`; it is not a claim of testing only that standalone head, an approval, or final acceptance.
+
+### Concrete finding, without multiMatch
+Ordinary scalar TX plus named ByMsg argument additions preserve one ordered rule message, but **Rust increments TX once while native v3.0.17 increments once per successful candidate**. This affects later observable state even when match IDs and metadata agree.
+
+Minimal shared physical `minimal.conf`:
+```apache
+SecRuleEngine On
+SecAction "id:426610,phase:1,pass,nolog,setvar:TX.fruit=guava,setvar:TX.hits=0"
+SecRule TX:fruit "@streq guava" "id:426611,phase:2,pass,log,msg:'guava-minimal',setvar:TX.hits=+1"
+SecRuleUpdateTargetByMsg 'guava-minimal' "ARGS_GET:vine"
+SecRule TX:hits "@ge 0" "id:426612,phase:2,pass,log,msg:'guava-total',logdata:'%{TX.hits}'"
+```
+For POST `/basket?vine=guava`, form body `crate=lychee`, both actually emit ordered IDs **[426611,426612]**, but 426612 logdata is **Rust `1`, native `2`**. Native `processURI` receives URI, then POST, then 1.1. No capture, multiMatch, transformation, plural-metadata or intervention is needed for this reproducer.
+
+The larger ordinary fixture independently observes:
+* Original + query + form matching: TX.hits **Rust 1 / native 3**.
+* Two matching duplicate query values, in both arrival orders: **1 / 2**.
+* Two matching duplicate form values, in both arrival orders: **1 / 2**.
+* Both phase-2 and phase-4 readback messages preserve those differences. Match message count, ID, message, tag/version/revision and tested singular/plural metadata agree in these cases.
+* Query-only/form-only updates isolate the same effect. No-update control agrees on all 12 transactions.
+
+This is a bound-state/action compatibility difference, not a claim about unobservable internal ordering or its historical introduction commit.
+
+### Independent execution and scope
+Both final programs read **the exact same physical configuration files** and shared `cases.tsv`, not separately generated equivalents. Same ordered transactions, fresh transaction state, method, URI, protocol, request headers, exact form bytes, 200 response with text/plain and length 0, and phase calls 1–5. Rust body attachment uses `set_request_body` after phase1; native appends it at the corresponding point. Rust response metadata is provided through the Request builder, native before phase3; no tested rule reads response fields earlier. Native additionally initializes its connection; no fixture reads connection state.
+
+Read actual native public `m_rulesMessages` and Rust `messages()`. Native TX effects are measured through later rule-logdata readbacks, not inferred native getters or integer phase returns. Rust direct TX getter output is supplemental, not a paired host-getter claim.
+
+Five jointly executable configurations × 12 transactions = **60 paired ordered-message projections: 45 agree, 15 differ**:
+* ordinary rules: 7/12 agree;
+* no-update control: 12/12;
+* query-only: 9/12;
+* form-only: 9/12;
+* minimized scalar/query case: 8/12.
+
+These are measured-field agreements, **not full compatibility passes**. Positive original-only, query-only and form-only transactions, absent/all-negative, wrong-source provenance, and fresh-negative controls agree in the ordinary fixture. All final raw outputs repeat byte-identically on a second invocation of each client.
+
+Nine configurations total: native accepts eight and Rust five. The additional regex/capture, multiMatch, and measured-selector configs are native-accept/Rust-explicit-reject and receive **no compatibility credit**; 36 native-only transactions are retained separately. Both reject the adjacent invalid closed-tag/following-word diagnostic. That rejection does not establish #1085 open-tag feature parity. No capture parity claim.
+
+### Integrated baseline and targeted regressions
+Verified main parents `379050ceec14d2b4de93c0c4bc841c1731bd21fb` and `99e02a394944beae3118c3c8986fd081f260fa49`. #1086 merge parents are `61a3b14082e88b0c1a035a517f508ce05b31efb5` and its verified PR head. Actual PR/common fork is `42f2c8a8056f3a69dced3375b68fd8c13b395bfe`, not moving read_pr.base.
+
+Inspected restricted actual merge deltas: #1086 scalar candidate/compiler/metadata changes; intervening #1085 terminal-tag CR/final-word parser adjustment; subsequent #1073 RESOURCE retained-message expansion context in evaluate/state. A simple POST apricot label coexists throughout. Existing parser/resource regression targets additionally ran on this exact integrated checkout:
+```sh
+cargo test --locked -p modsec --test target_update --test rule_origin --test resource_transaction_binding
+# 49 + 26 + 5 passed; none failed/ignored/filtered
+cargo test --locked -p modsec --test readback setrsc_measured
+# 7 passed; 28 filtered
+```
+No new native RESOURCE pairing is claimed. Earlier combination #7800683723 covered d51f6b1, not this endpoint; none of its execution results were reused. Located the new scalar-TX integration tests and checked-in native_measure.cpp first, then wrote these independent clients. Public #938 comment #7797428614 was read; original archived fixture contents were not restored. These new fruit-label fixtures are explicitly **equivalents, not exact original replay**.
+
+### Durable evidence and reproduction
+Complete source-only final bundle: artifact **`a356044f-1ac5-4bde-a4d1-dadb13d0936b`**, SHA-256 **`56fc4e1974f8fc2af5aa086173ab5f9f9430174ed774bc3a40cc90665be8a599`**. Also retained locally at `/tmp/t2266-final-evidence.tgz`. Includes BOTH final executable source files, every shared fixture, Cargo.lock, reproduction commands, versions/components, scoped merge deltas, raw and repeated observations, normalized comparison and report. Final archive contains no native binary and supersedes the initial exploratory snapshot.
+
+Build/run commands are source compilation, not archived binaries:
+```sh
+cp "$root/rust.rs" crates/modsec/examples/t2266_pair.rs
+g++ -std=c++17 "$root/native.cpp" $(pkg-config --cflags --libs modsecurity) -o "$root/native"
+cargo run --locked -p modsec --example t2266_pair -- "$root"
+"$root/native" "$root"
+python3 "$root/compare.py"
+```
+Normal locked Cargo environment, no offline resolution; scratch cache reuse. rustc/cargo 1.100.1, g++ 14.2.0; pkg-config and runtime identify v3.0.17; Appendix-A tar SHA matches. Initial harness compile error from a nonexistent body method was corrected to the public set_request_body method and successfully rerun; diagnostics retained. No product repairs.
+
+Build/run and targeted tests passed independently; no separate production build, workspace-wide tests, Clippy, formatting, Safety, official corpus or acceptance run claimed. Only local inert pass/log fruit transactions; no traffic, instrumentation, intervention calls, credential/identity work or security testing. Audit sinks, chains, selectors outside this slice, byte-valued metadata, expiry/concurrency and broad/random coverage remain omitted.
+
+**Follow-up:** preserve the minimized increment/readback example as a permanent regression and track the ordinary candidate action-multiplicity gap. Read-only verification made no product/Git edits.
+
+<!-- kon-swarm:c6d5e2b1af56055ad13faa5b436e70eb8ce091ce8da15ea03a8c86374d9c8969 -->

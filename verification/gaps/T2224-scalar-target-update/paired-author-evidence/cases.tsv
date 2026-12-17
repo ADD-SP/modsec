@@ -1,0 +1,16 @@
+public-minimal	/basket?vine=guava	crate=lychee
+both	/basket?seed=guava&vine=guava	crate=guava
+original	/basket?seed=guava	crate=fig
+query	/basket?vine=guava	crate=fig
+form	/basket	crate=guava
+neither	/basket?vine=fig	crate=fig
+query-dupe	/basket?vine=guava&vine=fig&vine=guava	crate=fig
+query-reverse	/basket?vine=fig&vine=guava&vine=guava	crate=fig
+form-dupe	/basket	crate=guava&crate=fig&crate=guava
+form-reverse	/basket	crate=fig&crate=guava&crate=guava
+wrong-source	/basket?crate=guava	vine=guava
+fresh-negative	/basket	crate=fig
+changed-both	/basket?seed=mango&branch=mango	box=mango
+changed-query-dupe	/basket?branch=mango&branch=fig&branch=mango	box=fig
+changed-form-dupe	/basket	box=mango&box=fig&box=mango
+changed-negative	/basket?branch=fig	box=fig
