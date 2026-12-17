@@ -1,0 +1,9 @@
+# Participating paired AFTER evidence: exact framing checkpoint
+
+Author-side Designer measurement, not independent review or verification. Product endpoint: `dd9d22ad00c0b477b473c6645d9e5af776f951c9`. The Designer used a clean disposable source checkout, compiling the public Rust client against this exact endpoint with locked dependencies. The preserved installed unmodified v3.0.17 Native observations were reused; Native was not rerun. No implementation files were edited by the Designer and no instrumentation was used.
+
+The corrected B-final framing is confirmed: all five ABZ Serial records match the retained Native bytes, including the three LF bytes before Z. AZ also matches 5/5. AFZ and ABFZ each emit four matching attached-header records; the missing-response-header row returns typed `MissingSectionFacts(F)` on the Rust side and is not counted as a match. Overall whole Serial equality is 18/20; the two errors are not passes. Text outputs are unchanged from endpoint `e0910183734315a7c3348c87c9092e7a48457f65` and are not claimed equal to Native Serial.
+
+The assigned Designer reports retained raw/source/command evidence as artifact `fe02d960-4b4f-4ab5-b27d-bcbad47a6845` (SHA-256 `ba450a978595fd340d27fa0dade740d6d70d4f7b28a4bde9450f56bd8c2bb489`), including `AFTER6.md`. Artifact retrieval was unavailable to this author workspace; report here preserves the delivered summary and artifact reference. Original input source provenance is archive `b45f1d7e-2d1b-459f-8fc4-ab42a99c11a4`; `/tmp` restoration precluded inode continuity claims. The Designer's report says locked client build passed; tests, Clippy, and formatting were not run for this paired measurement.
+
+Scope is finite synthetic ordinary fruit-label input only. This participating-author evidence is not independent verification and does not claim full compatibility.

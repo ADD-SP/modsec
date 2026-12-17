@@ -296,6 +296,34 @@ fn serial_emits_selected_b_and_f_sections_in_finalized_order() {
 }
 
 #[test]
+fn serial_b_final_section_has_native_extra_lf_before_z() {
+    use modsec::Header;
+    let req = [Header {
+        name: b"X-Fruit",
+        value: b"apple",
+    }];
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts ABZ\nSecAuditLogFormat Native\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_protocol(b"HTTP/1.1")
+            .with_headers(&req)
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.serialize_audit_serial(serial_context()).unwrap().unwrap(),
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\n\n\n---fruitbnd---Z--\n\n"
+    );
+}
+
+#[test]
 fn does_not_serialize_request_header_intervention() {
     let rules = Engine
         .load(concat!(
