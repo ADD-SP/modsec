@@ -1,0 +1,17 @@
+# Original execution commands, in order; all returned 0.
+git -C /workspace rev-parse HEAD
+# 751899b14aaaaf97ecc4ef466eca9664d0a6e392, matching get_task.workspace.base
+mkdir -p /tmp/t2079-baseline
+git -C /workspace archive 751899b14aaaaf97ecc4ef466eca9664d0a6e392 | tar -x -C /tmp/t2079-baseline
+python3 /tmp/t2079-before/generate.py
+cp /tmp/t2079-before/rust.rs /tmp/t2079-baseline/crates/modsec/examples/t2079_before.rs
+g++ -std=c++17 -Wall -Wextra /tmp/t2079-before/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t2079-before/native-client > /tmp/t2079-before/native-build.log 2>&1
+/tmp/t2079-before/native-client /tmp/t2079-before > /tmp/t2079-before/native.raw 2>/tmp/t2079-before/native.stderr
+CARGO_TARGET_DIR=/workspace/target RUSTFLAGS='-D warnings' cargo build --manifest-path /tmp/t2079-baseline/Cargo.toml -p modsec --example t2079_before --locked > /tmp/t2079-before/rust-build.log 2>&1
+/workspace/target/debug/examples/t2079_before /tmp/t2079-before > /tmp/t2079-before/rust.raw 2>/tmp/t2079-before/rust.stderr
+mkdir -p /tmp/t2079-before/phase2/fixtures
+for f in /tmp/t2079-before/fixtures/*.conf; do sed 's/SecRequestBodyAccess Off/SecRequestBodyAccess On/' "$f" > /tmp/t2079-before/phase2/fixtures/"$(basename "$f")"; done
+cp /tmp/t2079-before/inputs.tsv /tmp/t2079-before/phase2/inputs.tsv
+/tmp/t2079-before/native-client /tmp/t2079-before/phase2 > /tmp/t2079-before/phase2/native.raw 2>/tmp/t2079-before/phase2/native.stderr
+/workspace/target/debug/examples/t2079_before /tmp/t2079-before/phase2 > /tmp/t2079-before/phase2/rust.raw 2>/tmp/t2079-before/phase2/rust.stderr
+python3 /tmp/t2079-before/summarize.py > /tmp/t2079-before/summary.txt

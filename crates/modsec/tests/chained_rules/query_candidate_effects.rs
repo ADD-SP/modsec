@@ -233,3 +233,13 @@ fn ordinary_query_chain_candidate_effects() {
         }
     }
 }
+
+#[test]
+fn ordinary_query_chain_rejects_invalid_rule_source() {
+    let error = Engine
+        .load(
+            "SecRuleEngine On\nSecRule ARGS_GET:fruit \"@rx [\" \"id:207904,phase:1,pass,chain\"\nSecRule TX.hits \"@eq 2\" \"pass\"\n",
+        )
+        .expect_err("malformed regular expression must be rejected during load");
+    assert!(!error.to_string().is_empty());
+}
