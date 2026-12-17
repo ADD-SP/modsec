@@ -4,7 +4,7 @@
 #[test]
 #[ignore = "opt-in pinned upstream config syntax check"]
 fn lexes_pinned_recommended_config_with_generated_lexer() {
-    let source = include_str!("data/modsecurity.conf-recommended");
+    let source = include_str!("../data/modsecurity.conf-recommended");
     let tokens = modsec::lexer::lex(source).expect("pinned config must tokenize");
     assert!(tokens.len() > 100);
     assert!(tokens.iter().any(|token| token.text == "SecRuleEngine"));
@@ -19,7 +19,7 @@ fn lexes_pinned_recommended_config_with_generated_lexer() {
 #[test]
 #[ignore = "opt-in pinned upstream config parser check"]
 fn parses_every_active_statement_without_lowering_configuration_semantics() {
-    let source = include_str!("data/modsecurity.conf-recommended");
+    let source = include_str!("../data/modsecurity.conf-recommended");
     let statements = modsec::statement::parse_config(source).expect("complete config parses");
     assert_eq!(statements.len(), 31);
     assert_eq!(
