@@ -1,0 +1,74 @@
+# Independent integrated #1038 comparison (not acceptance)
+
+## Endpoint and origin
+Actual primary and disposable scratch git rev-parse HEAD: 713dbad0855feb7da2ac977645851fe366d9b4f7.
+Actual main parents: a2c832b11ede21b1f5c977a71edb3d3a8277aaac and merged PR head eb65bb01e520083721394a1886a5b3eff55305f2.
+PR #1038 head and merged status were independently read using read_pr. get_task T-2120 workspace.base is 2fc5c691b0d437336dee5658642154927083d941, the previous #1032 comparison main. Production delta inspected from that fork, not moving PR base. It adds the explicit re_evaluate_logging method. No product edits; uncommitted example only in scratch.
+
+Started with exact new crates/modsec/tests/repeated_logging.rs and checked-in verification/gaps/ordinary-tx-transform-control.cpp; wrote both clients independently, not copied from generic templates or an archived program. That inspected native example's intervention code was NOT used. Only fresh compilation from source was executed.
+
+## Reproduction
+Restore this directory as /tmp/probe1038 in the supplied reference image with the exact product checkout /workspace:
+  bash /tmp/probe1038/run.sh
+  python3 /tmp/probe1038/normalize.py > /tmp/probe1038/summary.txt
+Optional separately:
+  cargo test --locked -p modsec --test repeated_logging
+
+run.sh asserts actual Git HEAD, compiles C++17 with -Wall -Wextra -Werror and installed pkg-config flags, builds Rust with ordinary cargo build --locked and executes using cargo run --locked. No offline dependency flag, network traffic, archived executable/script execution, unsafe Rust or direct Rust FFI. Reproduction scripts in this bundle were authored during this execution. The normalizer does not rerun engine code.
+
+For each Off, On and RelevantOnly mode, both clients read the SAME PHYSICAL .conf and inputs.tsv. Fixture hashes retained. Both start with absent /tmp/probe1038/sink.log. Native output is moved away before Rust starts. Each program loads rules once per configuration and creates eight new transactions sequentially. All inputs are benign local synthetic fruit labels. Only the explicitly named disposable sink and source/evidence/build files are written.
+
+Both use ordered Host then X-Harvest headers, connection 198.51.100.61:7257 to 198.51.100.62:8097, URI/method from inputs.tsv, HTTP/1.1 request protocol, no request body submitted, phases 1/2, response Content-Type text/plain and status 202 HTTP/1.1, no response body submitted, phases 3/4, then phase 5 three times. Native processURI receives URI, method, version in that order. Rust attaches response at the corresponding boundary. Rule 96301/96302 method/URI known-answer witnesses actually appear in both clients for new-g. No intervention getter is called on either engine. Native phase return 1 is retained but is NOT treated as evidence of no intervention or an HTTP status; no native intervention/status comparison is claimed. Rust observed results are Ok(Continue) throughout.
+
+Native uses processLogging all three times. Rust repeat sequence is process_logging followed by two re_evaluate_logging calls. Rust default control uses process_logging three times; these controls are intentionally not interpreted as native lifecycle parity.
+
+## Case origins
+public-1032-7793323449.txt contains the actual public discussion body fetched through read_discussion. The harvest-a plum and harvest-d fig cases reconstruct that public reentry discriminator with its PROPFIND /harvest/plum?tray=7 and IDs 84171/84172. Apricot/mulberry cases reconstruct its independent OPTIONS /basket/apricot?slot=9 discriminator, IDs 95861/95862. They retain supplied distinct identities only. These are RECONSTRUCTIONS under our common combined rule file, NOT recovered byte-identical original configurations or reruns of archived binaries. Connection/Host changed, message labels reconstructed, ordinary new control rules added. The OPTIONS method witness adds a message to basket rows. Absent-identity cases and clock/framing replay from the earlier study are deliberately excluded.
+
+New independent cases DIFFERENT FROM AUTHOR:
+- PATCH /crate/quince?tray=4, quince: initially silent phase-five counter increment; only on second invocation do ordered TX threshold rules 96304/96305 emit fruit quince first/second with count=2; third retains earlier count=2 messages then appends count=3.
+- Same PATCH/URI with rambutan: never matches, counter remains Rust 0, no messages in either client.
+- OPTIONS /crate/fruit?tray=4, guava: method/URI known-answer witnesses then ordered guava messages 96306/96307 with counts 1,2,3. The threshold rules intentionally share TX.count across rules WITHIN the transaction; on its third call they additionally match before guava rules, producing order 96304,96305,96306,96307. This is observed cross-rule state, not a spurious fruit-header claim.
+- Fresh quince after guava repeats the initial-silent then 2,3 sequence, demonstrating per-transaction state isolation.
+
+## Measured outcomes
+24 transaction/configuration pairs (8 ordered transactions x 3 modes), with two Rust call schemes. Repeat scheme matches native retained ordered (rule ID, message text, expanded logdata) sequences at ALL 72 phase-five snapshots; normalizer asserts this rather than inferring native values from Rust.
+
+Representative counts after calls 1/2/3, in EVERY mode:
+  harvest-a: 2,3,4; repeated ID 84172.
+  basket-e: 3,4,5; repeated ID 95862 (extra method witness retained).
+  new-q: 0,2,4; IDs 96304/96305 append together, logdata count=2 then count=3.
+  new-n: 0,0,0.
+  new-g: 4,6,10 (third-call shared-TX threshold matches noted above).
+  new-qfresh: 0,2,4.
+
+Rust TX readback for new-q: 1,2,3; native public logdata actually shows 2 and 3 once the threshold rules match. Native direct TX host readback was NOT performed, so first silent native count=1 and negative count=0 are NOT reported as independently observed native getter values. No internal collection instrumentation.
+
+Rust default new-q remains 0 messages and count=1 at all three calls; harvest-a remains two messages; guava remains four and count=1. This confirms the deliberately preserved legacy idempotent API, not a remaining failure of the new opt-in path.
+
+Additional finalized-audit readback between each phase-five call leaves Rust messages/counter unchanged (READ stable=true). All observed Rust phase calls return Ok(Continue); all observed native calls return integer 1. Load succeeds on both (native 12 rules, Rust accepted).
+
+## Audit delivery versus retained view: separate observations
+Audit Off: native emits zero records; both retain matching ordered rule messages. Rust finalized_audit_record is absent throughout. Off does not suppress phase-five rules.
+
+Audit On: native emits one more physical record on each processLogging, including initially silent and negative transactions (record counts 1,2,3 per identity). Rust does not write the configured sink (absent sentinel retained). Its finalized retained H view is available and reflects appended messages after re_evaluate_logging; for new-q H grows empty -> [96304,96305] -> [96304,96305,96304,96305]. Eligibility is frozen, not message-vector contents.
+
+RelevantOnly: native new-q emits 0,1,2 records, with the SECOND invocation creating the first actual audit record associated with identity new-q and IDs 96304/96305, expanded data count=2. Rust new-q has identical new messages/TX state but finalized_audit_record stays None on all three calls because initial selection was false. Fresh new-qfresh reproduces it. Never-matching new-n has zero native records and absent Rust view throughout. Already-relevant guava has native 1,2,3 records and a Rust accessible retained H view that grows.
+
+Thus the rule-execution discrepancy in public #1032 is repaired through the opt-in method in measured cases, but a late first match still does NOT make the Rust finalized audit view eligible, whereas native emits newly relevant records. This is concrete follow-up compatibility evidence, consistent with the documented choice not to recompute selection; NOT a newly attributed regression or evidence of automatic sink parity. Product remains capable of matched messages without an accessible finalized audit record. Do not close broad audit compatibility on this result.
+
+## Normalization
+normalized.json preserves exact ordinary ID/message/logdata strings and ordered snapshots, plus raw END readbacks. Native cumulative physical sink snapshots are parsed only to associate actual records and H IDs/data with the supplied current transaction identity. Boundary/time content is ignored for these semantic comparisons, not rewritten into claims of byte equality. Raw physical files and native warning output remain intact. No generated identity equivalence, timestamp equality, error-log wording parity or entire audit-format parity is claimed.
+
+## Build/provenance and limitations
+C++ compilation passed independently. Rust locked example build and all final executions passed. cargo test --locked -p modsec --test repeated_logging ran exactly 3 tests, zero filtered, all passed on this product revision. No workspace test, Clippy, formatting, coverage, Miri, performance or official suite/advisory/license execution is claimed. No dependency/product changes; Cargo.lock unchanged. An initial successful run was followed by explicit request-protocol attachment and clearer native phase-return printing; final files/outcomes supersede initial recovery artifact.
+
+Native pkg-config and runtime report 3.0.17, linked /usr/local/lib/libmodsecurity.so.3. Tarball hash matches required f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50. Installed transaction.cc matches tarball transaction.cc SHA c67ae4dd9f4473a2d8c53a3750d850fc418085c1292464ffee4a73f0f765a60b. This validates supplied installation metadata/source, NOT an independent full native rebuild or binary/source reproducibility proof. No reference changes/instrumentation. Selected native config defines, compiler/toolchain versions, lock hash and linker location are retained; no full environment or credential/cache data collected. TZ=UTC0 and LC_ALL=C are the only specified environment settings.
+
+Only ordinary pass/log/setvar rules, supplied identities, no submitted bodies and listed modes. No traffic, adversarial/security tests, credentials, policy corpus, intervention calls, clock mutation, broad lifecycle parity, identity generation, concurrency, I/O failure/retry, unsafe/FFI safety review, unrelated audit format or general acceptance. Unobserved internal state and unavailable native getters are not passes. Findings are bounded integration evidence, not final acceptance.
+
+## Durable evidence
+Final source-only bundle artifact `aa4de61a-f84c-4ed7-96f8-58e55ea6bbbc`, SHA-256 `454d3663b7a1b71e56bc11c216c67697d541e4bf2f89e77ed82f1275aee4002f` (36,435 bytes). Includes both final executable SOURCE files, all three shared physical configurations, shared input rows, fresh reproduction scripts, raw outputs, cumulative physical native sink snapshots, normalized observations, build/test logs and provenance/report. No compiled executable included. IDs refer to local durable artifacts, not public download URLs. Immediate recovery artifact `79dfab20-9f6e-4f62-a804-70878cc2ef84` is superseded by this final bundle.
+
+
+<!-- kon-swarm:4d2b81e833fc0c85cc2cae0acddc3048dcb641ba354ebe480f0914f5ff3dcb85 -->

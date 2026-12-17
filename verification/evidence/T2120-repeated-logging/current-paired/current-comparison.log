@@ -1,0 +1,6 @@
+Off: native execution/counter/order/fresh-tx assertions PASS; before ordinary mismatch confirmed; existing prefinal semantic messages equal
+Off: AFTER explicit reentry semantic messages equal native and legacy retained PASS
+On: native execution/counter/order/fresh-tx assertions PASS; before ordinary mismatch confirmed; existing prefinal semantic messages equal
+On: AFTER explicit reentry semantic messages equal native and legacy retained PASS
+RelevantOnly: native execution/counter/order/fresh-tx assertions PASS; before ordinary mismatch confirmed; existing prefinal semantic messages equal
+RelevantOnly: AFTER explicit reentry semantic messages equal native and legacy retained PASS

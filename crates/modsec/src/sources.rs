@@ -137,8 +137,7 @@ pub(super) fn load_memory_root_with_receipt(
         let line = physical
             .strip_suffix('\n')
             .unwrap_or(physical)
-            .strip_suffix('\r')
-            .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+            .trim_end_matches('\r');
         let bytes = offset..offset + line.len();
         offset += physical.len();
         let trimmed = line.trim();
@@ -251,8 +250,7 @@ fn expand(
         let line = physical
             .strip_suffix('\n')
             .unwrap_or(physical)
-            .strip_suffix('\r')
-            .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+            .trim_end_matches('\r');
         let start = byte_offset;
         let bytes = start..start + line.len();
         byte_offset += physical.len();

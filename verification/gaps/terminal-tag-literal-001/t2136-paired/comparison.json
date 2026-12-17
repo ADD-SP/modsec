@@ -1,0 +1,956 @@
+[
+  {
+    "revision": "before",
+    "case": "fresh-mix11",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "fresh-mix19",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "fresh-lfcr",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "fresh-min-lfcr",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "fresh-valid-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "fresh-open-next",
+    "native_accept": false,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "fresh-apostrophe",
+    "native_accept": false,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "fresh-percent",
+    "native_accept": false,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "fresh-no-outer",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "fresh-text",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "fresh-closed-cr",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "fresh-closed-cr-next",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "fresh-comment",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "fresh-min-comment",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "fresh-kat",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-lf-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-lf-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-crlf-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-crlf-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-crcr-next",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-crcr-eof",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-lfcr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-lfcr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-crlfcr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-crlfcr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-mixed-next",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-mixed-eof",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-7cr-next",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-7cr-eof",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-cr-next",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-cr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-crcr-next",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-crcr-eof",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-crlf-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-crlf-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-mixed-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-mixed-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-tab-cr-next",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-tab-cr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-tab-crcr-next",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-tab-crcr-eof",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-tab-crlf-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-tab-crlf-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-tab-mixed-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-tab-mixed-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-tab-cr-next",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-tab-cr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-tab-crcr-next",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-tab-crcr-eof",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-tab-crlf-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-tab-crlf-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-tab-mixed-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "before",
+    "case": "closed-space-tab-mixed-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "fresh-mix11",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "fresh-mix19",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "fresh-lfcr",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "fresh-min-lfcr",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "fresh-valid-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "fresh-open-next",
+    "native_accept": false,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "fresh-apostrophe",
+    "native_accept": false,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "fresh-percent",
+    "native_accept": false,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "fresh-no-outer",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "after",
+    "case": "fresh-text",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "after",
+    "case": "fresh-closed-cr",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "fresh-closed-cr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "fresh-comment",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "after",
+    "case": "fresh-min-comment",
+    "native_accept": true,
+    "rust_file_accept": false,
+    "rust_text_accept": false,
+    "file_equal": false,
+    "text_equal": false
+  },
+  {
+    "revision": "after",
+    "case": "fresh-kat",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-lf-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-lf-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-crlf-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-crlf-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-crcr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-crcr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-lfcr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-lfcr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-crlfcr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-crlfcr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-mixed-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-mixed-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-7cr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-7cr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-cr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-cr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-crcr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-crcr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-crlf-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-crlf-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-mixed-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-mixed-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-tab-cr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-tab-cr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-tab-crcr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-tab-crcr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-tab-crlf-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-tab-crlf-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-tab-mixed-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-tab-mixed-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-tab-cr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-tab-cr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-tab-crcr-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-tab-crcr-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-tab-crlf-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-tab-crlf-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-tab-mixed-next",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  },
+  {
+    "revision": "after",
+    "case": "closed-space-tab-mixed-eof",
+    "native_accept": true,
+    "rust_file_accept": true,
+    "rust_text_accept": true,
+    "file_equal": true,
+    "text_equal": true
+  }
+]

@@ -1,0 +1,4 @@
+
+thread 'main' (3282) panicked at crates/modsec/examples/late_probe.rs:6:33:
+called `Result::unwrap()` on an `Err` value: LoadError { line: 6, message: "invalid or unsupported directive syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 117, line: 6, column: 1 }, end: Position { byte: 117, line: 6, column: 1 } }), parse_cause: None, web_app_id_cause: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace

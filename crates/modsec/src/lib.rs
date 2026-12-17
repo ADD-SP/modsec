@@ -1190,10 +1190,18 @@ pub enum AuditLogType {
     Concurrent,
 }
 
+/// Audit record representation selected by `SecAuditLogFormat`.
+/// Only Native is currently implemented; other recognized formats fail loading.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditLogFormat {
+    Native,
+}
+
 /// Immutable configured audit destination metadata. Paths are never opened by the engine.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuditDestination {
     pub log_type: AuditLogType,
+    pub format: AuditLogFormat,
     pub path: String,
 }
 
@@ -1726,6 +1734,7 @@ pub struct RuleSet {
     mode_was_configured: bool,
     audit_engine: AuditEngineMode,
     audit_log_parts: Vec<AuditLogPart>,
+    audit_log_format: AuditLogFormat,
     audit_destination: Option<AuditDestination>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
@@ -2054,6 +2063,11 @@ impl RuleSet {
     /// Selected audit destination; metadata only, never opened by the engine.
     pub fn audit_destination(&self) -> Option<&AuditDestination> {
         self.audit_destination.as_ref()
+    }
+
+    /// Effective audit serialization format, including when no destination is configured.
+    pub fn audit_log_format(&self) -> AuditLogFormat {
+        self.audit_log_format
     }
     /// Return the configured `SecWebAppId` label (empty when omitted).
     pub fn web_app_id(&self) -> &str {
@@ -3022,8 +3036,7 @@ impl Engine {
                 let text = physical
                     .strip_suffix('\n')
                     .unwrap_or(physical)
-                    .strip_suffix('\r')
-                    .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+                    .trim_end_matches('\r');
                 let start = offset;
                 offset += physical.len();
                 sources::SourceLine {
@@ -3336,6 +3349,7 @@ impl Engine {
             AuditLogPart::Z,
         ];
         let mut audit_log_type = AuditLogType::Serial;
+        let mut audit_log_format = AuditLogFormat::Native;
         let mut audit_log_path: Option<String> = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
@@ -3667,6 +3681,24 @@ impl Engine {
                                 ));
                             }
                         };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLogFormat") => {
+                        match directive.body.trim().to_ascii_lowercase().as_str() {
+                            "native" => audit_log_format = AuditLogFormat::Native,
+                            "json" | "http" | "xml" => {
+                                return Err(LoadError::unsupported(
+                                    line,
+                                    "SecAuditLogFormat is recognized but only Native serialization is supported",
+                                ));
+                            }
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecAuditLogFormat value",
+                                ));
+                            }
+                        }
                         continue;
                     }
                     name if name.eq_ignore_ascii_case("SecAuditLog") => {
@@ -4091,7 +4123,9 @@ impl Engine {
             // This preserves provenance and cannot consume another declaration.
             let terminal_suffix = |document: &str, end: usize| -> Option<String> {
                 let suffix = document.get(end..)?;
-                matches!(suffix, "" | "\r" | "\n" | "\r\n" | "\n\n" | "\r\n\r\n")
+                suffix
+                    .bytes()
+                    .all(|byte| matches!(byte, b'\r' | b'\n'))
                     .then(|| suffix.to_owned())
             };
             let physical_ending = if let Some(origins) = origins {
@@ -4235,6 +4269,7 @@ impl Engine {
         };
         let audit_destination = audit_log_path.map(|path| AuditDestination {
             log_type: audit_log_type,
+            format: audit_log_format,
             path,
         });
         let collections = collections::CollectionStore::default();
@@ -4274,6 +4309,7 @@ impl Engine {
             mode_was_configured: compiled.mode_was_configured,
             audit_engine,
             audit_log_parts,
+            audit_log_format,
             audit_destination,
             audit_relevant_status,
             rules: compiled.rules,
@@ -7059,6 +7095,45 @@ impl<'s, 'r> Transaction<'s, 'r> {
         result
     }
 
+    /// Re-evaluate phase-five rules after logging has been finalized.
+    ///
+    /// Unlike [`process_logging`](Self::process_logging), which intentionally
+    /// finalizes a transaction only once, this explicit opt-in reruns the full
+    /// phase-five evaluator against the transaction's retained inputs and state.
+    /// Matching rules therefore append messages and apply their actions again
+    /// (including transaction-variable updates). The transaction remains
+    /// finalized afterward: this does not reopen request/response attachments.
+    /// Audit selection is refreshed after successful reevaluation, making late
+    /// relevance available through the existing host-facing audit view. Finalized audit inspection and serialization
+    /// are observational and do not themselves rerun rules.
+    ///
+    /// This preserves the legacy idempotent behavior of repeated
+    /// `process_logging` calls while making intentional repeated phase execution
+    /// available to ordinary hosts. Each invocation is reported to phase
+    /// observers as phase 5. Evaluator failures retain the usual failed-transaction
+    /// semantics. Calls before the first successful finalization return a typed
+    /// state error.
+    pub fn re_evaluate_logging(&mut self) -> Result<Outcome, TransactionError> {
+        self.logging_call_count = self.logging_call_count.saturating_add(1);
+        self.observe_phase_number(5, PhaseBoundary::Started, None);
+        let result = if !self.logging_processed {
+            Err(TransactionError::State(
+                state::StateError::ConnectionPhaseOutOfOrder,
+            ))
+        } else {
+            self.logging_processed = false;
+            let outcome = self.process_logging_evaluation();
+            self.logging_processed = true;
+            if outcome.is_ok() {
+                self.refresh_audit_decision()?;
+            }
+            outcome
+        };
+        self.observe_result(5, &result);
+        self.observe_phase_call(PhaseCall::Logging, self.logging_call_count, &result);
+        result
+    }
+
     fn process_logging_evaluation(&mut self) -> Result<Outcome, TransactionError> {
         let request = self
             .response_body_snapshot
@@ -7131,41 +7206,45 @@ impl<'s, 'r> Transaction<'s, 'r> {
             self.write_debug_event("Audit log engine was not set.")?;
             self.debug_audit_engine_notice_written = true;
         }
-        self.audit_decision = Some(
-            match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
-                AuditEngineMode::Off => false,
-                AuditEngineMode::On => true,
-                AuditEngineMode::RelevantOnly => {
-                    // v3.0.17 saves a RelevantOnly transaction when either its
-                    // response status is selected or it has a rule message not
-                    // suppressed by `noauditlog`. This is independent of a
-                    // message's `audit_logging` policy annotation.
-                    let rule_event = self
-                        .messages
-                        .iter()
-                        .any(|message| message.audit_logging != Some(false));
-                    if rule_event {
-                        true
-                    } else if let Some(status) = self.request.response_status() {
-                        let regex =
-                            self.ruleset
-                                .audit_relevant_status
-                                .as_ref()
-                                .map_err(|error| {
-                                    TransactionError::InvalidAuditRelevantStatus(error.clone())
-                                })?;
-                        regex
-                            .is_match(status.to_string().as_bytes())
-                            .map_err(|error| {
-                                TransactionError::InvalidAuditRelevantStatus(error.to_string())
-                            })?
-                    } else {
-                        false
-                    }
-                }
-            },
-        );
+        self.refresh_audit_decision()?;
         Ok(outcome)
+    }
+
+    fn refresh_audit_decision(&mut self) -> Result<(), TransactionError> {
+        let selected = match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
+            AuditEngineMode::Off => false,
+            AuditEngineMode::On => true,
+            AuditEngineMode::RelevantOnly => {
+                // v3.0.17 saves a RelevantOnly transaction when either its
+                // response status is selected or it has a rule message not
+                // suppressed by `noauditlog`. This is independent of a
+                // message's `audit_logging` policy annotation.
+                let rule_event = self
+                    .messages
+                    .iter()
+                    .any(|message| message.audit_logging != Some(false));
+                if rule_event {
+                    true
+                } else if let Some(status) = self.request.response_status() {
+                    let regex = self
+                        .ruleset
+                        .audit_relevant_status
+                        .as_ref()
+                        .map_err(|error| {
+                            TransactionError::InvalidAuditRelevantStatus(error.clone())
+                        })?;
+                    regex
+                        .is_match(status.to_string().as_bytes())
+                        .map_err(|error| {
+                            TransactionError::InvalidAuditRelevantStatus(error.to_string())
+                        })?
+                } else {
+                    false
+                }
+            }
+        };
+        self.audit_decision = Some(self.audit_decision.unwrap_or(false) || selected);
+        Ok(())
     }
 
     fn observe_result(&self, phase: u8, result: &Result<Outcome, TransactionError>) {

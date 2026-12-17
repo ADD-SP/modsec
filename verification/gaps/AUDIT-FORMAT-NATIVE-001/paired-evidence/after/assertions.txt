@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/t2125-evidence/assertions.py", line 18, in <module>
+    r=rows[case];assert r['rust_accept'] and r['normalized_physical_equal'] and r['message_id_order_equal'],case
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: directive-lower

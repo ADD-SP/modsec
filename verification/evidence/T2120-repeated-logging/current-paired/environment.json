@@ -1,0 +1,18 @@
+{
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)\n",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)\n",
+  "cpp": "c++ (Debian 14.2.0-19) 14.2.0",
+  "pkg-version": "3.0.17\n",
+  "pkg-flags": "-I/usr/local/include -lmodsecurity \n",
+  "linked": "\tlibmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000076dcbf483000)",
+  "before-endpoint": "2fc5c691b0d437336dee5658642154927083d941\n",
+  "official_archive_sha256": "f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50",
+  "src/transaction.cc": {
+    "installed_source_matches_archive": true,
+    "sha256": "c67ae4dd9f4473a2d8c53a3750d850fc418085c1292464ffee4a73f0f765a60b"
+  },
+  "src/audit_log/writer/serial.cc": {
+    "installed_source_matches_archive": true,
+    "sha256": "d8f42882183e6b7412c31c5457e9b296d065d3b7326f4999f45138186ce3c88a"
+  }
+}
