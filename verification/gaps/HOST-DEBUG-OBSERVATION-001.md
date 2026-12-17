@@ -78,3 +78,72 @@ adding #1192 whole-TX targets since the assigned fork. Swarm refresh_head confir
 that SHA; its object is not present in this workspace's separate object store
 (`git diff` reports bad object). No gratuitous baseline import was made;
 integration/conflict assessment remains with the Merger.
+
+
+## T-2504: request-body phase entry (bounded follow-up)
+
+- Category: missing functionality; parent gap remains partial/open.
+- Found at: `a5083b7ec9ba5b1d529ffb7740d8057956d6d4c7`.
+- Public evidence: PR #1199 post-merge reports distinguish ordinary debug
+  records from warning callbacks and retained messages. Existing
+  `DEBUG-PHASE2-ORDINARY-001-source/labels.native.diagnostics` records level-4
+  `Starting phase REQUEST_BODY. (SecRules 2)` before rule execution for each
+  transaction. It is absent from the Rust host debug stream at the found SHA.
+- Root cause: `process_request_body_inner` emits a phase observer boundary,
+  but previously generated no ordinary debug entry diagnostic. A phase
+  observer, retained message, or warning callback is not a debug substitute.
+- Fix: use the existing safe level-4 debug dispatch/sink to emit
+  `phase_started:2` before request-body processing. Keep thresholds, borrowed
+  inputs, public signatures, existing assertions and evaluation unchanged.
+- Regression: `message_logging::host_debug` tests phase-one/two pass/log GET
+  pear rules, ordering before rule outcomes, empty bodies, Off/Execution/Audit,
+  repeated calls without repeated evaluation, fresh transaction association,
+  no recipient, and callback unwind containment. Existing error/configuration
+  regressions remain unchanged. No additional linked test binary.
+
+### Reference evidence and limits
+
+Installed `pkg-config --modversion modsecurity`: `3.0.17`. Archive SHA-256:
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`.
+Released source `/opt/modsecurity-3.0.17/src/transaction.cc`,
+`Transaction::processRequestBody`, line 675, emits
+`ms_dbg(4, "Starting phase REQUEST_BODY. (SecRules 2)")` at API entry before
+any body checks. Thus entry does not depend on a rule match, a body, or previous
+phase-two evaluation. Threshold filtering remains in `src/debug_log/debug_log.cc`.
+This supports repeat-entry semantics by source inspection, not a new repeated
+native runtime experiment.
+
+A fresh local execution reused the proven public client
+`verification/ordinary-host-observation/native.cpp`. Scratch substitutions
+changed only the config path to `/tmp/T2504-evidence/fruit.conf`, the URI to
+`/fruit/pear`, and the method list to three plain GET requests. No native
+interface, ownership/lifetime, callback or processing logic was changed.
+The config uses `SecRuleEngine On`, `SecAuditEngine Off`, `SecDebugLogLevel`
+0/4/5 and isolated debug files, with these ordinary rules:
+
+```apache
+SecRule REQUEST_METHOD "@streq GET" "id:250401,phase:1,pass,log,msg:'pear'"
+SecRule REQUEST_METHOD "@streq GET" "id:250402,phase:2,pass,log,msg:'pear'"
+```
+
+Build: `g++ -std=c++17 -Wall -Wextra -Werror /tmp/T2504-evidence/native.cpp -o /tmp/T2504-evidence/native $(pkg-config --cflags --libs modsecurity)`.
+Run per level: `LD_LIBRARY_PATH=/usr/local/lib /tmp/T2504-evidence/native`.
+The raw local build/runtime/debug outputs remain only in private disposable
+`/tmp/T2504-evidence/`, not Git or an artifact, as required by assignment.
+For each level, all three phase-two returns were 1. Level zero emitted no
+entry records; levels four and five each emitted three level-4 REQUEST_BODY
+entries, each immediately before rule 250402 execution. Only debug-file
+records were used as debug evidence; callback/retained outputs were not.
+No failed adapter was investigated or used, no instrumentation, official
+cases, external traffic, policy/detector testing, or new native wrapper.
+
+Only this entry event is added. Native wording, operator/action diagnostics,
+other omitted phases/levels, full-stream ordering and complete debug parity
+remain outside scope. Rust has a different string projection; normalization
+maps the native REQUEST_BODY entry to `phase_started:2` and ignores timestamp/
+random ID values, not per-transaction attribution or relative event order.
+No dependency or FFI/unsafe change. Direct/indirect §6.4 inventory is empty:
+this safe pre-processing diagnostic changes no native wrapper arguments,
+contracts, resource lifetimes, generic bounds, or invariants. Independent
+review and integration confirmation are pending; this entry does not close
+the parent gap.
