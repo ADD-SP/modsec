@@ -4,7 +4,7 @@ use modsec::{Engine, Header, Outcome, Request};
 fn explicit_late_request_header_reentry_reuses_transaction_state() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:96431,phase:1,pass,log,msg:'fruit-pear',setvar:TX.count=+1\"\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:96431,phase:1,pass,log,msg:'fruit-pear',logdata:'count=%{TX.count}',tag:'fruit:pear',setvar:TX.count=+1\"\n",
         "SecRule REQUEST_HEADERS:X-Fruit \"@streq plum\" \"id:96432,phase:1,pass,log,msg:'fruit-plum',setvar:TX.plum=+1\"\n",
         "SecRule REQUEST_HEADERS:X-Fruit \"@streq loquat\" \"id:96435,phase:1,pass,log,msg:'fruit-loquat'\"\n",
     )).unwrap();
@@ -25,6 +25,14 @@ fn explicit_late_request_header_reentry_reuses_transaction_state() {
         tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
         [96431, 96431, 96431]
     );
+    for (index, message) in tx.messages().iter().enumerate() {
+        assert_eq!(message.message.as_deref(), Some("fruit-pear"));
+        assert_eq!(
+            message.logdata.as_deref(),
+            Some(["count=1", "count=2", "count=3"][index])
+        );
+        assert_eq!(message.tags, ["fruit:pear"]);
+    }
 
     let mut fresh = rules.transaction(Request::new("GET"));
     assert!(matches!(
