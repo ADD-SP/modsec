@@ -93,7 +93,7 @@ fn ordinary_request_header_name_patterns_retain_associated_values_and_effects() 
                     value: b"Feijoa",
                 },
             ],
-            b"seed/REQUEST_HEADERS:X-Salak:feijoa/REQUEST_HEADERS:X-Salak:salak".as_slice(),
+            b"seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:X-Salak:feijoa".as_slice(),
         ),
         (
             [
@@ -110,7 +110,7 @@ fn ordinary_request_header_name_patterns_retain_associated_values_and_effects() 
                     value: b"Salak",
                 },
             ],
-            b"seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:X-Salak:feijoa".as_slice(),
+            b"seed/REQUEST_HEADERS:X-Salak:feijoa/REQUEST_HEADERS:X-Salak:salak".as_slice(),
         ),
     ] {
         let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));

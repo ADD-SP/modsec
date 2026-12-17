@@ -336,6 +336,19 @@ fn same_keyed_query_contexts(contexts: &[(Vec<u8>, Vec<u8>)]) -> bool {
     })
 }
 
+fn is_single_request_header_name_pattern(selectors: &[String], selector: &str) -> bool {
+    selectors.len() == 1
+        && selector
+            .split_once(':')
+            .is_some_and(|(family, pattern)| {
+                (family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                    || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
+                    && pattern.starts_with('/')
+                    && pattern.ends_with('/')
+                    && pattern.len() > 2
+            })
+}
+
 fn has_explicit_target_union(rule: &Rule) -> bool {
     conditions(&rule.condition)
         .next()
@@ -1067,6 +1080,14 @@ pub(super) fn request_headers(
                                         key: Some(candidate.name),
                                         bytes: std::borrow::Cow::Borrowed(candidate.value),
                                     });
+                                }
+                                // The typed header-order bridge intentionally preserves
+                                // native keyed lookup order (reverse physical order). A
+                                // single positive ordinary name-pattern selector instead
+                                // iterates the selected header collection in request order,
+                                // so retain each name/value pair while restoring that order.
+                                if is_single_request_header_name_pattern(selectors, selector) {
+                                    values.reverse();
                                 }
                                 Some(values)
                             } else {
