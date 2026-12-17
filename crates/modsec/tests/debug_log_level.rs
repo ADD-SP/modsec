@@ -90,10 +90,32 @@ fn disabled_debug_level_loads_without_changing_rule_messages_or_host_delivery() 
 
 #[test]
 fn debug_levels_other_than_measured_disabled_zero_are_rejected() {
-    for setting in ["", "-1", "1", "9", "abc"] {
+    for setting in ["", "-1", "1", "6", "9", "abc"] {
         let config = format!("SecDebugLogLevel {setting}\n");
         assert!(Engine.load(&config).is_err(), "accepted {setting:?}");
     }
+}
+
+#[test]
+fn level_five_records_actual_phase_outcomes_without_changing_level_four() {
+    let directory = temp_path("debug-level-five");
+    fs::create_dir(&directory).unwrap();
+    let path = directory.join("debug.log");
+    let source = format!(
+        "SecDebugLogLevel 5\nSecDebugLog {}\nSecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:51803,phase:1,pass,log,msg:'fruit'\"\n",
+        path.display()
+    );
+    let rules = Engine.load(&source).unwrap();
+    assert_eq!(rules.debug_log_level(), 5);
+    for method in ["GET", "POST"] {
+        let mut tx = rules.transaction(Request::new(method));
+        tx.process_request_headers().unwrap();
+    }
+    let output = fs::read_to_string(&path).unwrap();
+    assert_eq!(output.matches("phase_outcome:1:continue").count(), 2);
+    assert_eq!(output.matches("phase_started:1").count(), 2);
+    assert!(!output.contains("fruit"));
+    fs::remove_dir_all(directory).unwrap();
 }
 
 #[test]
