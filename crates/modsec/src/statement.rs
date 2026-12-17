@@ -138,7 +138,7 @@ peg::parser! {
         pub rule legacy_operands() =
             ws0() legacy_operand() (ws() legacy_operand())* ws0() ("#" (!['\n'] [_])*)? ws0() ![_]
         rule terminal_tag_suffix() =
-            (!['%' | '\'' | '\\' | '"' | '\n' | '\x00'..='\x08' | '\x0a'..='\x1f' | '\x7f'] [_])*
+            (!['%' | '\'' | '\\' | '"' | '\n' | '\x00'..='\x08' | '\x0a'..='\x0c' | '\x0e'..='\x1f' | '\x7f'] [_])*
             (("\r\n" / "\r" / "\n") [' ' | '\t']* "#" (!['%' | '\'' | '\\' | '"' | '\r' | '\n' | '\x00'..='\x08' | '\x0a'..='\x1f' | '\x7f'] [_])*)*
             // A final ordinary word on the next physical line is literal
             // metadata only at document EOF; declaration arguments cannot fit.

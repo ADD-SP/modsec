@@ -909,10 +909,15 @@ mod terminal_tag_suffix_cases {
             ("\nrambutan\n", "\nrambutan\n"),
             (" ram\rbutan", " ram\rbutan"),
         ] {
-            let input = source(suffix, "");
-            let rules = Engine.load(&input).unwrap();
-            assert!(matches!(rules.rule_label(61722), RuleLabelLookup::Rule(label)
-                if label.tags.last().map(String::as_str) == Some(format!("nectarine\"{expected}").as_str())));
+            for line_ending in ["\n", "\r\n"] {
+                let input = source(suffix, "").replace('\n', line_ending);
+                let rules = Engine.load(&input).unwrap();
+                let expected = expected.replace('\n', line_ending);
+                assert!(
+                    matches!(rules.rule_label(61722), RuleLabelLookup::Rule(label)
+                if label.tags.last().map(String::as_str) == Some(format!("nectarine\"{expected}").as_str()))
+                );
+            }
         }
     }
 }
