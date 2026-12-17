@@ -52,3 +52,13 @@ SecRule REQUEST_METHOD \
 
 精确命令、规范化、限制、环境、全部原始观测和完整公开反例均见配对报告。没有修改 unsafe/FFI/依赖对象；§6.4 受影响对象清单仍为空。
 
+
+### T-2343：普通下一行标签末尾的水平空白
+
+PR #1116 评论 7804432020（参与配对的 Designer 已读完全部公开讨论）报告：原版接受、Rust 拒绝的残余由普通下一行文本后 SPACE/TAB 导致。生成的 `terminal_tag_suffix` 文法现允许既有受限普通单词标签后出现末尾 ASCII 水平填充；不改变行内空白处理、动作解析或语句/来源边界。捕获的后缀保留这些字节，并继续经过既有标签元数据路径。
+
+既有共享测试 `rule_origin::following_cr_word::ordinary_multiword_literal_suffix_is_inert_and_retains_bytes` 现在覆盖 `salak feijoa `、`jabuticaba<TAB>langsat<TAB>` 以及无填充 `blueberry` 控制，测试 LF/CRLF、是否有文件末尾换行。该测试覆盖文本、文件、Include 和有序来源加载，检查标签/消息字节、ID 顺序及命中/未命中运行结果，并保留畸形后续记录的第 4 行拒绝断言。未新增测试根或二进制。此永久 Rust 回归并非原生对照。
+
+参与设计者 BEFORE 报告/工件：artifact `70a5a497-66f8-4f9f-b515-85b881111cf5`，SHA-256 `5db5d6e5c98a2c5d0c9dff7dea95f5ccaa07473bfeff1ae74ba529d84ed19479`。在任务基线 `b683d28d8e2754b99e6c16f627598e5f5f3aeecf`，300 次观测（100 个共同物理子文件输入 × 文本/文件/Include）包含 168 组共同接受、12 组共同拒绝及 120 组原版接受/Rust Syntax 拒绝。包含 76 个经评论清单哈希核验的公开原例变体（72 个差异）和 24 个水果标签变体（48 个差异）；有序元数据断言通过 13,680 个事务/阶段快照及 13,200 条消息记录。Designer 从源码编译两端消费者。这是参与者证据，不是独立复验。生产检查点 `a2cfb9b9bead209e485af8b23ec9ad6a980fcdf1` 的 AFTER 配对仍在进行，发布前将补充其工件及结果。
+
+范围仅限惰性普通终端标签后缀。不涉及指令、安全策略、攻击或实时流量。生产变更仅为安全 Rust 生成文法；无 unsafe、FFI 或依赖对象受影响（§6.4 清单为空）。
