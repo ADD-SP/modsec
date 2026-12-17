@@ -1,0 +1,168 @@
+file=verification/tx-mixed-projection/case.conf
+load=accepted
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+method=POST headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+echo=None trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=2
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+method=GET headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+echo=None trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=2
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+method=POST headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+echo=None trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=2
+file=verification/tx-mixed-projection/exclude-first.conf
+load=accepted
+callback id=315302 message=Some("TX:melon|papaya") data=Some("TX:melon|papaya")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315302 message=Some("TX:melon|papaya") data=Some("TX:melon|papaya")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:melon|papaya]")
+echo=None trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+method=GET headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+echo=None trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=2
+callback id=315302 message=Some("TX:melon|papaya") data=Some("TX:melon|papaya")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315302 message=Some("TX:melon|papaya") data=Some("TX:melon|papaya")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:melon|papaya]")
+echo=None trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-mixed-projection/filtered.conf
+load=accepted
+callback id=315302 message=Some("TX:melon|papaya") data=Some("TX:melon|papaya")
+callback id=315303 message=Some("later") data=Some(">[TX:melon|papaya]")
+method=POST headers=Continue
+id=315302 message=Some("TX:melon|papaya") data=Some("TX:melon|papaya")
+id=315303 message=Some("later") data=Some(">[TX:melon|papaya]")
+echo=None trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+callback id=315303 message=Some("later") data=Some("")
+method=GET headers=Continue
+id=315303 message=Some("later") data=Some("")
+echo=None trail=None retained=1
+callback id=315302 message=Some("TX:melon|papaya") data=Some("TX:melon|papaya")
+callback id=315303 message=Some("later") data=Some(">[TX:melon|papaya]")
+method=POST headers=Continue
+id=315302 message=Some("TX:melon|papaya") data=Some("TX:melon|papaya")
+id=315303 message=Some("later") data=Some(">[TX:melon|papaya]")
+echo=None trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-mixed-projection/missing.conf
+load=accepted
+callback id=315303 message=Some("later") data=Some("")
+method=POST headers=Continue
+id=315303 message=Some("later") data=Some("")
+echo=None trail=None retained=1
+callback id=315303 message=Some("later") data=Some("")
+method=GET headers=Continue
+id=315303 message=Some("later") data=Some("")
+echo=None trail=None retained=1
+callback id=315303 message=Some("later") data=Some("")
+method=POST headers=Continue
+id=315303 message=Some("later") data=Some("")
+echo=None trail=None retained=1
+file=verification/tx-mixed-projection/query-excluded.conf
+load=accepted
+callback id=315302 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+callback id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315302 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]")
+echo=None trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+callback id=315303 message=Some("later") data=Some("")
+method=GET headers=Continue
+id=315303 message=Some("later") data=Some("")
+echo=None trail=None retained=1
+callback id=315302 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+callback id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315302 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]")
+echo=None trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+file=verification/tx-mixed-projection/query-first.conf
+load=accepted
+callback id=315302 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315302 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=None trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+method=GET headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+echo=None trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=2
+callback id=315302 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315302 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=None trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+file=verification/tx-mixed-projection/query-single.conf
+load=accepted
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+method=POST headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+echo=None trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=2
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+method=GET headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+echo=None trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=2
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+method=POST headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+echo=None trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=2
+file=verification/tx-mixed-projection/tx-first.conf
+load=accepted
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+method=POST headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+echo=None trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=2
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+method=GET headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+echo=None trail=Some([62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=2
+callback id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+callback id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+method=POST headers=Continue
+id=315302 message=Some("ARGS_GET:pear|peach") data=Some("ARGS_GET:pear|peach")
+id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]")
+echo=None trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 108, 117, 109, 93, 62, 91, 65, 82, 71, 83, 95, 71, 69, 84, 58, 112, 101, 97, 114, 124, 112, 101, 97, 99, 104, 93]) retained=2
+file=verification/tx-mixed-projection/unrelated.conf
+load=accepted
+callback id=315302 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+callback id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315302 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]")
+echo=None trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+callback id=315303 message=Some("later") data=Some("")
+method=GET headers=Continue
+id=315303 message=Some("later") data=Some("")
+echo=None trail=None retained=1
+callback id=315302 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+callback id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315302 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+id=315303 message=Some("later") data=Some(">[TX:melon|papaya]>[TX:guava|lychee]")
+echo=None trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2

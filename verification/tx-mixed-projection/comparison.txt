@@ -1,0 +1,10 @@
+case: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+exclude-first: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+filtered: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+missing: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+query-excluded: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+query-first: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+query-single: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+tx-first: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+unrelated: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+9 configurations / 27 transactions per implementation; no broad compatibility claim

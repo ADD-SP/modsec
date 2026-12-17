@@ -53,3 +53,6 @@ mod tx_pattern_order;
 
 #[path = "labels/tx_pattern_exclusion.rs"]
 mod tx_pattern_exclusion;
+
+#[path = "labels/tx_mixed_projection.rs"]
+mod tx_mixed_projection;

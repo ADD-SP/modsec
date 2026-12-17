@@ -1,0 +1,12 @@
+file=verification/tx-mixed-projection/case.conf
+load=rejected error=line 3: invalid TX regex target
+file=verification/tx-mixed-projection/filtered.conf
+load=rejected error=line 3: invalid TX regex target
+file=verification/tx-mixed-projection/missing.conf
+load=rejected error=line 3: invalid TX regex target
+file=verification/tx-mixed-projection/query-first.conf
+load=rejected error=line 3: unsupported variable
+file=verification/tx-mixed-projection/tx-first.conf
+load=rejected error=line 3: invalid TX regex target
+file=verification/tx-mixed-projection/unrelated.conf
+load=rejected error=line 3: invalid TX regex target
