@@ -287,7 +287,11 @@ mod terminal_tag_text_matrix {
         let rules = Engine
             .load(source)
             .unwrap_or_else(|error| panic!("{error}: {source:?}"));
-        assert!(matches!(rules.rule_label(id), RuleLabelLookup::Rule(label) if label.tags == tags));
+        assert!(
+            matches!(rules.rule_label(id), RuleLabelLookup::Rule(label) if label.tags == tags),
+            "actual={:?} expected={tags:?} source={source:?}",
+            rules.rule_label(id)
+        );
         for method in ["PATCH", "POST", "PATCH"] {
             let mut tx = rules.transaction(Request::new(method));
             assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
@@ -315,6 +319,89 @@ mod terminal_tag_text_matrix {
                 assert_rule(&source, 97603, &[expected]);
             }
         }
+    }
+
+    #[test]
+    fn after_quote_padding_is_preserved_only_for_terminal_tag_recovery() {
+        for (id, padding, ending) in [
+            (97701, "\t", ""),
+            (97702, "  ", "\n"),
+            (97703, " \t ", "\r\n"),
+        ] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:{id},phase:1,pass,log,tag:'hazel\"{padding}{ending}"
+            );
+            assert_rule(&source, id, &[format!("hazel\"{padding}{ending}")]);
+        }
+
+        let closed = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97704,phase:1,pass,log,tag:'apple'\" \t\n";
+        assert_rule(closed, 97704, &["apple".into()]);
+        let nonterminal = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97705,phase:1,pass,log,tag:'hazel\"\t\nSecRule REQUEST_METHOD \"@streq POST\" \"id:97706,phase:1,pass,log\"";
+        assert!(Engine.load(nonterminal).is_err());
+        for malformed in ["tag:'hazel'roll\"\t", "tag:'hazel%roll\"\t"] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97707,phase:1,pass,log,{malformed}\""
+            );
+            assert_eq!(
+                Engine.load(&source).unwrap_err().kind(),
+                modsec::LoadErrorKind::Syntax
+            );
+        }
+    }
+
+    #[test]
+    fn public_after_quote_tab_reproductions_retain_ordered_labels() {
+        let original = concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:202001,phase:1,pass,log,msg:'Index',tag:'linen'\"\n",
+            "SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:202002,phase:1,pass,log,msg:'Labels',tag:'birch',tag:'birch',",
+            "tag:'hazel\"\t",
+        );
+        let tags = vec![
+            "birch".to_owned(),
+            "birch".to_owned(),
+            "hazel\"\t".to_owned(),
+        ];
+        let rules = Engine.load(original).unwrap();
+        assert!(
+            matches!(rules.rule_label(202002), RuleLabelLookup::Rule(label) if label.tags == tags)
+        );
+        let mut tx = rules.transaction(Request::new("OPTIONS"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>(),
+            [202001, 202002]
+        );
+        assert_eq!(tx.messages()[1].tags, tags);
+        let mut miss = rules.transaction(Request::new("GET"));
+        miss.process_request_headers().unwrap();
+        assert!(miss.messages().is_empty());
+
+        let minimal = concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\"\t",
+        );
+        let rules = Engine.load(minimal).unwrap();
+        assert!(
+            matches!(rules.rule_label(204103), RuleLabelLookup::Rule(label) if label.tags == ["hazel\"\t"])
+        );
+        let mut tx = rules.transaction(Request::new("OPTIONS"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>(),
+            [204103]
+        );
+        let closed = "  SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204104,phase:1,pass,log,tag:'pear'\"  \t\r\n";
+        let rules = Engine.load(closed).unwrap();
+        assert!(
+            matches!(rules.rule_label(204104), RuleLabelLookup::Rule(label) if label.tags == ["pear"])
+        );
     }
 
     #[test]
@@ -528,5 +615,85 @@ mod terminal_tag_text_matrix {
             matches!(rules.rule_label(97603), RuleLabelLookup::Rule(label) if label.tags == ["basket.note-68!\"\n"])
         );
         fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+mod execution_occurrence {
+    use super::Fixture;
+    use modsec::{ConfigSource, Engine, Request};
+
+    #[test]
+    fn retained_origins_follow_executed_groups_not_ids_or_labels() {
+        let fixture = Fixture::new();
+        let a = fixture.0.join("apple.conf");
+        let b = fixture.0.join("pear.conf");
+        let first = concat!(
+            "SecRuleEngine On\n",
+            "SecAuditEngine Off\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:741,phase:1,pass,log,msg:'fruit',chain\"\n",
+            "SecRule REQUEST_URI \"@streq /orchard\" \"setvar:TX.fruit=pear\"\n",
+        );
+        let second = concat!(
+            "SecAction \"id:741,phase:1,pass,log,msg:'fruit'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:742,phase:1,pass,log,msg:'fruit'\"\n",
+            "SecAction \"phase:1,pass,log,msg:'fruit'\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:743,phase:2,pass,log,msg:'fruit'\"\n",
+        );
+        std::fs::write(&a, first).unwrap();
+        std::fs::write(&b, second).unwrap();
+        let units = [ConfigSource::new(&a, first), ConfigSource::new(&b, second)];
+        // Retain two live immutable generations and test them in the same order.
+        let generations = [
+            Engine.load_sources(&units).unwrap(),
+            Engine.load_sources(&units).unwrap(),
+        ];
+        for rules in &generations {
+            let legacy = rules.rule_origin(741).cloned();
+            for (method, uri, expected) in [
+                (
+                    "PUT",
+                    "/orchard",
+                    vec![(&a, 3, 1), (&b, 1, 1), (&b, 3, 1), (&b, 4, 2)],
+                ),
+                ("GET", "/orchard", vec![(&b, 1, 1), (&b, 2, 1), (&b, 3, 1)]),
+                ("PUT", "/basket", vec![(&b, 1, 1), (&b, 3, 1)]),
+                (
+                    "PUT",
+                    "/orchard",
+                    vec![(&a, 3, 1), (&b, 1, 1), (&b, 3, 1), (&b, 4, 2)],
+                ),
+            ] {
+                let mut tx =
+                    rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
+                tx.process_request_headers().unwrap();
+                tx.process_request_body().unwrap();
+                assert_eq!(tx.messages().len(), expected.len());
+                assert_eq!(tx.message_contexts().len(), expected.len());
+                for (context, (path, line, phase)) in tx.message_contexts().iter().zip(expected) {
+                    let origin = context.origin.as_ref().unwrap();
+                    assert_eq!(
+                        (&origin.path, origin.line, context.phase),
+                        (path, line, phase)
+                    );
+                }
+                assert!(
+                    tx.messages()
+                        .iter()
+                        .all(|m| m.message.as_deref() == Some("fruit"))
+                );
+                assert_eq!(rules.rule_origin(741), legacy.as_ref());
+            }
+        }
+        let memory = Engine.load(&format!("{first}{second}")).unwrap();
+        let mut tx = memory.transaction(Request::with_uri(b"PUT", b"/orchard"));
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        assert_eq!(tx.messages().len(), 4);
+        assert!(tx.message_contexts().iter().all(|c| c.origin.is_none()));
+        assert!(
+            Engine
+                .load("SecAction \"phase:9,pass,log,msg:'fruit'\"")
+                .is_err()
+        );
     }
 }

@@ -1,0 +1,47 @@
+LOAD OK
+TX 0
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Err(State(InvalidMacro("RESOURCE.label")))
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+PHASE 2 RETURN Err(State(PreviousExecutionFailed))
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+PHASE 3 RETURN Err(State(PreviousExecutionFailed))
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+PHASE 4 RETURN Err(State(PreviousExecutionFailed))
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+PHASE 5 RETURN Err(State(PreviousExecutionFailed))
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+TX 1
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Err(State(InvalidMacro("RESOURCE.label")))
+MSG 907102|bind-fig||
+PHASE 2 RETURN Err(State(PreviousExecutionFailed))
+MSG 907102|bind-fig||
+PHASE 3 RETURN Err(State(PreviousExecutionFailed))
+MSG 907102|bind-fig||
+PHASE 4 RETURN Err(State(PreviousExecutionFailed))
+MSG 907102|bind-fig||
+PHASE 5 RETURN Err(State(PreviousExecutionFailed))
+MSG 907102|bind-fig||
+TX 2
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Err(State(InvalidMacro("RESOURCE.label")))
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+PHASE 2 RETURN Err(State(PreviousExecutionFailed))
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+PHASE 3 RETURN Err(State(PreviousExecutionFailed))
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+PHASE 4 RETURN Err(State(PreviousExecutionFailed))
+MSG 907101|bind-quince||
+MSG 907103|write-quince||
+PHASE 5 RETURN Err(State(PreviousExecutionFailed))
+MSG 907101|bind-quince||
+MSG 907103|write-quince||

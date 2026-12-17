@@ -1,0 +1,2 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD -1 Rules error. File: /tmp/dot-study/fixtures/control-unknown.conf. Line: 7. Column: 105. Expecting a variable, got:  :  FRUIT.label}'"

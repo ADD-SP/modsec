@@ -1,0 +1,19 @@
+{
+ "revision": "bb71ba6346c4a7f243e289f1ec73b334f26a935a",
+ "configuration": "supplied image; normal locked Cargo; RUSTFLAGS=-D warnings for Rust build; no product changes",
+ "build": [
+  {"command":"RUSTFLAGS='-D warnings' cargo build --locked -p modsec --example p2048", "scope":"modsec + disposable source consumer", "outcome":"passed, exit 0", "log":"rust-build.log"},
+  {"command":"g++ -std=c++17 evidence/native.cpp $(pkg-config --cflags --libs modsecurity) -Wl,-rpath,/usr/local/lib -o /tmp/p2048/native", "scope":"native adapter source", "outcome":"passed, exit 0", "log":"native-build.log"}
+ ],
+ "tests": [
+  {"command":"/tmp/p2048/product/target/debug/examples/p2048 /tmp/p2048/evidence/manifest.txt", "scope":"19 shared physical files, fresh local transactions only", "outcome":"completed, exit 0", "log":"rust.raw"},
+  {"command":"/tmp/p2048/native /tmp/p2048/evidence/manifest.txt", "scope":"same 19 files and transaction inputs", "outcome":"completed, exit 0", "log":"native.raw"},
+  {"command":"python3 /tmp/p2048/evidence/compare.py", "scope":"LOAD/COUNT/MSG/TAG projection and known answers", "outcome":"passed assertions; 17 equal, 2 reported differences", "log":"comparison.txt"}
+ ],
+ "cargo_tests":"not rerun; exact-head reviewer #6383410391 already records rule_origin 16/16; not claimed as this member's execution",
+ "clippy":"not run",
+ "formatting":"not run",
+ "coverage":"not run",
+ "workspace_tests":"not run",
+ "official_or_crs_suites":"not run"
+}

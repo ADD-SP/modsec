@@ -1,0 +1,197 @@
+CASE	positive
+LOAD	ERROR	LoadError { line: 2, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
+CASE	negative
+LOAD	ERROR	LoadError { line: 2, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
+CASE	phases
+LOAD	ERROR	LoadError { line: 2, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
+CASE	values
+LOAD	OK
+TX	0	quince
+READBACK	fresh	REQUEST_PROTOCOL	["485454502f312e30"]
+READBACK	fresh	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	fresh	TX:fruit_count	Ok(None)
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+READBACK	after-phase1	REQUEST_PROTOCOL	["485454502f312e30"]
+READBACK	after-phase1	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase1	TX:fruit_count	Ok(None)
+RETURN	body	Ok(Continue)
+READBACK	after-phase2	REQUEST_PROTOCOL	["485454502f312e30"]
+READBACK	after-phase2	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase2	TX:fruit_count	Ok(None)
+RETURN	response-headers	Ok(Continue)
+RETURN	response-body	Ok(Continue)
+RETURN	logging	Ok(Continue)
+READBACK	after-phase5	REQUEST_PROTOCOL	["485454502f312e30"]
+READBACK	after-phase5	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase5	TX:fruit_count	Ok(None)
+MESSAGE	205120	70726f746f636f6c2d76616c7565	485454502f312e30
+MESSAGE	205121	6d6574686f642d68656164	48454144
+MESSAGE	205122	7572692d7175696e6365	2f66727569742f7175696e63653f6c6162656c3d79656c6c6f77
+MESSAGE	205123	71756572792d79656c6c6f77	6c6162656c3d79656c6c6f77
+MESSAGE	205124	76657273696f6e2d6f6e652d7a65726f	485454502f312e30
+MESSAGE	205220	70726f746f636f6c2d76616c7565	485454502f312e30
+MESSAGE	205221	6d6574686f642d68656164	48454144
+MESSAGE	205222	7572692d7175696e6365	2f66727569742f7175696e63653f6c6162656c3d79656c6c6f77
+MESSAGE	205223	71756572792d79656c6c6f77	6c6162656c3d79656c6c6f77
+MESSAGE	205224	76657273696f6e2d6f6e652d7a65726f	485454502f312e30
+MESSAGE	205520	70726f746f636f6c2d76616c7565	485454502f312e30
+MESSAGE	205521	6d6574686f642d68656164	48454144
+MESSAGE	205522	7572692d7175696e6365	2f66727569742f7175696e63653f6c6162656c3d79656c6c6f77
+MESSAGE	205523	71756572792d79656c6c6f77	6c6162656c3d79656c6c6f77
+MESSAGE	205524	76657273696f6e2d6f6e652d7a65726f	485454502f312e30
+TX	1	plum
+READBACK	fresh	REQUEST_PROTOCOL	["485454502f312e31"]
+READBACK	fresh	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	fresh	TX:fruit_count	Ok(None)
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+READBACK	after-phase1	REQUEST_PROTOCOL	["485454502f312e31"]
+READBACK	after-phase1	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase1	TX:fruit_count	Ok(None)
+RETURN	body	Ok(Continue)
+READBACK	after-phase2	REQUEST_PROTOCOL	["485454502f312e31"]
+READBACK	after-phase2	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase2	TX:fruit_count	Ok(None)
+RETURN	response-headers	Ok(Continue)
+RETURN	response-body	Ok(Continue)
+RETURN	logging	Ok(Continue)
+READBACK	after-phase5	REQUEST_PROTOCOL	["485454502f312e31"]
+READBACK	after-phase5	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase5	TX:fruit_count	Ok(None)
+MESSAGE	205120	70726f746f636f6c2d76616c7565	485454502f312e31
+MESSAGE	205220	70726f746f636f6c2d76616c7565	485454502f312e31
+MESSAGE	205520	70726f746f636f6c2d76616c7565	485454502f312e31
+TX	2	empty-query
+READBACK	fresh	REQUEST_PROTOCOL	["485454502f322e30"]
+READBACK	fresh	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	fresh	TX:fruit_count	Ok(None)
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+READBACK	after-phase1	REQUEST_PROTOCOL	["485454502f322e30"]
+READBACK	after-phase1	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase1	TX:fruit_count	Ok(None)
+RETURN	body	Ok(Continue)
+READBACK	after-phase2	REQUEST_PROTOCOL	["485454502f322e30"]
+READBACK	after-phase2	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase2	TX:fruit_count	Ok(None)
+RETURN	response-headers	Ok(Continue)
+RETURN	response-body	Ok(Continue)
+RETURN	logging	Ok(Continue)
+READBACK	after-phase5	REQUEST_PROTOCOL	["485454502f322e30"]
+READBACK	after-phase5	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase5	TX:fruit_count	Ok(None)
+MESSAGE	205120	70726f746f636f6c2d76616c7565	485454502f322e30
+MESSAGE	205220	70726f746f636f6c2d76616c7565	485454502f322e30
+MESSAGE	205520	70726f746f636f6c2d76616c7565	485454502f322e30
+TX	3	old-version
+READBACK	fresh	REQUEST_PROTOCOL	["485454502f302e39"]
+READBACK	fresh	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	fresh	TX:fruit_count	Ok(None)
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+READBACK	after-phase1	REQUEST_PROTOCOL	["485454502f302e39"]
+READBACK	after-phase1	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase1	TX:fruit_count	Ok(None)
+RETURN	body	Ok(Continue)
+READBACK	after-phase2	REQUEST_PROTOCOL	["485454502f302e39"]
+READBACK	after-phase2	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase2	TX:fruit_count	Ok(None)
+RETURN	response-headers	Ok(Continue)
+RETURN	response-body	Ok(Continue)
+RETURN	logging	Ok(Continue)
+READBACK	after-phase5	REQUEST_PROTOCOL	["485454502f302e39"]
+READBACK	after-phase5	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase5	TX:fruit_count	Ok(None)
+MESSAGE	205120	70726f746f636f6c2d76616c7565	485454502f302e39
+MESSAGE	205121	6d6574686f642d68656164	48454144
+MESSAGE	205220	70726f746f636f6c2d76616c7565	485454502f302e39
+MESSAGE	205221	6d6574686f642d68656164	48454144
+MESSAGE	205520	70726f746f636f6c2d76616c7565	485454502f302e39
+MESSAGE	205521	6d6574686f642d68656164	48454144
+TX	4	empty-version
+READBACK	fresh	REQUEST_PROTOCOL	["485454502f"]
+READBACK	fresh	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	fresh	TX:fruit_count	Ok(None)
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+READBACK	after-phase1	REQUEST_PROTOCOL	["485454502f"]
+READBACK	after-phase1	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase1	TX:fruit_count	Ok(None)
+RETURN	body	Ok(Continue)
+READBACK	after-phase2	REQUEST_PROTOCOL	["485454502f"]
+READBACK	after-phase2	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase2	TX:fruit_count	Ok(None)
+RETURN	response-headers	Ok(Continue)
+RETURN	response-body	Ok(Continue)
+RETURN	logging	Ok(Continue)
+READBACK	after-phase5	REQUEST_PROTOCOL	["485454502f"]
+READBACK	after-phase5	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase5	TX:fruit_count	Ok(None)
+MESSAGE	205120	70726f746f636f6c2d76616c7565	485454502f
+MESSAGE	205121	6d6574686f642d68656164	48454144
+MESSAGE	205220	70726f746f636f6c2d76616c7565	485454502f
+MESSAGE	205221	6d6574686f642d68656164	48454144
+MESSAGE	205520	70726f746f636f6c2d76616c7565	485454502f
+MESSAGE	205521	6d6574686f642d68656164	48454144
+TX	5	repeat
+READBACK	fresh	REQUEST_PROTOCOL	["485454502f312e30"]
+READBACK	fresh	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	fresh	TX:fruit_count	Ok(None)
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+READBACK	after-phase1	REQUEST_PROTOCOL	["485454502f312e30"]
+READBACK	after-phase1	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase1	TX:fruit_count	Ok(None)
+RETURN	body	Ok(Continue)
+READBACK	after-phase2	REQUEST_PROTOCOL	["485454502f312e30"]
+READBACK	after-phase2	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase2	TX:fruit_count	Ok(None)
+RETURN	response-headers	Ok(Continue)
+RETURN	response-body	Ok(Continue)
+RETURN	logging	Ok(Continue)
+READBACK	after-phase5	REQUEST_PROTOCOL	["485454502f312e30"]
+READBACK	after-phase5	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase5	TX:fruit_count	Ok(None)
+MESSAGE	205120	70726f746f636f6c2d76616c7565	485454502f312e30
+MESSAGE	205121	6d6574686f642d68656164	48454144
+MESSAGE	205122	7572692d7175696e6365	2f66727569742f7175696e63653f6c6162656c3d79656c6c6f77
+MESSAGE	205123	71756572792d79656c6c6f77	6c6162656c3d79656c6c6f77
+MESSAGE	205124	76657273696f6e2d6f6e652d7a65726f	485454502f312e30
+MESSAGE	205220	70726f746f636f6c2d76616c7565	485454502f312e30
+MESSAGE	205221	6d6574686f642d68656164	48454144
+MESSAGE	205222	7572692d7175696e6365	2f66727569742f7175696e63653f6c6162656c3d79656c6c6f77
+MESSAGE	205223	71756572792d79656c6c6f77	6c6162656c3d79656c6c6f77
+MESSAGE	205224	76657273696f6e2d6f6e652d7a65726f	485454502f312e30
+MESSAGE	205520	70726f746f636f6c2d76616c7565	485454502f312e30
+MESSAGE	205521	6d6574686f642d68656164	48454144
+MESSAGE	205522	7572692d7175696e6365	2f66727569742f7175696e63653f6c6162656c3d79656c6c6f77
+MESSAGE	205523	71756572792d79656c6c6f77	6c6162656c3d79656c6c6f77
+MESSAGE	205524	76657273696f6e2d6f6e652d7a65726f	485454502f312e30
+TX	6	absent
+READBACK	fresh	REQUEST_PROTOCOL	Ok(None)
+READBACK	fresh	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	fresh	TX:fruit_count	Ok(None)
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+READBACK	after-phase1	REQUEST_PROTOCOL	Ok(None)
+READBACK	after-phase1	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase1	TX:fruit_count	Ok(None)
+RETURN	body	Ok(Continue)
+READBACK	after-phase2	REQUEST_PROTOCOL	Ok(None)
+READBACK	after-phase2	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase2	TX:fruit_count	Ok(None)
+RETURN	response-headers	Ok(Continue)
+RETURN	response-body	Ok(Continue)
+RETURN	logging	Ok(Continue)
+READBACK	after-phase5	REQUEST_PROTOCOL	Ok(None)
+READBACK	after-phase5	&REQUEST_PROTOCOL	Err(UnsupportedSelector([38, 82, 69, 81, 85, 69, 83, 84, 95, 80, 82, 79, 84, 79, 67, 79, 76]))
+READBACK	after-phase5	TX:fruit_count	Ok(None)
+CASE	malformed-4
+LOAD	ERROR	LoadError { line: 2, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
+CASE	malformed-5
+LOAD	ERROR	LoadError { line: 2, message: "unsupported count target", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
+CASE	malformed-6
+LOAD	ERROR	LoadError { line: 2, message: "unsupported variable", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
+CASE	malformed-7
+LOAD	ERROR	LoadError { line: 2, message: "unsupported variable", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }

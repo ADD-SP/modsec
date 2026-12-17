@@ -1554,3 +1554,58 @@ fn named_post_count_round_messages_follow_phase_two_tx_state() {
     );
     assert_eq!(tx.messages().last().unwrap().logdata.as_deref(), Some("3"));
 }
+
+#[test]
+fn request_protocol_count_is_a_single_scalar_across_phases_and_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule &REQUEST_PROTOCOL \"@eq 1\" \"id:204399,phase:1,pass,log,msg:'protocol-one',logdata:'%{MATCHED_VAR}',setvar:TX.protocol_count=%{MATCHED_VAR}\"\n",
+        "SecRule &REQUEST_PROTOCOL \"@eq 0\" \"id:204398,phase:1,pass,log,msg:'protocol-zero'\"\n",
+        "SecRule TX:protocol_count \"@streq 1\" \"id:204400,phase:2,pass,log,msg:'protocol-phase-two'\"\n",
+        "SecRule &REQUEST_PROTOCOL \"@eq 2\" \"id:204403,phase:1,pass,log,msg:'protocol-wrong-count'\"\n",
+        "SecRule &REQUEST_PROTOCOL \"@eq 1\" \"id:204401,phase:5,pass,log,msg:'protocol-phase-five'\"\n",
+    )).unwrap();
+    for _ in 0..2 {
+        let mut tx = rules.transaction(
+            Request::with_uri(b"HEAD", b"/fruit/quince?label=yellow").with_protocol(b"1.0"),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            vec![204399]
+        );
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("1"));
+        assert_eq!(
+            tx.readback(b"REQUEST_PROTOCOL").unwrap().unwrap()[0]
+                .bytes
+                .as_ref(),
+            b"HTTP/1.0"
+        );
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().last().unwrap().rule_id, 204400);
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().last().unwrap().rule_id, 204401);
+    }
+    let mut absent = rules.transaction(Request::with_uri(b"HEAD", b"/fruit/quince?label=yellow"));
+    assert_eq!(absent.readback(b"REQUEST_PROTOCOL").unwrap(), None);
+    absent.process_request_headers().unwrap();
+    assert_eq!(
+        absent
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        vec![204398]
+    );
+    for malformed in ["&REQUEST_PROTOCOL:foo", "&REQUEST_PROTOCOL.foo"] {
+        let invalid =
+            format!("SecRuleEngine On\nSecRule {malformed} \"@eq 1\" \"id:204402,phase:1,pass\"\n");
+        let error = Engine.load(&invalid).unwrap_err();
+        assert!(
+            error.to_string().contains("selector") || error.to_string().contains("count"),
+            "expected selector-specific error for {malformed}, got: {error}"
+        );
+    }
+}

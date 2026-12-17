@@ -1,0 +1,41 @@
+positive: before Rust=ERROR; after native=OK, Rust=OK
+  tx=0/quince: ordered messages native=1 Rust=1 equal=True
+  tx=1/plum: ordered messages native=1 Rust=1 equal=True
+  tx=2/empty-query: ordered messages native=1 Rust=1 equal=True
+  tx=3/old-version: ordered messages native=1 Rust=1 equal=True
+  tx=4/empty-version: ordered messages native=1 Rust=1 equal=True
+  tx=5/repeat: ordered messages native=1 Rust=1 equal=True
+  tx=6/absent: ordered messages native=1 Rust=0 equal=False
+    native=[['204399', '70726f746f636f6c2d636f756e742d6f6e65', '31']] Rust=[]
+negative: before Rust=ERROR; after native=OK, Rust=OK
+  tx=0/quince: ordered messages native=0 Rust=0 equal=True
+  tx=1/plum: ordered messages native=0 Rust=0 equal=True
+  tx=2/empty-query: ordered messages native=0 Rust=0 equal=True
+  tx=3/old-version: ordered messages native=0 Rust=0 equal=True
+  tx=4/empty-version: ordered messages native=0 Rust=0 equal=True
+  tx=5/repeat: ordered messages native=0 Rust=0 equal=True
+  tx=6/absent: ordered messages native=0 Rust=1 equal=False
+    native=[] Rust=[['204398', '70726f746f636f6c2d636f756e742d6f6e65', '30']]
+phases: before Rust=ERROR; after native=OK, Rust=OK
+  tx=0/quince: ordered messages native=11 Rust=11 equal=True
+  tx=1/plum: ordered messages native=11 Rust=11 equal=True
+  tx=2/empty-query: ordered messages native=11 Rust=11 equal=True
+  tx=3/old-version: ordered messages native=11 Rust=11 equal=True
+  tx=4/empty-version: ordered messages native=11 Rust=11 equal=True
+  tx=5/repeat: ordered messages native=11 Rust=11 equal=True
+  tx=6/absent: ordered messages native=11 Rust=3 equal=False
+    native=[['205100', '636f756e742d6f6e65', '31'], ['205103', '74782d7769746e657373', '31'], ['205104', '70726f746f636f6c2d76616c7565', ''], ['205290', '7072696f722d70686173652d7478', '31'], ['205200', '636f756e742d6f6e65', '31'], ['205203', '74782d7769746e657373', '31'], ['205204', '70726f746f636f6c2d76616c7565', ''], ['205590', '7072696f722d70686173652d7478', '31'], ['205500', '636f756e742d6f6e65', '31'], ['205503', '74782d7769746e657373', '31'], ['205504', '70726f746f636f6c2d76616c7565', '']] Rust=[['205101', '636f756e742d7a65726f', '30'], ['205201', '636f756e742d7a65726f', '30'], ['205501', '636f756e742d7a65726f', '30']]
+values: before Rust=OK; after native=OK, Rust=OK
+  tx=0/quince: ordered messages native=15 Rust=15 equal=True
+  tx=1/plum: ordered messages native=3 Rust=3 equal=True
+  tx=2/empty-query: ordered messages native=3 Rust=3 equal=True
+  tx=3/old-version: ordered messages native=6 Rust=6 equal=True
+  tx=4/empty-version: ordered messages native=6 Rust=6 equal=True
+  tx=5/repeat: ordered messages native=15 Rust=15 equal=True
+  tx=6/absent: ordered messages native=3 Rust=0 equal=False
+    native=[['205120', '70726f746f636f6c2d76616c7565', ''], ['205220', '70726f746f636f6c2d76616c7565', ''], ['205520', '70726f746f636f6c2d76616c7565', '']] Rust=[]
+malformed-4: before Rust=ERROR; after native=ERROR, Rust=ERROR
+malformed-5: before Rust=ERROR; after native=ERROR, Rust=ERROR
+malformed-6: before Rust=ERROR; after native=ERROR, Rust=ERROR
+malformed-7: before Rust=ERROR; after native=ERROR, Rust=ERROR
+SCOPED ASSERTIONS PASSED; ABSENCE DIFFERENCE REMAINS

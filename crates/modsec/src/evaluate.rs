@@ -1469,6 +1469,8 @@ pub(super) fn request_headers(
                     )?;
                     let mut matched = false;
                     let mut has_candidate = false;
+                    let mut has_nonmatching_candidate = false;
+                    let mut nonmatching_candidates = Vec::new();
                     let mut last_nonmatching_candidate = None;
                     // Snapshot candidates so setvar mutations cannot alter which names this pass visits.
                     let candidates: Vec<_> = state
@@ -1515,20 +1517,28 @@ pub(super) fn request_headers(
                                 .is_some(),
                             };
                             matched |= current;
+                            has_nonmatching_candidate |= !current;
                             if current {
                                 tx_regex_matches
                                     .push((subject.to_vec(), format!("TX:{name}").into_bytes()));
                             } else {
+                                let context = (subject.to_vec(), format!("TX:{name}").into_bytes());
+                                nonmatching_candidates.push(context.clone());
                                 // A successful negated selector still has a concrete
                                 // selected variable to report. Preserve the last
                                 // candidate in iteration order, matching the selected
                                 // collection evaluator's final-candidate context.
-                                last_nonmatching_candidate =
-                                    Some((subject.to_vec(), format!("TX:{name}").into_bytes()));
+                                last_nonmatching_candidate = Some(context);
                             }
                         }
                     }
-                    let yes = if matches!(
+                    let yes = if *negated && matches!(operator, MethodOperator::String(_)) {
+                        // Pattern-selected TX conditions apply negation to each
+                        // selected candidate before aggregating their truth: any
+                        // available candidate may satisfy the negated predicate.
+                        // An empty selection is not a successful match.
+                        has_candidate && has_nonmatching_candidate
+                    } else if matches!(
                         operator,
                         MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
                     ) && !has_candidate
@@ -1537,13 +1547,19 @@ pub(super) fn request_headers(
                     } else {
                         crate::operators::negate(matched, *negated)
                     };
+                    if *negated && yes && matches!(operator, MethodOperator::String(_)) {
+                        // Actions and macro expansion consume the candidates
+                        // satisfying the negated predicate, not candidates that
+                        // satisfied its underlying positive operator.
+                        tx_regex_matches = nonmatching_candidates;
+                    }
                     (
                         yes,
-                        tx_regex_matches.first().cloned().or_else(|| {
-                            (*negated && yes)
-                                .then_some(last_nonmatching_candidate)
-                                .flatten()
-                        }),
+                        if *negated && yes && has_nonmatching_candidate {
+                            last_nonmatching_candidate
+                        } else {
+                            tx_regex_matches.first().cloned()
+                        },
                     )
                 }
                 RuleCondition::TxCount {
@@ -1603,6 +1619,32 @@ pub(super) fn request_headers(
                         usize::from(rule.severity.is_some())
                     } else if is_rule_logdata_selector(selector) {
                         usize::from(rule.logdata.is_some())
+                    } else if selector
+                        .get(..9)
+                        .is_some_and(|family| family.eq_ignore_ascii_case("RESOURCE:"))
+                    {
+                        // RESOURCE count selectors address one literal member in
+                        // the transaction's currently bound bucket. Count its
+                        // presence, not the number or length of its value bytes.
+                        let member = &selector[9..];
+                        if member.is_empty()
+                            || !member
+                                .bytes()
+                                .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(TransactionError::InvalidTxSelector(format!(
+                                "invalid RESOURCE selector: {selector}"
+                            )));
+                        }
+                        match resource_collection_key.as_deref() {
+                            Some(key) => usize::from(
+                                collections
+                                    .get_resource(key, member)
+                                    .map_err(StateError::from)?
+                                    .is_some(),
+                            ),
+                            None => 0,
+                        }
                     } else if selector
                         .get(..6)
                         .is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
@@ -3197,7 +3239,7 @@ pub(super) fn request_headers(
                                     .map_err(StateError::from)?;
                             } else if namespace.eq_ignore_ascii_case(b"global") {
                                 global_binding
-                                    .set_expiry_after(
+                                    .set_rule_expiry_after(
                                         global_collection_key.as_deref().unwrap_or(""),
                                         &member,
                                         now,
@@ -3211,7 +3253,7 @@ pub(super) fn request_headers(
                                 )
                                 .bind(key)
                                 .map_err(|_| invalid())?
-                                .set_expiry_after(&member, now, ttl)
+                                .set_rule_expiry_after(&member, now, ttl)
                                 .map_err(StateError::from)?;
                             }
                         }
@@ -3280,7 +3322,7 @@ pub(super) fn request_headers(
                                     phase,
                                     decision: crate::RuleMessageDecision::Deny,
                                     status: Some(*status),
-                                    origin: None,
+                                    origin: rule.message_origin.clone(),
                                 });
                                 if let Some(observer) = observer {
                                     let occurrence = messages.len() - 1;
@@ -3570,7 +3612,7 @@ pub(super) fn request_headers(
                         phase,
                         decision: crate::RuleMessageDecision::Ordinary,
                         status: None,
-                        origin: None,
+                        origin: rule.message_origin.clone(),
                     });
                     if let Some(observer) = observer {
                         let occurrence = messages.len() - 1;
@@ -3899,6 +3941,7 @@ mod tests {
                 inventory_kind: None,
                 inventory_declared_id: None,
                 inventory_chained: false,
+                message_origin: None,
             },
             Rule {
                 condition: RuleCondition::RequestVariables {
@@ -3937,6 +3980,7 @@ mod tests {
                 inventory_kind: None,
                 inventory_declared_id: None,
                 inventory_chained: false,
+                message_origin: None,
             },
             Rule {
                 condition: RuleCondition::RequestVariables {
@@ -3975,6 +4019,7 @@ mod tests {
                 inventory_kind: None,
                 inventory_declared_id: None,
                 inventory_chained: false,
+                message_origin: None,
             },
         ];
         assert_eq!(
@@ -4147,6 +4192,7 @@ mod tests {
             inventory_kind: None,
             inventory_declared_id: Some(id),
             inventory_chained: false,
+            message_origin: None,
         };
         let rules = [
             make(

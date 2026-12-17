@@ -1,0 +1,112 @@
+LOAD OK
+TX 0
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+PHASE 2 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+MSG 907005|orchard-907005|label=quince|orchard
+PHASE 3 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+MSG 907005|orchard-907005|label=quince|orchard
+MSG 907006|orchard-907006|label=quince|orchard
+PHASE 4 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+MSG 907005|orchard-907005|label=quince|orchard
+MSG 907006|orchard-907006|label=quince|orchard
+MSG 907007|orchard-907007|label=quince|orchard
+PHASE 5 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+MSG 907005|orchard-907005|label=quince|orchard
+MSG 907006|orchard-907006|label=quince|orchard
+MSG 907007|orchard-907007|label=quince|orchard
+MSG 907008|orchard-907008|label=quince|orchard
+TX 1
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+PHASE 2 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+MSG 907005|orchard-907005|label=quince|orchard
+PHASE 3 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+MSG 907005|orchard-907005|label=quince|orchard
+MSG 907006|orchard-907006|label=quince|orchard
+PHASE 4 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+MSG 907005|orchard-907005|label=quince|orchard
+MSG 907006|orchard-907006|label=quince|orchard
+MSG 907007|orchard-907007|label=quince|orchard
+PHASE 5 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+MSG 907005|orchard-907005|label=quince|orchard
+MSG 907006|orchard-907006|label=quince|orchard
+MSG 907007|orchard-907007|label=quince|orchard
+MSG 907008|orchard-907008|label=quince|orchard
+TX 2
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+PHASE 2 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+MSG 907005|orchard-907005|label=quince|orchard
+PHASE 3 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+MSG 907005|orchard-907005|label=quince|orchard
+MSG 907006|orchard-907006|label=quince|orchard
+PHASE 4 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+MSG 907005|orchard-907005|label=quince|orchard
+MSG 907006|orchard-907006|label=quince|orchard
+MSG 907007|orchard-907007|label=quince|orchard
+PHASE 5 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907003|orchard-907003|label=quince|orchard
+MSG 907004|later-label||orchard
+MSG 907005|orchard-907005|label=quince|orchard
+MSG 907006|orchard-907006|label=quince|orchard
+MSG 907007|orchard-907007|label=quince|orchard
+MSG 907008|orchard-907008|label=quince|orchard

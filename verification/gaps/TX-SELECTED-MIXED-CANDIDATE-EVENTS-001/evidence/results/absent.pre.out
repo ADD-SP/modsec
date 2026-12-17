@@ -1,0 +1,27 @@
+LOAD ok bytes=1704
+PHASE 0 connection Continue
+PHASE 0 request_headers Continue
+RAW 0 [RuleMessage { rule_id: 204301, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204310, message: Some("selected-wrong"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204313, message: Some("selected-method"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204316, message: Some("single-equal-negative"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204319, message: Some("absent-negative"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 0 204301 method-control 
+OBS 0 204310 selected-wrong |
+OBS 0 204313 selected-method |
+OBS 0 204316 single-equal-negative |
+OBS 0 204319 absent-negative |
+PHASE 0 request_body Continue
+PHASE 1 connection Continue
+PHASE 1 request_headers Continue
+RAW 1 [RuleMessage { rule_id: 204310, message: Some("selected-wrong"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204313, message: Some("selected-method"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204316, message: Some("single-equal-negative"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204319, message: Some("absent-negative"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 1 204310 selected-wrong |
+OBS 1 204313 selected-method |
+OBS 1 204316 single-equal-negative |
+OBS 1 204319 absent-negative |
+PHASE 1 request_body Continue
+PHASE 2 connection Continue
+PHASE 2 request_headers Continue
+RAW 2 [RuleMessage { rule_id: 204301, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204310, message: Some("selected-wrong"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204313, message: Some("selected-method"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204316, message: Some("single-equal-negative"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204319, message: Some("absent-negative"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 2 204301 method-control 
+OBS 2 204310 selected-wrong |
+OBS 2 204313 selected-method |
+OBS 2 204316 single-equal-negative |
+OBS 2 204319 absent-negative |
+PHASE 2 request_body Continue

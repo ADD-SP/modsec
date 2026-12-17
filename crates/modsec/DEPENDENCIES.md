@@ -1,5 +1,27 @@
 # Dependency and PCRE2 audit
 
+## Typed CXX header-index bridge admission (2026-12-17)
+
+The header-index projection uses exact `cxx` 1.0.195 (runtime) and
+`cxx-build` 1.0.195 (build time), with existing `cc` 1.2.40 unchanged. CXX is
+needed to replace the handwritten pointer/length transport with generated,
+typed borrowed slices and an owned result; this is synchronous and call-local.
+It does not link libmodsecurity or retain borrowed pointers. The admitted lock
+contains 25 new registry package versions, with no removed or upgraded
+versions; the complete exact-version source, checksum, publication-time,
+license and advisory snapshot is retained in the dependency-admission evidence
+for T-2056 (artifact `0f058abf-3140-448e-8fa1-7240b865afeb`). That snapshot
+includes target-only and inactive lock entries. All were reported older than
+336 hours at the recorded cutoff; provenance/checksums matched crates.io and
+Cargo.lock. The advisory scan is a dated metadata snapshot, not a safety proof.
+
+Only `foldhash` 0.2.0 needs an additional license-policy exception: CXX's
+mandatory `foldhash ^0.2` dependency uses the Zlib license. This is not a
+native zlib library. The narrow package-and-version exception is in `deny.toml`;
+the general allowlist was not broadened. Preserve its upstream notice, copied
+verbatim in `THIRD-PARTY-NOTICES.txt`. Do not infer license compliance solely
+from the policy file.
+
 This component uses `pcre2` 0.2.11 (`pcre2-sys` 0.2.10), pinned by the workspace lockfile. `pcre2` is the high-level production dependency for regular-expression matching; its `pcre2-sys` dependency supplies the PCRE2 native boundary. The project-authored Rust wrapper for PCRE2 uses the safe `pcre2` API and contains no direct PCRE2 FFI. Separately, the defensive `@detectSQLi` and `@detectXSS` operators use a project-authored FFI boundary to independent upstream libinjection; see “Defensive detection operators” below. A PCRE2 build requires a compatible development installation or the native build prerequisites supported by `pcre2-sys`. This is synchronous; no async runtime is involved.
 
 The `pcre2::bytes::Regex` wrapper compiles reusable byte-oriented patterns. The private matcher accepts byte slices, propagates compile/search errors (including engine limits), and returns optional capture byte ranges into the original subject; unmatched groups remain `None`. Callers must keep the subject alive while using those ranges. The wrapper owns compiled code and releases it through its Rust-managed lifetime/drop. Wrapper-owned compiled expressions are usable from shared rule sets; per-call match state is internal to the dependency. Do not add direct native handles or claim stronger thread guarantees than the wrapper API documents. If the wrapper reports an error, propagate it rather than treating it as no match.

@@ -1,0 +1,22 @@
+LOAD ok bytes=790
+PHASE 0 connection Continue
+PHASE 0 request_headers Continue
+RAW 0 []
+PHASE 0 request_body Continue
+OBS 0 206010 phase-two-negative TX:label_z|TANGELO
+OBS 0 206011 phase-two-name-witness TX:n|TX:label_z
+OBS 0 206012 phase-two-value-witness TX:v|TANGELO
+PHASE 1 connection Continue
+PHASE 1 request_headers Continue
+RAW 1 []
+PHASE 1 request_body Continue
+OBS 1 206010 phase-two-negative TX:label_z|TANGELO
+OBS 1 206011 phase-two-name-witness TX:n|TX:label_z
+OBS 1 206012 phase-two-value-witness TX:v|TANGELO
+PHASE 2 connection Continue
+PHASE 2 request_headers Continue
+RAW 2 []
+PHASE 2 request_body Continue
+OBS 2 206010 phase-two-negative TX:label_z|TANGELO
+OBS 2 206011 phase-two-name-witness TX:n|TX:label_z
+OBS 2 206012 phase-two-value-witness TX:v|TANGELO

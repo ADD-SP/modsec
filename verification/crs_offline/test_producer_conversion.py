@@ -1,8 +1,9 @@
 """Synthetic fruit-format producer conversion tests; no fixture or runner access."""
 import unittest
+import json
 
 from paired_report import paired_report
-from producer_conversion import bind_load_observations, convert_native, convert_native_retained_fixture, convert_rust, discover_source
+from producer_conversion import bind_load_observations, bind_rust_receipt_bundle, convert_native, convert_native_retained_fixture, convert_rust, discover_source
 from test_paired_report import inventory
 
 
@@ -65,6 +66,80 @@ def native_current(ids):
 
 
 class ProducerConversionTests(unittest.TestCase):
+    def test_supplied_versioned_rust_receipts_bind_exact_load_and_transactions(self):
+        rows = convert_rust(rust([[41], []]), SOURCE)
+        bundle = {"format": "modsec-rust-load-receipts-v1",
+            "source_identity": SOURCE.copy(),
+            "load_inputs": [{"ordinal": 0, "input_hex": "53656352756c65456e67696e65204f6e"}],
+            "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "fruit-load-a"}],
+            "transactions": [{"stage_ordinal": 0, "load_instance_id": "fruit-load-a", "transaction_id": "fruit-tx-a"},
+                             {"stage_ordinal": 1, "load_instance_id": "fruit-load-a", "transaction_id": "fruit-tx-b"}]}
+        bound = bind_rust_receipt_bundle(rows, bundle)
+        self.assertEqual(bound[0]["rust_receipt"]["load_input_hex"], bundle["load_inputs"][0]["input_hex"])
+        self.assertEqual([r["rust_receipt"]["transaction_id"] for r in bound], ["fruit-tx-a", "fruit-tx-b"])
+        self.assertNotIn("rust_receipt", rows[0])
+
+    def test_supplied_receipts_survive_converter_to_report_without_inventing_linkage(self):
+        rows = [dict(path=SOURCE["path"], sha256=SOURCE["sha256"], ordinal=0,
+                     stage_ordinal=0, producer="rust", logging_completed=True,
+                     native_stage_boundary=True, stored_channel_observed=True,
+                     actual_ordered_ids=[], status="complete")]
+        bundle = {"format": "modsec-rust-load-receipts-v1",
+            "source_identity": SOURCE.copy(),
+            "load_inputs": [{"ordinal": 0, "input_hex": ""}],
+            "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "fruit-load"}],
+            "transactions": [{"stage_ordinal": 0, "load_instance_id": "fruit-load",
+                              "transaction_id": "fruit-tx"}]}
+        bound = bind_rust_receipt_bundle(rows, bundle)
+        inv = {"files": [{"path": SOURCE["path"], "sha256": SOURCE["sha256"],
+            "tests": [{"identity": SOURCE, "stages": [{"ordinal": 0,
+                "identity": {**SOURCE, "stage_ordinal": 0},
+                "expectation": {"log": {"no_expect_id": 41}},
+                "load_identity": {"rust": {"load_instance": "rust:declared",
+                    "profile_identity": {"logical_profile": "fruit", "sha256": "profile"}}}}]}]}]}
+        report = paired_report(inv, [], bound)
+        rust = report["rows"][0]["rust"][0]
+        self.assertEqual(rust["raw"]["rust_receipt"]["load_input_hex"], "")
+        self.assertEqual(rust["raw"]["rust_receipt"]["transaction_id"], "fruit-tx")
+        self.assertEqual(rust["observation_status"], "load_evidence_unavailable")
+        self.assertEqual(report["rows"][0]["observed_behavior_agreement"], "unavailable")
+
+    def test_supplied_receipts_reject_missing_changed_and_detached_associations(self):
+        rows = convert_rust(rust([[41]]), SOURCE)
+        good = {"format": "modsec-rust-load-receipts-v1", "source_identity": SOURCE.copy(), "load_inputs": [{"ordinal": 0, "input_hex": "61"}],
+            "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "load-a"}],
+            "transactions": [{"stage_ordinal": 0, "load_instance_id": "load-a", "transaction_id": "tx-a"}]}
+        variants = [dict(good, format="v2"), {k: v for k, v in good.items() if k != "source_identity"}, dict(good, transactions=[]),
+            dict(good, load_inputs=[{"ordinal": 0, "input_hex": "a"}]),
+            {**good, "transactions": [{**good["transactions"][0], "load_instance_id": "sibling"}]},
+            {**good, "load_instances": [{**good["load_instances"][0], "result": "failure"}]},
+            {**good, "transactions": [{**good["transactions"][0], "transaction_id": ""}]}]
+        for bundle in variants:
+            with self.subTest(bundle=bundle), self.assertRaises(ValueError):
+                bind_rust_receipt_bundle(rows, bundle)
+
+        sibling = {**good, "source_identity": {**SOURCE, "path": "sibling.yaml"}}
+        with self.assertRaisesRegex(ValueError, "source identity"):
+            bind_rust_receipt_bundle(rows, sibling)
+        non_rust = [{**rows[0], "producer": "native"}]
+        with self.assertRaisesRegex(ValueError, "source identity"):
+            bind_rust_receipt_bundle(non_rust, good)
+
+    def test_receipt_bundle_rejects_boolean_positions_and_sibling_transactions(self):
+        rows = convert_rust(rust([[41]]), SOURCE)
+        bundle = {"format": "modsec-rust-load-receipts-v1",
+            "source_identity": SOURCE.copy(),
+            "load_inputs": [{"ordinal": 0, "input_hex": ""}],
+            "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "fruit-load"}],
+            "transactions": [{"stage_ordinal": 0, "load_instance_id": "fruit-load",
+                              "transaction_id": "fruit-tx"}]}
+        bad_positions = dict(bundle, load_inputs=[{"ordinal": False, "input_hex": ""}])
+        bad_links = dict(bundle, transactions=[{**bundle["transactions"][0],
+                                                "load_instance_id": "sibling-load"}])
+        for bad in (bad_positions, bad_links):
+            with self.subTest(bundle=bad), self.assertRaises(ValueError):
+                bind_rust_receipt_bundle(rows, bad)
+
     def test_versioned_rust_observations_preserve_bytes_order_and_transaction_identity(self):
         transcript = ("MODE\tretained-v1\nLOAD\tok\t1\nTX\t0\trust.observer_transaction_id\tfruit-a\t2f\n"
           "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t41,41\n"
@@ -182,7 +257,7 @@ class ProducerConversionTests(unittest.TestCase):
             if not rust_bin.exists():
                 subprocess.run(["cargo", "build", "--locked", "-p", "modsec-unit-replay"],
                                cwd=root, check=True)
-            rust_run = subprocess.run([str(rust_bin), "--stage", "--retain-v1"],
+            rust_run = subprocess.run([str(rust_bin), "--stage", "--retain-v1", "--load-receipts-v1"],
                                       input=rust_input, capture_output=True, check=True)
 
         native_text = native_run.stdout.decode("utf-8")
@@ -212,6 +287,13 @@ class ProducerConversionTests(unittest.TestCase):
 
         rust_text = rust_run.stdout.decode("utf-8")
         rust_records = convert_rust(rust_text, source)
+        receipt_line = next(line for line in rust_run.stderr.decode().splitlines()
+                            if line.startswith("RUST_RECEIPTS_V1\t"))
+        receipts = json.loads(receipt_line.split("\t", 1)[1])
+        self.assertEqual(receipts["load_inputs"], [{"ordinal": 0, "input_hex": rules.hex()}])
+        self.assertEqual([tx["stage_ordinal"] for tx in receipts["transactions"]], [0, 1])
+        self.assertEqual([tx["load_instance_id"] for tx in receipts["transactions"]], ["0", "0"])
+        rust_records = bind_rust_receipt_bundle(rust_records, receipts)
         retained = rust_records[0]["retained_v1_observations"]
         self.assertEqual([m["rule_id"] for m in retained], [73021, 73022])
         self.assertEqual(retained[0]["tags_hex"], ["6672756974", "6672756974"])
@@ -221,10 +303,16 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(rust_records[1]["actual_ordered_ids"], [])
         self.assertEqual([(row["producer_load_instance"], row["producer_transaction_id"])
                           for row in rust_records], [(0, "1"), (0, "2")])
+        self.assertEqual([row["rust_receipt"]["load_input_hex"] for row in rust_records],
+                         [rules.hex(), rules.hex()])
+        changed_input = rust_input.replace(rules.hex().encode(), (rules + b"# changed\n").hex().encode(), 1)
+        rejected = subprocess.run([str(rust_bin), "--stage", "--retain-v1", "--load-receipts-v1"],
+                                  input=changed_input, capture_output=True)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertNotIn(b"RUST_RECEIPTS_V1", rejected.stderr)
 
-        # Deliberately do not synthesize producer load/transaction association
-        # receipts. The paired report must retain raw evidence but withhold
-        # actual/equality judgments until those receipts exist.
+        # The actual Rust producer receipts preserve consumed source bytes and
+        # transaction association; they still do not establish inventory/profile provenance.
         inventory = {"files": [{"path": source["path"], "sha256": source["sha256"], "tests": [{
             "identity": source, "stages": [
                 {"ordinal": i, "identity": {**source, "stage_ordinal": i},

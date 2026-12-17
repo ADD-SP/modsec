@@ -1,0 +1,22 @@
+LOAD OK
+TX 0
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Err(State(InvalidMacro("REQUEST_METHOD")))
+PHASE 2 RETURN Err(State(PreviousExecutionFailed))
+PHASE 3 RETURN Err(State(PreviousExecutionFailed))
+PHASE 4 RETURN Err(State(PreviousExecutionFailed))
+PHASE 5 RETURN Err(State(PreviousExecutionFailed))
+TX 1
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Err(State(InvalidMacro("REQUEST_METHOD")))
+PHASE 2 RETURN Err(State(PreviousExecutionFailed))
+PHASE 3 RETURN Err(State(PreviousExecutionFailed))
+PHASE 4 RETURN Err(State(PreviousExecutionFailed))
+PHASE 5 RETURN Err(State(PreviousExecutionFailed))
+TX 2
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Err(State(InvalidMacro("REQUEST_METHOD")))
+PHASE 2 RETURN Err(State(PreviousExecutionFailed))
+PHASE 3 RETURN Err(State(PreviousExecutionFailed))
+PHASE 4 RETURN Err(State(PreviousExecutionFailed))
+PHASE 5 RETURN Err(State(PreviousExecutionFailed))

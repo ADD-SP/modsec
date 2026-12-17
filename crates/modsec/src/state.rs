@@ -616,7 +616,10 @@ impl TransactionState {
                 }
             } else if let Some(member) = selector
                 .get(..9)
-                .filter(|prefix| prefix.eq_ignore_ascii_case(b"RESOURCE:"))
+                .filter(|prefix| {
+                    prefix.eq_ignore_ascii_case(b"RESOURCE:")
+                        || prefix.eq_ignore_ascii_case(b"RESOURCE.")
+                })
                 .map(|_| &selector[9..])
             {
                 if member.is_empty()

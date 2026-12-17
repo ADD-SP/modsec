@@ -1,0 +1,2 @@
+SecRuleEngine On
+SecRule &REQUEST_PROTOCOL:fruit "@eq 1" "id:209004,phase:1,pass,log,t:none,msg:'keyed-control',logdata:'%{MATCHED_VAR}'"

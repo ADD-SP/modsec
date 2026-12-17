@@ -1,0 +1,67 @@
+LOAD OK
+TX 0
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Err(State(InvalidMacro("RESOURCE.empty")))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+PHASE 2 RETURN Err(State(PreviousExecutionFailed))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+PHASE 3 RETURN Err(State(PreviousExecutionFailed))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+PHASE 4 RETURN Err(State(PreviousExecutionFailed))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+PHASE 5 RETURN Err(State(PreviousExecutionFailed))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+TX 1
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Err(State(InvalidMacro("RESOURCE.empty")))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+PHASE 2 RETURN Err(State(PreviousExecutionFailed))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+PHASE 3 RETURN Err(State(PreviousExecutionFailed))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+PHASE 4 RETURN Err(State(PreviousExecutionFailed))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+PHASE 5 RETURN Err(State(PreviousExecutionFailed))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+TX 2
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Err(State(InvalidMacro("RESOURCE.empty")))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+PHASE 2 RETURN Err(State(PreviousExecutionFailed))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+PHASE 3 RETURN Err(State(PreviousExecutionFailed))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+PHASE 4 RETURN Err(State(PreviousExecutionFailed))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
+PHASE 5 RETURN Err(State(PreviousExecutionFailed))
+MSG 907201|bind||
+MSG 907202|write-empty||
+MSG 907203|present-empty||
