@@ -51,3 +51,32 @@ fn resource_selector_rejects_unsupported_selector_forms() {
         assert!(Engine.load(&source).is_err(), "accepted {target}");
     }
 }
+
+#[test]
+fn direct_named_resource_match_retains_bound_identity_for_macros_and_readback() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecAction "id:51129,phase:1,pass,nolog,initcol:resource=apple"
+SecAction "id:51128,phase:1,pass,nolog,setvar:RESOURCE.seed=lychee"
+SecRule RESOURCE:seed "@streq lychee" "id:51130,phase:1,pass,log,msg:'direct',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.saved_name=%{MATCHED_VAR_NAME},setvar:TX.saved_value=%{MATCHED_VAR}"
+SecRule TX:saved_name "@streq RESOURCE:apple::::seed" "id:51131,phase:1,pass,log,msg:'name readback',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+SecRule TX:saved_value "@streq lychee" "id:51132,phase:1,pass,log,msg:'value readback',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'""#,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 3);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("RESOURCE:apple::::seed|lychee")
+    );
+    assert_eq!(
+        tx.messages()[1].logdata.as_deref(),
+        Some("TX:saved_name|RESOURCE:apple::::seed")
+    );
+    assert_eq!(
+        tx.messages()[2].logdata.as_deref(),
+        Some("TX:saved_value|lychee")
+    );
+}
