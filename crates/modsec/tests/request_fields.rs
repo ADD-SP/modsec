@@ -4080,3 +4080,22 @@ fn request_line_and_path_readback_matches_rule_resolver_without_running_phase() 
         b"/fruit"
     );
 }
+
+#[test]
+fn transformed_bare_args_names_keeps_original_field_identity() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRequestBodyAccess On\nSecRule ARGS_NAMES \"@streq rambutan\" \"id:224700,phase:1,pass,log,t:none,t:lowercase,msg:rambutan,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.saved=%{MATCHED_VAR_NAME}\"\nSecRule TX:saved \"@streq ARGS_NAMES:RamBuTan\" \"id:224701,phase:3,pass,log,t:none,msg:rambutan,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\nSecRule TX:saved \"@streq ARGS_NAMES:rambutan\" \"id:224702,phase:3,pass,log,t:none,msg:rambutan,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n")
+        .unwrap();
+    let headers = [Header { name: b"Content-Type", value: b"application/x-www-form-urlencoded" }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/orchard?RamBuTan=rose")
+            .with_headers(&headers)
+            .with_request_body(b"Fig=amber"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(), b"ARGS_NAMES:RamBuTan");
+}

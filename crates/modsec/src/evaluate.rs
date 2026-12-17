@@ -1319,7 +1319,17 @@ pub(super) fn request_headers(
                                         {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
-                                            name.extend_from_slice(candidate);
+                                            // `candidate` may be transformed. Resolve field
+                                            // identity from the untransformed target candidate.
+                                            let original = selected.as_ref().and_then(|items| {
+                                                items.iter().find(|item| {
+                                                    item.position == selector_index
+                                                        && item.value == value.bytes.as_ref()
+                                                })
+                                            });
+                                            name.extend_from_slice(
+                                                original.map_or(value.bytes.as_ref(), |item| item.name),
+                                            );
                                             name
                                         }
                                         _ if !selector.contains(':')
