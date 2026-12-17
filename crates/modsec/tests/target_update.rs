@@ -10,42 +10,64 @@ fn empty_single_quoted_bymsg_selector_is_accepted_without_matching_missing_messa
             "SecRuleUpdateTargetByMsg '' \"ARGS_GET:added\"\n",
         ))
         .expect("native accepts an empty quoted ByMsg selector");
-    let headers = [Header { name: b"X-Seed", value: b"plum" }];
+    let headers = [Header {
+        name: b"X-Seed",
+        value: b"plum",
+    }];
     let mut tx = engine.transaction(Request::new("GET").with_headers(&headers));
     tx.process_request_headers().unwrap();
-    assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [31900]);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [31900]
+    );
     tx.process_request_body().unwrap();
-    assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [31900, 31901]);
-    assert_eq!(tx.readback(b"TX:hit").unwrap().unwrap()[0].bytes.as_ref(), b"seen");
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [31900, 31901]
+    );
+    assert_eq!(
+        tx.readback(b"TX:hit").unwrap().unwrap()[0].bytes.as_ref(),
+        b"seen"
+    );
 }
 
 #[test]
 fn single_quoted_multiword_bymsg_selector_requires_double_quotes() {
     use modsec::LoadErrorKind;
 
-    for (selector, accepted) in [
-        ("'golden damson'", false),
-        ("'golden\tdamson'", false),
-        ("'golden\rdamson'", false),
-        ("'golden\ndamson'", false),
-        ("\"golden damson\"", true),
-        ("'golden'", true),
-        ("''", true),
+    for (selector, accepted, selects_label) in [
+        ("'golden damson'", false, false),
+        ("'golden\tdamson'", false, false),
+        ("'golden\rdamson'", false, false),
+        ("'golden\ndamson'", false, false),
+        ("\"golden damson\"", true, true),
+        ("'golden'", true, false),
+        ("''", true, false),
     ] {
         let config = format!(
-            "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Seed \"@streq plum\" \"id:31902,phase:1,pass,log,msg:'golden damson',setvar:TX.hit=seen\"\nSecRuleUpdateTargetByMsg {selector} ARGS_GET:added\n"
+            "SecRuleEngine On\nSecRule ARGS_GET:source \"@streq plum\" \"id:31902,phase:1,pass,log,msg:'golden damson',setvar:TX.hit=seen\"\nSecRuleUpdateTargetByMsg {selector} ARGS_GET:added\n"
         );
         match Engine.load(&config) {
             Ok(engine) => {
                 assert!(accepted, "selector {selector:?} unexpectedly accepted");
-                let headers = [Header { name: b"X-Seed", value: b"plum" }];
-                let mut tx = engine.transaction(Request::new("GET").with_headers(&headers));
+                let mut tx =
+                    engine.transaction(Request::with_uri(b"GET", b"/fruit?source=pear&added=plum"));
                 tx.process_request_headers().unwrap();
-                assert_eq!(tx.messages()[0].message.as_deref(), Some("golden damson"));
-                assert_eq!(tx.readback(b"TX:hit").unwrap().unwrap()[0].bytes.as_ref(), b"seen");
+                assert_eq!(
+                    tx.readback(b"TX:hit").unwrap().is_some(),
+                    selects_label,
+                    "selector {selector:?} match execution"
+                );
+                assert_eq!(
+                    tx.messages().iter().any(|m| m.rule_id == 31902),
+                    selects_label
+                );
             }
             Err(error) => {
-                assert!(!accepted, "selector {selector:?} unexpectedly rejected: {error}");
+                assert!(
+                    !accepted,
+                    "selector {selector:?} unexpectedly rejected: {error}"
+                );
                 assert_eq!(error.kind(), LoadErrorKind::Syntax, "{selector:?}");
             }
         }
