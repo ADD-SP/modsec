@@ -197,3 +197,92 @@ fn per_hit_captures_and_adjacent_readback_follow_selected_header_pairs() {
         }
     }
 }
+
+#[test]
+fn latest_main_union_query_form_header_captures_and_mixed_effects() {
+    let delivery = Delivery::default();
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/header-capture-union/combined.conf"
+        ))
+        .unwrap()
+        .with_phase_observer(delivery.clone());
+    let expected = include_str!("../../../../verification/header-capture-union/expected.native");
+    let snapshots: Vec<_> = expected.split("T|").skip(1).collect();
+    let inputs = include_str!("../../../../verification/header-capture-union/inputs.tsv");
+    assert_eq!(snapshots.len(), inputs.lines().count());
+    for (index, row) in inputs.lines().enumerate() {
+        delivery.0.lock().unwrap().clear();
+        let mut fields = row.split('\t');
+        let uri = fields.next().unwrap();
+        let body = fields.next().unwrap();
+        let mut headers = vec![Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        }];
+        headers.extend(
+            fields
+                .filter_map(|field| field.split_once(':'))
+                .map(|(name, value)| Header {
+                    name: name.as_bytes(),
+                    value: value.as_bytes(),
+                }),
+        );
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", uri.as_bytes())
+                .with_headers(&headers)
+                .with_request_body(body.as_bytes())
+                .with_response_headers(&headers[1..]),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        let observed = |prefix| {
+            snapshots[index]
+                .lines()
+                .filter_map(|line| line.strip_prefix(prefix))
+                .map(|line| {
+                    let (message, data) = line.split_once('|').unwrap();
+                    (message.to_string(), data.to_string())
+                })
+                .collect::<Vec<_>>()
+        };
+        let retained: Vec<_> = tx
+            .messages()
+            .iter()
+            .map(|message| {
+                (
+                    message.message.clone().unwrap_or_default(),
+                    message.logdata.clone().unwrap_or_default(),
+                )
+            })
+            .collect();
+        println!("union row {index}: {retained:?}");
+        assert_eq!(retained, observed("R|"), "row {index}");
+        assert_eq!(*delivery.0.lock().unwrap(), observed("D|"), "row {index}");
+        let keys = [
+            "query",
+            "query_read",
+            "form",
+            "form_read",
+            "request",
+            "request_read",
+            "response",
+            "response_read",
+            "mixed_query",
+            "mixed_query_read",
+            "mixed_form",
+            "mixed_form_read",
+            "1",
+        ];
+        for (key, value) in keys.iter().zip(retained.last().unwrap().1.split(';')) {
+            assert_eq!(
+                tx.tx_get(key).unwrap().unwrap_or_default(),
+                value.as_bytes(),
+                "row {index} TX:{key}"
+            );
+        }
+    }
+}
