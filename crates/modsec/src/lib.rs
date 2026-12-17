@@ -5568,7 +5568,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
         {
             // Native closes the B payload and adds another separator before Z.
             bytes.push(b'\n');
-            bytes.push(b'\n');
         }
         bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
