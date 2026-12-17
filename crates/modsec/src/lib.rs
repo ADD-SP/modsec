@@ -5120,7 +5120,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// host-semantics projection only; the engine does not emit log bytes.
     /// `messages()` remains the broader server-message inspection API. Records
     /// suppressed by `nolog` are not in that collection.
-    pub fn message_visibility(&self) -> impl Iterator<Item = (&RuleMessage, RuleMessageVisibility)> {
+    pub fn message_visibility(
+        &self,
+    ) -> impl Iterator<Item = (&RuleMessage, RuleMessageVisibility)> {
         self.messages.iter().map(|message| {
             (
                 message,
