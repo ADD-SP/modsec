@@ -97,6 +97,12 @@ mapping/continuation normalization and Include expansion are distinct from
 generator parsing; Include is not a grammar-driven filesystem action during
 rule compilation.
 
+For ordered in-memory sources, `SourceError::RuleAt` identifies the physical
+source path and `LoadError::line()` is one-based within that source. When the
+parser supplies a trustworthy span, `diagnostic_range()` is likewise mapped
+to that source's physical coordinates. A span is optional; the typed error kind
+and underlying cause are not inferred from diagnostic text.
+
 Generator choices are separate for the two jobs. Logos is the selected lexer
 generator: the current lexer needs borrowed source slices/spans and is used on
 the limited token-slice/include path. No evidence here establishes that other
@@ -262,6 +268,10 @@ Include 仅在 `load_file` 及显式选择的 `load_with_source(s)_and_includes`
 识别 Include 行，按包含文件（或每个内存根指定基准）相对路径展开，再将展开文本送入普通编译器。多个内存根合并为单个有序流，不声称等同于多次原生加载。`Engine::load` 和 `load_sources`
 不会读取或展开 Include。因此 SourceMap/续行规范化与 Include 展开均不同于生成器语法解析；
 Include 不是规则编译期间触发文件系统操作的语义动作。
+
+对于有序内存源，`SourceError::RuleAt` 指明物理源路径，`LoadError::line()`
+为该源内从 1 开始的行号。解析器提供可信跨度时，`diagnostic_range()` 也映射到该源的
+物理坐标。跨度可能缺省；类型化错误类别及底层原因不依赖诊断文本推断。
 
 词法器和解析器分别选型。当前选用 Logos 生成词法器，以满足借用源码切片/跨度需求；它用于
 有限的 token-slice/Include 路径。本文没有证据说明其他 Rust 词法器生成器无法满足要求。
