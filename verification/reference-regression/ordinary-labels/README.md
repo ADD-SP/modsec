@@ -2,6 +2,8 @@
 
 These fixed standalone consumers use the same `fixtures.rules` and synthetic requests only; there is no runtime input, external traffic, CRS, or cross-language FFI. The shared rule matches `REQUEST_METHOD` equal to `POST`, with `pass,log`, ID 6501, message, logdata, and two ordered tags. Four fresh transactions use the same URI and synthetic fruit header: GET/pear (negative method control), POST/pear (match), GET/pear (ruleset reuse after the different method), and GET/apple (negative method and fruit control). Each API client reads the exact same fixture bytes from the shared file. Phase 1 is invoked once per transaction; output retains the Rust outcome and native phase return, and match assertions require non-disruption. The invalid-engine control separately checks load rejection and creates no transaction.
 
+The strict fixed report now includes `phase_observations` for each paired occurrence: the actual native integer return and Rust `Result` debug value are independently shown with availability. They deliberately have no equality verdict: native integer completion and Rust typed continuation/error have different API contracts. A missing value is unavailable, never inferred from a message count, expected assertion, intervention, or HTTP status. Existing raw receipt/source/version/order/digest checks remain prerequisites. This is a narrowly scoped fixed consumer report, not general semantic alignment or compatibility evidence.
+
 From a clean checkout at the repository root, with the local unmodified reference library installed:
 
 ```sh

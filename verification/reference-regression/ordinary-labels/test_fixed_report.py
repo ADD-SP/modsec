@@ -49,6 +49,10 @@ class MeasuredPair(unittest.TestCase):
                 self.assertEqual(fields['messages']['native'], [])
             for field in ('outcome', 'host_effect', 'status', 'native_phase_return', 'rust_result'):
                 self.assertNotEqual(fields[field]['disposition'], 'equal', field)
+            phase = row['phase_observations']
+            self.assertEqual(phase['native'], {'availability': 'available', 'value': 1})
+            self.assertEqual(phase['rust'], {'availability': 'available', 'value': 'Ok(Continue)'})
+            self.assertEqual(phase['semantic_alignment'], 'not_comparable_different_api_contracts')
 
     def test_wrong_and_missing_assertions_never_replace_actuals(self):
         for expected in ({'message_counts': [7, 7, 7, 7]}, {}):

@@ -156,7 +156,20 @@ def report_fixed(inv, native_rows, rust_rows, decl, *, strict):
         for i in range(4):
             binding = dict(ordinal=0, stage='request_headers', transaction=str(i), source_index=i)
             declaration = dict(common, stage='request_headers', transaction=str(i), bindings={'native': binding, 'rust': binding})
-            result['paired_comparisons'].append(project_pair(native, rust, declaration, FIELDS))
+            pair = project_pair(native, rust, declaration, FIELDS)
+            # These public APIs return different kinds of values: ModSecurity's
+            # integer says whether the phase call completed; Rust's Result
+            # carries either an API error or a typed engine continuation. Keep
+            # both observations visible, but never equate them or infer either
+            # from messages, assertions, intervention, or status.
+            nphase, rphase = ns[i].get('native_phase_return'), rs[i].get('rust_result')
+            pair['phase_observations'] = {
+                'native': {'availability': 'available' if type(nphase) is int else 'unavailable',
+                           'value': nphase},
+                'rust': {'availability': 'available' if type(rphase) is str else 'unavailable',
+                         'value': rphase},
+                'semantic_alignment': 'not_comparable_different_api_contracts'}
+            result['paired_comparisons'].append(pair)
         result['assertions'] = {}
         counts = inv.get('expected', {}).get('message_counts')
         for side, stages in (('native', ns), ('rust', rs)):
