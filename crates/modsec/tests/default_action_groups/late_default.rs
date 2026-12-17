@@ -80,12 +80,18 @@ fn an_omitted_rule_action_still_requires_an_effective_default() {
 fn standalone_id_only_predicate_uses_default_phase_actions() {
     let source = "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,log\"\nSecRule REQUEST_HEADERS:X-Fruit \"@streq apple\" \"id:986499\"\n";
     let rules = Engine.load(source).unwrap();
-    let apple = [Header { name: b"X-Fruit", value: b"apple" }];
+    let apple = [Header {
+        name: b"X-Fruit",
+        value: b"apple",
+    }];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&apple));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.messages().len(), 1);
 
-    let pear = [Header { name: b"X-Fruit", value: b"pear" }];
+    let pear = [Header {
+        name: b"X-Fruit",
+        value: b"pear",
+    }];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&pear));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert!(tx.messages().is_empty());
