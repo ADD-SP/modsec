@@ -1956,13 +1956,13 @@ pub(super) fn request_headers(
                                 || family.eq_ignore_ascii_case("ARGS_POST"))
                                 && name.starts_with('/')
                                 && name.ends_with('/'))
-                                .then(|| {
-                                    format!(
-                                        "{}:regex({})",
-                                        family.to_ascii_uppercase(),
-                                        &name[1..name.len() - 1]
-                                    )
-                                })
+                            .then(|| {
+                                format!(
+                                    "{}:regex({})",
+                                    family.to_ascii_uppercase(),
+                                    &name[1..name.len() - 1]
+                                )
+                            })
                         })
                         .unwrap_or_else(|| selector.to_owned());
                     (
