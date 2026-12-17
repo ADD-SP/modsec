@@ -140,7 +140,7 @@ fn native_serial_emits_selected_request_and_response_bodies() {
 }
 
 #[test]
-fn native_serial_escapes_lf_only_in_selected_response_body_text() {
+fn native_serial_escapes_cr_and_lf_only_in_selected_response_body_text() {
     let rules = Engine
         .load(concat!(
             "SecAuditEngine On\nSecAuditLogParts AZE\n",
@@ -175,7 +175,7 @@ fn native_serial_escapes_lf_only_in_selected_response_body_text() {
     );
     assert!(
         !record
-            .windows(17)
+            .windows(b"guava\r\nquince\rplum".len())
             .any(|part| part == b"guava\r\nquince\rplum")
     );
 }
