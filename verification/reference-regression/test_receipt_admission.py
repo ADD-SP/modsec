@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from receipt_admission import admit
+from receipt_admission import FrozenArray, FrozenObject
 
 
 class ReceiptAdmissionTests(unittest.TestCase):
@@ -67,6 +68,32 @@ class ReceiptAdmissionTests(unittest.TestCase):
         self.assertEqual(dict(receipt.receipt.fields), before)
         self.assertIn("apple", repr(before["raw_case"]))
         self.assertNotIn("pear", repr(before["raw_case"]))
+
+    def test_json_kinds_nested_order_repeated_records_empty_and_scalars_survive(self):
+        inv, native, rust, decl = self.setup_case()
+        metadata = {"stage": [{"label": "apple", "empty": [], "object": {},
+                              "values": [1, True, None, 1.0, "1"]},
+                             {"label": "apple"}], "empty-object": {}}
+        inv["files"][0]["tests"][0]["metadata"] = metadata
+        receipt = admit(inv, native, rust, decl)[0].receipt
+        stored = dict(receipt.fields)["metadata"][1]
+        stage = stored.items[0][1]
+        self.assertIsInstance(stage, FrozenArray)
+        self.assertEqual(stage.items[0].items[0], ("label", "apple"))
+        self.assertIsInstance(stage.items[0].items[1][1], FrozenArray)
+        self.assertIsInstance(stage.items[0].items[2][1], FrozenObject)
+        self.assertEqual(stage.items[0].items[3][1].items, (1, True, None, 1.0, "1"))
+        self.assertEqual(stage.items[0].items[0], stage.items[1].items[0])
+        metadata["stage"][0]["label"] = "pear"
+        metadata["stage"].append({"label": "plum"})
+        self.assertEqual(stage.items[0].items[0], ("label", "apple"))
+        self.assertEqual(len(stage.items), 2)
+
+    def test_non_json_metadata_rejected_instead_of_coerced(self):
+        inv, native, rust, decl = self.setup_case()
+        inv["files"][0]["tests"][0]["label"] = {1, 2}
+        with self.assertRaises(TypeError):
+            admit(inv, native, rust, decl)
 
     def test_duplicate_occurrence_missing_unknown_and_duplicate_rows_fail_closed(self):
         inv, native, rust, decl = self.setup_case()
