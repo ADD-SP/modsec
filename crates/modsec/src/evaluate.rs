@@ -875,9 +875,21 @@ pub(super) fn request_headers(
                                 };
                                     any |= crate::operators::negate(matched, *negated);
                                     if matched {
-                                        matched_context = Some((candidate.to_vec(), name.clone()));
+                                        // The selector addresses an entry in the plural
+                                        // collection. Its key remains the original name
+                                        // for selection, but the matched identity includes
+                                        // this collection's family for later macro readback.
+                                        let family = matched_plural.map_or_else(
+                                            || selector.as_str(),
+                                            |(family, _)| family,
+                                        );
+                                        let context_name =
+                                            [family.to_ascii_uppercase().as_bytes(), b":", name]
+                                                .concat();
+                                        matched_context =
+                                            Some((candidate.to_vec(), context_name.clone()));
                                         leaf_matched_contexts
-                                            .push((candidate.to_vec(), name.clone()));
+                                            .push((candidate.to_vec(), context_name));
                                     }
                                 }
                                 continue;

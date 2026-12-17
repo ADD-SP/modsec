@@ -41,3 +41,6 @@ mod debug_log_response_phases;
 mod duration;
 #[path = "phase_diagnostics/redirect_host_outcome.rs"]
 mod redirect_host_outcome;
+
+#[path = "message_logging/plural_selector_identity.rs"]
+mod plural_selector_identity;
