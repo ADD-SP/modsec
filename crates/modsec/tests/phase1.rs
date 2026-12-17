@@ -1,6 +1,6 @@
 use modsec::{Engine, Header, Outcome, Request};
 
-#[path = "setrsc.rs"]
+#[path = "collection_state/setrsc.rs"]
 mod setrsc_tests;
 
 #[test]
