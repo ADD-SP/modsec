@@ -1,6 +1,63 @@
 use modsec::{Argument, ConfigSource, Engine, Header, Outcome, Request};
 
 #[test]
+fn message_target_update_adds_one_named_resource_member_to_header_rule() {
+    for (id, fruit, header, update, expected) in [
+        (31901, Some("pear"), "plum", "\"RESOURCE:label\"", 1),
+        (31902, Some("pear"), "pear", "RESOURCE:label", 2),
+        (31903, None, "pear", "RESOURCE:label", 1),
+        (31904, Some("fig"), "pear", "RESOURCE:label", 1),
+        // The message selector is exact and case-sensitive.
+        (31905, Some("pear"), "plum", "RESOURCE:label", 0),
+    ] {
+        let mut rules = format!(
+            "SecRuleEngine On\nSecAction \"id:{},phase:1,pass,nolog,initcol:resource=fruit-box\"\n",
+            id + 100
+        );
+        if let Some(fruit) = fruit {
+            rules.push_str(&format!(
+                "SecAction \"id:{},phase:1,pass,nolog,setvar:RESOURCE.label={fruit}\"\n",
+                id + 101
+            ));
+        }
+        let msg = if id == 31905 { "Fruit-label" } else { "fruit-label" };
+        rules.push_str(&format!(
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:{id},phase:1,pass,log,msg:'{msg}',setvar:TX.matched=%{{MATCHED_VAR_NAME}}\"\n"
+        ));
+        rules.push_str(&format!(
+            "SecRuleUpdateTargetByMsg 'fruit-label' {update}\n"
+        ));
+        rules.push_str(&format!(
+            "SecRule TX:matched \"@streq RESOURCE:label\" \"id:{},phase:2,pass,log,msg:'later-label'\"\n",
+            id + 102
+        ));
+        let rules = Engine.load(&rules).unwrap_or_else(|error| {
+            panic!("scoped RESOURCE update failed to load for {id}: {error}")
+        });
+        let headers = [Header { name: b"X-Fruit", value: header.as_bytes() }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let first = tx.messages().iter().filter(|m| m.rule_id == id).count();
+        assert_eq!(first, usize::from(expected > 0), "rule id {id}");
+        if expected > 0 {
+            assert_eq!(
+                tx.readback(b"TX:matched").unwrap().unwrap()[0].bytes.as_ref(),
+                if id == 31901 || id == 31902 { b"RESOURCE:label".as_slice() } else { b"REQUEST_HEADERS:X-Fruit".as_slice() },
+                "rule id {id} retains target metadata"
+            );
+        } else {
+            assert_eq!(tx.readback(b"TX:matched").unwrap(), None, "rule id {id}");
+        }
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().any(|m| m.rule_id == id + 102),
+            id == 31901 || id == 31902,
+            "later phase observes selected label for {id}"
+        );
+    }
+}
+
+#[test]
 fn message_target_addition_retains_original_regex_candidate() {
     // Keep the original name-pattern candidate when compiling the exact-name
     // message addition. Each scenario has fresh transaction state.

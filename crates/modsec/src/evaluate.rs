@@ -1007,6 +1007,38 @@ pub(super) fn request_headers(
                                     .collect()
                             })
                         } else if selector
+                            .get(..9)
+                            .is_some_and(|family| family.eq_ignore_ascii_case("RESOURCE:"))
+                        {
+                            let member = &selector[9..];
+                            if member.is_empty()
+                                || !member
+                                    .bytes()
+                                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                            {
+                                return Err(TransactionError::InvalidTxSelector(format!(
+                                    "invalid RESOURCE selector: {selector}"
+                                )));
+                            }
+                            let value = match resource_collection_key.as_deref() {
+                                Some("") => resources
+                                    .get_resource("", member)
+                                    .map_err(StateError::from)?
+                                    .or(collections
+                                        .get_unbound_resource(member)
+                                        .map_err(StateError::from)?),
+                                Some(key) => resources
+                                    .get_resource(key, member)
+                                    .map_err(StateError::from)?,
+                                None => collections
+                                    .get_unbound_resource(member)
+                                    .map_err(StateError::from)?,
+                            };
+                            Some(value.into_iter().map(|bytes| crate::variables::Value {
+                                key: Some(selector.as_bytes()),
+                                bytes: std::borrow::Cow::Owned(bytes),
+                            }).collect())
+                        } else if selector
                             .split(':')
                             .next()
                             .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
