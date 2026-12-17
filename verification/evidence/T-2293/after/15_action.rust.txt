@@ -1,0 +1,9 @@
+load|ok
+tx|GET|headers=Ok(Continue)|body=Ok(Continue)
+message|0|229301|1|7|apple|pear
+message|1|229302|1|absent|plum|
+tx|POST|headers=Ok(Continue)|body=Ok(Continue)
+message|0|229301|1|7|apple|pear
+tx|GET|headers=Ok(Continue)|body=Ok(Continue)
+message|0|229301|1|7|apple|pear
+message|1|229302|1|absent|plum|

@@ -68,14 +68,19 @@ def parse(side, stdout):
         if stage['message_count'] < 0:
             raise ValueError('negative_message_count')
         if side == 'native':
-            calls = [int(x) for x in fields[4].split(',')]
-            if len(calls) != 4 or min(calls) < 0:
+            tokens = fields[4].split(',')
+            if not 1 <= len(tokens) <= 4:
+                raise ValueError('native_call_record_malformed')
+            calls = [int(x) for x in tokens]
+            if min(calls) < 0:
                 raise ValueError('native_call_failure')
-            stage['native_phase_return'] = calls[-1]
-            stage['calls'] = dict(zip(('connection', 'uri', 'header', 'request_headers'), calls))
+            call_names = ('connection', 'uri', 'header', 'request_headers')
+            observed = dict(zip(call_names, calls))
+            stage['native_phase_return'] = observed.get('request_headers')
+            stage['calls'] = observed
         else:
-            stage['rust_result'] = fields[4]
-            if not fields[4].startswith('Ok('):
+            stage['rust_result'] = None if fields[4] == '-' else fields[4]
+            if fields[4] != '-' and not fields[4].startswith('Ok('):
                 raise ValueError('rust_call_failure')
             # The only debug result interpreted in this closed consumer.
             if fields[4] == 'Ok(Continue)':
@@ -156,7 +161,20 @@ def report_fixed(inv, native_rows, rust_rows, decl, *, strict):
         for i in range(4):
             binding = dict(ordinal=0, stage='request_headers', transaction=str(i), source_index=i)
             declaration = dict(common, stage='request_headers', transaction=str(i), bindings={'native': binding, 'rust': binding})
-            result['paired_comparisons'].append(project_pair(native, rust, declaration, FIELDS))
+            pair = project_pair(native, rust, declaration, FIELDS)
+            # These public APIs return different kinds of values: ModSecurity's
+            # integer says whether the phase call completed; Rust's Result
+            # carries either an API error or a typed engine continuation. Keep
+            # both observations visible, but never equate them or infer either
+            # from messages, assertions, intervention, or status.
+            nphase, rphase = ns[i].get('native_phase_return'), rs[i].get('rust_result')
+            pair['phase_observations'] = {
+                'native': {'availability': 'available' if type(nphase) is int else 'unavailable',
+                           'value': nphase},
+                'rust': {'availability': 'available' if type(rphase) is str else 'unavailable',
+                         'value': rphase},
+                'semantic_alignment': 'not_comparable_different_api_contracts'}
+            result['paired_comparisons'].append(pair)
         result['assertions'] = {}
         counts = inv.get('expected', {}).get('message_counts')
         for side, stages in (('native', ns), ('rust', rs)):

@@ -1,4 +1,20 @@
-//! Related rule message and logging-action integration tests.
+//! Shared message projection and logging phase suites.
+#[path = "message_logging/current_rule_dynamic_logdata.rs"]
+mod current_rule_dynamic_logdata;
+#[path = "message_logging/empty_message_behavior.rs"]
+mod empty_message_behavior;
+#[path = "message_logging/matched_vars_names_message.rs"]
+mod matched_vars_names_message;
+#[path = "message_logging/ordinary_log_phase_selection.rs"]
+mod ordinary_log_phase_selection;
+#[path = "message_logging/repeated_logging.rs"]
+mod repeated_logging;
+#[path = "message_logging/repeated_logging_evaluation.rs"]
+mod repeated_logging_evaluation;
+#[path = "message_logging/rule_logdata_colon_copy.rs"]
+mod rule_logdata_colon_copy;
+#[path = "message_logging/rule_messages.rs"]
+mod rule_messages;
 
 #[path = "message_logging/dynamic_message.rs"]
 mod dynamic_message;

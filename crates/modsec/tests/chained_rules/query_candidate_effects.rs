@@ -365,7 +365,7 @@ fn ordinary_query_chain_candidate_effects() {
         ),
     ];
     for body_access in [false, true] {
-        for fixture in ["starter"] {
+        for fixture in ["starter", "middle", "later_miss"] {
             let source = match fixture {
                 "starter" => include_str!("query_candidate_effects/starter.conf"),
                 "middle" => include_str!("query_candidate_effects/middle.conf"),

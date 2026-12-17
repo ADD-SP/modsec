@@ -1,0 +1,23 @@
+# Participating Designer BEFORE evidence — T-2302
+
+This is author-side evidence, NOT independent review or independent verification.
+Actual task fork from get_task.workspace.base and disposable Git endpoint both:
+`3e04e6f60abf89b8cf7824055f16b93b424ac3d4`. Primary product source untouched; no implementation commits. Source clients compiled locally, cache available; not an uncached build. Rust public Engine/Request/tx.messages and message_contexts; native pkg-config/public C++ ModSecurity/RulesSet/Transaction/m_rulesMessages. No ABI bridge, instrumentation or intervention calls.
+
+## Public source and reconstructed input
+
+Read all eight #1097 discussion items through next_offset=null. Public comment 7802315262 is retained as full UTF-8 body, SHA256 `871b07c32173e1fe7f569cbcd0444c975abeae49a419d8ccae4b402fad310dfa`. It contains no fenced exact diagnostic rules/transaction bytes for named RESOURCE addition, only prose that native accepts and Rust rejects. These final fixtures are new disclosed reconstructions, not the historical counterexample or its exact bytes. No private earlier artifact used. Earlier references to #1091/#1086 are interaction scope, not independently reproduced original fenced counterexamples here.
+
+## Measurements and assertions
+
+Seven finite configurations, eight ordered transactions each on native. All seven native loads accepted. Rust BEFORE accepts only no-update `base.conf` and completes its sixteen phase calls with Ok(Continue); six configurations reject at load with typed Unsupported line 9, diagnostic `only one positive named argument or REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg`. Rejected Rust configurations run no transactions; this is not execution parity. The accepted base's ordered public message records agree exactly with native. Native raw phase returns are 1 (connection/URI/headers/body), not used as proof of matching by themselves.
+
+Named positive additions: quoted, bare, phase2 and altered-label (peel instead of pulp) all have original-only hit1/header metadata, addition-only hit1/RESOURCE metadata, both hit2/last RESOURCE metadata, changed fruit fig hit0, missing member hit0; selected-read retains prior named bucket fruit, unbound-read retains prior unbound fruit. Four sets of seven native witness assertions all true. Case-sensitive message-selector negative and missing-label target negative leave header-original behavior only. Fresh transactions reset TX.hits/name/saved while RESOURCE state intentionally persists within configuration; distinct basket names isolate unrelated rows. The final selected-read contrasts selected and absent selection.
+
+Native both-candidate rules retain ONE rule message, with last candidate RESOURCE metadata; later TX.hits proves TWO action executions and preserves ordering. Qualified RESOURCE name is `RESOURCE:pear-basket::::pulp` (or peel), unbound `RESOURCE:::::pulp`. Raw ordered `MSG` records preserve rule IDs, actual phase, message text and logdata; normalized JSON makes no substitutions. TX-derived witness data preserves selected candidate identity and last value. Transaction association is ordered unique TSV case label, not a collapsed opaque ID. No nondeterministic output field is normalized away.
+
+## Corrections and limitations
+
+Initial attempt used initcol:resource=%{MATCHED_VAR}; Rust rejected that unsupported macro during execution of accepted base. Those raw records and original inputs are preserved under attempts/matched-var-setup and are NOT counted as final paired coverage. Final setup uses established REQUEST_HEADERS macro bindings and all base phases complete successfully. Corrected final files were hashed/inode-recorded BEFORE final native/Rust runs; they remain physical files for exact-checkpoint AFTER. Native build initially used pointer syntax for public message values and was corrected before measurement; final native build succeeded. Native and Rust build logs retained separately. Input content and inode checks after final BEFORE are successful.
+
+Only finite ordinary isolated fruit pass/log rules. No corpus/official/CRS/random/scenario suites, traffic, response phases, audit/error log parity, intervention, credentials, persistence to disk, expiration, patterns or other target families measured. No production edits, tests, Clippy, formatting, coverage, dependency-admission or Safety work performed by this Designer. Measurements establish observable differences in scoped loading and native execution, not full compatibility or Gap closure. Author owns product tests/edits and retention in Git. AFTER pending concrete checkpoint request.

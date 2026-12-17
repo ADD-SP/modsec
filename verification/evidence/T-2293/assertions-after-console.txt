@@ -1,0 +1,6 @@
+{
+  "checks": 452,
+  "passed": 452,
+  "failed": []
+}
+Comparator known-answer controls: identity accepted; changed severity, phase, message, load all detected.
