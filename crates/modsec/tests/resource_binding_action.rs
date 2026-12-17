@@ -103,9 +103,47 @@ fn retained_logdata_expands_qualified_resource_dot_alias_only() {
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     let messages = tx.messages();
-    let retained = messages.iter().find(|m| m.rule_id.to_string() == "78113").unwrap();
-    assert_eq!(retained.logdata.as_deref(), Some("label=plum;colon=plum;absent="));
+    let retained = messages
+        .iter()
+        .find(|m| m.rule_id.to_string() == "78113")
+        .unwrap();
+    assert_eq!(
+        retained.logdata.as_deref(),
+        Some("label=plum;colon=plum;absent=")
+    );
     assert!(messages.iter().any(|m| m.rule_id.to_string() == "78114"));
+}
+
+#[test]
+fn resource_logdata_dot_alias_is_empty_when_unbound() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:78115,phase:1,pass,log,msg:'unbound',logdata:'dot=%{RESOURCE.label};colon=%{RESOURCE:label}'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let message = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id.to_string() == "78115")
+        .unwrap();
+    assert_eq!(message.logdata.as_deref(), Some("dot=;colon="));
+}
+
+#[test]
+fn unknown_retained_logdata_macro_family_remains_a_typed_load_error() {
+    let error = Engine
+        .load(
+            "SecRuleEngine On\nSecAction \"id:78116,phase:1,pass,log,logdata:'%{OTHER.label}'\"\n",
+        )
+        .unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("unknown retained-text macro family")
+    );
 }
 
 #[test]
