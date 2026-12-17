@@ -784,6 +784,9 @@ pub enum DebugObservationLevel {
     Execution,
     /// Execution diagnostics plus the disabled-audit-engine notice (level 5).
     Audit,
+    /// Audit diagnostics plus ordinary configured-inapplicability reasons (level 9).
+    /// This does not enable the native value-level trace or additional file levels.
+    RuleProcessing,
 }
 
 /// One synchronous ordinary debug record; references expire when the callback returns.
@@ -794,7 +797,7 @@ pub enum DebugObservationLevel {
 pub struct DebugObservation<'a> {
     /// Opaque process-local transaction correlation token.
     pub transaction_id: u64,
-    /// Native-equivalent diagnostic threshold, currently 4 or 5.
+    /// Native-equivalent diagnostic threshold, currently 4, 5, or 9.
     pub level: u8,
     /// Engine-generated diagnostic text, borrowed for this callback only.
     pub event: &'a str,
@@ -2041,6 +2044,7 @@ pub struct RuleSet {
     debug_log: Option<Arc<std::sync::Mutex<std::fs::File>>>,
     debug_log_level: u8,
     debug_observation_level: DebugObservationLevel,
+    debug_removed_rules: Vec<evaluate::RemovedRuleDebug>,
     debug_log_path: Option<std::path::PathBuf>,
     rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     enrolled_origins: Vec<Option<RuleOrigin>>,
@@ -4757,6 +4761,7 @@ impl Engine {
             audit_destination,
             audit_relevant_status,
             rules: compiled.rules,
+            debug_removed_rules: compiled.debug_removed_rules,
             collections,
             resource_collection,
             global_collection: collections::GlobalCollection::new(),
@@ -7797,7 +7802,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let mut rule_outcomes = (self.ruleset.debug_log.is_some()
             || (self.ruleset.phase_observer.is_some()
                 && self.ruleset.debug_observation_level >= DebugObservationLevel::Execution))
-            .then(Vec::new);
+            .then(|| evaluate::RuleDebugTrace::new(&self.ruleset.debug_removed_rules));
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -7839,10 +7844,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
         );
         let mut debug_write_error = None;
         if let Some(outcomes) = rule_outcomes {
-            for (rule_id, matched) in outcomes {
-                if let Err(error) = self.write_debug_event(&format!(
-                    "rule_evaluated:phase:1:rule:{rule_id}:matched:{matched}"
-                )) {
+            for event in outcomes.events {
+                if let Err(error) = self.write_rule_debug_event(1, event) {
                     debug_write_error = Some(error);
                     break;
                 }
@@ -7886,6 +7889,22 @@ impl<'s, 'r> Transaction<'s, 'r> {
         Ok(outcome)
     }
 
+    fn write_rule_debug_event(
+        &self,
+        phase: u8,
+        event: evaluate::RuleDebugEvent,
+    ) -> Result<(), TransactionError> {
+        match event {
+            evaluate::RuleDebugEvent::Evaluated(id, matched) => self.write_debug_event(&format!(
+                "rule_evaluated:phase:{phase}:rule:{id}:matched:{matched}"
+            )),
+            evaluate::RuleDebugEvent::Skipped(id, reason) => self.write_debug_event_at(
+                9,
+                &format!("rule_skipped:phase:{phase}:rule:{id}:reason:{reason}"),
+            ),
+        }
+    }
+
     fn write_debug_event(&self, event: &str) -> Result<(), TransactionError> {
         self.write_debug_event_at(4, event)
     }
@@ -7895,6 +7914,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             DebugObservationLevel::Off => 0,
             DebugObservationLevel::Execution => 4,
             DebugObservationLevel::Audit => 5,
+            DebugObservationLevel::RuleProcessing => 9,
         };
         if level <= threshold
             && let Some(observer) = &self.ruleset.phase_observer
@@ -8996,7 +9016,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let mut rule_outcomes = (self.ruleset.debug_log.is_some()
             || (self.ruleset.phase_observer.is_some()
                 && self.ruleset.debug_observation_level >= DebugObservationLevel::Execution))
-            .then(Vec::new);
+            .then(|| evaluate::RuleDebugTrace::new(&self.ruleset.debug_removed_rules));
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -9038,10 +9058,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
         );
         let mut debug_write_error = None;
         if let Some(outcomes) = rule_outcomes {
-            for (rule_id, matched) in outcomes {
-                if let Err(error) = self.write_debug_event(&format!(
-                    "rule_evaluated:phase:{phase}:rule:{rule_id}:matched:{matched}"
-                )) {
+            for event in outcomes.events {
+                if let Err(error) = self.write_rule_debug_event(phase, event) {
                     debug_write_error = Some(error);
                     break;
                 }
