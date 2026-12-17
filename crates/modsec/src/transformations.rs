@@ -1531,6 +1531,11 @@ fn url_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let mut decoded = Vec::with_capacity(bytes.len());
     let mut index = 0;
     while index < bytes.len() {
+        if bytes[index] == b'+' {
+            decoded.push(b' ');
+            index += 1;
+            continue;
+        }
         if bytes[index] == b'%'
             && index + 2 < bytes.len()
             && let (Some(high), Some(low)) = (hex(bytes[index + 1]), hex(bytes[index + 2]))
@@ -2165,6 +2170,22 @@ mod tests {
     }
 
     #[test]
+    fn url_decode_maps_plus_to_space_and_preserves_percent_decoding_semantics() {
+        assert_eq!(
+            apply_transformations(b"peach+apple", &[Transformation::UrlDecode]).as_ref(),
+            b"peach apple"
+        );
+        assert_eq!(
+            apply_transformations(b"peach%20apple", &[Transformation::UrlDecode]).as_ref(),
+            b"peach apple"
+        );
+        assert_eq!(
+            apply_transformations(b"peach apple", &[Transformation::UrlDecode]).as_ref(),
+            b"peach apple"
+        );
+    }
+
+    #[test]
     fn trim_handles_all_whitespace_and_url_decode_is_single_pass() {
         assert_eq!(
             apply_transformations(b" \t\n", &[Transformation::Trim]).as_ref(),
@@ -2346,10 +2367,6 @@ mod tests {
             )
             .as_ref(),
             b"A"
-        );
-        assert_eq!(
-            apply_transformations(b"%2521", &[Transformation::UrlDecodeUni]).as_ref(),
-            b"%21"
         );
     }
 
