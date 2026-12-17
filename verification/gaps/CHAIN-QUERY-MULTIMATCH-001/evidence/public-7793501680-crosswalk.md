@@ -2,6 +2,8 @@
 
 Source: [ADD-SP/modsec PR #1029, comment 7793501680](https://github.com/ADD-SP/modsec/pull/1029#issuecomment-7793501680), titled “Independent fixed-main comparison after #1029 (T-2123)”. The complete public comment body is retained at [`evidence/evidence/public-7793501680.md`](evidence/evidence/public-7793501680.md). It is 7,027 characters from `read_discussion`; the retained file is those same characters plus the repository's final LF (7,028 bytes). The retained-file SHA-256 is `cf62b4af1373530cf4b87209fd0d808afa127a197ca853d0bbcc4e7c687cdbb0`.
 
+The exact same full-comment copy previously nested inside `paired-1f06/evidence/` has been removed to avoid implying that the entire fixed-main comparison is the paired-1f06 counterexample fixture. The canonical full public source remains retained at the path above; this index provides the exact excerpt and separates it from reconstructed fixture material.
+
 ## Exact bounded excerpt and interpretation
 
 The relevant text is the full paragraph at source body line 35 (not an inferred summary):
