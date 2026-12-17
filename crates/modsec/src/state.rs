@@ -333,14 +333,14 @@ impl TransactionState {
     /// Assign a value to a TX variable.
     pub fn set(&mut self, name: &str, value: impl Into<String>) -> Result<(), StateError> {
         let key = normalize_name(name)?;
-        self.store_value(key, value.into().into_bytes());
+        self.store_value(name, key, value.into().into_bytes());
         Ok(())
     }
 
     /// Assign arbitrary bytes to a TX variable without UTF-8 conversion.
     pub fn set_bytes(&mut self, name: &str, value: impl Into<Vec<u8>>) -> Result<(), StateError> {
         let key = normalize_name(name)?;
-        self.store_value(key, value.into());
+        self.store_value(name, key, value.into());
         Ok(())
     }
 
@@ -354,19 +354,32 @@ impl TransactionState {
             return Ok(());
         }
         let key = normalize_assignment_name(name, true)?;
-        self.store_value(key, value);
+        self.store_value(name, key, value);
         Ok(())
     }
 
-    fn store_value(&mut self, key: String, value: Vec<u8>) {
+    fn store_value(&mut self, name: &str, key: String, value: Vec<u8>) {
         if !self.values.contains_key(&key) {
-            let bucket = |name: &str| name.bytes().map(usize::from).sum::<usize>() % 1031;
+            // Native MyHash folds every byte, including preserved display
+            // labels. Hashing raw display bytes would split case-only collisions.
+            let bucket = |name: &str| {
+                name.bytes()
+                    .map(|byte| usize::from(byte.to_ascii_lowercase()))
+                    .sum::<usize>()
+                    % 1031
+            };
             let position = self
                 .whole_tx_names
                 .iter()
                 .rposition(|name| bucket(name) == bucket(&key))
                 .map_or(self.whole_tx_names.len(), |position| position + 1);
-            self.whole_tx_names.insert(position, key.clone());
+            // Lookup identity is folded, but the first insertion owns the
+            // display label. Case-only updates change neither label nor order.
+            let label = name
+                .get(..3)
+                .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+                .map_or(name, |_| &name[3..]);
+            self.whole_tx_names.insert(position, label.to_owned());
         }
         self.values.insert(key, value);
     }
@@ -381,7 +394,7 @@ impl TransactionState {
             .iter()
             .filter_map(|name| {
                 self.values
-                    .get(name)
+                    .get(&name.to_ascii_lowercase())
                     .map(|value| (name.as_str(), value.as_slice()))
             })
             .collect()
@@ -402,7 +415,8 @@ impl TransactionState {
     /// Remove a TX variable, returning its former value if present.
     pub fn remove(&mut self, name: &str) -> Result<Option<Vec<u8>>, StateError> {
         let key = normalize_name(name)?;
-        self.whole_tx_names.retain(|name| name != &key);
+        self.whole_tx_names
+            .retain(|name| !name.eq_ignore_ascii_case(&key));
         Ok(self.values.remove(&key))
     }
 
@@ -1617,7 +1631,8 @@ impl TransactionState {
             let name =
                 std::str::from_utf8(name).map_err(|_| StateError::InvalidName(display_action()))?;
             let key = normalize_assignment_name(name, allow_rule_hyphen)?;
-            self.whole_tx_names.retain(|name| name != &key);
+            self.whole_tx_names
+                .retain(|name| !name.eq_ignore_ascii_case(&key));
             self.values.remove(&key);
             return Ok(());
         }
@@ -1626,7 +1641,7 @@ impl TransactionState {
             let name = std::str::from_utf8(expression)
                 .map_err(|_| StateError::InvalidName(display_action()))?;
             let key = normalize_assignment_name(name, allow_rule_hyphen)?;
-            self.store_value(key, b"1".to_vec());
+            self.store_value(name, key, b"1".to_vec());
             return Ok(());
         };
         let raw_name = &expression[..separator];
@@ -1717,11 +1732,11 @@ impl TransactionState {
                 current.checked_sub(amount)
             }
             .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
-            self.store_value(key, value.to_string().into_bytes());
+            self.store_value(name, key, value.to_string().into_bytes());
             Ok(())
         } else {
             let key = normalize_assignment_name(name, allow_rule_hyphen)?;
-            self.store_value(key, expanded);
+            self.store_value(name, key, expanded);
             Ok(())
         }
     }

@@ -274,6 +274,11 @@ peg::parser! {
         // single token (the empty token is accepted too); double quotes are
         // required for selectors containing whitespace.
         rule msg_operand() = quoted() / "'" (![' ' | '\t' | '\r' | '\n' | '\''] [_])* "'" / (![' ' | '\t' | '\r' | '\n' | '"' | '\'' | '#'] [_])+
+        // Native RulesExceptions::load separates static selectors on ASCII
+        // spaces. Keep comma compatibility in the compiler; this generated
+        // grammar recognizes each comma-delimited group's borrowed operands.
+        pub rule static_id_operands() -> Vec<&'input str> =
+            values:($((![' '] [_])+) ++ ([' ']+)) ![_] { values }
         pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
         pub rule remove_by_msg_selector() -> (usize, usize) =
             ws0() "SecRuleRemoveByMsg" ws()
@@ -426,6 +431,14 @@ pub(crate) fn canonical_directive(keyword: &str) -> Option<&'static str> {
         .iter()
         .copied()
         .find(|name| keyword.eq_ignore_ascii_case(name))
+}
+
+/// Recognize a nonempty ASCII-space-separated static identifier group.
+/// Numeric and range validation remains in the compiler.
+pub(crate) fn parse_static_id_operands(source: &str) -> Result<Vec<&str>, ParseError> {
+    statement::static_id_operands(source).map_err(|e| ParseError {
+        offset: parser_byte_offset(source, e.location.column),
+    })
 }
 
 /// Parse the generated syntax for one quoted component signature.

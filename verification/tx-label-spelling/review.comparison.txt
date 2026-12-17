@@ -1,0 +1,9 @@
+folded-collision-pattern: agree; native=4 rust=4 messages
+folded-collision-whole: agree; native=4 rust=4 messages
+insensitive-pattern: agree; native=4 rust=4 messages
+lower-sensitive-miss-pattern: agree; native=2 rust=2 messages
+sensitive-hit-pattern: agree; native=4 rust=4 messages
+sensitive-miss-pattern: agree; native=2 rust=2 messages
+lower-upper-pattern: agree; native=4 rust=4 messages
+mixed-lower-pattern: agree; native=4 rust=4 messages
+8 configurations, 24 fresh transactions per engine; 0 differing message sequences

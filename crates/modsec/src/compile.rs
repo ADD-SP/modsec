@@ -1070,25 +1070,29 @@ pub(super) fn compile(
             Statement::RemoveById { operands, line } => {
                 continuation = None;
                 let mut selected = Vec::new();
-                for part in operands.split(',') {
-                    let part = part.trim();
-                    let (a, b) = part
-                        .split_once('-')
-                        .map_or((part, None), |(a, b)| (a, Some(b)));
-                    let start = parse_rule_id_selector(a)
+                for group in operands.split(',') {
+                    let parts = crate::statement::parse_static_id_operands(group.trim())
                         .map_err(|_| LoadError::new(line, "invalid SecRuleRemoveById operand"))?;
-                    let end = b
-                        .map(|v| {
-                            parse_rule_id_selector(v).map_err(|_| {
-                                LoadError::new(line, "invalid SecRuleRemoveById range")
+                    for part in parts {
+                        let (a, b) = part
+                            .split_once('-')
+                            .map_or((part, None), |(a, b)| (a, Some(b)));
+                        let start = parse_rule_id_selector(a).map_err(|_| {
+                            LoadError::new(line, "invalid SecRuleRemoveById operand")
+                        })?;
+                        let end = b
+                            .map(|v| {
+                                parse_rule_id_selector(v).map_err(|_| {
+                                    LoadError::new(line, "invalid SecRuleRemoveById range")
+                                })
                             })
-                        })
-                        .transpose()?
-                        .unwrap_or(start);
-                    if start > end {
-                        return Err(LoadError::new(line, "invalid SecRuleRemoveById range"));
+                            .transpose()?
+                            .unwrap_or(start);
+                        if start > end {
+                            return Err(LoadError::new(line, "invalid SecRuleRemoveById range"));
+                        }
+                        selected.push((start, end));
                     }
-                    selected.push((start, end));
                 }
                 startup_removals.extend(selected);
             }
@@ -2734,8 +2738,13 @@ pub(super) fn compile(
                                 .collect()
                         }),
                         regex: tx_regex.map(|pattern| {
-                            crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
-                                .map_err(|error| error.to_string())
+                            // Native TX pattern selection is case-insensitive, while
+                            // the selected metadata keeps the stored label spelling.
+                            crate::regex::Regex::new_with_match_limit(
+                                &format!("(?i){pattern}"),
+                                pcre_match_limit,
+                            )
+                            .map_err(|error| error.to_string())
                         }),
                         operator,
                         parameter: parameter.to_owned(),

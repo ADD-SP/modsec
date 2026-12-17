@@ -1,0 +1,15 @@
+version ModSecurity v3.0.17 (Linux)
+load 3
+uri 1
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `petal' against variable `TX:Rose' (Value: `petal' ) [file "verification/tx-label-spelling/single-pattern.conf"] [line "3"] [id "256311"] [rev ""] [msg "garden selected"] [data "TX:Rose=petal"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754155928.702879"] [ref ""]
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "verification/tx-label-spelling/single-pattern.conf"] [line "4"] [id "256312"] [rev ""] [msg "garden path"] [data "stem>TX:Rose|petal|petal"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754155928.702879"] [ref "v0,4"]
+headers 1
+logging 1
+uri 1
+headers 1
+logging 1
+uri 1
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `petal' against variable `TX:Rose' (Value: `petal' ) [file "verification/tx-label-spelling/single-pattern.conf"] [line "3"] [id "256311"] [rev ""] [msg "garden selected"] [data "TX:Rose=petal"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754155989.265097"] [ref ""]
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "verification/tx-label-spelling/single-pattern.conf"] [line "4"] [id "256312"] [rev ""] [msg "garden path"] [data "stem>TX:Rose|petal|petal"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754155989.265097"] [ref "v0,4"]
+headers 1
+logging 1

@@ -1,0 +1,3 @@
+version ModSecurity v3.0.17 (Linux)
+load -1
+Rules error. File: verification/tx-label-spelling/collision-whole.conf. Line: 2. Column: 84. syntax error, unexpected "," 

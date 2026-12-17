@@ -1,0 +1,23 @@
+bare-pattern: agree; native=4 rust=4 messages
+bare-whole: agree; native=4 rust=4 messages
+case-pattern: agree; native=4 rust=4 messages
+case-whole: agree; native=4 rust=4 messages
+collision-pattern: agree; native=4 rust=4 messages
+collision-whole: agree; native=4 rust=4 messages
+garden: agree; native=15 rust=15 messages
+lower-pattern: agree; native=4 rust=4 messages
+lower-whole: agree; native=4 rust=4 messages
+minimal: agree; native=3 rust=3 messages
+pair-pattern: agree; native=4 rust=4 messages
+pair-whole: agree; native=4 rust=4 messages
+recreate-pattern: agree; native=4 rust=4 messages
+recreate-whole: agree; native=4 rust=4 messages
+relative-pattern: agree; native=4 rust=4 messages
+relative-whole: agree; native=4 rust=4 messages
+reverse-pattern: agree; native=4 rust=4 messages
+reverse-whole: agree; native=4 rust=4 messages
+single-pattern: agree; native=4 rust=4 messages
+single-whole: agree; native=4 rust=4 messages
+update-pattern: agree; native=4 rust=4 messages
+update-whole: agree; native=4 rust=4 messages
+22 configurations, 66 fresh transactions per engine; 0 differing message sequences
