@@ -1328,7 +1328,8 @@ pub(super) fn request_headers(
                                                 })
                                             });
                                             name.extend_from_slice(
-                                                original.map_or(value.bytes.as_ref(), |item| item.name),
+                                                original
+                                                    .map_or(value.bytes.as_ref(), |item| item.name),
                                             );
                                             name
                                         }
