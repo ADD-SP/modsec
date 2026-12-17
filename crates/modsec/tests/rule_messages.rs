@@ -23,6 +23,34 @@ fn message_severity_projection_defaults_to_native_zero_without_action_metadata()
 }
 
 #[test]
+fn public_patch_omitted_message_severity_is_zero_without_explicit_zero_execution() {
+    let omitted = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:231201,phase:1,pass,log,msg:quince,logdata:'pear=%{RULE.severity};plum=%{HIGHEST_SEVERITY}'\"\n",
+    )).unwrap();
+    let mut tx = omitted.transaction(Request::new("PATCH"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    let message = &tx.messages()[0];
+    assert_eq!(message.rule_id, 231201);
+    assert_eq!(message.message.as_deref(), Some("quince"));
+    assert_eq!(message.logdata.as_deref(), Some("pear=;plum=255"));
+    assert_eq!(message.severity, None);
+    assert_eq!(message.message_severity(), Severity::Numeric(0));
+
+    let explicit = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:231201,phase:1,pass,log,msg:quince,logdata:'pear=%{RULE.severity};plum=%{HIGHEST_SEVERITY}',severity:0\"\n",
+    )).unwrap();
+    let mut tx = explicit.transaction(Request::new("PATCH"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].severity, Some(Severity::Numeric(0)));
+    assert_eq!(tx.messages()[0].message_severity(), Severity::Numeric(0));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("pear=;plum=0"));
+}
+
+#[test]
 fn default_severity_affects_retained_message_and_highest_severity_not_rule_metadata() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
