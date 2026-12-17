@@ -28,3 +28,17 @@
 ## §6.4 作者源码范围清单
 
 直接或间接受影响的项目 unsafe/FFI 对象为零。修改仅涉及安全布尔门控、已有普通消息构造、拥有所有权的保留记录及安全 Observer trait 分派，以及文档/测试/证据。不改变谓词、操作符、变换调用、FFI、unsafe、借用或生命周期。新增可达的消息展开路径仅操作字节/字符串状态和安全扩展 trait，不经过项目 FFI。没有依赖/锁文件变化。此清单不是 Safety 报告或安全证明；如发现受影响对象，必须上报 Driver 安排独立 Safety 验证。
+
+### 与 #1233 协调
+
+已无文本冲突地合入主线 `b47212a1793b97bc05815096dd9fbb539b2e69e1`。
+导入的修改将 MULTIPART_NAME 纳入已有的安全名称投影；独立规则消息仍使用
+独立的轮次交付条件。永久测试
+`standalone_delivery_and_multipart_name_replay_remain_independent`
+组合六个普通 garden 夹具和 NAME-ALL-MATCH-PROJECTION-001 的公开纯文本规则、
+四个合成请求体。分别在有、无观察者时创建两个独立事务，比较组合执行与独立
+执行的结构化交付、保留记录及旧消息视图。这验证组合与隔离，不构成组合规则
+的新原版参考；两个公开客户端另行重放未经修改的 3.0.17 对照。
+本次协调未新增生产逻辑、依赖、轮次调度或 unsafe/FFI 修改；原有范围限制及
+尚待集成复验的状态不变。命令：
+`cargo test -p modsec --test message_logging --locked standalone_delivery_and_multipart_name_replay_remain_independent`。

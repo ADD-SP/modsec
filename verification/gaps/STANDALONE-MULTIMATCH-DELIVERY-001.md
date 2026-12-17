@@ -30,3 +30,20 @@ Limits: no rendered-log equivalence, audit-file access, logging-configuration ch
 ## §6.4 affected-object inventory (author source-only assessment)
 
 Zero directly or indirectly affected project-authored unsafe/FFI objects. The delta changes only safe booleans controlling existing ordinary message construction, owned retention and safe Observer trait dispatch, plus Rustdoc/tests/evidence. It neither changes nor adds predicate/operator/transform invocation, FFI, unsafe blocks, unsafe impls, borrowing or lifetimes. The newly reachable ordinary message expansion paths operate on owned byte/string state and safe extension traits, not project FFI. No dependency or Cargo.lock change. This is an affected-object inventory, not a Safety report or safety proof; any newly identified affected object must be escalated to Driver for independent Safety staffing.
+
+### Reconciliation with #1233
+
+Reconciled main `b47212a1793b97bc05815096dd9fbb539b2e69e1` without a
+textual conflict. The imported change adds MULTIPART_NAME to existing safe
+name projection; standalone delivery still uses its separate round-time gate.
+The permanent `standalone_delivery_and_multipart_name_replay_remain_independent`
+test composes all six ordinary garden fixtures with the public text-only
+NAME-ALL-MATCH-PROJECTION-001 rules and four synthetic bodies. It compares
+structured delivery, retention and the legacy view against isolated execution,
+with/without an observer and two fresh transactions per ruleset. This checks
+composition and isolation, not a new native reference for combined rules.
+Both public clients' unmodified 3.0.17 comparisons are replayed separately.
+No production, dependency, round scheduling or unsafe/FFI change is added by
+this reconciliation. The existing narrow limits and open integrated gap status
+remain applicable. Command:
+`cargo test -p modsec --test message_logging --locked standalone_delivery_and_multipart_name_replay_remain_independent`.

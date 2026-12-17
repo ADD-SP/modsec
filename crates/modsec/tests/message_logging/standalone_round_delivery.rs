@@ -120,3 +120,99 @@ fn standalone_round_delivery_preserves_load_errors() {
         assert!(Engine.load(&source).is_err(), "{action}");
     }
 }
+
+#[test]
+fn standalone_delivery_and_multipart_name_replay_remain_independent() {
+    #[derive(Clone, Debug, Default)]
+    struct ReplaySink(Arc<Mutex<Vec<RuleMessage>>>);
+    impl Observer for ReplaySink {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
+            self.0.lock().unwrap().push(event.message.clone());
+        }
+    }
+    let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../verification/gaps/");
+    let standalone = format!("{root}STANDALONE-MULTIMATCH-DELIVERY-001/");
+    let multipart = format!("{root}NAME-ALL-MATCH-PROJECTION-001/");
+    let projection = std::fs::read_to_string(format!("{multipart}rules.conf")).unwrap();
+    for fixture in [
+        "public",
+        "control",
+        "positive",
+        "rounds",
+        "uri",
+        "uri-control",
+    ] {
+        let garden = std::fs::read_to_string(format!("{standalone}{fixture}.conf")).unwrap();
+        for body_name in [
+            "body.txt",
+            "reduced.body.txt",
+            "duplicate.body.txt",
+            "single.body.txt",
+        ] {
+            let body = std::fs::read(format!("{multipart}{body_name}")).unwrap();
+            for observed in [false, true] {
+                // Compare composition with the two independently pinned ordinary
+                // clients. Every run loads a fresh ruleset and creates fresh transactions.
+                let run = |source: &str| {
+                    let sink = ReplaySink::default();
+                    let rules = Engine.load(source).unwrap();
+                    let rules = if observed {
+                        rules.with_phase_observer(sink.clone())
+                    } else {
+                        rules
+                    };
+                    let headers = [modsec::Header {
+                        name: b"Content-Type",
+                        value: b"multipart/form-data; boundary=garden",
+                    }];
+                    let mut result = Vec::new();
+                    for _ in 0..2 {
+                        let mut tx = rules.transaction(
+                            Request::with_uri(b"Prune", b"/garden?bloom=Azalea")
+                                .with_headers(&headers)
+                                .with_request_body(&body),
+                        );
+                        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+                        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+                        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+                        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+                        result.push([
+                            sink.0
+                                .lock()
+                                .unwrap()
+                                .drain(..)
+                                .map(|m| row("delivery", &m))
+                                .collect::<Vec<_>>(),
+                            tx.retained_messages()
+                                .iter()
+                                .map(|m| row("retained", m))
+                                .collect(),
+                            tx.messages().iter().map(|m| row("legacy", m)).collect(),
+                        ]);
+                    }
+                    assert_eq!(result[0], result[1], "transaction isolation");
+                    result
+                };
+                let garden_result = run(&garden);
+                let projection_result = run(&projection);
+                assert!(!projection_result[0][2].is_empty());
+                let combined = run(&format!("{garden}\n{projection}"));
+                for transaction in 0..2 {
+                    for channel in 0..3 {
+                        let expected = [
+                            garden_result[transaction][channel].clone(),
+                            projection_result[transaction][channel].clone(),
+                        ]
+                        .concat();
+                        assert_eq!(
+                            combined[transaction][channel], expected,
+                            "{fixture}/{body_name}/observer={observed}/channel={channel}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
