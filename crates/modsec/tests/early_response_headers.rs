@@ -322,3 +322,14 @@ fn response_header_regex_reads_across_attachment_phases_without_leaking() {
         b"pear"
     );
 }
+
+// Keep response lifecycle suites in this shared integration-test binary; each
+// child remains independently selectable by its module-qualified test name.
+#[path = "keyed_response_replay.rs"]
+mod keyed_response_replay;
+#[path = "ported_phase_behaviors.rs"]
+mod ported_phase_behaviors;
+#[path = "response_body_contracts.rs"]
+mod response_body_contracts;
+#[path = "response_values.rs"]
+mod response_values;
