@@ -1520,6 +1520,21 @@ pub(super) fn request_headers(
                                                 .eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
                                             || selector
                                                 .eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES"));
+                                    // A single request name-pattern selector uses the
+                                    // collection's final matching context, not literal lookup.
+                                    let single_request_name_pattern = selectors.len() == 1
+                                        && !chain_member
+                                        && !rule.chain
+                                        && !multi_match
+                                        && !*negated
+                                        && selector.split_once(':').is_some_and(|(family, key)| {
+                                            (family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                                || family
+                                                    .eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
+                                                && key.len() >= 2
+                                                && key.starts_with('/')
+                                                && key.ends_with('/')
+                                        });
                                     let ordinary_keyed_request_value =
                                         selector.split_once(':').is_some_and(|(family, key)| {
                                             family.eq_ignore_ascii_case("REQUEST_HEADERS")
@@ -1546,7 +1561,8 @@ pub(super) fn request_headers(
                                             || (selector.eq_ignore_ascii_case("ARGS_NAMES")
                                                 && !chain_member)
                                             || (bare_argument_name_collection && !chain_member)
-                                            || (unkeyed_header_collection && !chain_member))
+                                            || (unkeyed_header_collection && !chain_member)
+                                            || single_request_name_pattern)
                                     {
                                         matched_context =
                                             Some((candidate.to_vec(), matched_name.clone()));
@@ -3874,6 +3890,12 @@ pub(super) fn request_headers(
                                                 if selectors.iter().all(|selector| {
                                                     selector.split_once(':').is_some_and(|(family, key)| {
                                                         family.eq_ignore_ascii_case("REQUEST_HEADERS") && !key.is_empty()
+                                                            && !(selectors.len() == 1
+                                                                && !rule.multi_match
+                                                                && matches!(rule.condition, RuleCondition::RequestVariables { negated: false, .. })
+                                                                && key.len() >= 2
+                                                                && key.starts_with('/')
+                                                                && key.ends_with('/'))
                                                     })
                                                 })
                                         );

@@ -1,0 +1,13 @@
+{
+  "client.rs": "d99a8643d0c6bc4106a91ee0808ccea3e01538e22061c4dd4f6c589d008169d6",
+  "native.cpp": "b61be4f9053654b3e9ea86d0e81d2ae86ac3b3cde14a88ec133da2b6adff5482",
+  "public-comment.md": "beb6f77d0557a6bad1db1a51f8ca9885e259e4f8ea89d78337340bd9b6f4dd86",
+  "public-rules.conf": "fc5569fc5c83466ba97f0bc6824d08f8c1ffd628d2f71ba360fcfee6bdb8e979",
+  "public-inputs.tsv": "69297ec6341aa5ff6e3de66b8eca6c26785d2d3d40295f19174bc2b4ca5d3934",
+  "nested/rules.conf": "490a18a79ac14bf4bf52f2f93b96d8445c030fe38af92393e9cf0125d5ce944e",
+  "nested/inputs.tsv": "69297ec6341aa5ff6e3de66b8eca6c26785d2d3d40295f19174bc2b4ca5d3934",
+  "flat/rules.conf": "cb62c259db1c216d0d616c7e5330cc9a071c1ae65cb8df9de83364b279904bae",
+  "flat/inputs.tsv": "69297ec6341aa5ff6e3de66b8eca6c26785d2d3d40295f19174bc2b4ca5d3934",
+  "altered/rules.conf": "1978dc27bfe48d15b0311849f8a8b7cd8400e1279bf8e8f9393235016805d4a2",
+  "altered/inputs.tsv": "47fc712d747c44d16f8a718d9a847d6ab28a1bf808f612f4d1aa2f9797d298e4"
+}

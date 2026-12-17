@@ -1,0 +1,25 @@
+{
+  "rows": 27,
+  "before_equal": 6,
+  "after_equal": 27,
+  "controls_equal": 27,
+  "selected_contexts_equal": 27,
+  "native_unchanged": {
+    "nested": true,
+    "flat": true,
+    "altered": true
+  },
+  "original_source_input_hashes": {
+    "client.rs": true,
+    "native.cpp": true,
+    "public-comment.md": true,
+    "public-rules.conf": true,
+    "public-inputs.tsv": true,
+    "nested/rules.conf": true,
+    "nested/inputs.tsv": true,
+    "flat/rules.conf": true,
+    "flat/inputs.tsv": true,
+    "altered/rules.conf": true,
+    "altered/inputs.tsv": true
+  }
+}

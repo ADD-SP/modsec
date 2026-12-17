@@ -121,7 +121,11 @@ enum NameMatch {
     Regex(crate::regex::Regex),
 }
 impl NameMatch {
-    fn compile(value: Option<&str>, caseless_pattern: bool) -> Result<Self, SelectionError> {
+    fn compile(
+        value: Option<&str>,
+        caseless_pattern: bool,
+        request_header_name: bool,
+    ) -> Result<Self, SelectionError> {
         let Some(s) = value else { return Ok(Self::Any) };
         let s = s.trim_matches(['\'', '"']);
         if s.starts_with('/') && s.ends_with('/') && s.len() >= 2 {
@@ -133,9 +137,15 @@ impl NameMatch {
             } else {
                 pattern.to_owned()
             };
-            return crate::regex::Regex::new(&pattern)
-                .map(Self::Regex)
-                .map_err(SelectionError::Regex);
+            return match crate::regex::Regex::new(&pattern) {
+                Ok(regex) => Ok(Self::Regex(regex)),
+                // Older request-name collection handling treated malformed
+                // slash-delimited selectors as literal keys. Keep that
+                // established no-match behavior while valid patterns gain
+                // regex matching.
+                Err(_) if request_header_name => Ok(Self::Exact(s.as_bytes().to_vec())),
+                Err(error) => Err(SelectionError::Regex(error)),
+            };
         }
         Ok(Self::Exact(s.as_bytes().to_vec()))
     }
@@ -228,6 +238,8 @@ impl Compiled {
                 }
                 let response_header_name =
                     family == "RESPONSE_HEADERS_NAMES" || family == "RESPONSE_HEADERS";
+                let request_header_name =
+                    family == "REQUEST_HEADERS_NAMES" || family == "REQUEST_HEADERS";
                 // v3.0.17 performs ordinary named query-argument lookups with
                 // caseless name patterns. This is independent of literal
                 // metadata matching and applies only to the query families.
@@ -237,7 +249,8 @@ impl Compiled {
                     family,
                     name: NameMatch::compile(
                         target.selector,
-                        response_header_name || query_argument_name,
+                        response_header_name || request_header_name || query_argument_name,
+                        request_header_name,
                     )?,
                     excluded: target.excluded,
                 })
