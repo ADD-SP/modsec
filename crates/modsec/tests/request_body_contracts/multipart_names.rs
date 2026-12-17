@@ -108,3 +108,115 @@ fn enabled_text_names_are_already_available_through_host_argument_bytes() {
         );
     }
 }
+
+/// Ordinary name projection follows native dictionary groups, while the typed
+/// host view keeps physical field order. Repeating mint after sage distinguishes
+/// group order from a naive "last physical field" implementation.
+#[test]
+fn all_match_text_name_projection_retains_group_identity_and_host_order() {
+    let mut source =
+        String::from("SecRuleEngine On\nSecRequestBodyAccess On\nSecAuditEngine Off\n");
+    let selectors = [
+        "MULTIPART_NAME",
+        "MULTIPART_NAME:mint",
+        "MULTIPART_NAME:sage",
+        "ARGS_POST_NAMES",
+        "ARGS_POST_NAMES:mint",
+        "MULTIPART_NAME:absent",
+        "ARGS_POST_NAMES:absent",
+    ];
+    for phase in [2, 3, 5] {
+        for (index, selector) in selectors.iter().enumerate() {
+            let family = selector.split(':').next().unwrap();
+            source.push_str(&format!(
+                "SecRule {selector} \"@rx .*\" \"id:{},phase:{phase},pass,log,msg:'p{phase}/{selector} selected=[%{{MATCHED_VAR}}] name=[%{{MATCHED_VAR_NAME}}] bare=[%{{{family}}}] keyed=[%{{{family}:mint}}]'\"\n",
+                256500 + phase * 10 + index,
+            ));
+        }
+    }
+    let rules = Engine.load(&source).unwrap();
+    let cases: &[&[(&str, &str)]] = &[
+        &[("mint", "green"), ("sage", "")],
+        &[("mint", "green"), ("sage", ""), ("mint", "fresh")],
+        &[("sage", "")],
+        &[
+            ("mint", "green"),
+            ("sage", ""),
+            ("mint", "fresh"),
+            ("rose", "pink"),
+        ],
+    ];
+    // Reuse the immutable ruleset and repeat the first case after all variants.
+    for fields in cases.iter().copied().chain(std::iter::once(cases[0])) {
+        let mut body = String::new();
+        for (name, value) in fields {
+            body.push_str(&format!(
+                "--fruit\r\nContent-Disposition: form-data; name=\"{name}\"\r\n\r\n{value}\r\n"
+            ));
+        }
+        body.push_str("--fruit--\r\n");
+        let headers = [Header {
+            name: b"Content-Type",
+            value: b"multipart/form-data; boundary=fruit",
+        }];
+        let mut tx = rules.transaction(
+            Request::new("POST")
+                .with_headers(&headers)
+                .with_request_body(body.as_bytes()),
+        );
+        assert!(tx.request_body_arguments().is_none());
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert!(tx.request_body_arguments().is_none());
+        let mut expected = Vec::new();
+        let mut groups = Vec::new();
+        for (name, _) in fields {
+            if !groups.contains(name) {
+                groups.push(*name);
+            }
+        }
+        for phase in [2, 3, 5] {
+            let outcome = match phase {
+                2 => tx.process_request_body(),
+                3 => tx.process_response_headers(),
+                5 => tx.process_logging(),
+                _ => unreachable!(),
+            };
+            assert_eq!(outcome.unwrap(), Outcome::Continue);
+            let actual: Vec<_> = tx
+                .request_body_arguments()
+                .unwrap()
+                .iter()
+                .map(|arg| (arg.name.as_bytes(), arg.value.as_bytes()))
+                .collect();
+            let physical: Vec<_> = fields
+                .iter()
+                .map(|(name, value)| (name.as_bytes(), value.as_bytes()))
+                .collect();
+            assert_eq!(actual, physical);
+            for selector in selectors {
+                let (family, literal) = selector
+                    .split_once(':')
+                    .map_or((selector, None), |(family, key)| (family, Some(key)));
+                let selected = if let Some(key) = literal {
+                    if !groups.contains(&key) {
+                        continue;
+                    }
+                    key
+                } else {
+                    groups.last().unwrap()
+                };
+                let keyed = if groups.contains(&"mint") { "mint" } else { "" };
+                expected.push(format!(
+                    "p{phase}/{selector} selected=[{selected}] name=[{family}:{selected}] bare=[{}] keyed=[{keyed}]",
+                    fields[0].0,
+                ));
+            }
+            let messages: Vec<_> = tx
+                .messages()
+                .iter()
+                .map(|message| message.message.as_deref().unwrap())
+                .collect();
+            assert_eq!(messages, expected);
+        }
+    }
+}
