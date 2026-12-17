@@ -1356,14 +1356,18 @@ pub(super) fn request_headers(
                                             );
                                             name
                                         }
-                                        _
-                                            if selector.split_once(':').is_some_and(|(family, _)| {
+                                        _ if selector.split_once(':').is_some_and(
+                                            |(family, _)| {
                                                 family.eq_ignore_ascii_case("ARGS_NAMES")
                                                     || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
-                                                    || family.eq_ignore_ascii_case("ARGS_POST_NAMES")
-                                            }) =>
+                                                    || family
+                                                        .eq_ignore_ascii_case("ARGS_POST_NAMES")
+                                            },
+                                        ) =>
                                         {
-                                            let family = selector.split_once(':').map_or(selector.as_str(), |(family, _)| family);
+                                            let family = selector
+                                                .split_once(':')
+                                                .map_or(selector.as_str(), |(family, _)| family);
                                             [family.as_bytes(), b":", value.bytes.as_ref()].concat()
                                         }
                                         Some(key)

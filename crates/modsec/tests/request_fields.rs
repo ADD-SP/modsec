@@ -4156,11 +4156,17 @@ fn bare_argument_name_effects_replay_each_successful_physical_field_once() {
     );
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
-    assert_eq!(tx.readback(b"TX:hits").unwrap().unwrap()[0].bytes.as_ref(), b"5");
+    assert_eq!(
+        tx.readback(b"TX:hits").unwrap().unwrap()[0].bytes.as_ref(),
+        b"5"
+    );
     assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
     let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
     assert_eq!(ids, [229101, 229102]);
-    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("ARGS_NAMES:PeAcH=peach"));
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("ARGS_NAMES:PeAcH=peach")
+    );
     assert_eq!(tx.messages()[1].logdata.as_deref(), Some("5"));
 
     let mut negative = rules.transaction(
@@ -4170,7 +4176,12 @@ fn bare_argument_name_effects_replay_each_successful_physical_field_once() {
     );
     negative.process_request_headers().unwrap();
     negative.process_request_body().unwrap();
-    assert_eq!(negative.readback(b"TX:hits").unwrap().unwrap()[0].bytes.as_ref(), b"0");
+    assert_eq!(
+        negative.readback(b"TX:hits").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"0"
+    );
     negative.process_response_headers().unwrap();
     assert!(negative.messages().is_empty());
 }
@@ -4178,13 +4189,28 @@ fn bare_argument_name_effects_replay_each_successful_physical_field_once() {
 #[test]
 fn literal_argument_name_selector_retains_first_physical_spelling() {
     let rules = Engine.load("SecRuleEngine On\nSecRequestBodyAccess On\nSecAuditEngine Off\nSecRule ARGS_NAMES:PeAcH \"@streq peach\" \"id:229110,phase:1,pass,log,t:none,t:lowercase,msg:fruit,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.saved=%{MATCHED_VAR_NAME}\"\nSecRule TX:saved \"@streq ARGS_NAMES:PEACH\" \"id:229111,phase:3,pass,log,t:none,msg:fruit,logdata:'%{TX.saved}'\"\nSecRule TX:saved \"@streq ARGS_NAMES:PeAcH\" \"id:229112,phase:3,pass,log,t:none,msg:fruit,logdata:'%{TX.saved}'\"\n").unwrap();
-    let headers = [Header { name: b"Content-Type", value: b"application/x-www-form-urlencoded" }];
-    let mut tx = rules.transaction(Request::with_uri(b"POST", b"/basket?PEACH=pear&Peach=fig")
-        .with_headers(&headers).with_request_body(b"Fig=plum"));
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/basket?PEACH=pear&Peach=fig")
+            .with_headers(&headers)
+            .with_request_body(b"Fig=plum"),
+    );
     tx.process_request_headers().unwrap();
-    assert_eq!(tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(), b"ARGS_NAMES:PEACH");
+    assert_eq!(
+        tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(),
+        b"ARGS_NAMES:PEACH"
+    );
     tx.process_request_body().unwrap();
     tx.process_response_headers().unwrap();
-    assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [229110,229111]);
-    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("ARGS_NAMES:PEACH=peach"));
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [229110, 229111]
+    );
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("ARGS_NAMES:PEACH=peach")
+    );
 }
