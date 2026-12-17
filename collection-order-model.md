@@ -25,34 +25,42 @@ per occurrence (with byte comparison cost), and geometric growth bounds total
 rehash traversal to O(n) amortized. Valid empty input returns an empty order.
 
 The observed growth sequence starts with reserve(10)'s 11 buckets and grows at
-load factor one. The recorded chain supports the measured 64-bit reference. The
-32-bit observation was unavailable, so parity with GNU 32-bit is not asserted;
-the Rust implementation uses checked conversion and reports unavailable rather
-than inventing an order if its policy cannot be represented. No target-specific
-Rust implementation has been measured against another GNU release.
+load factor one. It is selected as a fixed model policy on supported 32/64-bit
+Rust targets; the 32-bit GNU reference was unavailable, so parity with GNU
+32-bit is not asserted. Indices are checked when converted to the fixed-width
+policy count, and an unrepresentable count returns unavailable rather than an
+invented order. No target-specific Rust implementation has been measured
+against another GNU release.
 
-The previous CXX bridge has been removed. Audit header serialization now uses
-the same `collection_order::indices` backend as rule-facing header projections;
-there is no longer a size-limited parallel ordering approximation. The affected native boundary objects
-were `header_bridge::ffi::header_indices`, generated CXX borrowed-slice/owned-
-vector conversion, its result decoder, and native `header_indices`. The common
-`collection_indices` backend is used by metadata projection, retained logdata,
-response pattern ordering, slash candidate ordering, request/header name
-projection, and header target update/macro consumers. This is a reachability
-inventory, not §6.4 independent Safety evidence. Other engine FFI boundaries
-were not modified by this change.
+The previous CXX bridge was removed by this A2 change: the former project-authored
+objects `header_bridge::ffi::header_indices`, generated CXX borrowed-slice/owned-
+vector boundary and decoder, and native `header_indices` no longer exist in the
+production tree. Audit header serialization and rule-facing header projections
+now share `collection_order::indices`; there is no parallel ordering model.
+Changed safe-Rust reachability includes metadata projection and retained logdata
+(`evaluate::plural_metadata_match`, `native_ordered_matches`), response-pattern
+ordering (`native_order_indices`), slash candidate ordering, request/header name
+projection, header target updates/macros, and audit serialization
+(`native_header_order`). This records the changed boundary and indirect consumers,
+not independent §6.4 Safety evidence. No unsafe code or FFI is added; other
+engine FFI boundaries were not modified.
 
-At final implementation checkpoint `faeb4d411b4a78b46bfb91368ac22dce750a6057`,
-the following passed: `cargo test --workspace --locked`,
-`cargo test -p modsec --test request_fields --locked` (148 passed),
-`cargo test -p modsec --test early_response_headers --locked` (90 passed),
-`cargo test -p modsec --test request_count --locked` (162 passed),
-`cargo test -p modsec --test target_update --locked` (113 passed),
-`cargo test -p modsec --test phase1 --locked three_independent_transactions`
-(1 passed), `cargo build --locked -p modsec`,
-`cargo clippy --locked -p modsec --all-targets -- -D warnings`, and
-`cargo +nightly fmt --all -- --check`. The library target had 286 tests pass
-before the two added model tests; the model test filter then passed both tests.
-These tests do not establish complete ordering equivalence. The modeled policy
-still requires a full independent measured sequence comparison, and independent
-code review and §6.4 Safety review remain required.
+On checkpoint `f4ba83c1e5493adf6521e235c3a7d7ebd6845016`, the bounded experiment
+artifact `986dff46-a508-43ff-ac46-80f7e714af05` (SHA-256
+`9abfc53bc628c0f5ae8c224195b3e4a2ef64803c92655fe6e03b89f907c39e96`) was rerun
+against the committed model source (SHA-256
+`51718812d75f3a01017d6a96bd580f160bc5ad5b823ac53cb39c5ef010ff2f71`). A small
+standalone driver compiled that source with `rustc --edition=2024 -D warnings`,
+ran all 552 retained input rows, and `cmp` matched the complete ordered outputs
+against both retained indexed-model and standalone GNU reference outputs. This
+reuses the experiment's fixed input/reference data; it is bounded evidence, not
+new native measurements or proof of complete parity.
+
+Checks on `f4ba83c1e5493adf6521e235c3a7d7ebd6845016`: `cargo test --workspace
+--locked`; `cargo test -p modsec --lib --locked` (289 passed); grouped
+`request_fields` (148), `early_response_headers` (90), `request_count` (162),
+`target_update` (113), and `phase1 three_independent_transactions` (1); locked
+`cargo build -p modsec`; locked `cargo clippy -p modsec --all-targets -- -D
+warnings`; and `cargo +nightly fmt --all -- --check` all passed. Evidence is
+limited to the measured x86_64 GNU 14.2 reference rows and tested Rust paths.
+Current-head independent code review and §6.4 Safety assessment remain required.
