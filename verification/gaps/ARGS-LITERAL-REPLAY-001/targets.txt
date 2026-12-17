@@ -1,0 +1,4 @@
+ARGS:fruit
+ARGS_GET:fruit
+ARGS:/^fruit$/
+ARGS_GET:/^fruit$/
