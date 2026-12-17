@@ -63,3 +63,24 @@ The 20 current differing byte comparisons are indexed below. For every indexed r
 | `transformations:transformations/urlDecode.json#5` |
 | `transformations:transformations/urlDecodeUni.json#6` |
 | `transformations:transformations/urlDecodeUni.json#8` |
+
+### T-2459: default scalar-byte conversion
+
+The original v3.0.17 records at zero-based ordinals 6 and 8 were read
+individually from `test/test-cases/secrules-language-tests/transformations/urlDecodeUni.json`
+in the local source archive (`/opt/modsecurity-v3.0.17.tar.gz`, SHA-256
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`). Their
+inputs and expectations remain unchanged. With the default mapping, native
+`src/actions/transformations/url_decode_uni.cc` converts a `%uHHHH` scalar to
+its low byte, with the special full-width ASCII adjustment for U+FF01–U+FF5E.
+The Rust implementation previously preserved most scalars above U+00FF as
+literal escape text and mapped only part of this range.
+
+Regression command: `cargo test -p modsec --lib transformations::tests::url_decode_uni_narrows_unicode_scalars_to_the_low_byte --locked`.
+This covers low-byte narrowing across U+1100/U+11FF and U+FF00/U+FF7F/U+FF80/
+U+FFFF, the full-width endpoints, plus signs, Latin-1 and malformed/incomplete
+escapes. Source-level native observation: v3.0.17 `url_decode_uni.cc`, lines
+67–90 (default `x2c` conversion and full-width adjustment). Scope is only the
+default scalar conversion; explicit per-ruleset Unicode maps and unrelated
+transformations are unchanged. Native runtime was not separately invoked for
+this task; this evidence uses the pinned unmodified source implementation.
