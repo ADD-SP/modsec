@@ -1,0 +1,38 @@
+[
+  {
+    "fixture": "altered_addition.conf",
+    "native_rows": 13,
+    "rust_rows": 11,
+    "equal": false
+  },
+  {
+    "fixture": "altered_literaladdition.conf",
+    "native_rows": 13,
+    "rust_rows": 13,
+    "equal": true
+  },
+  {
+    "fixture": "altered_noaddition.conf",
+    "native_rows": 12,
+    "rust_rows": 12,
+    "equal": false
+  },
+  {
+    "fixture": "target_addition.conf",
+    "native_rows": 10,
+    "rust_rows": 9,
+    "equal": false
+  },
+  {
+    "fixture": "target_literaladdition.conf",
+    "native_rows": 10,
+    "rust_rows": 10,
+    "equal": true
+  },
+  {
+    "fixture": "target_noaddition.conf",
+    "native_rows": 8,
+    "rust_rows": 8,
+    "equal": true
+  }
+]

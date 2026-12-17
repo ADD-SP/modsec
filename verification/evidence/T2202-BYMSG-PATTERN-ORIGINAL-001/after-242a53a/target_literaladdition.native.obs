@@ -1,0 +1,10 @@
+OBS 0 headers 219341 fruit-label 
+OBS 0 body 219342 target-witness 1|DAMSON
+OBS 1 headers 219341 fruit-label 
+OBS 1 body 219342 target-witness 1|DAMSON
+OBS 2 body 219342 target-witness 0|empty
+OBS 3 headers 219341 fruit-label 
+OBS 3 body 219342 target-witness 2|DAMSON
+OBS 4 body 219342 target-witness 0|empty
+OBS 5 headers 219341 fruit-label 
+OBS 5 body 219342 target-witness 1|DAMSON
