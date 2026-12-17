@@ -3791,7 +3791,7 @@ pub(super) fn request_headers(
                         if reverse_named_argument_effects {
                             candidate_contexts.reverse();
                         } else if bare_named_argument_effects {
-                            candidate_contexts = bare_name_context_indices(&matched_values)
+                            candidate_contexts = bare_name_context_indices(matched_values)
                                 .into_iter()
                                 .map(|index| (index, &matched_values[index]))
                                 .collect();
