@@ -1,0 +1,11 @@
+/fruit?fruit=pear&fruit=peach	direct=ARGS_GET:fruit=peach;capture=peach;trace=|ARGS_GET:fruit:pear:pear|ARGS_GET:fruit:peach:peach	reader=|ARGS_GET:fruit:pear:pear|ARGS_GET:fruit:peach:peach;capture=peach
+/fruit?fruit=peach&fruit=pear	direct=ARGS_GET:fruit=pear;capture=pear;trace=|ARGS_GET:fruit:peach:peach|ARGS_GET:fruit:pear:pear	reader=|ARGS_GET:fruit:peach:peach|ARGS_GET:fruit:pear:pear;capture=pear
+/fruit?fruit=pear&berry=plum&fruit=peach	direct=ARGS_GET:fruit=peach;capture=peach;trace=|ARGS_GET:fruit:pear:pear|ARGS_GET:fruit:peach:peach	reader=|ARGS_GET:fruit:pear:pear|ARGS_GET:fruit:peach:peach;capture=peach
+/fruit?Fruit=pear&FRUIT=peach	direct=ARGS_GET:FRUIT=peach;capture=peach;trace=|ARGS_GET:Fruit:pear:pear|ARGS_GET:FRUIT:peach:peach	reader=|ARGS_GET:Fruit:pear:pear|ARGS_GET:FRUIT:peach:peach;capture=peach
+/fruit?fruit=pear&fruit=pear	direct=ARGS_GET:fruit=pear;capture=pear;trace=|ARGS_GET:fruit:pear:pear|ARGS_GET:fruit:pear:pear	reader=|ARGS_GET:fruit:pear:pear|ARGS_GET:fruit:pear:pear;capture=pear
+/fruit?berry=plum&fruit=pear	direct=ARGS_GET:fruit=pear;capture=pear;trace=|ARGS_GET:fruit:pear:pear	reader=|ARGS_GET:fruit:pear:pear;capture=pear
+/fruit?fruit=apple&fruit=pear	direct=ARGS_GET:fruit=pear;capture=pear;trace=|ARGS_GET:fruit:pear:pear	reader=|ARGS_GET:fruit:pear:pear;capture=pear
+/fruit?fruit=pear&fruit=apple	direct=ARGS_GET:fruit=pear;capture=pear;trace=|ARGS_GET:fruit:pear:pear	reader=|ARGS_GET:fruit:pear:pear;capture=pear
+/fruit?fruit=
+/fruit?berry=apple
+/fruit

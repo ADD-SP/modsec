@@ -192,7 +192,7 @@ fn mixed_case_query_pattern_count_and_value_selection_preserve_source_names() {
     );
     assert_eq!(
         messages[1].logdata.as_deref(),
-        Some("pear;ARGS_GET:/^crate_/")
+        Some("pear;ARGS_GET:crate_65")
     );
 }
 
