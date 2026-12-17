@@ -49,6 +49,10 @@ class MeasuredPair(unittest.TestCase):
                 self.assertEqual(fields['messages']['native'], [])
             for field in ('outcome', 'host_effect', 'status', 'native_phase_return', 'rust_result'):
                 self.assertNotEqual(fields[field]['disposition'], 'equal', field)
+            phase = row['phase_observations']
+            self.assertEqual(phase['native'], {'availability': 'available', 'value': 1})
+            self.assertEqual(phase['rust'], {'availability': 'available', 'value': 'Ok(Continue)'})
+            self.assertEqual(phase['semantic_alignment'], 'not_comparable_different_api_contracts')
 
     def test_wrong_and_missing_assertions_never_replace_actuals(self):
         for expected in ({'message_counts': [7, 7, 7, 7]}, {}):
@@ -115,6 +119,52 @@ class MeasuredPair(unittest.TestCase):
             key = 'transactions' if which == 0 else 'transaction_order'
             args[which][key][0], args[which][key][1] = args[which][key][1], args[which][key][0]
             self.assertEqual(self.call(args)['disposition'], 'invalid_binding_or_evidence')
+
+    def test_phase_failure_missing_and_success_are_distinct(self):
+        # Successful readbacks are actual values, not inferred from messages.
+        success = self.result['paired_comparisons'][0]['phase_observations']
+        self.assertEqual(success['native'], {'availability': 'available', 'value': 1})
+        self.assertEqual(success['rust'], {'availability': 'available', 'value': 'Ok(Continue)'})
+
+        # Failed API calls invalidate the measured pair and preserve a specific
+        # failure reason; they are not silently downgraded to unavailable.
+        for side, old, new, reason in (
+                (1, 'TX\t0\tGET\tpear\t1,1,1,1\t0',
+                 'TX\t0\tGET\tpear\t1,1,1,-1\t0', 'native_call_failure'),
+                (2, 'TX\t0\tGET\tpear\tOk(Continue)\t0',
+                 'TX\t0\tGET\tpear\tErr(failure)\t0', 'rust_call_failure')):
+            args = copy.deepcopy(self.args)
+            args[side][0]['stdout'] = args[side][0]['stdout'].replace(old, new)
+            with self.subTest(side=side, kind='failure'):
+                failed = self.call(args)
+                self.assertEqual(failed['disposition'], 'invalid_binding_or_evidence')
+                self.assertEqual(failed['reason'], reason)
+                self.assertEqual(failed['paired_comparisons'], [])
+
+        # A truncated native call list explicitly leaves the request-header
+        # phase unavailable; it is not an observed failing API return.
+        args = copy.deepcopy(self.args)
+        args[1][0]['stdout'] = args[1][0]['stdout'].replace(
+            'TX\t0\tGET\tpear\t1,1,1,1\t0', 'TX\t0\tGET\tpear\t1,1,1\t0')
+        args[1][0]['stages'] = fixed.parse('native', args[1][0]['stdout'])[0]
+        missing = self.call(args)
+        self.assertEqual(missing['disposition'], 'compared')
+        phase = missing['paired_comparisons'][0]['phase_observations']
+        self.assertEqual(phase['native'], {'availability': 'unavailable', 'value': None})
+        self.assertEqual(phase['rust'], {'availability': 'available', 'value': 'Ok(Continue)'})
+        self.assertEqual(missing['native_raw'][0]['stages'][0]['native_phase_return'], None)
+
+        # Rust's explicit unavailable marker is likewise not an observed Err.
+        args = copy.deepcopy(self.args)
+        args[2][0]['stdout'] = args[2][0]['stdout'].replace(
+            'TX\t0\tGET\tpear\tOk(Continue)\t0', 'TX\t0\tGET\tpear\t-\t0')
+        args[2][0]['stages'] = fixed.parse('rust', args[2][0]['stdout'])[0]
+        missing = self.call(args)
+        self.assertEqual(missing['disposition'], 'compared')
+        phase = missing['paired_comparisons'][0]['phase_observations']
+        self.assertEqual(phase['native'], {'availability': 'available', 'value': 1})
+        self.assertEqual(phase['rust'], {'availability': 'unavailable', 'value': None})
+        self.assertIsNone(missing['rust_raw'][0]['stages'][0]['rust_result'])
 
     def test_strict_flag_is_mandatory(self):
         self.assertEqual(report(*self.args)['reason'], 'strict_flag_required')
