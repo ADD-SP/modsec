@@ -42,7 +42,7 @@ mod duration;
 #[path = "phase_diagnostics/redirect_host_outcome.rs"]
 mod redirect_host_outcome;
 
-#[path = "message_logging/quoted_logdata.rs"]
-mod quoted_logdata;
 #[path = "message_logging/argument_substring.rs"]
 mod argument_substring;
+#[path = "message_logging/quoted_logdata.rs"]
+mod quoted_logdata;
