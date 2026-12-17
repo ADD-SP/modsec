@@ -27,6 +27,22 @@ fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
 
 fn process_line(line: &str) -> String {
     let fields: Vec<_> = line.split('\t').collect();
+    if fields.len() == 3 && fields[0] == "component-ipMatch" {
+        return match decode(fields[1]).and_then(|input| {
+            let parameter = decode(fields[2])?;
+            let parameter =
+                std::str::from_utf8(&parameter).map_err(|_| "invalid_ipmatch_parameter")?;
+            let (matcher, initialization) = IpMatch::initialize_component(parameter);
+            Ok(format!(
+                "initialized\t{}\tobserved\t{}",
+                u8::from(initialization.is_ok()),
+                u8::from(matcher.evaluate(&input))
+            ))
+        }) {
+            Ok(observation) => observation,
+            Err(error) => error.to_owned(),
+        };
+    }
     if fields.len() == 2 && fields[0].starts_with("factory-transform-") {
         let name = &fields[0][17..];
         return match decode(fields[1]).and_then(|input| {
@@ -975,5 +991,76 @@ mod tests {
     #[test]
     fn binary_input_is_not_text_decoded() {
         assert_eq!(process_line("contains\t00ff\tff"), "observed\t1");
+    }
+}
+
+#[cfg(test)]
+mod ip_match_component_tests {
+    use super::process_line;
+    use modsec::operators::IpMatch;
+
+    fn replay(parameter: &str, input: &str) -> String {
+        let hex = |value: &str| {
+            value
+                .bytes()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>()
+        };
+        process_line(&format!(
+            "component-ipMatch\t{}\t{}",
+            hex(input),
+            hex(parameter)
+        ))
+    }
+
+    #[test]
+    fn original_ordinal_16_keeps_initialization_and_evaluation_distinct() {
+        assert_eq!(
+            replay("10.0.0.0/100", "10.10.10.11"),
+            "initialized\t0\tobserved\t0"
+        );
+        assert!(IpMatch::parse("10.0.0.0/100").is_err());
+    }
+
+    #[test]
+    fn documentation_controls_use_real_retained_prefixes() {
+        for (parameter, subject, initialized, matched) in [
+            ("192.0.2.0/100", "192.0.2.1", 0, 0),
+            ("192.0.2.0/24", "192.0.2.1", 1, 1),
+            ("192.0.2.0/24", "198.51.100.1", 1, 0),
+            ("192.0.2.1/32", "192.0.2.1", 1, 1),
+            ("", "192.0.2.1", 1, 0),
+            ("192.0.2.0/24,198.51.100.0/100", "192.0.2.1", 0, 1),
+        ] {
+            assert_eq!(
+                replay(parameter, subject),
+                format!("initialized\t{initialized}\tobserved\t{matched}")
+            );
+            assert_eq!(IpMatch::parse(parameter).is_ok(), initialized == 1);
+        }
+    }
+
+    #[test]
+    fn verification_transport_errors_do_not_become_component_results() {
+        assert_eq!(process_line("component-ipMatch\tzz\t"), "invalid_hex");
+        assert_eq!(
+            process_line("component-ipMatch\t\tff"),
+            "invalid_ipmatch_parameter"
+        );
+        // The existing production-style adapter route is still strict.
+        assert_eq!(
+            process_line("ipMatch\t3139322e302e322e31\t3139322e302e322e302f313030"),
+            "invalid_ipmatch_parameter"
+        );
+    }
+
+    #[test]
+    fn public_admission_remains_strict_with_verification_feature_enabled() {
+        for parameter in ["192.0.2.0/100", "192.0.2.0/24,198.51.100.0/100"] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \"@ipMatch {parameter}\" \"id:2539,phase:1,pass,nolog\"\n"
+            );
+            assert!(modsec::Engine.load(&source).is_err());
+        }
     }
 }

@@ -5,4 +5,4 @@ edition = "2024"
 license.workspace = true
 
 [dependencies]
-modsec = { path = "../../crates/modsec", version = "=0.1.0" }
+modsec = { path = "../../crates/modsec", version = "=0.1.0", features = ["verification-components"] }
