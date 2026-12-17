@@ -132,3 +132,20 @@ seven hashes; cross-turn physical identity is not claimed. Within each paired
 run both clients used the same physical files. This is participating author
 evidence, not independent verification. Scope is finite synthetic pass/log
 cases; no broad compatibility claim. No unsafe/FFI or §6.4 objects are affected.
+
+## Exact integrated-head paired remeasurement (2b9d25a4)
+
+Artifact `6c13c91f-8055-4d8e-b707-4b1c20ead8f0` was restored and its
+SHA-256 verified (`109dcd499acc01e2032e3e1c0bcf241fd9c2fa281d2ebfd394c2830c59107c5`).
+Its full text/source evidence is now checked in uncompressed under
+`evidence/t2104-current/`; start with `EXACT-2b9d25a4.md` (and its Chinese
+counterpart). This is participating designer evidence, not independent
+verification. Two detached exact-head locked Rust source builds and source-built
+clients against the installed unmodified public v3.0.17 used identical physical
+rule/input files within each paired run. They cover 60 header-macro transactions
+and 70 empty-key write/read/clear transactions. Ordered messages and applicable
+phase-success outcomes match 60/60 and 70/70 respectively. The report documents
+restored byte-identical inputs, non-comparable public API observations, exact
+commands/versions, and limitations; no general compatibility claim is made.
+No §6.4 unsafe objects are affected. This paired measurement does not replace the
+separately recorded Rust build/test/Clippy/fmt results.
