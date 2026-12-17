@@ -4068,7 +4068,11 @@ impl Engine {
                 message_origin_updates.push(line);
                 continue;
             }
-            if text.trim_start().starts_with("SecRuleUpdateTargetByMsg") {
+            if text
+                .trim_start()
+                .get(.."SecRuleUpdateTargetByMsg".len())
+                .is_some_and(|keyword| keyword.eq_ignore_ascii_case("SecRuleUpdateTargetByMsg"))
+            {
                 let update = statement::parse_msg_target_update(text)
                     .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateTargetByMsg syntax"))?;
                 statements.push(compile::Statement::MsgTargetUpdate {

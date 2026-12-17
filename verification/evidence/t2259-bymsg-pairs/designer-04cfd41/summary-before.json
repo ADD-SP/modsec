@@ -1,0 +1,23 @@
+{
+  "configurations": 24,
+  "native_accepted": 18,
+  "rust_accepted": 5,
+  "common_accepted": 5,
+  "load_disagreements": [
+    "public-plain",
+    "public-lower-keyword",
+    "plain",
+    "lower-plain",
+    "mixed-plain",
+    "single-msg-plain",
+    "message-case-miss",
+    "key-case-miss",
+    "collection-lower",
+    "public-exact-plain",
+    "public-exact-lower",
+    "upper-quoted",
+    "other-target-miss"
+  ],
+  "message_disagreements": [],
+  "expected_assertions_pass": true
+}
