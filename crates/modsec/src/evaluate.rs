@@ -7,7 +7,31 @@ use crate::{
     state::{StateError, TransactionState},
 };
 
-type CandidateContext<'a> = (usize, &'a (Vec<u8>, Vec<u8>));
+/// Group successful bare-name contexts by first-seen ASCII-insensitive member.
+/// Indices retain physical occurrence identity and spelling; no context is moved
+/// or deduplicated. Each group and its members retain their encounter order.
+/// BTreeMap lookup avoids a quadratic scan of distinct names: O(n log n) key
+/// comparisons, O(B + n) storage, where B is the total member-name byte length.
+fn bare_name_context_indices(contexts: &[(Vec<u8>, Vec<u8>)]) -> Vec<usize> {
+    let mut by_name = std::collections::BTreeMap::new();
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    for (index, (_, name)) in contexts.iter().enumerate() {
+        let member = name
+            .iter()
+            .position(|byte| *byte == b':')
+            .map_or(name.as_slice(), |colon| &name[colon + 1..]);
+        let next_group = groups.len();
+        let group = *by_name
+            .entry(member.to_ascii_lowercase())
+            .or_insert(next_group);
+        if group == next_group {
+            groups.push(Vec::new());
+        }
+        // Every stored group index was created above before its first use.
+        groups[group].push(index);
+    }
+    groups.into_iter().flatten().collect()
+}
 
 /// Route the evaluator's compiled built-in list through the same prepared
 /// sequence executor used by registered transformations. Rules still retain
@@ -2015,28 +2039,9 @@ pub(super) fn request_headers(
                             // occurrence vector in traversal order: it is also
                             // the provenance for MATCHED_VARS(_NAMES) and plural
                             // metadata projection below.
-                            let mut groups: Vec<Vec<&(Vec<u8>, Vec<u8>)>> = Vec::new();
-                            for context in &leaf_matched_contexts {
-                                let key = context
-                                    .1
-                                    .iter()
-                                    .position(|byte| *byte == b':')
-                                    .map_or(context.1.as_slice(), |index| &context.1[index + 1..]);
-                                let group = groups.iter().position(|group| {
-                                    let name = &group[0].1;
-                                    let first_key = name
-                                        .iter()
-                                        .position(|byte| *byte == b':')
-                                        .map_or(name.as_slice(), |index| &name[index + 1..]);
-                                    first_key.eq_ignore_ascii_case(key)
-                                });
-                                if let Some(group) = group {
-                                    groups[group].push(context);
-                                } else {
-                                    groups.push(vec![context]);
-                                }
-                            }
-                            matched_context = groups.into_iter().flatten().last().cloned();
+                            matched_context = bare_name_context_indices(&leaf_matched_contexts)
+                                .last()
+                                .map(|&index| leaf_matched_contexts[index].clone());
                         }
                         if ordinary_name_pattern && !chain_member && !multi_match {
                             query_effects.reverse();
@@ -3786,28 +3791,10 @@ pub(super) fn request_headers(
                         if reverse_named_argument_effects {
                             candidate_contexts.reverse();
                         } else if bare_named_argument_effects {
-                            let mut groups: Vec<Vec<CandidateContext<'_>>> = Vec::new();
-                            for candidate in candidate_contexts {
-                                let name = &candidate.1.1;
-                                let key = name
-                                    .iter()
-                                    .position(|byte| *byte == b':')
-                                    .map_or(name.as_slice(), |index| &name[index + 1..]);
-                                let group = groups.iter().position(|group| {
-                                    let first = &group[0].1.1;
-                                    let first_key = first
-                                        .iter()
-                                        .position(|byte| *byte == b':')
-                                        .map_or(first.as_slice(), |index| &first[index + 1..]);
-                                    first_key.eq_ignore_ascii_case(key)
-                                });
-                                if let Some(group) = group {
-                                    groups[group].push(candidate);
-                                } else {
-                                    groups.push(vec![candidate]);
-                                }
-                            }
-                            candidate_contexts = groups.into_iter().flatten().collect();
+                            candidate_contexts = bare_name_context_indices(&matched_values)
+                                .into_iter()
+                                .map(|index| (index, &matched_values[index]))
+                                .collect();
                         }
                         for (candidate_index, context) in candidate_contexts {
                             for action in &rule.actions[action_index..end] {
@@ -5862,5 +5849,27 @@ mod tests {
             Ok(Outcome::Continue)
         ));
         assert_eq!(state.get("x").unwrap(), Some(b"".as_slice()));
+    }
+}
+
+#[cfg(test)]
+mod bare_name_context_tests {
+    use super::bare_name_context_indices;
+
+    #[test]
+    fn grouping_preserves_every_physical_index_and_byte_spelling() {
+        assert!(bare_name_context_indices(&[]).is_empty());
+        let contexts = [
+            b"ARGS_NAMES:Nashi".as_slice(),
+            b"ARGS_NAMES:nectarine",
+            b"ARGS_NAMES:nAsHi",
+            b"ARGS_NAMES:\xff",
+            b"ARGS_NAMES:",
+            b"ARGS_NAMES:\xff",
+        ]
+        .map(|name| (b"fruit".to_vec(), name.to_vec()));
+        assert_eq!(bare_name_context_indices(&contexts[..1]), [0]);
+        assert_eq!(bare_name_context_indices(&contexts), [0, 2, 1, 3, 5, 4]);
+        assert_eq!(contexts[2].1, b"ARGS_NAMES:nAsHi");
     }
 }

@@ -4429,3 +4429,6 @@ mod header_candidate_setvar;
 mod header_matched_names;
 #[path = "request_header_cookie_suites/header_name_selectors.rs"]
 mod header_name_selectors;
+
+#[path = "request_fields/bare_name_integration.rs"]
+mod bare_name_integration;
