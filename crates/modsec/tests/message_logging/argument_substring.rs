@@ -215,3 +215,35 @@ fn substring_origin_delivery_composes_with_mixed_query_method_effects() {
         }
     }
 }
+
+#[test]
+fn ordinary_garden_multiple_and_lowercase_references() {
+    let fixtures = include_str!("../../../../verification/gaps/argument-substring-reference/multiple-lowercase/cases.tsv");
+    let mut differences = Vec::new();
+    for line in fixtures.lines() {
+        let columns: Vec<_> = line.split('\t').collect();
+        let [label, target, transforms, uri, expected] = columns.as_slice() else {
+            panic!("invalid garden fixture");
+        };
+        let trace = Trace::default();
+        let rules = Engine.load(&format!("SecRuleEngine On\nSecRule {target} \"@contains guava\" \"id:260401,phase:1,pass,log,t:{transforms},msg:'garden label'\"\n"))
+            .unwrap().with_phase_observer(trace.clone());
+        for ordinal in 0..2 {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            let actual = match tx.message_match_reason(0) {
+                Some(MatchReason::ArgumentSubstring(facts)) => Some(facts.reference()),
+                _ => None,
+            };
+            println!("CASE={label} TX={ordinal} REF={actual:?} MESSAGES={}", tx.messages().len());
+            if *expected == "-" {
+                assert!(tx.messages().is_empty());
+                assert_eq!(actual, None);
+            } else {
+                assert_eq!(tx.messages().len(), 1);
+                if actual.as_deref() != Some(*expected) { differences.push(label.to_string()); }
+            }
+        }
+    }
+    assert!(differences.is_empty(), "missing references: {differences:?}");
+}

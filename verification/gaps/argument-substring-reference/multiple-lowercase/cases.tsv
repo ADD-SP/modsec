@@ -1,0 +1,13 @@
+multiple	ARGS:label	none	/orchard?label=guava&label=guava	o0,5v31,5o0,5v19,5
+lowercase	ARGS_GET:label	none,t:lowercase	/orchard?label=GUAVA	o0,5v19,5t:lowercase
+first_control	ARGS:label	none	/orchard?label=guava&label=plum	o0,5v19,5
+last_control	ARGS:label	none	/orchard?label=plum&label=guava	o0,5v30,5
+neighbors	ARGS_GET:label	none	/garden?label=plum&label=ripeguava&label=guavaguava&label=plum	o0,5v45,10o4,5v29,9
+adjacent	ARGS_GET:label	none	/garden?label=plum&label=guava&label=guava&label=plum	o0,5v41,5o0,5v29,5
+lower_same	ARGS:label	none,t:lowercase	/garden?label=guava	o0,5v18,5t:lowercase
+lower_nonmatch	ARGS:label	none,t:lowercase	/garden?label=PLUM	-
+plain_upper_control	ARGS:label	none	/garden?label=GUAVA	-
+bare_lower	ARGS	none,t:lowercase	/garden?bed=PLUM&label=ripeGUAVA&tail=FIG	o4,5v27,9t:lowercase
+bare_multiple	ARGS	none	/garden?bed=guava&label=guavaguava&label=ripeguava&tail=plum	o0,5v16,5o0,5v28,10o4,5v45,9
+lower_multiple	ARGS_GET:label	none,t:lowercase	/garden?label=GUAVA&label=ripeGUAVA&label=PLUM	o4,5v30,9t:lowercaseo0,5v18,5t:lowercase
+absent	ARGS_GET:label	none,t:lowercase	/garden?bed=FIG	-
