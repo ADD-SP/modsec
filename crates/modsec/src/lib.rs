@@ -333,7 +333,7 @@ pub struct LoadError {
     diagnostic_range: Option<Box<source_map::SourceRange>>,
     parse_cause: Option<statement::ParseError>,
     web_app_id_cause: Option<WebAppIdError>,
-    action_list_cause: Option<action_list::ParseError>,
+    action_list_cause: Option<Box<action_list::ParseError>>,
     rule_id_cause: Option<std::num::ParseIntError>,
 }
 /// Typed reason a `SecWebAppId` operand was rejected.
@@ -402,7 +402,7 @@ impl LoadError {
             let _ = write!(message, " for action `{action}`");
         }
         let mut error = Self::new(line, message);
-        error.action_list_cause = Some(cause);
+        error.action_list_cause = Some(Box::new(cause));
         error
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
@@ -455,7 +455,7 @@ impl LoadError {
     /// The offset is not a physical source column. The enclosing error retains
     /// its source line; explicit-source loading also retains the caller's label.
     pub fn action_list_cause(&self) -> Option<&action_list::ParseError> {
-        self.action_list_cause.as_ref()
+        self.action_list_cause.as_deref()
     }
     /// Typed reason when a `SecWebAppId` operand was rejected.
     pub fn web_app_id_cause(&self) -> Option<WebAppIdError> {
@@ -474,7 +474,7 @@ impl Error for LoadError {
             .map(|e| e as &(dyn Error + 'static))
             .or_else(|| {
                 self.action_list_cause
-                    .as_ref()
+                    .as_deref()
                     .map(|e| e as &(dyn Error + 'static))
             })
             .or_else(|| {
