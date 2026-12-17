@@ -866,7 +866,7 @@ impl TransactionState {
             if reference.eq_ignore_ascii_case("ARGS_NAMES") {
                 if let Some(request) = request
                     && let Some(value) = crate::RequestVariables::resolve(request, b"ARGS_NAMES")
-                        .and_then(|values| values.into_iter().last())
+                        .and_then(|values| values.into_iter().next())
                 {
                     output.extend_from_slice(value.bytes.as_ref());
                 }
@@ -882,7 +882,7 @@ impl TransactionState {
                 if let Some(request) = request
                     && let Some(value) =
                         crate::RequestVariables::resolve(request, reference.as_bytes())
-                            .and_then(|values| values.into_iter().last())
+                            .and_then(|values| values.into_iter().next())
                 {
                     output.extend_from_slice(value.bytes.as_ref());
                 }
@@ -1083,14 +1083,14 @@ impl TransactionState {
                 } else if reference.eq_ignore_ascii_case("REQUEST_FILENAME") {
                     if let Some(value) =
                         crate::variables::RequestVariables::resolve(request, b"REQUEST_FILENAME")
-                            .and_then(|values| values.into_iter().last())
+                            .and_then(|values| values.into_iter().next())
                     {
                         output.extend_from_slice(&value.bytes);
                     }
                 } else if reference.eq_ignore_ascii_case("REQUEST_BASENAME") {
                     if let Some(value) =
                         crate::variables::RequestVariables::resolve(request, b"REQUEST_BASENAME")
-                            .and_then(|values| values.into_iter().last())
+                            .and_then(|values| values.into_iter().next())
                     {
                         output.extend_from_slice(&value.bytes);
                     }
