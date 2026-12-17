@@ -2036,7 +2036,21 @@ pub(super) fn request_headers(
                                                     && selector
                                                         .eq_ignore_ascii_case("ARGS_GET") =>
                                             {
-                                                key.to_vec()
+                                                // Ordinary standalone query collections retain the
+                                                // physical key, qualified by its source family.
+                                                // Do not derive identity from transformed values or
+                                                // change candidate/capture traversal to obtain it.
+                                                if phase == 1
+                                                    && !chain_member
+                                                    && !multi_match
+                                                    && !*negated
+                                                    && !has_target_updates
+                                                    && selectors.len() == 1
+                                                {
+                                                    [b"ARGS_GET:".as_slice(), key].concat()
+                                                } else {
+                                                    key.to_vec()
+                                                }
                                             }
                                             _ if !selector.contains(':')
                                                 && selector.eq_ignore_ascii_case("ARGS_NAMES") =>

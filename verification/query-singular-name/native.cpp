@@ -12,6 +12,7 @@ int main(int argc, char **argv) {
     std::ifstream input(argv[1]);
     std::string text((std::istreambuf_iterator<char>(input)), {});
     modsecurity::ModSecurity engine;
+    engine.setServerLogCb([](void *, const void *) {});
     modsecurity::RulesSet rules;
     if (rules.load(text.c_str()) < 0) { std::cerr << rules.getParserError(); return 3; }
     std::ifstream uris(argv[2]);
