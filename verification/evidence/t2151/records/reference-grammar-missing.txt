@@ -1,0 +1,2 @@
+LOAD REJECT
+ERROR Rules error. File: /tmp/t2151-pairs/rules/grammar-missing.conf. Line: 3. Column: 56. Expecting an action, got:  setrsc,msg:'bind'"
