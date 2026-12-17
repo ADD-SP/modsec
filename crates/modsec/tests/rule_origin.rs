@@ -341,7 +341,21 @@ mod terminal_tag_text_matrix {
         let nonterminal_cr_run = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97708,phase:1,pass,log,tag:'hazel\"\t\r\r\nSecRule REQUEST_METHOD \"@streq POST\" \"id:97709,phase:1,pass,log\"";
         assert!(Engine.load(nonterminal_cr_run).is_err());
         let closed_before_next = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97710,phase:1,pass,log,tag:'apple'\"\t\r\r\nSecRule REQUEST_METHOD \"@streq POST\" \"id:97711,phase:1,pass,log,tag:'pear'\"";
-        assert!(Engine.load(closed_before_next).is_err());
+        let rules = Engine.load(closed_before_next).unwrap();
+        for (id, tag, method) in [(97710, "apple", "PATCH"), (97711, "pear", "POST")] {
+            assert!(
+                matches!(rules.rule_label(id), RuleLabelLookup::Rule(label) if label.tags == [tag])
+            );
+            let mut tx = rules.transaction(modsec::Request::new(method));
+            tx.process_request_headers().unwrap();
+            assert_eq!(
+                tx.messages()
+                    .iter()
+                    .map(|message| message.rule_id)
+                    .collect::<Vec<_>>(),
+                [id]
+            );
+        }
         for malformed in ["tag:'hazel'roll\"\t", "tag:'hazel%roll\"\t"] {
             let source = format!(
                 "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97707,phase:1,pass,log,{malformed}\""
@@ -749,3 +763,6 @@ mod execution_occurrence {
         );
     }
 }
+
+#[path = "rule_origin/closed_tag_cr.rs"]
+mod closed_tag_cr;
