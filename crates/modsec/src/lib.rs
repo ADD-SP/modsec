@@ -7932,6 +7932,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
+    ///
+    /// Each invocation emits a level-4 `phase_started:2` diagnostic before
+    /// processing, including repeated calls and calls with no body. Host debug
+    /// delivery requires an enabled [`DebugObservationLevel`] and observer.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
         self.request_body_call_count = self.request_body_call_count.saturating_add(1);
         let invocation = self.request_body_call_count;
@@ -7942,7 +7946,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     fn process_request_body_inner(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase_number(2, PhaseBoundary::Started, None);
-        let result = self.process_request_body_evaluate();
+        // Native 3.0.17 announces REQUEST_BODY at public API entry, even
+        // with no body or on repeated calls. Do not infer this from messages
+        // or rule evaluations: neither is required to enter this phase.
+        let result = self
+            .write_debug_event("phase_started:2")
+            .and_then(|()| self.process_request_body_evaluate());
         self.observe_result(2, &result);
         result
     }
