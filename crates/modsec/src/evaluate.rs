@@ -1660,10 +1660,23 @@ pub(super) fn request_headers(
                     let original_candidate_count = candidate_values.len();
                     has_target_updates = !updated_targets.is_empty();
                     for selector in updated_targets {
-                        if let Some(values) =
-                            crate::RequestVariables::try_resolve(request, selector.as_bytes())
-                                .map_err(TransactionError::VariableResolution)?
-                        {
+                        let resolved = selector
+                            .split_once(':')
+                            .filter(|(family, _)| family.eq_ignore_ascii_case("REQUEST_HEADERS"))
+                            .map(|(_, name)| -> Result<_, TransactionError> {
+                                Ok(Some(crate::RequestVariables::request_header_projected(
+                                    request,
+                                    name.as_bytes(),
+                                )))
+                            })
+                            .unwrap_or_else(|| {
+                                crate::RequestVariables::try_resolve(
+                                    request,
+                                    selector.as_bytes(),
+                                )
+                                .map_err(TransactionError::VariableResolution)
+                            })?;
+                        if let Some(values) = resolved {
                             candidate_values.extend(values.into_iter().map(|value| {
                                 let key = value.key.map_or_else(
                                     || selector.as_bytes().to_vec(),

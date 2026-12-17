@@ -755,6 +755,23 @@ impl RequestVariables {
             .collect()
     }
 
+    /// Resolve a named request-header target in the host dictionary's
+    /// established physical projection order. Target-update replay uses this
+    /// projection; ordinary keyed variable reads retain their own semantics.
+    pub(crate) fn request_header_projected<'a>(
+        request: &'a Request<'_>,
+        wanted: &[u8],
+    ) -> Vec<Value<'a>> {
+        let mut projected = headers(request.headers())
+            .into_iter()
+            .filter(|header| header.key.is_some_and(|name| name.eq_ignore_ascii_case(wanted)))
+            .collect::<Vec<_>>();
+        // Native keyed target iteration walks the selected physical range
+        // opposite to the collection projection's exposed order.
+        projected.reverse();
+        projected
+    }
+
     /// Resolve every occurrence of a response header, preserving order and duplicates.
     pub fn response_header<'a>(request: &'a Request<'_>, wanted: &[u8]) -> Vec<Value<'a>> {
         request

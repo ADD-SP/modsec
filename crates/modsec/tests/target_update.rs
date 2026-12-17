@@ -623,6 +623,34 @@ fn scalar_message_update_adds_literal_header_without_replacing_tx_target() {
 }
 
 #[test]
+fn scalar_message_header_additions_replay_native_projection_order_and_spelling() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:31951,phase:1,pass,nolog,setvar:TX.kernel=lime,setvar:TX.path=start\"\n",
+            "SecRule TX:kernel \"@streq rambutan\" \"id:31952,phase:1,pass,log,msg:'QuInCe',setvar:TX.path=%{TX.path}/%{MATCHED_VAR_NAME}\"\n",
+            "SecRuleUpdateTargetByMsg QuInCe REQUEST_HEADERS:X-Quince\n",
+            "SecRule TX:path \"@streq start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE\" \"id:31953,phase:2,pass,log,msg:'native-order'\"\n",
+        ))
+        .expect("ordinary scalar message header addition loads");
+    let mut transaction = rules.transaction(Request::new("POST").with_headers(&[
+        Header {
+            name: b"X-QUINCE",
+            value: b"rambutan",
+        },
+        Header {
+            name: b"X-Quince",
+            value: b"rambutan",
+        },
+    ]));
+    assert_eq!(transaction.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(transaction.tx_get("path").unwrap(), Some(&b"start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE"[..]));
+    assert_eq!(transaction.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [31952]);
+    assert_eq!(transaction.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(transaction.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [31952, 31953]);
+}
+
+#[test]
 fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() {
     use modsec::LoadErrorKind;
 
