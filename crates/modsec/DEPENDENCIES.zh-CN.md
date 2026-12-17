@@ -8,7 +8,7 @@
 
 ## 可选 CRS 编译自测
 
-针对未修改的固定版本检出运行：`MODSEC_CRS_ROOT=/opt/owasp-crs-4.31.0 cargo test -p modsec --test crs_regex_compile --locked -- --nocapture`。测试使用生成的 SecRule 语法解析器识别 `@rx` 声明，仅编译静态模式。它将静态编译成功、失败与跳过的动态宏模式分别统计；不匹配 subject、不提供攻击样本，也不代表完整 CRS 加载/兼容性。仅扫描 `rules` 下 `.conf` 文件中支持的逻辑 SecRule 形式；其他语法形态（包括其他文件位置）未覆盖。固定 CRS 实测结果为静态成功 335、错误 0、动态跳过 0。此测试在常规测试套件中标记为 ignored；使用 `-- --ignored` 运行，若未设置 `MODSEC_CRS_ROOT` 会明确失败。
+针对未修改的固定版本检出运行：`MODSEC_CRS_ROOT=/opt/owasp-crs-4.31.0 cargo test -p modsec --test opt_in_upstream_syntax --locked -- --nocapture`。测试使用生成的 SecRule 语法解析器识别 `@rx` 声明，仅编译静态模式。它将静态编译成功、失败与跳过的动态宏模式分别统计；不匹配 subject、不提供攻击样本，也不代表完整 CRS 加载/兼容性。仅扫描 `rules` 下 `.conf` 文件中支持的逻辑 SecRule 形式；其他语法形态（包括其他文件位置）未覆盖。固定 CRS 实测结果为静态成功 335、错误 0、动态跳过 0。此测试在常规测试套件中标记为 ignored；使用 `-- --ignored` 运行，若未设置 `MODSEC_CRS_ROOT` 会明确失败。
 
 ## 许可证义务
 
@@ -30,7 +30,7 @@ v3.0.17 解析器识别这三条指令，但其解析动作有意为空：不支
 
 ## 推荐配置仅加载检查
 
-完整固定版 `crates/modsec/tests/data/modsecurity.conf-recommended` 样本可完成词法分析，并解析全部 31 条活动语句（`cargo test -p modsec --test recommended_config_syntax --locked -- --ignored --nocapture`）。另行进行的仅加载探测调用 `Engine.load(include_str!(...))`，在第 247 行 `SecAuditLogParts ABIJDEFHZ` 返回 `LoadError`（`invalid or unsupported directive syntax`），此时此前阻塞的存储/状态指令已通过。这记录已知加载范围限制，不代表完整推荐配置加载成功；未执行事务。
+完整固定版 `crates/modsec/tests/data/modsecurity.conf-recommended` 样本可完成词法分析，并解析全部 31 条活动语句（`cargo test -p modsec --test opt_in_upstream_syntax --locked -- --ignored --nocapture`）。另行进行的仅加载探测调用 `Engine.load(include_str!(...))`，在第 247 行 `SecAuditLogParts ABIJDEFHZ` 返回 `LoadError`（`invalid or unsupported directive syntax`），此时此前阻塞的存储/状态指令已通过。这记录已知加载范围限制，不代表完整推荐配置加载成功；未执行事务。
 
 ## REQUEST-920 加载前沿与 FILES_COMBINED_SIZE
 
@@ -84,3 +84,5 @@ T-2056 依赖准入证据（artifact `0f058abf-3140-448e-8fa1-7240b865afeb`）�
 没有扩大通用许可列表。上游通知原文保存在 `THIRD-PARTY-NOTICES.txt`。不能仅凭政策
 文件推断许可证义务已满足。
 
+
+合并后的目标仍可按模块选择单项测试，例如 `cargo test -p modsec --test opt_in_upstream_syntax crs_startup_syntax::public_loader_smoke_for_intact_request_949`。默认运行只执行未忽略测试；显式执行被忽略测试须使用 `cargo test -p modsec --test opt_in_upstream_syntax -- --ignored <过滤器>`（不得对完整上游套件盲目启用）。

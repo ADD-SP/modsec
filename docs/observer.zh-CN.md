@@ -6,7 +6,7 @@
 
 `Observer: Send + Sync`，同一不可变规则集的多个事务共享一个注册实例。观察器自有的可变状态需自行同步。回调在处理线程同步执行。Rust 展开模式下回调 panic 会被捕获，不影响引擎结果（panic-abort 仍会终止进程）。
 
-新增 `on_host_state(HostStateObservation)`，用于报告宿主提供的正文和响应状态。`Request` 中已有的值会在创建事务时同步报告；之后的附加或更新方法则在事务提交后触发回调。事件包含既有进程内事务 ID 和事务内递增序号；状态仅报告状态码，正文仅报告是否存在及字节长度，绝不包含正文内容。因此，没有正文输入不会产生事件，而 `Some(&[])` 会报告正文存在且长度为零。被拒绝的调用和接受但值未改变的状态更新不会产生事件。正文提交成功但返回干预状态时仍会报告，因为宿主正文已提交。该方法有默认空实现，旧 `Observer` 无需修改。可执行测试：`cargo test -p modsec --test host_state_observer`。
+新增 `on_host_state(HostStateObservation)`，用于报告宿主提供的正文和响应状态。`Request` 中已有的值会在创建事务时同步报告；之后的附加或更新方法则在事务提交后触发回调。事件包含既有进程内事务 ID 和事务内递增序号；状态仅报告状态码，正文仅报告是否存在及字节长度，绝不包含正文内容。因此，没有正文输入不会产生事件，而 `Some(&[])` 会报告正文存在且长度为零。被拒绝的调用和接受但值未改变的状态更新不会产生事件。正文提交成功但返回干预状态时仍会报告，因为宿主正文已提交。该方法有默认空实现，旧 `Observer` 无需修改。可执行测试：`cargo test --locked -p modsec --test observer_regressions host_state_observer::`。
 
 `on_tx_assignment` 在普通字面量 `setvar:TX.name=value` 成功执行时，于动作执行点报告类型化的 `TxAssignment`：进程内事务令牌、阶段、可选规则 ID、规范化小写 TX 名称及赋值字节。名称和字节切片仅在回调期间借用；如需保留，请由调用方复制。回调顺序遵循动作执行顺序。展开模式下回调 panic 会被吞掉，求值继续。
 
@@ -25,7 +25,7 @@ RuleObservation { transaction_id: 42, phase: 2, rule: RuleEvent { rule_id: 7002,
 
 借用的请求输入在事务生命周期内有效，无需 `'static`。运行示例：`cargo run -p modsec --example observer_phases`。
 
-阶段边界可通过 `on_phase_context(PhaseObservation)` 获取，其中包含与规则观察相同的不透明 `transaction_id`。新增的 `Transaction::observer_transaction_id()` 访问器允许宿主在回调前读取该令牌。现有实现无需修改：默认上下文钩子恰好调用一次旧版 `on_phase`。需要直接获取关联信息时可重写上下文钩子。令牌仅用于进程内关联，不是外部标识、请求 ID 或持久 ID。可运行 `cargo test -p modsec --test phase_observer_context` 查看示例。
+阶段边界可通过 `on_phase_context(PhaseObservation)` 获取，其中包含与规则观察相同的不透明 `transaction_id`。新增的 `Transaction::observer_transaction_id()` 访问器允许宿主在回调前读取该令牌。现有实现无需修改：默认上下文钩子恰好调用一次旧版 `on_phase`。需要直接获取关联信息时可重写上下文钩子。令牌仅用于进程内关联，不是外部标识、请求 ID 或持久 ID。可运行 `cargo test --locked -p modsec --test observer_regressions phase_observer_context::` 查看示例。
 
 每次显式响应头、响应体和日志阶段调用均可通过 `on_phase_call` 获得有限且类型化的结果（包括重复调用及先前错误后的调用）。`PhaseCallObservation::phase` 直接标识公开入口（`ResponseHeaders`、`ResponseBody` 或 `Logging`），宿主无需从旧回调推断；旧回调的送达行为和次数保持不变。调用序号按阶段和事务分别计数，进程内事务令牌可区分交错事务。结果保留 `Result<Outcome, TransactionError>` 的类型分类，不复制错误文本或正文数据。该回调为可选启用。参见 `cargo test -p modsec --test observer_regressions phase_call_observer::`。
 
