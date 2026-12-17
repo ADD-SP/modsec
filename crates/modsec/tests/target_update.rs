@@ -96,6 +96,7 @@ fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() 
         "!REQUEST_HEADERS:X-Fruit",
         "REQUEST_HEADERS",
         "REQUEST_HEADERS:X-Fruit",
+        "ARGS_GET:/fruit/",
     ] {
         let error = Engine
             .load(&format!(
@@ -116,6 +117,15 @@ fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() 
             "SecRuleUpdateTargetByMsg 'fruit label' \"REQUEST_HEADERS:X-Fruit\"\n",
         ))
         .expect_err("matching unsupported rule target must be rejected");
+    assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+
+    let error = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:fruit \"@gt 2\" \"id:31014,phase:1,pass,msg:'fruit label'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit label' \"ARGS_GET:added\"\n",
+        ))
+        .expect_err("unmeasured non-string scalar TX update operators must fail explicitly");
     assert_eq!(error.kind(), LoadErrorKind::Unsupported);
 
     let error = Engine

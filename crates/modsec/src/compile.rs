@@ -3504,6 +3504,9 @@ pub(super) fn compile(
                     if parsed.len() != 1
                         || parsed[0].excluded
                         || parsed[0].selector.is_none()
+                        || parsed[0].selector.is_some_and(|selector| {
+                            selector.starts_with('/') && selector.ends_with('/')
+                        })
                         || !matches!(
                             parsed[0].variable.to_ascii_uppercase().as_str(),
                             "ARGS" | "ARGS_GET" | "ARGS_POST"
@@ -3518,6 +3521,12 @@ pub(super) fn compile(
                         return Err(LoadError::unsupported(
                             line,
                             "negated scalar TX target updates are unsupported",
+                        ));
+                    }
+                    if !matches!(operator, MethodOperator::String(_)) {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "scalar TX message target updates currently support string operators only",
                         ));
                     }
                     updated_targets.push(addition.clone());
