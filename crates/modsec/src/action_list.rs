@@ -145,7 +145,7 @@ pub(crate) fn parse_terminal_message<'a>(
     }
     // The action payload is a logical record and omits the physical record
     // terminator. Preserve it from the original source-line provenance.
-    let candidate = strip_terminal_ending(source);
+    let candidate = source;
     let Ok((label_start, label_end, prefix_len)) = actions::terminal_message(candidate) else {
         return Ok(None);
     };
