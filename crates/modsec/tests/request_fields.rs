@@ -3980,13 +3980,19 @@ fn request_line_and_path_readback_matches_rule_resolver_without_running_phase() 
     let protocol_less = rules.transaction(Request::with_uri(b"GET", b"/plum"));
     assert_eq!(protocol_less.readback(b"REQUEST_LINE").unwrap(), None);
     assert_eq!(
-        protocol_less.readback(b"REQUEST_FILENAME").unwrap().unwrap()[0]
+        protocol_less
+            .readback(b"REQUEST_FILENAME")
+            .unwrap()
+            .unwrap()[0]
             .bytes
             .as_ref(),
         b"/plum"
     );
     assert_eq!(
-        protocol_less.readback(b"REQUEST_BASENAME").unwrap().unwrap()[0]
+        protocol_less
+            .readback(b"REQUEST_BASENAME")
+            .unwrap()
+            .unwrap()[0]
             .bytes
             .as_ref(),
         b"plum"
