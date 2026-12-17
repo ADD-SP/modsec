@@ -1,0 +1,21 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 10.09s
+     Running tests/request_body_contracts.rs (target/debug/build/modsec/8437471c59dac97a/out/request_body_contracts-8437471c59dac97a)
+
+running 2 tests
+label="plum" body_messages=2
+test multipart_file_metadata::ordinary_text_field_does_not_become_file_metadata ... ok
+
+thread 'multipart_file_metadata::ordinary_file_metadata_survives_body_and_later_readback_without_reading_files' (1894) panicked at crates/modsec/tests/request_body_contracts/multipart_file_metadata.rs:34:50:
+called `Result::unwrap()` on an `Err` value: State(InvalidMacro("FILES.fruit"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test multipart_file_metadata::ordinary_file_metadata_survives_body_and_later_readback_without_reading_files ... FAILED
+
+failures:
+
+failures:
+    multipart_file_metadata::ordinary_file_metadata_survives_body_and_later_readback_without_reading_files
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p modsec --test request_body_contracts`

@@ -1,6 +1,7 @@
 #include <modsecurity/modsecurity.h>
 #include <modsecurity/rules_set.h>
 #include <modsecurity/transaction.h>
+#include <modsecurity/rule_message.h>
 #include <iostream>
 
 // Synthetic, memory-only public API consumer. No filename is opened.
@@ -9,8 +10,10 @@ int main() {
     std::cout << engine.whoAmI() << '\n';
     modsecurity::RulesSet rules;
     const char *source = "SecRuleEngine On\nSecRequestBodyAccess On\n"
+        "SecRule &FILES:fruit \"@eq 0\" \"id:250900,phase:1,pass,log,msg:'before metadata'\"\n"
         "SecRule FILES:fruit \"@streq apricot.txt\" \"id:250901,phase:2,pass,log,msg:'fruit metadata'\"\n"
-        "SecRule FILES:fruit \"@streq apricot.txt\" \"id:250902,phase:3,pass,log,msg:'later metadata'\"\n";
+        "SecRule FILES:fruit \"@streq apricot.txt\" \"id:250902,phase:3,pass,log,msg:'later metadata'\"\n"
+        "SecAction \"id:250903,phase:3,pass,log,msg:'readback',logdata:'file=%{FILES.fruit};missing=%{FILES.missing};name=%{FILES_NAMES};size=%{FILES_SIZES.fruit}'\"\n";
     if (rules.load(source, "T2509") < 0) return 1;
     // Source-verified defaults must not enable saving/extraction.
     using P = modsecurity::RulesSetProperties;
@@ -35,6 +38,7 @@ int main() {
         std::cout << " FILES_NAMES=[" << (name ? *name : "") << "] FILES_SIZES=["
                   << (size ? *size : "") << "] messages=" << tx.m_rulesMessages.size()
                   << " temporary_files=" << tx.m_multipartPartTmpFiles.size() << '\n';
+        for (const auto &message : tx.m_rulesMessages) std::cout << "data=[" << message.m_data << "]\n";
         if (!tx.m_multipartPartTmpFiles.empty()) return 3;
     }
 }
