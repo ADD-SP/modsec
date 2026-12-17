@@ -3495,7 +3495,12 @@ pub(super) fn compile(
                     selectors.push(addition.clone());
                     *compiled_targets = None;
                 }
-                RuleCondition::TxValue { updated_targets, .. } => {
+                RuleCondition::TxValue {
+                    updated_targets,
+                    operator,
+                    negated,
+                    ..
+                } => {
                     if parsed.len() != 1
                         || parsed[0].excluded
                         || parsed[0].selector.is_none()
@@ -3507,6 +3512,12 @@ pub(super) fn compile(
                         return Err(LoadError::unsupported(
                             line,
                             "scalar TX message updates support one positive named argument selector",
+                        ));
+                    }
+                    if *negated || matches!(operator, MethodOperator::Regex { negated: true, .. }) {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "negated scalar TX target updates are unsupported",
                         ));
                     }
                     updated_targets.push(addition.clone());

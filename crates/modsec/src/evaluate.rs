@@ -1459,11 +1459,9 @@ pub(super) fn request_headers(
                         crate::state::TxValue::Missing => Vec::new(),
                     };
                     for selector in updated_targets {
-                        if let Some(values) = crate::RequestVariables::try_resolve(
-                            request,
-                            selector.as_bytes(),
-                        )
-                        .map_err(TransactionError::VariableResolution)?
+                        if let Some(values) =
+                            crate::RequestVariables::try_resolve(request, selector.as_bytes())
+                                .map_err(TransactionError::VariableResolution)?
                         {
                             candidate_values.extend(values.into_iter().map(|value| {
                                 let key = value.key.map_or_else(
@@ -1472,7 +1470,7 @@ pub(super) fn request_headers(
                                         let family = selector
                                             .split_once(':')
                                             .map_or("", |(family, _)| family);
-                                        [family.as_bytes(), b":" , key].concat()
+                                        [family.as_bytes(), b":", key].concat()
                                     },
                                 );
                                 (value.bytes.into_owned(), key)
@@ -1495,22 +1493,31 @@ pub(super) fn request_headers(
                     if candidate_values.is_empty() {
                         (false, None)
                     } else {
-                            // Original scalar and appended named argument targets are
-                            // independent subjects; transformations never mutate either.
-                            let mut successful_context = None;
-                            let mut matched = false;
-                            for (value, target_name) in &candidate_values {
-                              let rounds = if multi_match {
+                        // Original scalar and appended named argument targets are
+                        // independent subjects; transformations never mutate either.
+                        let mut successful_context = None;
+                        let mut matched = false;
+                        for (value, target_name) in &candidate_values {
+                            let rounds = if multi_match {
                                 crate::transformations::prepared_transformation_rounds_with_map(
                                     value,
                                     transformations,
                                     unicode_map,
                                 )
-                                .map_err(crate::extension::TransformationFailure::into_transaction_error)?
-                              } else {
-                                vec![apply_rule_transformations(value, transformations, unicode_map)?.into_owned()]
-                              };
-                              for candidate in &rounds {
+                                .map_err(
+                                    crate::extension::TransformationFailure::into_transaction_error,
+                                )?
+                            } else {
+                                vec![
+                                    apply_rule_transformations(
+                                        value,
+                                        transformations,
+                                        unicode_map,
+                                    )?
+                                    .into_owned(),
+                                ]
+                            };
+                            for candidate in &rounds {
                                 let subject = candidate.as_slice();
                                 let current = match operator {
                                     MethodOperator::Custom(op) => op
@@ -1578,19 +1585,22 @@ pub(super) fn request_headers(
                                 };
                                 if current {
                                     matched = true;
-                                    successful_context = Some((subject.to_vec(), target_name.clone()));
+                                    successful_context =
+                                        Some((subject.to_vec(), target_name.clone()));
                                 }
-                              }
                             }
-                            let yes = if matches!(operator, MethodOperator::Regex { .. }) {
-                                matched
-                            } else {
-                                crate::operators::negate(matched, *negated)
-                            };
-                            (
-                                yes,
-                                yes.then(|| successful_context.unwrap_or_else(|| candidate_values[0].clone())),
-                            )
+                        }
+                        let yes = if matches!(operator, MethodOperator::Regex { .. }) {
+                            matched
+                        } else {
+                            crate::operators::negate(matched, *negated)
+                        };
+                        (
+                            yes,
+                            yes.then(|| {
+                                successful_context.unwrap_or_else(|| candidate_values[0].clone())
+                            }),
+                        )
                     }
                 }
                 RuleCondition::TxRegex {
@@ -1758,7 +1768,7 @@ pub(super) fn request_headers(
                             // inverted negated regex matches twice.
                             let _ = negated;
                             regex.is_match(&tx_match.0)?
-                              }
+                        }
                         _ => false,
                     };
                     let yes = crate::operators::negate(matched_result, *negated);
