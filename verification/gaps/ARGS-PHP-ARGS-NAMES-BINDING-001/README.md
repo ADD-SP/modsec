@@ -8,7 +8,7 @@
 
 ## Expected and observed
 
-The Rust engine exposes `phpArgsNames` through its normal built-in transformation resolver. For ordinary labels, its observed transformation maps `Apple.Pear` and `Apple Pear` to `Apple_Pear`, preserving case; `Apple_Pear` remains unchanged.
+The original Rust branch exposed `phpArgsNames` through its built-in resolver, transforming dots and spaces to underscores. This was a compatibility regression: v3.0.17 rejects this named transformation in SecRule syntax, and its factory falls back to identity for the name. The implementation and resolver mapping were removed in the corrective commit; the Rust engine now rejects the unsupported name rather than introducing acceptance absent in the reference.
 
 The author-side public-component measurement against unmodified ModSecurity v3.0.17 found that a `SecRule` using `t:phpArgsNames` is rejected (return `-1`, expecting an action). The native transformation factory also treats `phpArgsNames` as an unknown transformation: direct instantiation reports the generic identity fallback (`false`) and leaves `Apple`, `Apple.Pear`, `Apple Pear`, and `Apple_Pear` unchanged, the same as an unknown synthetic `t:fruitLabel`. Native `none` and `lowercase` controls loaded and logged their original/lowercase labels. The Rust component accepted and emitted the transformed label. Therefore these are distinct observations: native component syntax rejection, native factory identity fallback, and Rust named transformation behavior. Do not claim component-level compatibility from the shipped language fixture alone.
 
@@ -18,4 +18,4 @@ Participating designer agent `agent-5773` supplied author-side results, source e
 
 ## Follow-up
 
-Keep the engine transformation implementation and generic unknown-name behavior separate. Determine with independent verification whether the native source factory's missing named mapping is a reference-driver/adapter limitation or the reference component's observable behavior. Any adapter remedy must call the shared actual transformation for explicitly observed native mappings; never substitute identity or fabricate official results. If there is no legitimate native binding, retain the observed rejection/fallback distinction and scope the implementation claim accordingly.
+No compatible component mapping is implemented or claimed. Independent verification should confirm the native rejection/factory fallback using the recorded benign measurements. If later work establishes legitimate dispatch through a compatible production path, scope it narrowly and test that path; do not register this name generically or fabricate UNIT results.

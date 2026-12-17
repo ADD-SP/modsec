@@ -59,7 +59,6 @@ fn process_line(line: &str) -> String {
             "replaceComments" => Some(Transformation::ReplaceComments),
             "removeComments" => Some(Transformation::RemoveComments),
             "removeCommentsChar" => Some(Transformation::RemoveCommentsChar),
-            "phpArgsNames" => Some(Transformation::PhpArgsNames),
             "base64DecodeExt" => Some(Transformation::Base64DecodeExt),
             "base64Encode" => Some(Transformation::Base64Encode),
             "hexDecode" => Some(Transformation::HexDecode),
@@ -886,21 +885,6 @@ mod tests {
     fn lowercase_returns_exact_output_bytes() {
         assert_eq!(process_line("transform-lowercase\t4142c3"), "6162c3");
         assert_eq!(process_line("transform-lowercase\t"), "");
-    }
-    #[test]
-    fn php_args_names_uses_the_shared_engine_transformation() {
-        assert_eq!(
-            process_line("transform-phpArgsNames\t6170706c652e6a75696365"),
-            "6170706c655f6a75696365"
-        );
-        assert_eq!(
-            process_line("transform-phpArgsNames\t6170706c65206a75696365"),
-            "6170706c655f6a75696365"
-        );
-        assert_eq!(
-            process_line("transform-phpArgsNames\t6170706c655f6a75696365"),
-            "6170706c655f6a75696365"
-        );
     }
     #[test]
     fn ordinary_text_encode_decode_known_answers() {
