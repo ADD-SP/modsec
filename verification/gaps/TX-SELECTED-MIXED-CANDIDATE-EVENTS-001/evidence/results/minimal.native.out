@@ -1,0 +1,26 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 bytes=634 error=
+PHASE 0 connection=1 uri=1 request_headers=1
+RAW 0 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `CITRON' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/minimal.conf"] [line "3"] [id "204331"] [rev ""] [msg "wrong"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747059612.086088"] [ref ""]
+OBS 0 204331 wrong TX:citrus_a|POMELO
+RAW 0 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POMELO' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/minimal.conf"] [line "5"] [id "204333"] [rev ""] [msg "equal-positive"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747059612.086088"] [ref ""]
+OBS 0 204333 equal-positive TX:citrus_a|POMELO
+RAW 0 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `TX:citrus_a' against variable `TX:w' (Value: `TX:citrus_a' ) [file "/tmp/paired2057/minimal.conf"] [line "6"] [id "204334"] [rev ""] [msg "later"] [data "TX:w|TX:citrus_a"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747059612.086088"] [ref ""]
+OBS 0 204334 later TX:w|TX:citrus_a
+PHASE 0 request_body=1
+PHASE 1 connection=1 uri=1 request_headers=1
+RAW 1 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `CITRON' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/minimal.conf"] [line "3"] [id "204331"] [rev ""] [msg "wrong"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747059624.661932"] [ref ""]
+OBS 1 204331 wrong TX:citrus_a|POMELO
+RAW 1 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POMELO' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/minimal.conf"] [line "5"] [id "204333"] [rev ""] [msg "equal-positive"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747059624.661932"] [ref ""]
+OBS 1 204333 equal-positive TX:citrus_a|POMELO
+RAW 1 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `TX:citrus_a' against variable `TX:w' (Value: `TX:citrus_a' ) [file "/tmp/paired2057/minimal.conf"] [line "6"] [id "204334"] [rev ""] [msg "later"] [data "TX:w|TX:citrus_a"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747059624.661932"] [ref ""]
+OBS 1 204334 later TX:w|TX:citrus_a
+PHASE 1 request_body=1
+PHASE 2 connection=1 uri=1 request_headers=1
+RAW 2 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `CITRON' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/minimal.conf"] [line "3"] [id "204331"] [rev ""] [msg "wrong"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747059687.197411"] [ref ""]
+OBS 2 204331 wrong TX:citrus_a|POMELO
+RAW 2 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POMELO' against variable `TX:citrus_a' (Value: `POMELO' ) [file "/tmp/paired2057/minimal.conf"] [line "5"] [id "204333"] [rev ""] [msg "equal-positive"] [data "TX:citrus_a|POMELO"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747059687.197411"] [ref ""]
+OBS 2 204333 equal-positive TX:citrus_a|POMELO
+RAW 2 ModSecurity: Warning. Matched "Operator `StrEq' with parameter `TX:citrus_a' against variable `TX:w' (Value: `TX:citrus_a' ) [file "/tmp/paired2057/minimal.conf"] [line "6"] [id "204334"] [rev ""] [msg "later"] [data "TX:w|TX:citrus_a"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747059687.197411"] [ref ""]
+OBS 2 204334 later TX:w|TX:citrus_a
+PHASE 2 request_body=1
