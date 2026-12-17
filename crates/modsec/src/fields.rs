@@ -685,7 +685,7 @@ pub(crate) fn parse_form_with_separator(
     limits: FormLimits,
     separator: u8,
 ) -> Result<Vec<OwnedArgument<'_>>, FormError> {
-    parse_form_with_origins(body, limits, separator, 0).map(|(arguments, _)| arguments)
+    parse_form_with_origins(body, limits, separator, None).map(|(arguments, _)| arguments)
 }
 
 /// Native variable origin, captured while splitting the original input.
@@ -709,8 +709,12 @@ pub(crate) fn parse_query_with_origins(
         .iter()
         .position(|byte| *byte == b'#')
         .unwrap_or(query.len())];
-    let (arguments, origins) =
-        parse_form_with_origins(query, limits, separator, method_length + 1 + question + 1)?;
+    let (arguments, origins) = parse_form_with_origins(
+        query,
+        limits,
+        separator,
+        Some(method_length + 1 + question + 1),
+    )?;
     Ok((Some(arguments), origins))
 }
 
@@ -718,14 +722,14 @@ fn parse_form_with_origins(
     body: &[u8],
     limits: FormLimits,
     separator: u8,
-    base: usize,
+    base: Option<usize>,
 ) -> Result<(Vec<OwnedArgument<'_>>, Vec<ArgumentOrigin>), FormError> {
     if body.len() > limits.max_bytes {
         return Err(FormError::BodyTooLarge);
     }
     let mut fields = Vec::new();
     let mut origins = Vec::new();
-    let mut offset = base;
+    let mut offset = base.unwrap_or(0);
     if body.is_empty() {
         return Ok((fields, origins));
     }
@@ -740,10 +744,12 @@ fn parse_form_with_origins(
         let name = decode_component(name);
         let value = decode_component(value);
         // v3.0.17 addArgument uses the decoded key length, not raw key length.
-        origins.push(ArgumentOrigin {
-            offset: offset + name.as_bytes().len() + 1,
-            length: value.as_bytes().len(),
-        });
+        if base.is_some() {
+            origins.push(ArgumentOrigin {
+                offset: offset + name.as_bytes().len() + 1,
+                length: value.as_bytes().len(),
+            });
+        }
         offset += field.len() + 1;
         fields.push(OwnedArgument { name, value });
     }

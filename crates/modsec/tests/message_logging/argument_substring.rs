@@ -1,8 +1,10 @@
 use modsec::{Engine, MatchReason, Observer, Outcome, PhaseEvent, Request};
 use std::sync::{Arc, Mutex};
 
+type Delivery = (u64, usize, Option<String>);
+
 #[derive(Debug, Default, Clone)]
-struct Trace(Arc<Mutex<Vec<(u64, usize, Option<String>)>>>);
+struct Trace(Arc<Mutex<Vec<Delivery>>>);
 impl Observer for Trace {
     fn on_phase(&self, _: PhaseEvent) {}
     fn on_log_delivery_with_match_reason<'a>(
@@ -25,7 +27,7 @@ impl Observer for Trace {
 #[test]
 fn query_substring_provenance_reaches_retention_and_host_delivery() {
     let trace = Trace::default();
-    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET:fruit \"@contains pear\" \"id:246701,phase:1,pass,log,msg:'fruit label'\"\n")
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET:fruit \"@contains pear\" \"id:246701,phase:1,pass,log,t:none,msg:'fruit label'\"\n")
         .unwrap().with_phase_observer(trace.clone());
     for (uri, expected, subject) in [
         ("/basket?fruit=pear", "o0,4v18,4", "pear"),
@@ -47,6 +49,11 @@ fn query_substring_provenance_reaches_retention_and_host_delivery() {
         let Some(MatchReason::ArgumentSubstring(facts)) = tx.message_match_reason(0) else {
             panic!("missing provenance for {uri}");
         };
+        println!(
+            "URI={uri} REF={} SUBJECT={subject} MESSAGES={}",
+            facts.reference(),
+            tx.messages().len()
+        );
         assert_eq!(facts.reference(), expected);
         assert_eq!(facts.subject, subject.as_bytes());
         assert_eq!(facts.matched_name, b"ARGS_GET:fruit");
@@ -105,7 +112,7 @@ fn unsupported_provenance_never_fabricates_offsets_or_changes_matches() {
 #[test]
 fn query_provenance_boundaries_and_parser_failure() {
     let rules = Engine
-        .load("SecRuleEngine On\nSecRule ARGS \"@contains pear\" \"id:246704,phase:1,pass,log\"\n")
+        .load("SecRuleEngine On\nSecRule ARGS \"@contains pear\" \"id:246701,phase:1,pass,log,t:none,msg:'fruit label'\"\n")
         .unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"PATCH", b"/?a=&fruit=pearpear&b="));
     tx.process_request_headers().unwrap();

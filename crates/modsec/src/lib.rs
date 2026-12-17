@@ -5327,9 +5327,9 @@ pub enum MatchReason {
 
 /// Authentic match and source facts for a single ordinary query-value match.
 ///
-/// Currently restricted to phase 1, one literal ARGS/ARGS_GET selector, one
+/// Currently restricted to phase 1, bare ARGS or one literal ARGS/ARGS_GET key, one
 /// successful physical candidate, no chain, no multiMatch, no transformations,
-/// and unchanged URL components. Host-supplied arguments carry no provenance.
+/// and unchanged origin-form URL components. Host-supplied arguments carry no provenance.
 /// No error-log prefix, escaping, or full line rendering is implied.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArgumentSubstringMatch {
@@ -5854,6 +5854,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Return the typed explanation associated with a recorded message.
     /// Unsupported explanations are `None`; index follows [`Transaction::messages`].
+    ///
+    /// ```
+    /// use modsec::{Engine, MatchReason, Request};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:fruit \"@contains pear\" \"id:42,phase:1,pass,log\"\n")?;
+    /// let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?fruit=ripepearpear"));
+    /// tx.process_request_headers()?;
+    /// if let Some(MatchReason::ArgumentSubstring(facts)) = tx.message_match_reason(0) {
+    ///     assert_eq!(facts.reference(), "o4,4v18,12");
+    /// } else { panic!("expected supported argument match"); }
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn message_match_reason(&self, index: usize) -> Option<&MatchReason> {
         self.message_match_reasons
             .get(index)

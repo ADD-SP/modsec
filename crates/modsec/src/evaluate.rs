@@ -289,6 +289,7 @@ fn header_streq_reason(
 
 fn argument_substring_eligible(rule: &Rule, request: &crate::Request<'_>, phase: u8) -> bool {
     if phase != 1
+        || !request.uri().starts_with(b"/")
         || rule.chain
         || rule.continuation_member
         || request
@@ -319,9 +320,13 @@ fn argument_substring_eligible(rule: &Rule, request: &crate::Request<'_>, phase:
         && !parameter.is_empty()
         && !parameter.contains("%{")
         && selectors.len() == 1
-        && selectors[0].split(':').next().is_some_and(|family| {
-            family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_GET")
-        })
+        && (selectors[0].eq_ignore_ascii_case("ARGS")
+            || selectors[0].split_once(':').is_some_and(|(family, key)| {
+                (family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_GET"))
+                    && !key.is_empty()
+                    && !key.starts_with('/')
+                    && !key.ends_with('/')
+            }))
 }
 
 fn ordinary_debug_rule(rule: &Rule) -> bool {
