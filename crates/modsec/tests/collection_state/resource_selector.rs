@@ -145,3 +145,46 @@ SecRule RESOURCE:seed "@streq fig" "id:51150,phase:1,pass,log,msg:'unbound',logd
         Some("RESOURCE:::::seed|fig")
     );
 }
+
+#[test]
+fn ordinary_bound_resource_labels_keep_case_folded_storage_and_display_spelling() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:51159,phase:1,pass,nolog,initcol:resource=citrusCrate"
+SecRule REQUEST_METHOD "@streq POST" "id:51160,phase:1,pass,nolog,setvar:RESOURCE.rind=medlar,setvar:RESOURCE.seed=lychee"
+SecRule REQUEST_METHOD "@streq PUT" "id:51161,phase:1,pass,nolog,initcol:resource=CitrusCrate"
+SecRule REQUEST_METHOD "@streq PUT" "id:51162,phase:1,pass,nolog,setvar:RESOURCE.rind=damson"
+SecRule REQUEST_METHOD "@streq PATCH" "id:51163,phase:1,pass,nolog,initcol:resource=tropicalCrate"
+SecRule REQUEST_METHOD "@streq PATCH" "id:51164,phase:1,pass,nolog,setvar:RESOURCE.rind=plum"
+SecRule REQUEST_METHOD "@streq GET" "id:51169,phase:1,pass,nolog,initcol:resource=citrusCrate"
+SecRule REQUEST_METHOD "@streq HEAD" "id:51170,phase:1,pass,nolog,initcol:resource=tropicalCrate"
+SecRule RESOURCE:rind "@streq medlar" "id:51165,phase:1,pass,log,msg:'medlar',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+SecRule RESOURCE:rind "@streq damson" "id:51166,phase:1,pass,log,msg:'damson',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+SecRule RESOURCE:seed "@streq lychee" "id:51167,phase:1,pass,log,msg:'retained seed',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+SecRule RESOURCE:rind "@streq plum" "id:51168,phase:1,pass,log,msg:'other label',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+"#,
+        )
+        .unwrap();
+
+    for (method, expected) in [
+        ("POST", None),
+        ("GET", Some("RESOURCE:citrusCrate::::rind|medlar")),
+        ("PUT", None),
+        ("GET", Some("RESOURCE:citrusCrate::::rind|damson")),
+        ("PATCH", None),
+        ("GET", Some("RESOURCE:citrusCrate::::rind|damson")),
+        ("HEAD", Some("RESOURCE:tropicalCrate::::rind|plum")),
+    ] {
+        let mut tx = rules.transaction(Request::new(method));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        if method == "POST" || method == "PUT" || method == "PATCH" {
+            continue;
+        }
+        let expected = expected.expect("reader transaction has expected fruit");
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
+        if method == "GET" && expected.ends_with("damson") {
+            assert_eq!(tx.messages()[1].logdata.as_deref(), Some("RESOURCE:citrusCrate::::seed|lychee"));
+        }
+    }
+}
