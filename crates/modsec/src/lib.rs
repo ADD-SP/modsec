@@ -3331,7 +3331,7 @@ impl Engine {
                         continue;
                     }
                     "SecDebugLogLevel" => {
-                        if !matches!(directive.body.trim(), "0" | "4") {
+                        if !matches!(directive.body.trim(), "0" | "4" | "5") {
                             return Err(LoadError::new(line, "unsupported SecDebugLogLevel value"));
                         }
                         debug_log_level =
@@ -3969,7 +3969,7 @@ impl Engine {
         });
         let collections = collections::CollectionStore::default();
         let resource_collection = collections::ResourceCollection::from_store(collections.clone());
-        if debug_log_level == 4 && debug_log_path.is_none() {
+        if debug_log_level >= 4 && debug_log_path.is_none() {
             return Err(LoadError::configuration(
                 0,
                 "SecDebugLogLevel 4 requires SecDebugLog destination",
@@ -3978,7 +3978,7 @@ impl Engine {
         Ok(RuleSet {
             debug_log_level,
             debug_log_path: debug_log_path.clone(),
-            debug_log: if debug_log_level == 4 {
+            debug_log: if debug_log_level >= 4 {
                 debug_log_path
                     .map(|path| {
                         std::fs::OpenOptions::new()
@@ -6032,6 +6032,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(error);
         }
         self.request_headers_intervened = !matches!(outcome, Outcome::Continue);
+        if self.ruleset.debug_log_level >= 5 {
+            self.write_debug_event(&format!(
+                "phase_outcome:1:{}",
+                if matches!(outcome, Outcome::Continue) { "continue" } else { "intervene" }
+            ))?;
+        }
         self.observe_phase(
             PhaseBoundary::Finished,
             Some(match outcome {
