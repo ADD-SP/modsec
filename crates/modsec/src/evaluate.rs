@@ -2716,6 +2716,59 @@ pub(super) fn request_headers(
         // Keep raw initcol bytes until all TX round effects and records finish.
         let mut pending_global_key: Option<Vec<u8>> = None;
         let count_round_len = count_rounds.len();
+        // For the ordinary named-query/method selector pair, retained rule
+        // metadata reflects the final successful selector candidate in native
+        // selector evaluation order. Keep this separate from the singular
+        // condition context used by captures, state writes, and rule effects.
+        let retained_metadata_match = matches!(
+            &rule.condition,
+            RuleCondition::RequestVariables { selectors, .. }
+                if !rule.multi_match
+                    && !is_chain
+                    && selectors.len() == 2
+                    && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
+                    && selectors.iter().any(|selector| selector.split_once(':').is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()))
+        )
+        .then(|| match &rule.condition {
+            RuleCondition::RequestVariables { selectors, .. }
+                if selectors
+                    .iter()
+                    .position(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
+                    .zip(selectors.iter().position(|selector| {
+                        selector
+                            .split_once(':')
+                            .is_some_and(|(family, key)| {
+                                family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                            })
+                    }))
+                    .is_some_and(|(method, query)| query < method) => matched_values
+                .iter()
+                .find(|(_, name)| name.eq_ignore_ascii_case(b"REQUEST_METHOD"))
+                .cloned(),
+            RuleCondition::RequestVariables { selectors, .. } => {
+                let query_selector = selectors.iter().find_map(|selector| {
+                    selector.split_once(':').and_then(|(family, key)| {
+                        (family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty())
+                            .then_some((family.as_bytes(), key.as_bytes()))
+                    })
+                });
+                query_selector.and_then(|(family, key)| {
+                    matched_values
+                        .iter()
+                        .rev()
+                        .find(|(_, name)| {
+                            name.iter().position(|byte| *byte == b':').is_some_and(|at| {
+                                let (candidate_family, remainder) = name.split_at(at);
+                                candidate_family.eq_ignore_ascii_case(family)
+                                    && remainder[1..].eq_ignore_ascii_case(key)
+                            })
+                        })
+                        .cloned()
+                })
+            }
+            _ => None,
+        })
+        .flatten();
         for (round_index, count_round) in count_rounds.into_iter().enumerate() {
             let mut matched = count_round.clone().or_else(|| matched.clone());
             let round_values;
@@ -4019,8 +4072,9 @@ pub(super) fn request_headers(
                         |chunk| {
                             state.expand_message_with_global(
                                 chunk,
-                                matched
+                                retained_metadata_match
                                     .as_ref()
+                                    .or(matched.as_ref())
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 request,
@@ -4078,8 +4132,9 @@ pub(super) fn request_headers(
                         |chunk| {
                             state.expand_logdata_for_rule(
                                 chunk,
-                                matched
+                                retained_metadata_match
                                     .as_ref()
+                                    .or(matched.as_ref())
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 request,

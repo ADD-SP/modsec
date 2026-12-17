@@ -86,6 +86,98 @@ fn ordinary_mixed_query_method_reversed_order_and_misses_are_isolated() {
     assert!(!miss.messages().iter().any(|m| m.rule_id == 304));
 }
 
+#[test]
+fn ordinary_mixed_query_retained_metadata_uses_last_success_not_capture_context() {
+    for (rule_id, selector, method, uri, expected, expected_name, hits) in [
+        (
+            225301,
+            "ARGS_GET:basket|REQUEST_METHOD",
+            "Salak",
+            "/fruit?basket=Medlar",
+            "Salak",
+            "REQUEST_METHOD",
+            "2",
+        ),
+        (
+            225311,
+            "REQUEST_METHOD|ARGS_GET:basket",
+            "Salak",
+            "/fruit?basket=Medlar",
+            "Medlar",
+            "ARGS_GET:basket",
+            "2",
+        ),
+        (
+            225312,
+            "REQUEST_METHOD|ARGS_GET:basket",
+            "Plum",
+            "/orchard?basket=Pear&basket=Plum",
+            "Pear",
+            "ARGS_GET:basket",
+            "3",
+        ),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecAction \"id:225300,phase:1,pass,nolog,setvar:tx.n=0\"\nSecRule {selector} \"@rx ^(Medlar|Salak|Pear|Plum)$\" \"id:{rule_id},phase:1,pass,log,t:none,msg:'fruit=%{{MATCHED_VAR}};name=%{{MATCHED_VAR_NAME}}',logdata:'n=%{{tx.n}};mv=%{{MATCHED_VAR}};name=%{{MATCHED_VAR_NAME}}',setvar:tx.n=+1\"\nSecAction \"id:225302,phase:2,pass,log,msg:later,logdata:'n=%{{tx.n}}'\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("TX.n").unwrap(), Some(hits.as_bytes()));
+        let message = tx.messages().iter().find(|m| m.rule_id == rule_id).unwrap();
+        assert_eq!(
+            message.logdata.as_deref(),
+            Some(format!("n={hits};mv={expected};name={expected_name}").as_str())
+        );
+        assert_eq!(
+            message.message.as_deref(),
+            Some(format!("fruit={expected};name={expected_name}").as_str())
+        );
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter(|m| m.rule_id == rule_id)
+                .count(),
+            1
+        );
+        assert_eq!(
+            tx.messages().last().and_then(|m| m.logdata.as_deref()),
+            Some(format!("n={hits}").as_str())
+        );
+    }
+}
+
+#[test]
+fn ordinary_mixed_query_retained_match_fix_preserves_capture_value() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:225320,phase:1,pass,nolog,setvar:tx.n=0\"\n",
+            "SecRule ARGS_GET:basket|REQUEST_METHOD \"@rx ^(Medlar|Salak)$\" \"id:225321,phase:1,pass,log,capture,t:none,msg:'fruit=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n};mv=%{MATCHED_VAR};cap=%{tx.1}',setvar:tx.n=+1\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"Salak", b"/fruit?basket=Medlar"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Salak".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .find(|message| message.rule_id == 225321)
+            .and_then(|message| message.logdata.as_deref()),
+        Some("n=2;mv=Salak;cap=Salak")
+    );
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .find(|message| message.rule_id == 225321)
+            .and_then(|message| message.message.as_deref()),
+        Some("fruit=Salak;name=REQUEST_METHOD")
+    );
+}
+
 #[path = "multi_match_method_return.rs"]
 mod method_return;
 
