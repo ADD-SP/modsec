@@ -104,9 +104,12 @@ fn invalid_metadata_and_unrelated_macro_errors_remain_errors() {
     // Keep unsupported families rejected, instead of treating every unknown
     // interpolation as an empty RULE dictionary member.
     let invalid = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:259020,phase:1,pass,log,msg:'%{ORCHARD:fruit}'\"";
-    let rules_with_error = Engine.load(invalid).unwrap();
-    let mut tx = rules_with_error.transaction(Request::with_uri(b"GET", b"/garden"));
-    assert!(tx.process_request_headers().is_err());
+    let error = Engine.load(invalid).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("unknown retained-text macro family")
+    );
     // A valid metadata-rich ruleset is still usable after a failed load.
     let mut valid = rules.transaction(Request::with_uri(b"GET", b"/garden"));
     assert_eq!(valid.process_request_headers().unwrap(), Outcome::Continue);
