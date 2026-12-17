@@ -251,7 +251,11 @@ def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[di
         output.append({**_identity(source,n,"native"),"logging_completed":True,"native_stage_boundary":True,"stored_channel_observed":True,"actual_ordered_ids":[m["rule_id"] for m in messages],"stored_messages":messages,"status":"complete",
                        "observed_return_codes": returns[n], "engine_state": stages[n]["engine_state"],
                        "producer_transaction_id": transactions[n],
-                       "producer_load_instance": transaction_load_instances[n]})
+                       "producer_load_instance": transaction_load_instances[n],
+                       # Preserve the exact bytes consumed by this producer's
+                       # load; this is evidence, not an inventory identity.
+                       "producer_load_input_hex": input_fields[2],
+                       "producer_load_return": load[1]})
     return output
 
 

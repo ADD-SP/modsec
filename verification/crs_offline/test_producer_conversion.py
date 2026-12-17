@@ -202,6 +202,10 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(native_stages[1], [])
         native_associations = [(row["producer_load_instance"], row["producer_transaction_id"])
                                for row in native_rows]
+        fixture_bytes = (Path(__file__).with_name("fixtures") / "retained-fruit" / "fruit.conf").read_bytes()
+        self.assertEqual([bytes.fromhex(row["producer_load_input_hex"]) for row in native_rows],
+                         [fixture_bytes, fixture_bytes])
+        self.assertEqual([row["producer_load_return"] for row in native_rows], ["2", "2"])
         self.assertEqual([load for load, _ in native_associations], ["0", "0"])
         self.assertTrue(all(txid for _, txid in native_associations))
         self.assertNotEqual(native_associations[0][1], native_associations[1][1])
