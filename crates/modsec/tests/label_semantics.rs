@@ -47,3 +47,6 @@ mod unicode_map;
 
 #[path = "labels/whole_tx.rs"]
 mod whole_tx;
+
+#[path = "labels/tx_pattern_order.rs"]
+mod tx_pattern_order;

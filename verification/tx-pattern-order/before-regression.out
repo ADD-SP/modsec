@@ -1,0 +1,42 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 1.26s
+     Running tests/label_semantics.rs (target/debug/build/modsec/5b7e3144e19b6a81/out/label_semantics-5b7e3144e19b6a81)
+
+running 3 tests
+test tx_pattern_order::positive_patterns_keep_candidate_actions_and_retained_projection_distinct ... FAILED
+test tx_pattern_order::original_minimized_positive_pattern_echo_is_native_final_candidate ... FAILED
+test tx_pattern_order::positive_tx_retained_message_and_tag_use_final_candidate_without_reordering_actions ... FAILED
+
+failures:
+
+---- tx_pattern_order::positive_patterns_keep_candidate_actions_and_retained_projection_distinct stdout ----
+
+thread 'tx_pattern_order::positive_patterns_keep_candidate_actions_and_retained_projection_distinct' (3733) panicked at crates/modsec/tests/labels/tx_pattern_order.rs:70:21:
+assertion `left == right` failed: fruit
+  left: Some([112, 97, 112, 97, 121, 97])
+ right: Some([108, 121, 99, 104, 101, 101])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tx_pattern_order::original_minimized_positive_pattern_echo_is_native_final_candidate stdout ----
+
+thread 'tx_pattern_order::original_minimized_positive_pattern_echo_is_native_final_candidate' (3732) panicked at crates/modsec/tests/labels/tx_pattern_order.rs:106:5:
+assertion `left == right` failed
+  left: Some("papaya")
+ right: Some("lychee")
+
+---- tx_pattern_order::positive_tx_retained_message_and_tag_use_final_candidate_without_reordering_actions stdout ----
+
+thread 'tx_pattern_order::positive_tx_retained_message_and_tag_use_final_candidate_without_reordering_actions' (3734) panicked at crates/modsec/tests/labels/tx_pattern_order.rs:125:9:
+assertion `left == right` failed
+  left: Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+ right: Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+
+
+failures:
+    tx_pattern_order::original_minimized_positive_pattern_echo_is_native_final_candidate
+    tx_pattern_order::positive_patterns_keep_candidate_actions_and_retained_projection_distinct
+    tx_pattern_order::positive_tx_retained_message_and_tag_use_final_candidate_without_reordering_actions
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 112 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p modsec --test label_semantics`

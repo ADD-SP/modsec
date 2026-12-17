@@ -1,0 +1,288 @@
+file=verification/tx-pattern-order/collision-whole.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:guava|plum")
+callback id=315203 message=Some("later state") data=Some("plum|>[TX:ifg|papaya]>[TX:fig|lychee]>[TX:guava|plum]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|plum")
+id=315203 message=Some("later state") data=Some("plum|>[TX:ifg|papaya]>[TX:fig|lychee]>[TX:guava|plum]")
+echo=Some([112, 108, 117, 109]) trail=Some([62, 91, 84, 88, 58, 105, 102, 103, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 102, 105, 103, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 112, 108, 117, 109, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:guava|plum")
+callback id=315203 message=Some("later state") data=Some("plum|>[TX:ifg|papaya]>[TX:fig|lychee]>[TX:guava|plum]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|plum")
+id=315203 message=Some("later state") data=Some("plum|>[TX:ifg|papaya]>[TX:fig|lychee]>[TX:guava|plum]")
+echo=Some([112, 108, 117, 109]) trail=Some([62, 91, 84, 88, 58, 105, 102, 103, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 102, 105, 103, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 112, 108, 117, 109, 93]) retained=2
+file=verification/tx-pattern-order/collision.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:fig|lychee")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:fig|lychee]>[TX:guava|plum]>[TX:ifg|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:fig|lychee")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:fig|lychee]>[TX:guava|plum]>[TX:ifg|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 102, 105, 103, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 112, 108, 117, 109, 93, 62, 91, 84, 88, 58, 105, 102, 103, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:fig|lychee")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:fig|lychee]>[TX:guava|plum]>[TX:ifg|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:fig|lychee")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:fig|lychee]>[TX:guava|plum]>[TX:ifg|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 102, 105, 103, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 112, 108, 117, 109, 93, 62, 91, 84, 88, 58, 105, 102, 103, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-order/empty.conf
+load=accepted
+callback id=315203 message=Some("later state") data=Some("|")
+method=POST headers=Continue
+id=315203 message=Some("later state") data=Some("|")
+echo=None trail=None retained=1
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315203 message=Some("later state") data=Some("|")
+method=POST headers=Continue
+id=315203 message=Some("later state") data=Some("|")
+echo=None trail=None retained=1
+file=verification/tx-pattern-order/filtered-whole.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-order/filtered.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-order/fruit-metadata.conf
+load=accepted
+callback id=315202 message=Some("selection TX:guava|lychee") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection TX:guava|lychee") data=Some("TX:guava|lychee")
+tag="TX:guava|lychee"
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection TX:guava|lychee") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection TX:guava|lychee") data=Some("TX:guava|lychee")
+tag="TX:guava|lychee"
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-order/fruit-whole-metadata.conf
+load=accepted
+callback id=315202 message=Some("selection TX:melon|papaya") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection TX:melon|papaya") data=Some("TX:guava|lychee")
+tag="TX:melon|papaya"
+id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection TX:melon|papaya") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection TX:melon|papaya") data=Some("TX:guava|lychee")
+tag="TX:melon|papaya"
+id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+file=verification/tx-pattern-order/fruit-whole.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+file=verification/tx-pattern-order/fruit.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-order/legacy-control.conf
+load=accepted
+callback id=249612 message=Some("fresh fruit pair") data=Some("TX:mango|kiwi")
+callback id=249613 message=Some("echo fruit") data=Some("TX:echo|kiwi")
+method=POST headers=Continue
+id=249612 message=Some("fresh fruit pair") data=Some("TX:mango|kiwi")
+id=249613 message=Some("echo fruit") data=Some("TX:echo|kiwi")
+echo=Some([107, 105, 119, 105]) trail=None retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=249612 message=Some("fresh fruit pair") data=Some("TX:mango|kiwi")
+callback id=249613 message=Some("echo fruit") data=Some("TX:echo|kiwi")
+method=POST headers=Continue
+id=249612 message=Some("fresh fruit pair") data=Some("TX:mango|kiwi")
+id=249613 message=Some("echo fruit") data=Some("TX:echo|kiwi")
+echo=Some([107, 105, 119, 105]) trail=None retained=2
+file=verification/tx-pattern-order/min-selected.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("echo") data=Some("papaya")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("echo") data=Some("papaya")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=None retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("echo") data=Some("papaya")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("echo") data=Some("papaya")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=None retained=2
+file=verification/tx-pattern-order/recreate-whole.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-order/recreate.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-order/reverse-whole.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-order/reverse.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-order/single.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("lychee|>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("lychee|>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+file=verification/tx-pattern-order/update-whole.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+file=verification/tx-pattern-order/update.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
