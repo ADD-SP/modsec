@@ -1064,6 +1064,60 @@ mod tests {
     }
 
     #[test]
+    fn bound_expiry_is_shared_by_clones_and_fresh_transaction_bindings() {
+        let resource = ResourceCollection::new();
+        let first_tx = resource.bind("fruit").unwrap();
+        let clone = first_tx.clone();
+        let second_tx = resource.bind("fruit").unwrap();
+        let start = SystemTime::UNIX_EPOCH + Duration::from_secs(100);
+        let deadline = start + Duration::from_secs(5);
+        first_tx.set("label", b"pear".as_slice()).unwrap();
+        clone.set_expiry_at("label", deadline).unwrap();
+        assert_eq!(second_tx.get_at("label", deadline).unwrap(), None);
+        assert_eq!(clone.get("label").unwrap(), None);
+    }
+
+    #[test]
+    fn bound_expiry_preserves_update_and_delete_interactions() {
+        let resource = ResourceCollection::new();
+        let binding = resource.bind("fruit").unwrap();
+        let start = SystemTime::UNIX_EPOCH + Duration::from_secs(100);
+        let deadline = start + Duration::from_secs(5);
+        binding.set("label", b"pear".as_slice()).unwrap();
+        binding.set_expiry_at("label", deadline).unwrap();
+        binding.set("label", b"plum".as_slice()).unwrap();
+        // Updating the value preserves the existing expiry metadata.
+        assert_eq!(binding.get_at("label", deadline).unwrap(), None);
+        binding.set("label", b"plum".as_slice()).unwrap();
+        assert_eq!(binding.unset("label").unwrap(), Some(b"plum".to_vec()));
+        binding.set("label", b"fresh".as_slice()).unwrap();
+        assert_eq!(
+            binding.get_at("label", deadline).unwrap(),
+            Some(b"fresh".to_vec())
+        );
+    }
+
+    #[test]
+    fn bound_expiry_reports_poisoned_store_lock() {
+        let resource = ResourceCollection::new();
+        let binding = resource.bind("fruit").unwrap();
+        let store = resource.store.clone();
+        let _ = std::thread::spawn(move || {
+            let _guard = store.values.write().unwrap();
+            panic!("intentional lock poisoning for error-path test");
+        })
+        .join();
+        assert_eq!(
+            binding.get_at("label", SystemTime::UNIX_EPOCH),
+            Err(CollectionError::LockPoisoned)
+        );
+        assert_eq!(
+            binding.set_expiry_at("label", SystemTime::UNIX_EPOCH),
+            Err(CollectionError::LockPoisoned)
+        );
+    }
+
+    #[test]
     fn concurrent_atomic_operations_are_visible() {
         let store = CollectionStore::default();
         let threads: Vec<_> = (0..8)
