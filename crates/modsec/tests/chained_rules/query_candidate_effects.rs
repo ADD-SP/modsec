@@ -1,6 +1,41 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
+fn chained_multi_match_parent_retains_each_success_even_when_late_gate_fails() {
+    let source = "SecRuleEngine On\n\
+        SecAction \"id:207920,phase:1,pass,nolog,setvar:tx.n=0\"\n\
+        SecRule REQUEST_METHOD \"@streq GET\" \"id:2079201,phase:1,pass,nolog,chain\"\n\
+        SecRule ARGS_GET:fruit \"@rx ^(Guava|guava)$\" \"id:207921,phase:1,log,msg:parent,logdata:'n=%{TX.n};capture=%{TX.1}',capture,multiMatch,t:none,t:lowercase,setvar:tx.n=+1,chain\"\n\
+        SecRule ARGS_GET:gate \"@streq open\" \"id:207922,phase:1,log,msg:child,logdata:'n=%{TX.n};capture=%{TX.1}'\"\n\
+        SecRule REQUEST_METHOD \"@streq GET\" \"id:207923,phase:1,pass,log,msg:witness,logdata:'n=%{TX.n};capture=%{TX.1}'\n";
+    let rules = Engine.load(source).unwrap();
+
+    for (uri, gate_opens) in [
+        ("/fruit?fruit=Guava&gate=closed", false),
+        ("/fruit?fruit=Guava&fruit=guava&gate=closed", false),
+        ("/fruit?fruit=Guava&gate=open", true),
+        ("/fruit?fruit=Guava&fruit=guava&gate=open", true),
+        ("/fruit?fruit=plum&gate=open", true),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue, "{uri}");
+        let parents: Vec<_> = tx.messages().iter().filter(|m| m.rule_id == 207921).collect();
+        let expected_parent_rounds = if uri.contains("fruit=Guava&fruit=guava") { 2 } else if uri.contains("fruit=Guava") { 1 } else { 0 };
+        assert_eq!(parents.len(), expected_parent_rounds, "{uri}");
+        assert_eq!(parents.iter().map(|m| m.logdata.as_deref().unwrap()).collect::<Vec<_>>(), match expected_parent_rounds {
+            0 => vec![],
+            1 => vec!["n=1;capture=Guava"],
+            _ => vec!["n=1;capture=Guava", "n=2;capture=guava"],
+        }, "{uri}");
+        assert_eq!(tx.messages().iter().filter(|m| m.rule_id == 207922).count(), usize::from(gate_opens), "{uri}");
+        let witness = tx.messages().iter().find(|m| m.rule_id == 207923).unwrap();
+        let final_n = if expected_parent_rounds == 0 { "0" } else { "2" };
+        let final_capture = if expected_parent_rounds == 2 { "guava" } else if expected_parent_rounds == 1 { "Guava" } else { "" };
+        assert_eq!(witness.logdata.as_deref(), Some(format!("n={final_n};capture={final_capture}").as_str()), "{uri}");
+    }
+}
+
+#[test]
 fn ordinary_query_chain_candidate_effects() {
     let cases = [
         (
