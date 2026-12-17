@@ -68,6 +68,81 @@ fn keyed_request_header_names_match_name_not_value_and_preserve_presence_duplica
 }
 
 #[test]
+fn ordinary_request_header_name_patterns_retain_associated_values_and_effects() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:63810,phase:1,pass,nolog,setvar:TX.trace=seed\"\n",
+            "SecRule REQUEST_HEADERS:/^X-((Salak))$/ \"@rx ^(salak|sapote|feijoa)$\" \"id:63811,phase:1,t:lowercase,pass,log,msg:'selected',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR_NAME}:%{MATCHED_VAR}\"\n",
+            "SecAction \"id:63812,phase:1,pass,log,msg:'effects',logdata:'%{TX.trace}'\"\n",
+        ))
+        .unwrap();
+    for (headers, expected) in [
+        (
+            [
+                Header {
+                    name: b"X-Salak",
+                    value: b"SaLaK",
+                },
+                Header {
+                    name: b"X-Sapote",
+                    value: b"Sapote",
+                },
+                Header {
+                    name: b"X-Salak",
+                    value: b"Feijoa",
+                },
+            ],
+            b"seed/REQUEST_HEADERS:X-Salak:feijoa/REQUEST_HEADERS:X-Salak:salak".as_slice(),
+        ),
+        (
+            [
+                Header {
+                    name: b"X-Salak",
+                    value: b"Feijoa",
+                },
+                Header {
+                    name: b"X-Sapote",
+                    value: b"Sapote",
+                },
+                Header {
+                    name: b"X-Salak",
+                    value: b"Salak",
+                },
+            ],
+            b"seed/REQUEST_HEADERS:X-Salak:salak/REQUEST_HEADERS:X-Salak:feijoa".as_slice(),
+        ),
+    ] {
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let selected: Vec<_> = tx
+            .messages()
+            .iter()
+            .filter(|m| m.rule_id == 63811)
+            .collect();
+        assert_eq!(selected.len(), 1, "one retained message for the rule match");
+        assert_eq!(tx.messages().last().unwrap().rule_id, 63812);
+        assert_eq!(
+            tx.message_logdata_bytes(tx.messages().len() - 1),
+            Some(expected)
+        );
+        assert_eq!(tx.tx_get("trace").unwrap(), Some(expected));
+    }
+
+    let no_match = [Header {
+        name: b"X-Pear",
+        value: b"Mango",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&no_match));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().iter().filter(|m| m.rule_id == 63811).count(),
+        0
+    );
+    assert_eq!(tx.tx_get("trace").unwrap(), Some(b"seed".as_slice()));
+}
+
+#[test]
 fn response_header_name_selector_runs_in_phase_three_and_is_transaction_local() {
     let rules = Engine.load("SecRuleEngine On\nSecRule RESPONSE_HEADERS_NAMES:X-Fruit \"@streq X-Fruit\" \"id:63806,phase:3,deny,status:453\"\n").unwrap();
     let hit_headers = [Header {
@@ -718,13 +793,25 @@ fn request_header_name_regex_selector_matches_case_insensitive_name_and_keeps_ef
         "SecRule REQUEST_HEADERS:/^X-(Salak)$/ \"@streq ripe\" \"id:63870,phase:1,pass,log,msg:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:TX.selected=%{MATCHED_VAR}\"\n",
     )).unwrap();
     let headers = [
-        Header { name: b"x-Salak", value: b"ripe" },
-        Header { name: b"X-Other", value: b"ripe" },
+        Header {
+            name: b"x-Salak",
+            value: b"ripe",
+        },
+        Header {
+            name: b"X-Other",
+            value: b"ripe",
+        },
     ];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.messages().iter().filter(|m| m.rule_id == 63870).count(), 1);
-    assert_eq!(tx.messages()[0].message.as_deref(), Some("REQUEST_HEADERS:x-Salak=ripe"));
+    assert_eq!(
+        tx.messages().iter().filter(|m| m.rule_id == 63870).count(),
+        1
+    );
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("REQUEST_HEADERS:x-Salak=ripe")
+    );
     assert_eq!(tx.tx_get("selected").unwrap(), Some(b"ripe".as_slice()));
     let mut fresh = rules.transaction(Request::new("GET"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
