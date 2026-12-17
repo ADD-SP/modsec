@@ -141,3 +141,62 @@ fn malformed_neighbor_is_rejected_without_callbacks() {
     );
     assert!(host.0.lock().unwrap().is_empty());
 }
+
+#[test]
+fn bare_name_grouping_preserves_rule_boundary_chronology() {
+    let host = Host::default();
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\n\
+SecRule REQUEST_METHOD \"@streq GET\" \"id:255411,phase:1,pass,log,msg:iris,tag:garden\"\n\
+SecRule ARGS_NAMES \"@rx ^(nectarine|nashi)$\" \"id:255412,phase:1,pass,log,t:lowercase,msg:fern,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n\
+SecRule REQUEST_METHOD \"@streq GET\" \"id:255413,phase:1,pass,log,msg:lily,tag:garden\"\n\
+SecRuleRemoveByTag garden\n",
+        )
+        .unwrap()
+        .with_phase_observer(host.clone())
+        .with_debug_observation_level(DebugObservationLevel::RuleProcessing);
+    for (uri, matched) in [
+        (
+            b"/grove?Nectarine=pear&nashi=fig&nectarine=plum".as_slice(),
+            true,
+        ),
+        (b"/grove?pear=fig".as_slice(), false),
+        (
+            b"/grove?Nectarine=pear&nashi=fig&nectarine=plum".as_slice(),
+            true,
+        ),
+    ] {
+        host.0.lock().unwrap().clear();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        let id = tx.observer_transaction_id();
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let mut expected = vec![Event::Skip(1, 255411)];
+        if matched {
+            expected.push(Event::Rule(1, 255412, true));
+        }
+        expected.push(Event::Evaluation(1, 255412, matched));
+        if matched {
+            expected.push(Event::Delivery(1, 255412, 0));
+            assert_eq!(
+                tx.messages()[0].logdata.as_deref(),
+                Some("ARGS_NAMES:nashi=nashi")
+            );
+        } else {
+            expected.push(Event::Rule(1, 255412, false));
+        }
+        expected.push(Event::Skip(1, 255413));
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), usize::from(matched));
+        assert_eq!(tx.retained_messages().len(), usize::from(matched));
+        assert_eq!(
+            *host.0.lock().unwrap(),
+            expected
+                .into_iter()
+                .map(|event| (id, event))
+                .collect::<Vec<_>>()
+        );
+    }
+}
