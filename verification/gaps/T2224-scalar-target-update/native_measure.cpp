@@ -38,7 +38,8 @@ int main(int argc, char **argv) {
                   << "\tcount=" << tx.m_rulesMessages.size() << "\n";
         for (const auto &message : tx.m_rulesMessages) {
             std::cout << "MESSAGE\t" << label << "\tid=" << message.m_rule.m_ruleId
-                      << "\tmsg=" << message.m_message << "\tdata=" << message.m_data << "\ttags=";
+                      << "\tmsg=" << message.m_message << "\tdata=" << message.m_data
+                      << "\tver=" << message.m_rule.m_ver << "\trev=" << message.m_rule.m_rev << "\ttags=";
             bool first = true;
             for (const auto &tag : message.m_tags) {
                 if (!first) std::cout << ',';

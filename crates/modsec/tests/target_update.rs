@@ -155,6 +155,7 @@ fn message_update_on_scalar_tx_adds_named_arguments_without_replacing_original()
         transaction
             .messages()
             .iter()
+            .filter(|message| message.rule_id == 31982)
             .map(|message| {
                 (
                     message.rule_id,
@@ -217,13 +218,17 @@ fn message_update_on_scalar_tx_adds_named_arguments_without_replacing_original()
         1,
         "the original scalar remains a candidate without the added label"
     );
-    let count_control = run(b"/?seed=plum&added=plum&added=plum");
-    assert_eq!(count_control.len(), 1);
+    let mut count_control = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/?seed=plum&added=plum&added=plum",
+    ));
+    count_control.process_request_headers().unwrap();
+    assert_eq!(count_control.messages().len(), 1);
+    assert_eq!(count_control.messages()[0].rule_id, 31989);
     assert_eq!(
-        count_control[0].0, 31989,
-        "an unrelated count selector stays independent"
+        count_control.messages()[0].message.as_deref(),
+        Some("count-control")
     );
-    assert_eq!(count_control[0].1.as_deref(), Some("count-control"));
     let no_match_rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecRule ARGS_GET:seed \"@rx .+\" \"id:31985,phase:1,pass,nolog,setvar:TX.fruit=%{MATCHED_VAR}\"\n",
@@ -254,6 +259,29 @@ fn message_update_on_scalar_tx_rejects_unmatched_multimatch_cardinality() {
         ))
         .expect_err("measured native multiMatch creates an unsupported message multiplicity");
     assert_eq!(error.kind(), modsec::LoadErrorKind::Unsupported);
+}
+
+#[test]
+fn scalar_tx_added_candidate_metadata_round_trips_in_ordered_messages() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/T2224-scalar-target-update/rules.conf"
+        ))
+        .unwrap();
+    let mut transaction = rules.transaction(Request::with_uri(b"GET", b"/?seed=plum&added=pear"));
+    transaction.process_request_headers().unwrap();
+    let messages = transaction.messages();
+    assert_eq!(messages.len(), 2);
+    assert_eq!(messages[0].rule_id, 31982);
+    assert_eq!(messages[0].message.as_deref(), Some("quince-ledger"));
+    assert_eq!(messages[0].tags, vec!["orchard-target"]);
+    assert_eq!(messages[0].version.as_deref(), Some("orchard-v1"));
+    assert_eq!(messages[0].revision.as_deref(), Some("7"));
+    assert_eq!(messages[1].rule_id, 31990);
+    assert_eq!(
+        transaction.message_logdata_bytes(1),
+        Some(b"ARGS_GET:added/pear".as_slice())
+    );
 }
 
 #[test]
