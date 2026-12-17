@@ -348,21 +348,13 @@ SecRule ARGS_GET:/^basket_/ "@streq PLUM" "id:207924,phase:1,pass,nolog,setvar:T
         } else {
             None
         };
-        assert_eq!(
-            tx.tx_get("simple").unwrap().as_ref().map(Vec::as_slice),
-            simple,
-            "{uri}"
-        );
+        assert_eq!(tx.tx_get("simple").unwrap(), simple, "{uri}");
         let expected = if chain == 1 {
             Some(b"GET".as_slice())
         } else {
             Some(b"seed".as_slice())
         };
-        assert_eq!(
-            tx.tx_get("seen").unwrap().as_ref().map(Vec::as_slice),
-            expected,
-            "{uri}"
-        );
+        assert_eq!(tx.tx_get("seen").unwrap(), expected, "{uri}");
         assert_eq!(
             tx.process_request_body().unwrap(),
             Outcome::Continue,
