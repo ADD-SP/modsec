@@ -1,0 +1,2 @@
+{"transactions": 12, "message_equal": 12, "serial_equal": 1, "unsupported": 11}
+{"transactions": 12, "message_equal": 12, "serial_equal": 4, "unsupported": 0}
