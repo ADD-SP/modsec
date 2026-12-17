@@ -1,0 +1,204 @@
+ModSecurity v3.0.17 (Linux)
+LEVEL -1 LOAD 2
+TX garden-1 GET
+HEADERS 1
+BODY 1
+LOGGING 1
+SERVER|garden-1|iris
+SERVER|garden-1|pear
+TX garden-2 POST
+HEADERS 1
+BODY 1
+LOGGING 1
+TX garden-3 GET
+HEADERS 1
+BODY 1
+LOGGING 1
+SERVER|garden-3|iris
+SERVER|garden-3|pear
+LEVEL 0 LOAD 2
+TX garden-1 GET
+HEADERS 1
+BODY 1
+LOGGING 1
+SERVER|garden-1|iris
+SERVER|garden-1|pear
+TX garden-2 POST
+HEADERS 1
+BODY 1
+LOGGING 1
+TX garden-3 GET
+HEADERS 1
+BODY 1
+LOGGING 1
+SERVER|garden-3|iris
+SERVER|garden-3|pear
+LEVEL 4 LOAD 2
+TX garden-1 GET
+HEADERS 1
+BODY 1
+LOGGING 1
+4|garden-1||Initializing transaction
+4|garden-1||Transaction context created.
+4|garden-1||Starting phase CONNECTION. (SecRules 0)
+4|garden-1||Starting phase URI. (SecRules 0 + 1/2)
+4|garden-1|/garden/pear|Starting phase REQUEST_HEADERS.  (SecRules 1)
+4|garden-1|/garden/pear|(Rule: 262201) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+4|garden-1|/garden/pear|Running [independent] (non-disruptive) action: setvar
+4|garden-1|/garden/pear|Rule returned 1.
+4|garden-1|/garden/pear|Running (disruptive)     action: pass.
+SERVER|garden-1|iris
+4|garden-1|/garden/pear|Starting phase REQUEST_BODY. (SecRules 2)
+4|garden-1|/garden/pear|(Rule: 262202) Executing operator "StrEq" with param "pear" against TX:garden.
+4|garden-1|/garden/pear|Rule returned 1.
+4|garden-1|/garden/pear|Running (disruptive)     action: pass.
+SERVER|garden-1|pear
+4|garden-1|/garden/pear|Starting phase LOGGING. (SecRules 5)
+TX garden-2 POST
+HEADERS 1
+BODY 1
+LOGGING 1
+4|garden-2||Initializing transaction
+4|garden-2||Transaction context created.
+4|garden-2||Starting phase CONNECTION. (SecRules 0)
+4|garden-2||Starting phase URI. (SecRules 0 + 1/2)
+4|garden-2|/garden/pear|Starting phase REQUEST_HEADERS.  (SecRules 1)
+4|garden-2|/garden/pear|(Rule: 262201) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+4|garden-2|/garden/pear|Rule returned 0.
+4|garden-2|/garden/pear|Starting phase REQUEST_BODY. (SecRules 2)
+4|garden-2|/garden/pear|(Rule: 262202) Executing operator "StrEq" with param "pear" against TX:garden.
+4|garden-2|/garden/pear|Rule returned 0.
+4|garden-2|/garden/pear|Starting phase LOGGING. (SecRules 5)
+TX garden-3 GET
+HEADERS 1
+BODY 1
+LOGGING 1
+4|garden-3||Initializing transaction
+4|garden-3||Transaction context created.
+4|garden-3||Starting phase CONNECTION. (SecRules 0)
+4|garden-3||Starting phase URI. (SecRules 0 + 1/2)
+4|garden-3|/garden/pear|Starting phase REQUEST_HEADERS.  (SecRules 1)
+4|garden-3|/garden/pear|(Rule: 262201) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+4|garden-3|/garden/pear|Running [independent] (non-disruptive) action: setvar
+4|garden-3|/garden/pear|Rule returned 1.
+4|garden-3|/garden/pear|Running (disruptive)     action: pass.
+SERVER|garden-3|iris
+4|garden-3|/garden/pear|Starting phase REQUEST_BODY. (SecRules 2)
+4|garden-3|/garden/pear|(Rule: 262202) Executing operator "StrEq" with param "pear" against TX:garden.
+4|garden-3|/garden/pear|Rule returned 1.
+4|garden-3|/garden/pear|Running (disruptive)     action: pass.
+SERVER|garden-3|pear
+4|garden-3|/garden/pear|Starting phase LOGGING. (SecRules 5)
+LEVEL 9 LOAD 2
+TX garden-1 GET
+HEADERS 1
+BODY 1
+LOGGING 1
+4|garden-1||Initializing transaction
+4|garden-1||Transaction context created.
+4|garden-1||Starting phase CONNECTION. (SecRules 0)
+9|garden-1||This phase consists of 0 rule(s).
+4|garden-1||Starting phase URI. (SecRules 0 + 1/2)
+4|garden-1|/garden/pear|Starting phase REQUEST_HEADERS.  (SecRules 1)
+9|garden-1|/garden/pear|This phase consists of 1 rule(s).
+4|garden-1|/garden/pear|(Rule: 262201) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+9|garden-1|/garden/pear|Target value: "GET" (Variable: REQUEST_METHOD)
+9|garden-1|/garden/pear|Matched vars updated.
+4|garden-1|/garden/pear|Running [independent] (non-disruptive) action: setvar
+8|garden-1|/garden/pear|Saving variable: TX:garden with value: pear
+4|garden-1|/garden/pear|Rule returned 1.
+9|garden-1|/garden/pear|Saving msg: iris
+9|garden-1|/garden/pear|Running action: log
+9|garden-1|/garden/pear|Saving transaction to logs
+4|garden-1|/garden/pear|Running (disruptive)     action: pass.
+8|garden-1|/garden/pear|Running action pass
+SERVER|garden-1|iris
+9|garden-1|/garden/pear|Matched vars cleaned.
+4|garden-1|/garden/pear|Starting phase REQUEST_BODY. (SecRules 2)
+9|garden-1|/garden/pear|This phase consists of 1 rule(s).
+4|garden-1|/garden/pear|(Rule: 262202) Executing operator "StrEq" with param "pear" against TX:garden.
+9|garden-1|/garden/pear|Target value: "pear" (Variable: TX:garden)
+9|garden-1|/garden/pear|Matched vars updated.
+4|garden-1|/garden/pear|Rule returned 1.
+9|garden-1|/garden/pear|Saving msg: pear
+9|garden-1|/garden/pear|Running action: log
+9|garden-1|/garden/pear|Saving transaction to logs
+4|garden-1|/garden/pear|Running (disruptive)     action: pass.
+8|garden-1|/garden/pear|Running action pass
+SERVER|garden-1|pear
+9|garden-1|/garden/pear|Matched vars cleaned.
+4|garden-1|/garden/pear|Starting phase LOGGING. (SecRules 5)
+9|garden-1|/garden/pear|This phase consists of 0 rule(s).
+8|garden-1|/garden/pear|Checking if this request is suitable to be saved as an audit log.
+8|garden-1|/garden/pear|Checking if this request is relevant to be part of the audit logs.
+5|garden-1|/garden/pear|Audit log engine was not set.
+8|garden-1|/garden/pear|Request was relevant to be saved. Parts: 4430
+TX garden-2 POST
+HEADERS 1
+BODY 1
+LOGGING 1
+4|garden-2||Initializing transaction
+4|garden-2||Transaction context created.
+4|garden-2||Starting phase CONNECTION. (SecRules 0)
+9|garden-2||This phase consists of 0 rule(s).
+4|garden-2||Starting phase URI. (SecRules 0 + 1/2)
+4|garden-2|/garden/pear|Starting phase REQUEST_HEADERS.  (SecRules 1)
+9|garden-2|/garden/pear|This phase consists of 1 rule(s).
+4|garden-2|/garden/pear|(Rule: 262201) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+9|garden-2|/garden/pear|Target value: "POST" (Variable: REQUEST_METHOD)
+4|garden-2|/garden/pear|Rule returned 0.
+9|garden-2|/garden/pear|Matched vars cleaned.
+4|garden-2|/garden/pear|Starting phase REQUEST_BODY. (SecRules 2)
+9|garden-2|/garden/pear|This phase consists of 1 rule(s).
+4|garden-2|/garden/pear|(Rule: 262202) Executing operator "StrEq" with param "pear" against TX:garden.
+4|garden-2|/garden/pear|Rule returned 0.
+9|garden-2|/garden/pear|Matched vars cleaned.
+4|garden-2|/garden/pear|Starting phase LOGGING. (SecRules 5)
+9|garden-2|/garden/pear|This phase consists of 0 rule(s).
+8|garden-2|/garden/pear|Checking if this request is suitable to be saved as an audit log.
+8|garden-2|/garden/pear|Checking if this request is relevant to be part of the audit logs.
+5|garden-2|/garden/pear|Audit log engine was not set.
+8|garden-2|/garden/pear|Request was relevant to be saved. Parts: 4430
+TX garden-3 GET
+HEADERS 1
+BODY 1
+LOGGING 1
+4|garden-3||Initializing transaction
+4|garden-3||Transaction context created.
+4|garden-3||Starting phase CONNECTION. (SecRules 0)
+9|garden-3||This phase consists of 0 rule(s).
+4|garden-3||Starting phase URI. (SecRules 0 + 1/2)
+4|garden-3|/garden/pear|Starting phase REQUEST_HEADERS.  (SecRules 1)
+9|garden-3|/garden/pear|This phase consists of 1 rule(s).
+4|garden-3|/garden/pear|(Rule: 262201) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+9|garden-3|/garden/pear|Target value: "GET" (Variable: REQUEST_METHOD)
+9|garden-3|/garden/pear|Matched vars updated.
+4|garden-3|/garden/pear|Running [independent] (non-disruptive) action: setvar
+8|garden-3|/garden/pear|Saving variable: TX:garden with value: pear
+4|garden-3|/garden/pear|Rule returned 1.
+9|garden-3|/garden/pear|Saving msg: iris
+9|garden-3|/garden/pear|Running action: log
+9|garden-3|/garden/pear|Saving transaction to logs
+4|garden-3|/garden/pear|Running (disruptive)     action: pass.
+8|garden-3|/garden/pear|Running action pass
+SERVER|garden-3|iris
+9|garden-3|/garden/pear|Matched vars cleaned.
+4|garden-3|/garden/pear|Starting phase REQUEST_BODY. (SecRules 2)
+9|garden-3|/garden/pear|This phase consists of 1 rule(s).
+4|garden-3|/garden/pear|(Rule: 262202) Executing operator "StrEq" with param "pear" against TX:garden.
+9|garden-3|/garden/pear|Target value: "pear" (Variable: TX:garden)
+9|garden-3|/garden/pear|Matched vars updated.
+4|garden-3|/garden/pear|Rule returned 1.
+9|garden-3|/garden/pear|Saving msg: pear
+9|garden-3|/garden/pear|Running action: log
+9|garden-3|/garden/pear|Saving transaction to logs
+4|garden-3|/garden/pear|Running (disruptive)     action: pass.
+8|garden-3|/garden/pear|Running action pass
+SERVER|garden-3|pear
+9|garden-3|/garden/pear|Matched vars cleaned.
+4|garden-3|/garden/pear|Starting phase LOGGING. (SecRules 5)
+9|garden-3|/garden/pear|This phase consists of 0 rule(s).
+8|garden-3|/garden/pear|Checking if this request is suitable to be saved as an audit log.
+8|garden-3|/garden/pear|Checking if this request is relevant to be part of the audit logs.
+5|garden-3|/garden/pear|Audit log engine was not set.
+8|garden-3|/garden/pear|Request was relevant to be saved. Parts: 4430
