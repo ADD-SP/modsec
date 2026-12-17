@@ -1677,7 +1677,7 @@ pub(super) fn request_headers(
                         let mut retained = Vec::new();
                         for context in &leaf_matched_contexts {
                             if !retained.iter().any(|(_, name): &(Vec<u8>, Vec<u8>)| {
-                                name.eq_ignore_ascii_case(&context.1)
+                                name == &context.1
                             }) {
                                 retained.push(context.clone());
                             }
