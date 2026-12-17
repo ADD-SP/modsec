@@ -1,0 +1,5 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)
+3.0.17
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz

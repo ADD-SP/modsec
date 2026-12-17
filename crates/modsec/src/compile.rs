@@ -1905,13 +1905,13 @@ pub(super) fn compile(
                 let resource_value = variable.strip_prefix("RESOURCE:");
                 // Reuse the generated target grammar so alternation inside a
                 // slash selector is not mistaken for a target separator. Lower
-                // one positive TX pattern plus literal TX exclusions through the
-                // same ordered candidate path as a standalone TX pattern.
+                // one positive TX pattern, literal TX exclusions and literal query
+                // projections through the established ordered TX candidate path.
                 let tx_targets = crate::target_list::parse(&variable).ok();
                 let tx_pattern_targets = tx_targets.as_ref().filter(|targets| {
                     targets.iter().all(|target| {
-                        target.variable.eq_ignore_ascii_case("TX")
-                            && target.selector.is_some_and(|selector| {
+                        if target.variable.eq_ignore_ascii_case("TX") {
+                            target.selector.is_some_and(|selector| {
                                 if target.excluded {
                                     crate::state::TxReference::parse_rule(&format!(
                                         "TX:{}",
@@ -1921,24 +1921,43 @@ pub(super) fn compile(
                                 } else {
                                     selector.starts_with('/')
                                         && selector.ends_with('/')
-                                        // Native's compound scanner treats an interior
-                                        // pipe as a target separator, not alternation.
+                                        // Native compound syntax does not own interior pipes.
                                         && (targets.len() == 1 || !selector.contains('|'))
                                 }
                             })
-                    }) && targets.iter().filter(|target| !target.excluded).count() == 1
+                        } else if target.variable.eq_ignore_ascii_case("ARGS_GET") {
+                            target.selector.is_some_and(|key| {
+                                !key.is_empty()
+                                    && key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            })
+                        } else {
+                            target.excluded
+                                && target.variable.eq_ignore_ascii_case("REQUEST_METHOD")
+                                && target.selector.is_none()
+                        }
+                    }) && targets
+                        .iter()
+                        .filter(|target| {
+                            !target.excluded && target.variable.eq_ignore_ascii_case("TX")
+                        })
+                        .count()
+                        == 1
                 });
                 let tx_regex = tx_pattern_targets.and_then(|targets| {
                     targets
                         .iter()
-                        .find(|target| !target.excluded)
+                        .find(|target| {
+                            !target.excluded && target.variable.eq_ignore_ascii_case("TX")
+                        })
                         .and_then(|target| target.selector)
                         .and_then(|selector| selector.strip_prefix('/')?.strip_suffix('/'))
                 });
                 let tx_exclusions = tx_pattern_targets.map_or_else(Vec::new, |targets| {
                     targets
                         .iter()
-                        .filter(|target| target.excluded)
+                        .filter(|target| {
+                            target.excluded && target.variable.eq_ignore_ascii_case("TX")
+                        })
                         .filter_map(|target| target.selector)
                         // Native keeps quote bytes in literal TX exclusion keys.
                         .map(str::to_owned)
@@ -2695,6 +2714,29 @@ pub(super) fn compile(
                 } else if variable.eq_ignore_ascii_case("TX") || tx_regex.is_some() {
                     RuleCondition::TxSelected {
                         exclusions: tx_exclusions,
+                        targets: tx_pattern_targets.map_or_else(Vec::new, |targets| {
+                            targets
+                                .iter()
+                                .filter(|target| !target.excluded)
+                                .filter_map(|target| {
+                                    if target.variable.eq_ignore_ascii_case("TX") {
+                                        Some(None)
+                                    } else {
+                                        let key = target.selector?;
+                                        (!targets.iter().any(|excluded| {
+                                            excluded.excluded
+                                                && excluded
+                                                    .variable
+                                                    .eq_ignore_ascii_case(target.variable)
+                                                && excluded.selector.is_some_and(|name| {
+                                                    name.eq_ignore_ascii_case(key)
+                                                })
+                                        }))
+                                        .then(|| Some(format!("ARGS_GET:{key}")))
+                                    }
+                                })
+                                .collect()
+                        }),
                         regex: tx_regex.map(|pattern| {
                             // Native TX pattern selection is case-insensitive, while
                             // the selected metadata keeps the stored label spelling.

@@ -1598,6 +1598,9 @@ enum RuleCondition {
         regex: Option<Result<regex::Regex, String>>,
         /// Literal names removed before operator evaluation and action replay.
         exclusions: Vec<String>,
+        /// Ordered projections: None is the TX pattern; Some is a literal query selector.
+        /// Empty retains the standalone whole-TX path.
+        targets: Vec<Option<String>>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,

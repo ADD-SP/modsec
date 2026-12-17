@@ -2477,6 +2477,7 @@ pub(super) fn request_headers(
                     RuleCondition::TxSelected {
                         regex,
                         exclusions,
+                        targets,
                         operator,
                         parameter,
                         negated,
@@ -2498,29 +2499,64 @@ pub(super) fn request_headers(
                         // reverse the same collection traversal. Positive selections
                         // must replay actions in that order, not sorted key order.
                         // Leave negated-selector semantics to its separate path.
-                        let candidates: Vec<_> = if regex.is_none() || !*negated {
+                        let tx_candidates: Vec<_> = if regex.is_none() || !*negated {
                             state.whole_tx_entries()
                         } else {
                             state.entries().collect()
                         }
                         .into_iter()
-                        .map(|(name, value)| (name.to_owned(), value.to_vec()))
+                        .map(|(name, value)| (name.as_bytes().to_vec(), value.to_vec(), true))
                         .collect();
-                        for (name, value) in &candidates {
-                            if exclusions
-                                .iter()
-                                .any(|excluded| excluded.eq_ignore_ascii_case(name))
+                        let mut candidates = Vec::new();
+                        if targets.is_empty() {
+                            candidates = tx_candidates;
+                        } else {
+                            for target in targets {
+                                if let Some(selector) = target {
+                                    if let Some(values) = crate::RequestVariables::try_resolve(
+                                        request,
+                                        selector.as_bytes(),
+                                    )
+                                    .map_err(TransactionError::VariableResolution)?
+                                    {
+                                        // Native literal query projection visits duplicate values
+                                        // in reverse input order, then retains the last success.
+                                        candidates.extend(values.into_iter().rev().map(|value| {
+                                            (
+                                                [b"ARGS_GET:", value.key.unwrap_or_default()]
+                                                    .concat(),
+                                                value.bytes.into_owned(),
+                                                false,
+                                            )
+                                        }));
+                                    }
+                                } else {
+                                    candidates.extend(tx_candidates.iter().cloned());
+                                }
+                            }
+                        }
+                        for (name, value, is_tx) in &candidates {
+                            if *is_tx
+                                && exclusions
+                                    .iter()
+                                    .any(|excluded| excluded.as_bytes().eq_ignore_ascii_case(name))
                             {
                                 continue;
                             }
+                            let context_name = if *is_tx {
+                                [b"TX:", name.as_slice()].concat()
+                            } else {
+                                name.clone()
+                            };
                             let selected = match regex {
+                                _ if !*is_tx => true,
                                 None => true,
                                 Some(selector) => selector
                                     .as_ref()
                                     .map_err(|pattern| {
                                         TransactionError::InvalidTxSelector(pattern.clone())
                                     })?
-                                    .is_match(name.as_bytes())?,
+                                    .is_match(name)?,
                             };
                             if selected {
                                 has_candidate = true;
@@ -2602,13 +2638,9 @@ pub(super) fn request_headers(
                                 matched |= current;
                                 has_nonmatching_candidate |= !current;
                                 if current {
-                                    tx_regex_matches.push((
-                                        subject.to_vec(),
-                                        format!("TX:{name}").into_bytes(),
-                                    ));
+                                    tx_regex_matches.push((subject.to_vec(), context_name.clone()));
                                 } else {
-                                    let context =
-                                        (subject.to_vec(), format!("TX:{name}").into_bytes());
+                                    let context = (subject.to_vec(), context_name.clone());
                                     nonmatching_candidates.push(context.clone());
                                     // A successful negated selector still has a concrete
                                     // selected variable to report. Preserve the last

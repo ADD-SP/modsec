@@ -1,0 +1,17 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/tx-mixed-projection/query-first.conf bytes=473 load=3 error=""
+callback id=315302 message="TX:guava|lychee" data="TX:guava|lychee"
+callback id=315303 message="later" data=">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:melon|papaya]>[TX:guava|lychee]"
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=315302 message="TX:guava|lychee" data="TX:guava|lychee"
+id=315303 message="later" data=">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:melon|papaya]>[TX:guava|lychee]"
+callback id=315302 message="ARGS_GET:pear|peach" data="ARGS_GET:pear|peach"
+callback id=315303 message="later" data=">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=315302 message="ARGS_GET:pear|peach" data="ARGS_GET:pear|peach"
+id=315303 message="later" data=">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]"
+callback id=315302 message="TX:guava|lychee" data="TX:guava|lychee"
+callback id=315303 message="later" data=">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:melon|papaya]>[TX:guava|lychee]"
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=315302 message="TX:guava|lychee" data="TX:guava|lychee"
+id=315303 message="later" data=">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]>[TX:melon|papaya]>[TX:guava|lychee]"
