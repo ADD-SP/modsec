@@ -479,8 +479,14 @@ fn repeated_and_absent_resource_clears_leave_direct_and_count_reads_empty() {
         .iter()
         .map(|message| message.rule_id.to_string())
         .collect();
-    assert!(ids.contains(&"79645".to_owned()), "count did not observe deletion: {ids:?}");
-    assert!(!ids.contains(&"79646".to_owned()), "direct member read observed cleared value: {ids:?}");
+    assert!(
+        ids.contains(&"79645".to_owned()),
+        "count did not observe deletion: {ids:?}"
+    );
+    assert!(
+        !ids.contains(&"79646".to_owned()),
+        "direct member read observed cleared value: {ids:?}"
+    );
     let observation = tx
         .messages()
         .iter()
