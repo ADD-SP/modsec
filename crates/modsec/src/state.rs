@@ -1336,6 +1336,47 @@ impl TransactionState {
                 continue;
             }
             let reference_bytes = reference.as_bytes();
+            // Ordinary FILES metadata macros share rule-target lookup. Missing
+            // members expand to empty bytes, including before body processing.
+            let file_selector = match reference_bytes
+                .iter()
+                .position(|byte| *byte == b':' || *byte == b'.')
+            {
+                Some(separator)
+                    if [b"FILES".as_slice(), b"FILES_SIZES".as_slice()]
+                        .iter()
+                        .any(|name| reference_bytes[..separator].eq_ignore_ascii_case(name)) =>
+                {
+                    if separator + 1 == reference_bytes.len() {
+                        return Err(StateError::InvalidMacro(reference.to_owned()));
+                    }
+                    let mut selector = reference_bytes.to_vec();
+                    selector[separator] = b':';
+                    Some(selector)
+                }
+                None if ["FILES", "FILES_NAMES", "FILES_SIZES"]
+                    .iter()
+                    .any(|name| reference.eq_ignore_ascii_case(name)) =>
+                {
+                    Some(reference_bytes.to_vec())
+                }
+                _ => None,
+            };
+            if let Some(selector) = file_selector {
+                let request =
+                    request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let values = crate::RequestVariables::try_resolve(request, &selector)
+                    .map_err(|source| StateError::VariableResolution {
+                        reference: reference.to_owned(),
+                        source: std::sync::Arc::new(source),
+                    })?
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                if let Some(value) = values.first() {
+                    output.extend_from_slice(&value.bytes);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             // Selected request-cookie values are projected through the same
             // byte-valued resolver used by rule targets. Keep this narrowly
             // scoped: other keyed/macro expressions retain their established
