@@ -1,0 +1,2 @@
+SecRuleEngine On
+SecRule &REQUEST_METHOD:pear "@eq 1" "id:250000,phase:1,pass,log,t:none,msg:'key-control'"

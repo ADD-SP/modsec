@@ -1,0 +1,2 @@
+SecRuleEngine On
+SecRule &QUERY_STRING.pear "@eq 1" "id:250100,phase:1,pass,log,t:none,msg:'dotted-control'"

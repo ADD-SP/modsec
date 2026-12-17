@@ -1,0 +1,2 @@
+SecRuleEngine On
+SecRule &REQUEST_METHOD "@eq 1" "id:200199,phase:1,pass,log,t:none,msg:'method-count-one'"

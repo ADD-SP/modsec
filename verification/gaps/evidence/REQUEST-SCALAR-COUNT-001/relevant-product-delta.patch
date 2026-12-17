@@ -1,0 +1,78 @@
+diff --git a/crates/modsec/src/compile.rs b/crates/modsec/src/compile.rs
+index 2049ea75..cdc3d98e 100644
+--- a/crates/modsec/src/compile.rs
++++ b/crates/modsec/src/compile.rs
+@@ -48,6 +48,10 @@ fn is_plain_string_count_family(selector: &str) -> bool {
+         "RESPONSE_HEADERS",
+         "RESPONSE_HEADERS_NAMES",
+         "RESPONSE_CONTENT_TYPE",
++        "REQUEST_METHOD",
++        "REQUEST_URI",
++        "REQUEST_URI_RAW",
++        "QUERY_STRING",
+     ]
+     .iter()
+     .any(|name| family.eq_ignore_ascii_case(name))
+@@ -1762,6 +1766,10 @@ pub(super) fn compile(
+                         "FILES_NAMES",
+                         "FILES_SIZES",
+                         "GLOBAL",
++                        "REQUEST_METHOD",
++                        "REQUEST_URI",
++                        "REQUEST_URI_RAW",
++                        "QUERY_STRING",
+                     ]
+                     .iter()
+                     .any(|supported| family.eq_ignore_ascii_case(supported))
+@@ -1770,6 +1778,26 @@ pub(super) fn compile(
+                             .iter()
+                             .any(|name| selector.eq_ignore_ascii_case(name))
+                 });
++                if let Some(selector) = variable.strip_prefix('&')
++                    && [
++                        "REQUEST_METHOD",
++                        "REQUEST_URI",
++                        "REQUEST_URI_RAW",
++                        "QUERY_STRING",
++                    ]
++                    .iter()
++                    .any(|scalar| {
++                        selector
++                            .split_once(':')
++                            .or_else(|| selector.split_once('.'))
++                            .is_some_and(|(family, _)| family.eq_ignore_ascii_case(scalar))
++                    })
++                {
++                    return Err(LoadError::unsupported(
++                        line,
++                        "scalar request counts do not accept keys",
++                    ));
++                }
+                 if let Some(selector) = variable.strip_prefix('&')
+                     && selector
+                         .split_once(':')
+diff --git a/crates/modsec/src/evaluate.rs b/crates/modsec/src/evaluate.rs
+index 02ceb464..9d2a2f32 100644
+--- a/crates/modsec/src/evaluate.rs
++++ b/crates/modsec/src/evaluate.rs
+@@ -1617,19 +1617,7 @@ pub(super) fn request_headers(
+                         // used for ordinary rule evaluation. Keep this scoped
+                         // to that supported selector form; literal keys and
+                         // other collection counts retain their prior path.
+-                        // ModSecurity applies caseless matching to header names by
+-                        // default. A pattern may still override that default with
+-                        // an inline PCRE option such as (?-i).
+-                        let (family, name) = selector.split_once(':').unwrap_or(("", ""));
+-                        let normalized = if family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
+-                            && name.starts_with('/')
+-                            && name.ends_with('/')
+-                        {
+-                            format!("{family}:/(?i){}", &name[1..])
+-                        } else {
+-                            selector.to_owned()
+-                        };
+-                        crate::target_list::Compiled::new(&normalized)
++                        crate::target_list::Compiled::new(selector)
+                             .and_then(|targets| targets.select(request).map(|values| values.len()))
+                             .map_err(|error| match error {
+                                 crate::target_list::SelectionError::Regex(error) => {
