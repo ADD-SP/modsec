@@ -341,7 +341,7 @@ fn same_keyed_query_contexts(contexts: &[(Vec<u8>, Vec<u8>)]) -> bool {
 
 fn ordinary_query_effect_selector(selector: &str) -> bool {
     selector.split_once(':').is_some_and(|(family, key)| {
-        (family.eq_ignore_ascii_case("ARGS_GET")
+        ((family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
             && !key.is_empty()
             && !key.starts_with('/')
             && !key.ends_with('/'))
@@ -515,7 +515,9 @@ pub(super) fn request_headers(
                         && selectors.iter().all(|selector| ordinary_query_effect_selector(selector))
                         || (selectors.len() == 2
                             && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
-                            && selectors.iter().any(|selector| ordinary_query_effect_selector(selector)))
+                            && selectors.iter().any(|selector| selector.split_once(':')
+                                .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                                    && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))))
                         && (!*negated || matches!(operator, MethodOperator::String(_))))
                 );
             ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
