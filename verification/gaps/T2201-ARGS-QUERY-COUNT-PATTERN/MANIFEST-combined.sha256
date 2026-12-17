@@ -5,7 +5,7 @@ ac09af8f72a21fa2f38373d10ec5e5e09116566a5a5b0a354e8f0f58299571ee  ./after-build.
 8ac3896a8a07b714599af7252e79b9da0ed7c20ec2712e5eb09a8d2f3f3f46fe  ./after-clone.log
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./after-native-build.log
 4dbc16b83fba8abefe6433a4fdad00ac22064d12506a11f9eee2c6bca6afb176  ./after-summary.txt
-0c174bc4af1f328d795b7296af57fda877aa51b98817c2ce2eb50f84fef45119  ./after-versions.txt
+b0c16b4a9a31d80babfac9036ed8b91e8c6e2880ffafaf1b6a18c0069cea872b  ./after-versions.txt
 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  ./after/count.diff
 7bd0ca0575391e3a9bdb574352ce7e93b2fea9a3ccddf58759e4c376e6bdfebd  ./after/count.native.obs
 421c00b5073549ef1a55b4a5ea9aba73258be96aaaad234ab6bdc9bac6441a3a  ./after/count.native.stderr
@@ -102,4 +102,4 @@ e5a0cf2e0824ae073b7806722107002f9036ad55bfb696c3c1b8d7f3392bbd38  ./public-comme
 dbcfd3c9c31253a5463ad29b52ba2f560b3fc66a7e2db0a962efeabdc2a41e48  ./public-extraction-verification.txt
 84d7c71352e22eff1897724ebef87f441407768b5e13a5c2cf6a6cb308724940  ./reproduce.sh
 5f04b2dd18bea4fad2841fbfa0e49f91ef5822c07b3c9d6185065f1298f29088  ./run.py
-0b235995fd3d777afa73c2dbdbb05d6b36a8c162ed361db1586ad0d9e14db056  ./versions.txt
+c97dc3bae3a25979c9853ddf2d0cac8770cb3cf52ff2bdba38b89fcf2cf427d7  ./versions.txt
