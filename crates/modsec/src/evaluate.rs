@@ -115,28 +115,38 @@ fn is_rule_logdata_selector(selector: &str) -> bool {
         .is_some_and(|(family, member)| family.eq_ignore_ascii_case("RULE") && member == "logdata")
 }
 
-fn group_bare_argument_candidates<'a>(
+// Resolve the complete query dictionary before filtering candidates. Distinct
+// names do not in general retain encounter order in the selected GNU policy.
+// Reuse the safe collection model on raw names (not ARGS_GET-prefixed labels),
+// including unmatched/excluded neighbors and every repeated physical field.
+// Occurrence queues preserve provenance without comparing argument values.
+fn order_bare_query_candidates<'a>(
     values: Vec<crate::variables::Value<'a>>,
+    request: &Request<'_>,
 ) -> Vec<crate::variables::Value<'a>> {
-    let mut names: Vec<&[u8]> = Vec::new();
-    for value in &values {
-        if let Some(name) = value.key
-            && !names.contains(&name)
-        {
-            names.push(name);
-        }
+    let arguments = request.query_arguments().unwrap_or(&[]);
+    let names = arguments.iter().map(|arg| arg.name).collect::<Vec<_>>();
+    let Some(order) = crate::variables::collection_indices(&names) else {
+        return values;
+    };
+    let mut ranks: std::collections::BTreeMap<&[u8], std::collections::VecDeque<usize>> =
+        std::collections::BTreeMap::new();
+    for (rank, index) in order.into_iter().enumerate() {
+        ranks.entry(names[index]).or_default().push_back(rank);
     }
-    let mut grouped = Vec::with_capacity(values.len());
-    for name in names {
-        grouped.extend(
-            values
-                .iter()
-                .filter(|value| value.key == Some(name))
-                .cloned(),
-        );
-    }
-    grouped.extend(values.into_iter().filter(|value| value.key.is_none()));
-    grouped
+    let mut ordered = values
+        .into_iter()
+        .map(|value| {
+            let rank = value
+                .key
+                .and_then(|name| ranks.get_mut(name))
+                .and_then(std::collections::VecDeque::pop_front)
+                .unwrap_or(usize::MAX);
+            (rank, value)
+        })
+        .collect::<Vec<_>>();
+    ordered.sort_by_key(|(rank, _)| *rank);
+    ordered.into_iter().map(|(_, value)| value).collect()
 }
 
 pub(super) struct EvaluationStage<'a> {
@@ -1815,14 +1825,13 @@ pub(super) fn request_headers(
                                 {
                                     values.reverse();
                                 }
-                                // v3.0.17's bare query collection evaluator groups
-                                // repeated names at the first occurrence of each
-                                // name, while preserving values within each group.
+                                // v3.0.17 resolves the whole bare query dictionary,
+                                // not merely first-seen distinct-name groups.
                                 // Keep this projection local to rule evaluation: the
                                 // request's stored arguments and host readback remain
                                 // in their original order.
                                 let values = if selector.eq_ignore_ascii_case("ARGS_GET") {
-                                    group_bare_argument_candidates(values)
+                                    order_bare_query_candidates(values, request)
                                 } else {
                                     values
                                 };
