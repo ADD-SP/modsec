@@ -1315,7 +1315,10 @@ pub(super) fn request_headers(
                                             // is the source family plus the original field key.
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
-                                            name.extend_from_slice(candidate);
+                                            // `candidate` is the transformed value passed to the
+                                            // operator; field identity remains the original
+                                            // argument-name bytes (including case).
+                                            name.extend_from_slice(value.bytes.as_ref());
                                             name
                                         }
                                         Some(key)
