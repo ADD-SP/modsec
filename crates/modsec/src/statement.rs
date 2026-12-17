@@ -146,7 +146,9 @@ peg::parser! {
                 // This supported declaration has no operand, unlike the
                 // ordinary multiword declarations excluded by the word rule.
                 !("SecResponseBodyMimeTypesClear" ![_])
-                ['a'..='z' | 'A'..='Z' | '0'..='9']+ ['\r' | '\n']*)?
+                ['a'..='z' | 'A'..='Z' | '0'..='9']+
+                ("\r" ['a'..='z' | 'A'..='Z' | '0'..='9']+)*
+                ['\r' | '\n']*)?
             ['\r' | '\n']*
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize, bool, usize, usize) =
             start:position!() ws0() "SecRule" ws() t0:position!()
