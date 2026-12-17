@@ -1,0 +1,113 @@
+# GAP-T2475: ordinary request-header chain singular TX effects
+
+- Category: semantic difference.
+- Status: implemented; independent review, integrated verification and closure pending.
+- Discovered/tested baseline: `0b3f086930d544821b1391e8b4a2c5b409ed50e8`.
+- Public source: PR #1162 comment #7815137399; this is not attributed as a
+  regression introduced by #1162 (no earlier revision was executed).
+- Input/minimization: `rules.conf` is the exact reduced public chain plus a
+  phase-5 readback. `native.cpp` and permanent Rust grouped regression
+  `request_count::headers::ordinary_header_chain_tx_readback_preserves_candidate_pairs`
+  retain the identical ordered synthetic input rows and public-API lifecycle.
+- Expected: native `native.stdout`; actual before: `rust-before.raw` (original
+  seven-row reduced fixture, prior to adding the final empty-value boundary row).
+  On row 0 phase 2/5, native singular pair is LiMe / x-fruit-rambutan; Rust
+  originally wrote MaNgO / X-Fruit-Rambutan. Plural pairs and immediate logs agree.
+- Root cause: chain TX effects fell back to the singular first-match context.
+  The existing chain-header dispatch guard's `get(..17)` / `[..16]` comparison
+  does not recognize the 15-byte REQUEST_HEADERS family followed by `:`.
+  Rather than broadening that legacy guard across unmeasured keyed/multiMatch
+  routes, the fix recognizes ordinary positive single-pattern header starters.
+  It uses existing successful physical candidate pairs for TX writes, keeping a
+  separate plural collection snapshot. It does not mutate terminal match/capture
+  context or immediate log projection. No fruit labels/IDs are recognized in code.
+- AFTER: `rust-after.raw` matches both native fixture streams exactly in the
+  permanent assertions. `variant.conf` changes fruit, IDs, operator to @contains m,
+  and adds t:lowercase. Eight fresh transactions per fixture cover repeated
+  mixed/identical spelling, reversed order, no-hit value-only decoy, single hit,
+  empty headers, failing chain tail (effects survive), empty/nonmatching values.
+  Same ruleset reused; fresh transaction state does not leak.
+
+## Commands and reproduction
+
+Run from repository root, with inherited Cargo settings:
+
+```sh
+g++ -std=c++17 verification/gaps/T-2475-chain/native.cpp -o /tmp/t2475-native $(pkg-config --cflags --libs modsecurity)
+/tmp/t2475-native verification/gaps/T-2475-chain/rules.conf > /tmp/native.stdout 2>/tmp/native.stderr
+/tmp/t2475-native verification/gaps/T-2475-chain/variant.conf variant > /tmp/native-variant.stdout 2>/tmp/native-variant.stderr
+diff -u verification/gaps/T-2475-chain/native.stdout /tmp/native.stdout
+diff -u verification/gaps/T-2475-chain/native-variant.stdout /tmp/native-variant.stdout
+cargo test -p modsec --test request_count --locked ordinary_header_chain -- --nocapture
+```
+
+The C++ adapter loads unmodified installed v3.0.17 and reads public
+`m_rulesMessages` incrementally after every phase. Rust uses Engine.load,
+RuleSet.transaction and public phase methods/messages. Native successful returns
+are not equated to Rust's API return representation. No instrumentation or native
+production dependency. Native fallback server logs remain raw in stderr;
+assertions compare complete public message logdata, not truncated server formatting.
+OBS normalization only adds deterministic row, processing phase and rule ID and
+retains data bytes/order. No random IDs/times enter OBS. Error streams are separate.
+`environment.txt` records toolchain, dependency/library hashes, release tar hash,
+flags and linkage. The native consumer uses the installed public message and rule declarations.
+
+## Limits on error-path evidence
+
+Exploratory loader/error controls were excluded. No samples or traces from those
+controls are included in this ordinary-only handoff. No native error-path
+compatibility conclusion is made. Existing public Rust runtime-error regressions
+were run separately as recorded below.
+
+## Impact and limits
+
+Only safe Rust chain-starter TX effect dispatch changes. No dependencies, public
+API, parser/selector-loading or FFI contract changes. Indirect §6.4 object:
+`modsec::header_bridge::ffi::header_indices` (CXX foreign declaration), via
+variables/header projection and plural_metadata_match. Driver notified for
+independent per-object Safety evidence; ordinary tests do not replace it.
+
+These are finite ordinary offline benign synthetic pass/log examples, with no
+traffic or security testing. No general proof, full official/CRS/random campaign,
+audit/debug-sink equality, arbitrary bytes/scale, concurrency/lifecycle schedule,
+multiMatch starter, plural selector loading, keyed/union/negated header-chain
+semantics, or other header-chain positions is claimed. Only ordinary positive fixtures enter successful comparison totals. Independent verification is needed
+before closing the primary gap.
+
+## Local checks before publication
+
+Source revision `1c16a4a382fa431c2b7164d058661a163e45e4ba`, inherited
+Linux GNU Cargo configuration and lockfile:
+
+- `cargo test -p modsec --test request_count --locked`: 164 passed, none filtered;
+  includes existing #1162 non-chain/plural retention controls and new chain test.
+- `cargo test -p modsec --lib --locked`: 290 passed, including state/action error
+  propagation and header-bridge decoding regressions.
+- `cargo test -p modsec --test phase1 --locked`: 103 passed, including original
+  GET/POST-403/GET §2.1, transformation normal/boundary/error cases, and typed
+  validation errors.
+- `cargo clippy -p modsec --all-targets --locked -- -D warnings`: passed.
+- `cargo +nightly fmt --all -- --check`: passed.
+- Final single-test public readback rerun passed; raw `rust-after.raw` retained.
+
+These are author-side checks, not independent/Safety/clean-container evidence.
+Publication and clean-container build were blocked by task checkpoint capture
+rejecting the local rewritten unpublished history. No PR or review request was
+issued against the obsolete private checkpoint. The sanitized ordinary-only patch
+was retained for authorized recovery; no unsupported native-error sample is in
+this published-candidate tree/history.
+
+## Clean delivery: T-2478
+
+The ordinary-only no-history archive
+`8585f486-6888-49f9-8bde-0f5558c5b03e` was verified with SHA-256
+`2a33987012fede9781a1bf6f7912fa7f7280fd0ea441419a9faa10e8befb6e54`.
+All entries were checked as relative regular files/directories without links or
+parent traversal. Only its ordinary implementation/test delta against authorized
+public base `0b3f086930d544821b1391e8b4a2c5b409ed50e8` was reapplied to
+`2fd2c2a9a1ed13f29bde14ee0e4a3e6a0136b1db`. No history was imported.
+Intervening main behavior, including #1185 plural selector loading, is retained.
+The fixture directory and gap ID remain stable to preserve existing evidence
+references. The preceding local-check section is historical author evidence,
+not evidence for the replacement head. Native ordinary positive results are
+reused; no excluded native error cases are imported or pursued.

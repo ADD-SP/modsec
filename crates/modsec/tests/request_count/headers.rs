@@ -139,7 +139,91 @@ fn plural_header_match_metadata_survives_tx_assignment_for_later_rule() {
     );
 }
 
+#[test]
+fn ordinary_header_chain_tx_readback_preserves_candidate_pairs() {
+    let cases: &[&[(&[u8], &[u8])]] = &[
+        &[
+            (b"X-Fruit-Rambutan", b"MaNgO"),
+            (b"x-fruit-rambutan", b"LiMe"),
+        ],
+        &[
+            (b"x-fruit-rambutan", b"LiMe"),
+            (b"X-Fruit-Rambutan", b"MaNgO"),
+        ],
+        &[(b"X-Fruit-Other", b"X-Fruit-Rambutan")],
+        &[(b"X-Fruit-Rambutan", b"PeAr")],
+        &[
+            (b"X-Fruit-Rambutan", b"MaNgO"),
+            (b"X-Fruit-Rambutan", b"LiMe"),
+        ],
+        &[],
+        &[
+            (b"X-Fruit-Rambutan", b"MaNgO"),
+            (b"x-fruit-rambutan", b"LiMe"),
+        ],
+        &[
+            (b"X-Fruit-Rambutan", b""),
+            (b"x-fruit-rambutan", b"pEaR"),
+            (b"X-Fruit-Rambutan", b""),
+        ],
+    ];
+    for (source, expected, variant) in [
+        (
+            include_str!("../../../../verification/gaps/T-2475-chain/rules.conf"),
+            include_str!("../../../../verification/gaps/T-2475-chain/native.stdout"),
+            false,
+        ),
+        (
+            include_str!("../../../../verification/gaps/T-2475-chain/variant.conf"),
+            include_str!("../../../../verification/gaps/T-2475-chain/native-variant.stdout"),
+            true,
+        ),
+    ] {
+        let rules = Engine.load(source).unwrap();
+        let mut observed = String::new();
+        for (row, fields) in cases.iter().enumerate() {
+            let method: &[u8] = if row == 6 { b"POST" } else { b"GET" };
+            let owned: Vec<_> = fields
+                .iter()
+                .map(|(name, value)| {
+                    let name = String::from_utf8_lossy(name);
+                    let name = if variant {
+                        name.replace("Rambutan", "Papaya")
+                            .replace("rambutan", "papaya")
+                    } else {
+                        name.into_owned()
+                    };
+                    (name.into_bytes(), *value)
+                })
+                .collect();
+            let fields: Vec<_> = owned
+                .iter()
+                .map(|(name, value)| (name.as_slice(), *value))
+                .collect();
+            for (id, data) in run_trace_method(&rules, &fields, method) {
+                let phase = match id {
+                    947304 | 947404 => 1,
+                    947310 | 947410 => 2,
+                    947311 | 947411 => 5,
+                    _ => panic!("unexpected rule {id}"),
+                };
+                observed.push_str(&format!("OBS|{row}|{phase}|{id}|{data}\n"));
+            }
+        }
+        print!("{observed}");
+        assert_eq!(observed, expected);
+    }
+}
+
 fn run_trace(rules: &modsec::RuleSet, fields: &[(&[u8], &[u8])]) -> Vec<(u64, String)> {
+    run_trace_method(rules, fields, b"GET")
+}
+
+fn run_trace_method(
+    rules: &modsec::RuleSet,
+    fields: &[(&[u8], &[u8])],
+    method: &[u8],
+) -> Vec<(u64, String)> {
     let headers: Vec<_> = fields
         .iter()
         .map(|(name, value)| Header { name, value })
@@ -148,7 +232,7 @@ fn run_trace(rules: &modsec::RuleSet, fields: &[(&[u8], &[u8])]) -> Vec<(u64, St
         name: b"X-Fruit-Reply",
         value: b"nectarine",
     }];
-    let request = Request::with_uri(b"GET", b"/fruit-conformance")
+    let request = Request::with_uri(method, b"/fruit-conformance")
         .with_protocol(b"HTTP/1.1")
         .with_headers(&headers)
         .with_request_body(b"")
