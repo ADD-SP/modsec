@@ -16,6 +16,7 @@ JSON rendering now uses the engine's existing response MIME selection predicate 
 ## Evidence and limits
 
 - Source versions: Rust reproduction at `8854e70f6fe993b22d3d6f8888bc22ea8b1af801`; comparison source recorded by T-2454 at `cf12c15271074db8283c3c12b6b9bc0f8db34a86`; reference is unmodified v3.0.17.
+- Fix/check source SHA: `d99227fec22b9034941107e088c23d69bf3c1b59` (fix commit `50f457c43aa671c2ee75565c013bcc5dd09bd00c`, followed by formatting-only commit `d99227fec22b9034941107e088c23d69bf3c1b59`).
 - Synthetic body bytes: request `nectarine`; response `persimmon\nloquat`; response content type `application/fruit`; selected type `text/plain`; status 203; witness rule ID 885301.
 - Commands: `cargo test --locked -p modsec --test audit_harness json_audit_omits_response_bytes_when_response_mime_is_unselected`; `cargo test --locked -p modsec --test audit_harness json_audit_serializes_selected_ordinary_bodies_only`; `cargo test --locked -p modsec --test audit_harness json_audit_uses_processed_partial_body_prefixes` (all passed after fix; first was observed failing before fix).
 - The initial native comparison is the independent T-2454 evidence, not a fresh comparison in this implementation turn. This record does not claim full JSON parity, all MIME/header edge cases, or independent post-fix native verification. The supplied comparison reports only the stated ordinary case and associated positive cases.
