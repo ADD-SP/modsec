@@ -1359,6 +1359,8 @@ enum RuleAction {
     InitResource {
         key: Vec<u8>,
     },
+    /// Bind RESOURCE to the key selected by the ordinary `setrsc` action.
+    SetResourceKey { key: Vec<u8> },
     /// Bind the transaction to the GLOBAL namespace after this rule's actions.
     InitGlobal {
         key: Vec<u8>,

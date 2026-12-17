@@ -1045,7 +1045,7 @@ fn is_builtin_action_name(name: &str) -> bool {
         "auditlog",
         "noauditlog",
         "multiMatch",
-        "initcol",
+        "initcol", "setrsc",
         "capture",
     ]
     .contains(&name)

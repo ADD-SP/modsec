@@ -1490,6 +1490,12 @@ pub(super) fn compile(
                                 "only initcol:ip=..., initcol:global=..., and initcol:resource=... are supported",
                             ));
                         }
+                    } else if action == "setrsc" {
+                        let key = argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if key.is_empty() || key.contains('=') {
+                            return Err(LoadError::new(line, "setrsc requires a nonempty resource key"));
+                        }
+                        compiled.push(RuleAction::SetResourceKey { key: key.as_bytes().to_vec() });
                     } else {
                         if let Some(custom) = action_registry.get(entry.name) {
                             if let Some(value) = argument {
@@ -2344,6 +2350,12 @@ pub(super) fn compile(
                                 "only initcol:ip=..., literal initcol:global=..., and literal initcol:resource=... are supported",
                             ));
                         }
+                    } else if action == "setrsc" {
+                        let key = value.unwrap_or("").trim_matches(['\'', '"']);
+                        if key.is_empty() || key.contains('=') {
+                            return Err(LoadError::new(line, "setrsc requires a nonempty resource key"));
+                        }
+                        compiled_actions.push(RuleAction::SetResourceKey { key: key.as_bytes().to_vec() });
                     } else {
                         if let Some(custom) = action_registry.get(entry.name) {
                             if let Some(value) = raw_value {
