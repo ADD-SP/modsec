@@ -4435,6 +4435,15 @@ pub enum MatchReason {
         matched: Vec<u8>,
         expected: Vec<u8>,
     },
+    /// A successful positive literal `@streq` on a keyed request-header
+    /// selector with multiple matching candidates. The candidates retain the
+    /// evaluator's observed name/value facts in collection order; they do not
+    /// identify physical offsets or a unique occurrence. A single matching
+    /// candidate continues to use [`MatchReason::RequestHeaderEquals`].
+    RequestHeaderEqualsMultiple {
+        candidates: Vec<RequestHeaderMatchCandidate>,
+        expected: Vec<u8>,
+    },
     /// A successful method string comparison, retaining its subject identity,
     /// original and transformed bytes, operator spelling, and literal operand.
     RequestMethodMatch {
@@ -4444,6 +4453,16 @@ pub enum MatchReason {
         operator: String,
         operand: Vec<u8>,
     },
+}
+
+/// One observed successful keyed request-header candidate for an ambiguous
+/// literal equality explanation. This is not a physical occurrence ID.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RequestHeaderMatchCandidate {
+    /// Selected variable identity reported by the evaluator.
+    pub matched_name: Vec<u8>,
+    /// Compared field value bytes.
+    pub matched: Vec<u8>,
 }
 
 impl<'s, 'r> Transaction<'s, 'r> {
