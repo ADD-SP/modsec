@@ -4792,7 +4792,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.ruleset.rule_engine_mode_setting()
     }
 
-
     /// Return this transaction's opaque process-local observer correlation token.
     /// It is stable during this transaction and must not be persisted or treated as
     /// a request identifier.
