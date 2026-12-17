@@ -1,7 +1,7 @@
 # ARGS_GET 名称模式选中成员计数差异（T-2201）
 
 - **类别：** 兼容性行为
-- **状态：** PR #1068 修复了计数值回归；可观察的正则元数据差异仍未解决。
+- **状态：** PR #1068 已实现筛选计数值和计数元数据修正；精确配对 GET 证据显示这两个测试对照一致。结论仅限此范围，继承的 T-2199 workspace 回归仍存在。
 - **发现：** 公共 PR #1040 评论 #7797524719；任务基线 `7f4af0d951bcc483472c7a8b067d15ef70ee73d9`。
 - **范围：** 对受支持的斜杠分隔正向名称模式选中的普通 `ARGS_GET` 成员进行计数。本记录独立于候选选择记录 `ARGS-GET-NAMED-PATTERN-001` 和查询模式效果记录 `ARGS-QUERY-NAME-PATTERN-001`，不关闭其中的剩余问题。
 - **修复：** PR #1068 初始提交 `07ae8c054718b0d07f0fbc627a0708c2c785f4d0` 将选中成员计数委托给既有选择器语义，并保留字面量及整个集合计数路径。Rust 回归测试位于分组后的 `request_count` 测试目标。
@@ -10,7 +10,7 @@
 
 原始公共计数规则为 `&ARGS_GET:/^hamper_ @eq 2`；精确规则和输入保存在 `fixtures/count.conf`、`fixtures/original.tsv`，公共正文保存在 `public-comment.md`。Designer 以源码构建的 BEFORE 测量中，原生端触发计数日志 219330，Rust 未触发；字面量对照两端均产生 219331。目录保留重复匹配键、不同匹配键、缺失/单值/空值、无关名称、字面量和整个集合对照、改名普通模式及预处理用例，以及原始有序观测。BEFORE 时 Rust 模式计数不匹配（例如重复键为 0，原生为 2），字面量与整个集合对照一致。具体范围、命令见 `REPORT.md`、`before/`、清单及构建和版本记录。
 
-参与实现的 Designer 报告 AFTER 提交 `07ae8c054718b0d07f0fbc627a0708c2c785f4d0`：原始公共计数变为原生与 Rust 一致，均有 7 条有序 OBS；字面量和整个集合对照一致；原模式与改名模式的数值计数及下游 TX 数值回读一致。但完整 OBS 仍不一致：原生 `MATCHED_VAR_NAME` 为 `ARGS_GET:regex(^hamper_)`，Rust 为 `ARGS_GET:/^hamper_/`，并传播至第二阶段 `TX.saved`；有序流仅 3/5 一致，而非 5/5。完整源码/原始数据包保存在本目录：artifact `c12fc692-9f22-4988-a31a-abe74311e55a`，SHA-256 `db477cf7e7cc96f3518b34654315ca8c46d606dff518c903434ef8978fa5f64a`；`AFTER-REPORT.md`、`after/` 与 `MANIFEST-combined.sha256` 保留报告、源码、输入和原始观测。数据包按字节恢复，不声称跨轮次 inode 连续。
+参与实现的 Designer 初次 AFTER 提交 `07ae8c054718b0d07f0fbc627a0708c2c785f4d0` 数值计数和回读一致，但完整 OBS 仅 3/5 一致，因为 `MATCHED_VAR_NAME` 使用斜杠表示而非原生 `regex(...)` 文本。随后修复了计数专用元数据投影。在精确修订版 `6e00315210c26c17456fa6aae3f47fc9fd337369`，Designer 仅重跑两个受影响模式夹具并复用保留的原生观测；报告每项均 26/26 完整有序 OBS 一致，包括后续 `TX.saved` 回读。完整源码/原始配对包为 artifact `62ee3304-94a9-467f-9d9b-315c6c41bff8`，SHA-256 `726d065b8e714135659fe88825655fa5949f44746220d63498fdaceb2dd9b0cd`；见 `METADATA-AFTER-REPORT.md`、`metadata-after/` 和清单。本结果为参与实现者证据，不声称重跑原生端，不外推至未测 GET/POST 行为，也不声称跨轮次物理 inode 连续。最终 PR head `7e96c4d2d7ab369e5bfec688346fadba6211a670` 与测量的 `6e00315` 仅有格式空白差异；精确关系和独立检查见 `FINAL-HEAD-RELATION.md`。
 
 ## 证据与复现
 
