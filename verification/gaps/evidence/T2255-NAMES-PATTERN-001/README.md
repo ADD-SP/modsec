@@ -19,5 +19,6 @@ The successive Rust-only AFTER package at `paired-1ceccb28/` retains the
 Designer measurements through checkpoint `1ceccb28e0c262512c783621a3edf2a191a4add1`.
 It records correct counts and later TX effects but an unresolved selected
 fruit-message candidate-order difference. The current candidate-context fix
-is at `25bf6f7620bc6de5a27dcb4b570e3b08533e911e`; exact-checkpoint measurement
-is requested and not represented as complete here.
+is at `ca2aadfda950608f7220fee9dd4c6fdcb2311811`; it also preserves bare
+`ARGS_GET_NAMES` behavior by limiting effect replay to slash patterns.
+Exact-checkpoint measurement is requested and not represented as complete here.

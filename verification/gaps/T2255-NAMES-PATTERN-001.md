@@ -26,8 +26,9 @@ candidate. Later TX effects agreed. The current production change updates the
 singular context to the final matching candidate; its shared-binary regression
 asserts final physical-name value, count, per-candidate TX effects and later
 state. Designer AFTER rerun was requested for the exact production checkpoint
-`25bf6f7620bc6de5a27dcb4b570e3b08533e911e`; until received, this is not a
-claim that the paired counterexample is independently closed.
+`ca2aadfda950608f7220fee9dd4c6fdcb2311811`; until received, this is not a
+claim that the paired counterexample is independently closed. Bare
+`ARGS_GET_NAMES` is explicitly excluded from slash-pattern effect replay.
 
 The production correction extends compiled selector activation to
 `ARGS_GET_NAMES`, resolves slash selectors from the same physical selected
