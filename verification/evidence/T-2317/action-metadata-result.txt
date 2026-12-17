@@ -1,0 +1,1 @@
+233 optional action severity fields unchanged from BEFORE; public message projection compared separately

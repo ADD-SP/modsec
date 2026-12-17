@@ -1,0 +1,14 @@
+load|ok
+tx|PATCH|headers=Ok(Continue)|body=Ok(Continue)
+action_severity|0|4
+message|0|731701|1|4|apricot|pear=;plum=4
+action_severity|1|absent
+message|1|731709|1|0|plum|pear=;plum=4
+tx|GET|headers=Ok(Continue)|body=Ok(Continue)
+action_severity|0|absent
+message|0|731709|1|0|plum|pear=;plum=255
+tx|PATCH|headers=Ok(Continue)|body=Ok(Continue)
+action_severity|0|4
+message|0|731701|1|4|apricot|pear=;plum=4
+action_severity|1|absent
+message|1|731709|1|0|plum|pear=;plum=4

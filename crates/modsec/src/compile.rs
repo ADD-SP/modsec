@@ -3523,12 +3523,12 @@ pub(super) fn compile(
                         })
                         || !matches!(
                             parsed[0].variable.to_ascii_uppercase().as_str(),
-                            "ARGS" | "ARGS_GET" | "ARGS_POST"
+                            "ARGS" | "ARGS_GET" | "ARGS_POST" | "REQUEST_HEADERS"
                         )
                     {
                         return Err(LoadError::unsupported(
                             line,
-                            "scalar TX message updates support one positive named argument selector",
+                            "scalar TX message updates support one positive named argument or request-header selector",
                         ));
                     }
                     if *negated || matches!(operator, MethodOperator::Regex { negated: true, .. }) {

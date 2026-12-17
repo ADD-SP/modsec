@@ -155,6 +155,9 @@ peg::parser! {
                 ([' ' | '\t']+ ['a'..='z' | 'A'..='Z' | '0'..='9']+
                     ("\r" ['a'..='z' | 'A'..='Z' | '0'..='9']+)*)*
                 ("\r" ['a'..='z' | 'A'..='Z' | '0'..='9']+)*
+                // Horizontal whitespace at the end of this ordinary
+                // next-line label is part of the retained literal too.
+                [' ' | '\t']*
                 ['\r' | '\n']*)?
             ['\r' | '\n']*
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize, bool, usize, usize) =

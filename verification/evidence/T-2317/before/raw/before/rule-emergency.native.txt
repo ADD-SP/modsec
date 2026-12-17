@@ -1,0 +1,9 @@
+load|ok
+tx|PATCH|uri=1|headers=1|body=1
+message|0|731701|1|0|apricot|pear=;plum=0
+message|1|731709|1|0|plum|pear=;plum=0
+tx|GET|uri=1|headers=1|body=1
+message|0|731709|1|0|plum|pear=;plum=255
+tx|PATCH|uri=1|headers=1|body=1
+message|0|731701|1|0|apricot|pear=;plum=0
+message|1|731709|1|0|plum|pear=;plum=0
