@@ -368,6 +368,78 @@ fn message_target_update_normalizes_added_argument_identity_like_native() {
 }
 
 #[test]
+fn message_target_update_uses_physical_query_name_for_match_identity() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateTargetByMsg 'orchard label' ARGS_GET:crate\n",
+            "SecRule ARGS_GET:twig \"@streq apricot\" \"id:31985,phase:1,pass,log,msg:'orchard label',setvar:TX.name=%{MATCHED_VAR_NAME},logdata:'%{MATCHED_VAR_NAME}'\"\n",
+            "SecRule TX:name \"@streq ARGS_GET:CRATE\" \"id:31986,phase:1,pass,log,msg:'physical uppercase name'\"\n",
+        ))
+        .expect("ordinary named ByMsg target loads");
+
+    // Exact public counterexample: GET /orchard?CRATE=apricot. Keep the
+    // original twig target as a simultaneous hit to exercise both sources.
+    let mut upper = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/orchard?twig=apricot&CRATE=apricot",
+    ));
+    assert_eq!(upper.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        upper.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET:CRATE")
+    );
+    assert_eq!(
+        upper.readback(b"TX:name").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS_GET:CRATE"
+    );
+    assert_eq!(
+        upper
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [31985, 31986]
+    );
+
+    let mut lower = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/orchard?twig=apricot&crate=apricot",
+    ));
+    assert_eq!(lower.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        lower.readback(b"TX:name").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS_GET:crate"
+    );
+    assert_eq!(
+        lower
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [31985]
+    );
+
+    let mut miss = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/orchard?twig=apricot&CRATE=guava",
+    ));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        miss.messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [31985],
+        "fresh transaction only matches its original target"
+    );
+}
+
+#[test]
 fn message_pattern_addition_coexists_with_id_target_update() {
     let rules = Engine
         .load(concat!(
@@ -695,6 +767,37 @@ fn scalar_tx_message_addition_replays_ordinary_tx_effects_per_match() {
     assert_eq!(
         response_tx.tx_get("readback").unwrap(),
         Some(b"2".as_slice())
+    );
+}
+
+#[test]
+fn scalar_tx_target_replay_preserves_bymsg_physical_argument_identity() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:426616,phase:1,pass,nolog,setvar:TX.fruit=guava,setvar:TX.hits=0\"\n",
+            "SecRule TX.fruit \"@streq guava\" \"id:426617,phase:2,pass,log,msg:'replayed-fruit',setvar:TX.hits=+1,setvar:TX.last_name=%{MATCHED_VAR_NAME}\"\n",
+            "SecRuleUpdateTargetByMsg 'replayed-fruit' \"ARGS_GET:vine\"\n",
+        ))
+        .expect("scalar TX target accepts ByMsg named argument addition");
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?VINE=guava"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("hits").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(
+        tx.tx_get("last_name").unwrap(),
+        Some(b"ARGS_GET:VINE".as_slice()),
+        "TX replay must not replace ByMsg identity with the normalized selector"
+    );
+    assert_eq!(tx.messages().len(), 1);
+
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/basket?VINE=plum"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("hits").unwrap(), Some(b"1".as_slice()));
+    assert_eq!(
+        fresh.tx_get("last_name").unwrap(),
+        Some(b"TX:fruit".as_slice())
     );
 }
 
