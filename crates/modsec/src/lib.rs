@@ -5795,7 +5795,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// executing a phase or changing transaction state. Collection values keep
     /// their original keys, order, multiplicity, and empty-value distinction.
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
-    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_HEADERS[:name]`,
+    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_LINE`,
+    /// `REQUEST_FILENAME`, `REQUEST_BASENAME`, `REQUEST_HEADERS[:name]`,
     /// `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
     /// `RESPONSE_HEADERS[:name]` /
     /// `RESPONSE_HEADERS_NAMES[:name]`.
@@ -5823,6 +5824,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// ```
     /// use modsec::{Argument, Engine, Request};
     /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// let path_tx = rules.transaction(
+    ///     Request::with_uri(b"GET", b"/fruit?x=1").with_protocol(b"1.1"),
+    /// );
+    /// assert_eq!(path_tx.readback(b"REQUEST_FILENAME")?.unwrap()[0].bytes.as_ref(), b"/fruit");
+    /// assert_eq!(path_tx.readback(b"REQUEST_BASENAME")?.unwrap()[0].bytes.as_ref(), b"fruit");
+    /// assert_eq!(path_tx.readback(b"REQUEST_LINE")?.unwrap()[0].bytes.as_ref(), b"GET /fruit?x=1 HTTP/1.1");
+    /// assert!(path_tx.readback(b"REQUEST_FILENAME:fruit").is_err());
     /// let args = [Argument { name: b"q", value: b"fruit" }];
     /// let tx = rules.transaction(Request::new("GET").with_arguments(&args));
     /// let values = tx.readback(b"ARGS:q")?.unwrap();
@@ -5912,6 +5920,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes: std::borrow::Cow::Borrowed(bytes),
                 }]
             }));
+        }
+        if [
+            b"REQUEST_LINE".as_slice(),
+            b"REQUEST_FILENAME",
+            b"REQUEST_BASENAME",
+        ]
+        .iter()
+        .any(|name| upper == *name)
+        {
+            return Ok(crate::RequestVariables::resolve(&self.request, selector));
         }
         if ![
             b"ARGS".as_slice(),
