@@ -255,6 +255,24 @@ class PairedTransformTests(unittest.TestCase):
         self.assertTrue(all(r["producer_validity"]["native"] and r["producer_validity"]["rust"] for r in rows))
         self.assertEqual([r["producer_validity"]["entry_ordinal"] for r in rows], list(range(len(CASES))))
 
+    def test_missing_expectation_still_measures_lowercase_identity_and_mixed_case(self):
+        # None means the source occurrence genuinely has no `output` member;
+        # it is not an expected empty byte string.
+        expected = [case[2] for case in CASES]
+        expected[0] = expected[1] = expected[13] = None
+        rows = paired_report(expected=expected)["rows"]
+        for ordinal, actual in ((0, b"apple"), (1, b"PeAr"), (13, b"apple")):
+            row = rows[ordinal]
+            self.assertEqual(row["native"]["actual_hex"], actual.hex())
+            self.assertEqual(row["rust"]["actual_hex"], actual.hex())
+            self.assertTrue(row["producer_validity"]["native"])
+            self.assertTrue(row["producer_validity"]["rust"])
+            self.assertTrue(row["actuals_equal"])
+            self.assertEqual(row["expectation"]["native"]["state"], "missing")
+            self.assertEqual(row["expectation"]["rust"]["state"], "not_asserted")
+            self.assertIsNone(row["comparisons"]["native_expectation"])
+            self.assertIsNone(row["comparisons"]["rust_expectation"])
+
     def test_directional_trims_are_distinct_from_trim_and_preserve_edges(self):
         rows = paired_report()["rows"]
         directional = {r["ordinal"]: r for r in rows if r["ordinal"] >= 5}

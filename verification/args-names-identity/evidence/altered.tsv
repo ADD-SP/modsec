@@ -1,0 +1,12 @@
+mixed	POST	/orchard?LyChEe=ROSE	Fig=amber
+upper-mixed-lower	POST	/orchard?LYCHEE=ROSE&LyChEe=rose&lychee=red	lychee=ROSE&LyChEe=rose&LYCHEE=red
+lower-mixed-upper	POST	/orchard?lychee=ROSE&LyChEe=rose&LYCHEE=red	LYCHEE=ROSE&LyChEe=rose&lychee=red
+mixed-upper	POST	/orchard?LyChEe=ROSE&LYCHEE=rose	LYCHEE=ROSE&LyChEe=rose
+upper-mixed	POST	/orchard?LYCHEE=ROSE&LyChEe=rose	LyChEe=ROSE&LYCHEE=rose
+equal	POST	/orchard?LyChEe=ROSE&LyChEe=rose	LyChEe=ROSE&LyChEe=rose
+query-only	POST	/orchard?LYCHEE=ROSE&LyChEe=rose	
+body-only	POST	/orchard?	LYCHEE=ROSE&LyChEe=rose
+cross-source	POST	/orchard?LYCHEE=ROSE	LyChEe=ROSE
+cross-source-reverse	POST	/orchard?LyChEe=ROSE	LYCHEE=ROSE
+values-only	POST	/orchard?Fig=LyChEe	Pear=LYCHEE
+fresh-negative	POST	/orchard?Fig=amber	Pear=gold

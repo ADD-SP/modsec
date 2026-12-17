@@ -1,0 +1,18 @@
+diff --git a/crates/modsec/src/statement.rs b/crates/modsec/src/statement.rs
+index 56da892de..51afa7c4d 100644
+--- a/crates/modsec/src/statement.rs
++++ b/crates/modsec/src/statement.rs
+@@ -146,7 +146,12 @@ peg::parser! {
+                 // This supported declaration has no operand, unlike the
+                 // ordinary multiword declarations excluded by the word rule.
+                 !("SecResponseBodyMimeTypesClear" ![_])
+-                ['a'..='z' | 'A'..='Z' | '0'..='9']+ ['\r' | '\n']*)?
++                ['a'..='z' | 'A'..='Z' | '0'..='9']+
++                // Embedded CR belongs to the ordinary word, not a new
++                // declaration. Require letters/digits on both sides; keep
++                // the existing EOF-only word and physical-ending boundary.
++                ("\r" ['a'..='z' | 'A'..='Z' | '0'..='9']+)*
++                ['\r' | '\n']*)?
+             ['\r' | '\n']*
+         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize, bool, usize, usize) =
+             start:position!() ws0() "SecRule" ws() t0:position!()

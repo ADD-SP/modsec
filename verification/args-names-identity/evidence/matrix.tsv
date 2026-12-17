@@ -1,0 +1,12 @@
+mixed	POST	/orchard?RamBuTan=ROSE	Fig=amber
+upper-mixed-lower	POST	/orchard?RAMBUTAN=ROSE&RamBuTan=rose&rambutan=red	rambutan=ROSE&RamBuTan=rose&RAMBUTAN=red
+lower-mixed-upper	POST	/orchard?rambutan=ROSE&RamBuTan=rose&RAMBUTAN=red	RAMBUTAN=ROSE&RamBuTan=rose&rambutan=red
+mixed-upper	POST	/orchard?RamBuTan=ROSE&RAMBUTAN=rose	RAMBUTAN=ROSE&RamBuTan=rose
+upper-mixed	POST	/orchard?RAMBUTAN=ROSE&RamBuTan=rose	RamBuTan=ROSE&RAMBUTAN=rose
+equal	POST	/orchard?RamBuTan=ROSE&RamBuTan=rose	RamBuTan=ROSE&RamBuTan=rose
+query-only	POST	/orchard?RAMBUTAN=ROSE&RamBuTan=rose	
+body-only	POST	/orchard?	RAMBUTAN=ROSE&RamBuTan=rose
+cross-source	POST	/orchard?RAMBUTAN=ROSE	RamBuTan=ROSE
+cross-source-reverse	POST	/orchard?RamBuTan=ROSE	RAMBUTAN=ROSE
+values-only	POST	/orchard?Fig=RamBuTan	Pear=RAMBUTAN
+fresh-negative	POST	/orchard?Fig=amber	Pear=gold

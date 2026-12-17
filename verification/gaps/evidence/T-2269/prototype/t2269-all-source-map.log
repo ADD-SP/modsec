@@ -1,0 +1,11 @@
+    Blocking waiting for file lock on build directory
+    Finished `test` profile [unoptimized] target(s) in 8.05s
+     Running unittests src/lib.rs (target/debug/build/modsec/bfd1b1873d4ceb01/out/modsec-bfd1b1873d4ceb01)
+
+running 3 tests
+test source_map::tests::component_signature_framing_preserves_raw_newline_and_other_lines ... ok
+test source_map::tests::following_embedded_cr_word_preserves_physical_spans ... ok
+test source_map::tests::terminal_open_tag_word_record_preserves_physical_spans ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 281 filtered out; finished in 0.00s
+

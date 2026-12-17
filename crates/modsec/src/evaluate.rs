@@ -1370,7 +1370,16 @@ pub(super) fn request_headers(
                                         {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
-                                            name.extend_from_slice(candidate);
+                                            // The selected value carries the source field key.
+                                            // Do not rediscover identity by comparing its value:
+                                            // distinct fields can have equal names/values, and
+                                            // transformation rounds need not equal source bytes.
+                                            name.extend_from_slice(
+                                                value
+                                                    .key
+                                                    .as_ref()
+                                                    .map_or(value.bytes.as_ref(), |key| *key),
+                                            );
                                             name
                                         }
                                         _ if !selector.contains(':')
@@ -1431,6 +1440,8 @@ pub(super) fn request_headers(
                                                 && keyed_request_context_selector
                                                     .is_none_or(|prior| selector_index > prior))
                                             || selector.eq_ignore_ascii_case("ARGS_GET")
+                                            || (selector.eq_ignore_ascii_case("ARGS_NAMES")
+                                                && !chain_member)
                                             || (bare_argument_name_collection && !chain_member)
                                             || (unkeyed_header_collection && !chain_member))
                                     {
@@ -1711,11 +1722,17 @@ pub(super) fn request_headers(
                                 successful_context = Some(context.clone());
                                 if has_target_updates {
                                     if candidate_index < original_candidate_count {
-                                        original_target_contexts.push(context);
+                                        original_target_contexts.push(context.clone());
                                     } else {
-                                        updated_target_context = Some(context);
+                                        updated_target_context = Some(context.clone());
                                     }
                                 }
+                                // Scalar TX rules with named target additions still
+                                // run ordinary TX setvar effects once per successful
+                                // target candidate. Keep each context for the action
+                                // scheduler while retaining `successful_context` as
+                                // the singular match projection.
+                                leaf_matched_contexts.push(context);
                             }
                         }
                         let yes = if matches!(operator, MethodOperator::Regex { .. }) {
@@ -1941,11 +1958,25 @@ pub(super) fn request_headers(
                             )));
                         }
                         let present = match resource_collection_key.as_deref() {
-                            Some(key) => resources.get_resource(key, member),
-                            None => collections.get_unbound_resource(member),
-                        }
-                        .map_err(StateError::from)?
-                        .is_some();
+                            Some("") => {
+                                resources
+                                    .get_resource("", member)
+                                    .map_err(StateError::from)?
+                                    .is_some()
+                                    || collections
+                                        .get_unbound_resource(member)
+                                        .map_err(StateError::from)?
+                                        .is_some()
+                            }
+                            Some(key) => resources
+                                .get_resource(key, member)
+                                .map_err(StateError::from)?
+                                .is_some(),
+                            None => collections
+                                .get_unbound_resource(member)
+                                .map_err(StateError::from)?
+                                .is_some(),
+                        };
                         usize::from(present)
                     } else if selector
                         .get(..6)
@@ -2224,10 +2255,17 @@ pub(super) fn request_headers(
                     negated,
                 } => {
                     let rhs = parameter.as_bytes().to_vec();
-                    // An omitted initcol is a distinct, persistent empty-key
-                    // resource scope. Once a transaction selects a named
-                    // bucket, however, never fall back to that scope.
+                    // A selected empty key remains observable as Some("") and
+                    // retains its typed bucket for shared-handle persistence.
+                    // Read that bucket first, then fall back to unbound values
+                    // when it has no member, as native v3.0.17 does.
                     let value = match resource_collection_key.as_deref() {
+                        Some("") => resources
+                            .get_resource("", name)
+                            .map_err(StateError::from)?
+                            .or(collections
+                                .get_unbound_resource(name)
+                                .map_err(StateError::from)?),
                         Some(key) => resources
                             .get_resource(key, name)
                             .map_err(StateError::from)?,
@@ -3039,7 +3077,13 @@ pub(super) fn request_headers(
                             RuleCondition::RequestVariables { ref selectors, .. }
                                 if selectors.len() == 2
                                     && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
-                                    && selectors.iter().any(|selector| selector.split_once(':').is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))))));
+                                    && selectors.iter().any(|selector| selector.split_once(':')
+                                        .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                                            && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
+                        ))
+                    || (!rule.multi_match
+                        && matches!(&rule.condition, RuleCondition::TxValue { updated_targets, .. }
+                            if !updated_targets.is_empty())));
             let replayable = |action: &RuleAction| matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression));
             let mut schedule = Vec::new();
             let mut action_index = 0;
@@ -3349,10 +3393,16 @@ pub(super) fn request_headers(
                             let Some(key) = resource_collection_key.as_deref() else {
                                 continue;
                             };
+                            let member = name.to_ascii_lowercase();
                             resources
                                 .bind_rule_key(key)
-                                .unset(&name.to_ascii_lowercase())
+                                .unset(&member)
                                 .map_err(StateError::from)?;
+                            if key.is_empty() {
+                                collections
+                                    .unset_unbound_resource(&member)
+                                    .map_err(StateError::from)?;
+                            }
                             continue;
                         }
                         // RESOURCE is keyed by the transaction's retained initcol
@@ -3423,8 +3473,20 @@ pub(super) fn request_headers(
                                     binding
                                         .add_numeric_operand(&member, &value)
                                         .map_err(StateError::from)?;
+                                    if key.is_empty() {
+                                        collections
+                                            .add_unbound_resource_numeric(&member, &value)
+                                            .map_err(StateError::from)?;
+                                    }
                                 } else {
-                                    binding.set(member, value).map_err(StateError::from)?;
+                                    binding
+                                        .set(member.clone(), value.clone())
+                                        .map_err(StateError::from)?;
+                                    if key.is_empty() {
+                                        collections
+                                            .set_unbound_resource(&member, value)
+                                            .map_err(StateError::from)?;
+                                    }
                                 }
                             } else {
                                 if relative {

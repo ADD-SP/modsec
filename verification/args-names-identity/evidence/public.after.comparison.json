@@ -1,0 +1,20 @@
+{
+  "native_records": 4,
+  "rust_records": 4,
+  "ordered_equal": true,
+  "differences": 0,
+  "final_differences": 0,
+  "native_final_ids": {
+    "public": [
+      224700,
+      224701
+    ]
+  },
+  "rust_final_ids": {
+    "public": [
+      224700,
+      224701
+    ]
+  },
+  "diffs": []
+}

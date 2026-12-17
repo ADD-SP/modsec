@@ -1,0 +1,2 @@
+
+SecRuleLOAD	ERR	Rules error. File: /tmp/t2259-pairs/evidence/fixtures/missing-target.conf. Line: 6. Column: 255. Invalid input:  @streq apricot" "id:83502,phase:1,pass,log,msg:'BeRrY',setvar:TX.hits=+1,setvar:TX.last=%{MATCHED_VAR_NAME},setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR_NAME},logdata:'%{TX.hits}|%{TX.last}|%{TX.trace}'"
