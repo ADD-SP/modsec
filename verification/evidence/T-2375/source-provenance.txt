@@ -1,0 +1,1 @@
+Initial clean status was empty, checked immediately after worktree creation; only later scratch example added.
