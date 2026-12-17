@@ -1733,7 +1733,7 @@ pub(super) fn request_headers(
                             .into_iter()
                             .flatten()
                             .last()
-                            .map(|context| context.clone());
+                            .cloned();
                     }
                     (yes, if yes { matched_context } else { None })
                 }
