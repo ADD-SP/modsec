@@ -2046,18 +2046,17 @@ pub(super) fn request_headers(
                             }
                         }
                     }
-                    let yes = if *negated && matches!(operator, MethodOperator::String(_)) {
+                    let yes = if !has_candidate {
+                        // Negation in a key-pattern selector applies only to
+                        // values actually selected. An empty selection is not
+                        // a synthetic empty value and cannot match.
+                        false
+                    } else if *negated && matches!(operator, MethodOperator::String(_)) {
                         // Pattern-selected TX conditions apply negation to each
                         // selected candidate before aggregating their truth: any
                         // available candidate may satisfy the negated predicate.
                         // An empty selection is not a successful match.
                         has_candidate && has_nonmatching_candidate
-                    } else if matches!(
-                        operator,
-                        MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
-                    ) && !has_candidate
-                    {
-                        false
                     } else {
                         crate::operators::negate(matched, *negated)
                     };
