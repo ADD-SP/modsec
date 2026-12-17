@@ -1502,7 +1502,7 @@ pub(super) fn request_headers(
                         leaf_query_captures.reverse();
                     } else if ordinary_query_effects
                         && matches!(condition, RuleCondition::RequestVariables { selectors, .. }
-                            if selectors.len() == 2
+                            if selectors.len() >= 2
                                 && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD")))
                     {
                         // Mixed selector effects retain selector declaration
