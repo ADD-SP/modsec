@@ -238,7 +238,7 @@ fn wildcard_and_case_variant_controls_remain_separate_from_logdata() {
         .map(|m| m.logdata.as_deref().unwrap())
         .collect();
     assert_eq!(logs.len(), 1);
-    assert!(logs[0].starts_with("RESPONSE_HEADERS:"));
+    assert_eq!(logs[0], "RESPONSE_HEADERS:X-Basket=nectarine");
     // Anchored selector value matching is independent of retained-logdata
     // selection and counts; preserve the native-positive case separately.
     assert_eq!(tx.tx_get("case").unwrap(), Some(b"matched".as_slice()));
