@@ -7547,6 +7547,57 @@ mod persistent_collection_integration_tests {
     }
 
     #[test]
+    fn resource_initcol_projects_keyed_request_header_macro() {
+        let rules = Engine.load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:900095,phase:1,initcol:resource=%{REQUEST_HEADERS:X-Bucket},pass,nolog\"\n",
+            "SecAction \"id:900096,phase:1,setvar:RESOURCE.label=pear,pass,nolog\"\n",
+        )).unwrap();
+        let repeated = [
+            Header {
+                name: b"X-Bucket",
+                value: b"fruit-a",
+            },
+            Header {
+                name: b"X-Bucket",
+                value: b"fruit-b",
+            },
+        ];
+        let mut first = rules.transaction(Request::new("GET").with_headers(&repeated));
+        first.process_request_headers().unwrap();
+        assert_eq!(first.resource_collection_key(), Some("fruit-b"));
+        let mut second = rules.transaction(Request::new("GET").with_headers(&repeated));
+        second.process_request_headers().unwrap();
+        assert_eq!(
+            second
+                .bind_resource("fruit-b")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            Some(b"pear".to_vec())
+        );
+        assert_eq!(
+            second
+                .bind_resource("fruit-a")
+                .unwrap()
+                .get("label")
+                .unwrap(),
+            None
+        );
+
+        for headers in [
+            &[][..],
+            &[Header {
+                name: b"X-Bucket",
+                value: b"",
+            }][..],
+        ] {
+            let mut tx = rules.transaction(Request::new("GET").with_headers(headers));
+            assert!(tx.process_request_headers().is_err());
+        }
+    }
+
+    #[test]
     fn matched_rule_initcol_precedes_setvar_and_following_ip_reader() {
         let rules = Engine.load(r#"SecRuleEngine On
 SecRule REQUEST_METHOD "@streq POST" "id:900030,phase:1,initcol:ip=192.0.2.30,setvar:IP.count=1,pass,nolog"

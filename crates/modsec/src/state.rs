@@ -687,19 +687,62 @@ impl TransactionState {
                 .get(..3)
                 .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
                 .map(|_| &reference[3..]);
-            if !name.is_some_and(|name| {
+            let tx_name = name.is_some_and(|name| {
                 !name.is_empty()
                     && name
                         .bytes()
                         .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
                     && !name.starts_with('-')
                     && !name.ends_with('-')
-            }) {
+            });
+            let header_name = reference
+                .strip_prefix("REQUEST_HEADERS:")
+                .or_else(|| reference.strip_prefix("REQUEST_HEADERS."))
+                .is_some_and(|label| {
+                    !label.is_empty()
+                        && label
+                            .bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+                });
+            if !tx_name && !header_name {
                 return Err(StateError::InvalidMacro(reference.to_owned()));
             }
             rest = &after[end + 1..];
         }
-        self.expand_bytes_with_request(input, None, request_method, request)
+        let mut substituted = Vec::with_capacity(input.len());
+        let mut remaining = input;
+        while let Some(start) = remaining.windows(2).position(|pair| pair == b"%{") {
+            substituted.extend_from_slice(&remaining[..start]);
+            let after = &remaining[start + 2..];
+            let end = after.iter().position(|byte| *byte == b'}').ok_or_else(|| {
+                StateError::InvalidMacro(String::from_utf8_lossy(&remaining[start..]).into_owned())
+            })?;
+            let reference = std::str::from_utf8(&after[..end])
+                .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+            let keyed_header = reference
+                .find([':', '.'])
+                .filter(|separator| reference[..*separator].eq_ignore_ascii_case("REQUEST_HEADERS"));
+            if let Some(separator) = keyed_header {
+                let label = &reference[separator + 1..];
+                let request = request.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                let mut selector = b"REQUEST_HEADERS:".to_vec();
+                selector.extend_from_slice(label.as_bytes());
+                if let Some(value) = crate::RequestVariables::try_resolve(request, &selector)
+                    .map_err(|source| StateError::VariableResolution {
+                        reference: reference.to_owned(),
+                        source: std::sync::Arc::new(source),
+                    })?
+                    .and_then(|values| values.into_iter().last())
+                {
+                    substituted.extend_from_slice(&value.bytes);
+                }
+            } else {
+                substituted.extend_from_slice(&remaining[start..start + end + 3]);
+            }
+            remaining = &after[end + 1..];
+        }
+        substituted.extend_from_slice(remaining);
+        self.expand_bytes_with_request(&substituted, None, request_method, request)
     }
 
     /// Expand a GLOBAL assignment value against the rule's selected GLOBAL
@@ -822,7 +865,7 @@ impl TransactionState {
             if reference.eq_ignore_ascii_case("ARGS_NAMES") {
                 if let Some(request) = request
                     && let Some(value) = crate::RequestVariables::resolve(request, b"ARGS_NAMES")
-                        .and_then(|values| values.into_iter().next())
+                        .and_then(|values| values.into_iter().last())
                 {
                     output.extend_from_slice(value.bytes.as_ref());
                 }
@@ -838,7 +881,7 @@ impl TransactionState {
                 if let Some(request) = request
                     && let Some(value) =
                         crate::RequestVariables::resolve(request, reference.as_bytes())
-                            .and_then(|values| values.into_iter().next())
+                            .and_then(|values| values.into_iter().last())
                 {
                     output.extend_from_slice(value.bytes.as_ref());
                 }
@@ -1039,14 +1082,14 @@ impl TransactionState {
                 } else if reference.eq_ignore_ascii_case("REQUEST_FILENAME") {
                     if let Some(value) =
                         crate::variables::RequestVariables::resolve(request, b"REQUEST_FILENAME")
-                            .and_then(|values| values.into_iter().next())
+                            .and_then(|values| values.into_iter().last())
                     {
                         output.extend_from_slice(&value.bytes);
                     }
                 } else if reference.eq_ignore_ascii_case("REQUEST_BASENAME") {
                     if let Some(value) =
                         crate::variables::RequestVariables::resolve(request, b"REQUEST_BASENAME")
-                            .and_then(|values| values.into_iter().next())
+                            .and_then(|values| values.into_iter().last())
                     {
                         output.extend_from_slice(&value.bytes);
                     }
