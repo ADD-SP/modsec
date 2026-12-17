@@ -1,0 +1,66 @@
+# A2 集成后的普通选择器效果重放
+
+本文仅为作者证据。实际依赖主线为
+`1aecb789e298e4276db34a365a5c678b9045542d`，合并检查点为
+`a744f37bd3cc292ad818b0c86b8e8436e4daead9`。冲突处理同时保留主线正向
+TX 元数据与本 PR 混合选择器最后成功候选元数据；两侧共享测试均保留。
+生产树已删除 CXX 桥；相对该主线没有新增依赖。
+
+运行 `./verification/ordinary-selector-a2/reproduce.sh`，从源码编译原版
+ModSecurity 3.0.17 公共 API 客户端。两端读取同一个物理 `rules.conf`。
+输入完整定义在 `native.cpp` 和共享测试
+`multi_match::safe_collection_order_composes_with_mixed_replay_and_later_tx_reads`。
+三个独立普通合成事务覆盖重复/不同请求头名、混合查询键与方法及缺失键、
+重复表单值、空/不匹配/缺失输入、整个 TX 与阶段 2 回读。没有使用历史制品、
+旧二进制、官方测试集输入、流量、插桩或干预接口。
+
+原始输出为 `native.out`、`native.stderr`、`rust.out`、`rust.stderr`。
+8 条有序 SEM 记录全部一致，核对规则身份、消息、logdata、次数、路径、
+最终名称、捕获及后续回读。原版 URI/请求头/请求体返回均为 1。Rust 另核对
+各后续阶段 Continue、类型化 TX 值及没有额外消息。规范化仅提取 SEM 行，
+不代表诊断措辞、偏移、审计序列化、原版全部阶段返回或所有日志元数据一致。
+不宣称完全兼容或 Safety 通过。
+
+已核实 rustc/Cargo 1.100.1、rustfmt 1.12.0-nightly
+(cb1dc3302d 2026-12-11)、pkg-config/运行时 ModSecurity 3.0.17；附录 A
+压缩包 SHA-256 为
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`。
+继承 Cargo 设置，没有覆盖编译标志。
+
+## 单列相邻差异
+
+首次夹具还对请求头名正则执行 capture，发现
+SELECTOR-A2-HEADER-CAPTURE-001：原版 TX.1 为 Basket，Rust 为 Orchard，
+但双方保留的请求头消息值/名称都是 Basket。`header-capture.conf` 与
+`header-capture.native.*`、`header-capture.rust.*` 保存输入和失败证据。
+独立已知差异回归保留原版断言，默认显式忽略，不计通过：
+
+```
+cargo test -p modsec --test chained_rules --locked header_name_capture_retains_last_native_candidate_known_gap -- --ignored --nocapture
+```
+
+全新主线 1aecb789 分离工作树仅添加该自包含测试和夹具后，也执行一个测试并
+以同样值失败，见 `header-capture.main.*`。首次误在主目录选择默认忽略测试
+的命令不算主线证据；后续命令已修正目录并真实执行。该问题未修复，不报告
+兼容。通过夹具只去掉头规则的 capture，明确断言空捕获；混合查询/表单捕获
+断言仍保留。这是新增相邻验证范围的明确边界，没有删除原有 PR 断言。
+
+## 实际交互与 §6.4 清单
+
+A2 安全 Rust 排序由 variables 的集合/头投影、求值器复数元数据、响应模式、
+斜线名称及审计头序列化共享。混合重放仍按选择器声明顺序，分别逆序每个具名
+查询/表单键的物理重复值，并保持捕获配对；不能用整个集合的 A2 次序替代。
+真正交互为保留元数据、共享 TX/捕获和后续规则；新增用例在同一事务组合头投影、
+混合重放、整个 TX 和表单。原有多键、POST+方法、名称模式、链起点及混合早期链/
+完整轮次回归均保留，包括 #7816349809 要求。不主动扩展 chain、multiMatch、
+标量 TX/ByMsg、NAMES、宿主覆盖、语法或头行为；保留主线实现。历史反例和作者
+对照证据仍只属于其原端点，不冒称新头或独立结果；本实验不重放历史输入。
+
+相对集成主线，没有新增/修改项目 unsafe 函数、方法、块、impl 或 FFI 边界。
+旧 header_bridge::ffi::header_indices、生成 CXX 边界、原生实现和解码器已从
+实际树移除，旧 CXX 阻塞仅属历史。受影响的候选重放、捕获配对、TX 写入和上述
+保留元数据消费者是安全 Rust；collection_order、variables、evaluate、state、
+fields 无 unsafe 对象。正则仍经既有 pcre2 安全接口，重放不增加转换/操作符调用
+或改变所有权契约。删除 CXX 后，作者未识别 PR 特有增量间接影响的项目 unsafe
+对象；不宣称测试、放行或修改其他 FFI。Driver 与独立审查者须对完整发布头
+复核清单，普通 QA 不能替代任何适用专职 Safety 证据。

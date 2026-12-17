@@ -1056,3 +1056,169 @@ fn scalar_uri_multi_match_starter_commits_before_open_or_closed_gate() {
         assert_eq!(tx.tx_get("path").unwrap(), Some(path.as_bytes()));
     }
 }
+
+#[test]
+fn safe_collection_order_composes_with_mixed_replay_and_later_tx_reads() {
+    // Shared physical rules with the fresh unmodified-v3.0.17 public client.
+    // This is finite ordinary pass/log QA, not a native safety test.
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/ordinary-selector-a2/rules.conf"
+        ))
+        .unwrap();
+    let headers = [
+        modsec::Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        },
+        modsec::Header {
+            name: b"Orchard",
+            value: b"Pear",
+        },
+        modsec::Header {
+            name: b"Basket",
+            value: b"Plum",
+        },
+        modsec::Header {
+            name: b"Orchard",
+            value: b"Plum",
+        },
+    ];
+    for (index, method, uri, body, header_count, expected) in [
+        (
+            0,
+            b"Pear".as_slice(),
+            b"/basket?fruit=Pear&fruit=Plum&extra=Plum".as_slice(),
+            b"fruit=Pear&fruit=Plum".as_slice(),
+            4,
+            vec![
+                (
+                    228301,
+                    "headers",
+                    "value=Basket;name=REQUEST_HEADERS_NAMES:Basket;capture=",
+                ),
+                (
+                    228302,
+                    "mixed",
+                    "n=4;path=/Plum/Pear/Pear/Plum;name=ARGS_GET:extra;cap=Plum",
+                ),
+                (
+                    228303,
+                    "whole",
+                    "value=/Plum/Pear/Pear/Plum;name=TX:path;n=4",
+                ),
+                (228304, "form", "n=3;name=REQUEST_METHOD;cap=Pear"),
+                (
+                    228305,
+                    "later",
+                    "headers=3;n=4;path=/Plum/Pear/Pear/Plum;form=3;cap=Pear",
+                ),
+            ],
+        ),
+        (
+            1,
+            b"POST".as_slice(),
+            b"/basket?fruit=Stone&extra=".as_slice(),
+            b"fruit=Stone".as_slice(),
+            4,
+            vec![
+                (
+                    228301,
+                    "headers",
+                    "value=Basket;name=REQUEST_HEADERS_NAMES:Basket;capture=",
+                ),
+                (228305, "later", "headers=3;n=;path=;form=;cap="),
+            ],
+        ),
+        (
+            2,
+            b"POST".as_slice(),
+            b"/basket".as_slice(),
+            b"".as_slice(),
+            1,
+            vec![(228305, "later", "headers=;n=;path=;form=;cap=")],
+        ),
+    ] {
+        let request = Request::with_uri(method, uri)
+            .with_headers(&headers[..header_count])
+            .with_request_body(body);
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let actual: Vec<_> = tx
+            .messages()
+            .iter()
+            .map(|m| {
+                (
+                    m.rule_id,
+                    m.message.as_deref().unwrap_or_default(),
+                    m.logdata.as_deref().unwrap_or_default(),
+                )
+            })
+            .collect();
+        for (id, message, data) in &actual {
+            println!("SEM {index}|{id}|{message}|{data}");
+        }
+        assert_eq!(actual, expected, "case {index}");
+        assert_eq!(
+            tx.tx_get("TX.n").unwrap(),
+            (index == 0).then_some(b"4".as_slice())
+        );
+        assert_eq!(
+            tx.tx_get("TX.path").unwrap(),
+            (index == 0).then_some(b"/Plum/Pear/Pear/Plum".as_slice())
+        );
+        assert_eq!(
+            tx.tx_get("TX.form").unwrap(),
+            (index == 0).then_some(b"3".as_slice())
+        );
+        assert_eq!(
+            tx.tx_get("TX.1").unwrap(),
+            match index {
+                0 => Some(b"Pear".as_slice()),
+                1 => None,
+                _ => None,
+            }
+        );
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), expected.len());
+    }
+}
+
+#[test]
+#[ignore = "SELECTOR-A2-HEADER-CAPTURE-001: adjacent header capture remains outside mixed selector scope"]
+fn header_name_capture_retains_last_native_candidate_known_gap() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/ordinary-selector-a2/header-capture.conf"
+        ))
+        .unwrap();
+    let headers = [
+        modsec::Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        },
+        modsec::Header {
+            name: b"Orchard",
+            value: b"Pear",
+        },
+        modsec::Header {
+            name: b"Basket",
+            value: b"Plum",
+        },
+        modsec::Header {
+            name: b"Orchard",
+            value: b"Plum",
+        },
+    ];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/basket?fruit=Stone&extra=")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=Stone"),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Basket".as_slice()));
+}
