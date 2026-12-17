@@ -226,7 +226,8 @@ impl Compiled {
                 {
                     return Err(SelectionError::UnsupportedFamily(family));
                 }
-                let response_header_name = family == "RESPONSE_HEADERS_NAMES";
+                let response_header_name =
+                    family == "RESPONSE_HEADERS_NAMES" || family == "RESPONSE_HEADERS";
                 Ok(Rule {
                     position,
                     family,
@@ -478,6 +479,41 @@ mod tests {
             [b"X-Note".as_slice()]
         );
         assert!(Compiled::new("RESPONSE_HEADERS:/[/").is_err());
+    }
+
+    #[test]
+    fn response_value_regex_is_caseless_by_default_with_inline_override() {
+        let headers = [
+            crate::Header {
+                name: b"X-Basket",
+                value: b"apple",
+            },
+            crate::Header {
+                name: b"x-basket",
+                value: b"pear",
+            },
+            crate::Header {
+                name: b"X-Basket-Extra",
+                value: b"plum",
+            },
+        ];
+        let request = Request::new("GET").with_response_headers(&headers);
+        let selected = Compiled::new("RESPONSE_HEADERS:/^x-basket$/")
+            .unwrap()
+            .select(&request)
+            .unwrap();
+        assert_eq!(
+            selected.iter().map(|v| v.value).collect::<Vec<_>>(),
+            [b"apple".as_slice(), b"pear"]
+        );
+        let sensitive = Compiled::new("RESPONSE_HEADERS:/(?-i)^x-basket$/")
+            .unwrap()
+            .select(&request)
+            .unwrap();
+        assert_eq!(
+            sensitive.iter().map(|v| v.value).collect::<Vec<_>>(),
+            [b"pear".as_slice()]
+        );
     }
 
     #[test]

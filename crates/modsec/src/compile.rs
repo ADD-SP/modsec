@@ -737,7 +737,7 @@ pub(super) fn compile(
                 for target in parsed {
                     let family = target.variable.to_ascii_uppercase();
                     let selector = target.selector;
-                    if family == "&RESPONSE_HEADERS" && (selector.is_some() || target.excluded) {
+                    if family == "&RESPONSE_HEADERS" && target.excluded {
                         return Err(LoadError::unsupported(
                             line,
                             "prototype supports only positive total response count",

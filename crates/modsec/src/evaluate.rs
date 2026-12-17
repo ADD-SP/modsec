@@ -1606,7 +1606,8 @@ pub(super) fn request_headers(
                             .map_err(TransactionError::Variable)?
                             .map_or(0, |values| values.len())
                     } else if selector.split_once(':').is_some_and(|(family, name)| {
-                        family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
+                        (family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
+                            || family.eq_ignore_ascii_case("RESPONSE_HEADERS"))
                             && name.starts_with('/')
                             && name.ends_with('/')
                     }) {
@@ -1622,8 +1623,9 @@ pub(super) fn request_headers(
                         // an inline PCRE option such as (?-i).
                         let (family, name) = selector.split_once(':').unwrap_or(("", ""));
                         let normalized = if family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
-                            && name.starts_with('/')
-                            && name.ends_with('/')
+                            || family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                                && name.starts_with('/')
+                                && name.ends_with('/')
                         {
                             format!("{family}:/(?i){}", &name[1..])
                         } else {
