@@ -1,0 +1,1 @@
+Screened 93 UTF-8/text source, fixture, public-discussion, allowlisted version/build and observation/report files; no binaries, cache or environment dump. Token/private-key signature scan passed. Manual collection scope: only fixed local fruit fixtures, public observations and allowlisted compiler/library/OS/paths.

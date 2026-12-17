@@ -1,0 +1,146 @@
+{
+  "before": {
+    "altered": {
+      "ordered_equal": 9,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": [
+        0,
+        4,
+        5,
+        7,
+        8,
+        9,
+        13
+      ]
+    },
+    "multimatch": {
+      "ordered_equal": 16,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": []
+    },
+    "nocapture": {
+      "ordered_equal": 16,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": []
+    },
+    "ordinary": {
+      "ordered_equal": 9,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": [
+        0,
+        4,
+        5,
+        7,
+        8,
+        9,
+        13
+      ]
+    },
+    "public": {
+      "ordered_equal": 9,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": [
+        0,
+        4,
+        5,
+        7,
+        8,
+        9,
+        13
+      ]
+    }
+  },
+  "after": {
+    "altered": {
+      "ordered_equal": 9,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": [
+        0,
+        4,
+        5,
+        7,
+        8,
+        9,
+        13
+      ]
+    },
+    "multimatch": {
+      "ordered_equal": 16,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": []
+    },
+    "nocapture": {
+      "ordered_equal": 16,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": []
+    },
+    "ordinary": {
+      "ordered_equal": 9,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": [
+        0,
+        4,
+        5,
+        7,
+        8,
+        9,
+        13
+      ]
+    },
+    "public": {
+      "ordered_equal": 9,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": [
+        0,
+        4,
+        5,
+        7,
+        8,
+        9,
+        13
+      ]
+    }
+  },
+  "after-d91": {
+    "altered": {
+      "ordered_equal": 16,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": []
+    },
+    "multimatch": {
+      "ordered_equal": 16,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": []
+    },
+    "nocapture": {
+      "ordered_equal": 16,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": []
+    },
+    "ordinary": {
+      "ordered_equal": 16,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": []
+    },
+    "public": {
+      "ordered_equal": 16,
+      "count_equal": 16,
+      "total": 16,
+      "different_indices": []
+    }
+  }
+}
