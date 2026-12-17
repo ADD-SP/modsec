@@ -1,4 +1,4 @@
-use modsec::{AuditSerialContext, AuditTextContext, AuditTimeProvenance, Engine, Request};
+use modsec::{AuditSerialContext, AuditTextContext, AuditTimeProvenance, Engine, Header, Request};
 
 fn serial_context() -> AuditSerialContext<'static> {
     AuditSerialContext {
@@ -121,7 +121,7 @@ fn native_serial_emits_selected_request_and_response_bodies() {
         .unwrap();
     assert_eq!(
         record,
-        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n---fruitbnd---Z--\n\n"
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n"
     );
     let c = b"---fruitbnd---C--\napple pear\n\n";
     let e = b"---fruitbnd---E--\nmango plum\n\n";
@@ -137,6 +137,47 @@ fn native_serial_emits_selected_request_and_response_bodies() {
         .unwrap();
     assert!(c_at < e_at);
     assert!(record.ends_with(b"---fruitbnd---Z--\n\n"));
+}
+
+#[test]
+fn native_serial_uses_processed_partial_body_prefixes() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts AZCE\n",
+            "SecRequestBodyLimit 5\nSecRequestBodyLimitAction ProcessPartial\n",
+            "SecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\n",
+            "SecResponseBodyLimit 5\nSecResponseBodyLimitAction ProcessPartial\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"apple pear")
+            .with_response_headers(&headers)
+            .with_response_body(b"mango plum")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_unique_id(b"fruit-id"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
+    let record = tx
+        .serialize_audit_serial(serial_context())
+        .unwrap()
+        .unwrap();
+    assert!(record.windows(5).any(|bytes| bytes == b"apple"));
+    assert!(record.windows(5).any(|bytes| bytes == b"mango"));
+    assert!(!record.windows(10).any(|bytes| bytes == b"apple pear"));
+    assert!(!record.windows(10).any(|bytes| bytes == b"mango plum"));
+    assert!(record.ends_with(b"mango\n\n\n---fruitbnd---Z--\n\n"));
 }
 
 #[test]

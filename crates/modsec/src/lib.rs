@@ -6182,11 +6182,34 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     }
                 }
                 AuditLogPart::C | AuditLogPart::E => {
-                    let body = if section.part == AuditLogPart::C {
+                    let host_body = if section.part == AuditLogPart::C {
                         section.request_body
                     } else {
                         section.response_body
                     };
+                    let body = host_body.map(|body| {
+                        if section.part == AuditLogPart::C {
+                            self.request_body_decision
+                                .filter(|decision| {
+                                    decision.inspection_enabled()
+                                        && decision.exceeds_limit()
+                                        && self.ruleset.request_body_policy.action
+                                            == request_body::BodyLimitAction::ProcessPartial
+                                })
+                                .map_or(body, |decision| decision.inspected_body())
+                        } else if self.ruleset.response_body_access
+                            && self.ruleset.response_body_limit > 0
+                            && body.len() > self.ruleset.response_body_limit
+                            && self.ruleset.response_body_limit_action
+                                == request_body::BodyLimitAction::ProcessPartial
+                        {
+                            self.retained_response_body()
+                                .filter(|retained| retained.len() < body.len())
+                                .unwrap_or(body)
+                        } else {
+                            body
+                        }
+                    });
                     let Some(body) = body else { continue };
                     if body.is_empty() {
                         continue;
@@ -6223,6 +6246,27 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .rev()
             .find(|section| section.part != AuditLogPart::Z)
             .is_some_and(|section| section.part == AuditLogPart::B)
+        {
+            bytes.push(b'\n');
+        }
+        if facts
+            .sections
+            .iter()
+            .rev()
+            .find(|section| {
+                matches!(
+                    section.part,
+                    AuditLogPart::B | AuditLogPart::C | AuditLogPart::E | AuditLogPart::F
+                )
+            })
+            .is_some_and(|section| {
+                matches!(section.part, AuditLogPart::C | AuditLogPart::E)
+                    && if section.part == AuditLogPart::C {
+                        section.request_body.is_some_and(|body| !body.is_empty())
+                    } else {
+                        section.response_body.is_some_and(|body| !body.is_empty())
+                    }
+            })
         {
             bytes.push(b'\n');
         }
