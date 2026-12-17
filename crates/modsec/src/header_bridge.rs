@@ -27,16 +27,20 @@ pub(crate) mod ffi {
 
 /// Decode an owned bridge result, keeping a valid empty projection distinct
 /// from unavailable native projection. The boundary validates result length
-/// and each physical index before consumers use it.
+/// and the uniqueness of each physical index before consumers use it.
 pub(crate) fn decode_order(result: ffi::HeaderOrder, count: usize) -> Option<Vec<usize>> {
     if result.status != ffi::HeaderOrderStatus::Ready || result.indices.len() != count {
         return None;
     }
-    result
-        .indices
-        .iter()
-        .all(|index| *index < count)
-        .then_some(result.indices)
+    let mut seen = vec![false; count];
+    for &index in &result.indices {
+        let slot = seen.get_mut(index)?;
+        if *slot {
+            return None;
+        }
+        *slot = true;
+    }
+    Some(result.indices)
 }
 
 #[cfg(test)]
