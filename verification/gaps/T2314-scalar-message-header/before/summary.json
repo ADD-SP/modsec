@@ -1,0 +1,10 @@
+{
+  "configs": 8,
+  "native_accepted": 8,
+  "rust_accepted": 4,
+  "load_differences": 4,
+  "paired_snapshots_equal": 220,
+  "paired_snapshots_different": 0,
+  "assertions": 708,
+  "assertions_failed": 0
+}
