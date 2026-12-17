@@ -4520,6 +4520,19 @@ impl Engine {
             // physical EOF. On the terminal apostrophe-free path, suffix log
             // actions and later defaults are operand text, not declarations.
             // Keep the existing quoted/nonterminal paths unchanged.
+            if let Some(start) = action_list::bare_numeric_operand(&actions) {
+                let offset = parsed.actions_span.start + 1 + start;
+                let suffix = logical
+                    .map_span(offset..offset, &source_map)
+                    .ok()
+                    .and_then(|range| source.get(range.start.byte..));
+                if suffix.is_some_and(action_list::numeric_apostrophe_boundary) {
+                    return Err(LoadError::new(
+                        line,
+                        "unexpected apostrophe after an unquoted numeric metadata operand",
+                    ));
+                }
+            }
             let numeric_tail = action_list::terminal_numeric_end(&actions).filter(|end| {
                 let offset = parsed.actions_span.start + 1 + end;
                 logical

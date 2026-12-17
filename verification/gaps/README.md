@@ -59,3 +59,6 @@ engine behavior from verification-adapter faults.
 - [TX-ASSIGNMENT-ESCAPED-EQUALS-001](TX-ASSIGNMENT-ESCAPED-EQUALS-001.md) — ordinary interior-literal escaped equals repaired; leading escaped RHS remains open. Separate from unescaped-equals rejection. / 普通内部字面文本的转义等号已修复；起始转义 RHS 仍开放，区别于未转义等号拒绝。
 - [SECRULE-LOGDATA-INNER-QUOTE-001](SECRULE-LOGDATA-INNER-QUOTE-001/README.md) — ordinary SecRule single-quoted logdata retains inner double-quoted text; generated grammar correction and bounded paired fruit fixture, independent verification pending.
 - [SCALAR-STANDALONE-MULTIMATCH-001](SCALAR-STANDALONE-MULTIMATCH-001.md) — standalone positive scalar URI successful round actions/captures/messages; local correction and permanent ordinary fruit controls, independent integrated confirmation pending.
+
+- [T2525-001](T2525-001.json) — bare numeric metadata consumes physical source before a later quoted message; bounded admission repair, independent integrated verification pending.
+- [T2525-002](T2525-002.json) — quoted-first/bare-second numeric metadata still loses the latter field in Rust; existing projection difference, open.

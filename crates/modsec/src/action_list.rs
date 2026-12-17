@@ -86,6 +86,18 @@ peg::parser! {
             !['\'' | '"'] (!['\'' | '"' | ','] [_])+ end:position!()
             (!"'" [_])* ![_] { end }
 
+        // The same longest-match token can cross logical lines. Its first
+        // unescaped apostrophe is not a new action opening quote: scanning
+        // resumes there in the action state and ordinary quoted text rejects.
+        // Return the operand start so the loader can inspect the physical
+        // document rather than only this logical action list.
+        pub rule bare_numeric_operand() -> usize =
+            (!bare_numeric_start() item() ",")* ws() numeric_metadata_name() ":"
+            !['\'' | '"'] start:position!() [_]* { start }
+
+        rule numeric_free_text() = (!"\\" [_] "\\" "'" / !['\\' | '\''] [_])+
+        pub rule numeric_apostrophe_boundary() = numeric_free_text() "'" [_]*
+
         // Diagnostic-only recovery: consume complete entries, then identify
         // the name before a value separator at the first incomplete entry.
         // This does not admit any additional action syntax.
@@ -133,6 +145,16 @@ pub(crate) fn assignment_equals_are_escaped(value: &str) -> bool {
 /// belong to the native apostrophe-free terminal token, not subsequent actions.
 pub(crate) fn terminal_numeric_end(source: &str) -> Option<usize> {
     actions::terminal_numeric_end(source).ok()
+}
+
+/// Start of the first unquoted numeric operand after complete action entries.
+pub(crate) fn bare_numeric_operand(source: &str) -> Option<usize> {
+    actions::bare_numeric_operand(source).ok()
+}
+
+/// Whether the released free-text token stops at an apostrophe before EOF.
+pub(crate) fn numeric_apostrophe_boundary(source: &str) -> bool {
+    actions::numeric_apostrophe_boundary(source).is_ok()
 }
 
 /// Parse ordered, repeated actions. Commas delimit actions, including in setvar.
@@ -435,5 +457,38 @@ mod terminal_numeric_tests {
         ] {
             assert_eq!(terminal_numeric_end(source), None, "{source}");
         }
+    }
+}
+
+#[cfg(test)]
+mod numeric_boundary_tests {
+    use super::{bare_numeric_operand, numeric_apostrophe_boundary};
+
+    #[test]
+    fn generated_prefix_selects_first_bare_operand_not_quoted_labels() {
+        for source in [
+            "id:2,accuracy:7",
+            "id:2,msg:'apple',maturity:3",
+            "id:2,accuracy:'7',maturity:3",
+        ] {
+            let start = bare_numeric_operand(source).unwrap();
+            assert!(matches!(&source[start..], "7" | "3"));
+        }
+        for source in [
+            "id:2,accuracy:'7'",
+            "id:2,msg:'accuracy:7'",
+            "id:2,maturity:'3',accuracy:'7'",
+        ] {
+            assert_eq!(bare_numeric_operand(source), None);
+        }
+    }
+
+    #[test]
+    fn numeric_boundary_is_the_physical_apostrophe_not_double_quote_or_comma() {
+        assert!(numeric_apostrophe_boundary(
+            "7\"\nSecRule REQUEST_METHOD \"@streq HEAD\" \"id:3,msg:'peach'\"\n"
+        ));
+        assert!(numeric_apostrophe_boundary("3,msg:'green pear'"));
+        assert!(!numeric_apostrophe_boundary("7,nolog\"\n"));
     }
 }
