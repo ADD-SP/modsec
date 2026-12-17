@@ -33,6 +33,35 @@ fn selected_h_exposes_occurrence_aligned_original_logdata_bytes() {
 }
 
 #[test]
+fn selected_h_projects_occurrence_phase_and_original_message_and_tag_bytes() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7340,phase:1,pass,log,msg:'fruit',tag:'pear',tag:'pear'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let record = tx.finalized_audit_record().unwrap();
+    let h = record
+        .sections
+        .iter()
+        .find(|s| s.part == AuditLogPart::H)
+        .unwrap();
+    assert_eq!(h.messages.unwrap().len(), 1);
+    assert_eq!(h.message_contexts.unwrap()[0].phase, 1);
+    assert_eq!(
+        h.message_text_bytes.unwrap()[0].as_deref(),
+        Some(b"fruit".as_slice())
+    );
+    assert_eq!(
+        h.message_tag_bytes.unwrap()[0].as_deref(),
+        Some(&[b"pear".to_vec(), b"pear".to_vec()][..])
+    );
+    assert_eq!(tx.message_text_bytes(0), Some(b"fruit".as_slice()));
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit"));
+}
+
+#[test]
 fn selected_h_keeps_nonempty_utf8_logdata_bytes_in_sync_with_transaction() {
     let rules = Engine
         .load(concat!(

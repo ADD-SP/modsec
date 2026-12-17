@@ -1599,6 +1599,15 @@ pub struct AuditLogSection<'a> {
     /// empty data. Present only for selected H; borrow each value as bytes via
     /// [`Option::as_deref`]. No text conversion is performed here.
     pub message_logdata_bytes: Option<&'a [Option<Vec<u8>>]>,
+    /// Occurrence attribution parallel to `messages`, including each rule's phase.
+    /// Present only when H is selected; empty when H is selected with no messages.
+    pub message_contexts: Option<&'a [RuleMessageContext]>,
+    /// Original expanded message bytes parallel to `messages`; `None` entries
+    /// preserve unavailable values, while `Some(&[])` is an available empty value.
+    pub message_text_bytes: Option<&'a [Option<Vec<u8>>]>,
+    /// Original expanded tag bytes parallel to `messages`, preserving tag order
+    /// and duplicate occurrences. `None` entries remain unavailable.
+    pub message_tag_bytes: Option<&'a [Option<Vec<Vec<u8>>>]>,
     /// Effective ordered producer component values in selected section H.
     /// This is source-configured metadata, not an inferred engine/connector identity.
     pub producer_components: Option<&'a [String]>,
@@ -5719,6 +5728,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     messages: (part == AuditLogPart::H).then_some(self.retained_messages()),
                     message_logdata_bytes: (part == AuditLogPart::H)
                         .then_some(self.state.ordinary_logdata.as_slice()),
+                    message_contexts: (part == AuditLogPart::H)
+                        .then_some(self.message_contexts.as_slice()),
+                    message_text_bytes: (part == AuditLogPart::H)
+                        .then_some(self.message_text_bytes.as_slice()),
+                    message_tag_bytes: (part == AuditLogPart::H)
+                        .then_some(self.message_tag_bytes.as_slice()),
                     producer_components: (part == AuditLogPart::H)
                         .then_some(self.ruleset.component_signatures.as_slice()),
                 })
@@ -5732,7 +5747,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// has finalized an eligible decision. Only selected, currently supported
     /// sections are present; unsupported sections are omitted, not fabricated.
     /// This does not serialize bytes or change audit routing. All fact data is
-    /// borrowed from this transaction.
+    /// borrowed from this transaction. Selected H exposes occurrence-aligned
+    /// phase context and original expanded message/logdata/tag bytes; unavailable
+    /// values remain distinct from available empty bytes, and repeated tags stay ordered.
     ///
     /// ```
     /// let rules = modsec::Engine
