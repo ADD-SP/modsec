@@ -1,0 +1,5 @@
+SecRuleEngine On
+SecRule ARGS:pot "@contains seed" "id:261611,phase:1,pass,MODE,msg:producer,logdata:'%{MATCHED_VAR_NAME}',setvar:TX.label=%{MATCHED_VAR_NAME}"
+SecRule TX:label "@streq ARGS:PoT" "id:261612,phase:1,pass,log,msg:physical,logdata:'%{TX.label}'"
+SecRule TX:label "@streq ARGS:pot" "id:261613,phase:1,pass,log,msg:selector,logdata:'%{TX.label}'"
+SecAction "id:261614,phase:1,pass,log,msg:readback,logdata:'%{TX.label}'"
