@@ -119,6 +119,42 @@ fn level_five_retains_existing_phase_events_without_inventing_outcomes() {
 }
 
 #[test]
+fn level_five_reports_only_the_effective_disabled_audit_engine_once_per_transaction() {
+    let directory = temp_path("level-five-audit");
+    fs::create_dir(&directory).unwrap();
+    let path = directory.join("debug.log");
+    let rules = Engine
+        .load(&format!(
+            "SecDebugLogLevel 5\nSecDebugLog {}\nSecRuleEngine On\n",
+            path.display()
+        ))
+        .unwrap();
+    let mut transaction = rules.transaction(Request::new("GET"));
+    transaction.process_request_headers().unwrap();
+    transaction.process_logging().unwrap();
+    transaction.process_logging().unwrap();
+    let output = fs::read_to_string(&path).unwrap();
+    assert_eq!(output.matches("Audit log engine was not set.").count(), 1);
+
+    let enabled_path = directory.join("enabled.log");
+    let enabled = Engine
+        .load(&format!(
+            "SecDebugLogLevel 5\nSecDebugLog {}\nSecAuditEngine On\nSecRuleEngine On\n",
+            enabled_path.display()
+        ))
+        .unwrap();
+    let mut transaction = enabled.transaction(Request::new("GET"));
+    transaction.process_request_headers().unwrap();
+    transaction.process_logging().unwrap();
+    assert!(
+        !fs::read_to_string(&enabled_path)
+            .unwrap()
+            .contains("Audit log engine was not set.")
+    );
+    fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
 fn level_four_writes_measured_phase_events_for_matching_and_nonmatching_transactions() {
     let directory = temp_path("debug-level-four");
     fs::create_dir(&directory).unwrap();

@@ -1718,7 +1718,19 @@ impl RuleSet {
     }
 
     /// Returns the accepted effective `SecDebugLogLevel` (default `0`).
-    /// This is immutable load-time metadata; reading it performs no I/O.
+    ///
+    /// This implementation currently accepts levels `0`, `4`, and `5` only.
+    /// Level zero suppresses ordinary debug records; level four records the
+    /// supported phase and rule/message-retention events; level five adds the
+    /// transaction's disabled-audit-engine diagnostic when its effective audit
+    /// engine mode is `Off`. Other values are rejected rather than silently
+    /// treated as supported. This is immutable load-time metadata; reading it
+    /// performs no I/O.
+    ///
+    /// ```
+    /// let rules = modsec::Engine::default().load("SecDebugLogLevel 0").unwrap();
+    /// assert_eq!(rules.debug_log_level(), 0);
+    /// ```
     pub fn debug_log_level(&self) -> u8 {
         self.debug_log_level
     }
@@ -1959,6 +1971,7 @@ impl RuleSet {
             response_body_submitted: false,
             response_body_submission_selected: false,
             logging_processed: false,
+            debug_audit_engine_notice_written: false,
             logging_call_count: 0,
             processing_failed: false,
             ip_collection_key: None,
@@ -4262,6 +4275,7 @@ pub struct Transaction<'s, 'r> {
     response_body_submitted: bool,
     response_body_submission_selected: bool,
     logging_processed: bool,
+    debug_audit_engine_notice_written: bool,
     logging_call_count: u64,
     processing_failed: bool,
     ip_collection_key: Option<String>,
@@ -6709,6 +6723,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .response_body_snapshot
             .map_or(self.request, |body| self.request.with_response_body(body));
         let outcome = self.process_phase_once_with_request(5, request)?;
+        if self.ruleset.debug_log_level >= 5
+            && !self.debug_audit_engine_notice_written
+            && self.audit_override.unwrap_or(self.ruleset.audit_engine) == AuditEngineMode::Off
+        {
+            self.write_debug_event("Audit log engine was not set.")?;
+            self.debug_audit_engine_notice_written = true;
+        }
         self.audit_decision = Some(
             match self.audit_override.unwrap_or(self.ruleset.audit_engine) {
                 AuditEngineMode::Off => false,
