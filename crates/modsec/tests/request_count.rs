@@ -78,6 +78,52 @@ fn mixed_case_query_pattern_count_and_value_selection_preserve_source_names() {
     );
 }
 
+#[test]
+fn get_name_pattern_count_and_values_follow_original_name_candidates() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &ARGS_GET_NAMES:/^hamper$/ \"@eq 2\" \"id:220121,phase:1,pass,log,msg:'name-count',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.count=%{MATCHED_VAR}\"\n",
+            "SecRule ARGS_GET_NAMES:/^hamper$/ \"@streq HaMpEr\" \"id:220122,phase:1,pass,log,msg:'name-value',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.name=%{MATCHED_VAR}\"\n",
+            "SecRule TX:count \"@streq 2\" \"id:220123,phase:1,pass,log,msg:'later-count'\"\n",
+            "SecRule TX:name \"@streq HaMpEr\" \"id:220124,phase:1,pass,log,msg:'later-name'\"\n",
+            "SecRule &ARGS_GET_NAMES:/^(?-i)hamper$/ \"@eq 1\" \"id:220125,phase:1,pass,log,msg:'inline-reset'\"\n",
+        ))
+        .expect("ARGS_GET_NAMES pattern rules load");
+    let args = [
+        Argument {
+            name: b"HaMpEr",
+            value: b"pear",
+        },
+        Argument {
+            name: b"hamper",
+            value: b"plum",
+        },
+        Argument {
+            name: b"other",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(
+        messages
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [220121, 220122, 220123, 220124, 220125]
+    );
+    assert_eq!(
+        messages[0].logdata.as_deref(),
+        Some("2;ARGS_GET_NAMES:regex(^hamper$)")
+    );
+    assert_eq!(
+        messages[1].logdata.as_deref(),
+        Some("HaMpEr;ARGS_GET_NAMES:HaMpEr")
+    );
+}
+
 const NAMED_EXCLUSION_RULES: &str =
     include_str!("../../../verification/gaps/evidence/T-1622-raw-count/rules.conf");
 const NAMED_EXCLUSION_REQUESTS: &str =

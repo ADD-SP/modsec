@@ -1108,6 +1108,21 @@ pub(super) fn request_headers(
                                 })
                                 .transpose()?
                                 .map(|value| vec![value])
+                        } else if selector.split_once(':').is_some_and(|(family, name)| {
+                            family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                && name.starts_with('/')
+                                && name.ends_with('/')
+                        }) {
+                            selected.as_ref().map(|items| {
+                                items
+                                    .iter()
+                                    .filter(|item| item.position == selector_index)
+                                    .map(|item| crate::variables::Value {
+                                        key: Some(item.name),
+                                        bytes: std::borrow::Cow::Borrowed(item.value),
+                                    })
+                                    .collect()
+                            })
                         } else {
                             crate::RequestVariables::resolve_with_web_app_id(
                                 request,
@@ -1317,6 +1332,8 @@ pub(super) fn request_headers(
                                                         || family.eq_ignore_ascii_case(
                                                             "RESPONSE_HEADERS",
                                                         )
+                                                        || family
+                                                            .eq_ignore_ascii_case("ARGS_GET_NAMES")
                                                         || family.eq_ignore_ascii_case(
                                                             "REQUEST_HEADERS_NAMES",
                                                         )

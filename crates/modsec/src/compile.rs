@@ -2686,6 +2686,7 @@ pub(super) fn compile(
                             "RESPONSE_HEADERS"
                                 | "RESPONSE_HEADERS_NAMES"
                                 | "ARGS_GET"
+                                | "ARGS_GET_NAMES"
                                 | "ARGS_POST"
                         ) {
                             target.selector.is_some_and(|selector| {
