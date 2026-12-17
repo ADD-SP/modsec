@@ -1,0 +1,44 @@
+--- native
++++ rust
+@@ -1,15 +1,15 @@
+ OBS 0 body 224451 exact-capture 
+ OBS 0 body 224452 count-after-capture 
+-OBS 0 body 224453 different-rule-witness seed-LYCHEE-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
++OBS 0 body 224453 different-rule-witness seed-LYCHEE-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)
+ OBS 0 body 224462 empty-member ARGS_POST:basket_blue
+ OBS 0 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+-OBS 0 logging 224464 later seed-LYCHEE-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
++OBS 0 logging 224464 later seed-LYCHEE-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)
+ OBS 1 body 224451 exact-capture 
+ OBS 1 body 224452 count-after-capture 
+-OBS 1 body 224453 different-rule-witness seed-PLUM-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)
++OBS 1 body 224453 different-rule-witness seed-PLUM-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+ OBS 1 body 224462 empty-member ARGS_POST:basket_blue
+ OBS 1 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+-OBS 1 logging 224464 later seed-PLUM-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)
++OBS 1 logging 224464 later seed-PLUM-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+ OBS 2 body 224451 exact-capture 
+ OBS 2 body 224452 count-after-capture 
+ OBS 2 body 224453 different-rule-witness seed-PLUM-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+@@ -17,9 +17,9 @@
+ OBS 2 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+ OBS 2 logging 224464 later seed-PLUM-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+ OBS 3 body 224451 exact-capture 
+-OBS 3 body 224453 different-rule-witness seed-LYCHEE-PLUM|PLUM|PLUM||
++OBS 3 body 224453 different-rule-witness seed-LYCHEE-LYCHEE|LYCHEE|LYCHEE||
+ OBS 3 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+-OBS 3 logging 224464 later seed-LYCHEE-PLUM|PLUM|PLUM||
++OBS 3 logging 224464 later seed-LYCHEE-LYCHEE|LYCHEE|LYCHEE||
+ OBS 4 body 224451 exact-capture 
+ OBS 4 body 224453 different-rule-witness seed-PLUM|PLUM|PLUM||
+ OBS 4 body 224461 single 
+@@ -47,7 +47,7 @@
+ OBS 9 logging 224464 later seed||||
+ OBS 10 body 224451 exact-capture 
+ OBS 10 body 224452 count-after-capture 
+-OBS 10 body 224453 different-rule-witness seed-LYCHEE-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
++OBS 10 body 224453 different-rule-witness seed-LYCHEE-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)
+ OBS 10 body 224462 empty-member ARGS_POST:basket_blue
+ OBS 10 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+-OBS 10 logging 224464 later seed-LYCHEE-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
++OBS 10 logging 224464 later seed-LYCHEE-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)

@@ -325,7 +325,7 @@ fn same_keyed_query_contexts(contexts: &[(Vec<u8>, Vec<u8>)]) -> bool {
             return false;
         };
         matched_name.split_once(':').is_some_and(|(family, key)| {
-            family.eq_ignore_ascii_case("ARGS_GET")
+            (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                 && !key.is_empty()
                 && !key.starts_with('/')
                 && !key.ends_with('/')
@@ -443,6 +443,7 @@ pub(super) fn request_headers(
         let mut has_target_updates = false;
         let mut query_round_captures = Vec::new();
         let mut ordinary_query_capture_replay = false;
+        let mut ordinary_post_capture_replay = false;
         for (
             member_position,
             (condition, member_transformations, member_multi_match, member_actions),
@@ -485,7 +486,7 @@ pub(super) fn request_headers(
                         && (!*negated || matches!(operator, MethodOperator::String(_)))
                         && !matches!(operator, MethodOperator::Regex { negated: true, .. })
                         && selectors.iter().all(|selector| selector.split_once(':')
-                            .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                            .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
             // Ordinary keyed query rules, optionally unioned with the scalar
             // request method, execute TX writes once per successful candidate
@@ -497,7 +498,7 @@ pub(super) fn request_headers(
                     RuleCondition::RequestVariables { selectors, operator, negated, .. }
                     if (selectors.len() == 1
                         && selectors.iter().all(|selector| selector.split_once(':')
-                            .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                            .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
                         || (selectors.len() == 2
                             && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
@@ -507,6 +508,12 @@ pub(super) fn request_headers(
                         && (!*negated || matches!(operator, MethodOperator::String(_))))
                 );
             ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
+            ordinary_post_capture_replay |= ordinary_query_effects
+                && member_capture
+                && matches!(condition,
+                    RuleCondition::RequestVariables { selectors, .. }
+                    if selectors.iter().any(|selector| selector.split_once(':')
+                        .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_POST") && !key.is_empty())));
             let query_candidate_effects = query_chain_effects || ordinary_query_effects;
             let mut query_effects = Vec::new();
             let (leaf_matches, leaf_matched) = match condition {
@@ -631,9 +638,7 @@ pub(super) fn request_headers(
                                             candidate,
                                         )?;
                                         let yes = found.is_some();
-                                        if member_capture
-                                            && yes
-                                            && (chain_member || captures.is_none())
+                                        if member_capture && yes && (chain_member || captures.is_none())
                                         {
                                             captures = found;
                                             capture_subject = Some(candidate.to_vec());
@@ -1256,7 +1261,7 @@ pub(super) fn request_headers(
                                                                 || selector
                                                                     .split_once(':')
                                                                     .is_some_and(|(family, key)| {
-                                                                        family.eq_ignore_ascii_case("ARGS_GET")
+                                                                        (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                                                             && !key.is_empty()
                                                                     })
                                                         })))
@@ -2296,7 +2301,7 @@ pub(super) fn request_headers(
                 if let Some((value, name)) = &leaf_matched {
                     state.set_matched(value.clone(), name.clone());
                 }
-                if query_candidate_effects {
+                if query_candidate_effects && !ordinary_post_capture_replay {
                     // Execute each candidate's TX action list before visiting the child.
                     // Candidate-major order matters when later actions consume earlier TX writes.
                     for (value, name, candidate_captures, subject) in query_effects.iter().rev() {
@@ -2384,7 +2389,10 @@ pub(super) fn request_headers(
                     let crate::RuleAction::SetVar { expression } = action else {
                         continue;
                     };
-                    if query_candidate_effects && is_ordinary_tx_setvar(expression) {
+                    if query_candidate_effects
+                        && !ordinary_post_capture_replay
+                        && is_ordinary_tx_setvar(expression)
+                    {
                         continue;
                     }
                     // Chain-member collection writes are observable before the
@@ -2963,6 +2971,7 @@ pub(super) fn request_headers(
             let replay_query = !is_chain
                 && matched_values.len() > 1
                 && (replay_count
+                    || ordinary_post_capture_replay
                     || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. } if selectors.iter().any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS")))
                     || matches!(rule.condition,
                         RuleCondition::RequestVariables { ref selectors, .. }

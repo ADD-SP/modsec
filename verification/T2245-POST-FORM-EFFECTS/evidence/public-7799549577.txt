@@ -1,0 +1,211 @@
+## Independent FAST integration comparison of #1068 — concrete source-built results
+
+**Measured main:** `97d79af089fa42d1e344d85abd71216dbb1f31bf`, verified with `git rev-parse HEAD` in BOTH actual product scratch checkouts. **PR subject:** merged #1068, published head `6e1b208102dc000a75e4512072e9da77ef778df2` (not relabeled as the measured main). No product changes, intervention calls, instrumentation, traffic, security corpus or pre-existing archived executable/script execution.
+
+**Conclusion:** the bounded positive slash-delimited **count** increment conforms in the new query and form cases, including observable count names and later TX readback. Ordinary pattern-value metadata/capture and target-update combinations still differ. These are observable residuals, not a claim that #1068 regressed them: I also built its immediate main parent `744339cd8fa68411fada54b3e7f713096baa0a3f` and reproduced the same non-count residuals there. This is not final acceptance, proof of conformance, or a merge review.
+
+### Method and provenance
+
+I first located the new grouped test `positive_argument_name_pattern_count_tracks_selected_members` in `crates/modsec/tests/request_count.rs` and the checked-in native source at `verification/gaps/T2201-ARGS-QUERY-COUNT-PATTERN/native.cpp`. I then wrote and compiled the independent clients below, with different fruit labels, keys, rule IDs and new transactions rather than counting the author's tests as independent evidence.
+
+All configurations use **one shared physical `.conf` file** read by BOTH programs; both read the same ordered TSV. The runner records absolute paths, inode numbers and SHA-256 before/after each pair and asserts unchanged identity. No engine-specific configuration or rule regeneration occurs between the paired clients. Each ruleset is loaded once and reused for its ordered fresh transactions. The historical subset is a fresh reconstruction from public #1040 comment **7797524719**, not a claim of historical inode continuity. The original public comment is retained separately. New sources and final fixtures, not generic archived executables, were compiled/executed.
+
+Inputs are ASCII byte-identical local synthetic requests: method and URI from TSV, HTTP/1.1, `Host: fruit.invalid`, `Content-Type: application/x-www-form-urlencoded`, decimal actual `Content-Length`, loopback connection 127.0.0.1:15321 → 127.0.0.1:8080. Query requests have empty body, form requests have TSV body. Ordered public stages are connection, URI/request construction, request headers, request body. Native `processURI` is correctly `(uri, method, "1.1")`; known-answer method and URI rules actually log on both engines. Rust attaches borrowed body with Request construction; native appends it before body processing. Neither client supplies response headers/body or invokes response/logging phases. No persistence bindings or state are supplied. Public messages are observed after each stage via Rust `tx.messages()` and native `m_rulesMessages` from installed `rule_message.h`.
+
+Routine and independent `clean=true` source builds both ran **22 configurations, 123 transactions per engine**; **44/44 complete ordered OBS files** agree across the two environments. Every process/load succeeded. Normalization retains transaction ordinal, stage, rule ID, message, logdata and emission order exactly; only native/Rust prose/timestamps/random identifiers are not equated. Full raw message debug/log records and phase returns are retained. Native phase integers alone are NOT called outcomes. No intervention/status was measured or inferred.
+
+I verified prior integration endpoints `436330bddddcc8e51d81e1ab00a3e4b8f81ba377` (#1040 comparison), `94ad2be147ed42222551de1524822379c449952c` (#1067 comparison), and `744339cd8fa68411fada54b3e7f713096baa0a3f` (#1047/#1059 cumulative) are ancestors of this main. The last parent-to-main connected production delta is the 38-line count selection/name change in `evaluate.rs` plus its 35-line grouped test. Relevant earlier compile/evaluation deltas and ancestry receipts are retained in `baselines.txt`. Earlier comparison results are not relabeled as new-head runs. I newly rebuilt/re-executed all 22 paired configurations at 744339 as well; only the five count-bearing Rust streams changed at 97d79, and every native stream remained identical.
+
+### Observations (whole ordered streams, not a universal pass rate)
+
+**9/22 main configuration streams agree**, versus 5/22 at the immediate parent. The remaining 13 streams differ as preserved in per-fixture diffs.
+
+- **`query_count`, `form_count`: 29/29 ordered rows each, fully equal.** New transaction 0 is `crate_red=APRICOT&crate_red=&crate_gold=GUAVA&other=PEACH`. Both log rule 223410 `count-three 3|ARGS_GET:regex(^crate_)` (form: `ARGS_POST`), then 223411 readback of the same count/name; 223412 literal count `2|ARGS_GET:crate_red`; 223413 whole count `4|ARGS_GET`; 223415 miss count `0|ARGS_GET:regex(^absent_)`. Empty value and duplicate physical occurrence count. Rule 223414 wrong-nine never emits in either. Unrelated-only transaction 1 has method/URI controls plus miss-zero, without stale count/readback. Lower cardinality, different matching key, repeated positive transaction, and three same-key occurrences (one empty) are retained. At parent 744339 each count fixture differs (native 29 rows, Rust 23), including incorrect zero-match selection and count names. Current count names are measured native `regex(...)`, not merely slash syntax inferred from internals.
+- **`historical_count`: 7/7 equal now**; at 744339 native 7 versus Rust 2. Original public IDs 219330/219331 and six ordered QUINCE/DAMSON queries reconstructed exactly apart from added common HTTP headers and explicit empty-body TSV field. The five public patterned count-two matches now appear; literal duplicate-count control remains. Public pattern-chain/literal/miss reconstructions also agree (6, 6, 0 rows respectively), with the public NECTARINE/MANGO/NECTARINE ordered method sequence.
+- **`query_capture_then_count`: 14/14 equal**, versus native 14/Rust 11 at parent. A separate literal repeated-member capture rule 223451 first updates `TX.labels` using `%{TX.1}`; then uncaptured pattern count 223452 records count/name; rule 223453 reads labels, TX.0/TX.1 and count/name together. New transaction 5 has `crate_red=APRICOT&crate_red=&crate_red=GUAVA&other=PEACH`; both witness `seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_GET:regex(^crate_)`. This independently exercises #1059 behavior through different rules, not a broad pattern-capture parity claim.
+- **Ordinary uncaptured pattern query AND form are supported/load/execute, but metadata differs.** In `query_ordinary` transaction 0 native rule 223421 reports `GUAVA|ARGS_GET:crate_gold`, Rust `APRICOT|ARGS_GET:/^crate_/`. Both later witness `2|seed-APRICOT-GUAVA|`. Even single successful member transaction 2 exposes native concrete `crate_red` versus Rust slash-pattern name. Form has analogous `ARGS_POST` results. Thus correct effects/counts do not establish complete ordinary-message parity. These same residuals occur at parent 744339.
+- **Pattern capture remains distinct from literal #1059 scope.** `query_capture` transaction 0 later witness is native `2|seed-APRICOT-GUAVA|GUAVA`, Rust `2|seed-APRICOT-GUAVA|APRICOT`; form analogous. In `query_different_captures`, a different, second pattern rule captures GUAVA after exact-key replay: TX.0/TX.1 agree but the saved name remains concrete native `ARGS_GET:crate_gold` versus Rust `ARGS_GET:/^crate_gold$/`. These are public later-rule observations, not conclusions about unconnected internal traversal.
+- **ById versus ByMsg is discriminating.** `query_byid` preserves both selected pattern effects (labels/hit count equal) but retains the ordinary pattern metadata residual. `query_updated` with only `SecRuleUpdateTargetByMsg "fruit-member" "ARGS_GET:other"` appended suppresses the original pattern candidate in Rust: transaction 0 witness native `2|seed-APRICOT-GUAVA|`, Rust `0|seed|`; added-only transaction 1 agrees `1|seed-APRICOT|`. Form reproduces the same ByMsg loss. Removing the update is the ordinary fixture; changing original selector to literal yields equal query literalupdated (24/24). This extends, rather than newly claims discovery of, the prior public ByMsg residual in #7797524719. It is not falsely attributed to #1067's explicitly ById-only repair.
+- **New form literal/replay boundary:** query literal agrees 23/23 and query literalupdated agrees 24/24. Form literal agrees until new repeated-success transaction 5: native later `2|seed-GUAVA-APRICOT|`, Rust `2|seed-APRICOT-GUAVA|`. With separate capture then count, form transaction 5 is native `seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)`, Rust `seed-APRICOT-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)`. Both count values/names still agree. This is an actionable POST effect/capture-order boundary, not covered by #1059's explicit ordinary single-named **GET** scope; it exists at the immediate parent too. Preserve these fixtures for the appropriate grouped regression/fix rather than closing GET and POST together.
+
+### Checks and limitations
+
+At measured main (not the PR branch), separately:
+- Routine `cargo build --locked -p modsec --example t2234_pair`: passed; independent clean=true same command: passed. Ordinary locked Cargo resolution, not offline. No warnings-as-errors build claim.
+- Routine and clean `c++ -std=c++17 ... $(pkg-config --cflags --libs modsecurity)`: passed.
+- `cargo test --locked -p modsec --test request_count`: **27 passed**, intended new named test ran.
+- `cargo test --locked -p modsec --test phase1`: **102 passed**, existing initial runnable regression suite.
+- `cargo test --locked -p modsec --test t1205_keyed_args_get`: **4 passed**.
+- `cargo test --locked -p modsec --test target_update message_named_args_target_retains_added_candidate_metadata`: **1 passed**, 41 filtered.
+- Parent 744339 source build and all paired runs: passed execution; compatibility mixed as above.
+- Clippy, formatting, full workspace, Miri/Safety, performance, official/CRS full suites and random verification: **not run**; no product changes. This read-only finite integration comparison does not replace implementation admission checks.
+
+Reference runtime reports `ModSecurity v3.0.17 (Linux)`; pkg-config 3.0.17, flags `-I/usr/local/include -lmodsecurity`. Official tar SHA-256 `f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`; installed library `e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0`. Rust 1.100.1 (20ddd0171), Cargo 1.100.1, Debian C++ 14.2.0-19; Cargo.lock `0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140`. Allowlisted configured native feature macros and build flags are saved; no environment/credentials dump. No dependencies or production reference links added.
+
+Restrictions versus observed conformance: only ordinary positive slash-delimited member patterns and exact/whole controls described above; no negative/exclusion syntax, mixed selector lists, arbitrary transforms/multiMatch, persistent collection bindings, response stages, full logs/audit sinks, all message metadata, or complete combination support. #1047 is included in the actual cumulative baseline, but RESOURCE bindings/actions were not independently exercised here. No claims concerning rejection of unsupported syntax. Successful loading is not counted as execution conformance; known compatible numeric count behavior does not excuse saved-name/message or capture mismatches. Existing gap family references are ARGS-QUERY-NAME-PATTERN-001 / ARGS-GET-NAMED-PATTERN-001; read-only task did not edit registry/product files. Root causes are not asserted. Inputs are benign fruit pass/log only.
+
+### Clean isolated source-only reproduction
+
+Restore final source/fixture evidence at `/tmp/t2234` inside a clean checkout of the measured revision. Never execute a retained binary. The public sources below can also recreate the files in a fresh empty directory (`generate.py` THEN `extend.py`, once; the latter appends transaction 5). Do NOT regenerate between clients. For historical public fields, the clients add identical shared headers/body configuration to both engines.
+
+```sh
+test "$(git rev-parse HEAD)" = 97d79af089fa42d1e344d85abd71216dbb1f31bf
+mkdir -p /tmp/t2234/fixtures /tmp/t2234/raw
+# If not restoring final physical fixtures: run generate.py then extend.py once.
+cp /tmp/t2234/client.rs crates/modsec/examples/t2234_pair.rs
+cargo build --locked -p modsec --example t2234_pair
+c++ -std=c++17 /tmp/t2234/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t2234/native
+python3 /tmp/t2234/run.py
+# Single paired example, exactly same files:
+cargo run --locked -p modsec --example t2234_pair -- /tmp/t2234/fixtures/query_count.conf /tmp/t2234/fixtures/query.tsv
+/tmp/t2234/native /tmp/t2234/fixtures/query_count.conf /tmp/t2234/fixtures/query.tsv
+```
+
+The same build/run commands in a separate checkout of `744339cd8fa68411fada54b3e7f713096baa0a3f` give the retained parent results; `run-before744.py` differs only in output paths, preserving the same physical rule/input files. `commands*.jsonl` records exact argv, cwd and exit for every paired process. Both full raw and normalized observations, fixture identity records, parent delta, sources, inputs and build/test logs are retained in the final combined artifact. Initial routine source/raw artifact `d3369c23-42eb-4828-bea0-9d2305d3c5fd`; clean final source/raw `322ed2eb-0a55-44f8-a637-310ab914cf04` SHA-256 `a77adedd8d62d891f597fdc175faffd9fc1677619a757ed3f884339d944a67c5`; extended intermediate `5632d1b9-59d1-4df4-8d85-2aa343bbbda6`. These are evidence archives, not required private executables. All actual executable source and fixture construction is public below.
+
+<details><summary>client.rs</summary>
+
+```rust
+use modsec::{Engine,Request,Header};
+fn main()->Result<(),Box<dyn std::error::Error>> {
+ let a:Vec<_>=std::env::args().collect(); let source=std::fs::read_to_string(&a[1])?;
+ let rules=Engine.load(&source)?;println!("LOAD accepted {}",source.len());
+ for (i,line) in std::fs::read_to_string(&a[2])?.lines().enumerate(){
+  let v:Vec<_>=line.split('\t').collect();let (method,uri,body)=(v[0],v[1],v[2]);let len=body.len().to_string();
+  let headers=[Header{name:b"Host",value:b"fruit.invalid"},Header{name:b"Content-Type",value:b"application/x-www-form-urlencoded"},Header{name:b"Content-Length",value:len.as_bytes()}];
+  let req=Request::with_uri(method.as_bytes(),uri.as_bytes()).with_protocol(b"HTTP/1.1").with_headers(&headers).with_request_body(body.as_bytes()).with_remote_addr(b"127.0.0.1").with_remote_port(b"15321").with_server_addr(b"127.0.0.1").with_server_port(b"8080");
+  let mut tx=rules.transaction(req);println!("INPUT {i} {line}");println!("RETURN {i} connection {:?}",tx.process_connection()?);let mut seen=0;
+  for phase in ["headers","body"]{let r=if phase=="headers"{tx.process_request_headers()?}else{tx.process_request_body()?};println!("RETURN {i} {phase} {r:?}");
+   for m in &tx.messages()[seen..]{println!("RAW {i} {phase} {m:?}");println!("OBS {i} {phase} {} {} {}",m.rule_id,m.message.as_deref().unwrap_or(""),m.logdata.as_deref().unwrap_or(""));}seen=tx.messages().len();
+  }
+ }Ok(())
+}
+```
+</details>
+
+<details><summary>native.cpp</summary>
+
+```cpp
+#include <modsecurity/modsecurity.h>
+#include <modsecurity/rules_set.h>
+#include <modsecurity/transaction.h>
+#include <modsecurity/rule_message.h>
+#include <fstream>
+#include <sstream>
+#include <iostream>
+int main(int argc,char**argv){
+ if(argc!=3)return 2;std::ifstream f(argv[1],std::ios::binary),in(argv[2]);if(!f||!in)return 3;std::ostringstream ss;ss<<f.rdbuf();auto source=ss.str();
+ modsecurity::ModSecurity e;modsecurity::RulesSet rules;std::cout<<"VERSION "<<e.whoAmI()<<"\n";int load=rules.load(source.c_str(),argv[1]);std::cout<<"LOAD "<<load<<" bytes="<<source.size()<<" error="<<rules.getParserError()<<"\n";if(load<0)return 4;
+ std::string line;int i=0;while(std::getline(in,line)){auto t=line.find('\t'),u=line.find('\t',t+1);if(u==std::string::npos)return 5;auto method=line.substr(0,t),uri=line.substr(t+1,u-t-1),body=line.substr(u+1);auto len=std::to_string(body.size());modsecurity::Transaction tx(&e,&rules,nullptr);std::cout<<"INPUT "<<i<<" "<<line<<"\n";
+ std::cout<<"RETURN "<<i<<" connection "<<tx.processConnection("127.0.0.1",15321,"127.0.0.1",8080)<<"\n";std::cout<<"RETURN "<<i<<" uri "<<tx.processURI(uri.c_str(),method.c_str(),"1.1")<<"\n";
+ tx.addRequestHeader("Host","fruit.invalid");tx.addRequestHeader("Content-Type","application/x-www-form-urlencoded");tx.addRequestHeader("Content-Length",len);size_t seen=0;
+ for(auto phase:{"headers","body"}){int r;if(std::string(phase)=="headers")r=tx.processRequestHeaders();else{tx.appendRequestBody((const unsigned char*)body.data(),body.size());r=tx.processRequestBody();}std::cout<<"RETURN "<<i<<" "<<phase<<" "<<r<<"\n";size_t n=0;for(auto &m:tx.m_rulesMessages){if(n++<seen)continue;std::cout<<"RAW "<<i<<" "<<phase<<" "<<m.log()<<"\n";std::cout<<"OBS "<<i<<" "<<phase<<" "<<m.m_rule.m_ruleId<<" "<<m.m_message<<" "<<m.m_data<<"\n";}seen=tx.m_rulesMessages.size();}++i;
+ }
+}
+```
+</details>
+
+<details><summary>generate.py</summary>
+
+```python
+from pathlib import Path
+p=Path('/tmp/t2234/fixtures')
+# Independent ordinary fruit cases: duplicate key, empty value, different matching key,
+# unrelated key, repeat first transaction at end to witness transaction isolation.
+qs=['crate_red=APRICOT&crate_red=&crate_gold=GUAVA&other=PEACH','other=APRICOT','crate_red=GUAVA&other=PEACH','crate_gold=APRICOT&crate_red=GUAVA','crate_red=APRICOT&crate_red=&crate_gold=GUAVA&other=PEACH']
+for mode in ['query','form']:
+ (p/(mode+'.tsv')).write_text(''.join(('GET\t/grove?'+q+'\t' if mode=='query' else 'POST\t/grove\t'+q)+'\n' for q in qs))
+ family='ARGS_GET' if mode=='query' else 'ARGS_POST';phase=1 if mode=='query' else 2
+ base='SecRuleEngine On\nSecRequestBodyAccess On\n'
+ base+='SecRule REQUEST_METHOD "@streq '+('GET' if mode=='query' else 'POST')+'" "id:223400,phase:1,pass,log,msg:\'method-known\'"\n'
+ base+='SecRule REQUEST_URI "@beginsWith /grove" "id:223401,phase:1,pass,log,msg:\'uri-known\'"\n'
+ count=base+f'''SecRule &{family}:/^crate_/ "@eq 3" "id:223410,phase:{phase},pass,log,msg:'count-three',logdata:'%{{MATCHED_VAR}}|%{{MATCHED_VAR_NAME}}',setvar:TX.count=%{{MATCHED_VAR}},setvar:TX.name=%{{MATCHED_VAR_NAME}}"
+SecRule TX:count "@streq 3" "id:223411,phase:{phase},pass,log,msg:'readback',logdata:'%{{TX.count}}|%{{TX.name}}'"
+SecRule &{family}:crate_red "@eq 2" "id:223412,phase:{phase},pass,log,msg:'literal-two',logdata:'%{{MATCHED_VAR}}|%{{MATCHED_VAR_NAME}}'"
+SecRule &{family} "@eq 4" "id:223413,phase:{phase},pass,log,msg:'whole-four',logdata:'%{{MATCHED_VAR}}|%{{MATCHED_VAR_NAME}}'"
+SecRule &{family}:/^crate_/ "@eq 9" "id:223414,phase:{phase},pass,log,msg:'wrong-nine'"
+SecRule &{family}:/^absent_/ "@eq 0" "id:223415,phase:{phase},pass,log,msg:'miss-zero',logdata:'%{{MATCHED_VAR}}|%{{MATCHED_VAR_NAME}}'"
+'''
+ (p/(mode+'_count.conf')).write_text(count)
+ ordinary=base+f'''SecAction "id:223420,phase:{phase},pass,nolog,setvar:TX.hits=0,setvar:TX.labels=seed"
+SecRule {family}:/^crate_/ "@rx ^(APRICOT|GUAVA)$" "id:223421,phase:{phase},pass,log,msg:'fruit-member',logdata:'%{{MATCHED_VAR}}|%{{MATCHED_VAR_NAME}}',setvar:TX.hits=+1,setvar:TX.labels=%{{TX.labels}}-%{{MATCHED_VAR}}"
+SecRule TX:labels "@rx .+" "id:223422,phase:{phase},pass,log,msg:'fruit-witness',logdata:'%{{TX.hits}}|%{{TX.labels}}|%{{TX.1}}'"
+'''
+ (p/(mode+'_ordinary.conf')).write_text(ordinary)
+ (p/(mode+'_literal.conf')).write_text(ordinary.replace('/^crate_/','crate_red'))
+ (p/(mode+'_capture.conf')).write_text(ordinary.replace("log,msg:'fruit-member'","log,capture,msg:'fruit-member'"))
+ (p/(mode+'_updated.conf')).write_text(ordinary+f'SecRuleUpdateTargetByMsg "fruit-member" "{family}:other"\n')
+# Reconstruct public #1040 count subset with original IDs, rules and ordered queries.
+(p/'historical_count.conf').write_text('''SecRuleEngine On
+SecRule &ARGS_GET:/^hamper_/ "@eq 2" "id:219330,phase:1,pass,log,msg:'count-two',logdata:'%{MATCHED_VAR}'"
+SecRule &ARGS_GET:hamper_37 "@eq 2" "id:219331,phase:1,pass,log,msg:'literal-count-two',logdata:'%{MATCHED_VAR}'"
+''')
+(p/'historical.tsv').write_text(''.join('GET\t/orchard?'+q+'\t\n' for q in ['hamper_37=QUINCE&hamper_82=DAMSON','hamper_37=FIG&hamper_82=DAMSON','other_37=QUINCE','hamper_37=QUINCE&hamper_37=DAMSON','hamper_37=DAMSON&hamper_37=QUINCE','hamper_37=QUINCE&hamper_82=DAMSON']))
+```
+</details>
+
+<details><summary>extend.py</summary>
+
+```python
+from pathlib import Path
+p=Path('/tmp/t2234/fixtures')
+for mode in ['query','form']:
+ ordinary=(p/(mode+'_ordinary.conf')).read_text();updated=(p/(mode+'_updated.conf')).read_text()
+ (p/(mode+'_byid.conf')).write_text(updated.replace('SecRuleUpdateTargetByMsg "fruit-member"','SecRuleUpdateTargetById 223421'))
+ (p/(mode+'_literalupdated.conf')).write_text(updated.replace('/^crate_/','crate_red'))
+ family='ARGS_GET' if mode=='query' else 'ARGS_POST';phase=1 if mode=='query' else 2
+ # Different rules: exact repeated captures first; subsequent uncaptured pattern count
+ # must preserve capture readback while recording count metadata in separate TX slots.
+ inter=f'''SecRuleEngine On
+SecRequestBodyAccess On
+SecAction "id:223450,phase:{phase},pass,nolog,setvar:TX.labels=seed"
+SecRule {family}:crate_red "@rx ^(APRICOT|GUAVA)$" "id:223451,phase:{phase},pass,log,capture,msg:'exact-capture',setvar:TX.labels=%{{TX.labels}}-%{{TX.1}}"
+SecRule &{family}:/^crate_/ "@eq 3" "id:223452,phase:{phase},pass,log,msg:'count-after-capture',setvar:TX.count=%{{MATCHED_VAR}},setvar:TX.name=%{{MATCHED_VAR_NAME}}"
+SecRule TX:labels "@rx .+" "id:223453,phase:{phase},pass,log,msg:'different-rule-witness',logdata:'%{{TX.labels}}|%{{TX.0}}|%{{TX.1}}|%{{TX.count}}|%{{TX.name}}'"
+'''
+ (p/(mode+'_capture_then_count.conf')).write_text(inter)
+ # Capture explicitly on a different pattern-selected value rule after exact replay.
+ (p/(mode+'_different_captures.conf')).write_text(inter.replace(f'SecRule &{family}:/^crate_/ "@eq 3"',f'SecRule {family}:/^crate_gold$/ "@rx ^(GUAVA)$"').replace("log,msg:'count-after-capture'","log,capture,msg:'count-after-capture'"))
+public='''SecRuleEngine On
+SecRule ARGS_GET:/^basket_/ "@streq MANGO" "id:211530,phase:1,pass,log,msg:'query-chain',chain"
+SecRule REQUEST_METHOD "@streq NECTARINE" "setvar:TX.query_seen=%{MATCHED_VAR}"
+SecRule TX:query_seen "@rx .+" "id:211531,phase:1,pass,log,msg:'query-immediate',logdata:'%{TX.0}|%{TX.1}|%{TX.2}|%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+SecRule TX:query_seen "@rx .+" "id:211532,phase:2,pass,log,msg:'query-later',logdata:'%{TX.0}|%{TX.1}|%{TX.2}|%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+'''
+for name,s in [('public_pattern',public),('public_literal',public.replace('/^basket_/','basket_02')),('public_miss',public.replace('@streq MANGO','@streq LYCHEE'))]: (p/(name+'.conf')).write_text(s)
+(p/'public.tsv').write_text(''.join(m+'\t/fruit?basket_02=MANGO&basket_11=PLUM\t\n' for m in ['NECTARINE','MANGO','NECTARINE']))
+# Additional repeated matching exact key with two successful values, plus empty.
+for mode in ['query','form']:
+ q='crate_red=APRICOT&crate_red=&crate_red=GUAVA&other=PEACH'
+ with (p/(mode+'.tsv')).open('a') as f:f.write(('GET\t/grove?'+q+'\t' if mode=='query' else 'POST\t/grove\t'+q)+'\n')
+```
+</details>
+
+<details><summary>run.py</summary>
+
+```python
+from pathlib import Path
+import subprocess,json,hashlib,difflib
+p=Path('/tmp/t2234');summary=[]
+for f in sorted((p/'fixtures').glob('*.conf')):
+ inp=p/'fixtures'/('public.tsv' if f.stem.startswith('public') else 'historical.tsv' if f.stem.startswith('historical') else 'form.tsv' if f.stem.startswith('form') else 'query.tsv')
+ identity=lambda:[{'path':str(x),'inode':x.stat().st_ino,'sha256':hashlib.sha256(x.read_bytes()).hexdigest()} for x in [f,inp]]
+ before=identity();streams={};codes={}
+ for engine in ['native','rust']:
+  cmd=[str(p/'native')] if engine=='native' else ['cargo','run','--locked','-p','modsec','--example','t2234_pair','--']
+  cmd+=[str(f),str(inp)];r=subprocess.run(cmd,capture_output=True,text=True);codes[engine]=r.returncode
+  for ext,s in [('stdout',r.stdout),('stderr',r.stderr)]: (p/'raw'/f'{f.stem}.{engine}.{ext}').write_text(s)
+  streams[engine]=[s for s in r.stdout.splitlines() if s.startswith('OBS ')];(p/'raw'/f'{f.stem}.{engine}.obs').write_text('\n'.join(streams[engine])+'\n')
+  with (p/'commands.jsonl').open('a') as log:log.write(json.dumps({'argv':cmd,'cwd':str(Path.cwd()),'exit':r.returncode})+'\n')
+ assert before==identity()
+ (p/'raw'/f'{f.stem}.diff').write_text('\n'.join(difflib.unified_diff(streams['native'],streams['rust'],fromfile='native',tofile='rust',lineterm=''))+'\n')
+ row={'fixture':f.name,'identity':before,'exit':codes,'rows':{k:len(v) for k,v in streams.items()},'equal':streams['native']==streams['rust']};summary.append(row);print(f.name,codes,row['rows'],row['equal'])
+(p/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+```
+</details>
+
+
+**Final complete local durable source-evidence artifact:** `1793b906-4fe0-4f79-abbe-59eb45731fbd`, SHA-256 `ce27a9974a26601e56c21e3e552aab5aaab5ce66df24e49b63509d80f69f8ad4` (551 source/report/raw/fixture/build/test/manifest files, no executable). Standalone report `195870c1-17b7-4175-bf1d-aa75e358d801`; final Rust source `65ad1d83-956a-4569-850f-30cebf5106b0`; native source `4bae9b09-3b49-4e48-a2a5-c8d96ad9d55e`. Routine/clean repeat 44/44 ordered observations identical; final primary checkout remains clean.
+
+
+<!-- kon-swarm:1e4b77d7f60ff104da322cddc5700bb0e9b4fa819f8531118fed4faaab2209d3 -->
