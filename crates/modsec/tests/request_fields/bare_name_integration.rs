@@ -2,16 +2,11 @@ use modsec::{Engine, Outcome, Request};
 
 #[test]
 fn bare_name_replay_coexists_with_mixed_starter_and_whole_tx_retained_slots() {
-    let rules = Engine.load(concat!(
-        "SecRuleEngine On\n",
-        "SecAction \"id:239301,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.trace=seed\"\n",
-        "SecRule ARGS_NAMES \"@rx ^(nectarine|nashi)$\" \"id:239302,phase:1,pass,log,t:lowercase,msg:bare,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR_NAME},setvar:TX.trace=%{TX.trace}/%{MATCHED_VAR_NAME}\"\n",
-        "SecRule ARGS_GET:basket|REQUEST_METHOD \"@rx ^(Medlar|Salak)$\" \"id:239303,phase:1,pass,log,capture,msg:mixed,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:TX.mixed=+1\"\n",
-        "SecRule TX \"@streq ARGS_NAMES:nashi\" \"id:239304,phase:1,pass,log,msg:whole,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:TX.whole=yes\"\n",
-        "SecRule ARGS_GET:harvest \"@rx ^(Guava|guava)$\" \"id:239305,phase:1,pass,log,multiMatch,t:lowercase,capture,msg:starter,setvar:TX.rounds=+1,chain\"\n",
-        "SecRule REQUEST_METHOD \"@streq Salak\" \"t:none,setvar:TX.child=+1\"\n",
-        "SecRule TX:hits \"@streq 3\" \"id:239306,phase:2,pass,log,msg:later,logdata:'%{TX.hits}|%{TX.saved}|%{TX.trace}'\"\n",
-    )).unwrap();
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/args-names-effects/integration/fruit.conf"
+        ))
+        .unwrap();
     for _ in 0..2 {
         let mut tx = rules.transaction(Request::with_uri(
             b"Salak",
