@@ -1634,6 +1634,7 @@ pub enum AuditTextError {
     UnsupportedSection(AuditLogPart),
     IncompleteConnectionFacts,
     MissingTransactionIdentity,
+    MissingSectionFacts(AuditLogPart),
 }
 impl fmt::Display for AuditTextError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -5276,9 +5277,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize the selected record as in-memory bytes, without routing or I/O.
-    /// This first increment supports only selected A/Z framing and the caller's
-    /// timestamp/transaction association; any other selected part is an explicit
-    /// error. Invoke after logging finalization. It deliberately does not claim
+    /// This bounded increment supports selected A/Z framing plus measured B/F
+    /// request/response start lines and ordinary ordered headers. Other parts
+    /// remain explicit errors.
+    /// Invoke after logging finalization. It deliberately does not claim
     /// the complete v3 serial A-section metadata layout. Context identifiers
     /// and boundary are limited to 128 ASCII graphic bytes each, bounding
     /// context-derived output allocation (apart from engine facts).
@@ -5311,12 +5313,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         {
             return Err(AuditTextError::InvalidContext);
         }
-        if let Some(part) = facts
-            .sections
-            .iter()
-            .map(|s| s.part)
-            .find(|p| !matches!(p, AuditLogPart::A | AuditLogPart::Z))
-        {
+        if let Some(part) = facts.sections.iter().map(|s| s.part).find(|p| {
+            !matches!(
+                p,
+                AuditLogPart::A | AuditLogPart::B | AuditLogPart::F | AuditLogPart::Z
+            )
+        }) {
             return Err(AuditTextError::UnsupportedSection(part));
         }
         let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
@@ -5353,6 +5355,54 @@ impl<'s, 'r> Transaction<'s, 'r> {
             bytes.extend_from_slice(field);
         }
         bytes.push(b'\n');
+        for section in &facts.sections {
+            match section.part {
+                AuditLogPart::B => {
+                    let (Some(method), Some(uri), Some(protocol), Some(headers)) = (
+                        section.request_method,
+                        section.request_uri,
+                        section.request_protocol,
+                        section.request_headers,
+                    ) else {
+                        return Err(AuditTextError::MissingSectionFacts(AuditLogPart::B));
+                    };
+                    bytes.extend_from_slice(method);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(uri);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(protocol);
+                    bytes.push(b'\n');
+                    for header in headers {
+                        bytes.extend_from_slice(&header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(&header.value);
+                        bytes.push(b'\n');
+                    }
+                    bytes.push(b'\n');
+                }
+                AuditLogPart::F => {
+                    let (Some(protocol), Some(status), Some(headers)) = (
+                        section.response_protocol,
+                        section.response_status,
+                        section.response_headers,
+                    ) else {
+                        return Err(AuditTextError::MissingSectionFacts(AuditLogPart::F));
+                    };
+                    bytes.extend_from_slice(protocol);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(status.to_string().as_bytes());
+                    bytes.push(b'\n');
+                    for header in headers {
+                        bytes.extend_from_slice(&header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(&header.value);
+                        bytes.push(b'\n');
+                    }
+                    bytes.push(b'\n');
+                }
+                _ => {}
+            }
+        }
         bytes.extend_from_slice(b"--");
         bytes.extend_from_slice(context.boundary.as_bytes());
         bytes.extend_from_slice(b"-Z--\n");

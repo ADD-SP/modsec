@@ -175,7 +175,7 @@ fn serializes_finalized_a_z_bytes_per_transaction() {
 #[test]
 fn selected_unsupported_parts_and_bad_context_are_explicit() {
     let rules = Engine
-        .load("SecAuditEngine On\nSecAuditLogParts B\nSecRuleEngine On\n")
+        .load("SecAuditEngine On\nSecAuditLogParts C\nSecRuleEngine On\n")
         .unwrap();
     let mut tx = rules.transaction(
         Request::with_uri(b"GET", b"/fruit")
@@ -194,7 +194,7 @@ fn selected_unsupported_parts_and_bad_context_are_explicit() {
     assert!(matches!(
         tx.serialize_audit_text(ctx),
         Err(modsec::AuditTextError::UnsupportedSection(
-            modsec::AuditLogPart::B
+            modsec::AuditLogPart::C
         ))
     ));
     let bad = AuditTextContext {
