@@ -258,6 +258,41 @@ fn ordinary_mixed_multiple_query_selectors_follow_each_selector_order() {
 }
 
 #[test]
+fn ordinary_query_method_replay_coexists_with_get_name_patterns() {
+    // Keep the integrated mainline name-pattern candidate path and the PR's
+    // multi-selector method/query replay live in one ruleset. Neither rule may
+    // consume, reorder, or retain the other's candidate context.
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:227960,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.names=0\"\n",
+        "SecRule ARGS_GET:basket|REQUEST_METHOD|ARGS_GET:extra \"@rx ^(Guava|Lychee)$\" \"id:227961,phase:1,pass,log,capture,t:none,setvar:tx.n=+1,msg:'fruit=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n};cap=%{tx.1}'\"\n",
+        "SecRule ARGS_GET_NAMES:/^basket$/ \"@streq basket\" \"id:227962,phase:1,pass,log,setvar:tx.names=+1,msg:'name=%{MATCHED_VAR};selector=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n};names=%{tx.names}'\"\n",
+        "SecAction \"id:227963,phase:2,pass,log,msg:later,logdata:'n=%{tx.n};names=%{tx.names}'\"\n",
+    )).unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(
+        b"Guava",
+        b"/orchard?basket=Lychee&extra=Guava&basket=Stone",
+    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"3".as_slice()));
+    assert_eq!(tx.tx_get("TX.names").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Guava".as_slice()));
+    let messages = tx.messages();
+    let mixed = messages.iter().find(|m| m.rule_id == 227961).unwrap();
+    assert_eq!(mixed.message.as_deref(), Some("fruit=Guava;name=ARGS_GET:extra"));
+    assert_eq!(mixed.logdata.as_deref(), Some("n=3;cap=Guava"));
+    let names = messages.iter().find(|m| m.rule_id == 227962).unwrap();
+    assert_eq!(names.message.as_deref(), Some("name=basket;selector=ARGS_GET_NAMES:basket"));
+    assert_eq!(names.logdata.as_deref(), Some("n=3;names=2"));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().last().and_then(|m| m.logdata.as_deref()),
+        Some("n=3;names=2")
+    );
+}
+
+#[test]
 fn ordinary_post_and_method_replay_effects_in_phase_two() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\nSecRequestBodyAccess On\n",
