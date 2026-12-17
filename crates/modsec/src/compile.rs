@@ -1726,6 +1726,12 @@ pub(super) fn compile(
                         Err(_) => return Err(LoadError::new(line, "invalid action list")),
                     }
                 };
+                // Transformation actions are executable rule work even when
+                // `t:none` clears the resulting plan. An explicit phase or
+                // disruptive action is not required for that ordinary form.
+                let has_transform_action = parsed_actions
+                    .iter()
+                    .any(|action| action.name.eq_ignore_ascii_case("t"));
                 let requested_phase = parsed_actions
                     .iter()
                     .find(|a| a.name == "phase")
@@ -2477,12 +2483,13 @@ pub(super) fn compile(
                     ));
                 }
                 if !(1..=5).contains(&phase)
-                    || (parent.is_none() && actionless)
+                    || (parent.is_none() && actionless && !explicit_id)
                     || (parent.is_none()
                         && !effective_deny
                         && !effective_pass
                         && !block
                         && compiled_actions.is_empty()
+                        && !has_transform_action
                         && inherited.is_none()
                         && requested_phase.is_none()
                         && skip.is_none()
@@ -2736,6 +2743,19 @@ pub(super) fn compile(
                         }
                     }
                     for target in &targets {
+                        if matches!(
+                            target.variable.to_ascii_uppercase().as_str(),
+                            "MATCHED_VARS" | "MATCHED_VARS_NAMES"
+                        ) && target.selector.is_some_and(|selector| {
+                            selector.contains('|')
+                                && !(selector.starts_with('\'') && selector.ends_with('\''))
+                                && !(selector.starts_with('"') && selector.ends_with('"'))
+                        }) {
+                            return Err(LoadError::new(
+                                line,
+                                "unquoted pipe is a target separator in matched-variable selectors",
+                            ));
+                        }
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "REQUEST_HEADERS"

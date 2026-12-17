@@ -940,6 +940,18 @@ pub trait Observer: Send + Sync + fmt::Debug {
     ) {
         self.on_log_delivery(event);
     }
+    /// Observe a host log delivery with supported match provenance. The default
+    /// forwards exactly once to [`Observer::on_log_delivery_with_metadata`], so
+    /// existing callbacks and public event struct literals are unchanged.
+    /// `None` means that no supported explanation is available, not no match.
+    fn on_log_delivery_with_match_reason<'a>(
+        &self,
+        event: LogDeliveryObservation<'a>,
+        metadata: MessageByteMetadata<'a>,
+        _reason: Option<&'a MatchReason>,
+    ) {
+        self.on_log_delivery_with_metadata(event, metadata);
+    }
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
     /// process-fatal.
@@ -2454,6 +2466,7 @@ impl RuleSet {
             request_body_multipart_unmatched_boundary: None,
             request_body_file_sizes: None,
             query_arguments: None,
+            query_origins: Vec::new(),
             collections: self.collections.clone(),
             audit_decision: None,
             audit_override: None,
@@ -5142,6 +5155,7 @@ pub struct Transaction<'s, 'r> {
     request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
+    query_origins: Vec<fields::ArgumentOrigin>,
     collections: collections::CollectionStore,
     audit_decision: Option<bool>,
     audit_override: Option<AuditEngineMode>,
@@ -5295,6 +5309,11 @@ pub struct RuleMessageContext {
 /// A supported, byte-preserving explanation of a successful rule match.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MatchReason {
+    /// An evaluated ordinary positive literal `@contains` on an automatically
+    /// parsed query value. Offsets are byte counts in the operator subject and
+    /// native request-line coordinate space, respectively. No reconstructed
+    /// source lookup is performed. See [`ArgumentSubstringMatch`].
+    ArgumentSubstring(ArgumentSubstringMatch),
     /// `REQUEST_METHOD @streq` compared these method and operand bytes.
     RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
     /// A successful ordinary literal `REQUEST_HEADERS:key @streq` match.
@@ -5324,6 +5343,38 @@ pub enum MatchReason {
         operator: String,
         operand: Vec<u8>,
     },
+}
+
+/// Authentic match and source facts for a single ordinary query-value match.
+///
+/// Currently restricted to phase 1, bare ARGS or one literal ARGS/ARGS_GET key, one
+/// successful physical candidate, no chain, no multiMatch, no transformations,
+/// and unchanged origin-form URL components. Host-supplied arguments carry no provenance.
+/// No error-log prefix, escaping, or full line rendering is implied.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ArgumentSubstringMatch {
+    /// Selected variable identity from the evaluator.
+    pub matched_name: Vec<u8>,
+    /// Actual bytes passed to the operator.
+    pub subject: Vec<u8>,
+    /// First matching substring position in `subject` (native `o`).
+    pub match_offset: usize,
+    /// Matching literal operand length (native `o` length).
+    pub match_length: usize,
+    /// Original variable offset in `METHOD URI` request-line coordinates (native `v`).
+    pub variable_offset: usize,
+    /// Original variable byte length (native `v` length).
+    pub variable_length: usize,
+}
+
+impl ArgumentSubstringMatch {
+    /// Render the native reference field value, not an entire log line.
+    pub fn reference(&self) -> String {
+        format!(
+            "o{},{}v{},{}",
+            self.match_offset, self.match_length, self.variable_offset, self.variable_length
+        )
+    }
 }
 
 /// One observed successful keyed request-header candidate for an ambiguous
@@ -5823,6 +5874,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Return the typed explanation associated with a recorded message.
     /// Unsupported explanations are `None`; index follows [`Transaction::messages`].
+    ///
+    /// ```
+    /// use modsec::{Engine, MatchReason, Request};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:fruit \"@contains pear\" \"id:42,phase:1,pass,log\"\n")?;
+    /// let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?fruit=ripepearpear"));
+    /// tx.process_request_headers()?;
+    /// if let Some(MatchReason::ArgumentSubstring(facts)) = tx.message_match_reason(0) {
+    ///     assert_eq!(facts.reference(), "o4,4v18,12");
+    /// } else { panic!("expected supported argument match"); }
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn message_match_reason(&self, index: usize) -> Option<&MatchReason> {
         self.message_match_reasons
             .get(index)
@@ -7516,20 +7578,25 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && !self.request.has_legacy_arguments()
             && self.query_arguments.is_none()
         {
-            self.query_arguments = match parse_query_with_separator(
+            self.query_arguments = match fields::parse_query_with_origins(
                 self.request.uri(),
                 FormLimits {
                     max_bytes: 1_048_576,
                     max_fields: usize::MAX,
                 },
                 self.ruleset.argument_separator,
+                self.request.method().len(),
             ) {
-                Ok(arguments) => arguments.map(|mut arguments| {
-                    // Native v3.0.17 skips arguments after the cap without failing
-                    // request processing. Keep the earliest arguments, in order.
-                    arguments.truncate(self.ruleset.arguments_limit);
-                    arguments
-                }),
+                Ok((arguments, mut origins)) => {
+                    origins.truncate(self.ruleset.arguments_limit);
+                    self.query_origins = origins;
+                    arguments.map(|mut arguments| {
+                        // Native v3.0.17 skips arguments after the cap without failing
+                        // request processing. Keep the earliest arguments, in order.
+                        arguments.truncate(self.ruleset.arguments_limit);
+                        arguments
+                    })
+                }
                 Err(_) => {
                     self.processing_failed = true;
                     self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Error));
@@ -7552,6 +7619,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluation_request = if self.query_arguments.is_some() {
             self.request
                 .with_argument_sources(Some(&query_arguments), self.request.form_arguments())
+                .with_query_origins(&self.query_origins)
         } else {
             self.request
         };
@@ -9678,6 +9746,58 @@ SecRule MATCHED_VAR_NAME "@streq ARGS:color" "id:900098,phase:1,deny,status:462"
             super::Outcome::Deny {
                 status: 463,
                 rule_id: 900100
+            }
+        );
+    }
+
+    #[test]
+    fn matched_vars_regex_selector_filters_chain_snapshot() {
+        let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET:quince \"@streq pear\" \"id:900110,phase:1,pass,nolog,chain\"\nSecRule MATCHED_VARS:/^ARGS_GET:quince$/ \"@streq pear\" \"setvar:TX.regex_selected=yes\"\nSecRule TX:regex_selected \"@streq yes\" \"id:900111,phase:1,deny,status:466\"\n").unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?quince=pear"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 466,
+                rule_id: 900111
+            }
+        );
+    }
+
+    #[test]
+    fn matched_vars_regex_selector_is_caseless_and_matches_substrings() {
+        let rules = Engine
+            .load(
+                "SecRuleEngine On\nSecRule ARGS_GET:quince \"@streq pear\" \"id:900112,phase:1,pass,nolog,chain\"\nSecRule MATCHED_VARS:/quinc/ \"@streq pear\" \"setvar:TX.regex_selected=yes\"\nSecRule TX:regex_selected \"@streq yes\" \"id:900113,phase:1,deny,status:467\"\n",
+            )
+            .unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?quince=pear"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 467,
+                rule_id: 900113
+            }
+        );
+    }
+
+    #[test]
+    fn matched_vars_regex_alternation_requires_quoting() {
+        let unquoted = Engine.load(
+            "SecRuleEngine On\nSecRule MATCHED_VARS:/^ARGS_GET:(?:quince|plum)$/ \"@streq pear\" \"id:900114,phase:1,pass,nolog\"\n",
+        );
+        assert!(unquoted.is_err());
+
+        let quoted = Engine
+            .load(
+                "SecRuleEngine On\nSecRule ARGS_GET:quince \"@streq pear\" \"id:900115,phase:1,pass,nolog,chain\"\nSecRule MATCHED_VARS:'/^ARGS_GET:(?:quince|plum)$/' \"@streq pear\" \"setvar:TX.regex_alternation=matched\"\nSecRule TX:regex_alternation \"@streq matched\" \"id:900116,phase:1,deny,status:468\"\n",
+            )
+            .unwrap();
+        let mut tx = quoted.transaction(Request::with_uri(b"GET", b"/?quince=pear"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 468,
+                rule_id: 900116
             }
         );
     }

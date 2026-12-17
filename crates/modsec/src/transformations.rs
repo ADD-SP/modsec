@@ -1141,7 +1141,13 @@ fn hex_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let mut output = Vec::with_capacity(input.len() / 2);
     for pair in input[..input.len() / 2 * 2].chunks(2) {
         if let [high, low] = pair {
-            output.push((hex_digit(*high) << 4) | hex_digit(*low));
+            // x2c multiplies and adds unsigned bytes, rather than OR-ing
+            // nibbles: out-of-alphabet digits can exceed 15.
+            output.push(
+                hex_digit(*high)
+                    .wrapping_mul(16)
+                    .wrapping_add(hex_digit(*low)),
+            );
         }
     }
     Cow::Owned(output)
@@ -1585,20 +1591,21 @@ fn url_decode_uni<'a>(
             )
         {
             let cp = (a as u16) << 12 | (b as u16) << 8 | (c as u16) << 4 | d as u16;
-            // Default 20127 mapping is byte identity for U+0000..U+00FF,
-            // plus the full-width ASCII block (U+FF01..U+FF5E).
+            // ModSecurity's default urlDecodeUni conversion narrows every
+            // parsed 16-bit scalar to its low byte (including surrogates).
             if let Some((map, mapped)) = unicode_map {
                 if mapped[cp as usize] {
                     out.push(map[cp as usize]);
                 } else {
                     out.extend_from_slice(&bytes[i..i + 6]);
                 }
-            } else if cp <= 0xff {
-                out.push(cp as u8);
-            } else if (0xff01..=0xff5e).contains(&cp) {
-                out.push((cp - 0xfee0) as u8);
             } else {
-                out.extend_from_slice(&bytes[i..i + 6]);
+                let low = cp as u8;
+                out.push(if (0xff01..=0xff5e).contains(&cp) {
+                    low + 0x20
+                } else {
+                    low
+                });
             }
             i += 6;
             continue;
@@ -2338,7 +2345,7 @@ mod tests {
                 &[Transformation::UrlDecodeUni]
             )
             .as_ref(),
-            b" \0\xffA~%uff00%u1100%Q1%"
+            b" \0\xffA~\0\0%Q1%"
         );
         assert_eq!(
             apply_transformations(
@@ -2359,6 +2366,26 @@ mod tests {
         assert_eq!(
             apply_transformations(b"%2521", &[Transformation::UrlDecodeUni]).as_ref(),
             b"%21"
+        );
+    }
+
+    #[test]
+    fn url_decode_uni_narrows_unicode_scalars_to_the_low_byte() {
+        assert_eq!(
+            apply_transformations(
+                b"+%u1100%u11ff%uff00%uff7f%uff80%uffff%uff01%uff5e%u2021%u00e9",
+                &[Transformation::UrlDecodeUni]
+            )
+            .as_ref(),
+            b" \0\xff\0\x7f\x80\xff!~!\xe9"
+        );
+        assert_eq!(
+            apply_transformations(b"%u", &[Transformation::UrlDecodeUni]).as_ref(),
+            b"%u"
+        );
+        assert_eq!(
+            apply_transformations(b"%u12xz", &[Transformation::UrlDecodeUni]).as_ref(),
+            b"%u12xz"
         );
     }
 
