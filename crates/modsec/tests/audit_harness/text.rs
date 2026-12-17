@@ -1008,7 +1008,10 @@ fn json_serializer_requires_json_format_selection() {
     use modsec::{AuditLogFormat, AuditTextContext, Engine, Request};
 
     for (configuration, format) in [
-        ("SecAuditEngine On\nSecAuditLogParts AZ\n", AuditLogFormat::Native),
+        (
+            "SecAuditEngine On\nSecAuditLogParts AZ\n",
+            AuditLogFormat::Native,
+        ),
         (
             "SecAuditEngine On\nSecAuditLogFormat Native\nSecAuditLogParts AZ\n",
             AuditLogFormat::Native,

@@ -5820,7 +5820,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// ```
     /// use modsec::{AuditTextContext, Engine, Request};
-    /// let rules = Engine.load("SecAuditEngine On\nSecAuditLogParts AZ\n")?;
+    /// let rules = Engine.load("SecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts AZ\n")?;
     /// let request = Request::new("GET").with_remote_addr(b"192.0.2.1")
     ///     .with_remote_port(b"1234").with_server_addr(b"192.0.2.2")
     ///     .with_server_port(b"80");
