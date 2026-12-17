@@ -5840,7 +5840,34 @@ impl<'s, 'r> Transaction<'s, 'r> {
         self.request_body_error_message.as_deref()
     }
 
-    /// Parsed URL-encoded body arguments, available after request body processing.
+    /// Parsed request-body arguments, available after request body processing.
+    ///
+    /// This includes ordinary multipart text fields, not just URL-encoded fields.
+    /// Each [`OwnedArgument`] exposes its name and value as bytes through
+    /// [`ArgumentBytes::as_bytes`], retaining field order, repeated names, and
+    /// empty values. For multipart text fields, these names also supply the
+    /// rule-level `MULTIPART_NAME` collection. This slice is a Rust host view,
+    /// not a general SecLang variable selector or a native host API guarantee.
+    /// Returns `None` when no body arguments have been parsed.
+    ///
+    /// ```
+    /// use modsec::{Engine, Header, Request};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRequestBodyAccess On").unwrap();
+    /// let headers = [Header {
+    ///     name: b"Content-Type",
+    ///     value: b"multipart/form-data; boundary=herbs",
+    /// }];
+    /// let body = b"--herbs\r\nContent-Disposition: form-data; name=\"mint\"\r\n\r\ngreen\r\n--herbs--\r\n";
+    /// let mut tx = rules.transaction(
+    ///     Request::new("POST").with_headers(&headers).with_request_body(body)
+    /// );
+    /// assert!(tx.request_body_arguments().is_none());
+    /// tx.process_request_headers().unwrap();
+    /// tx.process_request_body().unwrap();
+    /// let fields = tx.request_body_arguments().unwrap();
+    /// assert_eq!(fields[0].name.as_bytes(), b"mint");
+    /// assert_eq!(fields[0].value.as_bytes(), b"green");
+    /// ```
     pub fn request_body_arguments(&self) -> Option<&[OwnedArgument<'r>]> {
         self.request_body_arguments.as_deref()
     }

@@ -35,3 +35,21 @@
   changed; no FFI/unsafe objects added, modified or indirectly affected: the changed
   paths only select ordinary argument slices using safe Rust. Existing unrelated
   native backends are not exercised by these `streq`/numeric rules.
+
+## Public integrated confirmation and host-view clarification (T-2557)
+
+Public #1224 comment #7820384899 records independent confirmation of the original
+On-access projection scope on pinned main
+`a22b9436d463fe9cc5e6675b9a810b471bf0cc52`. It reports 124 original ordered
+messages and 399 fresh variant messages per reported enabled configuration.
+This is the public confirmation, not a newly rerun historical artifact or closure
+of every adjacent observation. Its disabled-access observation remains unresolved
+metadata only and was not executed, investigated or changed in T-2557.
+
+The comment's unsupported host `MULTIPART_NAME` selector does not imply ordinary
+text-field names are unreadable: existing `request_body_arguments()` exposes their
+byte names and values. Fresh enabled-only evidence, permanent grouped regression,
+and the correction to misleading URL-encoded-only Rustdoc are indexed in
+`TEXT-FORM-HOST-READBACK-001.md`. Fresh exact name-match observations agree on 48
+messages. Separately, an ordinary all-match MATCHED_VAR discrepancy is retained
+in `NAME-ALL-MATCH-PROJECTION-001.md`; it is not assigned to this repair.
