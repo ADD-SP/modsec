@@ -174,6 +174,27 @@ def _declaration_for(declarations: dict[str, Any], identity: object,
     return producers if isinstance(producers, dict) else None
 
 
+def _declaration_match(declarations: dict[str, Any], identity: object,
+                       stage: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
+    """Return declaration provenance without resolving duplicate claims by order."""
+    if not isinstance(identity, dict):
+        return "missing", None
+    key = (identity.get("path"), identity.get("sha256"), identity.get("ordinal"),
+           stage.get("ordinal"))
+    entries = declarations.get("entries")
+    if not isinstance(entries, list):
+        return "missing", None
+    matches = [entry for entry in entries if isinstance(entry, dict) and
+               (entry.get("path"), entry.get("sha256"), entry.get("ordinal"),
+                entry.get("stage_ordinal")) == key]
+    if not matches:
+        return "missing", None
+    if len(matches) != 1:
+        return "ambiguous", None
+    producers = matches[0].get("producers")
+    return ("valid", producers) if isinstance(producers, dict) else ("malformed", None)
+
+
 def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any],
                   load_declarations: dict[str, Any] | None = None) -> dict[str, Any]:
     """Join each producer independently to inventory; never cross-assign rows."""
@@ -216,11 +237,13 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any],
                         # completion and a stored-channel observation at logging.
                         marker_status = record.get("logging_marker_status")
                         marker_valid = marker_status in (None, "valid")
-                        binding = _load_binding_status(
-                            stage, record,
-                            _declaration_for(load_declarations, identity, stage)
-                            if load_declarations is not None else None,
-                            declarations_supplied=load_declarations is not None)
+                        declaration_status, declaration = (
+                            _declaration_match(load_declarations, identity, stage)
+                            if load_declarations is not None else ("legacy", None))
+                        binding = ("unavailable" if declaration_status != "valid" else
+                                   _load_binding_status(stage, record, declaration,
+                                                        declarations_supplied=True)) if load_declarations is not None else \
+                                  _load_binding_status(stage, record)
                         ready = (marker_valid and binding == "valid" and record.get("logging_completed") is True and
                                  record.get("native_stage_boundary") is True and
                                  record.get("stored_channel_observed") is True and
@@ -247,6 +270,10 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any],
                             status = "logging_marker_" + str(marker_status)
                         elif binding == "mismatch":
                             status = "load_identity_mismatch"
+                        elif declaration_status == "ambiguous":
+                            status = "load_declaration_ambiguous"
+                        elif declaration_status == "malformed":
+                            status = "load_declaration_malformed"
                         elif binding != "valid":
                             status = "load_evidence_unavailable"
                         elif record.get("status") in {"missing", "not_found"}:
