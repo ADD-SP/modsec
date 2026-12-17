@@ -4610,6 +4610,11 @@ impl EngineConfig {
 // and the observed initial reserve/one-rehash cases; standard-library
 // iteration order is not a cross-platform API guarantee.
 fn native_header_order<'a, 'h>(headers: &'a [Header<'h>]) -> Vec<&'a Header<'h>> {
+    // Keep the pre-existing caller order beyond the explicitly measured
+    // one-rehash fixture sizes rather than extrapolating a library detail.
+    if headers.len() > 12 {
+        return headers.iter().collect();
+    }
     let hash = |index: usize, buckets: usize| {
         headers[index]
             .name
@@ -4643,7 +4648,12 @@ fn native_header_order<'a, 'h>(headers: &'a [Header<'h>]) -> Vec<&'a Header<'h>>
         for index in old {
             let bucket = hash(index, 23);
             if let Some(prev) = previous.filter(|prev| hash(*prev, 23) == bucket) {
-                let position = rebuilt.iter().position(|item| *item == prev).unwrap_or(0);
+                // `previous` was added in an earlier loop iteration and is
+                // never removed from `rebuilt`; finding it is an invariant.
+                let position = rebuilt
+                    .iter()
+                    .position(|item| *item == prev)
+                    .expect("previous rehash node remains in rebuilt order");
                 rebuilt.insert(position + 1, index);
             } else if let Some(first) = rebuilt.iter().position(|item| hash(*item, 23) == bucket) {
                 rebuilt.insert(first, index);
@@ -4687,6 +4697,13 @@ mod native_header_order_tests {
             .collect()
     }
 
+    fn values(headers: &[Header<'_>]) -> Vec<Vec<u8>> {
+        native_header_order(headers)
+            .into_iter()
+            .map(|header| header.value.to_vec())
+            .collect()
+    }
+
     #[test]
     fn models_measured_native_repeats_collisions_case_and_rehash() {
         let request = [
@@ -4706,6 +4723,10 @@ mod native_header_order_tests {
         assert_eq!(
             names(&request),
             [b"X-Quince".as_slice(), b"X-Quince", b"X-Lime"].map(<[u8]>::to_vec)
+        );
+        assert_eq!(
+            values(&request),
+            [b"golden".as_slice(), b"ripe", b"green"].map(<[u8]>::to_vec)
         );
 
         let response = [
@@ -4740,6 +4761,10 @@ mod native_header_order_tests {
                 b"X-Date"
             ]
             .map(<[u8]>::to_vec)
+        );
+        assert_eq!(
+            values(&response),
+            [b"purple".as_slice(), b"round", b"sweet", b"fresh", b"soft"].map(<[u8]>::to_vec)
         );
 
         let collisions = [
