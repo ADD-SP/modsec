@@ -1,0 +1,95 @@
+LOAD|accepted
+STEP|quince-P.81|connection|Ok(Continue)
+END
+STEP|quince-P.81|headers|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+END
+STEP|quince-P.81|body|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+END
+STEP|quince-P.81|response_headers|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+END
+STEP|quince-P.81|response_body|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+END
+STEP|quince-P.81|logging1|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+MSG|96502|fruit quince logging count|count=1|||
+END
+STEP|quince-P.81|late_headers1|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+MSG|96502|fruit quince logging count|count=1|||
+MSG|96501|fruit quince count|count=2|fruit-v1|2|fruit,
+END
+STEP|quince-P.81|logging2|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+MSG|96502|fruit quince logging count|count=1|||
+MSG|96501|fruit quince count|count=2|fruit-v1|2|fruit,
+MSG|96502|fruit quince logging count|count=2|||
+END
+COUNTER|quince-P.81|Ok(Some([50]))
+STEP|quince-F.84|connection|Ok(Continue)
+END
+STEP|quince-F.84|headers|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+END
+STEP|quince-F.84|body|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+END
+STEP|quince-F.84|response_headers|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+END
+STEP|quince-F.84|response_body|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+END
+STEP|quince-F.84|logging1|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+MSG|96502|fruit quince logging count|count=1|||
+END
+STEP|quince-F.84|late_headers1|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+MSG|96502|fruit quince logging count|count=1|||
+MSG|96501|fruit quince count|count=2|fruit-v1|2|fruit,
+END
+STEP|quince-F.84|logging2|Ok(Continue)
+MSG|96501|fruit quince count|count=1|fruit-v1|2|fruit,
+MSG|96502|fruit quince logging count|count=1|||
+MSG|96501|fruit quince count|count=2|fruit-v1|2|fruit,
+MSG|96502|fruit quince logging count|count=2|||
+END
+COUNTER|quince-F.84|Ok(Some([50]))
+STEP|damson-N.82|connection|Ok(Continue)
+END
+STEP|damson-N.82|headers|Ok(Continue)
+END
+STEP|damson-N.82|body|Ok(Continue)
+END
+STEP|damson-N.82|response_headers|Ok(Continue)
+END
+STEP|damson-N.82|response_body|Ok(Continue)
+END
+STEP|damson-N.82|logging1|Ok(Continue)
+END
+STEP|damson-N.82|late_headers1|Ok(Continue)
+END
+STEP|damson-N.82|logging2|Ok(Continue)
+END
+COUNTER|damson-N.82|Ok(None)
+STEP|loquat-L.83|connection|Ok(Continue)
+END
+STEP|loquat-L.83|headers|Ok(Continue)
+END
+STEP|loquat-L.83|body|Ok(Continue)
+END
+STEP|loquat-L.83|response_headers|Ok(Continue)
+END
+STEP|loquat-L.83|response_body|Ok(Continue)
+END
+STEP|loquat-L.83|logging1|Ok(Continue)
+END
+STEP|loquat-L.83|late_headers1|Ok(Continue)
+END
+STEP|loquat-L.83|logging2|Ok(Continue)
+END
+COUNTER|loquat-L.83|Ok(None)
