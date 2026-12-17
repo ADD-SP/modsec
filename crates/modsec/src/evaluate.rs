@@ -1110,7 +1110,18 @@ pub(super) fn request_headers(
                                             let matched = found.is_some();
                                             if member_capture
                                                 && matched
-                                                && (chain_member || captures.is_none())
+                                                && (chain_member
+                                                    || captures.is_none()
+                                                    || (multi_match
+                                                        && selectors.iter().any(|selector| {
+                                                            selector.eq_ignore_ascii_case("ARGS_GET")
+                                                                || selector
+                                                                    .split_once(':')
+                                                                    .is_some_and(|(family, key)| {
+                                                                        family.eq_ignore_ascii_case("ARGS_GET")
+                                                                            && !key.is_empty()
+                                                                    })
+                                                        })))
                                             {
                                                 captures = found;
                                                 capture_subject = Some(candidate.to_vec());
@@ -2243,7 +2254,16 @@ pub(super) fn request_headers(
                             || selector.get(..family.len()).is_some_and(|prefix| prefix.eq_ignore_ascii_case(family))
                                 && selector.as_bytes().get(family.len()) == Some(&b':')
                     })
-        ) && !is_chain;
+        ) || (!is_chain
+            && rule.multi_match
+            && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
+            if selectors.iter().all(|selector| {
+                selector.eq_ignore_ascii_case("ARGS_GET")
+                    || selector.split_once(':').is_some_and(|(family, key)| {
+                        family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                    })
+            })));
+        let execute_count_rounds = execute_count_rounds && !is_chain;
         let count_rounds: Vec<_> = if execute_count_rounds {
             matched_values.iter().cloned().map(Some).collect()
         } else {
@@ -2444,7 +2464,14 @@ pub(super) fn request_headers(
                                 || selector.get(..family.len()).is_some_and(|prefix| prefix.eq_ignore_ascii_case(family))
                                     && selector.as_bytes().get(family.len()) == Some(&b':')
                         })
-            );
+            ) || (rule.multi_match
+                && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
+                if selectors.iter().all(|selector| {
+                    selector.eq_ignore_ascii_case("ARGS_GET")
+                        || selector.split_once(':').is_some_and(|(family, key)| {
+                            family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                        })
+                })));
             let replay_query = !is_chain
                 && matched_values.len() > 1
                 && (replay_count
