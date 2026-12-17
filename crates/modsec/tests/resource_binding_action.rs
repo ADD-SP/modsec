@@ -504,7 +504,7 @@ fn header_selected_resource_keeps_unbound_values_separate_from_empty_bucket() {
             .iter()
             .map(|m| m.rule_id.to_string())
             .collect::<Vec<_>>(),
-        ["79422", "79428"]
+        ["79422", "79425", "79427", "79428"]
     );
 }
 

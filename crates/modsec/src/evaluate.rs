@@ -2087,12 +2087,17 @@ pub(super) fn request_headers(
                     negated,
                 } => {
                     let rhs = parameter.as_bytes().to_vec();
-                    let value = resource_collection_key
-                        .as_deref()
-                        .map(|key| resources.get_resource(key, name))
-                        .transpose()
-                        .map_err(StateError::from)?
-                        .flatten();
+                    // An omitted initcol is a distinct, persistent empty-key
+                    // resource scope. Once a transaction selects a named
+                    // bucket, however, never fall back to that scope.
+                    let value = match resource_collection_key.as_deref() {
+                        Some(key) => resources
+                            .get_resource(key, name)
+                            .map_err(StateError::from)?,
+                        None => collections
+                            .get_unbound_resource(name)
+                            .map_err(StateError::from)?,
+                    };
                     let matched = match value.as_deref() {
                         None => false,
                         Some(value) => match operator {
