@@ -1918,12 +1918,12 @@ pub(super) fn request_headers(
                         }
                         let present = match resource_collection_key.as_deref() {
                             Some("") => {
-                                collections
-                                    .get_unbound_resource(member)
+                                resources
+                                    .get_resource("", member)
                                     .map_err(StateError::from)?
                                     .is_some()
-                                    || resources
-                                        .get_resource("", member)
+                                    || collections
+                                        .get_unbound_resource(member)
                                         .map_err(StateError::from)?
                                         .is_some()
                             }
@@ -2216,13 +2216,15 @@ pub(super) fn request_headers(
                     let rhs = parameter.as_bytes().to_vec();
                     // A selected empty key remains observable as Some("") and
                     // retains its typed bucket for shared-handle persistence.
-                    // Its ordinary RESOURCE view is the unbound scope first,
-                    // with the typed empty-key bucket as a compatibility fallback.
+                    // Read that bucket first, then fall back to unbound values
+                    // when it has no member, as native v3.0.17 does.
                     let value = match resource_collection_key.as_deref() {
-                        Some("") => collections
-                            .get_unbound_resource(name)
+                        Some("") => resources
+                            .get_resource("", name)
                             .map_err(StateError::from)?
-                            .or(resources.get_resource("", name).map_err(StateError::from)?),
+                            .or(collections
+                                .get_unbound_resource(name)
+                                .map_err(StateError::from)?),
                         Some(key) => resources
                             .get_resource(key, name)
                             .map_err(StateError::from)?,

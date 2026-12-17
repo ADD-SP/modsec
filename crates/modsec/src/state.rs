@@ -631,11 +631,11 @@ impl TransactionState {
                 })?;
                 let member = member.to_ascii_lowercase();
                 let value = match resource_key {
-                    Some("") => collections
-                        .get_unbound_resource(&member)
+                    Some("") => resources
+                        .get_resource("", &member)
                         .map_err(StateError::from)?
-                        .or(resources
-                            .get_resource("", &member)
+                        .or(collections
+                            .get_unbound_resource(&member)
                             .map_err(StateError::from)?),
                     Some(key) => resources
                         .get_resource(key, &member)
@@ -1001,11 +1001,11 @@ impl TransactionState {
                     resource.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
                 let member = member.to_ascii_lowercase();
                 let value = match key {
-                    Some("") => collections
-                        .get_unbound_resource(&member)
+                    Some("") => resources
+                        .get_resource("", &member)
                         .map_err(StateError::from)?
-                        .or(resources
-                            .get_resource("", &member)
+                        .or(collections
+                            .get_unbound_resource(&member)
                             .map_err(StateError::from)?),
                     Some(key) => resources
                         .get_resource(key, &member)
