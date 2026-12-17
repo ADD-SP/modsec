@@ -380,6 +380,23 @@ mod terminal_tag_text_matrix {
             tx.process_request_headers().unwrap();
             assert_eq!(tx.messages()[0].tags[0], expected);
         }
+        let mut id = 98120;
+        for length in 1..=5 {
+            for mask in 0..(1 << length) {
+                let ending: String = (0..length)
+                    .map(|bit| if mask & (1 << bit) == 0 { '\r' } else { '\n' })
+                    .collect();
+                let source = format!(
+                    "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:{id},phase:1,pass,log,tag:'pear\"\t{ending}"
+                );
+                let rules = Engine.load(&source).unwrap_or_else(|error| {
+                    panic!("terminal physical ending {ending:?}: {error}")
+                });
+                let expected = format!("pear\"\t{ending}");
+                assert!(matches!(rules.rule_label(id), RuleLabelLookup::Rule(label) if label.tags == [expected.as_str()]));
+                id += 1;
+            }
+        }
     }
 
     #[test]
