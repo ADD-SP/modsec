@@ -603,6 +603,16 @@ pub(super) fn request_headers(
                 if !matches!(operator, MethodOperator::Regex { negated: true, .. })
                     && selectors.len() == 1
                     && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
+        // A standalone positive scalar URI rule commits each changed successful
+        // transformation round, including its own capture and retained record.
+        // Do not extend this scheduling boundary to interior chain members.
+        let standalone_uri_rounds = !is_chain
+            && rule.multi_match
+            && matches!(&rule.condition,
+                RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                if !matches!(operator, MethodOperator::Regex { negated: true, .. })
+                    && selectors.len() == 1
+                    && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
         let member_count = conditions(&rule.condition).count();
         let mut members = conditions(&rule.condition).enumerate();
         let mut starter_committed = false;
@@ -1588,6 +1598,7 @@ pub(super) fn request_headers(
                                                 && (ordinary_query_effects
                                                     || chain_member
                                                     || captures.is_none()
+                                                    || standalone_uri_rounds
                                                     || (multi_match
                                                         && selectors.iter().all(|selector| {
                                                             selector.eq_ignore_ascii_case("REQUEST_METHOD")
@@ -1930,8 +1941,8 @@ pub(super) fn request_headers(
                                                 ));
                                             }
                                             let retain_round = !multi_match
-                                                || !(early_uri_rounds
-                                                    && member_position == 0
+                                                || !(((early_uri_rounds && member_position == 0)
+                                                    || standalone_uri_rounds)
                                                     && selector
                                                         .eq_ignore_ascii_case("REQUEST_URI"))
                                                     && !selector.eq_ignore_ascii_case("ARGS_GET")
@@ -3389,7 +3400,8 @@ pub(super) fn request_headers(
                         })
                 })));
             let execute_count_rounds = (execute_count_rounds
-                || (early_uri_rounds && starter_commit.is_some()))
+                || (early_uri_rounds && starter_commit.is_some())
+                || standalone_uri_rounds)
                 && !is_chain;
             let count_rounds: Vec<_> = if execute_count_rounds {
                 matched_values.iter().cloned().map(Some).collect()
@@ -3674,6 +3686,7 @@ pub(super) fn request_headers(
                 // can expand a TX macro.
                 if execute_count_rounds
                     && (early_uri_rounds && starter_commit.is_some()
+                        || standalone_uri_rounds
                         || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
                         if selectors.iter().all(|selector| {
                             selector.eq_ignore_ascii_case("REQUEST_METHOD")
