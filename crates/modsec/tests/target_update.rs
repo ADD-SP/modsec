@@ -203,6 +203,36 @@ fn message_target_update_accepts_ascii_case_keyword_and_bare_named_target() {
         .collect();
     assert_eq!(ids, [31996, 31997, 31998]);
     assert_eq!(tx.messages()[2].logdata.as_deref(), Some("ARGS_GET:basket"));
+
+    // The directive keyword is ASCII-insensitive; its message selector is not.
+    let case_mismatch = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SeCrUlEuPdAtEtArGeTbYmSg kiwi \"ARGS_GET:basket\"\n",
+            "SecRule ARGS_GET:seed \"@streq pear\" \"id:31999,phase:1,pass,log,msg:'KiWi'\"\n",
+        ))
+        .expect("quoted target and mixed-case directive load");
+    let mismatch_args = [
+        Argument {
+            name: b"seed",
+            value: b"plum",
+        },
+        Argument {
+            name: b"basket",
+            value: b"pear",
+        },
+    ];
+    let mut tx = case_mismatch
+        .transaction(Request::new("GET").with_argument_sources(Some(&mismatch_args), None));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [],
+        "lowercase message selector must not match KiWi"
+    );
 }
 
 #[test]
