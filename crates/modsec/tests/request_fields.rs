@@ -223,9 +223,11 @@ fn lowercase_equal_bare_names_retain_last_identity_for_logdata_and_later_tx() {
         b"ARGS_GET_NAMES:KUMQUAT"
     );
     let messages = tx.messages();
-    assert!(messages.iter().any(|message| {
-        message.logdata.as_deref() == Some("ARGS_GET_NAMES:KUMQUAT=kumquat")
-    }));
+    assert!(
+        messages.iter().any(|message| {
+            message.logdata.as_deref() == Some("ARGS_GET_NAMES:KUMQUAT=kumquat")
+        })
+    );
 }
 
 #[test]
