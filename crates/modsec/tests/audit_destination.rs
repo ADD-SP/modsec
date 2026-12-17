@@ -75,7 +75,7 @@ fn audit_format_native_is_effective_and_other_values_do_not_degrade() {
             AuditLogFormat::Native
         );
     }
-    for directive in ["secauditlogformat", "sEcAuDiTlOgFoRmAt"] {
+    for directive in ["secauditlogformat", "sEcAuDiTlOgFoRmAt", "SECAUDITLOGFORMAT"] {
         let configured = Engine.load(&format!("{directive} Native\n"));
         assert!(configured.is_ok(), "directive spelling: {directive}");
         assert_eq!(
