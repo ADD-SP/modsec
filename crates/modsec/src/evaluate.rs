@@ -2906,22 +2906,40 @@ pub(super) fn request_headers(
                                     String::from_utf8_lossy(expression).into_owned(),
                                 )
                             })?;
-                            let value = state.expand_bytes_with_context(
+                            let value = match state.expand_bytes_with_context(
                                 operand,
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
-                            )?;
-                            crate::collections::ResourceCollection::from_store(collections.clone())
-                                .bind(key)
-                                .map_err(|_| {
-                                    StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                })?
-                                .set(name.to_ascii_lowercase(), value)
-                                .map_err(StateError::from)?;
+                            ) {
+                                Ok(value) => value,
+                                // ModSecurity expands an absent TX macro to empty text in an
+                                // ordinary RESOURCE setvar operand. Keep missing-variable
+                                // failures for conditions and all other variable accesses.
+                                Err(StateError::MissingVariable(_)) => Vec::new(),
+                                Err(error) => return Err(error.into()),
+                            };
+                            let binding = crate::collections::ResourceCollection::from_store(
+                                collections.clone(),
+                            )
+                            .bind(key)
+                            .map_err(|_| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?;
+                            let relative =
+                                operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
+                            if relative {
+                                binding
+                                    .add_numeric_operand(&name.to_ascii_lowercase(), &value)
+                                    .map_err(StateError::from)?;
+                            } else {
+                                binding
+                                    .set(name.to_ascii_lowercase(), value)
+                                    .map_err(StateError::from)?;
+                            }
                             continue;
                         }
                         if !tx_regex_matches.is_empty() {
