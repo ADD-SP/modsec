@@ -455,6 +455,11 @@ pub fn parse_msg_target_update(source: &str) -> Result<RuleMsgTargetUpdate<'_>, 
         offset: e.location.column.saturating_sub(1),
     })?;
     let operand = &source[ms..me];
+    // Native accepts the empty legacy single-quoted selector, but not the
+    // distinct empty double-quoted form.
+    if operand == "\"\"" {
+        return Err(ParseError { offset: ms });
+    }
     let message = if (operand.starts_with('"') && operand.ends_with('"'))
         || (operand.starts_with('\'') && operand.ends_with('\''))
     {

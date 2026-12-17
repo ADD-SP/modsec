@@ -706,6 +706,10 @@ fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() 
     Engine
         .load("SecRuleEngine On\nSecRuleUpdateTargetByMsg '' REQUEST_HEADERS:X-Fruit\n")
         .expect("empty quoted ByMsg selector is accepted");
+    let double_empty = Engine
+        .load("SecRuleEngine On\nSecRuleUpdateTargetByMsg \"\" REQUEST_HEADERS:X-Fruit\n")
+        .expect_err("native rejects the distinct empty double-quoted selector");
+    assert_eq!(double_empty.kind(), LoadErrorKind::Syntax);
 
     let single_quoted_target = Engine
         .load("SecRuleEngine On\nSecRuleUpdateTargetByMsg KiWi 'ARGS_GET:basket'\n")
