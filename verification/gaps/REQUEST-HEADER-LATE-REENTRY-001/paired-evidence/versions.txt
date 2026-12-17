@@ -1,0 +1,17 @@
+BEFORE exact source revision:
+763d7dc245c96f0c47c5d949d7848ad4d4161c1e
+Build settings: stable cargo build --locked -p modsec --example headerpairs2144; dev; no explicit Rust build environment overrides; no offline claim.
+Public native compile: c++ -std=c++17 -Wall -Wextra -Werror native.cpp $(pkg-config --cflags --libs modsecurity) -o native
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140  before/Cargo.lock
+Installed source versus pinned release archive byte comparisons:
+src/transaction.cc cmp=0
+src/audit_log/writer/serial.cc cmp=0
+Selected optional source configuration defines (not independent rebuilt library):
+#define MSC_WITH_CURL 1

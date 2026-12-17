@@ -2128,6 +2128,7 @@ impl RuleSet {
             observer_transaction_id: NEXT_OBSERVER_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed),
             host_state_event_count: 0,
             processed: false,
+            replay_request_headers_after_logging: false,
             connection_processed: false,
             request_headers_intervened: false,
             body_processed: false,
@@ -4481,6 +4482,8 @@ pub struct Transaction<'s, 'r> {
     observer_transaction_id: u64,
     host_state_event_count: u64,
     processed: bool,
+    /// One-shot permission for an explicit host-triggered late phase-1 replay.
+    replay_request_headers_after_logging: bool,
     connection_processed: bool,
     request_headers_intervened: bool,
     body_processed: bool,
@@ -6257,12 +6260,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 state::StateError::PreviousExecutionFailed,
             ));
         }
-        if self.processed {
+        if self.processed && !self.replay_request_headers_after_logging {
             // Header evaluation is idempotent. The established repeat-call API
             // result is Continue, even when the first invocation denied.
             self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Continue));
             return Ok(Outcome::Continue);
         }
+        self.replay_request_headers_after_logging = false;
         self.processed = true;
         if self.mode == RuleEngineMode::Off {
             self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Continue));
@@ -6452,6 +6456,33 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 })
             }));
         }
+    }
+
+    /// Re-evaluate ordinary request-header rules after logging in this transaction.
+    ///
+    /// This is an explicit host opt-in for native-style late phase-1 re-entry.
+    /// The same request, TX state, collections, and retained records are reused;
+    /// rule actions therefore run again. The default `process_request_headers`
+    /// lifecycle remains idempotent. Call only after `process_logging`.
+    /// After a successful replay, RelevantOnly audit selection is refreshed
+    /// from all retained messages, just as it is after late phase-five replay.
+    pub fn re_evaluate_request_headers_after_logging(
+        &mut self,
+    ) -> Result<Outcome, TransactionError> {
+        if !self.processed || !self.logging_processed {
+            return Err(TransactionError::State(
+                state::StateError::ConnectionPhaseOutOfOrder,
+            ));
+        }
+        if self.processing_failed {
+            return Err(TransactionError::State(
+                state::StateError::PreviousExecutionFailed,
+            ));
+        }
+        self.replay_request_headers_after_logging = true;
+        let outcome = self.process_request_headers()?;
+        self.refresh_audit_decision()?;
+        Ok(outcome)
     }
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
