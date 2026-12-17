@@ -715,6 +715,13 @@ pub(super) fn request_headers(
         let is_chain = matches!(rule.condition, RuleCondition::All(_));
         let mut capture_subject: Option<Vec<u8>> = None;
         let mut tx_regex_matches = Vec::new();
+        // Only ordinary same-family positive unions opt into capture publication.
+        // Keep chain, multiMatch, mixed-query and negated replay contracts intact.
+        let tx_union_capture_replay = !is_chain
+            && !rule.multi_match
+            && matches!(&rule.condition, RuleCondition::TxSelected { targets, negated: false, .. }
+                if targets.len() > 1 && targets.iter().all(|target| !matches!(target, crate::TxProjection::Query(_))));
+        let mut tx_union_captures = Vec::new();
         let mut rule_matches = true;
         let mut matched: Option<(Vec<u8>, Vec<u8>)> = None;
         // Unlike MATCHED_VAR, MATCHED_VARS observes one match from each
@@ -2706,6 +2713,24 @@ pub(super) fn request_headers(
                                     )?
                                     .is_some(),
                                 };
+                                if tx_union_capture_replay && member_capture && current {
+                                    // Store owned capture bytes beside each successful projection:
+                                    // later assignments can mutate TX, but not this candidate snapshot.
+                                    tx_union_captures.push(regex_captures.as_ref().map(|ranges| {
+                                        ranges
+                                            .iter()
+                                            .enumerate()
+                                            .filter_map(|(index, range)| {
+                                                range.as_ref().map(|range| {
+                                                    (
+                                                        index.to_string(),
+                                                        subject[range.clone()].to_vec(),
+                                                    )
+                                                })
+                                            })
+                                            .collect::<Vec<_>>()
+                                    }));
+                                }
                                 if member_capture
                                     && current
                                     && regex_captures.is_some()
@@ -4152,6 +4177,13 @@ pub(super) fn request_headers(
                         }
                     }
                 }
+                // A positive union's retained message uses its final successful
+                // capture, including when no setvar action needs replay.
+                if tx_union_capture_replay && let Some(Some(values)) = tx_union_captures.last() {
+                    for (name, value) in values {
+                        state.set_bytes(name, value.clone())?;
+                    }
+                }
                 // Native v3.0.17 applies each adjacent ordinary TX assignment for each
                 // successful candidate before proceeding to the next candidate.
                 // Header hits use the same bounded scheduling with their own projection.
@@ -4710,7 +4742,17 @@ pub(super) fn request_headers(
                                 continue;
                             }
                             if !tx_regex_matches.is_empty() {
-                                for (matched_value, matched_name) in &tx_regex_matches {
+                                for (candidate_index, (matched_value, matched_name)) in
+                                    tx_regex_matches.iter().enumerate()
+                                {
+                                    if tx_union_capture_replay
+                                        && let Some(Some(values)) =
+                                            tx_union_captures.get(candidate_index)
+                                    {
+                                        for (name, value) in values {
+                                            state.set_bytes(name, value.clone())?;
+                                        }
+                                    }
                                     let key = ip_collection_key.as_deref().unwrap_or("");
                                     if let Some(rest) = expression
                                         .get(..7)

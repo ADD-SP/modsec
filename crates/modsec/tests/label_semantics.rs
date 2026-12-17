@@ -63,3 +63,5 @@ mod tx_mixed_projection;
 mod tx_dot_exclusion;
 #[path = "labels/tx_positive_union.rs"]
 mod tx_positive_union;
+#[path = "labels/tx_union_capture.rs"]
+mod tx_union_capture;

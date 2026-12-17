@@ -1,0 +1,14 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=labeled file=verification/tx-union-capture/public-minimal.conf bytes=248 load=2 error=""
+callback id=986452 message="fruit capture" data="quince|quince"
+body=1 logging=1
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=986452 message="fruit capture" data="quince|quince"
+callback id=986452 message="fruit capture" data="quince|quince"
+body=1 logging=1
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=986452 message="fruit capture" data="quince|quince"
+callback id=986452 message="fruit capture" data="quince|quince"
+body=1 logging=1
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=986452 message="fruit capture" data="quince|quince"
