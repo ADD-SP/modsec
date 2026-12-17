@@ -142,7 +142,7 @@ fn message_target_update_accepts_plain_message_operand_and_is_effective() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRuleUpdateTargetByMsg fruit-added \"ARGS_GET:added\"\n",
+            "SecRuleUpdateTargetByMsg fruit-added 'ARGS_GET:added'\n",
             "SecRule ARGS_GET:original \"@streq pear\" \"id:31990,phase:1,pass,log,msg:'fruit-added'\"\n",
             "SecRule ARGS_GET:added \"@streq pear\" \"id:31992,phase:1,pass,log,msg:'added-fruit',setvar:TX.observed=%{MATCHED_VAR}\"\n",
             "SecRule TX:observed \"@streq pear\" \"id:31991,phase:1,pass,log,msg:'later-fruit'\"\n",
