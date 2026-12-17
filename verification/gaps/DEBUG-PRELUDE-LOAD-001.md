@@ -1,10 +1,10 @@
 # DEBUG-PRELUDE-LOAD-001 — ordinary memory-only debug prelude
 
 - Category: missing functionality; bounded load-time fix.
-- Status: implemented; independent review/integrated confirmation pending.
+- Status: bounded ordinary numeric load-time discrepancy fixed; broader debug-level range and diagnostic-event semantics remain open.
 - Found at: `b50b3170c47859566b08ae316c34e90c803b141e`, task T-2611.
-- Root cause: the directive compiler rejected level 9 before client options were relevant; it also required a file destination for accepted nonzero levels. Neither restriction models native memory-only ingestion.
-- Fix: accept and retain ordinary levels 0–9 without requiring a destination. Explicit destinations still open and fail normally, including at newly accepted levels; existing defaults and host debug policy remain unchanged. No production dependency, FFI, unsafe code or object invariants change (directly or indirectly). This does not implement missing native diagnostic event contents.
+- Root cause: the directive compiler rejected ordinary numeric spellings outside a fixed single-digit whitelist; it also required a file destination for accepted nonzero levels. Neither restriction models native memory-only ingestion.
+- Fix: accept and retain observed ordinary integer values through 12 without requiring a destination; decimal parsing accepts leading zeroes (for example `03`, retained as 3). Explicit destinations still open and fail normally; existing defaults and host debug policy remain unchanged. No production dependency, FFI, unsafe code or object invariants change (directly or indirectly). This does not implement missing native diagnostic event contents.
 
 ## Trusted runner binding (no suite execution)
 
@@ -69,6 +69,10 @@ policy option is replaced or bypassed. Full native debug events remain outside
 this fix; see `ordinary-debug-verbosity.md` and existing debug gap records.
 
 ## Checks
+
+Follow-up paired evidence at native 3.0.17 SHA context `ff99bff28eb4ca612fc69b709d3f7e0eb281188c` (public artifact `6afbe239-99a4-429c-86af-d74b3a322a25`): ordinary synthetic load-only checks found native accepts exact `SecDebugLogLevel 03` and retains 3, and accepts `12` and retains 12. Rust previously rejected both; this follow-up removes those admission differences. Inputs are memory-only; no destination or transaction was used. Values above 12 and broader debug event semantics remain unverified/unsupported; this is not a general numeric-range compatibility claim.
+
+Permanent coverage now includes zero-padded `03` and numeric `12` followed by an inert rule, checking retained effective values and absent destination. Focused command `cargo test -p modsec --locked --test message_logging debug_prelude_load::` passed (2 tests; 244 filtered) on the implementation revision before checkpoint. Existing invalid controls still cover nonnumeric, negative, missing and unsupported out-of-range values.
 
 Exact-head locked build, selected benign regressions (including §2.1), nightly
 formatting and all-target Clippy are recorded separately in the PR/check
