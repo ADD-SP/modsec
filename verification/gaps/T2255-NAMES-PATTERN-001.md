@@ -1,6 +1,6 @@
 # T2255-NAMES-PATTERN-001 — regex ARGS_GET_NAMES selection
 
-Status: **production fix and regression implemented; independent exact-head confirmation pending**.
+Status: **scoped production fix and permanent regression implemented; participating Designer integrated AFTER recorded; independent exact-head review pending**.
 Discovery source: public PR #1082 comment #7800732748; wording erratum #7800747051.
 The exact public comment and extracted fenced fixtures are retained in
 [`evidence/T2255-NAMES-PATTERN-001/`](evidence/T2255-NAMES-PATTERN-001/).
@@ -25,9 +25,7 @@ native reported the last matched physical name while Rust reported an earlier
 candidate. Later TX effects agreed. The current production change updates the
 singular context to the final matching candidate; its shared-binary regression
 asserts final physical-name value, count, per-candidate TX effects and later
-state. Designer AFTER rerun was requested for the exact production checkpoint
-`ca2aadfda950608f7220fee9dd4c6fdcb2311811`; until received, this is not a
-claim that the paired counterexample is independently closed. Bare
+state. The participating Designer completed an integrated AFTER at `fd5726471aacf6ca3714fd945910a6ebba85483f` after refreshed main was merged. Its report (`evidence/T2255-NAMES-PATTERN-001/AFTER-INTEGRATED-REPORT.md`) records 132/132 in-scope ordered equality, explicit native-original reuse and 27 broader out-of-scope full-stream differences. The full screened source-only archive is retained beside it. Published `4e3be7944ef17c6352e93c4a6a50e82d44755c36` differs from the measured source only by rustfmt in `evaluate.rs`; current build/tests are recorded in PR. This participating evidence is not an independent review or independent safety evidence. Bare
 `ARGS_GET_NAMES` is explicitly excluded from slash-pattern effect replay.
 
 The production correction extends compiled selector activation to

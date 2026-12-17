@@ -15,4 +15,8 @@
 `1ceccb28e0c262512c783621a3edf2a191a4add1` 的后续 Rust-only AFTER 证据：计数和后续
 TX 效果一致，但选中水果名称消息仍有候选顺序差异。当前候选上下文修复位于
 `ca2aadfda950608f7220fee9dd4c6fdcb2311811`；该版本也将动作重放限制于斜杠模式，避免改变
-裸 `ARGS_GET_NAMES` 行为。已请求针对该精确检查点测量，尚未声称完成。
+裸 `ARGS_GET_NAMES` 行为。该端点属于历史中间结果。刷新后的主线集成 AFTER 已完成，见 `AFTER-INTEGRATED-REPORT.md` 及完整源代码证据包 `after-integrated-source-evidence.tar.gz`；不要将旧的“待测”说明视为当前状态。
+
+集成 AFTER 测量端点为 `fd5726471aacf6ca3714fd945910a6ebba85483f`。随后发布的
+`4e3be7944ef17c6352e93c4a6a50e82d44755c36` 相较测量源仅对 `evaluate.rs` 执行 rustfmt；
+发布端点的测试及构建检查另有记录。报告注明端点来源、复用的原生观测、原始文件和局限。
