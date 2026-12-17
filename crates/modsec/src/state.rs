@@ -635,7 +635,7 @@ impl TransactionState {
                 let member = std::str::from_utf8(member).map_err(|_| {
                     StateError::InvalidMacro("non-UTF-8 RESOURCE member".to_owned())
                 })?;
-let value = match resource_key {
+                let value = match resource_key {
                     Some(key) => resources.get_resource(key, &member.to_ascii_lowercase()),
                     None => collections.get_unbound_resource(&member.to_ascii_lowercase()),
                 }
