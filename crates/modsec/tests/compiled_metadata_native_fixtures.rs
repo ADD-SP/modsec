@@ -183,3 +183,53 @@ fn native_rejected_default_metadata_controls_remain_errors() {
         assert!(engine.load(&source(name)).is_err(), "{name}");
     }
 }
+
+#[test]
+fn ordinary_severity_labels_are_retained_and_projected_from_secaction_and_secrule() {
+    let names = [
+        "Emergency",
+        "Alert",
+        "Critical",
+        "Error",
+        "Warning",
+        "Notice",
+        "Info",
+        "Debug",
+    ];
+    for (n, name) in names.iter().enumerate() {
+        let rule_id = 184700 + n as u64;
+        let config = format!(
+            "SecRuleEngine On\nSecAction \"id:{},phase:1,pass,log,msg:'fruit action',severity:{}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{},phase:1,pass,log,msg:'fruit rule',severity:{}\"\n",
+            rule_id,
+            name.to_ascii_uppercase(),
+            rule_id + 100,
+            name
+        );
+        let rules = Engine.load(&config).unwrap();
+        for (id, text) in [(rule_id, "fruit action"), (rule_id + 100, "fruit rule")] {
+            let label = label(&rules, id);
+            let expected = [
+                Severity::Emergency,
+                Severity::Alert,
+                Severity::Critical,
+                Severity::Error,
+                Severity::Warning,
+                Severity::Notice,
+                Severity::Info,
+                Severity::Debug,
+            ][n]
+                .clone();
+            assert_eq!(label.severity, Some(&expected));
+            assert_eq!(label.effective_severity, Some(&expected));
+            let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+            tx.process_request_headers().unwrap();
+            let message = tx.messages().iter().find(|m| m.rule_id == id).unwrap();
+            assert_eq!(message.message.as_deref(), Some(text));
+            assert_eq!(message.severity, Some(expected));
+        }
+    }
+    for bad in ["8.0", "fruit"] {
+        let config = format!("SecAction \"id:184799,phase:1,pass,severity:{bad}\"\n");
+        assert!(Engine.load(&config).is_err(), "{bad}");
+    }
+}
