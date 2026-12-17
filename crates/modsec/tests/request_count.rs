@@ -86,7 +86,7 @@ fn get_name_pattern_count_and_values_follow_original_name_candidates() {
             "SecRule &ARGS_GET_NAMES:/^hamper$/ \"@eq 2\" \"id:220121,phase:1,pass,log,msg:'name-count',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.count=%{MATCHED_VAR}\"\n",
             "SecRule ARGS_GET_NAMES:/^hamper$/ \"@rx (?i)^hamper$\" \"id:220122,phase:1,pass,log,msg:'name-value',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.hits=+1,setvar:TX.name=%{MATCHED_VAR}\"\n",
             "SecRule TX:count \"@streq 2\" \"id:220123,phase:1,pass,log,msg:'later-count'\"\n",
-            "SecRule TX:name \"@streq HaMpEr\" \"id:220124,phase:1,pass,log,msg:'later-name'\"\n",
+            "SecRule TX:name \"@streq hamper\" \"id:220124,phase:1,pass,log,msg:'later-name'\"\n",
             "SecRule TX:hits \"@ge 0\" \"id:220126,phase:1,pass,log,msg:'later-effects',logdata:'%{TX.hits}'\"\n",
             "SecRule &ARGS_GET_NAMES:/^(?-i)hamper$/ \"@eq 1\" \"id:220125,phase:1,pass,log,msg:'inline-reset'\"\n",
         ))

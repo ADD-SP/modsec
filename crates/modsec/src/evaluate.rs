@@ -1518,17 +1518,7 @@ pub(super) fn request_headers(
                         original_target_contexts.reverse();
                     }
                     let ordinary_keyed_query = same_keyed_query_contexts(&leaf_matched_contexts);
-                    let regex_query_names = ordinary_query_effects
-                        && matches!(condition, RuleCondition::RequestVariables { selectors, .. }
-                        if selectors.iter().any(|selector| {
-                            selector.split_once(':').is_some_and(|(family, key)| {
-                                family.eq_ignore_ascii_case("ARGS_GET_NAMES")
-                                    && key.starts_with('/')
-                                    && key.ends_with('/')
-                            })
-                        }));
-                    if (regex_query_names || ordinary_keyed_query) && !chain_member && !multi_match
-                    {
+                    if ordinary_keyed_query && !chain_member && !multi_match {
                         leaf_matched_contexts.reverse();
                         leaf_query_captures.reverse();
                     } else if ordinary_query_effects
