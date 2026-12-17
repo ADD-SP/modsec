@@ -1,0 +1,52 @@
+original-after OK OK True 6c696e656e,6269726368,6269726368,68617a656c2209,6c696e656e,6269726368,6269726368,68617a656c2209
+minimal-after OK OK True 68617a656c2209,68617a656c2209
+open-no-outer OK ERR False 68617a656c,68617a656c
+bad-after-text OK ERR False 68617a656c22096672756974,68617a656c22096672756974
+tabs OK OK True 6b697769,6c696d65,6c696d65,6d616e676f220909,6b697769,6c696d65,6c696d65,6d616e676f220909
+mixed OK OK True 6b697769,6c696d65,6c696d65,6d616e676f220920200920,6b697769,6c696d65,6c696d65,6d616e676f220920200920
+bare-cr OK OK True 6b697769,6c696d65,6c696d65,6d616e676f22090d,6b697769,6c696d65,6c696d65,6d616e676f22090d
+double-lf OK OK True 6b697769,6c696d65,6c696d65,6d616e676f22090a0a,6b697769,6c696d65,6c696d65,6d616e676f22090a0a
+crlf-blank OK OK True 6b697769,6c696d65,6c696d65,6d616e676f2220090d0a0d0a,6b697769,6c696d65,6c696d65,6d616e676f2220090d0a0d0a
+closed-next OK OK True 6b697769,6c696d65,6c696d65,6d616e676f,7065616368,6b697769,6c696d65,6c696d65
+open-next ERR ERR True 
+apostrophe ERR ERR True 
+percent ERR ERR True 
+no-outer OK ERR False 6b697769,6c696d65,6c696d65,6d616e676f,6b697769,6c696d65,6c696d65,6d616e676f
+text OK ERR False 6b697769,6c696d65,6c696d65,6d616e676f220970656172,6b697769,6c696d65,6c696d65,6d616e676f220970656172
+space-text OK ERR False 6b697769,6c696d65,6c696d65,6d616e676f22202070656172,6b697769,6c696d65,6c696d65,6d616e676f22202070656172
+min-cr OK OK True 6d616e676f22090d,6d616e676f22090d
+min-double-lf OK OK True 6d616e676f22090a0a,6d616e676f22090a0a
+min-crlf-blank OK OK True 6d616e676f2220090d0a0d0a,6d616e676f2220090d0a0d0a
+min-space-text OK ERR False 6d616e676f22202070656172,6d616e676f22202070656172
+single-lf OK OK True 6d616e676f22090a,6d616e676f22090a
+single-crlf OK OK True 6d616e676f2220090d0a,6d616e676f2220090d0a
+variant-cr-open-eof OK OK True 6d616e676f22090d,6d616e676f22090d
+variant-cr-open-next ERR ERR True 
+variant-cr-closed-eof OK OK True 6d616e676f,6d616e676f
+variant-cr-closed-next OK ERR False 6d616e676f,7065616368,6d616e676f,7065616368
+variant-cr-cr-open-eof OK ERR False 6d616e676f22090d0d,6d616e676f22090d0d
+variant-cr-cr-open-next ERR ERR True 
+variant-cr-cr-closed-eof OK ERR False 6d616e676f,6d616e676f
+variant-cr-cr-closed-next OK ERR False 6d616e676f,7065616368,6d616e676f,7065616368
+variant-triple-lf-open-eof OK ERR False 6d616e676f22090a0a0a,6d616e676f22090a0a0a
+variant-triple-lf-open-next ERR ERR True 
+variant-triple-lf-closed-eof OK OK True 6d616e676f,6d616e676f
+variant-triple-lf-closed-next OK OK True 6d616e676f,7065616368,6d616e676f,7065616368
+variant-triple-crlf-open-eof OK ERR False 6d616e676f22090d0a0d0a0d0a,6d616e676f22090d0a0d0a0d0a
+variant-triple-crlf-open-next ERR ERR True 
+variant-triple-crlf-closed-eof OK OK True 6d616e676f,6d616e676f
+variant-triple-crlf-closed-next OK OK True 6d616e676f,7065616368,6d616e676f,7065616368
+variant-lf-crlf-open-eof OK ERR False 6d616e676f22090a0d0a,6d616e676f22090a0d0a
+variant-lf-crlf-open-next ERR ERR True 
+variant-lf-crlf-closed-eof OK OK True 6d616e676f,6d616e676f
+variant-lf-crlf-closed-next OK OK True 6d616e676f,7065616368,6d616e676f,7065616368
+variant-crlf-lf-open-eof OK ERR False 6d616e676f22090d0a0a,6d616e676f22090d0a0a
+variant-crlf-lf-open-next ERR ERR True 
+variant-crlf-lf-closed-eof OK OK True 6d616e676f,6d616e676f
+variant-crlf-lf-closed-next OK OK True 6d616e676f,7065616368,6d616e676f,7065616368
+variant-crlf-cr-open-eof OK ERR False 6d616e676f22090d0a0d,6d616e676f22090d0a0d
+variant-crlf-cr-open-next ERR ERR True 
+variant-crlf-cr-closed-eof OK OK True 6d616e676f,6d616e676f
+variant-crlf-cr-closed-next OK OK True 6d616e676f,7065616368,6d616e676f,7065616368
+TOTAL 50 equal 35 native accept 40 rust accept 25
+AFTER exact22=16/22; total=35/50; all accepted projections match
