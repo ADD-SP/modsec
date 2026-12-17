@@ -121,7 +121,7 @@ fn get_name_pattern_count_and_values_follow_original_name_candidates() {
     );
     assert_eq!(
         messages[1].logdata.as_deref(),
-        Some("HaMpEr;ARGS_GET_NAMES:HaMpEr")
+        Some("hamper;ARGS_GET_NAMES:hamper")
     );
     assert_eq!(messages[4].logdata.as_deref(), Some("2"));
 }

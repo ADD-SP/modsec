@@ -1447,6 +1447,13 @@ pub(super) fn request_headers(
                                                 && keyed_request_context_selector
                                                     .is_none_or(|prior| selector_index > prior))
                                             || selector.eq_ignore_ascii_case("ARGS_GET")
+                                            || selector.split_once(':').is_some_and(
+                                                |(family, key)| {
+                                                    family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                                        && key.starts_with('/')
+                                                        && key.ends_with('/')
+                                                },
+                                            )
                                             || (bare_argument_name_collection && !chain_member)
                                             || (unkeyed_header_collection && !chain_member))
                                     {
