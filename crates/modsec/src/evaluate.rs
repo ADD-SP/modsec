@@ -3071,6 +3071,18 @@ pub(super) fn request_headers(
                             family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                         })
                 })));
+            let reverse_named_argument_effects = matches!(
+                &rule.condition,
+                RuleCondition::RequestVariables { selectors, .. }
+                    if selectors.len() == 1 && selectors.iter().all(|selector| {
+                        selector.split_once(':').is_some_and(|(family, key)| {
+                            (family.eq_ignore_ascii_case("ARGS_NAMES")
+                                || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
+                                && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')
+                        })
+                    })
+            );
             let replay_query = !is_chain
                 && matched_values.len() > 1
                 && (replay_count
@@ -3095,6 +3107,7 @@ pub(super) fn request_headers(
                                     selector.eq_ignore_ascii_case("ARGS_NAMES")
                                         || selector.eq_ignore_ascii_case("ARGS_GET_NAMES")
                                         || selector.eq_ignore_ascii_case("ARGS_POST_NAMES"))))
+                    || (!rule.multi_match && reverse_named_argument_effects)
                     || (!rule.multi_match
                         && matches!(rule.condition,
                             RuleCondition::RequestVariables { ref selectors, .. }
@@ -3115,7 +3128,12 @@ pub(super) fn request_headers(
                     }
                 }
                 if end > action_index {
-                    for (candidate_index, context) in matched_values.iter().enumerate() {
+                    let mut candidate_contexts: Vec<_> =
+                        matched_values.iter().enumerate().collect();
+                    if reverse_named_argument_effects {
+                        candidate_contexts.reverse();
+                    }
+                    for (candidate_index, context) in candidate_contexts {
                         for action in &rule.actions[action_index..end] {
                             schedule.push((action, Some(context), Some(candidate_index)));
                         }

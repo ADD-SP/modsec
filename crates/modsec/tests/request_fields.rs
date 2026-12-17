@@ -4188,7 +4188,7 @@ fn bare_argument_name_effects_replay_each_successful_physical_field_once() {
 
 #[test]
 fn literal_argument_name_selector_retains_first_physical_spelling() {
-    let rules = Engine.load("SecRuleEngine On\nSecRequestBodyAccess On\nSecAuditEngine Off\nSecRule ARGS_NAMES:PeAcH \"@streq peach\" \"id:229110,phase:1,pass,log,t:none,t:lowercase,msg:fruit,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.saved=%{MATCHED_VAR_NAME}\"\nSecRule TX:saved \"@streq ARGS_NAMES:PEACH\" \"id:229111,phase:3,pass,log,t:none,msg:fruit,logdata:'%{TX.saved}'\"\nSecRule TX:saved \"@streq ARGS_NAMES:PeAcH\" \"id:229112,phase:3,pass,log,t:none,msg:fruit,logdata:'%{TX.saved}'\"\n").unwrap();
+    let rules = Engine.load("SecRuleEngine On\nSecRequestBodyAccess On\nSecAuditEngine Off\nSecRule ARGS_NAMES:PeAcH \"@streq peach\" \"id:229110,phase:1,pass,log,t:none,t:lowercase,msg:fruit,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.saved=%{MATCHED_VAR_NAME},setvar:tx.hits=+1,setvar:tx.effect=%{MATCHED_VAR_NAME}\"\nSecRule TX:saved \"@streq ARGS_NAMES:PEACH\" \"id:229111,phase:3,pass,log,t:none,msg:fruit,logdata:'%{TX.saved}'\"\nSecRule TX:saved \"@streq ARGS_NAMES:PeAcH\" \"id:229112,phase:3,pass,log,t:none,msg:fruit,logdata:'%{TX.saved}'\"\n").unwrap();
     let headers = [Header {
         name: b"Content-Type",
         value: b"application/x-www-form-urlencoded",
@@ -4201,6 +4201,16 @@ fn literal_argument_name_selector_retains_first_physical_spelling() {
     tx.process_request_headers().unwrap();
     assert_eq!(
         tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(),
+        b"ARGS_NAMES:PEACH"
+    );
+    assert_eq!(
+        tx.readback(b"TX:hits").unwrap().unwrap()[0].bytes.as_ref(),
+        b"2"
+    );
+    assert_eq!(
+        tx.readback(b"TX:effect").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
         b"ARGS_NAMES:PEACH"
     );
     tx.process_request_body().unwrap();
