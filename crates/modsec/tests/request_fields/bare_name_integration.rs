@@ -101,3 +101,62 @@ fn bare_name_order_coexists_with_latest_main_scalar_uri_starter_slots() {
         [239307]
     );
 }
+
+#[test]
+fn bare_name_order_preserves_integrated_interior_rounds_and_whole_tx_identity() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/args-names-effects/main-350a14e/combined.conf"
+        ))
+        .unwrap();
+    for method in [b"Salak".as_slice(), b"GET", b"Salak"] {
+        let uri = if method == b"Salak" {
+            b"/grove?Nectarine=pear&nashi=fig&nectarine=plum&basket=Medlar&harvest=Guava".as_slice()
+        } else {
+            b"/grove?pear=fig".as_slice()
+        };
+        let mut tx = rules.transaction(Request::with_uri(method, uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        if method == b"Salak" {
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                [
+                    239302, 239303, 239304, 239305, 239305, 239307, 239307, 239310, 239310, 239310,
+                    239312, 239313
+                ]
+            );
+            assert_eq!(
+                tx.messages()[0].logdata.as_deref(),
+                Some("ARGS_NAMES:nashi=nashi")
+            );
+            assert_eq!(tx.messages()[7].message, None);
+            assert_eq!(tx.messages()[8].logdata, None);
+            assert_eq!(tx.messages()[9].logdata.as_deref(), Some("2|yes"));
+            assert_eq!(tx.messages()[10].logdata.as_deref(), Some("TX:mango|kiwi"));
+            assert_eq!(tx.messages()[11].logdata.as_deref(), Some("TX:echo|kiwi"));
+            for (key, value) in [
+                ("interior", "2"),
+                ("leaf", "yes"),
+                ("echo", "kiwi"),
+                ("hits", "3"),
+            ] {
+                assert_eq!(tx.tx_get(key).unwrap(), Some(value.as_bytes()), "{key}");
+            }
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.messages().last().unwrap().logdata.as_deref(),
+                Some("2|1|ARGS_NAMES:nashi")
+            );
+        } else {
+            assert_eq!(tx.tx_get("interior").unwrap(), Some(b"0".as_slice()));
+            for key in ["leaf", "echo", "saved", "mango"] {
+                assert_eq!(tx.tx_get(key).unwrap(), None, "{key}");
+            }
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                [239307]
+            );
+        }
+    }
+}
