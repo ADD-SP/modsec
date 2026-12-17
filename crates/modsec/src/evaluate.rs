@@ -1517,10 +1517,13 @@ pub(super) fn request_headers(
                         let mut reversed_names = Vec::<Vec<u8>>::new();
                         for (_, name) in leaf_matched_contexts.clone() {
                             if reversed_names.contains(&name)
-                                || !name.split(|byte| *byte == b':').next().is_some_and(|family| {
-                                    family.eq_ignore_ascii_case(b"ARGS_GET")
-                                        || family.eq_ignore_ascii_case(b"ARGS_POST")
-                                })
+                                || !name
+                                    .split(|byte| *byte == b':')
+                                    .next()
+                                    .is_some_and(|family| {
+                                        family.eq_ignore_ascii_case(b"ARGS_GET")
+                                            || family.eq_ignore_ascii_case(b"ARGS_POST")
+                                    })
                             {
                                 continue;
                             }
@@ -1528,7 +1531,9 @@ pub(super) fn request_headers(
                             let query_indices = leaf_matched_contexts
                                 .iter()
                                 .enumerate()
-                                .filter_map(|(index, (_, candidate_name))| (candidate_name == &name).then_some(index))
+                                .filter_map(|(index, (_, candidate_name))| {
+                                    (candidate_name == &name).then_some(index)
+                                })
                                 .collect::<Vec<_>>();
                             for pair in 0..query_indices.len() / 2 {
                                 let left = query_indices[pair];
@@ -2761,7 +2766,15 @@ pub(super) fn request_headers(
                     if selectors.iter().any(|selector| selector.split_once(':').is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_POST") && !key.is_empty()))
             );
             if has_post {
-                matched_values.iter().rev().find(|(_, name)| name.split(|byte| *byte == b':').next().is_some_and(|family| family.eq_ignore_ascii_case(b"ARGS_POST"))).cloned()
+                matched_values
+                    .iter()
+                    .rev()
+                    .find(|(_, name)| {
+                        name.split(|byte| *byte == b':')
+                            .next()
+                            .is_some_and(|family| family.eq_ignore_ascii_case(b"ARGS_POST"))
+                    })
+                    .cloned()
             } else {
                 matched_values.last().cloned()
             }
