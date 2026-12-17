@@ -115,7 +115,7 @@ fn intact_recommended_config_accepts_supported_multipart_selector() {
     std::fs::create_dir_all(&root).unwrap();
     std::fs::write(
         root.join("modsecurity.conf-recommended"),
-        include_str!("data/modsecurity.conf-recommended"),
+        include_str!("../data/modsecurity.conf-recommended"),
     )
     .unwrap();
     std::fs::write(root.join("unicode.mapping"), "20127\n00e9:65\n").unwrap();

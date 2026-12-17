@@ -491,10 +491,10 @@ fn all_shared_t1762_configurations_replay_in_order_on_rust_engine() {
 fn shared_native_three_link_fixture_runs_unchanged_in_rust() {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/T-1706-native-position/rules/three_value.conf"
+            "../../../../verification/gaps/T-1706-native-position/rules/three_value.conf"
         ))
         .unwrap();
-    let inputs = include_str!("../../../verification/gaps/T-1706-native-position/inputs.txt");
+    let inputs = include_str!("../../../../verification/gaps/T-1706-native-position/inputs.txt");
     let cases: Vec<_> = inputs.lines().collect();
     assert_eq!(cases.len(), 8);
 

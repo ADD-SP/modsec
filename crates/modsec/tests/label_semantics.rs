@@ -20,27 +20,27 @@ mod tx_transformations;
 
 // Related operator, transformation and resource-file regressions share this
 // executable while retaining module-qualified individual test selection.
-#[path = "bare_streq_native_matrix.rs"]
+#[path = "labels/bare_streq_native_matrix.rs"]
 mod bare_streq_native_matrix;
-#[path = "dynamic_string_operands.rs"]
+#[path = "labels/dynamic_string_operands.rs"]
 mod dynamic_string_operands;
-#[path = "js_decode_fruit_headers.rs"]
+#[path = "labels/js_decode_fruit_headers.rs"]
 mod js_decode_fruit_headers;
-#[path = "libinjection_operators.rs"]
+#[path = "labels/libinjection_operators.rs"]
 mod libinjection_operators;
-#[path = "pcre_limits.rs"]
+#[path = "labels/pcre_limits.rs"]
 mod pcre_limits;
-#[path = "phrase_files.rs"]
+#[path = "labels/phrase_files.rs"]
 mod phrase_files;
-#[path = "phrase_resource_receipts.rs"]
+#[path = "labels/phrase_resource_receipts.rs"]
 mod phrase_resource_receipts;
-#[path = "unicode_map.rs"]
+#[path = "labels/unicode_map.rs"]
 mod unicode_map;
-#[path = "t1811_string_operand_fixtures.rs"]
+#[path = "labels/t1811_string_operand_fixtures.rs"]
 mod t1811_string_operand_fixtures;
-#[path = "unconditional_match.rs"]
+#[path = "labels/unconditional_match.rs"]
 mod unconditional_match;
-#[path = "capture.rs"]
+#[path = "labels/capture.rs"]
 mod capture;
-#[path = "rx_global.rs"]
+#[path = "labels/rx_global.rs"]
 mod rx_global;
