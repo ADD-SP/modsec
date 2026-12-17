@@ -863,3 +863,42 @@ fn ordinary_query_method_replay_coexists_with_slash_query_name_selector() {
         Some("value=Pear;selector=REQUEST_METHOD")
     );
 }
+
+#[test]
+fn ordinary_query_method_replay_preserves_chain_starter_effects() {
+    // Compose the integrated chain-starter path with the ordinary mixed
+    // keyed-query/method replay path in the same transaction and ruleset.
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:227970,phase:1,pass,chain,setvar:tx.chain=started\"\n",
+        "SecRule ARGS_GET:gate \"@streq ripe\" \"setvar:tx.child=matched\"\n",
+        "SecRule ARGS_GET:fruit|REQUEST_METHOD|ARGS_GET:extra \"@rx ^(Pear|Plum)$\" \"id:227971,phase:1,pass,log,capture,t:none,msg:'fruit=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n};cap=%{tx.1}',setvar:tx.n=+1\"\n",
+        "SecAction \"id:227972,phase:2,pass,log,msg:later,logdata:'chain=%{tx.chain};child=%{tx.child};n=%{tx.n};cap=%{tx.1}'\"\n",
+    )).unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(
+        b"POST",
+        b"/orchard?gate=ripe&fruit=Pear&extra=Plum",
+    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.chain").unwrap(), Some(b"started".as_slice()));
+    assert_eq!(tx.tx_get("TX.child").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Plum".as_slice()));
+    let messages: Vec<_> = tx
+        .messages()
+        .iter()
+        .filter(|m| m.rule_id == 227971)
+        .collect();
+    assert_eq!(messages.len(), 1);
+    assert_eq!(
+        messages[0].message.as_deref(),
+        Some("fruit=Plum;name=ARGS_GET:extra")
+    );
+    assert_eq!(messages[0].logdata.as_deref(), Some("n=2;cap=Plum"));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().last().and_then(|m| m.logdata.as_deref()),
+        Some("chain=started;child=matched;n=2;cap=Plum")
+    );
+}
