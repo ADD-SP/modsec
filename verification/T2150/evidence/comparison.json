@@ -61,5 +61,13 @@
       ]
     ],
     "adapter_and_stage_assertions": "passed"
-  }
+  },
+  "after": {
+    "pairs": 99,
+    "equal": 99,
+    "unequal": [],
+    "adapter_and_stage_assertions": "passed"
+  },
+  "native_repeated_same": true,
+  "newly_unequal": []
 }
