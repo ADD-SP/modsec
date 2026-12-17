@@ -289,6 +289,7 @@ fn validate_retained_text(
                 "REQBODY_ERROR",
                 "WEBAPPID",
                 "UNIQUE_ID",
+                "MULTIPART_NAME",
                 "MULTIPART_STRICT_ERROR",
                 "MULTIPART_BOUNDARY_QUOTED",
                 "MULTIPART_BOUNDARY_WHITESPACE",
