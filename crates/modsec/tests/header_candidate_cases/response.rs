@@ -10,7 +10,7 @@ struct Values {
 fn run(headers: &[Header<'_>]) -> Values {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/RESPONSE-CANDIDATE-TX-001/rules.conf"
+            "../../../../verification/gaps/RESPONSE-CANDIDATE-TX-001/rules.conf"
         ))
         .unwrap();
     let request = Request::new("GET").with_response_headers(headers);

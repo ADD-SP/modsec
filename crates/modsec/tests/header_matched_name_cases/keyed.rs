@@ -375,8 +375,9 @@ fn keyed_union_plural_value_and_name_projection_are_independent_of_scalar_match(
 
 #[test]
 fn native_three_label_fixture_matches_public_plural_readback_controls() {
-    const CONFIG: &str =
-        include_str!("../../../verification/gaps/T1576-native/target-order-matrix/triple-abc.conf");
+    const CONFIG: &str = include_str!(
+        "../../../../verification/gaps/T1576-native/target-order-matrix/triple-abc.conf"
+    );
     let rules = Engine.load(CONFIG).unwrap();
     for reverse in [false, true] {
         for mode in ["both", "only-kiwi", "only-papaya", "miss", "absent", "both"] {
