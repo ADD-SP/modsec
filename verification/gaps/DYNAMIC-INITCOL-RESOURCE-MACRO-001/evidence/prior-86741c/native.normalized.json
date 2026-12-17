@@ -1,0 +1,2282 @@
+{
+  "bare": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": []
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      }
+    },
+    "load": [
+      "OK",
+      "6"
+    ]
+  },
+  "prefix": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": []
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      }
+    },
+    "load": [
+      "OK",
+      "6"
+    ]
+  },
+  "mixed": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": []
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      }
+    },
+    "load": [
+      "OK",
+      "6"
+    ]
+  },
+  "literal": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": []
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      }
+    },
+    "load": [
+      "OK",
+      "6"
+    ]
+  },
+  "tx": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": []
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1"
+        ]
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "1",
+          "uri": "1",
+          "headers": "1",
+          "body": "1"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [
+          "1",
+          "1"
+        ]
+      }
+    },
+    "load": [
+      "OK",
+      "7"
+    ]
+  }
+}

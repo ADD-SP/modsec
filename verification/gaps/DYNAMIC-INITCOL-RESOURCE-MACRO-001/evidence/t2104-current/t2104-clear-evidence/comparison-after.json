@@ -1,0 +1,32 @@
+{
+  "bare": {
+    "transactions": 14,
+    "messages_equal": 14,
+    "successful_phase_pairs": 14,
+    "differing_transactions": []
+  },
+  "prefix": {
+    "transactions": 14,
+    "messages_equal": 14,
+    "successful_phase_pairs": 14,
+    "differing_transactions": []
+  },
+  "mixed": {
+    "transactions": 14,
+    "messages_equal": 14,
+    "successful_phase_pairs": 14,
+    "differing_transactions": []
+  },
+  "literal": {
+    "transactions": 14,
+    "messages_equal": 14,
+    "successful_phase_pairs": 14,
+    "differing_transactions": []
+  },
+  "tx": {
+    "transactions": 14,
+    "messages_equal": 14,
+    "successful_phase_pairs": 14,
+    "differing_transactions": []
+  }
+}
