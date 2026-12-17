@@ -3456,10 +3456,27 @@ pub(super) fn request_headers(
                 } else {
                     None
                 };
-                // Keep collection projection during action expansion for explicit
-                // unions; other selectors retain their existing replay-specific macro
-                // context (notably multi-match TX assignments).
-                if !has_explicit_target_union(rule) && !is_slash_query_name_selector(rule) {
+                // Keep the selected collection projection available while ordinary
+                // slash-selected request-header actions copy plural macros into TX.
+                // Other selector routes retain their existing replay-specific context.
+                let ordinary_header_projection = matches!(
+                    &rule.condition,
+                    RuleCondition::RequestVariables {
+                        selectors,
+                        negated: false,
+                        ..
+                    } if !rule.multi_match && selectors.len() == 1 && selectors.iter().any(|selector| {
+                        selector.split_once(':').is_some_and(|(family, key)| {
+                            (family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
+                                && key.starts_with('/') && key.ends_with('/')
+                        })
+                    })
+                );
+                if !has_explicit_target_union(rule)
+                    && !ordinary_header_projection
+                    && !is_slash_query_name_selector(rule)
+                {
                     state.set_plural_matched(None);
                 }
                 // Keep initcol deferred until the matched rule's action list finishes.
