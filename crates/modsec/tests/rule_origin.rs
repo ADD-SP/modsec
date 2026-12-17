@@ -85,6 +85,34 @@ fn enrolled_declarations_join_duplicate_actions_to_their_own_origins() {
 }
 
 #[test]
+fn enrolled_declarations_keep_duplicate_rules_and_chain_starters_positional() {
+    use modsec::ConfigSource;
+    let sources = [
+        ConfigSource::new(
+            "fruit-rules-a.conf",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:77011,phase:1,pass,nolog,msg:'apple',chain\"\nSecRule REQUEST_URI \"@streq /fruit\" \"nolog\"\n",
+        ),
+        ConfigSource::new(
+            "fruit-rules-b.conf",
+            "SecAction \"id:77011,phase:1,pass,nolog,msg:'pear'\"\n",
+        ),
+    ];
+    let rules = Engine.load_sources(&sources).unwrap();
+    let rows: Vec<_> = rules.enrolled_declarations().collect();
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].enrollment.declared_id, Some(77011));
+    assert_eq!(rows[0].enrollment.member_count, 2);
+    assert_eq!(rows[0].label.message, Some("apple"));
+    assert_eq!(rows[0].origin.unwrap().path(), std::path::Path::new("fruit-rules-a.conf"));
+    assert_eq!(rows[0].origin.unwrap().line(), 1);
+    assert_eq!(rows[1].enrollment.declared_id, Some(77011));
+    assert_eq!(rows[1].label.message, Some("pear"));
+    assert_eq!(rows[1].origin.unwrap().path(), std::path::Path::new("fruit-rules-b.conf"));
+    assert_eq!(rows[1].origin.unwrap().line(), 1);
+    assert!(matches!(rules.rule_label(77011), RuleLabelLookup::Rule(_)));
+}
+
+#[test]
 fn readback_keeps_explicit_and_late_phase_default_metadata_distinct() {
     let rules = Engine.load(concat!(
         "SecRule REQUEST_METHOD \"@streq GET\" \"id:70110,phase:1,pass,severity:WARNING,accuracy:'7',maturity:'8'\"\n",
