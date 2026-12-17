@@ -1,0 +1,51 @@
+[179753875439.408494] [] [4] Initializing transaction
+[179753875439.408494] [] [4] Transaction context created.
+[179753875439.408494] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179753875439.408494] [] [9] This phase consists of 0 rule(s).
+[179753875439.408494] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179753875439.408494] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179753875439.408494] [/garden] [9] This phase consists of 3 rule(s).
+[179753875439.408494] [/garden] [9] Skipped rule id '254201'. Removed by a SecRuleRemoveByTag directive.
+[179753875439.408494] [/garden] [4] (Rule: 254202) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179753875439.408494] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+[179753875439.408494] [/garden] [9] Matched vars updated.
+[179753875439.408494] [/garden] [4] Rule returned 1.
+[179753875439.408494] [/garden] [9] Saving msg: fern
+[179753875439.408494] [/garden] [9] Running action: log
+[179753875439.408494] [/garden] [9] Saving transaction to logs
+[179753875439.408494] [/garden] [4] Running (disruptive)     action: pass.
+[179753875439.408494] [/garden] [8] Running action pass
+[179753875439.408494] [/garden] [9] Matched vars cleaned.
+[179753875439.408494] [/garden] [9] Skipped rule id '254203'. Removed by a SecRuleRemoveByTag directive.
+[179753875419.802494] [] [4] Initializing transaction
+[179753875419.802494] [] [4] Transaction context created.
+[179753875419.802494] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179753875419.802494] [] [9] This phase consists of 0 rule(s).
+[179753875419.802494] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179753875419.802494] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179753875419.802494] [/garden] [9] This phase consists of 3 rule(s).
+[179753875419.802494] [/garden] [9] Skipped rule id '254201'. Removed by a SecRuleRemoveByTag directive.
+[179753875419.802494] [/garden] [4] (Rule: 254202) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179753875419.802494] [/garden] [9] Target value: "POST" (Variable: REQUEST_METHOD)
+[179753875419.802494] [/garden] [4] Rule returned 0.
+[179753875419.802494] [/garden] [9] Matched vars cleaned.
+[179753875419.802494] [/garden] [9] Skipped rule id '254203'. Removed by a SecRuleRemoveByTag directive.
+[179753875499.223093] [] [4] Initializing transaction
+[179753875499.223093] [] [4] Transaction context created.
+[179753875499.223093] [] [4] Starting phase CONNECTION. (SecRules 0)
+[179753875499.223093] [] [9] This phase consists of 0 rule(s).
+[179753875499.223093] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179753875499.223093] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179753875499.223093] [/garden] [9] This phase consists of 3 rule(s).
+[179753875499.223093] [/garden] [9] Skipped rule id '254201'. Removed by a SecRuleRemoveByTag directive.
+[179753875499.223093] [/garden] [4] (Rule: 254202) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+[179753875499.223093] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+[179753875499.223093] [/garden] [9] Matched vars updated.
+[179753875499.223093] [/garden] [4] Rule returned 1.
+[179753875499.223093] [/garden] [9] Saving msg: fern
+[179753875499.223093] [/garden] [9] Running action: log
+[179753875499.223093] [/garden] [9] Saving transaction to logs
+[179753875499.223093] [/garden] [4] Running (disruptive)     action: pass.
+[179753875499.223093] [/garden] [8] Running action pass
+[179753875499.223093] [/garden] [9] Matched vars cleaned.
+[179753875499.223093] [/garden] [9] Skipped rule id '254203'. Removed by a SecRuleRemoveByTag directive.

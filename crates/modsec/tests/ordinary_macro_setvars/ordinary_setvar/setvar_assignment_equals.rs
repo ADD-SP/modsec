@@ -85,3 +85,96 @@ fn public_rust_consumer_loads_the_same_physical_fixtures_as_native_probe() {
         assert_eq!(actual, accepted, "physical fixture {file}");
     }
 }
+
+#[test]
+fn escaped_equals_preserve_literal_bytes_and_later_phase_readback() {
+    use modsec::{Outcome, Request};
+
+    for (value, expected) in [
+        (r"lychee\=rambutan", r"lychee\=rambutan"),
+        (r"lychee\=", r"lychee\="),
+        (r"lychee\\\=rambutan", r"lychee\\\=rambutan"),
+        (
+            r"lychee\=rambutan/guava\=pear",
+            r"lychee\=rambutan/guava\=pear",
+        ),
+        (r"%{TX.seed}/lychee\=rambutan", r"lychee/lychee\=rambutan"),
+    ] {
+        for quoted in [false, true] {
+            for statement in ["SecAction", "SecRule REQUEST_METHOD \"@streq GET\""] {
+                let operand = format!("TX.trace={value}");
+                let operand = if quoted {
+                    format!("'{operand}'")
+                } else {
+                    operand
+                };
+                let source = format!(
+                    "SecRuleEngine On\nSecAction \"id:249700,phase:1,pass,nolog,setvar:TX.seed=lychee\"\n{statement} \"id:249701,phase:1,pass,nolog,setvar:{operand}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:249702,phase:3,pass,log,msg:readback,logdata:'[%{{TX.trace}}]'\"\n"
+                );
+                let rules = Engine.load(&source).unwrap();
+                for method in [b"GET".as_slice(), b"POST", b"GET"] {
+                    let expected = if statement == "SecAction" || method == b"GET" {
+                        Some(expected.as_bytes())
+                    } else {
+                        None
+                    };
+                    let mut tx = rules.transaction(Request::with_uri(method, b"/fruit"));
+                    for phase in 1..=5 {
+                        let outcome = match phase {
+                            1 => tx.process_request_headers(),
+                            2 => tx.process_request_body(),
+                            3 => tx.process_response_headers(),
+                            4 => tx.process_response_body(),
+                            _ => tx.process_logging(),
+                        };
+                        assert_eq!(outcome.unwrap(), Outcome::Continue, "{source}");
+                        assert_eq!(tx.tx_get("trace").unwrap(), expected, "{source}");
+                    }
+                    if method == b"GET" {
+                        assert_eq!(tx.messages().len(), 1);
+                        let message = &tx.messages()[0];
+                        assert_eq!(message.rule_id, 249702);
+                        assert_eq!(message.message.as_deref(), Some("readback"));
+                        assert_eq!(
+                            message.logdata,
+                            Some(format!("[{}]", String::from_utf8_lossy(expected.unwrap())))
+                        );
+                    } else {
+                        assert!(tx.messages().is_empty());
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn escaped_equals_use_the_same_admission_in_defaults_and_action_updates() {
+    use modsec::Request;
+
+    for source in [
+        "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,log,setvar:'TX.trace=lychee\\=rambutan'\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:249701\"\n",
+        "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:249701,phase:1,pass,nolog\"\nSecRuleUpdateActionById 249701 \"setvar:'TX.trace=lychee\\=rambutan'\"\n",
+    ] {
+        let rules = Engine.load(source).unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.tx_get("trace").unwrap(),
+            Some(br"lychee\=rambutan".as_slice())
+        );
+    }
+}
+
+#[test]
+fn even_backslashes_and_macro_adjacent_equals_remain_load_errors() {
+    for value in [r"lychee\\=rambutan", r"%{TX.seed}\=rambutan"] {
+        for operand in [format!("TX.trace={value}"), format!("'TX.trace={value}'")] {
+            let source = format!(
+                "SecRuleEngine On\nSecAction \"id:249701,phase:1,pass,nolog,setvar:{operand}\"\n"
+            );
+            let error = Engine.load(&source).unwrap_err();
+            assert!(error.to_string().contains("unquoted equals"), "{error}");
+        }
+    }
+}

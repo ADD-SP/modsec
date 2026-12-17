@@ -1,5 +1,5 @@
-//! Minimal borrowed multipart/form-data text-field extraction.
-use crate::fields::{ArgumentBytes, OwnedArgument};
+//! Minimal borrowed multipart/form-data text-field and filename metadata extraction.
+use crate::fields::{ArgumentBytes, OwnedArgument, UploadMetadata};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum MultipartError {
@@ -14,7 +14,7 @@ pub(crate) fn parse<'a>(
     body: &'a [u8],
     content_type: &[u8],
 ) -> Result<Vec<OwnedArgument<'a>>, MultipartError> {
-    parse_with_headers(body, content_type).map(|(arguments, _, _, _, _)| arguments)
+    parse_with_headers(body, content_type).map(|(arguments, _, _, _, _, _)| arguments)
 }
 
 type ParsedMultipart<'a> = (
@@ -23,6 +23,7 @@ type ParsedMultipart<'a> = (
     bool,
     Vec<(Vec<u8>, usize)>,
     u8,
+    Vec<UploadMetadata<'a>>,
 );
 
 pub(crate) fn parse_with_headers<'a>(
@@ -54,9 +55,17 @@ pub(crate) fn parse_with_headers<'a>(
     let mut result = Vec::new();
     let mut part_headers = Vec::new();
     let mut file_sizes = Vec::new();
+    let mut file_metadata = Vec::new();
     if data.starts_with(b"--") {
         return if trim(data[2..].strip_prefix(b"\r\n").unwrap_or(&data[2..])).is_empty() {
-            Ok((result, part_headers, quoted_boundary, file_sizes, 0))
+            Ok((
+                result,
+                part_headers,
+                quoted_boundary,
+                file_sizes,
+                0,
+                file_metadata,
+            ))
         } else {
             Err(MultipartError::MalformedPart)
         };
@@ -85,6 +94,12 @@ pub(crate) fn parse_with_headers<'a>(
         // Uploaded-file parts are intentionally not exposed as ordinary ARGS.
         if headers.lines_contains(b"filename=") {
             file_sizes.push((name.to_vec(), end - value_start));
+            if let Some(file_name) = disposition_filename(headers) {
+                file_metadata.push(UploadMetadata {
+                    field_name: name,
+                    file_name,
+                });
+            }
         } else {
             if result.len() == 10_000 {
                 return Err(MultipartError::TooManyFields);
@@ -101,7 +116,14 @@ pub(crate) fn parse_with_headers<'a>(
             if !tail.is_empty() {
                 return Err(MultipartError::MalformedPart);
             }
-            return Ok((result, part_headers, quoted_boundary, file_sizes, 2));
+            return Ok((
+                result,
+                part_headers,
+                quoted_boundary,
+                file_sizes,
+                2,
+                file_metadata,
+            ));
         }
         data = after
             .strip_prefix(b"\r\n")
@@ -150,6 +172,19 @@ fn disposition_name(headers: &[u8]) -> Option<&[u8]> {
     }
     None
 }
+// Filename bytes are labels only: never interpreted as paths or opened.
+fn disposition_filename(headers: &[u8]) -> Option<&[u8]> {
+    headers.split(|b| *b == b'\n').find_map(|line| {
+        let (key, value) = line.split_once_byte(b':')?;
+        if !key.eq_ignore_ascii_case(b"content-disposition") {
+            return None;
+        }
+        let value = parameter(value, b"filename")?;
+        let filename = value.strip_prefix(b"\"")?.strip_suffix(b"\"")?;
+        (!filename.is_empty()).then_some(filename)
+    })
+}
+
 trait ByteSplit {
     fn split_once_byte(&self, byte: u8) -> Option<(&[u8], &[u8])>;
 }
@@ -187,6 +222,31 @@ mod tests {
         assert_eq!(fields[1].value.as_bytes(), b"");
         assert!(matches!(fields[0].value, ArgumentBytes::Borrowed(_)));
     }
+    #[test]
+    fn keeps_filename_metadata_borrowed_and_file_bytes_out_of_arguments() {
+        for label in ["plum", ""] {
+            let body = format!(
+                "--fruit\r\nContent-Disposition: form-data; name=\"fruit\"; filename=\"apricot.txt\"\r\n\r\n{label}\r\n--fruit--\r\n"
+            );
+            let (arguments, headers, _, sizes, _, metadata) =
+                parse_with_headers(body.as_bytes(), b"multipart/form-data; boundary=fruit")
+                    .unwrap();
+            assert!(arguments.is_empty());
+            assert!(headers.is_empty());
+            assert_eq!(sizes, vec![(b"fruit".to_vec(), label.len())]);
+            assert_eq!(
+                metadata,
+                vec![UploadMetadata {
+                    field_name: b"fruit",
+                    file_name: b"apricot.txt",
+                }]
+            );
+            let start = body.as_ptr() as usize;
+            let end = start + body.len();
+            assert!((start..end).contains(&(metadata[0].file_name.as_ptr() as usize)));
+        }
+    }
+
     #[test]
     fn reports_missing_boundary_and_malformed_body() {
         assert_eq!(

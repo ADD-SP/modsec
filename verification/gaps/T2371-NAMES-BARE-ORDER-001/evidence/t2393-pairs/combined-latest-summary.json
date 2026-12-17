@@ -1,0 +1,238 @@
+{
+  "before": "6e6375f5c77fc0be2dce8cd05a9a1dd97f987b21",
+  "after_latest": "41a41a5708fef3a8d60762824d67931f350701bb",
+  "before_equal": 179,
+  "before_different": 70,
+  "after_latest_equal": 249,
+  "after_latest_different": 0,
+  "assertions_latest": 2339,
+  "stability": [
+    {
+      "configuration": "public-minimal",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "public-duplicate",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "public-literal",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "args_names-p1-original",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "args_names-p1-altered",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "args_names-p2-original",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "args_names-p2-altered",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "args_get_names-p1-original",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "args_get_names-p1-altered",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "args_get_names-p2-original",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "args_get_names-p2-altered",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "args_post_names-p1-original",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "args_post_names-p1-altered",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "args_post_names-p2-original",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    },
+    {
+      "configuration": "args_post_names-p2-altered",
+      "native_before_latest_equal": true,
+      "rust_prior_latest_equal": true
+    }
+  ],
+  "recovered_inputs": {
+    "public-minimal.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "145d0facc17bd75ed05f12f5243e25b98ec1de6d076ca8784ccab9d01b3cc6fc",
+      "original_inode_continuity_claimed": false
+    },
+    "public-minimal.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "a5793f9dde54da1f73a50485a027b1f07ddebabd629cf72797a16145ca88a19e",
+      "original_inode_continuity_claimed": false
+    },
+    "public-duplicate.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "9e523ab6875cba1dfcc3557536d3a355cc05aa26e5c0f8c19e835ab88aee148f",
+      "original_inode_continuity_claimed": false
+    },
+    "public-duplicate.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "e1b486e00cf1ef03ae83f15186ededcb1e6b7c98f298ff787fb9b5c4866332c1",
+      "original_inode_continuity_claimed": false
+    },
+    "public-literal.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "c83c93d08d022e8f270aac63ed91c02b0ce5135471665ecfe3755921180d6cb0",
+      "original_inode_continuity_claimed": false
+    },
+    "public-literal.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "648efa6f5a5114f61bf44310ba99dde7462edcda93d89b86916247fd90fdc4f0",
+      "original_inode_continuity_claimed": false
+    },
+    "args_names-p1-original.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "1e06fff5f970d8166b49af5e5af83c51435fb4a835d4931cdac9553e7f059e19",
+      "original_inode_continuity_claimed": false
+    },
+    "args_names-p1-original.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "2f40896b0c02d2661abce9416e3da31a7d06e78466fec2dca3ba4a94d7192b24",
+      "original_inode_continuity_claimed": false
+    },
+    "args_names-p1-altered.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "36c5b6467d4d523989917e8d55d30460a9c43ff3d4d6db10ba01c046f25ac0fe",
+      "original_inode_continuity_claimed": false
+    },
+    "args_names-p1-altered.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "05d8a295ea3907b5b1c20202d12df2646f4c6f92bd8bfb929a6148ed87f66460",
+      "original_inode_continuity_claimed": false
+    },
+    "args_names-p2-original.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "feb8bc20085e144011be66ffc17ba310d887b327135e0c4937cbb7648c3b7c41",
+      "original_inode_continuity_claimed": false
+    },
+    "args_names-p2-original.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "2f40896b0c02d2661abce9416e3da31a7d06e78466fec2dca3ba4a94d7192b24",
+      "original_inode_continuity_claimed": false
+    },
+    "args_names-p2-altered.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "ed5ec19a591e1ba2a989be55584d0f71b4c7fb737b47812fbdb7b07399bbb324",
+      "original_inode_continuity_claimed": false
+    },
+    "args_names-p2-altered.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "05d8a295ea3907b5b1c20202d12df2646f4c6f92bd8bfb929a6148ed87f66460",
+      "original_inode_continuity_claimed": false
+    },
+    "args_get_names-p1-original.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "93bf6ff392cb6b22f7dc78d4185890b1920a55eff3ad31239d5d04cf7fff8241",
+      "original_inode_continuity_claimed": false
+    },
+    "args_get_names-p1-original.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "2f40896b0c02d2661abce9416e3da31a7d06e78466fec2dca3ba4a94d7192b24",
+      "original_inode_continuity_claimed": false
+    },
+    "args_get_names-p1-altered.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "2ad34fe4fd6faac688e4eb99d6dbad06620d7a28fbf75ab96748ddb99cbd75fd",
+      "original_inode_continuity_claimed": false
+    },
+    "args_get_names-p1-altered.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "05d8a295ea3907b5b1c20202d12df2646f4c6f92bd8bfb929a6148ed87f66460",
+      "original_inode_continuity_claimed": false
+    },
+    "args_get_names-p2-original.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "f12cd34f517146259e10be7f2c6dc9ee5e528d3851387c8f34cee5b79afb0706",
+      "original_inode_continuity_claimed": false
+    },
+    "args_get_names-p2-original.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "2f40896b0c02d2661abce9416e3da31a7d06e78466fec2dca3ba4a94d7192b24",
+      "original_inode_continuity_claimed": false
+    },
+    "args_get_names-p2-altered.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "8500cad168c2db3534d4e588ba6b56168afba6863746b06c9452304dad39b818",
+      "original_inode_continuity_claimed": false
+    },
+    "args_get_names-p2-altered.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "05d8a295ea3907b5b1c20202d12df2646f4c6f92bd8bfb929a6148ed87f66460",
+      "original_inode_continuity_claimed": false
+    },
+    "args_post_names-p1-original.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "d634c27e1d7104a3d342940915949279d120a815f0f52317b598088d1e5ed87f",
+      "original_inode_continuity_claimed": false
+    },
+    "args_post_names-p1-original.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "2f40896b0c02d2661abce9416e3da31a7d06e78466fec2dca3ba4a94d7192b24",
+      "original_inode_continuity_claimed": false
+    },
+    "args_post_names-p1-altered.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "94b54c8b6008e8b1144b1c17004c30ca2e7308321f2e2d1453345593d5ead36a",
+      "original_inode_continuity_claimed": false
+    },
+    "args_post_names-p1-altered.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "05d8a295ea3907b5b1c20202d12df2646f4c6f92bd8bfb929a6148ed87f66460",
+      "original_inode_continuity_claimed": false
+    },
+    "args_post_names-p2-original.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "780f8529004561fd8ba0c0c770616683ed16abd9f18d6387966be57298d37265",
+      "original_inode_continuity_claimed": false
+    },
+    "args_post_names-p2-original.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "2f40896b0c02d2661abce9416e3da31a7d06e78466fec2dca3ba4a94d7192b24",
+      "original_inode_continuity_claimed": false
+    },
+    "args_post_names-p2-altered.conf": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "2a40e0edbf730acf32646b25ceb12752b8de02fc98f5a9154e058900ea1bf369",
+      "original_inode_continuity_claimed": false
+    },
+    "args_post_names-p2-altered.tsv": {
+      "historical_bytes_equal": true,
+      "latest_sha256": "05d8a295ea3907b5b1c20202d12df2646f4c6f92bd8bfb929a6148ed87f66460",
+      "original_inode_continuity_claimed": false
+    }
+  }
+}

@@ -23,6 +23,7 @@ pub struct TransactionState {
     pub(crate) ordinary_relevant: bool,
     pub(crate) ordinary_logdata: Vec<Option<Vec<u8>>>,
     values: BTreeMap<String, Vec<u8>>,
+    whole_tx_names: Vec<String>,
     matched_value: Option<Vec<u8>>,
     matched_name: Option<Vec<u8>>,
     // Rule-local collection projection used by MATCHED_VARS(_NAMES).
@@ -43,6 +44,7 @@ impl Default for TransactionState {
             ordinary_relevant: false,
             ordinary_logdata: Vec::new(),
             values: BTreeMap::new(),
+            whole_tx_names: Vec::new(),
             matched_value: None,
             matched_name: None,
             plural_matched: None,
@@ -331,14 +333,14 @@ impl TransactionState {
     /// Assign a value to a TX variable.
     pub fn set(&mut self, name: &str, value: impl Into<String>) -> Result<(), StateError> {
         let key = normalize_name(name)?;
-        self.values.insert(key, value.into().into_bytes());
+        self.store_value(key, value.into().into_bytes());
         Ok(())
     }
 
     /// Assign arbitrary bytes to a TX variable without UTF-8 conversion.
     pub fn set_bytes(&mut self, name: &str, value: impl Into<Vec<u8>>) -> Result<(), StateError> {
         let key = normalize_name(name)?;
-        self.values.insert(key, value.into());
+        self.store_value(key, value.into());
         Ok(())
     }
 
@@ -352,8 +354,37 @@ impl TransactionState {
             return Ok(());
         }
         let key = normalize_assignment_name(name, true)?;
-        self.values.insert(key, value);
+        self.store_value(key, value);
         Ok(())
+    }
+
+    fn store_value(&mut self, key: String, value: Vec<u8>) {
+        if !self.values.contains_key(&key) {
+            let bucket = |name: &str| name.bytes().map(usize::from).sum::<usize>() % 1031;
+            let position = self
+                .whole_tx_names
+                .iter()
+                .rposition(|name| bucket(name) == bucket(&key))
+                .map_or(self.whole_tx_names.len(), |position| position + 1);
+            self.whole_tx_names.insert(position, key.clone());
+        }
+        self.values.insert(key, value);
+    }
+
+    // v3.0.17 TX reserves 1000 entries (1031 buckets in the reference
+    // libstdc++). resolveMultiMatches reverses unordered-map iteration.
+    // Distinct bucket groups therefore retain creation order; colliding names
+    // stay together. Updates do not move names. This is not lexical sorting.
+    // Rehash beyond the initial capacity is outside the measured scope.
+    pub(crate) fn whole_tx_entries(&self) -> Vec<(&str, &[u8])> {
+        self.whole_tx_names
+            .iter()
+            .filter_map(|name| {
+                self.values
+                    .get(name)
+                    .map(|value| (name.as_str(), value.as_slice()))
+            })
+            .collect()
     }
 
     /// Read arbitrary bytes by case-insensitive name, borrowing stored memory.
@@ -371,6 +402,7 @@ impl TransactionState {
     /// Remove a TX variable, returning its former value if present.
     pub fn remove(&mut self, name: &str) -> Result<Option<Vec<u8>>, StateError> {
         let key = normalize_name(name)?;
+        self.whole_tx_names.retain(|name| name != &key);
         Ok(self.values.remove(&key))
     }
 
@@ -969,17 +1001,47 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
-            // In retained message text ModSecurity projects a collection macro
-            // as its first value (rather than the collection's numeric count).
-            // Resolve against the transaction's current request snapshot: query
-            // arguments are available in phase 1, while body arguments appear
-            // only after request-body processing.
-            if reference.eq_ignore_ascii_case("ARGS_NAMES") {
+            // Ordinary argument collections project their first member when bare,
+            // and their last selected member when keyed. Resolve against the
+            // current phase snapshot so multipart and urlencoded fields share
+            // the same byte-preserving argument projection.
+            let separator = reference
+                .as_bytes()
+                .iter()
+                .position(|b| matches!(b, b':' | b'.'));
+            let family = separator.map_or(reference, |index| &reference[..index]);
+            if [
+                "ARGS",
+                "ARGS_GET",
+                "ARGS_POST",
+                "ARGS_NAMES",
+                "ARGS_GET_NAMES",
+                "ARGS_POST_NAMES",
+                "MULTIPART_NAME",
+            ]
+            .iter()
+            .any(|name| family.eq_ignore_ascii_case(name))
+            {
+                let mut selector = reference.as_bytes().to_vec();
+                if let Some(index) = separator {
+                    if index + 1 == selector.len() {
+                        return Err(StateError::InvalidMacro(reference.to_owned()));
+                    }
+                    selector[index] = b':';
+                }
                 if let Some(request) = request
-                    && let Some(value) = crate::RequestVariables::resolve(request, b"ARGS_NAMES")
-                        .and_then(|values| values.into_iter().next())
+                    && let Some(values) = crate::RequestVariables::try_resolve(request, &selector)
+                        .map_err(|source| StateError::VariableResolution {
+                        reference: reference.to_owned(),
+                        source: std::sync::Arc::new(source),
+                    })?
+                    && let Some(value) = if separator.is_some() {
+                        values.last()
+                    } else {
+                        values.first()
+                    }
                 {
-                    output.extend_from_slice(value.bytes.as_ref());
+                    output.extend_from_slice(&value.bytes);
                 }
                 remaining = &after[end + 1..];
                 continue;
@@ -1304,6 +1366,47 @@ impl TransactionState {
                 continue;
             }
             let reference_bytes = reference.as_bytes();
+            // Ordinary FILES metadata macros share rule-target lookup. Missing
+            // members expand to empty bytes, including before body processing.
+            let file_selector = match reference_bytes
+                .iter()
+                .position(|byte| *byte == b':' || *byte == b'.')
+            {
+                Some(separator)
+                    if [b"FILES".as_slice(), b"FILES_SIZES".as_slice()]
+                        .iter()
+                        .any(|name| reference_bytes[..separator].eq_ignore_ascii_case(name)) =>
+                {
+                    if separator + 1 == reference_bytes.len() {
+                        return Err(StateError::InvalidMacro(reference.to_owned()));
+                    }
+                    let mut selector = reference_bytes.to_vec();
+                    selector[separator] = b':';
+                    Some(selector)
+                }
+                None if ["FILES", "FILES_NAMES", "FILES_SIZES"]
+                    .iter()
+                    .any(|name| reference.eq_ignore_ascii_case(name)) =>
+                {
+                    Some(reference_bytes.to_vec())
+                }
+                _ => None,
+            };
+            if let Some(selector) = file_selector {
+                let request =
+                    request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                let values = crate::RequestVariables::try_resolve(request, &selector)
+                    .map_err(|source| StateError::VariableResolution {
+                        reference: reference.to_owned(),
+                        source: std::sync::Arc::new(source),
+                    })?
+                    .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
+                if let Some(value) = values.first() {
+                    output.extend_from_slice(&value.bytes);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             // Selected request-cookie values are projected through the same
             // byte-valued resolver used by rule targets. Keep this narrowly
             // scoped: other keyed/macro expressions retain their established
@@ -1328,25 +1431,6 @@ impl TransactionState {
                     })?
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 if let Some(value) = values.first() {
-                    output.extend_from_slice(&value.bytes);
-                }
-                remaining = &after[end + 1..];
-                continue;
-            }
-            // ARGS_NAMES is a collection for rule target evaluation, but v3.0.17
-            // textual macro expansion projects its first available name (or
-            // empty text when the collection has no members).
-            if reference.eq_ignore_ascii_case("ARGS_NAMES") {
-                if let Some(request) = request
-                    && let Some(values) =
-                        crate::RequestVariables::try_resolve(request, b"ARGS_NAMES").map_err(
-                            |source| StateError::VariableResolution {
-                                reference: reference.to_owned(),
-                                source: std::sync::Arc::new(source),
-                            },
-                        )?
-                    && let Some(value) = values.first()
-                {
                     output.extend_from_slice(&value.bytes);
                 }
                 remaining = &after[end + 1..];
@@ -1390,57 +1474,6 @@ impl TransactionState {
                     }
                 } else {
                     output.extend_from_slice(&values[0].bytes);
-                }
-                remaining = &after[end + 1..];
-                continue;
-            }
-            let argument_source = if reference_bytes.get(..4).is_some_and(|prefix| {
-                prefix.eq_ignore_ascii_case(b"ARGS")
-                    && reference_bytes
-                        .get(4)
-                        .is_some_and(|separator| matches!(separator, b':' | b'.'))
-            }) {
-                Some((None, &reference_bytes[5..]))
-            } else if reference_bytes
-                .get(..9)
-                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_GET:"))
-                || reference_bytes
-                    .get(..9)
-                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_GET."))
-            {
-                Some((Some(true), &reference_bytes[9..]))
-            } else if reference_bytes
-                .get(..10)
-                .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_POST:"))
-                || reference_bytes
-                    .get(..10)
-                    .is_some_and(|prefix| prefix.eq_ignore_ascii_case(b"ARGS_POST."))
-            {
-                Some((Some(false), &reference_bytes[10..]))
-            } else {
-                None
-            };
-            if let Some((source, name)) = argument_source {
-                if name.is_empty() {
-                    return Err(StateError::InvalidMacro(reference.to_owned()));
-                }
-                let req =
-                    request.ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
-                let arguments: Vec<&crate::Argument<'_>> = match source {
-                    Some(true) => req.query_arguments().unwrap_or(&[]).iter().collect(),
-                    Some(false) => req.form_arguments().unwrap_or(&[]).iter().collect(),
-                    None => req
-                        .combined_argument_slices()
-                        .into_iter()
-                        .flat_map(|args| args.iter())
-                        .collect(),
-                };
-                if let Some(value) = arguments
-                    .into_iter()
-                    .rev()
-                    .find(|argument| argument.name.eq_ignore_ascii_case(name))
-                {
-                    output.extend_from_slice(value.value);
                 }
                 remaining = &after[end + 1..];
                 continue;
@@ -1584,6 +1617,7 @@ impl TransactionState {
             let name =
                 std::str::from_utf8(name).map_err(|_| StateError::InvalidName(display_action()))?;
             let key = normalize_assignment_name(name, allow_rule_hyphen)?;
+            self.whole_tx_names.retain(|name| name != &key);
             self.values.remove(&key);
             return Ok(());
         }
@@ -1592,7 +1626,7 @@ impl TransactionState {
             let name = std::str::from_utf8(expression)
                 .map_err(|_| StateError::InvalidName(display_action()))?;
             let key = normalize_assignment_name(name, allow_rule_hyphen)?;
-            self.values.insert(key, b"1".to_vec());
+            self.store_value(key, b"1".to_vec());
             return Ok(());
         };
         let raw_name = &expression[..separator];
@@ -1683,11 +1717,11 @@ impl TransactionState {
                 current.checked_sub(amount)
             }
             .ok_or_else(|| StateError::InvalidSetVar(display_action()))?;
-            self.values.insert(key, value.to_string().into_bytes());
+            self.store_value(key, value.to_string().into_bytes());
             Ok(())
         } else {
             let key = normalize_assignment_name(name, allow_rule_hyphen)?;
-            self.values.insert(key, expanded);
+            self.store_value(key, expanded);
             Ok(())
         }
     }

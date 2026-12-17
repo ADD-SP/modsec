@@ -1,0 +1,37 @@
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+942301||
+942301||
+942301|parent|
+942302|count=2|
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+942301||
+942301||
+942301|parent|
+942302|count=2|
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+942301||
+942301|parent|
+942302|count=1|
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+942301||
+942301|parent|
+942302|count=1|
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+942302|count=|
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+942301||
+942301||
+942301|parent|
+942302|count=2|
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+942301||
+942301||
+942301|parent|
+942302|count=2|

@@ -234,6 +234,7 @@ pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_wit
 /// throughout loading, evaluation, extensions, and retained observations.
 pub type RuleId = u64;
 
+mod collection_order;
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue, VariableResolutionError};
 
@@ -333,6 +334,8 @@ pub struct LoadError {
     diagnostic_range: Option<Box<source_map::SourceRange>>,
     parse_cause: Option<statement::ParseError>,
     web_app_id_cause: Option<WebAppIdError>,
+    action_list_cause: Option<Box<action_list::ParseError>>,
+    rule_id_cause: Option<std::num::ParseIntError>,
 }
 /// Typed reason a `SecWebAppId` operand was rejected.
 ///
@@ -383,7 +386,25 @@ impl LoadError {
             diagnostic_range: None,
             parse_cause: None,
             web_app_id_cause: None,
+            action_list_cause: None,
+            rule_id_cause: None,
         }
+    }
+    fn invalid_rule_id(line: usize, cause: std::num::ParseIntError) -> Self {
+        let mut error = Self::new(line, "invalid id");
+        error.rule_id_cause = Some(cause);
+        error
+    }
+    fn action_list(line: usize, actions: &str, cause: action_list::ParseError) -> Self {
+        let mut message = cause.to_string();
+        if let Some(action) = action_list::incomplete_action(actions) {
+            use std::fmt::Write;
+            // Writing to a String is infallible.
+            let _ = write!(message, " for action `{action}`");
+        }
+        let mut error = Self::new(line, message);
+        error.action_list_cause = Some(Box::new(cause));
+        error
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
         let mut error = Self::new(line, message);
@@ -404,6 +425,8 @@ impl LoadError {
             diagnostic_range: None,
             parse_cause: None,
             web_app_id_cause: None,
+            action_list_cause: None,
+            rule_id_cause: None,
         }
     }
     /// One-based source line associated with the error.
@@ -421,6 +444,20 @@ impl LoadError {
     pub fn diagnostic_range(&self) -> Option<&source_map::SourceRange> {
         self.diagnostic_range.as_deref()
     }
+    /// Underlying integer conversion error for an invalid rule `id` action.
+    ///
+    /// The human-readable diagnostic remains `invalid id`; callers can
+    /// inspect the integer error kind without parsing that message.
+    pub fn rule_id_cause(&self) -> Option<&std::num::ParseIntError> {
+        self.rule_id_cause.as_ref()
+    }
+    /// Underlying action-list syntax error, with a byte offset in the action payload.
+    ///
+    /// The offset is not a physical source column. The enclosing error retains
+    /// its source line; explicit-source loading also retains the caller's label.
+    pub fn action_list_cause(&self) -> Option<&action_list::ParseError> {
+        self.action_list_cause.as_deref()
+    }
     /// Typed reason when a `SecWebAppId` operand was rejected.
     pub fn web_app_id_cause(&self) -> Option<WebAppIdError> {
         self.web_app_id_cause
@@ -433,9 +470,19 @@ impl fmt::Display for LoadError {
 }
 impl Error for LoadError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
-        self.byte_range
+        self.rule_id_cause
             .as_ref()
             .map(|e| e as &(dyn Error + 'static))
+            .or_else(|| {
+                self.action_list_cause
+                    .as_deref()
+                    .map(|e| e as &(dyn Error + 'static))
+            })
+            .or_else(|| {
+                self.byte_range
+                    .as_ref()
+                    .map(|e| e as &(dyn Error + 'static))
+            })
             .or_else(|| {
                 self.parse_cause
                     .as_ref()
@@ -728,12 +775,47 @@ pub struct ExtensionFailureObservation<'a> {
     pub error: &'a TransactionError,
 }
 
+/// Supported host debug stream thresholds, independent of the file destination.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub enum DebugObservationLevel {
+    /// No host debug callbacks (the default).
+    #[default]
+    Off,
+    /// Supported ordinary phase, rule-outcome, and retention diagnostics (level 4).
+    Execution,
+    /// Execution diagnostics plus the disabled-audit-engine notice (level 5).
+    Audit,
+    /// Audit diagnostics plus ordinary configured-inapplicability reasons (level 9).
+    /// This does not enable the native value-level trace or additional file levels.
+    RuleProcessing,
+}
+
+/// One synchronous ordinary debug record; references expire when the callback returns.
+///
+/// Text contains engine-generated metadata, not request bytes or expanded rule messages.
+/// This is a bounded stream, not every native debug diagnostic or native wording.
+#[derive(Debug, Clone, Copy)]
+pub struct DebugObservation<'a> {
+    /// Opaque process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Native-equivalent diagnostic threshold, currently 4, 5, or 9.
+    pub level: u8,
+    /// Engine-generated diagnostic text, borrowed for this callback only.
+    pub event: &'a str,
+}
+
 /// Synchronous, read-only recipient of transaction phase and rule events.
 /// Implementations are shared across transactions and must support concurrent calls.
 /// Panics raised by callbacks during Rust unwinding are contained and ignored, so
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe the explicitly enabled host debug stream.
+    ///
+    /// Configure with `RuleSet::with_debug_observation_level`. Independent of
+    /// phase/rule callbacks and file logging; ordinary unwinding is contained.
+    fn on_debug(&self, _event: DebugObservation<'_>) {}
+
     /// Observe an actual failed registered variable target dispatch.
     ///
     /// Emitted before phase completion; never emitted on success or a miss.
@@ -919,7 +1001,12 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// Observe delivery to the host-facing rule log channel. This is distinct
     /// from retaining a record in `Transaction::messages()` and from `on_message`:
     /// it is called for the measured effective non-disruptive logged matches that
-    /// deliver host warnings and have a retained record. A retained record alone does
+    /// deliver host warnings and have a retained record. For ordinary unchained
+    /// matches, a final ordered action disabling delivery also disables this callback,
+    /// without removing the legacy `messages()` record. Conversely, ordered
+    /// `nolog,auditlog` delivers an ordinary warning while leaving that legacy view
+    /// empty; the delivered record remains available through `retained_messages()`.
+    /// A retained record alone does
     /// not imply delivery: disruptive matches are reported by `on_message` (when
     /// retained) and the transaction outcome, not this warning channel. The delivery
     /// carries its retained occurrence and record. This is a structured delivery
@@ -939,6 +1026,18 @@ pub trait Observer: Send + Sync + fmt::Debug {
         _metadata: MessageByteMetadata<'a>,
     ) {
         self.on_log_delivery(event);
+    }
+    /// Observe a host log delivery with supported match provenance. The default
+    /// forwards exactly once to [`Observer::on_log_delivery_with_metadata`], so
+    /// existing callbacks and public event struct literals are unchanged.
+    /// `None` means that no supported explanation is available, not no match.
+    fn on_log_delivery_with_match_reason<'a>(
+        &self,
+        event: LogDeliveryObservation<'a>,
+        metadata: MessageByteMetadata<'a>,
+        _reason: Option<&'a MatchReason>,
+    ) {
+        self.on_log_delivery_with_metadata(event, metadata);
     }
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
@@ -1191,7 +1290,7 @@ mod native_log_field_tests {
 }
 
 /// A measured host-facing warning delivery for an effective non-disruptive rule
-/// `log` action. The current public mapping emits this event only when the callback
+/// ordered logging actions. The current public mapping emits this event only when the callback
 /// delivery has a corresponding retained message; a retained message alone does not
 /// imply delivery. Disruptive rule logging is represented by the transaction
 /// intervention rather than this warning callback. Fields are borrowed only during
@@ -1204,7 +1303,9 @@ pub struct LogDeliveryObservation<'a> {
     pub phase: u8,
     /// Matched rule identifier, when present.
     pub rule_id: RuleId,
-    /// Position in retained `messages()` for this delivery.
+    /// Position in the legacy `messages()` view when it contains this record.
+    /// For ordinary delivery restored by `auditlog` after `nolog`, which does not
+    /// populate that legacy view, the position is in `retained_messages()` instead.
     pub occurrence: usize,
     /// Effective outcome of this logged rule.
     pub decision: RuleMessageDecision,
@@ -1485,9 +1586,12 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
-    /// Apply an operator to values whose TX key matches a compiled regex.
-    TxRegex {
-        regex: Result<regex::Regex, String>,
+    /// Apply an operator to all TX values or to regex-selected keys.
+    TxSelected {
+        /// None selects the whole collection without invoking a key matcher.
+        regex: Option<Result<regex::Regex, String>>,
+        /// Literal names removed before operator evaluation and action replay.
+        exclusions: Vec<String>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
@@ -1942,6 +2046,8 @@ fn audit_timestamp_to_iso(timestamp: &str) -> Option<String> {
 pub struct RuleSet {
     debug_log: Option<Arc<std::sync::Mutex<std::fs::File>>>,
     debug_log_level: u8,
+    debug_observation_level: DebugObservationLevel,
+    debug_removed_rules: Vec<evaluate::RemovedRuleDebug>,
     debug_log_path: Option<std::path::PathBuf>,
     rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     enrolled_origins: Vec<Option<RuleOrigin>>,
@@ -2134,6 +2240,39 @@ impl RuleSet {
     /// ```
     pub fn debug_log_level(&self) -> u8 {
         self.debug_log_level
+    }
+
+    /// Configure the host debug stream after loading, without rewriting rule text.
+    ///
+    /// Consumes this ruleset; clones and transactions borrowing another ruleset
+    /// retain their configuration. Does not open files, change the loaded
+    /// `SecDebugLogLevel`, or enable other observer callbacks. Attach a recipient
+    /// with `Self::with_phase_observer`. Only the documented level-4/5 subset is
+    /// supported; this is not full native level-1-through-9 tracing.
+    ///
+    /// ```
+    /// use modsec::{DebugObservation, DebugObservationLevel, Engine, Observer, PhaseEvent, Request};
+    /// #[derive(Debug)] struct FruitTrace;
+    /// impl Observer for FruitTrace {
+    ///     fn on_phase(&self, _: PhaseEvent) {}
+    ///     fn on_debug(&self, event: DebugObservation<'_>) {
+    ///         assert_eq!(event.level, 4);
+    ///     }
+    /// }
+    /// let rules = Engine.load("SecRuleEngine On")?
+    ///     .with_phase_observer(FruitTrace)
+    ///     .with_debug_observation_level(DebugObservationLevel::Execution);
+    /// rules.transaction(Request::new("GET")).process_request_headers()?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn with_debug_observation_level(mut self, level: DebugObservationLevel) -> Self {
+        self.debug_observation_level = level;
+        self
+    }
+
+    /// Return the host debug threshold, independent of `Self::debug_log_level`.
+    pub fn debug_observation_level(&self) -> DebugObservationLevel {
+        self.debug_observation_level
     }
 
     /// Returns the exact accepted `SecDebugLog` path text, if configured.
@@ -2453,7 +2592,9 @@ impl RuleSet {
             request_body_multipart_boundary_quoted: None,
             request_body_multipart_unmatched_boundary: None,
             request_body_file_sizes: None,
+            request_body_file_metadata: None,
             query_arguments: None,
+            query_origins: Vec::new(),
             collections: self.collections.clone(),
             audit_decision: None,
             audit_override: None,
@@ -4374,7 +4515,7 @@ impl Engine {
                         .map(|cwd| cwd.join("memory.conf"));
                 }
             }
-            let actions = parsed
+            let mut actions = parsed
                 .actions
                 .strip_prefix('"')
                 .map(|s| {
@@ -4386,6 +4527,35 @@ impl Engine {
                     s.to_owned()
                 })
                 .unwrap_or_default();
+            // The released scanner's bare accuracy/maturity token consumes
+            // commas, outer double quotes and newlines up to an apostrophe or
+            // physical EOF. On the terminal apostrophe-free path, suffix log
+            // actions and later defaults are operand text, not declarations.
+            // Keep the existing quoted/nonterminal paths unchanged.
+            if let Some(start) = action_list::bare_numeric_operand(&actions) {
+                let offset = parsed.actions_span.start + 1 + start;
+                let suffix = logical
+                    .map_span(offset..offset, &source_map)
+                    .ok()
+                    .and_then(|range| source.get(range.start.byte..));
+                if suffix.is_some_and(action_list::numeric_apostrophe_boundary) {
+                    return Err(LoadError::new(
+                        line,
+                        "unexpected apostrophe after an unquoted numeric metadata operand",
+                    ));
+                }
+            }
+            let numeric_tail = action_list::terminal_numeric_end(&actions).filter(|end| {
+                let offset = parsed.actions_span.start + 1 + end;
+                logical
+                    .map_span(offset..offset, &source_map)
+                    .ok()
+                    .and_then(|range| source.get(range.start.byte..))
+                    .is_some_and(|suffix| !suffix.contains('\''))
+            });
+            if let Some(end) = numeric_tail {
+                actions.truncate(end);
+            }
             // A logical-line boundary is not necessarily the end of the
             // complete source document: it may be a physical newline, a
             // continuation, or an expanded Include boundary. Keep EOF
@@ -4490,6 +4660,9 @@ impl Engine {
                 line,
                 source_path: rule_source_path,
             });
+            if numeric_tail.is_some() {
+                break;
+            }
         }
 
         let mut compiled = compile::compile(
@@ -4582,6 +4755,7 @@ impl Engine {
             rule_origins,
             enrolled_origins,
             phase_observer: None,
+            debug_observation_level: DebugObservationLevel::Off,
             mode: compiled.mode,
             mode_was_configured: compiled.mode_was_configured,
             audit_engine,
@@ -4590,6 +4764,7 @@ impl Engine {
             audit_destination,
             audit_relevant_status,
             rules: compiled.rules,
+            debug_removed_rules: compiled.debug_removed_rules,
             collections,
             resource_collection,
             global_collection: collections::GlobalCollection::new(),
@@ -4830,85 +5005,17 @@ impl EngineConfig {
     }
 }
 
-// Model the measured GCC 14/libstdc++ unordered_multimap iteration used by
-// v3.0.17's AnchoredSetVariable. This is deliberately limited to ASCII names
-// and the observed initial reserve/one-rehash cases; standard-library
-// iteration order is not a cross-platform API guarantee.
+// Use the same safe, byte-oriented collection policy as rule-facing header
+// projections. This keeps audit serialization from retaining a second,
+// size-limited approximation of the native unordered-multimap order.
 fn native_header_order<'a, 'h>(headers: &'a [Header<'h>]) -> Vec<&'a Header<'h>> {
-    // Keep the pre-existing caller order beyond the explicitly measured
-    // one-rehash fixture sizes rather than extrapolating a library detail.
-    if headers.len() > 12 {
-        return headers.iter().collect();
-    }
-    let hash = |index: usize, buckets: usize| {
-        headers[index]
-            .name
-            .iter()
-            .map(|byte| usize::from(byte.to_ascii_lowercase()))
-            .sum::<usize>()
-            % buckets
-    };
-    let same_key = |a: usize, b: usize| headers[a].name.eq_ignore_ascii_case(headers[b].name);
-    let mut iteration = Vec::<usize>::new();
-    for index in 0..headers.len().min(11) {
-        let bucket = hash(index, 11);
-        if let Some(first) = iteration.iter().position(|prior| same_key(*prior, index)) {
-            iteration.insert(first, index);
-        } else if let Some(first) = iteration
-            .iter()
-            .position(|prior| hash(*prior, 11) == bucket)
-        {
-            iteration.insert(first, index);
-        } else {
-            iteration.insert(0, index);
-        }
-    }
-    // The native collection reserves ten buckets and the measured libstdc++
-    // rehashes this 12-entry control to 23 buckets. Its rehash preserves
-    // consecutive new-bucket runs and prepends other bucket groups.
-    if headers.len() > 11 {
-        let old = iteration;
-        let mut rebuilt = Vec::<usize>::with_capacity(old.len());
-        let mut previous = None::<usize>;
-        for index in old {
-            let bucket = hash(index, 23);
-            if let Some(prev) = previous.filter(|prev| hash(*prev, 23) == bucket) {
-                // `previous` was added in an earlier loop iteration and is
-                // never removed from `rebuilt`; finding it is an invariant.
-                let position = rebuilt
-                    .iter()
-                    .position(|item| *item == prev)
-                    .expect("previous rehash node remains in rebuilt order");
-                rebuilt.insert(position + 1, index);
-            } else if let Some(first) = rebuilt.iter().position(|item| hash(*item, 23) == bucket) {
-                rebuilt.insert(first, index);
-            } else {
-                rebuilt.insert(0, index);
-            }
-            previous = Some(index);
-        }
-        iteration = rebuilt;
-    }
-    if headers.len() > 11 {
-        for index in 11..headers.len() {
-            let bucket = hash(index, 23);
-            if let Some(first) = iteration.iter().position(|prior| same_key(*prior, index)) {
-                iteration.insert(first, index);
-            } else if let Some(first) = iteration
-                .iter()
-                .position(|prior| hash(*prior, 23) == bucket)
-            {
-                iteration.insert(first, index);
-            } else {
-                iteration.insert(0, index);
-            }
-        }
-    }
-    iteration
-        .into_iter()
-        .rev()
-        .map(|index| &headers[index])
-        .collect()
+    let names: Vec<&[u8]> = headers.iter().map(|header| header.name).collect();
+    let order = crate::collection_order::indices(&names)
+        // If the supported policy cannot represent the requested bucket
+        // growth, retain the existing physical order rather than inventing a
+        // partially modeled projection.
+        .unwrap_or_else(|| (0..headers.len()).collect());
+    order.into_iter().map(|index| &headers[index]).collect()
 }
 
 #[cfg(test)]
@@ -5140,8 +5247,10 @@ pub struct Transaction<'s, 'r> {
     request_body_multipart_boundary_quoted: Option<bool>,
     request_body_multipart_unmatched_boundary: Option<u8>,
     request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
+    request_body_file_metadata: Option<Vec<UploadMetadata<'r>>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
+    query_origins: Vec<fields::ArgumentOrigin>,
     collections: collections::CollectionStore,
     audit_decision: Option<bool>,
     audit_override: Option<AuditEngineMode>,
@@ -5295,6 +5404,11 @@ pub struct RuleMessageContext {
 /// A supported, byte-preserving explanation of a successful rule match.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MatchReason {
+    /// An evaluated ordinary positive literal `@contains` on an automatically
+    /// parsed query value. Offsets are byte counts in the operator subject and
+    /// native request-line coordinate space, respectively. No reconstructed
+    /// source lookup is performed. See [`ArgumentSubstringMatch`].
+    ArgumentSubstring(ArgumentSubstringMatch),
     /// `REQUEST_METHOD @streq` compared these method and operand bytes.
     RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
     /// A successful ordinary literal `REQUEST_HEADERS:key @streq` match.
@@ -5324,6 +5438,38 @@ pub enum MatchReason {
         operator: String,
         operand: Vec<u8>,
     },
+}
+
+/// Authentic match and source facts for a single ordinary query-value match.
+///
+/// Currently restricted to phase 1, bare ARGS or one literal ARGS/ARGS_GET key, one
+/// successful physical candidate, no chain, no multiMatch, no transformations,
+/// and unchanged origin-form URL components. Host-supplied arguments carry no provenance.
+/// No error-log prefix, escaping, or full line rendering is implied.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ArgumentSubstringMatch {
+    /// Selected variable identity from the evaluator.
+    pub matched_name: Vec<u8>,
+    /// Actual bytes passed to the operator.
+    pub subject: Vec<u8>,
+    /// First matching substring position in `subject` (native `o`).
+    pub match_offset: usize,
+    /// Matching literal operand length (native `o` length).
+    pub match_length: usize,
+    /// Original variable offset in `METHOD URI` request-line coordinates (native `v`).
+    pub variable_offset: usize,
+    /// Original variable byte length (native `v` length).
+    pub variable_length: usize,
+}
+
+impl ArgumentSubstringMatch {
+    /// Render the native reference field value, not an entire log line.
+    pub fn reference(&self) -> String {
+        format!(
+            "o{},{}v{},{}",
+            self.match_offset, self.match_length, self.variable_offset, self.variable_length
+        )
+    }
 }
 
 /// One observed successful keyed request-header candidate for an ambiguous
@@ -5737,8 +5883,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return ordinary records saved for the native-compatible host channels.
     /// Both native retained-message and callback channels use the ordered delivery
     /// gate. Audit relevance is a separate policy flag. This trial covers only
-    /// ordinary unchained records, not disruptive or completed-chain messages.
-    /// Legacy [`Self::messages`] and observer delivery remain unchanged.
+    /// ordinary unchained records and logged chain completions/interior rounds,
+    /// not disruptive messages or audit-only chain behavior.
+    /// Legacy [`Self::messages`] remains a separate view. Its ordinary log-delivery
+    /// callback additionally honors the final ordered delivery gate.
     ///
     /// ```
     /// use modsec::{Engine, Request};
@@ -5823,6 +5971,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Return the typed explanation associated with a recorded message.
     /// Unsupported explanations are `None`; index follows [`Transaction::messages`].
+    ///
+    /// ```
+    /// use modsec::{Engine, MatchReason, Request};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:fruit \"@contains pear\" \"id:42,phase:1,pass,log\"\n")?;
+    /// let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?fruit=ripepearpear"));
+    /// tx.process_request_headers()?;
+    /// if let Some(MatchReason::ArgumentSubstring(facts)) = tx.message_match_reason(0) {
+    ///     assert_eq!(facts.reference(), "o4,4v18,12");
+    /// } else { panic!("expected supported argument match"); }
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn message_match_reason(&self, index: usize) -> Option<&MatchReason> {
         self.message_match_reasons
             .get(index)
@@ -7516,20 +7675,25 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && !self.request.has_legacy_arguments()
             && self.query_arguments.is_none()
         {
-            self.query_arguments = match parse_query_with_separator(
+            self.query_arguments = match fields::parse_query_with_origins(
                 self.request.uri(),
                 FormLimits {
                     max_bytes: 1_048_576,
                     max_fields: usize::MAX,
                 },
                 self.ruleset.argument_separator,
+                self.request.method().len(),
             ) {
-                Ok(arguments) => arguments.map(|mut arguments| {
-                    // Native v3.0.17 skips arguments after the cap without failing
-                    // request processing. Keep the earliest arguments, in order.
-                    arguments.truncate(self.ruleset.arguments_limit);
-                    arguments
-                }),
+                Ok((arguments, mut origins)) => {
+                    origins.truncate(self.ruleset.arguments_limit);
+                    self.query_origins = origins;
+                    arguments.map(|mut arguments| {
+                        // Native v3.0.17 skips arguments after the cap without failing
+                        // request processing. Keep the earliest arguments, in order.
+                        arguments.truncate(self.ruleset.arguments_limit);
+                        arguments
+                    })
+                }
                 Err(_) => {
                     self.processing_failed = true;
                     self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Error));
@@ -7552,6 +7716,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluation_request = if self.query_arguments.is_some() {
             self.request
                 .with_argument_sources(Some(&query_arguments), self.request.form_arguments())
+                .with_query_origins(&self.query_origins)
         } else {
             self.request
         };
@@ -7570,7 +7735,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .map_or(evaluation_request, |id| {
                 evaluation_request.with_effective_unique_id(id.as_bytes())
             });
-        let mut rule_outcomes = self.ruleset.debug_log.as_ref().map(|_| Vec::new());
+        let mut rule_outcomes = (self.ruleset.debug_log.is_some()
+            || (self.ruleset.phase_observer.is_some()
+                && self.ruleset.debug_observation_level >= DebugObservationLevel::Execution))
+            .then(|| evaluate::RuleDebugTrace::new(&self.ruleset.debug_removed_rules));
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -7612,10 +7780,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
         );
         let mut debug_write_error = None;
         if let Some(outcomes) = rule_outcomes {
-            for (rule_id, matched) in outcomes {
-                if let Err(error) = self.write_debug_event(&format!(
-                    "rule_evaluated:phase:1:rule:{rule_id}:matched:{matched}"
-                )) {
+            for event in outcomes.events {
+                if let Err(error) = self.write_rule_debug_event(1, event) {
                     debug_write_error = Some(error);
                     break;
                 }
@@ -7659,10 +7825,50 @@ impl<'s, 'r> Transaction<'s, 'r> {
         Ok(outcome)
     }
 
+    fn write_rule_debug_event(
+        &self,
+        phase: u8,
+        event: evaluate::RuleDebugEvent,
+    ) -> Result<(), TransactionError> {
+        match event {
+            evaluate::RuleDebugEvent::Evaluated(id, matched) => self.write_debug_event(&format!(
+                "rule_evaluated:phase:{phase}:rule:{id}:matched:{matched}"
+            )),
+            evaluate::RuleDebugEvent::Skipped(id, reason) => self.write_debug_event_at(
+                9,
+                &format!("rule_skipped:phase:{phase}:rule:{id}:reason:{reason}"),
+            ),
+        }
+    }
+
     fn write_debug_event(&self, event: &str) -> Result<(), TransactionError> {
+        self.write_debug_event_at(4, event)
+    }
+
+    fn write_debug_event_at(&self, level: u8, event: &str) -> Result<(), TransactionError> {
+        let threshold = match self.ruleset.debug_observation_level {
+            DebugObservationLevel::Off => 0,
+            DebugObservationLevel::Execution => 4,
+            DebugObservationLevel::Audit => 5,
+            DebugObservationLevel::RuleProcessing => 9,
+        };
+        if level <= threshold
+            && let Some(observer) = &self.ruleset.phase_observer
+        {
+            let _ = catch_unwind(AssertUnwindSafe(|| {
+                observer.on_debug(DebugObservation {
+                    transaction_id: self.observer_transaction_id,
+                    level,
+                    event,
+                })
+            }));
+        }
         let Some(sink) = &self.ruleset.debug_log else {
             return Ok(());
         };
+        if level > self.ruleset.debug_log_level {
+            return Ok(());
+        }
         let mut file = sink.lock().map_err(|_| {
             TransactionError::DebugLog(std::io::Error::other("diagnostic sink lock poisoned"))
         })?;
@@ -7724,6 +7930,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
+    ///
+    /// Each invocation emits a level-4 `phase_started:2` diagnostic before
+    /// processing, including repeated calls and calls with no body. Host debug
+    /// delivery requires an enabled [`DebugObservationLevel`] and observer.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
         self.request_body_call_count = self.request_body_call_count.saturating_add(1);
         let invocation = self.request_body_call_count;
@@ -7734,7 +7944,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     fn process_request_body_inner(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase_number(2, PhaseBoundary::Started, None);
-        let result = self.process_request_body_evaluate();
+        // Native 3.0.17 announces REQUEST_BODY at public API entry, even
+        // with no body or on repeated calls. Do not infer this from messages
+        // or rule evaluations: neither is required to enter this phase.
+        let result = self
+            .write_debug_event("phase_started:2")
+            .and_then(|()| self.process_request_body_evaluate());
         self.observe_result(2, &result);
         result
     }
@@ -7928,18 +8143,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            let (arguments, headers, quoted_boundary, file_sizes, unmatched_boundary) =
-                multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
-                    |error| {
-                        TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
-                    },
-                )?;
+            let (
+                arguments,
+                headers,
+                quoted_boundary,
+                file_sizes,
+                unmatched_boundary,
+                file_metadata,
+            ) = multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
+                |error| TransactionError::RequestBodyProcessing(format!("multipart: {error:?}")),
+            )?;
             self.request_body_arguments = Some(arguments);
             self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
             self.request_body_part_headers = Some(headers);
             self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
             self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
+            self.request_body_file_metadata = Some(file_metadata);
         }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
@@ -8048,6 +8268,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
+        let file_metadata = self.request_body_file_metadata.clone();
+        let request = if let Some(labels) = file_metadata.as_deref() {
+            request.with_multipart_file_metadata(labels)
+        } else {
+            request
+        };
         let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
         let file_sizes = owned_file_sizes.as_deref();
         let request = if let Some(sizes) = file_sizes {
@@ -8452,11 +8678,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .response_body_snapshot
             .map_or(self.request, |body| self.request.with_response_body(body));
         let outcome = self.process_phase_once_with_request(5, request)?;
-        if self.ruleset.debug_log_level >= 5
+        if (self.ruleset.debug_log_level >= 5
+            || self.ruleset.debug_observation_level >= DebugObservationLevel::Audit)
             && !self.debug_audit_engine_notice_written
             && self.audit_override.unwrap_or(self.ruleset.audit_engine) == AuditEngineMode::Off
         {
-            self.write_debug_event("Audit log engine was not set.")?;
+            self.write_debug_event_at(5, "Audit log engine was not set.")?;
             self.debug_audit_engine_notice_written = true;
         }
         self.refresh_audit_decision()?;
@@ -8651,6 +8878,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
+        // Parsed metadata stays transaction-local and remains visible after phase 2.
+        let file_metadata = (phase > 2 && self.body_processed)
+            .then(|| self.request_body_file_metadata.clone())
+            .flatten();
+        let request = if let Some(labels) = file_metadata.as_deref() {
+            request.with_multipart_file_metadata(labels)
+        } else {
+            request
+        };
+        let file_sizes = (phase > 2 && self.body_processed)
+            .then(|| self.request_body_file_sizes.clone())
+            .flatten();
+        let request = if let Some(sizes) = file_sizes.as_deref() {
+            request.with_multipart_file_sizes(sizes)
+        } else {
+            request
+        };
         // Phase 2 computes a bounded inspected view retained by the transaction.
         // Rebind only this rule-facing snapshot in subsequent stages; the public
         // request and caller-owned bytes continue to borrow the original input.
@@ -8705,7 +8949,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // Level-four diagnostics report evaluator outcomes for ordinary rules
         // in every transaction phase. The evaluator owns this record: do not
         // infer a match from retained messages (nolog rules have none).
-        let mut rule_outcomes = self.ruleset.debug_log.as_ref().map(|_| Vec::new());
+        let mut rule_outcomes = (self.ruleset.debug_log.is_some()
+            || (self.ruleset.phase_observer.is_some()
+                && self.ruleset.debug_observation_level >= DebugObservationLevel::Execution))
+            .then(|| evaluate::RuleDebugTrace::new(&self.ruleset.debug_removed_rules));
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -8747,10 +8994,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
         );
         let mut debug_write_error = None;
         if let Some(outcomes) = rule_outcomes {
-            for (rule_id, matched) in outcomes {
-                if let Err(error) = self.write_debug_event(&format!(
-                    "rule_evaluated:phase:{phase}:rule:{rule_id}:matched:{matched}"
-                )) {
+            for event in outcomes.events {
+                if let Err(error) = self.write_rule_debug_event(phase, event) {
                     debug_write_error = Some(error);
                     break;
                 }
@@ -10690,4 +10935,3 @@ mod empty_literal_message_tests {
         }
     }
 }
-mod header_bridge;

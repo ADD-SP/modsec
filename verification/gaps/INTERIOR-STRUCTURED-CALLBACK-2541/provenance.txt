@@ -1,0 +1,17 @@
+Baseline: 2eeabec627cc0abfd80c99859902b1dd18b4c5ad
+Native pkg-config version: 3.0.17
+Native runtime: ModSecurity v3.0.17 (Linux)
+Reference archive sha256: f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Configuration: inherited Linux GNU Cargo settings, locked dependencies, no RUSTFLAGS override.
+Native command: c++ -std=c++17 -Wall -Wextra -Werror verification/gaps/INTERIOR-STRUCTURED-CALLBACK-2541/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/fruit-native
+Native runs: /tmp/fruit-native verification/gaps/INTERIOR-STRUCTURED-CALLBACK-2541/query.conf structured
+Native runs: /tmp/fruit-native verification/gaps/INTERIOR-STRUCTURED-CALLBACK-2541/query.conf none
+Native runs: /tmp/fruit-native verification/gaps/INTERIOR-STRUCTURED-CALLBACK-2541/minimized.conf structured
+Native runs: /tmp/fruit-native verification/gaps/INTERIOR-STRUCTURED-CALLBACK-2541/minimized.conf none
+Rust command: cargo test -p modsec --test chained_rules --locked interior_structured_callback -- --nocapture
+Initial test: ordinary_query_rounds_deliver_empty_starter_owned_records failed (0 passed, 1 failed, 92 filtered).
+Baseline raw stdout retained in rust-before.txt; native raw stdout in corresponding .out files.
+Scope: synthetic in-memory fruit query strings, pass/log only, positive ordinary matching.
+No official inputs, instrumentation, unsafe Rust callbacks, detector scenarios, induced errors, traffic or environment dump.

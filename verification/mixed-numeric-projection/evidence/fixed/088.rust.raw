@@ -1,0 +1,8 @@
+load=1
+method=HEAD headers=Continue
+retained=RuleMessage { rule_id: 252101, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(7), maturity: Some(3), audit_logging: None }
+record=252101 msg=None data=None accuracy=Some(7) maturity=Some(3)
+method=GET headers=Continue
+method=HEAD headers=Continue
+retained=RuleMessage { rule_id: 252101, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(7), maturity: Some(3), audit_logging: None }
+record=252101 msg=None data=None accuracy=Some(7) maturity=Some(3)

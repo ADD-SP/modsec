@@ -28,23 +28,35 @@ fn parse_severity(value: &str, line: usize) -> Result<crate::Severity, LoadError
     Ok(severity)
 }
 
-/// The native action lexer treats a second equals sign in an ordinary TX
-/// assignment as an action delimiter, including when the value is quoted.
-/// Keep this check scoped to ordinary TX values; equals signs in macros do not
-/// make the surrounding assignment syntax valid.
-fn ordinary_tx_literal_has_extra_equals(expression: &[u8]) -> bool {
+/// Reject extra ordinary TX equals unless the native free-text grammar admits
+/// their escaped spelling. Escape bytes remain literal runtime value bytes.
+fn ordinary_tx_literal_has_extra_equals(expression: &str) -> bool {
     let Some(tail) = expression
         .get(..10)
-        .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))
+        .filter(|prefix| prefix.eq_ignore_ascii_case("setvar:TX."))
         .map(|_| &expression[10..])
     else {
         return false;
     };
-    let Some(separator) = tail.iter().position(|byte| *byte == b'=') else {
+    let Some((_, value)) = tail.split_once('=') else {
         return false;
     };
-    let value = &tail[separator + 1..];
-    value.contains(&b'=')
+    value.contains('=') && !crate::action_list::assignment_equals_are_escaped(value)
+}
+
+/// A terminal escaped equals is literal text, not an empty TX assignment.
+/// Preserve existing empty-value admission for other namespaces.
+fn setvar_has_empty_rhs(expression: &str) -> bool {
+    if expression
+        .get(..10)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("setvar:TX."))
+    {
+        expression
+            .split_once('=')
+            .is_some_and(|(_, value)| value.is_empty())
+    } else {
+        expression.ends_with('=')
+    }
 }
 
 /// Remove only a matching pair of action-level delimiters. Apostrophes in an
@@ -277,6 +289,7 @@ fn validate_retained_text(
                 "REQBODY_ERROR",
                 "WEBAPPID",
                 "UNIQUE_ID",
+                "MULTIPART_NAME",
                 "MULTIPART_STRICT_ERROR",
                 "MULTIPART_BOUNDARY_QUOTED",
                 "MULTIPART_BOUNDARY_WHITESPACE",
@@ -607,6 +620,7 @@ pub(super) struct CompiledRules {
     pub(super) mode: RuleEngineMode,
     pub(super) mode_was_configured: bool,
     pub(super) rules: Vec<Rule>,
+    pub(super) debug_removed_rules: Vec<crate::evaluate::RemovedRuleDebug>,
     /// Combined-source declaration lines aligned with retained rules (None for markers).
     pub(super) rule_lines: Vec<Option<usize>>,
     pub(super) component_signatures: Vec<String>,
@@ -1172,8 +1186,8 @@ pub(super) fn compile(
                             .get(..10)
                             .is_some_and(|p| p.eq_ignore_ascii_case("setvar:TX."))
                             || !raw.contains('=')
-                            || raw.ends_with('=')
-                            || ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
+                            || setvar_has_empty_rhs(&normalized)
+                            || ordinary_tx_literal_has_extra_equals(&normalized)
                         {
                             return Err(LoadError::new(
                                 line,
@@ -1220,7 +1234,7 @@ pub(super) fn compile(
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
-                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
+                    .map_err(|cause| LoadError::action_list(line, &actions, cause))?;
                 for entry in parsed {
                     let action = entry.name;
                     let raw_argument = entry.argument;
@@ -1229,7 +1243,7 @@ pub(super) fn compile(
                         let v = argument.unwrap_or("");
                         id = Some(
                             v.parse::<crate::RuleId>()
-                                .map_err(|_| LoadError::new(line, "invalid id"))?,
+                                .map_err(|cause| LoadError::invalid_rule_id(line, cause))?,
                         );
                     } else if action.eq_ignore_ascii_case("phase") {
                         let v = argument.unwrap_or("");
@@ -1333,9 +1347,10 @@ pub(super) fn compile(
                         })?;
                         let parsed = parse_stoi_prefix(v)
                             .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
-                        // Unquoted accuracy/maturity operands share the native
-                        // first-metadata slot. Quoted operands are distinct
-                        // fields and may independently initialize each value.
+                        // The first bare numeric token owns the remaining
+                        // source text. It updates its own field, independently
+                        // of preceding quoted metadata (including that field).
+                        // Later bare entries are operand text, not actions.
                         let quoted = entry.argument.is_some_and(|raw| {
                             raw.starts_with(['\'', '"']) && raw.ends_with(['\'', '"'])
                         });
@@ -1357,10 +1372,8 @@ pub(super) fn compile(
                             let first_is_accuracy = action.eq_ignore_ascii_case("accuracy");
                             unquoted_metadata_first_was_accuracy = Some(first_is_accuracy);
                             if first_is_accuracy {
-                                if maturity.is_none() {
-                                    accuracy = Some(parsed);
-                                }
-                            } else if accuracy.is_none() && maturity.is_none() {
+                                accuracy = Some(parsed);
+                            } else {
                                 maturity = Some(parsed);
                             }
                         } else if unquoted_metadata_first_was_accuracy == Some(false) {
@@ -1456,10 +1469,10 @@ pub(super) fn compile(
                         let normalized = format!("setvar:{raw}");
                         validate_global_assignment_rhs(raw, line, variables)?;
                         validate_assignment_macro_families(raw, line, variables)?;
-                        if normalized.ends_with('=') {
+                        if setvar_has_empty_rhs(&normalized) {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
-                        if ordinary_tx_literal_has_extra_equals(normalized.as_bytes()) {
+                        if ordinary_tx_literal_has_extra_equals(&normalized) {
                             return Err(LoadError::new(
                                 line,
                                 "unquoted equals in ordinary TX setvar literal value",
@@ -1695,12 +1708,12 @@ pub(super) fn compile(
                 } else {
                     match crate::action_list::parse(&actions) {
                         Ok(parsed) => parsed,
-                        Err(_) if terminal_action_eof => {
+                        Err(cause) if terminal_action_eof => {
                             match crate::action_list::parse_terminal_message(
                                 &actions,
                                 &terminal_physical_ending,
                             )
-                            .map_err(|_| LoadError::new(line, "invalid action list"))?
+                            .map_err(|cause| LoadError::action_list(line, &actions, cause))?
                             {
                                 Some((parsed, message)) => {
                                     terminal_message = Some(message);
@@ -1711,19 +1724,19 @@ pub(super) fn compile(
                                     &terminal_action_padding,
                                     &terminal_physical_ending,
                                 )
-                                .map_err(|_| LoadError::new(line, "invalid action list"))?
+                                .map_err(|cause| LoadError::action_list(line, &actions, cause))?
                                 {
                                     Some((parsed, tag)) => {
                                         terminal_tag = Some(tag);
                                         parsed
                                     }
                                     None => {
-                                        return Err(LoadError::new(line, "invalid action list"));
+                                        return Err(LoadError::action_list(line, &actions, cause));
                                     }
                                 },
                             }
                         }
-                        Err(_) => return Err(LoadError::new(line, "invalid action list")),
+                        Err(cause) => return Err(LoadError::action_list(line, &actions, cause)),
                     }
                 };
                 let requested_phase = parsed_actions
@@ -1886,11 +1899,47 @@ pub(super) fn compile(
                     .strip_prefix("IP:")
                     .or_else(|| variable.strip_prefix("ip:"));
                 let resource_value = variable.strip_prefix("RESOURCE:");
-                let tx_regex = variable
-                    .get(..3)
-                    .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
-                    .and_then(|_| variable.get(3..))
-                    .and_then(|tail| tail.strip_prefix('/').and_then(|s| s.strip_suffix('/')));
+                // Reuse the generated target grammar so alternation inside a
+                // slash selector is not mistaken for a target separator. Lower
+                // one positive TX pattern plus literal TX exclusions through the
+                // same ordered candidate path as a standalone TX pattern.
+                let tx_targets = crate::target_list::parse(&variable).ok();
+                let tx_pattern_targets = tx_targets.as_ref().filter(|targets| {
+                    targets.iter().all(|target| {
+                        target.variable.eq_ignore_ascii_case("TX")
+                            && target.selector.is_some_and(|selector| {
+                                if target.excluded {
+                                    crate::state::TxReference::parse_rule(&format!(
+                                        "TX:{}",
+                                        selector.trim_matches(['\'', '"'])
+                                    ))
+                                    .is_ok()
+                                } else {
+                                    selector.starts_with('/')
+                                        && selector.ends_with('/')
+                                        // Native's compound scanner treats an interior
+                                        // pipe as a target separator, not alternation.
+                                        && (targets.len() == 1 || !selector.contains('|'))
+                                }
+                            })
+                    }) && targets.iter().filter(|target| !target.excluded).count() == 1
+                });
+                let tx_regex = tx_pattern_targets.and_then(|targets| {
+                    targets
+                        .iter()
+                        .find(|target| !target.excluded)
+                        .and_then(|target| target.selector)
+                        .and_then(|selector| selector.strip_prefix('/')?.strip_suffix('/'))
+                });
+                let tx_exclusions = tx_pattern_targets.map_or_else(Vec::new, |targets| {
+                    targets
+                        .iter()
+                        .filter(|target| target.excluded)
+                        .filter_map(|target| target.selector)
+                        // Native keeps quote bytes in literal TX exclusion keys.
+                        .map(str::to_owned)
+                        .collect()
+                });
                 // ModSecurity's quoted SecRule operand is an implicit @rx pattern
                 // unless it names an explicit operator. Keep explicit operator
                 // parsing unchanged, and lower shorthand to the same safe matcher.
@@ -2073,7 +2122,7 @@ pub(super) fn compile(
                         let v = value.unwrap_or("");
                         id = Some(
                             v.parse::<crate::RuleId>()
-                                .map_err(|_| LoadError::new(line, "invalid id"))?,
+                                .map_err(|cause| LoadError::invalid_rule_id(line, cause))?,
                         );
                     } else if action == "status" {
                         let v = value.unwrap_or("");
@@ -2218,9 +2267,10 @@ pub(super) fn compile(
                         })?;
                         let parsed = parse_stoi_prefix(v)
                             .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
-                        // Unquoted accuracy/maturity operands share the native
-                        // first-metadata slot. Quoted operands are distinct
-                        // fields and may independently initialize each value.
+                        // The first bare numeric token owns the remaining
+                        // source text. It updates its own field, independently
+                        // of preceding quoted metadata (including that field).
+                        // Later bare entries are operand text, not actions.
                         let quoted = entry.argument.is_some_and(|raw| {
                             raw.starts_with(['\'', '"']) && raw.ends_with(['\'', '"'])
                         });
@@ -2242,10 +2292,8 @@ pub(super) fn compile(
                             let first_is_accuracy = action.eq_ignore_ascii_case("accuracy");
                             unquoted_metadata_first_was_accuracy = Some(first_is_accuracy);
                             if first_is_accuracy {
-                                if maturity.is_none() {
-                                    accuracy = Some(parsed);
-                                }
-                            } else if accuracy.is_none() && maturity.is_none() {
+                                accuracy = Some(parsed);
+                            } else {
                                 maturity = Some(parsed);
                             }
                         } else if unquoted_metadata_first_was_accuracy == Some(false) {
@@ -2311,13 +2359,13 @@ pub(super) fn compile(
                         } else {
                             raw
                         };
-                        if expression.ends_with('=') {
+                        if setvar_has_empty_rhs(&format!("setvar:{expression}")) {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
                         let normalized = format!("setvar:{expression}");
                         validate_global_assignment_rhs(expression, line, variables)?;
                         validate_assignment_macro_families(expression, line, variables)?;
-                        if ordinary_tx_literal_has_extra_equals(normalized.as_bytes()) {
+                        if ordinary_tx_literal_has_extra_equals(&normalized) {
                             return Err(LoadError::new(
                                 line,
                                 "unquoted equals in ordinary TX setvar literal value",
@@ -2465,29 +2513,16 @@ pub(super) fn compile(
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Deny
                         }));
-                let effective_pass = pass
-                    || (block
-                        && inherited.as_ref().is_some_and(|d| {
-                            d.disruptive == crate::defaults::DisruptiveAction::Pass
-                        }));
                 if parent.is_some() && (deny || pass || block) {
                     return Err(LoadError::new(
                         line,
                         "disruptive action is not allowed on a chain continuation",
                     ));
                 }
-                if !(1..=5).contains(&phase)
-                    || (parent.is_none() && actionless && !explicit_id)
-                    || (parent.is_none()
-                        && !effective_deny
-                        && !effective_pass
-                        && !block
-                        && compiled_actions.is_empty()
-                        && inherited.is_none()
-                        && requested_phase.is_none()
-                        && skip.is_none()
-                        && skip_after.is_none())
-                {
+                // Native ordinary rules need a valid identifier, not an explicit
+                // processing action. Metadata-only (including id-only) rules
+                // use the same implicit phase and logging defaults as other rules.
+                if !(1..=5).contains(&phase) || (parent.is_none() && actionless && !explicit_id) {
                     return Err(LoadError::new(
                         line,
                         "rule requires phase:1 and pass or deny",
@@ -2653,10 +2688,13 @@ pub(super) fn compile(
                         negated,
                         transformations: transformations.clone(),
                     }
-                } else if let Some(pattern) = tx_regex {
-                    RuleCondition::TxRegex {
-                        regex: crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
-                            .map_err(|error| error.to_string()),
+                } else if variable.eq_ignore_ascii_case("TX") || tx_regex.is_some() {
+                    RuleCondition::TxSelected {
+                        exclusions: tx_exclusions,
+                        regex: tx_regex.map(|pattern| {
+                            crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
+                                .map_err(|error| error.to_string())
+                        }),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
@@ -3422,16 +3460,40 @@ pub(super) fn compile(
         // are kept immediately after it and retain their declaration order.
         // (Only moved while a later child links the open chain.)
     }
+    // Preserve only diagnostic metadata for ordinarily configured inapplicability.
+    // The eligibility predicate and physical removal below remain unchanged.
+    let mut debug_removed_rules = Vec::new();
+    let mut retained_index = 0;
     grouped.retain(|(rule, _)| {
-        !metadata_removals.iter().any(|(selector, by_tag)| {
+        let metadata_removal = metadata_removals.iter().find(|(selector, by_tag)| {
             if *by_tag {
                 rule.tags.iter().any(|tag| tag == selector)
             } else {
                 rule.message.as_deref() == Some(selector.as_str())
             }
-        }) && !startup_removals
+        });
+        let id_removed = startup_removals
             .iter()
-            .any(|(a, b)| (u64::from(*a)..=u64::from(*b)).contains(&rule.id))
+            .any(|(a, b)| (u64::from(*a)..=u64::from(*b)).contains(&rule.id));
+        let removed = metadata_removal.is_some() || id_removed;
+        if removed && crate::evaluate::ordinary_debug_rule(rule) {
+            debug_removed_rules.push(crate::evaluate::RemovedRuleDebug {
+                before_index: retained_index,
+                phase: rule.phase,
+                rule_id: rule.id,
+                reason: if id_removed {
+                    "SecRuleRemoveById"
+                } else if metadata_removal.is_some_and(|(_, by_tag)| *by_tag) {
+                    "SecRuleRemoveByTag"
+                } else {
+                    "SecRuleRemoveByMsg"
+                },
+            });
+        }
+        if !removed {
+            retained_index += 1;
+        }
+        !removed
     });
     let (mut grouped, retained_rule_lines): (Vec<_>, Vec<_>) = grouped.into_iter().unzip();
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
@@ -3783,6 +3845,7 @@ pub(super) fn compile(
         mode: mode.unwrap_or(RuleEngineMode::DetectionOnly),
         mode_was_configured: mode.is_some(),
         rules: grouped,
+        debug_removed_rules,
         rule_lines: retained_rule_lines,
         component_signatures,
         declaration_lines,

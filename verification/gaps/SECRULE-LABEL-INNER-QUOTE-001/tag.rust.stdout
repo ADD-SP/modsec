@@ -1,0 +1,8 @@
+load=accepted
+method=PATCH outcome=Continue messages=1
+id=826431 message=None data=None severity=Numeric(0) accuracy=Some(0) maturity=Some(0)
+tag="lychee \"stamp\""
+method=GET outcome=Continue messages=0
+method=PATCH outcome=Continue messages=1
+id=826431 message=None data=None severity=Numeric(0) accuracy=Some(0) maturity=Some(0)
+tag="lychee \"stamp\""

@@ -1,0 +1,150 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 39
+CASE single bytes=102
+HEADERS 1
+APPEND 1
+BODY 1
+RESPONSE_HEADERS 1
+INTERVENTION 0 status=200 disruptive=0
+MESSAGE p1 ARGS_POST count=0 first=
+MESSAGE p1 ARGS count=0 first=
+MESSAGE p1 ARGS_POST_NAMES count=0 first=
+MESSAGE p1 ARGS_NAMES count=0 first=
+MESSAGE p1 MULTIPART_NAME count=0 first=
+MESSAGE p1 ARGS_POST:mint count=0 first=
+MESSAGE p1 ARGS_POST_NAMES:mint count=0 first=
+MESSAGE p1 MULTIPART_NAME:mint count=0 first=
+MESSAGE p2 ARGS_POST count=1 first=green
+MESSAGE p2 ARGS count=1 first=green
+MESSAGE p2 ARGS_POST_NAMES count=1 first=mint
+MESSAGE p2 ARGS_NAMES count=1 first=mint
+MESSAGE p2 MULTIPART_NAME count=1 first=mint
+MESSAGE p2 ARGS_POST:mint count=1 first=green
+MESSAGE p2 ARGS_POST_NAMES:mint count=1 first=mint
+MESSAGE p2 MULTIPART_NAME:mint count=1 first=mint
+MESSAGE p2 ARGS_POST:mint matches [green]
+MESSAGE p2 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p2 MULTIPART_NAME:mint matches [mint]
+MESSAGE p3 ARGS_POST count=1 first=green
+MESSAGE p3 ARGS count=1 first=green
+MESSAGE p3 ARGS_POST_NAMES count=1 first=mint
+MESSAGE p3 ARGS_NAMES count=1 first=mint
+MESSAGE p3 MULTIPART_NAME count=1 first=mint
+MESSAGE p3 ARGS_POST:mint count=1 first=green
+MESSAGE p3 ARGS_POST_NAMES:mint count=1 first=mint
+MESSAGE p3 MULTIPART_NAME:mint count=1 first=mint
+MESSAGE p3 ARGS_POST:mint matches [green]
+MESSAGE p3 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p3 MULTIPART_NAME:mint matches [mint]
+CASE several bytes=191
+HEADERS 1
+APPEND 1
+BODY 1
+RESPONSE_HEADERS 1
+INTERVENTION 0 status=200 disruptive=0
+MESSAGE p1 ARGS_POST count=0 first=
+MESSAGE p1 ARGS count=0 first=
+MESSAGE p1 ARGS_POST_NAMES count=0 first=
+MESSAGE p1 ARGS_NAMES count=0 first=
+MESSAGE p1 MULTIPART_NAME count=0 first=
+MESSAGE p1 ARGS_POST:mint count=0 first=
+MESSAGE p1 ARGS_POST_NAMES:mint count=0 first=
+MESSAGE p1 MULTIPART_NAME:mint count=0 first=
+MESSAGE p2 ARGS_POST count=2 first=green
+MESSAGE p2 ARGS count=2 first=green
+MESSAGE p2 ARGS_POST_NAMES count=2 first=mint
+MESSAGE p2 ARGS_NAMES count=2 first=mint
+MESSAGE p2 MULTIPART_NAME count=2 first=mint
+MESSAGE p2 ARGS_POST:mint count=1 first=green
+MESSAGE p2 ARGS_POST_NAMES:mint count=1 first=mint
+MESSAGE p2 MULTIPART_NAME:mint count=1 first=mint
+MESSAGE p2 ARGS_POST:mint matches [green]
+MESSAGE p2 ARGS_POST:rose matches [pink]
+MESSAGE p2 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p2 MULTIPART_NAME:mint matches [mint]
+MESSAGE p3 ARGS_POST count=2 first=green
+MESSAGE p3 ARGS count=2 first=green
+MESSAGE p3 ARGS_POST_NAMES count=2 first=mint
+MESSAGE p3 ARGS_NAMES count=2 first=mint
+MESSAGE p3 MULTIPART_NAME count=2 first=mint
+MESSAGE p3 ARGS_POST:mint count=1 first=green
+MESSAGE p3 ARGS_POST_NAMES:mint count=1 first=mint
+MESSAGE p3 MULTIPART_NAME:mint count=1 first=mint
+MESSAGE p3 ARGS_POST:mint matches [green]
+MESSAGE p3 ARGS_POST:rose matches [pink]
+MESSAGE p3 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p3 MULTIPART_NAME:mint matches [mint]
+CASE empty bytes=97
+HEADERS 1
+APPEND 1
+BODY 1
+RESPONSE_HEADERS 1
+INTERVENTION 0 status=200 disruptive=0
+MESSAGE p1 ARGS_POST count=0 first=
+MESSAGE p1 ARGS count=0 first=
+MESSAGE p1 ARGS_POST_NAMES count=0 first=
+MESSAGE p1 ARGS_NAMES count=0 first=
+MESSAGE p1 MULTIPART_NAME count=0 first=
+MESSAGE p1 ARGS_POST:mint count=0 first=
+MESSAGE p1 ARGS_POST_NAMES:mint count=0 first=
+MESSAGE p1 MULTIPART_NAME:mint count=0 first=
+MESSAGE p2 ARGS_POST count=1 first=
+MESSAGE p2 ARGS count=1 first=
+MESSAGE p2 ARGS_POST_NAMES count=1 first=mint
+MESSAGE p2 ARGS_NAMES count=1 first=mint
+MESSAGE p2 MULTIPART_NAME count=1 first=mint
+MESSAGE p2 ARGS_POST:mint count=1 first=
+MESSAGE p2 ARGS_POST_NAMES:mint count=1 first=mint
+MESSAGE p2 MULTIPART_NAME:mint count=1 first=mint
+MESSAGE p2 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p2 MULTIPART_NAME:mint matches [mint]
+MESSAGE p3 ARGS_POST count=1 first=
+MESSAGE p3 ARGS count=1 first=
+MESSAGE p3 ARGS_POST_NAMES count=1 first=mint
+MESSAGE p3 ARGS_NAMES count=1 first=mint
+MESSAGE p3 MULTIPART_NAME count=1 first=mint
+MESSAGE p3 ARGS_POST:mint count=1 first=
+MESSAGE p3 ARGS_POST_NAMES:mint count=1 first=mint
+MESSAGE p3 MULTIPART_NAME:mint count=1 first=mint
+MESSAGE p3 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p3 MULTIPART_NAME:mint matches [mint]
+CASE repeated bytes=281
+HEADERS 1
+APPEND 1
+BODY 1
+RESPONSE_HEADERS 1
+INTERVENTION 0 status=200 disruptive=0
+MESSAGE p1 ARGS_POST count=0 first=
+MESSAGE p1 ARGS count=0 first=
+MESSAGE p1 ARGS_POST_NAMES count=0 first=
+MESSAGE p1 ARGS_NAMES count=0 first=
+MESSAGE p1 MULTIPART_NAME count=0 first=
+MESSAGE p1 ARGS_POST:mint count=0 first=
+MESSAGE p1 ARGS_POST_NAMES:mint count=0 first=
+MESSAGE p1 MULTIPART_NAME:mint count=0 first=
+MESSAGE p2 ARGS_POST count=3 first=green
+MESSAGE p2 ARGS count=3 first=green
+MESSAGE p2 ARGS_POST_NAMES count=3 first=mint
+MESSAGE p2 ARGS_NAMES count=3 first=mint
+MESSAGE p2 MULTIPART_NAME count=3 first=mint
+MESSAGE p2 ARGS_POST:mint count=2 first=fresh
+MESSAGE p2 ARGS_POST_NAMES:mint count=2 first=mint
+MESSAGE p2 MULTIPART_NAME:mint count=2 first=mint
+MESSAGE p2 ARGS_POST:mint matches [green]
+MESSAGE p2 ARGS_POST:mint matches [fresh]
+MESSAGE p2 ARGS_POST:rose matches [pink]
+MESSAGE p2 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p2 MULTIPART_NAME:mint matches [mint]
+MESSAGE p3 ARGS_POST count=3 first=green
+MESSAGE p3 ARGS count=3 first=green
+MESSAGE p3 ARGS_POST_NAMES count=3 first=mint
+MESSAGE p3 ARGS_NAMES count=3 first=mint
+MESSAGE p3 MULTIPART_NAME count=3 first=mint
+MESSAGE p3 ARGS_POST:mint count=2 first=fresh
+MESSAGE p3 ARGS_POST_NAMES:mint count=2 first=mint
+MESSAGE p3 MULTIPART_NAME:mint count=2 first=mint
+MESSAGE p3 ARGS_POST:mint matches [green]
+MESSAGE p3 ARGS_POST:mint matches [fresh]
+MESSAGE p3 ARGS_POST:rose matches [pink]
+MESSAGE p3 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p3 MULTIPART_NAME:mint matches [mint]

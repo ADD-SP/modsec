@@ -1,0 +1,153 @@
+LOAD accepted
+CASE single bytes=102
+HEADERS Ok(Continue)
+BODY Ok(Continue)
+RESPONSE_HEADERS Ok(Continue)
+MESSAGE p1 ARGS_POST count=0 first=
+MESSAGE p1 ARGS count=0 first=
+MESSAGE p1 ARGS_POST_NAMES count=0 first=
+MESSAGE p1 ARGS_NAMES count=0 first=
+MESSAGE p1 MULTIPART_NAME count=0 first=
+MESSAGE p1 ARGS_POST:mint count=0 first=
+MESSAGE p1 ARGS_POST_NAMES:mint count=0 first=
+MESSAGE p1 MULTIPART_NAME:mint count=0 first=
+MESSAGE p2 ARGS_POST count=1 first=green
+MESSAGE p2 ARGS count=1 first=green
+MESSAGE p2 ARGS_POST_NAMES count=1 first=mint
+MESSAGE p2 ARGS_NAMES count=1 first=mint
+MESSAGE p2 MULTIPART_NAME count=1 first=mint
+MESSAGE p2 ARGS_POST:mint count=1 first=green
+MESSAGE p2 ARGS_POST_NAMES:mint count=1 first=mint
+MESSAGE p2 MULTIPART_NAME:mint count=1 first=mint
+MESSAGE p2 ARGS_POST:mint matches [green]
+MESSAGE p2 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p2 MULTIPART_NAME:mint matches [mint]
+MESSAGE p3 ARGS_POST count=1 first=green
+MESSAGE p3 ARGS count=1 first=green
+MESSAGE p3 ARGS_POST_NAMES count=1 first=mint
+MESSAGE p3 ARGS_NAMES count=1 first=mint
+MESSAGE p3 MULTIPART_NAME count=1 first=mint
+MESSAGE p3 ARGS_POST:mint count=1 first=green
+MESSAGE p3 ARGS_POST_NAMES:mint count=1 first=mint
+MESSAGE p3 MULTIPART_NAME:mint count=1 first=mint
+MESSAGE p3 ARGS_POST:mint matches [green]
+MESSAGE p3 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p3 MULTIPART_NAME:mint matches [mint]
+READBACK ARGS_POST Ok(Some([Value { key: Some([109, 105, 110, 116]), bytes: [103, 114, 101, 101, 110] }]))
+READBACK ARGS_POST_NAMES Ok(Some([Value { key: None, bytes: [109, 105, 110, 116] }]))
+READBACK MULTIPART_NAME Err(UnsupportedSelector([77, 85, 76, 84, 73, 80, 65, 82, 84, 95, 78, 65, 77, 69]))
+CASE several bytes=191
+HEADERS Ok(Continue)
+BODY Ok(Continue)
+RESPONSE_HEADERS Ok(Continue)
+MESSAGE p1 ARGS_POST count=0 first=
+MESSAGE p1 ARGS count=0 first=
+MESSAGE p1 ARGS_POST_NAMES count=0 first=
+MESSAGE p1 ARGS_NAMES count=0 first=
+MESSAGE p1 MULTIPART_NAME count=0 first=
+MESSAGE p1 ARGS_POST:mint count=0 first=
+MESSAGE p1 ARGS_POST_NAMES:mint count=0 first=
+MESSAGE p1 MULTIPART_NAME:mint count=0 first=
+MESSAGE p2 ARGS_POST count=2 first=green
+MESSAGE p2 ARGS count=2 first=green
+MESSAGE p2 ARGS_POST_NAMES count=2 first=mint
+MESSAGE p2 ARGS_NAMES count=2 first=mint
+MESSAGE p2 MULTIPART_NAME count=2 first=mint
+MESSAGE p2 ARGS_POST:mint count=1 first=green
+MESSAGE p2 ARGS_POST_NAMES:mint count=1 first=mint
+MESSAGE p2 MULTIPART_NAME:mint count=1 first=mint
+MESSAGE p2 ARGS_POST:mint matches [green]
+MESSAGE p2 ARGS_POST:rose matches [pink]
+MESSAGE p2 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p2 MULTIPART_NAME:mint matches [mint]
+MESSAGE p3 ARGS_POST count=2 first=green
+MESSAGE p3 ARGS count=2 first=green
+MESSAGE p3 ARGS_POST_NAMES count=2 first=mint
+MESSAGE p3 ARGS_NAMES count=2 first=mint
+MESSAGE p3 MULTIPART_NAME count=2 first=mint
+MESSAGE p3 ARGS_POST:mint count=1 first=green
+MESSAGE p3 ARGS_POST_NAMES:mint count=1 first=mint
+MESSAGE p3 MULTIPART_NAME:mint count=1 first=mint
+MESSAGE p3 ARGS_POST:mint matches [green]
+MESSAGE p3 ARGS_POST:rose matches [pink]
+MESSAGE p3 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p3 MULTIPART_NAME:mint matches [mint]
+READBACK ARGS_POST Ok(Some([Value { key: Some([109, 105, 110, 116]), bytes: [103, 114, 101, 101, 110] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 105, 110, 107] }]))
+READBACK ARGS_POST_NAMES Ok(Some([Value { key: None, bytes: [109, 105, 110, 116] }, Value { key: None, bytes: [114, 111, 115, 101] }]))
+READBACK MULTIPART_NAME Err(UnsupportedSelector([77, 85, 76, 84, 73, 80, 65, 82, 84, 95, 78, 65, 77, 69]))
+CASE empty bytes=97
+HEADERS Ok(Continue)
+BODY Ok(Continue)
+RESPONSE_HEADERS Ok(Continue)
+MESSAGE p1 ARGS_POST count=0 first=
+MESSAGE p1 ARGS count=0 first=
+MESSAGE p1 ARGS_POST_NAMES count=0 first=
+MESSAGE p1 ARGS_NAMES count=0 first=
+MESSAGE p1 MULTIPART_NAME count=0 first=
+MESSAGE p1 ARGS_POST:mint count=0 first=
+MESSAGE p1 ARGS_POST_NAMES:mint count=0 first=
+MESSAGE p1 MULTIPART_NAME:mint count=0 first=
+MESSAGE p2 ARGS_POST count=1 first=
+MESSAGE p2 ARGS count=1 first=
+MESSAGE p2 ARGS_POST_NAMES count=1 first=mint
+MESSAGE p2 ARGS_NAMES count=1 first=mint
+MESSAGE p2 MULTIPART_NAME count=1 first=mint
+MESSAGE p2 ARGS_POST:mint count=1 first=
+MESSAGE p2 ARGS_POST_NAMES:mint count=1 first=mint
+MESSAGE p2 MULTIPART_NAME:mint count=1 first=mint
+MESSAGE p2 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p2 MULTIPART_NAME:mint matches [mint]
+MESSAGE p3 ARGS_POST count=1 first=
+MESSAGE p3 ARGS count=1 first=
+MESSAGE p3 ARGS_POST_NAMES count=1 first=mint
+MESSAGE p3 ARGS_NAMES count=1 first=mint
+MESSAGE p3 MULTIPART_NAME count=1 first=mint
+MESSAGE p3 ARGS_POST:mint count=1 first=
+MESSAGE p3 ARGS_POST_NAMES:mint count=1 first=mint
+MESSAGE p3 MULTIPART_NAME:mint count=1 first=mint
+MESSAGE p3 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p3 MULTIPART_NAME:mint matches [mint]
+READBACK ARGS_POST Ok(Some([Value { key: Some([109, 105, 110, 116]), bytes: [] }]))
+READBACK ARGS_POST_NAMES Ok(Some([Value { key: None, bytes: [109, 105, 110, 116] }]))
+READBACK MULTIPART_NAME Err(UnsupportedSelector([77, 85, 76, 84, 73, 80, 65, 82, 84, 95, 78, 65, 77, 69]))
+CASE repeated bytes=281
+HEADERS Ok(Continue)
+BODY Ok(Continue)
+RESPONSE_HEADERS Ok(Continue)
+MESSAGE p1 ARGS_POST count=0 first=
+MESSAGE p1 ARGS count=0 first=
+MESSAGE p1 ARGS_POST_NAMES count=0 first=
+MESSAGE p1 ARGS_NAMES count=0 first=
+MESSAGE p1 MULTIPART_NAME count=0 first=
+MESSAGE p1 ARGS_POST:mint count=0 first=
+MESSAGE p1 ARGS_POST_NAMES:mint count=0 first=
+MESSAGE p1 MULTIPART_NAME:mint count=0 first=
+MESSAGE p2 ARGS_POST count=3 first=green
+MESSAGE p2 ARGS count=3 first=green
+MESSAGE p2 ARGS_POST_NAMES count=3 first=mint
+MESSAGE p2 ARGS_NAMES count=3 first=mint
+MESSAGE p2 MULTIPART_NAME count=3 first=mint
+MESSAGE p2 ARGS_POST:mint count=2 first=fresh
+MESSAGE p2 ARGS_POST_NAMES:mint count=2 first=mint
+MESSAGE p2 MULTIPART_NAME:mint count=2 first=mint
+MESSAGE p2 ARGS_POST:mint matches [green]
+MESSAGE p2 ARGS_POST:mint matches [fresh]
+MESSAGE p2 ARGS_POST:rose matches [pink]
+MESSAGE p2 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p2 MULTIPART_NAME:mint matches [mint]
+MESSAGE p3 ARGS_POST count=3 first=green
+MESSAGE p3 ARGS count=3 first=green
+MESSAGE p3 ARGS_POST_NAMES count=3 first=mint
+MESSAGE p3 ARGS_NAMES count=3 first=mint
+MESSAGE p3 MULTIPART_NAME count=3 first=mint
+MESSAGE p3 ARGS_POST:mint count=2 first=fresh
+MESSAGE p3 ARGS_POST_NAMES:mint count=2 first=mint
+MESSAGE p3 MULTIPART_NAME:mint count=2 first=mint
+MESSAGE p3 ARGS_POST:mint matches [green]
+MESSAGE p3 ARGS_POST:mint matches [fresh]
+MESSAGE p3 ARGS_POST:rose matches [pink]
+MESSAGE p3 ARGS_POST_NAMES:mint matches [mint]
+MESSAGE p3 MULTIPART_NAME:mint matches [mint]
+READBACK ARGS_POST Ok(Some([Value { key: Some([109, 105, 110, 116]), bytes: [103, 114, 101, 101, 110] }, Value { key: Some([109, 105, 110, 116]), bytes: [102, 114, 101, 115, 104] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 105, 110, 107] }]))
+READBACK ARGS_POST_NAMES Ok(Some([Value { key: None, bytes: [109, 105, 110, 116] }, Value { key: None, bytes: [109, 105, 110, 116] }, Value { key: None, bytes: [114, 111, 115, 101] }]))
+READBACK MULTIPART_NAME Err(UnsupportedSelector([77, 85, 76, 84, 73, 80, 65, 82, 84, 95, 78, 65, 77, 69]))

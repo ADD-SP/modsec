@@ -1,0 +1,24 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 6.05s
+     Running unittests src/lib.rs (target/debug/build/modsec/d31cac8bfbc75d89/out/modsec-d31cac8bfbc75d89)
+
+running 1 test
+test transformations::unicode_map_loader_tests::configured_decode_ordinary_unmapped_scalars_use_default_fallback ... FAILED
+
+failures:
+
+---- transformations::unicode_map_loader_tests::configured_decode_ordinary_unmapped_scalars_use_default_fallback stdout ----
+
+thread 'transformations::unicode_map_loader_tests::configured_decode_ordinary_unmapped_scalars_use_default_fallback' (1314) panicked at crates/modsec/src/transformations.rs:2616:13:
+assertion `left == right` failed: configured input [37, 117, 50, 51, 54, 51]
+  left: [37, 117, 50, 51, 54, 51]
+ right: [99]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    transformations::unicode_map_loader_tests::configured_decode_ordinary_unmapped_scalars_use_default_fallback
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 294 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --lib`

@@ -44,3 +44,12 @@ mod t1811_string_operand_fixtures;
 mod unconditional_match;
 #[path = "labels/unicode_map.rs"]
 mod unicode_map;
+
+#[path = "labels/whole_tx.rs"]
+mod whole_tx;
+
+#[path = "labels/tx_pattern_order.rs"]
+mod tx_pattern_order;
+
+#[path = "labels/tx_pattern_exclusion.rs"]
+mod tx_pattern_exclusion;

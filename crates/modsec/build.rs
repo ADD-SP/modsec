@@ -18,18 +18,26 @@ fn main() {
     println!("cargo:rerun-if-changed=vendor/libinjection/COPYING");
     println!("cargo:rerun-if-changed=vendor/libinjection/ORIGIN.md");
 
-    cc::Build::new()
+    let mut c_build = cc::Build::new();
+    c_build
         .include(source)
         .include(".")
         .file(source.join("libinjection_sqli.c"))
         .file(source.join("libinjection_html5.c"))
         .file(source.join("libinjection_xss.c"))
-        .file("detector_abi.c")
-        .compile("libinjection");
-
-    cxx_build::bridge("src/header_bridge.rs")
-        .file("header_index_order.cpp")
-        .include(".")
-        .std("c++17")
-        .compile("header_bridge");
+        .file("detector_abi.c");
+    // Keep the resolved C compiler command visible in `cargo build -vv`
+    // evidence. This is the configured compiler selected by cc for this
+    // target, rather than an assumed host default. Cargo/cc emits the native
+    // archive link directives on the subsequent compile call.
+    let compiler = c_build.get_compiler();
+    println!(
+        "cargo:warning=libinjection C compiler: {} {:?}",
+        compiler.path().display(),
+        compiler.args()
+    );
+    println!(
+        "cargo:warning=libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c"
+    );
+    c_build.compile("libinjection");
 }

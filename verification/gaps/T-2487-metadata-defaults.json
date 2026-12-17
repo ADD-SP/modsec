@@ -1,0 +1,17 @@
+{
+  "id": "T2487-001",
+  "category": "semantic difference",
+  "status": "fixed locally; independent integrated verification pending",
+  "discovered_sha": "63b1e3678b3f7fd4d1f9995f4a6f01494908e547",
+  "scope": "Ordinary implicit-phase SecRule with valid id and metadata only, including id-only declarations",
+  "minimal": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:248701,msg:'apple'\"\n",
+  "expected": "Unmodified 3.0.17 accepts; GET/POST/GET independent transactions yield log/no-log/log and no intervention",
+  "before": "Rust rejects without a declared default: rule requires phase:1 and pass or deny",
+  "after": "Accepts with existing implicit phase 1 and logging defaults, retaining label readback and matched message metadata",
+  "root_cause": "Obsolete admission guard required processing work or a declared default despite native acceptance of id-only and metadata-only rules",
+  "related": ["T2474-001", "PR #1189", "PR #1190"],
+  "evidence": "../metadata-defaults/",
+  "regression": "default_action_groups::implicit_metadata; late_default::an_omitted_rule_action_uses_native_builtin_defaults",
+  "limits": "Ordinary synthetic public-API observations only; no whole TX support, diagnostic changes, quoting changes, CRS transactions or security-policy experiments",
+  "independent_retest": "pending; do not close"
+}

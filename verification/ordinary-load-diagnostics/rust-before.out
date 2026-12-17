@@ -1,0 +1,18 @@
+INPUT SecAction "id:pear,phase:1,pass,log,msg:'fruit'"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid id", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid id
+CAUSE LoadError { line: 1, message: "invalid id", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } / line 1: invalid id
+INPUT SecAction "id:71001,phase:,pass,log,msg:'fruit'"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid action list
+CAUSE LoadError { line: 1, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } / line 1: invalid action list
+INPUT SecAction "id:71001,phase:1,pass,log,msg:'fruit'"
+
+ACCEPT
+INPUT SecAction "id:pear,phase:1,pass,log,msg:"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid action list
+CAUSE LoadError { line: 1, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } / line 1: invalid action list

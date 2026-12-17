@@ -1,0 +1,751 @@
+ModSecurity v3.0.17 (Linux)
+actions=id:248701 later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191012.768381"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191078.479197"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701 later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191036.423684"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191021.308184"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701 later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191037.223601"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191041.963349"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701 later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975319106.029923"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191089.262950"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701 later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701 later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701 later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191044.040117"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191098.936933"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701 later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191066.397627"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191050.471862"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191044.173606"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975319105.158025"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191092.712385"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191081.518351"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191088.806285"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191074.312611"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191093.105125"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975319107.907878"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191014.367542"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191080.380000"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191077.003259"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg "apple"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191075.902873"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191032.876656"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191032.878582"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191024.287333"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191098.808131"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191082.081278"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191028.171151"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191056.842735"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191098.198740"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191097.142655"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191070.649472"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,tag:'pear' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975319101.109841"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975319105.286315"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191059.386269"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191025.943055"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191060.703573"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975319104.680943"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191056.160307"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975319107.037601"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975319100.984541"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191028.591651"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191076.783831"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191011.624106"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,rev:'plum' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975319107.928802"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191010.093392"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191046.847929"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191039.856301"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191085.018329"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191055.039572"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191067.715862"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191084.309385"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191032.006791"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191043.858085"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191084.880261"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191098.292064"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,severity:NOTICE later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975319104.086765"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "5"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191069.779165"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191036.061745"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191070.313576"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191058.892079"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191010.219860"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191088.888504"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191062.713199"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191072.488724"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191019.026684"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191048.060237"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191025.271545"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,ver:'mango' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191027.474870"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver "mango"] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191067.739687"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191021.923275"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191045.979591"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191056.633811"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191076.942496"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191098.622204"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191051.289909"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191098.466385"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191019.826407"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191017.812894"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191063.315160"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,logdata:'peach' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191029.266991"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data "peach"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191034.321193"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191068.247682"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191068.961234"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191080.913969"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191060.675121"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191052.330128"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191067.473806"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191060.274620"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191045.768296"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191066.801255"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191040.367981"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191040.372384"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191020.712668"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,maturity:1,accuracy:2 later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191017.492999"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "1"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191088.013635"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=0 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191094.432468"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191094.849216"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=1 default= load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191037.710131"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191094.081429"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191062.036142"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975319106.362381"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191040.729043"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191086.538592"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=1
+method=GET
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191022.147001"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "4"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191078.443359"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=1
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179753191038.467751"] [ref "v0,3"]
+headers=1 intervention=0
+method=POST
+headers=1 intervention=0
+method=GET
+log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "fruit-metadata"] [line "3"] [id "248701"] [rev "plum"] [msg "apple"] [data "peach"] [severity "5"] [ver "mango"] [maturity "1"] [accuracy "2"] [tag "pear"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17975319106.537700"] [ref "v0,3"]
+headers=1 intervention=0
+actions=id:248701,fruit:apple later=0 default= load=-1
+Rules error. File: fruit-metadata. Line: 3. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=1 default= load=-1
+Rules error. File: fruit-metadata. Line: 3. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=-1
+Rules error. File: fruit-metadata. Line: 4. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=-1
+Rules error. File: fruit-metadata. Line: 3. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=-1
+Rules error. File: fruit-metadata. Line: 4. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=-1
+Rules error. File: fruit-metadata. Line: 3. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=-1
+Rules error. File: fruit-metadata. Line: 4. Column: 60. Expecting an action, got:  fruit:apple"
+actions=id:248701,fruit:apple later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=-1
+Rules error. File: fruit-metadata. Line: 3. Column: 60. Expecting an action, got:  fruit:apple"
+actions=msg:'apple' later=0 default= load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=msg:'apple' later=1 default= load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=msg:'apple' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 4
+
+actions=msg:'apple' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=msg:'apple' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 4
+
+actions=msg:'apple' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=msg:'apple' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 4
+
+actions=msg:'apple' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=id:0,msg:'apple' later=0 default= load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=id:0,msg:'apple' later=1 default= load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=id:0,msg:'apple' later=0 default=SecDefaultAction "phase:1,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 4
+
+actions=id:0,msg:'apple' later=1 default=SecDefaultAction "phase:1,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=id:0,msg:'apple' later=0 default=SecDefaultAction "phase:1,pass,nolog"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 4
+
+actions=id:0,msg:'apple' later=1 default=SecDefaultAction "phase:1,pass,nolog"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
+actions=id:0,msg:'apple' later=0 default=SecDefaultAction "phase:2,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 4
+
+actions=id:0,msg:'apple' later=1 default=SecDefaultAction "phase:2,pass,log"
+ load=-1
+Rules must have an ID. File: fruit-metadata at line: 3
+
