@@ -2504,7 +2504,8 @@ pub(super) fn request_headers(
                         RuleCondition::RequestVariables { selectors, .. }
                             if selectors.iter().all(|selector| {
                                 ["REQUEST_HEADERS", "RESPONSE_HEADERS", "REQUEST_HEADERS_NAMES", "RESPONSE_HEADERS_NAMES", "ARGS", "ARGS_GET", "ARGS_POST"].iter().any(|family| {
-                                    selector.eq_ignore_ascii_case(family)
+                                    (selector.eq_ignore_ascii_case(family)
+                                        && *family != "ARGS_GET_NAMES")
                                         || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
                                             prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
                                                 && prefix.get(family.len()) == Some(&b':')
