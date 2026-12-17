@@ -467,7 +467,28 @@ fn serial_f_only_has_exact_framing_and_missing_response_headers_are_typed() {
         b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---F--\nHTTP/2 207\nX-Fruit: plum\n\n---fruitbnd---Z--\n\n"
     );
     assert_eq!(
+        make_tx(true)
+            .serialize_audit_text(AuditTextContext {
+                transaction_id: "fruit-id",
+                boundary: "fruit",
+                timestamp: "20261216-120000",
+            })
+            .unwrap()
+            .unwrap(),
+        b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nHTTP/2 207\nX-Fruit: plum\n\n--fruit-Z--\n"
+    );
+    assert_eq!(
         make_tx(false).serialize_audit_serial(serial_context()),
+        Err(modsec::AuditTextError::MissingSectionFacts(
+            modsec::AuditLogPart::F
+        ))
+    );
+    assert_eq!(
+        make_tx(false).serialize_audit_text(AuditTextContext {
+            transaction_id: "fruit-id",
+            boundary: "fruit",
+            timestamp: "20261216-120000",
+        }),
         Err(modsec::AuditTextError::MissingSectionFacts(
             modsec::AuditLogPart::F
         ))
@@ -540,6 +561,10 @@ fn text_bf_sections_have_exact_status_ordered_headers_and_framing() {
             timestamp: "20261216-120000",
         }).unwrap().unwrap(),
         b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nGET /fruit HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\n\nHTTP/2 207\nX-Fruit: plum\nX-Fruit: grape\n\n--fruit-Z--\n"
+    );
+    assert_eq!(
+        tx.serialize_audit_serial(serial_context()).unwrap().unwrap(),
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\n\n---fruitbnd---F--\nHTTP/2 207\nX-Fruit: plum\nX-Fruit: grape\n\n---fruitbnd---Z--\n\n"
     );
 }
 
