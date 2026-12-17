@@ -180,8 +180,8 @@ fn message_target_update_accepts_ascii_case_keyword_and_bare_named_target() {
             "SecRuleEngine On\n",
             "secruleupdatetargetbymsg KiWi args_get:BASKET\n",
             "SecRule ARGS_GET:seed \"@streq pear\" \"id:31996,phase:1,pass,log,msg:'KiWi'\"\n",
-            "SecRule ARGS_GET:basket \"@streq pear\" \"id:31997,phase:1,pass,log,msg:'basket hit',setvar:TX.readback=%{MATCHED_VAR}\"\n",
-            "SecRule TX:readback \"@streq pear\" \"id:31998,phase:1,pass,log,msg:'later readback'\"\n",
+            "SecRule ARGS_GET:basket \"@streq pear\" \"id:31997,phase:1,pass,log,msg:'basket hit',setvar:TX.readback=%{MATCHED_VAR_NAME}\"\n",
+            "SecRule TX:readback \"@streq ARGS_GET:basket\" \"id:31998,phase:1,pass,log,msg:'later readback',logdata:'%{TX.readback}'\"\n",
         ))
         .expect("ASCII-insensitive directive keyword and bare target load");
     let args = [
@@ -202,6 +202,7 @@ fn message_target_update_accepts_ascii_case_keyword_and_bare_named_target() {
         .map(|message| message.rule_id)
         .collect();
     assert_eq!(ids, [31996, 31997, 31998]);
+    assert_eq!(tx.messages()[2].logdata.as_deref(), Some("ARGS_GET:basket"));
 }
 
 #[test]
