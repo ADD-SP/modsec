@@ -6,6 +6,7 @@ fn ordinary_named_query_and_method_replay_successes_in_selector_order() {
         "SecRuleEngine On\n",
         "SecRule ARGS_GET:fruit|REQUEST_METHOD \"@rx ^(Pear|Plum)$\" \"id:301,phase:1,pass,log,capture,t:none,msg:fruit,logdata:'n=%{TX.n};path=%{TX.path};cap=%{TX.1}',setvar:TX.n=+1,setvar:TX.path=%{TX.path}/%{MATCHED_VAR}\"\n",
         "SecRule TX:n \"@streq 3\" \"id:302,phase:1,pass,setvar:TX.witness=yes\"\n",
+        "SecRule TX:path \"@streq /Pear/Plum/Plum\" \"id:306,phase:3,pass,log,msg:later,logdata:'path=%{TX.path};capture=%{TX.1}'\"\n",
     )).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"Plum", b"/fruit?fruit=Pear&fruit=Plum"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
@@ -23,6 +24,17 @@ fn ordinary_named_query_and_method_replay_successes_in_selector_order() {
     );
     assert!(messages.iter().any(|message| message.rule_id == 301
         && message.logdata.as_deref() == Some("n=3;path=/Pear/Plum/Plum;cap=Plum")));
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    let messages = tx.messages();
+    let ids = messages
+        .iter()
+        .map(|message| message.rule_id)
+        .collect::<Vec<_>>();
+    assert_eq!(ids, vec![301, 302, 306]);
+    assert_eq!(
+        messages[2].logdata.as_deref(),
+        Some("path=/Pear/Plum/Plum;capture=Plum")
+    );
 }
 
 #[test]
