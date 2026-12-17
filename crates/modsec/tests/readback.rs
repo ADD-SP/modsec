@@ -8,3 +8,6 @@ mod content_type;
 mod header_count;
 #[path = "readback/transaction.rs"]
 mod transaction;
+
+#[path = "readback/setrsc_measured.rs"]
+mod setrsc_measured;

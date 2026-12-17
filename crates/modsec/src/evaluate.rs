@@ -3103,8 +3103,7 @@ pub(super) fn request_headers(
                                 continue;
                             };
                             resources
-                                .bind(key)
-                                .map_err(|_| StateError::InvalidCollectionKey)?
+                                .bind_rule_key(key)
                                 .unset(&name.to_ascii_lowercase())
                                 .map_err(StateError::from)?;
                             continue;
@@ -3179,11 +3178,7 @@ pub(super) fn request_headers(
                                 Err(StateError::MissingVariable(_)) => Vec::new(),
                                 Err(error) => return Err(error.into()),
                             };
-                            let binding = resources.bind(key).map_err(|_| {
-                                StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                            })?;
+                            let binding = resources.bind_rule_key(key);
                             let relative =
                                 operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
                             if relative {
@@ -3613,8 +3608,7 @@ pub(super) fn request_headers(
                             } else {
                                 let key = resource_collection_key.as_deref().ok_or_else(invalid)?;
                                 resources
-                                    .bind(key)
-                                    .map_err(|_| invalid())?
+                                    .bind_rule_key(key)
                                     .set_rule_expiry_after(&member, now, ttl)
                                     .map_err(StateError::from)?;
                             }
@@ -3655,6 +3649,19 @@ pub(super) fn request_headers(
                             String::from_utf8(expanded)
                                 .map_err(|_| StateError::InvalidCollectionKey)?,
                         );
+                    }
+                    RuleAction::SetResourceKey { key } => {
+                        let expanded = state.expand_resource_key(
+                            key,
+                            Some(request.method()),
+                            Some(request),
+                        )?;
+                        let key = String::from_utf8(expanded)
+                            .map_err(|_| StateError::InvalidCollectionKey)?;
+                        if key.is_empty() {
+                            return Err(StateError::InvalidCollectionKey.into());
+                        }
+                        pending_resource_key = Some(key);
                     }
                     RuleAction::Deny { status } => {
                         if *mode == RuleEngineMode::On {

@@ -1,0 +1,7 @@
+both	/fruit?original=apple&added=apple
+original-only	/fruit?original=apple&added=pear
+added-only	/fruit?original=pear&added=apple
+neither	/fruit?original=pear&added=plum
+added-absent	/fruit?original=apple
+original-absent	/fruit?added=apple
+fresh-empty	/fruit?
