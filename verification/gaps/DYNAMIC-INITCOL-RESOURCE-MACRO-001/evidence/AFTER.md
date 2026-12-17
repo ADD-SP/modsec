@@ -1,58 +1,62 @@
-# Author matched AFTER evidence (not independent)
+# Author paired AFTER evidence — 8973063
 
-Exact measured production checkpoint: 39424dedb67fb011ae4f9d98b879d0726a6c34c6.
-Fresh disposable source /tmp/t2104-reproduction.AKA8Gm/source and empty isolated target.
-BEFORE base b23289e6502afcd9ecd9aa56220e2dfe5964bd8d. Product untouched.
+Participating designer agent-4970, NOT independent verification or acceptance.
+Exact requested production checkpoint: 8973063cb5a90a8b87af1372d0f738ce8a8168be.
+BEFORE task fork: b23289e6502afcd9ecd9aa56220e2dfe5964bd8d.
+Fresh local disposable source `/tmp/t2104-reproduction.LBri1l/source`, new isolated
+target; actual endpoint verified in after-endpoint.txt. The only source checkout
+addition is the public Rust evidence client in that disposable clone. Product
+/workspace remains untouched (clean git status); no implementation commits.
 
-Five configs, twelve ordered separate transactions each; all load on both.
-Native normalized records exactly match BEFORE (including all recorded returns).
-Public runtime version ModSecurity v3.0.17 (Linux).
+## Actual result
 
-| Configuration | Equal ordered messages | Paired successful header/body phases |
-|---|---:|---:|
-| bare | 12/12 | 12/12 |
-| prefix | 12/12 | 12/12 |
-| mixed selector spelling | 12/12 | 12/12 |
-| literal | 12/12 | 12/12 |
-| TX | 12/12 | 12/12 |
+All five configs load in both engines. All 60 transactions actually ran.
+For **each** bare, prefix, mixed selector spelling, literal and TX config:
+12/12 ordered retained rule-message arrays equal and 12/12 paired successful
+connection/header/body returns. Native remeasured normalized records equal BEFORE.
+AFTER observable compatibility assertion **passed**, with zero differences in
+comparison-after.json. BEFORE known-answer assertions also passed; their printed
+summary describes the old dynamic mismatch, not the current AFTER outcome.
 
-The exact-current-head paired rerun matched ordered messages and successful
-header/body phases for all 60 transactions. Empty-key write/read visibility
-matched in this finite fixture set. This is scoped evidence, not complete
-compatibility proof. Raw ordered observations and comparison results are in
-`rust-after.raw.tsv`, `native.raw.tsv`, and `comparison-after.json`.
+Bare empty-write now succeeds and stores plum. Later absent-read, empty-read and
+empty-last observe label=plum on BOTH engines; visible-plum rule messages also
+agree. Rust-only binding getter returns Some("") for those empty/absent bindings,
+but native has no corresponding public getter: infer native scope visibility
+from subsequent rule messages, not fabricated native host readback.
+Repeated values (including empty) and mixed header-name case retain measured
+last-supplied-value behavior in these finite ordinary fruit inputs. Literal/TX
+controls remain equal. Raw methods, ordered headers and exact phase returns are
+preserved in inputs.tsv and both *.raw.tsv; clients unchanged.
 
 ## Reproduction
 
-bash verification/gaps/DYNAMIC-INITCOL-RESOURCE-MACRO-001/evidence/reproduce.sh /workspace 39424dedb67fb011ae4f9d98b879d0726a6c34c6 after
-python3 verification/gaps/DYNAMIC-INITCOL-RESOURCE-MACRO-001/evidence/compare-after.py
+```
+bash t2104-evidence/reproduce.sh /workspace 8973063cb5a90a8b87af1372d0f738ce8a8168be after
+python3 t2104-evidence/compare-after.py
+```
 
-Use local repository containing exact SHA. Source-built unchanged public clients,
-no archived executables. --locked dev build succeeded; all sixty transactions ran.
-See after-build.txt and versions-after.txt. Original README describes exact
-methods/conditions, normalization and non-comparable fields. No interventions,
-network transactions, instrumentation or product edits. No product tests, Clippy,
-formatting, safety, coverage or acceptance checks performed/claimed.
+Use local repository containing exact SHA. Both consumers read SAME physical
+restored *.conf, cases.txt and inputs.tsv; hashes verified before/after, without
+regeneration. Source-built C++ uses pkg-config modsecurity; installed public
+runtime reports ModSecurity v3.0.17 (Linux). See versions-after.txt, raw VERSION
+records and after-build.txt. Locked dev client build succeeded. Compatibility
+assertion checks ordered ID/message/logdata and public phase-success classes;
+raw native URI/header-add returns have no separate Rust equivalents. Rust
+connection setup uses defaults rather than native explicit loopback context;
+rules do not inspect connection values. README documents other non-comparability.
 
-## Physical-input limitation
+Prior /tmp files did not survive workspace replacement. Restored hash-verified
+combined artifact 04c99f51-d04c-4a7e-a99f-fec5efad329a (archive SHA256
+0296ffcd9970e1df52cb19cf17b139a53567993ffb48ccd4b6bd34690fdb7f8b).
+Cross-turn fixture byte identity verified; physical inode continuity NOT claimed.
+Current exact physical files remain /tmp/t2104-evidence; prior 86741c results
+retained under prior-86741c. This supersedes that checkpoint's remaining-empty-key
+failure only for measured scope. Original BEFORE and 3d434ec records remain.
 
-Earlier /tmp files did not survive workspace replacement. Restored BEFORE artifact
-e4ea0bd1-416b-49a7-96fe-c12175edc3a9 with verified archive SHA256
-4f2653d7e89ea260148a3b5d5f3065e2dd77751cf1c0532beb031c180c603f0e.
-All six original fixture hashes verified before/after execution, no regeneration.
-Both current consumers read SAME physical restored files; cross-turn byte identity
-verified, cross-turn inode continuity NOT claimed. Original README describes
-prior-turn preservation, not a platform persistence guarantee. Library, compiler
-and lock hashes match BEFORE. Only allowlisted environment collected. Source-only
-bundle excludes binaries, caches and target directories. No broad compatibility claims.
-
-## Current-head repeat
-
-Repeated at author-requested checkpoint 86741c1813c572cf34d35ecbe47a3fd19ffbc234.
-Raw Rust records are byte-identical to prior measured 3d434ec checkpoint;
-summary and differences also asserted equal. Prior observations retained with
--3d434ec names. Fresh source endpoint recorded in after-endpoint.txt.
-Current native raw/normalized records also remeasured and equal BEFORE.
-This turn again restored the hash-verified combined artifact because prior /tmp
-was unavailable. Cross-turn physical inode continuity cannot be guaranteed.
-Both current consumers used the same restored physical input files.
+Only nonsensitive allowlisted versions/settings/hashes collected. Source-only
+archive excludes binaries, targets and caches. No suite, product test, Clippy,
+formatting, coverage, safety or independent acceptance claims. No traffic,
+interventions, instrumentation, credentials or real policies. Request phases and
+retained rule messages only: no expiry, other stores, audit/full stderr semantic
+comparison or general compatibility assertion. Native stderr retains synthetic
+IDs and local source paths; normalization does not equate those IDs with Rust.
