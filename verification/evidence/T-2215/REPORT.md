@@ -68,4 +68,19 @@ audit/error-log parity claim. Primary checkout untouched. No product edits,
 commits, test-suite, Clippy, formatting, coverage or Safety assessment performed.
 Build and client execution are the only current check claims; allowed versions
 and build configuration are recorded separately in after-3a4f/versions.txt.
+
+## Later resolved-head follow-up
+
+The paired measurement at `da15d08bfdfc9db313d6ecad5ef1ab7a68bea5b1` exposed an
+unbound ordinary-message discrepancy: native expanded a stored `RESOURCE.label`
+while Rust returned an empty message value; logdata matched. The implementation
+now uses the same unbound `CollectionStore` lookup as logdata while preserving
+explicit empty-key selection. Exact-head participating-author paired evidence
+and complete source-only reproduction materials for `b5d1a5c38b146b2024897e1c7ad3aa2c889e6285`
+are retained in `paired-b5d1/`. It reports the message/logdata difference fixed
+in five bounded coexistence configurations (15/15 transaction observations);
+the full comparison still records an out-of-scope direct-predicate difference.
+See `paired-b5d1/AFTER-B5D1-REPORT.md` for endpoints, reproduction commands,
+raw/normalized observations, retained limitations, and provenance. The new
+comparison is participating-author evidence, not independent verification.
 Historical reports remain historical where they describe older current heads.

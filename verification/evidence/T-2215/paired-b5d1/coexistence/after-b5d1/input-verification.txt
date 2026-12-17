@@ -1,0 +1,9 @@
+cases.txt: OK
+inputs.tsv: OK
+rust.rs: OK
+native.cpp: OK
+rules/empty-selected-nowrite.conf: OK
+rules/empty-selected-write.conf: OK
+rules/selected-write.conf: OK
+rules/unbound-nowrite.conf: OK
+rules/unbound-write.conf: OK
