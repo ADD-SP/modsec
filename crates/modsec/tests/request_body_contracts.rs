@@ -23,3 +23,6 @@ mod multipart_names;
 mod paired_json_fruit;
 #[path = "request_body_contracts/xml_origin_trial.rs"]
 mod xml_origin_trial;
+
+#[path = "request_body_contracts/multipart_file_metadata.rs"]
+mod multipart_file_metadata;
