@@ -1,6 +1,26 @@
 use modsec::{AuditLogPart, Engine, Header, Request};
 
 #[test]
+fn audit_log_section_keeps_its_original_struct_literal_contract() {
+    let section = modsec::AuditLogSection {
+        part: AuditLogPart::H,
+        request_headers: None,
+        response_headers: None,
+        request_body: None,
+        response_body: None,
+        request_method: None,
+        request_uri: None,
+        request_protocol: None,
+        response_protocol: None,
+        response_status: None,
+        messages: None,
+        message_logdata_bytes: None,
+        producer_components: None,
+    };
+    assert_eq!(section.part, AuditLogPart::H);
+}
+
+#[test]
 fn selected_h_exposes_occurrence_aligned_original_logdata_bytes() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n",
@@ -42,21 +62,24 @@ fn selected_h_projects_occurrence_phase_and_original_message_and_tag_bytes() {
     tx.process_request_headers().unwrap();
     tx.process_logging().unwrap();
     let record = tx.finalized_audit_record().unwrap();
+    let projected = tx.finalized_audit_messages().unwrap();
+    assert!(projected.selected);
+    assert_eq!(projected.messages.unwrap().len(), 1);
+    assert_eq!(projected.contexts.unwrap()[0].phase, 1);
+    assert_eq!(
+        projected.text_bytes.unwrap()[0].as_deref(),
+        Some(b"fruit".as_slice())
+    );
+    assert_eq!(
+        projected.tag_bytes.unwrap()[0].as_deref(),
+        Some(&[b"pear".to_vec(), b"pear".to_vec()][..])
+    );
     let h = record
         .sections
         .iter()
         .find(|s| s.part == AuditLogPart::H)
         .unwrap();
     assert_eq!(h.messages.unwrap().len(), 1);
-    assert_eq!(h.message_contexts.unwrap()[0].phase, 1);
-    assert_eq!(
-        h.message_text_bytes.unwrap()[0].as_deref(),
-        Some(b"fruit".as_slice())
-    );
-    assert_eq!(
-        h.message_tag_bytes.unwrap()[0].as_deref(),
-        Some(&[b"pear".to_vec(), b"pear".to_vec()][..])
-    );
     assert_eq!(tx.message_text_bytes(0), Some(b"fruit".as_slice()));
     assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit"));
 }

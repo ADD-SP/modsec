@@ -1599,15 +1599,6 @@ pub struct AuditLogSection<'a> {
     /// empty data. Present only for selected H; borrow each value as bytes via
     /// [`Option::as_deref`]. No text conversion is performed here.
     pub message_logdata_bytes: Option<&'a [Option<Vec<u8>>]>,
-    /// Occurrence attribution parallel to `messages`, including each rule's phase.
-    /// Present only when H is selected; empty when H is selected with no messages.
-    pub message_contexts: Option<&'a [RuleMessageContext]>,
-    /// Original expanded message bytes parallel to `messages`; `None` entries
-    /// preserve unavailable values, while `Some(&[])` is an available empty value.
-    pub message_text_bytes: Option<&'a [Option<Vec<u8>>]>,
-    /// Original expanded tag bytes parallel to `messages`, preserving tag order
-    /// and duplicate occurrences. `None` entries remain unavailable.
-    pub message_tag_bytes: Option<&'a [Option<Vec<Vec<u8>>>]>,
     /// Effective ordered producer component values in selected section H.
     /// This is source-configured metadata, not an inferred engine/connector identity.
     pub producer_components: Option<&'a [String]>,
@@ -1628,6 +1619,25 @@ pub struct FinalizedAuditRecord<'a> {
     pub response_headers_processed: bool,
     /// Whether the logging phase has finalized eligibility.
     pub logging_processed: bool,
+}
+
+/// Borrowed, occurrence-aligned H message evidence for a finalized audit decision.
+/// `selected` distinguishes unselected H from selected H with no messages;
+/// optional per-occurrence values distinguish unavailable data from available empty bytes.
+#[derive(Debug, Clone, Copy)]
+pub struct FinalizedAuditMessages<'a> {
+    /// Whether section H was selected.
+    pub selected: bool,
+    /// Retained display messages, present only when H was selected.
+    pub messages: Option<&'a [RuleMessage]>,
+    /// Occurrence attribution, parallel to messages.
+    pub contexts: Option<&'a [RuleMessageContext]>,
+    /// Original expanded message bytes, parallel to messages.
+    pub text_bytes: Option<&'a [Option<Vec<u8>>]>,
+    /// Original expanded tag bytes, parallel to messages; order and duplicates retained.
+    pub tag_bytes: Option<&'a [Option<Vec<Vec<u8>>>]>,
+    /// Original expanded logdata bytes, parallel to messages.
+    pub logdata_bytes: Option<&'a [Option<Vec<u8>>]>,
 }
 
 /// Caller-supplied framing context for the bounded native-text serializer.
@@ -5728,12 +5738,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     messages: (part == AuditLogPart::H).then_some(self.retained_messages()),
                     message_logdata_bytes: (part == AuditLogPart::H)
                         .then_some(self.state.ordinary_logdata.as_slice()),
-                    message_contexts: (part == AuditLogPart::H)
-                        .then_some(self.message_contexts.as_slice()),
-                    message_text_bytes: (part == AuditLogPart::H)
-                        .then_some(self.message_text_bytes.as_slice()),
-                    message_tag_bytes: (part == AuditLogPart::H)
-                        .then_some(self.message_tag_bytes.as_slice()),
                     producer_components: (part == AuditLogPart::H)
                         .then_some(self.ruleset.component_signatures.as_slice()),
                 })
@@ -5780,6 +5784,28 @@ impl<'s, 'r> Transaction<'s, 'r> {
             request_headers_processed: self.processed,
             response_headers_processed: self.response_headers_processed,
             logging_processed: self.logging_processed,
+        })
+    }
+
+    /// Return finalized per-occurrence message evidence without extending
+    /// `AuditLogSection`'s public struct-literal requirements.
+    ///
+    /// The result is available only after logging finalized an eligible record.
+    /// H selection is explicit; all slices borrow retained transaction storage.
+    pub fn finalized_audit_messages(&self) -> Option<FinalizedAuditMessages<'_>> {
+        self.finalized_audit_record()?;
+        let selected = self
+            .audit_parts
+            .as_ref()
+            .unwrap_or(&self.ruleset.audit_log_parts)
+            .contains(&AuditLogPart::H);
+        Some(FinalizedAuditMessages {
+            selected,
+            messages: selected.then_some(self.retained_messages()),
+            contexts: selected.then_some(self.message_contexts.as_slice()),
+            text_bytes: selected.then_some(self.message_text_bytes.as_slice()),
+            tag_bytes: selected.then_some(self.message_tag_bytes.as_slice()),
+            logdata_bytes: selected.then_some(self.state.ordinary_logdata.as_slice()),
         })
     }
 
