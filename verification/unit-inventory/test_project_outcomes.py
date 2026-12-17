@@ -11,6 +11,32 @@ import extract
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_projection_is_a_snapshot_of_typed_source_and_outcome_metadata(self):
+        discovery = {"cases": [
+            {"category": "transformations", "source": "fruit.json", "ordinal": 0,
+             "sha256": "synthetic", "case": {"input": "APPLE", "output": "apple"}},
+            {"category": "transformations", "source": "fruit.json", "ordinal": 1,
+             "sha256": "synthetic", "case": {"input": "PEAR"}}]}
+        outcomes = [{"category": "transformations", "source": "fruit.json", "ordinal": 0,
+                     "source_sha256": "synthetic", "expected_output_state": "assertable",
+                     "expected_output_raw": "apple", "adapter_error": None},
+                    {"category": "transformations", "source": "fruit.json", "ordinal": 1,
+                     "source_sha256": "synthetic", "expected_output_state": "not_asserted",
+                     "expected_output_raw": None, "adapter_error": None}]
+        rows = projection.project(discovery, outcomes)
+        control = projection.project(
+            {"cases": [{"category": "transformations", "source": "fruit.json", "ordinal": 0,
+                        "sha256": "synthetic", "case": {"input": "APPLE", "output": "apple"}}]}, [])
+        discovery["cases"][0]["case"]["output"] = "plum"
+        outcomes[0]["expected_output_raw"] = "plum"
+        outcomes[1]["expected_output_state"] = "assertable"
+        outcomes.reverse()
+        self.assertEqual(rows[0]["source"]["case"]["output"], "apple")
+        self.assertEqual(rows[0]["outcomes"][0]["expected_output_raw"], "apple")
+        self.assertEqual(rows[1]["source"]["case"], {"input": "PEAR"})
+        self.assertEqual(rows[1]["outcomes"][0]["expected_output_state"], "not_asserted")
+        self.assertEqual(control[0]["source"]["case"]["output"], "apple")
+
     def test_json_echo_comparison_is_recursive_and_type_sensitive(self):
         equal = projection._typed_json_equal
         self.assertFalse(equal(False, 0))
