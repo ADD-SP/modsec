@@ -126,7 +126,6 @@ pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
         .collect()
 }
 
-
 fn strip_terminal_ending(source: &str) -> &str {
     ["\r\n\r\n", "\n\n", "\r\n", "\r", "\n"]
         .into_iter()
