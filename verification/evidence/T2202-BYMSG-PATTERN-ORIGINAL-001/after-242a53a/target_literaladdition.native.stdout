@@ -1,0 +1,52 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 3 bytes=401 error=
+INPUT 0 GET /orchard?hamper_37=DAMSON
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `DAMSON' against variable `ARGS_GET:hamper_37' (Value: `DAMSON' ) [file "/tmp/t2202-delivery/fixtures/target_literaladdition.conf"] [line "3"] [id "219341"] [rev ""] [msg "fruit-label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749247696.907805"] [ref "v23,6"]
+OBS 0 headers 219341 fruit-label 
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `DAMSON' ) [file "/tmp/t2202-delivery/fixtures/target_literaladdition.conf"] [line "4"] [id "219342"] [rev ""] [msg "target-witness"] [data "1|DAMSON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749247696.907805"] [ref "o0,6"]
+OBS 0 body 219342 target-witness 1|DAMSON
+INPUT 1 GET /orchard?extra=DAMSON
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `DAMSON' against variable `ARGS_GET:extra' (Value: `DAMSON' ) [file "/tmp/t2202-delivery/fixtures/target_literaladdition.conf"] [line "3"] [id "219341"] [rev ""] [msg "fruit-label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749247643.697415"] [ref "v19,6"]
+OBS 1 headers 219341 fruit-label 
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `DAMSON' ) [file "/tmp/t2202-delivery/fixtures/target_literaladdition.conf"] [line "4"] [id "219342"] [rev ""] [msg "target-witness"] [data "1|DAMSON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749247643.697415"] [ref "o0,6"]
+OBS 1 body 219342 target-witness 1|DAMSON
+INPUT 2 GET /orchard?hamper_37=FIG&extra=FIG
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2202-delivery/fixtures/target_literaladdition.conf"] [line "4"] [id "219342"] [rev ""] [msg "target-witness"] [data "0|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749247655.109758"] [ref "o0,5"]
+OBS 2 body 219342 target-witness 0|empty
+INPUT 3 GET /orchard?hamper_37=DAMSON&extra=DAMSON
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `DAMSON' against variable `ARGS_GET:extra' (Value: `DAMSON' ) [file "/tmp/t2202-delivery/fixtures/target_literaladdition.conf"] [line "3"] [id "219341"] [rev ""] [msg "fruit-label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749247630.550019"] [ref "v23,6v36,6"]
+OBS 3 headers 219341 fruit-label 
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `DAMSON' ) [file "/tmp/t2202-delivery/fixtures/target_literaladdition.conf"] [line "4"] [id "219342"] [rev ""] [msg "target-witness"] [data "2|DAMSON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749247630.550019"] [ref "o0,6"]
+OBS 3 body 219342 target-witness 2|DAMSON
+INPUT 4 GET /orchard?unrelated=DAMSON
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2202-delivery/fixtures/target_literaladdition.conf"] [line "4"] [id "219342"] [rev ""] [msg "target-witness"] [data "0|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974924760.333910"] [ref "o0,5"]
+OBS 4 body 219342 target-witness 0|empty
+INPUT 5 GET /orchard?extra=DAMSON
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RAW 5 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `DAMSON' against variable `ARGS_GET:extra' (Value: `DAMSON' ) [file "/tmp/t2202-delivery/fixtures/target_literaladdition.conf"] [line "3"] [id "219341"] [rev ""] [msg "fruit-label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749247625.644632"] [ref "v19,6"]
+OBS 5 headers 219341 fruit-label 
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `DAMSON' ) [file "/tmp/t2202-delivery/fixtures/target_literaladdition.conf"] [line "4"] [id "219342"] [rev ""] [msg "target-witness"] [data "1|DAMSON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749247625.644632"] [ref "o0,6"]
+OBS 5 body 219342 target-witness 1|DAMSON
