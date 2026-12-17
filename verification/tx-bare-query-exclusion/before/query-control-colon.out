@@ -1,1 +1,33 @@
-rejected line 3: unquoted equals in ordinary TX setvar literal value
+accepted
+transaction POST
+861402 "picked" "ARGS_GET:plum|peach"
+861403 "later" ">[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach];peach;papaya;lychee"
+861404 "echo" "peach"
+host melon Some("papaya")
+host fern Some("lychee")
+host trail Some(">[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach]")
+host echo Some("peach")
+transaction GET
+861402 "picked" "ARGS_GET:plum|peach"
+861403 "later" ">[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach];peach;;"
+861404 "echo" "peach"
+host melon None
+host fern None
+host trail Some(">[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach]")
+host echo Some("peach")
+transaction POST
+861402 "picked" "ARGS_GET:plum|peach"
+861403 "later" ">[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach];peach;papaya;lychee"
+861404 "echo" "peach"
+host melon Some("papaya")
+host fern Some("lychee")
+host trail Some(">[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach]")
+host echo Some("peach")
+transaction GET
+861402 "picked" "ARGS_GET:plum|peach"
+861403 "later" ">[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach];peach;;"
+861404 "echo" "peach"
+host melon None
+host fern None
+host trail Some(">[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach]")
+host echo Some("peach")

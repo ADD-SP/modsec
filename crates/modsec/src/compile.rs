@@ -1916,26 +1916,30 @@ pub(super) fn compile(
                 let resource_value = variable.strip_prefix("RESOURCE:");
                 // Reuse the generated target grammar so alternation inside a
                 // slash selector is not mistaken for a target separator. Lower
-                // one positive TX pattern, literal TX exclusions and literal query
+                // one positive whole/pattern TX projection, literal TX exclusions and literal query
                 // projections through the established ordered TX candidate path.
                 let tx_targets = crate::target_list::parse(&variable).ok();
                 let tx_pattern_targets = tx_targets.as_ref().filter(|targets| {
                     targets.iter().all(|target| {
                         if target.variable.eq_ignore_ascii_case("TX") {
-                            target.selector.is_some_and(|selector| {
-                                if target.excluded {
-                                    crate::state::TxReference::parse_rule(&format!(
-                                        "TX:{}",
-                                        selector.trim_matches(['\'', '"'])
-                                    ))
-                                    .is_ok()
-                                } else {
-                                    selector.starts_with('/')
+                            if target.selector.is_none() {
+                                !target.excluded
+                            } else {
+                                target.selector.is_some_and(|selector| {
+                                    if target.excluded {
+                                        crate::state::TxReference::parse_rule(&format!(
+                                            "TX:{}",
+                                            selector.trim_matches(['\'', '"'])
+                                        ))
+                                        .is_ok()
+                                    } else {
+                                        selector.starts_with('/')
                                         && selector.ends_with('/')
                                         // Native compound syntax does not own interior pipes.
                                         && (targets.len() == 1 || !selector.contains('|'))
-                                }
-                            })
+                                    }
+                                })
+                            }
                         } else if target.variable.eq_ignore_ascii_case("ARGS_GET") {
                             target.selector.is_some_and(|key| {
                                 !key.is_empty()
@@ -1952,7 +1956,11 @@ pub(super) fn compile(
                             !target.excluded && target.variable.eq_ignore_ascii_case("TX")
                         })
                         .count()
-                        == 1
+                        <= 1
+                        && targets.iter().any(|target| !target.excluded)
+                        && targets
+                            .iter()
+                            .any(|target| target.variable.eq_ignore_ascii_case("TX"))
                 });
                 let tx_regex = tx_pattern_targets.and_then(|targets| {
                     targets
@@ -2722,7 +2730,7 @@ pub(super) fn compile(
                         negated,
                         transformations: transformations.clone(),
                     }
-                } else if variable.eq_ignore_ascii_case("TX") || tx_regex.is_some() {
+                } else if variable.eq_ignore_ascii_case("TX") || tx_pattern_targets.is_some() {
                     RuleCondition::TxSelected {
                         exclusions: tx_exclusions,
                         targets: tx_pattern_targets.map_or_else(Vec::new, |targets| {

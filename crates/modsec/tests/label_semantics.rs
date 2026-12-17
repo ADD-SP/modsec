@@ -61,3 +61,6 @@ mod tx_mixed_projection;
 
 #[path = "labels/tx_dot_exclusion.rs"]
 mod tx_dot_exclusion;
+
+#[path = "labels/tx_bare_query_exclusion.rs"]
+mod tx_bare_query_exclusion;

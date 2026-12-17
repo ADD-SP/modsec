@@ -1,1 +1,29 @@
-rejected Rules error. File: <<reference missing or not informed>>. Line: 3. Column: 253. Expecting an action, got:  =%{MATCHED_VAR}]"
+accepted
+transaction POST
+callback 861402 "picked" "ARGS_GET:plum|peach"
+callback 861403 "later" ">[TX:Melon|papaya]>[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach];peach;papaya;lychee"
+callback 861404 "echo" "peach"
+861402 "picked" "ARGS_GET:plum|peach"
+861403 "later" ">[TX:Melon|papaya]>[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach];peach;papaya;lychee"
+861404 "echo" "peach"
+transaction GET
+callback 861402 "picked" "ARGS_GET:plum|peach"
+callback 861403 "later" ">[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach];peach;;"
+callback 861404 "echo" "peach"
+861402 "picked" "ARGS_GET:plum|peach"
+861403 "later" ">[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach];peach;;"
+861404 "echo" "peach"
+transaction POST
+callback 861402 "picked" "ARGS_GET:plum|peach"
+callback 861403 "later" ">[TX:Melon|papaya]>[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach];peach;papaya;lychee"
+callback 861404 "echo" "peach"
+861402 "picked" "ARGS_GET:plum|peach"
+861403 "later" ">[TX:Melon|papaya]>[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach];peach;papaya;lychee"
+861404 "echo" "peach"
+transaction GET
+callback 861402 "picked" "ARGS_GET:plum|peach"
+callback 861403 "later" ">[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach];peach;;"
+callback 861404 "echo" "peach"
+861402 "picked" "ARGS_GET:plum|peach"
+861403 "later" ">[ARGS_GET:plum|plum]>[ARGS_GET:plum|peach];peach;;"
+861404 "echo" "peach"

@@ -1,0 +1,27 @@
+bare-absent-colon agrees; four independent transactions
+bare-absent-dot agrees; four independent transactions
+bare-all-colon agrees; four independent transactions
+bare-all-dot agrees; four independent transactions
+bare-colon agrees; four independent transactions
+bare-control-colon agrees; four independent transactions
+bare-control-dot agrees; four independent transactions
+bare-dot agrees; four independent transactions
+bare-first-colon agrees; four independent transactions
+bare-first-dot agrees; four independent transactions
+mixed-colon agrees; four independent transactions
+mixed-dot agrees; four independent transactions
+original-bare-colon agrees; four independent transactions
+original-bare-dot agrees; four independent transactions
+original-query-colon agrees; four independent transactions
+original-query-dot agrees; four independent transactions
+pattern-colon agrees; four independent transactions
+pattern-dot agrees; four independent transactions
+query-colon agrees; four independent transactions
+query-control-colon agrees; four independent transactions
+query-control-dot agrees; four independent transactions
+query-dot agrees; four independent transactions
+query-excluded-colon agrees; four independent transactions
+query-excluded-dot agrees; four independent transactions
+query-first-colon agrees; four independent transactions
+query-first-dot agrees; four independent transactions
+26 configurations, 104 transactions per repaired engine; retained/callback equality; untouched controls
