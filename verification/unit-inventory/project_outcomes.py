@@ -53,6 +53,18 @@ def identity(row):
     return category, path, ordinal
 
 
+def _typed_json_equal(left, right):
+    """JSON structural equality without Python's bool/int equivalence."""
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return (left.keys() == right.keys() and
+                all(_typed_json_equal(left[key], right[key]) for key in left))
+    if isinstance(left, list):
+        return len(left) == len(right) and all(_typed_json_equal(a, b) for a, b in zip(left, right))
+    return left == right
+
+
 def project(discovery, outcomes, bindings=None):
     """Rows retain originals; a pass requires typed, hash-bound operator evidence.
 
@@ -182,14 +194,14 @@ def project(discovery, outcomes, bindings=None):
                     expected_verdict = "not_asserted"
                 elif not isinstance(source_case.get("output"), str):
                     expectation_valid = (expected_state == "invalid_expected_output" and
-                                         expected_raw == source_case.get("output") and expected_bytes is None)
+                                         _typed_json_equal(expected_raw, source_case.get("output")) and expected_bytes is None)
                     expected_verdict = "invalid_expectation"
                 elif source_expected_bytes is None:
                     expectation_valid = (expected_state == "indeterminate_expected_output" and
-                                         expected_raw == source_case.get("output") and expected_bytes is None)
+                                         _typed_json_equal(expected_raw, source_case.get("output")) and expected_bytes is None)
                     expected_verdict = "indeterminate_expectation"
                 else:
-                    expectation_valid = (expected_state == "assertable" and expected_raw == source_case.get("output")
+                    expectation_valid = (expected_state == "assertable" and _typed_json_equal(expected_raw, source_case.get("output"))
                                          and expected_bytes is not None and expected_bytes == source_expected_bytes)
                     expected_verdict = None
                 measured_valid = (isinstance(source_digest, str) and side_digest == source_digest
@@ -222,8 +234,9 @@ def project(discovery, outcomes, bindings=None):
                 valid = False
                 expected_bytes = actual_bytes = None
             target["actual_output_hex"] = actual_bytes.hex() if measured_valid else None
-            comparison_expected = source_expected_bytes if source_expected_bytes is not None else expected_bytes
-            target["actual_equality"] = (actual_bytes == comparison_expected) if measured_valid and comparison_expected is not None else None
+            # Pair observation equality is separate; never manufacture fixture
+            # equality from a producer's echo when the immutable source has no bytes.
+            target["actual_equality"] = (actual_bytes == source_expected_bytes) if measured_valid and source_expected_bytes is not None else None
             target["assertion"] = side.get("assertion")
             # The producer's assertion channel is independently attested. A
             # disagreement cannot invalidate captured output bytes, but must

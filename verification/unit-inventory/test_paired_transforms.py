@@ -15,6 +15,46 @@ from replay_transformations import replay_entry
 
 
 class PairedTransformTests(unittest.TestCase):
+    def test_invalid_expectation_echo_types_and_unassertable_equality_fail_closed(self):
+        # Exact minimal regression: JSON false must not echo source 0, and
+        # producer-declared equality must not become fixture equality absent bytes.
+        cases = [
+            {"name": "lowercase", "input": "ApPlE", "output": 0},
+            {"name": "lowercase", "input": "PeAr", "output": {"nested": [False]}},
+            {"name": "lowercase", "input": "PlUm"},
+            {"name": "lowercase", "input": "KiWi", "output": "kiwi"},
+        ]
+        source_bytes = json.dumps(cases, separators=(",", ":")).encode() + b"\n"
+        digest = hashlib.sha256(source_bytes).hexdigest()
+        source = "synthetic/invalid-expectations.json"
+        discovery = {"cases": [{"category": "transformations", "source": source,
+            "ordinal": i, "sha256": digest, "case": case} for i, case in enumerate(cases)]}
+
+        def feeder(request):
+            _op, encoded = request.decode("ascii").strip().split("\t")
+            actual = bytes.fromhex(encoded).lower()
+            return {"stdout": actual.hex().encode() + b"\n", "stderr": b"", "returncode": 0}
+
+        replayed = [replay_entry({"source": source, "ordinal": i, "case": case}, feeder,
+                                 trusted_source_bytes=source_bytes) for i, case in enumerate(cases)]
+        # False/0 and nested false/0 are not interchangeable in JSON metadata.
+        replayed[0]["expected_output_raw"] = False
+        replayed[1]["expected_output_raw"] = {"nested": [0]}
+        replayed[2]["actual_equals_expected"] = True
+        replayed[2]["assertion"] = "pass"
+        projected = project_outcomes.project(discovery, replayed)
+        self.assertTrue(all(row["measurement_valid"] for row in projected))
+        self.assertEqual([row["measured_output_hex"] for row in projected],
+                         [b"apple".hex(), b"pear".hex(), b"plum".hex(), b"kiwi".hex()])
+        self.assertEqual([row["producer_assertion_valid"] for row in projected], [False, False, False, True])
+        self.assertEqual([row["actual_equality"] for row in projected], [None, None, None, True])
+        self.assertEqual([row["expected_assertion_valid"] for row in projected], [False, False, False, True])
+        # An actual-vs-actual observation remains independent of source expectations.
+        report = report_module.report(discovery, None, {"side": "rust",
+            "producer": report_module.PRODUCERS["rust"], "source_sha256": digest, "rows": replayed})
+        self.assertEqual(report["comparisons"][0]["status"], "unavailable")
+        self.assertEqual(report["comparisons"][3]["rust"][0]["status"], "comparable")
+
     def test_authenticated_replay_entry_composes_with_report_and_missing_sibling(self):
         # Locally authored inert data is supplied as trusted bytes; no fixture
         # path is opened. Its digest and ordinal are independently declared.

@@ -11,6 +11,16 @@ import extract
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_json_echo_comparison_is_recursive_and_type_sensitive(self):
+        equal = projection._typed_json_equal
+        self.assertFalse(equal(False, 0))
+        self.assertFalse(equal(True, 1))
+        self.assertFalse(equal({"x": [False]}, {"x": [0]}))
+        self.assertTrue(equal({"x": [True, None]}, {"x": [True, None]}))
+        self.assertFalse(equal({}, {"x": None}))  # absent differs from explicit null
+        self.assertFalse(equal("", None))          # empty differs from absence/null
+        self.assertTrue(equal("", ""))
+
     def test_known_unsupported_ordinal_remains_in_declaration_view(self):
         discovery = {"ordinal_base": 0, "files": [{"category": "operators", "path": "operators/fruit.json",
             "status": "discovered", "sha256": "immutable", "cases": [
