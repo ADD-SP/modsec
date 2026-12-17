@@ -6124,6 +6124,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
         for section in &facts.sections {
             let marker = match section.part {
                 AuditLogPart::B => b"B".as_slice(),
+                AuditLogPart::C => b"C".as_slice(),
+                AuditLogPart::E => b"E".as_slice(),
                 AuditLogPart::F => b"F".as_slice(),
                 _ => continue,
             };
@@ -6156,15 +6158,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     }
                 }
                 AuditLogPart::C | AuditLogPart::E => {
-                    bytes.extend_from_slice(b"---");
-                    bytes.extend_from_slice(context.boundary.as_bytes());
-                    bytes.extend_from_slice(b"---");
-                    bytes.push(if section.part == AuditLogPart::C {
-                        b'C'
-                    } else {
-                        b'E'
-                    });
-                    bytes.extend_from_slice(b"--\n");
                     let body = if section.part == AuditLogPart::C {
                         section.request_body
                     } else {

@@ -98,6 +98,32 @@ fn disabled_audit_does_not_require_identity() {
 }
 
 #[test]
+fn native_serial_emits_selected_request_and_response_bodies() {
+    let rules = Engine.load("SecAuditEngine On\nSecAuditLogParts AZEC\n").unwrap();
+    let body = b"apple pear";
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/fruit")
+            .with_request_body(body)
+            .with_remote_addr(b"192.0.2.1").with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2").with_server_port(b"80")
+            .with_unique_id(b"fruit-id"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.attach_response_body(b"mango plum").unwrap();
+    tx.process_logging().unwrap();
+    let record = tx.serialize_audit_serial(serial_context()).unwrap().unwrap();
+    let c = b"---fruitbnd---C--\\napple pear\\n\\n\\n";
+    let e = b"---fruitbnd---E--\\nmango plum\\n\\n\\n";
+    eprintln!("{}", String::from_utf8_lossy(&record));
+    assert!(record.windows(c.len()).any(|window| window == c));
+    assert!(record.windows(e.len()).any(|window| window == e));
+    let c_at = record.windows(c.len()).position(|window| window == c).unwrap();
+    let e_at = record.windows(e.len()).position(|window| window == e).unwrap();
+    assert!(c_at < e_at);
+    assert!(record.ends_with(b"---fruitbnd---Z--\\n\\n"));
+}
+
+#[test]
 fn serial_timestamp_rejects_impossible_calendar_and_clock_fields() {
     let rules = Engine
         .load("SecAuditEngine On\nSecAuditLogParts AZ\n")
