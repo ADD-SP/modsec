@@ -1,0 +1,2 @@
+PASS: six ordinary/control transactions agree; one parameter-extension case differs as recorded.
+PASS: exact expected ordered message IDs, phase labels, literal matches, counts, scalar values and host outcomes checked.
