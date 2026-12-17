@@ -97,12 +97,19 @@ fn audit_format_native_is_effective_and_other_values_do_not_degrade() {
         let result = Engine.load(&format!("SecAuditLogFormat {value}\n"));
         assert!(result.is_err(), "unexpected acceptance: {value:?}");
     }
-    for format in ["JSON", "HTTPS"] {
-        assert!(
-            Engine
-                .load(&format!("SecAuditLogFormat {format}\n"))
-                .is_err()
-        );
+    for format in ["JSON", "json", "HTTP", "XML"] {
+        let error = Engine
+            .load(&format!("SecAuditLogFormat {format}\n"))
+            .unwrap_err();
+        assert_eq!(error.kind(), modsec::LoadErrorKind::Unsupported);
+    }
+    for config in [
+        "SecAuditLogFormat Mystery\n",
+        "SecAuditLogFormat Native extra\n",
+        "SecAuditLogFormat \n",
+    ] {
+        let error = Engine.load(config).unwrap_err();
+        assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax, "{config:?}");
     }
     assert!(
         Engine
@@ -116,6 +123,10 @@ fn audit_format_native_is_effective_and_other_values_do_not_degrade() {
             .audit_log_format(),
         AuditLogFormat::Native
     );
+    let disabled = Engine
+        .load("SecAuditEngine Off\nSecAuditLogFormat Native\n")
+        .unwrap();
+    assert_eq!(disabled.audit_log_format(), AuditLogFormat::Native);
 }
 
 #[test]
