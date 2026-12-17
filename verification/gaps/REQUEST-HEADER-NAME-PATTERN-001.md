@@ -42,3 +42,17 @@ repair, not independent or native confirmation of the positive behavior. The
 targeted component assertion plus `target_update`, `request_fields` name-selector,
 and §2.1 checks are recorded in the repair PR. No unrelated evaluator ordering,
 pattern-count, ByMsg, query, response-metadata, or native behavior is claimed.
+
+## T-2564 ordinary pattern-order follow-through (open)
+
+Public #1154 comment 7820706153 is reproduced on assigned integrated
+edc150fff08b023144f65b0ad53e58c794a5eb8b with new public clients and X-Herb /
+X-Leaf / x-herb. Pattern value effect order and final name differ: native ends
+X-Leaf=mint, Rust x-herb=sage. Adjacent bare/pattern capture is independently
+tracked as SELECTOR-A2-HEADER-CAPTURE-001, not merged as the same cause.
+At 2aa48cbe6ad04f56cee5022174ce161a39097575 ordinary pattern header effects and
+scalar selection use the existing safe dictionary projection; request and
+response NAMES controls are included. Evidence and active permanent tests:
+verification/header-garden/README.md. All 12 author paired streams agree;
+this does not close the original unmeasured/residual scope or independently
+clear §6.4. Keep OPEN pending independent current-head and integrated checks.

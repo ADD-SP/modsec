@@ -11,3 +11,8 @@ for conf in "$root"/verification/header-garden/*.conf; do
     "$out/native" "$conf" verification/header-garden/inputs.tsv > "$out/$name.native"
     GARDEN_CONFIG="$conf" GARDEN_INPUT="$root/verification/header-garden/inputs.tsv" cargo run -p modsec --locked --example header_garden > "$out/$name.rust"
 done
+"$out/native" verification/header-garden/minimized/capture.conf verification/header-garden/minimized/inputs.tsv > "$out/minimized.native"
+GARDEN_CONFIG="$root/verification/header-garden/minimized/capture.conf" GARDEN_INPUT="$root/verification/header-garden/minimized/inputs.tsv" cargo run -p modsec --locked --example header_garden > "$out/minimized.rust"
+for native in "$out"/*.native; do
+    cmp "$native" "${native%.native}.rust"
+done
