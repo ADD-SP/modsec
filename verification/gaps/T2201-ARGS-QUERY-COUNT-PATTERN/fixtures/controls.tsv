@@ -1,0 +1,13 @@
+GET	/orchard?hamper_37=QUINCE&hamper_37=DAMSON
+GET	/orchard?hamper_37=QUINCE&hamper_82=DAMSON
+GET	/orchard?
+GET	/orchard?hamper_37=FIG
+GET	/orchard?hamper_37=&hamper_82=
+GET	/orchard?other_37=QUINCE&other_82=DAMSON
+GET	/orchard?hamper_37=FIG&other_82=DAMSON
+GET	/orchard?crate_09=PEAR&crate_09=APPLE
+GET	/orchard?crate_09=PEAR&crate_14=APPLE
+GET	/orchard?crate_09=PEAR
+GET	/orchard?hamper%5F37=QUINCE&hamper%5F82=DAMSON
+GET	/orchard?hamper_37=QUINCE&hamper_37=DAMSON
+GET	/orchard

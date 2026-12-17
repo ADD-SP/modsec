@@ -1,0 +1,68 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 3 bytes=540 error=
+INPUT 0 GET /grove?
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "4"] [id "220242"] [rev ""] [msg "later-orchard"] [data "0|empty|none"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749180782.014674"] [ref "o0,5"]
+OBS 0 body 220242 later-orchard 0|empty|none
+INPUT 1 GET /grove?unrelated=PAPAYA
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "4"] [id "220242"] [rev ""] [msg "later-orchard"] [data "0|empty|none"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749180784.104127"] [ref "o0,5"]
+OBS 1 body 220242 later-orchard 0|empty|none
+INPUT 2 GET /grove?crate_37=PAPAYA
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PAPAYA' against variable `ARGS_GET:crate_37' (Value: `PAPAYA' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "3"] [id "220241"] [rev ""] [msg "orchard-label"] [data "ARGS_GET:crate_37|PAPAYA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-control"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749180773.534967"] [ref "v20,6"]
+OBS 2 headers 220241 orchard-label ARGS_GET:crate_37|PAPAYA
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `PAPAYA' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "4"] [id "220242"] [rev ""] [msg "later-orchard"] [data "1|PAPAYA|ARGS_GET:crate_37"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749180773.534967"] [ref "o0,6"]
+OBS 2 body 220242 later-orchard 1|PAPAYA|ARGS_GET:crate_37
+INPUT 3 GET /grove?supplement=PAPAYA
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PAPAYA' against variable `ARGS_GET:supplement' (Value: `PAPAYA' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "3"] [id "220241"] [rev ""] [msg "orchard-label"] [data "ARGS_GET:supplement|PAPAYA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-control"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749180754.612681"] [ref "v22,6"]
+OBS 3 headers 220241 orchard-label ARGS_GET:supplement|PAPAYA
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `PAPAYA' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "4"] [id "220242"] [rev ""] [msg "later-orchard"] [data "1|PAPAYA|ARGS_GET:supplement"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749180754.612681"] [ref "o0,6"]
+OBS 3 body 220242 later-orchard 1|PAPAYA|ARGS_GET:supplement
+INPUT 4 GET /grove?crate_37=PAPAYA&supplement=PAPAYA
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RAW 4 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PAPAYA' against variable `ARGS_GET:supplement' (Value: `PAPAYA' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "3"] [id "220241"] [rev ""] [msg "orchard-label"] [data "ARGS_GET:supplement|PAPAYA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-control"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749180778.182753"] [ref "v20,6v38,6"]
+OBS 4 headers 220241 orchard-label ARGS_GET:supplement|PAPAYA
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `PAPAYA' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "4"] [id "220242"] [rev ""] [msg "later-orchard"] [data "2|PAPAYA|ARGS_GET:supplement"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749180778.182753"] [ref "o0,6"]
+OBS 4 body 220242 later-orchard 2|PAPAYA|ARGS_GET:supplement
+INPUT 5 GET /grove?supplement=PAPAYA&crate_37=PAPAYA
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RAW 5 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PAPAYA' against variable `ARGS_GET:supplement' (Value: `PAPAYA' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "3"] [id "220241"] [rev ""] [msg "orchard-label"] [data "ARGS_GET:supplement|PAPAYA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-control"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749180798.960607"] [ref "v38,6v22,6"]
+OBS 5 headers 220241 orchard-label ARGS_GET:supplement|PAPAYA
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `PAPAYA' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "4"] [id "220242"] [rev ""] [msg "later-orchard"] [data "2|PAPAYA|ARGS_GET:supplement"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749180798.960607"] [ref "o0,6"]
+OBS 5 body 220242 later-orchard 2|PAPAYA|ARGS_GET:supplement
+INPUT 6 GET /grove?crate_37=FIG&supplement=FIG
+RETURN 6 connection 1
+RETURN 6 uri 1
+RETURN 6 headers 1
+RETURN 6 body 1
+RAW 6 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "4"] [id "220242"] [rev ""] [msg "later-orchard"] [data "0|empty|none"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "17974918072.703827"] [ref "o0,5"]
+OBS 6 body 220242 later-orchard 0|empty|none
+INPUT 7 GET /grove?crate_37=PAPAYA
+RETURN 7 connection 1
+RETURN 7 uri 1
+RETURN 7 headers 1
+RAW 7 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PAPAYA' against variable `ARGS_GET:crate_37' (Value: `PAPAYA' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "3"] [id "220241"] [rev ""] [msg "orchard-label"] [data "ARGS_GET:crate_37|PAPAYA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "fruit-control"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749180788.173665"] [ref "v20,6"]
+OBS 7 headers 220241 orchard-label ARGS_GET:crate_37|PAPAYA
+RETURN 7 body 1
+RAW 7 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `PAPAYA' ) [file "/tmp/t2202-delivery/fixtures/altered_addition.conf"] [line "4"] [id "220242"] [rev ""] [msg "later-orchard"] [data "1|PAPAYA|ARGS_GET:crate_37"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749180788.173665"] [ref "o0,6"]
+OBS 7 body 220242 later-orchard 1|PAPAYA|ARGS_GET:crate_37

@@ -698,12 +698,62 @@ pub struct PhaseObservation {
     pub phase: PhaseEvent,
 }
 
+/// Extension category reported at an actual failing dispatch site.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ExtensionFailureKind {
+    /// A registered variable provider failed while resolving a rule target.
+    Variable,
+}
+
+/// A synchronous diagnostic for one actual failed extension call.
+///
+/// The error is borrowed, not wrapped or replaced. Hosts may inspect its typed
+/// source chain during the callback. No provider is called again for diagnosis.
+/// Currently covers registered variable target and count-target resolution only;
+/// assignment and logdata expansion are not covered.
+#[derive(Debug)]
+pub struct ExtensionFailureObservation<'a> {
+    /// Opaque process-local transaction token used by other observations.
+    pub transaction_id: u64,
+    /// Phase containing the failed call.
+    pub phase: u8,
+    /// Actual rule or chain-member ID, not the last successfully observed rule.
+    pub rule_id: RuleId,
+    /// Failed extension category.
+    pub kind: ExtensionFailureKind,
+    /// Complete target selector passed to the provider, borrowed for this call.
+    pub selector: &'a [u8],
+    /// Original transaction error returned to the caller after this callback.
+    pub error: &'a TransactionError,
+}
+
 /// Synchronous, read-only recipient of transaction phase and rule events.
 /// Implementations are shared across transactions and must support concurrent calls.
 /// Panics raised by callbacks during Rust unwinding are contained and ignored, so
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe an actual failed registered variable target dispatch.
+    ///
+    /// Emitted before phase completion; never emitted on success or a miss.
+    /// This additive callback leaves existing event order unchanged. Panics are
+    /// contained as for `on_phase`. All references expire on return.
+    ///
+    /// ```
+    /// use modsec::{ExtensionFailureKind, ExtensionFailureObservation, Observer, PhaseEvent};
+    /// #[derive(Debug)] struct FruitDiagnostics;
+    /// impl Observer for FruitDiagnostics {
+    ///     fn on_phase(&self, _: PhaseEvent) {}
+    ///     fn on_extension_failure(&self, event: ExtensionFailureObservation<'_>) {
+    ///         assert_eq!(event.kind, ExtensionFailureKind::Variable);
+    ///         let _occurrence = (event.transaction_id, event.phase, event.rule_id);
+    ///         // Inspect event.error and its typed sources synchronously here.
+    ///     }
+    /// }
+    /// ```
+    fn on_extension_failure(&self, _event: ExtensionFailureObservation<'_>) {}
+
     /// Observe values committed by a custom action through `ActionContext::set_extension_values`.
     ///
     /// ```
@@ -1277,6 +1327,8 @@ enum RuleCondition {
     /// Apply a byte or numeric operator to a present TX variable value.
     TxValue {
         name: String,
+        /// Positive named argument selectors appended by SecRuleUpdateTargetByMsg.
+        updated_targets: Vec<String>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
@@ -1423,6 +1475,7 @@ struct Rule {
     transformations: Vec<crate::transformations::PreparedTransformation>,
     multi_match: bool,
     log: bool,
+    delivery_log: bool,
     message: Option<String>,
     /// Runtime event message supplied by action updates; RULE:msg remains declaration metadata.
     action_update_message: Option<String>,
@@ -1568,6 +1621,25 @@ pub struct FinalizedAuditRecord<'a> {
     pub response_headers_processed: bool,
     /// Whether the logging phase has finalized eligibility.
     pub logging_processed: bool,
+}
+
+/// Borrowed, occurrence-aligned H message evidence for a finalized audit decision.
+/// `selected` distinguishes unselected H from selected H with no messages;
+/// optional per-occurrence values distinguish unavailable data from available empty bytes.
+#[derive(Debug, Clone, Copy)]
+pub struct FinalizedAuditMessages<'a> {
+    /// Whether section H was selected.
+    pub selected: bool,
+    /// Retained display messages, present only when H was selected.
+    pub messages: Option<&'a [RuleMessage]>,
+    /// Occurrence attribution, parallel to messages.
+    pub contexts: Option<&'a [RuleMessageContext]>,
+    /// Original expanded message bytes, parallel to messages.
+    pub text_bytes: Option<&'a [Option<Vec<u8>>]>,
+    /// Original expanded tag bytes, parallel to messages; order and duplicates retained.
+    pub tag_bytes: Option<&'a [Option<Vec<Vec<u8>>>]>,
+    /// Original expanded logdata bytes, parallel to messages.
+    pub logdata_bytes: Option<&'a [Option<Vec<u8>>]>,
 }
 
 /// Caller-supplied framing context for the bounded native-text serializer.
@@ -3112,7 +3184,7 @@ impl Engine {
         let lines = loaded.lines;
         let expanded = lines
             .iter()
-            .map(|line| line.text.as_str())
+            .map(sources::SourceLine::expanded_text)
             .collect::<Vec<_>>()
             .join("\n");
         self.load_impl(
@@ -3168,7 +3240,7 @@ impl Engine {
         let lines = loaded.lines;
         let expanded = lines
             .iter()
-            .map(|line| line.text.as_str())
+            .map(sources::SourceLine::expanded_text)
             .collect::<Vec<_>>()
             .join("\n");
         let rules = self
@@ -3209,7 +3281,7 @@ impl Engine {
         let lines = loaded.lines;
         let expanded = lines
             .iter()
-            .map(|line| line.text.as_str())
+            .map(sources::SourceLine::expanded_text)
             .collect::<Vec<_>>()
             .join("\n");
         let rules = self
@@ -3267,7 +3339,7 @@ impl Engine {
         }
         let expanded = lines
             .iter()
-            .map(|line| line.text.as_str())
+            .map(sources::SourceLine::expanded_text)
             .collect::<Vec<_>>()
             .join("\n");
         self.load_impl(
@@ -3996,7 +4068,11 @@ impl Engine {
                 message_origin_updates.push(line);
                 continue;
             }
-            if text.trim_start().starts_with("SecRuleUpdateTargetByMsg") {
+            if text
+                .trim_start()
+                .get(.."SecRuleUpdateTargetByMsg".len())
+                .is_some_and(|keyword| keyword.eq_ignore_ascii_case("SecRuleUpdateTargetByMsg"))
+            {
                 let update = statement::parse_msg_target_update(text)
                     .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateTargetByMsg syntax"))?;
                 statements.push(compile::Statement::MsgTargetUpdate {
@@ -4478,7 +4554,7 @@ impl Engine {
         } else {
             lines
                 .iter()
-                .map(|line| line.text.as_str())
+                .map(sources::SourceLine::expanded_text)
                 .collect::<Vec<_>>()
                 .join("\n")
         };
@@ -4606,6 +4682,245 @@ impl EngineConfig {
     pub fn with_transformations(mut self, transformations: TransformationRegistry) -> Self {
         self.transformations = transformations;
         self
+    }
+}
+
+// Model the measured GCC 14/libstdc++ unordered_multimap iteration used by
+// v3.0.17's AnchoredSetVariable. This is deliberately limited to ASCII names
+// and the observed initial reserve/one-rehash cases; standard-library
+// iteration order is not a cross-platform API guarantee.
+fn native_header_order<'a, 'h>(headers: &'a [Header<'h>]) -> Vec<&'a Header<'h>> {
+    // Keep the pre-existing caller order beyond the explicitly measured
+    // one-rehash fixture sizes rather than extrapolating a library detail.
+    if headers.len() > 12 {
+        return headers.iter().collect();
+    }
+    let hash = |index: usize, buckets: usize| {
+        headers[index]
+            .name
+            .iter()
+            .map(|byte| usize::from(byte.to_ascii_lowercase()))
+            .sum::<usize>()
+            % buckets
+    };
+    let same_key = |a: usize, b: usize| headers[a].name.eq_ignore_ascii_case(headers[b].name);
+    let mut iteration = Vec::<usize>::new();
+    for index in 0..headers.len().min(11) {
+        let bucket = hash(index, 11);
+        if let Some(first) = iteration.iter().position(|prior| same_key(*prior, index)) {
+            iteration.insert(first, index);
+        } else if let Some(first) = iteration
+            .iter()
+            .position(|prior| hash(*prior, 11) == bucket)
+        {
+            iteration.insert(first, index);
+        } else {
+            iteration.insert(0, index);
+        }
+    }
+    // The native collection reserves ten buckets and the measured libstdc++
+    // rehashes this 12-entry control to 23 buckets. Its rehash preserves
+    // consecutive new-bucket runs and prepends other bucket groups.
+    if headers.len() > 11 {
+        let old = iteration;
+        let mut rebuilt = Vec::<usize>::with_capacity(old.len());
+        let mut previous = None::<usize>;
+        for index in old {
+            let bucket = hash(index, 23);
+            if let Some(prev) = previous.filter(|prev| hash(*prev, 23) == bucket) {
+                // `previous` was added in an earlier loop iteration and is
+                // never removed from `rebuilt`; finding it is an invariant.
+                let position = rebuilt
+                    .iter()
+                    .position(|item| *item == prev)
+                    .expect("previous rehash node remains in rebuilt order");
+                rebuilt.insert(position + 1, index);
+            } else if let Some(first) = rebuilt.iter().position(|item| hash(*item, 23) == bucket) {
+                rebuilt.insert(first, index);
+            } else {
+                rebuilt.insert(0, index);
+            }
+            previous = Some(index);
+        }
+        iteration = rebuilt;
+    }
+    if headers.len() > 11 {
+        for index in 11..headers.len() {
+            let bucket = hash(index, 23);
+            if let Some(first) = iteration.iter().position(|prior| same_key(*prior, index)) {
+                iteration.insert(first, index);
+            } else if let Some(first) = iteration
+                .iter()
+                .position(|prior| hash(*prior, 23) == bucket)
+            {
+                iteration.insert(first, index);
+            } else {
+                iteration.insert(0, index);
+            }
+        }
+    }
+    iteration
+        .into_iter()
+        .rev()
+        .map(|index| &headers[index])
+        .collect()
+}
+
+#[cfg(test)]
+mod native_header_order_tests {
+    use super::{Header, native_header_order};
+
+    fn names(headers: &[Header<'_>]) -> Vec<Vec<u8>> {
+        native_header_order(headers)
+            .into_iter()
+            .map(|header| header.name.to_vec())
+            .collect()
+    }
+
+    fn values(headers: &[Header<'_>]) -> Vec<Vec<u8>> {
+        native_header_order(headers)
+            .into_iter()
+            .map(|header| header.value.to_vec())
+            .collect()
+    }
+
+    #[test]
+    fn models_measured_native_repeats_collisions_case_and_rehash() {
+        let request = [
+            Header {
+                name: b"X-Quince",
+                value: b"golden",
+            },
+            Header {
+                name: b"X-Lime",
+                value: b"green",
+            },
+            Header {
+                name: b"X-Quince",
+                value: b"ripe",
+            },
+        ];
+        assert_eq!(
+            names(&request),
+            [b"X-Quince".as_slice(), b"X-Quince", b"X-Lime"].map(<[u8]>::to_vec)
+        );
+        assert_eq!(
+            values(&request),
+            [b"golden".as_slice(), b"ripe", b"green"].map(<[u8]>::to_vec)
+        );
+
+        let response = [
+            Header {
+                name: b"X-Plum",
+                value: b"purple",
+            },
+            Header {
+                name: b"X-Fig",
+                value: b"sweet",
+            },
+            Header {
+                name: b"X-Plum",
+                value: b"round",
+            },
+            Header {
+                name: b"X-Date",
+                value: b"soft",
+            },
+            Header {
+                name: b"X-Fig",
+                value: b"fresh",
+            },
+        ];
+        assert_eq!(
+            names(&response),
+            [
+                b"X-Plum".as_slice(),
+                b"X-Plum",
+                b"X-Fig",
+                b"X-Fig",
+                b"X-Date"
+            ]
+            .map(<[u8]>::to_vec)
+        );
+        assert_eq!(
+            values(&response),
+            [b"purple".as_slice(), b"round", b"sweet", b"fresh", b"soft"].map(<[u8]>::to_vec)
+        );
+
+        let collisions = [
+            Header {
+                name: b"X-Pear",
+                value: b"golden",
+            },
+            Header {
+                name: b"X-Fig",
+                value: b"sweet",
+            },
+            Header {
+                name: b"X-Plum",
+                value: b"purple",
+            },
+        ];
+        assert_eq!(
+            names(&collisions),
+            [b"X-Pear".as_slice(), b"X-Plum", b"X-Fig"].map(<[u8]>::to_vec)
+        );
+
+        let case_changed = [
+            Header {
+                name: b"X-Quince",
+                value: b"golden",
+            },
+            Header {
+                name: b"x-quince",
+                value: b"ripe",
+            },
+            Header {
+                name: b"X-Lime",
+                value: b"green",
+            },
+        ];
+        assert_eq!(
+            names(&case_changed),
+            [b"X-Quince".as_slice(), b"x-quince", b"X-Lime"].map(<[u8]>::to_vec)
+        );
+
+        let twelve = [
+            b"X-Apple".as_slice(),
+            b"X-Pear",
+            b"X-Plum",
+            b"X-Fig",
+            b"X-Date",
+            b"X-Lime",
+            b"X-Quince",
+            b"X-Apricot",
+            b"X-Cherry",
+            b"X-Mango",
+            b"X-Melon",
+            b"X-Peach",
+        ]
+        .map(|name| Header {
+            name,
+            value: b"fruit",
+        });
+        assert_eq!(
+            names(&twelve),
+            [
+                b"X-Melon".as_slice(),
+                b"X-Pear",
+                b"X-Lime",
+                b"X-Cherry",
+                b"X-Plum",
+                b"X-Quince",
+                b"X-Mango",
+                b"X-Apple",
+                b"X-Date",
+                b"X-Apricot",
+                b"X-Fig",
+                b"X-Peach"
+            ]
+            .map(<[u8]>::to_vec)
+        );
     }
 }
 
@@ -4771,6 +5086,19 @@ pub struct RuleMessage {
     /// `noauditlog`, `None` when neither action was present). This is a
     /// decision only; this engine does not write an audit sink.
     pub audit_logging: Option<bool>,
+}
+
+/// Measured ordinary host-channel delivery and rule audit relevance.
+/// This projection does not render log bytes or implement a host callback sink.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RuleMessageVisibility {
+    /// The ordered ordinary save gate is enabled (also true for `nolog,auditlog`).
+    pub server_log: bool,
+    /// Whether the rule's audit annotation allows audit logging. This is not
+    /// a promise about retention in native save-message ordering.
+    pub audit_logging_enabled: bool,
+    /// Actual ordinary message retention, independent of the audit policy annotation.
+    pub audit_retained: bool,
 }
 
 /// Effective action attribution for a retained rule message.
@@ -5248,6 +5576,47 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self.messages
     }
 
+    /// Return ordinary records saved for the native-compatible host channels.
+    /// Both native retained-message and callback channels use the ordered delivery
+    /// gate. Audit relevance is a separate policy flag. This trial covers only
+    /// ordinary unchained records, not disruptive or completed-chain messages.
+    /// Legacy [`Self::messages`] and observer delivery remain unchanged.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load(concat!(
+    ///     "SecRuleEngine On\n",
+    ///     "SecRule REQUEST_METHOD \"@streq GET\" \"id:991653,phase:1,pass,nolog,auditlog,msg:'apple'\"\n",
+    /// )).unwrap();
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers().unwrap();
+    /// assert!(tx.messages().is_empty());
+    /// let (_, channels) = tx.message_visibility().next().unwrap();
+    /// assert!(channels.server_log && channels.audit_retained);
+    /// assert!(channels.audit_logging_enabled);
+    /// ```
+    pub fn message_visibility(
+        &self,
+    ) -> impl Iterator<Item = (&RuleMessage, RuleMessageVisibility)> {
+        self.state.ordinary_retained.iter().map(|message| {
+            (
+                message,
+                RuleMessageVisibility {
+                    server_log: true,
+                    audit_logging_enabled: message.audit_logging != Some(false),
+                    audit_retained: true,
+                },
+            )
+        })
+    }
+
+    /// Ordered ordinary records saved for the native-compatible host channels.
+    /// Unlike `messages()`, these include audit-only records and exclude records
+    /// whose final ordered delivery action disables saving.
+    pub fn retained_messages(&self) -> &[RuleMessage] {
+        &self.state.ordinary_retained
+    }
+
     /// Return original expanded bytes for a retained ordinary logdata value.
     /// Supports retained logdata from ordinary rules in any phase. Returns `None`
     /// for an invalid index, absent logdata, or unsupported message path.
@@ -5372,9 +5741,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     response_status: (part == AuditLogPart::F)
                         .then(|| self.response_status())
                         .flatten(),
-                    messages: (part == AuditLogPart::H).then_some(self.messages()),
+                    messages: (part == AuditLogPart::H).then_some(self.retained_messages()),
                     message_logdata_bytes: (part == AuditLogPart::H)
-                        .then_some(self.message_logdata_bytes.as_slice()),
+                        .then_some(self.state.ordinary_logdata.as_slice()),
                     producer_components: (part == AuditLogPart::H)
                         .then_some(self.ruleset.component_signatures.as_slice()),
                 })
@@ -5388,7 +5757,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// has finalized an eligible decision. Only selected, currently supported
     /// sections are present; unsupported sections are omitted, not fabricated.
     /// This does not serialize bytes or change audit routing. All fact data is
-    /// borrowed from this transaction.
+    /// borrowed from this transaction. Selected H exposes occurrence-aligned
+    /// phase context and original expanded message/logdata/tag bytes; unavailable
+    /// values remain distinct from available empty bytes, and repeated tags stay ordered.
     ///
     /// ```
     /// let rules = modsec::Engine
@@ -5422,6 +5793,49 @@ impl<'s, 'r> Transaction<'s, 'r> {
         })
     }
 
+    /// Return finalized per-occurrence message evidence without extending
+    /// `AuditLogSection`'s public struct-literal requirements.
+    ///
+    /// The result is available only after logging finalized an eligible record.
+    /// H selection is explicit; all slices borrow retained transaction storage.
+    /// Repeated calls return the same occurrence ordering and values. `None`
+    /// means H was not selected; selected H with no messages has `Some(&[])`.
+    /// Per-occurrence optional byte values retain unavailable versus available
+    /// empty data.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load(concat!(
+    ///     "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\n",
+    ///     "SecAuditLogParts H\n",
+    ///     "SecRule REQUEST_METHOD \"@streq GET\" \"id:991,phase:1,pass,log,msg:'pear',tag:'ripe'\"\n",
+    /// )).unwrap();
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers().unwrap();
+    /// tx.process_logging().unwrap();
+    /// let messages = tx.finalized_audit_messages().unwrap();
+    /// assert!(messages.selected);
+    /// assert_eq!(messages.contexts.unwrap()[0].phase, 1);
+    /// assert_eq!(messages.text_bytes.unwrap()[0].as_deref(), Some(b"pear".as_slice()));
+    /// assert_eq!(messages.tag_bytes.unwrap()[0].as_deref(), Some(&[b"ripe".to_vec()][..]));
+    /// ```
+    pub fn finalized_audit_messages(&self) -> Option<FinalizedAuditMessages<'_>> {
+        self.finalized_audit_record()?;
+        let selected = self
+            .audit_parts
+            .as_ref()
+            .unwrap_or(&self.ruleset.audit_log_parts)
+            .contains(&AuditLogPart::H);
+        Some(FinalizedAuditMessages {
+            selected,
+            messages: selected.then_some(self.retained_messages()),
+            contexts: selected.then_some(self.message_contexts.as_slice()),
+            text_bytes: selected.then_some(self.message_text_bytes.as_slice()),
+            tag_bytes: selected.then_some(self.message_tag_bytes.as_slice()),
+            logdata_bytes: selected.then_some(self.state.ordinary_logdata.as_slice()),
+        })
+    }
+
     /// Serialize the selected record as in-memory bytes, without routing or I/O.
     /// This bounded increment supports selected A/Z framing plus measured B/F
     /// request/response start lines and ordinary ordered headers. Other parts
@@ -5433,6 +5847,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
     pub fn serialize_audit_text(
         &self,
         context: AuditTextContext<'_>,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        self.serialize_audit_text_with_native_f_protocol(context, false)
+    }
+
+    /// Serialize the same bounded in-memory record while matching Native v3's
+    /// response start-line protocol selection: use the supplied request
+    /// protocol for F. The legacy serializer remains available unchanged.
+    /// This path requires a known request protocol when F is selected; it does
+    /// not infer a protocol from response metadata.
+    pub fn serialize_audit_text_native(
+        &self,
+        context: AuditTextContext<'_>,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        self.serialize_audit_text_with_native_f_protocol(context, true)
+    }
+
+    fn serialize_audit_text_with_native_f_protocol(
+        &self,
+        context: AuditTextContext<'_>,
+        native_f_protocol: bool,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
         // This initial serializer contract excludes transactions for which the
         // request-header phase already requested host intervention. Audit
@@ -5518,7 +5952,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.push(b' ');
                     bytes.extend_from_slice(protocol);
                     bytes.push(b'\n');
-                    for header in headers {
+                    for header in native_header_order(headers) {
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);
@@ -5534,11 +5968,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     ) else {
                         return Err(AuditTextError::MissingSectionFacts(AuditLogPart::F));
                     };
+                    let protocol = if native_f_protocol {
+                        self.protocol()
+                            .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::F))?
+                    } else {
+                        protocol
+                    };
                     bytes.extend_from_slice(protocol);
                     bytes.push(b' ');
                     bytes.extend_from_slice(status.to_string().as_bytes());
                     bytes.push(b'\n');
-                    for header in headers {
+                    for header in native_header_order(headers) {
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);
@@ -5675,7 +6115,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.push(b' ');
                     bytes.extend_from_slice(protocol);
                     bytes.push(b'\n');
-                    for header in headers {
+                    for header in native_header_order(headers) {
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);
@@ -5694,7 +6134,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.push(b' ');
                     bytes.extend_from_slice(status.to_string().as_bytes());
                     bytes.push(b'\n');
-                    for header in headers {
+                    for header in native_header_order(headers) {
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);
@@ -6466,8 +6906,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
             values.get_or_insert_with(Vec::new).extend(selected);
         }
         if is_args && host_form_is_authoritative {
-            let host_values = RequestVariables::resolve(&self.request, selector);
-            if let Some(host_values) = host_values {
+            // `values` above already resolves the effective host aggregate when
+            // both sources are explicit. Only synthesize a missing aggregate
+            // for a form-only request; re-resolving ARGS would append query and
+            // form together a second time.
+            if self.request.query_arguments().is_none()
+                && !self.request.has_legacy_arguments()
+                && let Some(host_values) = RequestVariables::resolve(&self.request, selector)
+            {
                 values.get_or_insert_with(Vec::new).extend(host_values);
             }
         }
@@ -7506,10 +7952,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 // response status is selected or it has a rule message not
                 // suppressed by `noauditlog`. This is independent of a
                 // message's `audit_logging` policy annotation.
-                let rule_event = self
-                    .messages
-                    .iter()
-                    .any(|message| message.audit_logging != Some(false));
+                let rule_event = self.state.ordinary_relevant;
                 if rule_event {
                     true
                 } else if let Some(status) = self.request.response_status() {
@@ -7988,7 +8431,11 @@ mod persistent_collection_integration_tests {
 
         let invalid = Engine.load("SecRuleEngine On\nSecAction \"id:900091,phase:1,setvar:RESOURCE.label=pear-label,pass,nolog\"\n").unwrap();
         let mut unbound = invalid.transaction(Request::new("GET"));
-        assert!(unbound.process_request_headers().is_err());
+        assert_eq!(
+            unbound.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
+        assert_eq!(unbound.resource_collection_key(), None);
     }
 
     #[test]

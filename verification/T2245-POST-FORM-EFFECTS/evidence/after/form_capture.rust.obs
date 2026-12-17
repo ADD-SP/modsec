@@ -1,0 +1,53 @@
+OBS 0 body 224451 exact-capture 
+OBS 0 body 224452 count-after-capture 
+OBS 0 body 224453 different-rule-witness seed-LYCHEE-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)
+OBS 0 body 224462 empty-member ARGS_POST:basket_blue
+OBS 0 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+OBS 0 logging 224464 later seed-LYCHEE-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)
+OBS 1 body 224451 exact-capture 
+OBS 1 body 224452 count-after-capture 
+OBS 1 body 224453 different-rule-witness seed-PLUM-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+OBS 1 body 224462 empty-member ARGS_POST:basket_blue
+OBS 1 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+OBS 1 logging 224464 later seed-PLUM-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+OBS 2 body 224451 exact-capture 
+OBS 2 body 224452 count-after-capture 
+OBS 2 body 224453 different-rule-witness seed-PLUM-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+OBS 2 body 224462 empty-member ARGS_POST:basket_blue
+OBS 2 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+OBS 2 logging 224464 later seed-PLUM-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+OBS 3 body 224451 exact-capture 
+OBS 3 body 224453 different-rule-witness seed-LYCHEE-LYCHEE|LYCHEE|LYCHEE||
+OBS 3 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+OBS 3 logging 224464 later seed-LYCHEE-LYCHEE|LYCHEE|LYCHEE||
+OBS 4 body 224451 exact-capture 
+OBS 4 body 224453 different-rule-witness seed-PLUM|PLUM|PLUM||
+OBS 4 body 224461 single 
+OBS 4 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+OBS 4 logging 224464 later seed-PLUM|PLUM|PLUM||
+OBS 5 body 224451 exact-capture 
+OBS 5 body 224453 different-rule-witness seed-LYCHEE|LYCHEE|LYCHEE||
+OBS 5 body 224461 single 
+OBS 5 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+OBS 5 logging 224464 later seed-LYCHEE|LYCHEE|LYCHEE||
+OBS 6 body 224453 different-rule-witness seed||||
+OBS 6 body 224462 empty-member ARGS_POST:basket_blue
+OBS 6 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+OBS 6 logging 224464 later seed||||
+OBS 7 body 224453 different-rule-witness seed||||
+OBS 7 body 224461 single 
+OBS 7 body 224462 empty-member ARGS_POST:basket_blue
+OBS 7 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+OBS 7 logging 224464 later seed||||
+OBS 8 body 224453 different-rule-witness seed||||
+OBS 8 body 224460 absent 
+OBS 8 logging 224464 later seed||||
+OBS 9 body 224453 different-rule-witness seed||||
+OBS 9 body 224460 absent 
+OBS 9 logging 224464 later seed||||
+OBS 10 body 224451 exact-capture 
+OBS 10 body 224452 count-after-capture 
+OBS 10 body 224453 different-rule-witness seed-LYCHEE-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)
+OBS 10 body 224462 empty-member ARGS_POST:basket_blue
+OBS 10 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+OBS 10 logging 224464 later seed-LYCHEE-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)

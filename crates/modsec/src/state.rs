@@ -19,6 +19,9 @@ fn is_rule_logdata_selector(selector: &[u8]) -> bool {
 /// never share storage with another transaction. Names remain ASCII identifiers.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TransactionState {
+    pub(crate) ordinary_retained: Vec<crate::RuleMessage>,
+    pub(crate) ordinary_relevant: bool,
+    pub(crate) ordinary_logdata: Vec<Option<Vec<u8>>>,
     values: BTreeMap<String, Vec<u8>>,
     matched_value: Option<Vec<u8>>,
     matched_name: Option<Vec<u8>>,
@@ -36,6 +39,9 @@ pub struct TransactionState {
 impl Default for TransactionState {
     fn default() -> Self {
         Self {
+            ordinary_retained: Vec::new(),
+            ordinary_relevant: false,
+            ordinary_logdata: Vec::new(),
             values: BTreeMap::new(),
             matched_value: None,
             matched_name: None,
@@ -418,6 +424,7 @@ impl TransactionState {
             Some(request),
             (true, missing_matched_is_empty),
             None,
+            None,
         )
     }
 
@@ -437,10 +444,12 @@ impl TransactionState {
             Some(request),
             (true, true),
             None,
+            None,
         )
     }
 
     /// Expand retained rule messages with the transaction's selected GLOBAL collection.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn expand_message_with_global(
         &self,
         input: &[u8],
@@ -449,6 +458,11 @@ impl TransactionState {
         request: &crate::Request<'_>,
         global: &crate::collections::GlobalBinding,
         scope: &str,
+        resource: Option<(
+            &crate::collections::CollectionStore,
+            &crate::collections::ResourceCollection,
+            Option<&str>,
+        )>,
     ) -> Result<Vec<u8>, StateError> {
         self.expand_bytes_with_context_inner(
             input,
@@ -457,27 +471,7 @@ impl TransactionState {
             Some(request),
             (true, true),
             Some((global, scope)),
-        )
-    }
-
-    /// Expand retained logdata with the transaction's currently selected
-    /// GLOBAL collection.
-    pub(crate) fn expand_logdata_with_global(
-        &self,
-        input: &[u8],
-        matched: Option<(&[u8], &[u8])>,
-        request_method: Option<&[u8]>,
-        request: &crate::Request<'_>,
-        global: &crate::collections::GlobalBinding,
-        scope: &str,
-    ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(
-            input,
-            matched,
-            request_method,
-            Some(request),
-            (true, true),
-            Some((global, scope)),
+            resource,
         )
     }
 
@@ -638,11 +632,22 @@ impl TransactionState {
                 let member = std::str::from_utf8(member).map_err(|_| {
                     StateError::InvalidMacro("non-UTF-8 RESOURCE member".to_owned())
                 })?;
-                if let Some(key) = resource_key
-                    && let Some(value) = resources
-                        .get_resource(key, &member.to_ascii_lowercase())
+                let member = member.to_ascii_lowercase();
+                let value = match resource_key {
+                    Some("") => resources
+                        .get_resource("", &member)
                         .map_err(StateError::from)?
-                {
+                        .or(collections
+                            .get_unbound_resource(&member)
+                            .map_err(StateError::from)?),
+                    Some(key) => resources
+                        .get_resource(key, &member)
+                        .map_err(StateError::from)?,
+                    None => collections
+                        .get_unbound_resource(&member)
+                        .map_err(StateError::from)?,
+                };
+                if let Some(value) = value {
                     staged.extend_from_slice(&value);
                 }
             } else {
@@ -651,47 +656,15 @@ impl TransactionState {
             rest = &after[end + 1..];
         }
         staged.extend_from_slice(rest);
-        if logdata_match == matched {
-            return self.expand_logdata_with_global(
-                &staged,
-                matched,
-                request_method,
-                request,
-                global,
-                scope,
-            );
-        }
-        // Keep evaluator association for the selected pair, while retained logdata
-        // uses the selected context only for singular MATCHED_VAR tokens. Shared plural
-        // projections and all other macro behavior remain on the original context.
-        // Values are expanded as tokens, not injected and recursively reparsed.
-        let expand = |part: &[u8], context| {
-            self.expand_logdata_with_global(part, context, request_method, request, global, scope)
-        };
-        let mut output = Vec::with_capacity(staged.len());
-        let mut rest = staged.as_slice();
-        let mut consumed = 0;
-        while let Some(start) = rest[consumed..].windows(2).position(|w| w == b"%{") {
-            let start = consumed + start;
-            let after = &rest[start + 2..];
-            let Some(end) = after.iter().position(|b| *b == b'}') else {
-                break;
-            };
-            let token_end = start + 2 + end + 1;
-            let reference = &after[..end];
-            if reference.eq_ignore_ascii_case(b"MATCHED_VAR")
-                || reference.eq_ignore_ascii_case(b"MATCHED_VAR_NAME")
-            {
-                output.extend(expand(&rest[..start], logdata_match)?);
-                output.extend(expand(&rest[start..token_end], matched)?);
-                rest = &rest[token_end..];
-                consumed = 0;
-            } else {
-                consumed = token_end;
-            }
-        }
-        output.extend(expand(rest, logdata_match)?);
-        Ok(output)
+self.expand_bytes_with_context_inner_and_plural_fallback(
+            &staged,
+            (matched, logdata_match),
+            request_method,
+            Some(request),
+            (true, true),
+            Some((global, scope)),
+            Some((collections, resources, resource_key)),
+        )
     }
 
     /// Expand macros using borrowed request fields in addition to transaction state.
@@ -708,6 +681,7 @@ impl TransactionState {
             request_method,
             request,
             (false, false),
+            None,
             None,
         )
     }
@@ -780,7 +754,20 @@ impl TransactionState {
                     substituted.extend_from_slice(&value.bytes);
                 }
             } else {
-                substituted.extend_from_slice(&remaining[start..start + end + 3]);
+                let reference = std::str::from_utf8(&after[..end])
+                    .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+                let name = reference
+                    .get(..3)
+                    .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+                    .map(|_| &reference[3..]);
+                if let Some(name) = name {
+                    let key = normalize_rule_name(name)?;
+                    if let Some(value) = self.values.get(&key) {
+                        substituted.extend_from_slice(value);
+                    }
+                } else {
+                    substituted.extend_from_slice(&remaining[start..start + end + 3]);
+                }
             }
             remaining = &after[end + 1..];
         }
@@ -806,9 +793,11 @@ impl TransactionState {
             request,
             (true, true),
             Some((global, scope)),
+            None,
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn expand_bytes_with_context_inner(
         &self,
         input: &[u8],
@@ -817,6 +806,11 @@ impl TransactionState {
         request: Option<&crate::Request<'_>>,
         missing_empty: (bool, bool),
         global: Option<(&crate::collections::GlobalBinding, &str)>,
+        resource: Option<(
+            &crate::collections::CollectionStore,
+            &crate::collections::ResourceCollection,
+            Option<&str>,
+        )>,
     ) -> Result<Vec<u8>, StateError> {
         self.expand_bytes_with_context_inner_and_plural_fallback(
             input,
@@ -825,6 +819,7 @@ impl TransactionState {
             request,
             missing_empty,
             global,
+            resource,
         )
     }
 
@@ -836,6 +831,11 @@ impl TransactionState {
         request: Option<&crate::Request<'_>>,
         missing_empty: (bool, bool),
         global: Option<(&crate::collections::GlobalBinding, &str)>,
+        resource: Option<(
+            &crate::collections::CollectionStore,
+            &crate::collections::ResourceCollection,
+            Option<&str>,
+        )>,
     ) -> Result<Vec<u8>, StateError> {
         let (matched, plural_fallback) = matched_contexts;
         let (missing_tx_is_empty, missing_matched_is_empty) = missing_empty;
@@ -1008,6 +1008,44 @@ impl TransactionState {
                     .get_for(scope, &name.to_ascii_lowercase())
                     .map_err(StateError::from)?
                 {
+                    output.extend_from_slice(&value);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if let Some(member) = reference
+                .get(..9)
+                .filter(|prefix| {
+                    prefix.eq_ignore_ascii_case("RESOURCE:")
+                        || prefix.eq_ignore_ascii_case("RESOURCE.")
+                })
+                .map(|_| &reference[9..])
+            {
+                if member.is_empty()
+                    || !member
+                        .bytes()
+                        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let (collections, resources, key) =
+                    resource.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                let member = member.to_ascii_lowercase();
+                let value = match key {
+                    Some("") => resources
+                        .get_resource("", &member)
+                        .map_err(StateError::from)?
+                        .or(collections
+                            .get_unbound_resource(&member)
+                            .map_err(StateError::from)?),
+                    Some(key) => resources
+                        .get_resource(key, &member)
+                        .map_err(StateError::from)?,
+                    None => collections
+                        .get_unbound_resource(&member)
+                        .map_err(StateError::from)?,
+                };
+                if let Some(value) = value {
                     output.extend_from_slice(&value);
                 }
                 remaining = &after[end + 1..];
@@ -1673,6 +1711,7 @@ impl TransactionState {
                             request,
                             (true, true),
                             None,
+                            None,
                         )?
                     } else {
                         // Ordinary SecRule logdata metadata is interpolated using
@@ -1687,6 +1726,7 @@ impl TransactionState {
                                 request_method,
                                 request,
                                 (true, false),
+                                None,
                                 None,
                             )?
                         } else {
@@ -1744,6 +1784,7 @@ impl TransactionState {
                         request_method,
                         request,
                         (true, missing_tx_is_empty),
+                        None,
                         None,
                     )?
                 } else {
@@ -2356,6 +2397,7 @@ mod tests {
                 None,
                 (true, true),
                 None,
+                None,
             )
         };
 
@@ -2379,6 +2421,7 @@ mod tests {
                     None,
                     None,
                     (true, true),
+                    None,
                     None,
                 )
                 .unwrap(),

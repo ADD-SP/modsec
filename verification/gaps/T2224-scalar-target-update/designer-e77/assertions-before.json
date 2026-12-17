@@ -1,0 +1,1370 @@
+[
+  {
+    "fixture": "args-id",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "rust",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "rust",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "rust",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "rust",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "rust",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "rust",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "rust",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-id",
+    "side": "rust",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "rust",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "rust",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "rust",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "rust",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "rust",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "rust",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "rust",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-msg",
+    "side": "rust",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "rust",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "rust",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "rust",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "rust",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "rust",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "rust",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "rust",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "args-tag",
+    "side": "rust",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "rust",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "rust",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "rust",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "rust",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "rust",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "rust",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "rust",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-absent-label",
+    "side": "rust",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-allargs-msg",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-allargs-msg",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-allargs-msg",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-allargs-msg",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-allargs-msg",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-allargs-msg",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-allargs-msg",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-allargs-msg",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "rust",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "rust",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "rust",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "rust",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "rust",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "rust",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "rust",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-changed-label",
+    "side": "rust",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-count-msg",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-count-msg",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-count-msg",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-count-msg",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-count-msg",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-count-msg",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-count-msg",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-count-msg",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-dot-msg",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-dot-msg",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-dot-msg",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-dot-msg",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-dot-msg",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-dot-msg",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-dot-msg",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-dot-msg",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-id",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-id",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-id",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-id",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-id",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-id",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-id",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-id",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg-multimatch",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg-multimatch",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg-multimatch",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 2,
+    "actual": 2,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg-multimatch",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg-multimatch",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 3,
+    "actual": 3,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg-multimatch",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg-multimatch",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg-multimatch",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-msg",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "rust",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "rust",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "rust",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "rust",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "rust",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "rust",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "rust",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-no-update",
+    "side": "rust",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-tag",
+    "side": "native",
+    "transaction": "original-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-tag",
+    "side": "native",
+    "transaction": "added-only",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-tag",
+    "side": "native",
+    "transaction": "both",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-tag",
+    "side": "native",
+    "transaction": "neither",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-tag",
+    "side": "native",
+    "transaction": "multi-hit",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-tag",
+    "side": "native",
+    "transaction": "changed-key",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-tag",
+    "side": "native",
+    "transaction": "absent",
+    "assertion": "matched-message-count",
+    "expected": 0,
+    "actual": 0,
+    "pass": true
+  },
+  {
+    "fixture": "scalar-tag",
+    "side": "native",
+    "transaction": "added-duplicate",
+    "assertion": "matched-message-count",
+    "expected": 1,
+    "actual": 1,
+    "pass": true
+  }
+]

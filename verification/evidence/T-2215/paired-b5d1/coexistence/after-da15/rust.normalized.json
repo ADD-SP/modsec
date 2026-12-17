@@ -1,0 +1,703 @@
+{
+  "unbound-write": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=",
+            "logdata": "pear"
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=",
+            "logdata": "pear"
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=",
+            "logdata": "pear"
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=",
+            "logdata": "pear"
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=",
+            "logdata": "pear"
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=",
+            "logdata": "pear"
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=",
+            "logdata": "pear"
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=",
+            "logdata": "pear"
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=",
+            "logdata": "pear"
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=",
+            "logdata": "pear"
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=",
+            "logdata": "pear"
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=",
+            "logdata": "pear"
+          }
+        ]
+      }
+    }
+  },
+  "unbound-nowrite": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "empty-selected-write": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 1,
+            "id": 883010,
+            "msg": "pear-positive",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=pear",
+            "logdata": "pear"
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 1,
+            "id": 883010,
+            "msg": "pear-positive",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=pear",
+            "logdata": "pear"
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 1,
+            "id": 883010,
+            "msg": "pear-positive",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=pear",
+            "logdata": "pear"
+          }
+        ]
+      }
+    }
+  },
+  "empty-selected-nowrite": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "selected-write": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 1,
+            "id": 883010,
+            "msg": "pear-positive",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=pear",
+            "logdata": "pear"
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 1,
+            "id": 883010,
+            "msg": "pear-positive",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=pear",
+            "logdata": "pear"
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 883001,
+            "msg": "fruit-method",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 883004,
+            "msg": "fruit=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 1,
+            "id": 883010,
+            "msg": "pear-positive",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 883020,
+            "msg": "phase2=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 3,
+            "id": 883030,
+            "msg": "phase3=pear",
+            "logdata": "pear"
+          },
+          {
+            "stage": 5,
+            "id": 883050,
+            "msg": "phase5=pear",
+            "logdata": "pear"
+          }
+        ]
+      }
+    }
+  }
+}

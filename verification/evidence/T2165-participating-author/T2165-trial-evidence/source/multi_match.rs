@@ -1,0 +1,338 @@
+use modsec::{Engine, Outcome, Request};
+
+#[test]
+fn multi_match_exposes_successive_transforms_once_to_later_rules() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_URI \"@streq /fruit\" \"id:1,phase:1,pass,multiMatch,t:urlDecode,t:lowercase,setvar:TX.hit=+1\"\n",
+        "SecRule TX:hit \"@streq 1\" \"id:2,phase:1,deny,status:403\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/%66RUIT"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 2
+        }
+    );
+    assert_eq!(tx.tx_get("TX.hit").unwrap(), Some(&b"1"[..]));
+
+    let mut negative = rules.transaction(Request::with_uri(b"GET", b"/vegetable"));
+    assert_eq!(
+        negative.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(negative.tx_get("TX.hit").unwrap(), None);
+}
+
+#[test]
+fn repeated_and_identity_rounds_run_actions_only_once_and_none_resets() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_URI \"@streq /fruit\" \"id:3,phase:1,pass,multiMatch,t:lowercase,t:lowercase,t:none,t:lowercase,setvar:TX.hit=+1\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/FRUIT"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.hit").unwrap(), Some(&b"1"[..]));
+}
+
+#[test]
+fn rules_without_multi_match_keep_final_transform_only_semantics() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_URI \"@streq /fruit\" \"id:4,phase:1,deny,t:urlDecode,t:lowercase\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/%66RUIT"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 4
+        }
+    );
+}
+
+#[test]
+fn scalar_tx_multi_match_checks_each_round_without_mutating_value() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule TX:fruit \"@streq apple\" \"id:5,phase:1,deny,status:405,multiMatch,t:lowercase,t:uppercase\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    tx.tx_set("fruit", b"Apple").unwrap();
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 405,
+            rule_id: 5
+        }
+    );
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"Apple"[..]));
+
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule TX:fruit \"@streq apple\" \"id:6,phase:1,deny,status:406,multiMatch,t:lowercase\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    tx.tx_set("fruit", b"Apple").unwrap();
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 406,
+            rule_id: 6
+        }
+    );
+    assert_eq!(tx.tx_get("fruit").unwrap(), Some(&b"Apple"[..]));
+}
+
+#[test]
+fn named_argument_count_multi_match_checks_original_and_ordered_intermediate_rounds() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            // Count input is the decimal argument count, `1`. The first
+            // ordinary transformation produces `MQ==`; the second produces
+            // `mq==`. The rule matches only if the ordered rounds are checked.
+            "SecRule &ARGS_GET:fruit \"@streq mq==\" \"id:8,phase:1,pass,multiMatch,t:base64Encode,t:lowercase,setvar:TX.round=+1\"\n",
+            "SecRule TX:round \"@streq 1\" \"id:9,phase:1,deny,status:409\"\n",
+        ))
+        .unwrap();
+
+    let mut one = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear"));
+    assert_eq!(
+        one.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 409,
+            rule_id: 9
+        }
+    );
+    assert_eq!(one.tx_get("TX.round").unwrap(), Some(&b"1"[..]));
+
+    // No candidates means count zero. The same intermediate transform must
+    // not be synthesized from a missing argument.
+    let mut zero = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(zero.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(zero.tx_get("TX.round").unwrap(), None);
+
+    let final_only = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &ARGS_GET:fruit \"@streq MQ==\" \"id:12,phase:1,deny,status:411,t:base64Encode,t:lowercase\"\n",
+        ))
+        .unwrap();
+    let mut tx = final_only.transaction(Request::with_uri(b"GET", b"/?fruit=pear"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
+fn named_argument_count_multi_match_retains_original_and_checks_repeated_rounds_once() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &ARGS_POST:fruit \"@streq 2\" \"id:10,phase:2,pass,multiMatch,t:lowercase,t:lowercase,t:none,t:lowercase,setvar:TX.round=+1\"\n",
+            "SecRule TX:round \"@streq 1\" \"id:11,phase:2,pass,log,msg:'plum',logdata:'%{TX:round}'\"\n",
+            "SecRule &ARGS_POST:fruit \"@contains 2\" \"id:12,phase:2,pass,log,msg:'apple',logdata:'pear',multiMatch,t:hexEncode,t:hexEncode,setvar:TX.repeat=+1\"\n",
+            "SecRule TX:repeat \"@streq 3\" \"id:13,phase:2,deny,status:412\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/")
+            .with_headers(&[modsec::Header {
+                name: b"Content-Type",
+                value: b"application/x-www-form-urlencoded",
+            }])
+            .with_request_body(b"fruit=pear&fruit=green"),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.process_request_body().unwrap(),
+        Outcome::Deny {
+            status: 412,
+            rule_id: 13
+        }
+    );
+    assert_eq!(tx.tx_get("TX.round").unwrap(), Some(&b"1"[..]));
+    assert_eq!(tx.tx_get("TX.repeat").unwrap(), Some(&b"3"[..]));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|message| message.rule_id == 12)
+            .map(|message| (message.message.as_deref(), message.logdata.as_deref()))
+            .collect::<Vec<_>>(),
+        vec![(Some("apple"), Some("pear")); 3]
+    );
+}
+
+#[test]
+fn multi_match_still_rejects_ip_conditions() {
+    let error = Engine.load("SecRuleEngine On\nSecRule IP:address \"@streq fruit\" \"id:7,phase:1,pass,multiMatch,t:lowercase\"\n")
+        .expect_err("unsupported IP multiMatch must fail loading");
+    assert!(
+        error
+            .to_string()
+            .contains("request-variable and scalar TX conditions")
+    );
+}
+
+#[test]
+fn ordinary_query_success_rounds_replay_capture_actions_and_retained_records() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:fruit \"@rx ^(Pear|pear)$\" \"id:13,phase:1,pass,log,multiMatch,capture,t:none,t:lowercase,msg:fruit,logdata:'n=%{TX.n};capture=%{TX.1}',setvar:TX.n=+1\"\n",
+        "SecRule TX:n \"@streq 2\" \"id:14,phase:1,pass,nolog,setvar:TX.witness=%{TX.1}\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=Pear"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(tx.tx_get("TX.witness").unwrap(), Some(b"pear".as_slice()));
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|m| m.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("n=1;capture=Pear"), Some("n=2;capture=pear")]
+    );
+}
+
+#[test]
+fn ordinary_query_multi_match_preserves_success_multiplicity_and_controls() {
+    let make_rules = |multi_match: &str, transforms: &str| {
+        Engine.load(&format!(
+            "SecRuleEngine On\nSecRule ARGS_GET:fruit \"@rx ^pear$\" \"id:15,phase:1,pass,log,msg:hit,logdata:%{{TX.n}},{transforms},{multi_match},setvar:TX.n=+1\"\n"
+        )).unwrap()
+    };
+    for (transforms, mm, expected_n, logs) in [
+        (
+            "t:lowercase,t:lowercase",
+            "multiMatch",
+            Some(b"1".as_slice()),
+            1,
+        ),
+        (
+            "t:lowercase,t:uppercase",
+            "multiMatch",
+            Some(b"1".as_slice()),
+            1,
+        ),
+        ("t:lowercase", "pass", Some(b"1".as_slice()), 1),
+    ] {
+        let rules = make_rules(mm, transforms);
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("TX.n").unwrap(), expected_n);
+        assert_eq!(
+            tx.messages().iter().filter(|m| m.rule_id == 15).count(),
+            logs
+        );
+    }
+    let repeated_rules = make_rules("multiMatch", "t:lowercase");
+    let mut repeated =
+        repeated_rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear&fruit=pear"));
+    assert_eq!(
+        repeated.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(repeated.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(
+        repeated
+            .messages()
+            .iter()
+            .filter(|m| m.rule_id == 15)
+            .count(),
+        2
+    );
+
+    let rules = make_rules("multiMatch", "t:none,t:uppercase");
+    let mut miss = rules.transaction(Request::with_uri(b"GET", b"/?fruit=Pear"));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(miss.tx_get("TX.n").unwrap(), None);
+    assert!(miss.messages().is_empty());
+}
+
+#[test]
+fn named_query_multi_match_orders_physical_occurrences_before_transform_rounds() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:harvest \"@rx ^(Lime|lime|Guava|guava)$\" \"id:29,phase:1,pass,log,multiMatch,capture,t:none,t:lowercase,msg:fruit,logdata:'%{TX.1}',setvar:TX.pair=%{TX.pair}/%{TX.1}\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?harvest=Guava&harvest=Lime"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|message| message.rule_id == 29)
+            .map(|message| message.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("Lime"), Some("lime"), Some("Guava"), Some("guava")]
+    );
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"guava".as_slice()));
+    assert_eq!(
+        tx.tx_get("TX.pair").unwrap(),
+        Some(b"/Lime/lime/Guava/guava".as_slice())
+    );
+}
+
+#[test]
+fn mixed_query_method_multi_match_replays_successful_rounds() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:harvest|REQUEST_METHOD \"@rx ^(Guava|guava)$\" \"id:18,phase:1,pass,log,multiMatch,capture,t:none,t:lowercase,msg:fruit,logdata:'n=%{TX.n};capture=%{TX.1}',setvar:TX.n=+1\"\n",
+        "SecRule TX:n \"@streq 2\" \"id:19,phase:1,pass,nolog,setvar:TX.witness=%{TX.1}\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?harvest=Guava"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"guava".as_slice()));
+    assert_eq!(tx.tx_get("TX.witness").unwrap(), Some(b"guava".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|m| m.rule_id == 18)
+            .map(|m| m.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("n=1;capture=Guava"), Some("n=2;capture=guava")]
+    );
+}
+
+#[test]
+fn scalar_method_multi_match_replays_distinct_successful_transformations() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@rx ^(GET|get)$\" \"id:20,phase:1,pass,log,multiMatch,capture,t:lowercase,t:uppercase,msg:method,logdata:'n=%{TX.n};capture=%{TX.1}',setvar:TX.n=+1\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"get".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|m| m.rule_id == 20)
+            .map(|m| m.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("n=1;capture=GET"), Some("n=2;capture=get")]
+    );
+}
+
+#[test]
+fn scalar_method_identity_multi_match_does_not_duplicate_success_effects() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@rx ^(GET)$\" \"id:21,phase:1,pass,log,multiMatch,capture,t:none,t:lowercase,msg:method,logdata:'n=%{TX.n};capture=%{TX.1}',setvar:TX.n=+1\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"1".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|m| m.rule_id == 21)
+            .map(|m| m.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("n=1;capture=GET")]
+    );
+}

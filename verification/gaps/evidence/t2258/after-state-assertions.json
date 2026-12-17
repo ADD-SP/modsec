@@ -1,0 +1,62 @@
+[
+  {
+    "config": "mq-c0-p1",
+    "later_state_witnesses_equal": true,
+    "single_message_multiplicity_equal": true
+  },
+  {
+    "config": "mq-c0-p2",
+    "later_state_witnesses_equal": true,
+    "single_message_multiplicity_equal": true
+  },
+  {
+    "config": "mq-c0-p3",
+    "later_state_witnesses_equal": true,
+    "single_message_multiplicity_equal": true
+  },
+  {
+    "config": "mq-c1-p1",
+    "later_state_witnesses_equal": true,
+    "single_message_multiplicity_equal": true
+  },
+  {
+    "config": "mq-c1-p2",
+    "later_state_witnesses_equal": true,
+    "single_message_multiplicity_equal": true
+  },
+  {
+    "config": "mq-c1-p3",
+    "later_state_witnesses_equal": true,
+    "single_message_multiplicity_equal": true
+  },
+  {
+    "config": "qm-c0-p1",
+    "later_state_witnesses_equal": true,
+    "single_message_multiplicity_equal": true
+  },
+  {
+    "config": "qm-c0-p2",
+    "later_state_witnesses_equal": true,
+    "single_message_multiplicity_equal": true
+  },
+  {
+    "config": "qm-c0-p3",
+    "later_state_witnesses_equal": true,
+    "single_message_multiplicity_equal": true
+  },
+  {
+    "config": "qm-c1-p1",
+    "later_state_witnesses_equal": true,
+    "single_message_multiplicity_equal": true
+  },
+  {
+    "config": "qm-c1-p2",
+    "later_state_witnesses_equal": true,
+    "single_message_multiplicity_equal": true
+  },
+  {
+    "config": "qm-c1-p3",
+    "later_state_witnesses_equal": true,
+    "single_message_multiplicity_equal": true
+  }
+]

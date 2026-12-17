@@ -1,0 +1,1706 @@
+{
+  "literal-control": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "literal-apricot",
+            "logdata": "literal-nectarine"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "literal-apricot",
+            "logdata": "literal-nectarine"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "literal-apricot",
+            "logdata": "literal-nectarine"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "public-reconstructed-msg": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "label=apricot",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "label=apricot",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "label=apricot",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "public-reconstructed-logdata": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "label",
+            "logdata": "apricot"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "label",
+            "logdata": "apricot"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "label",
+            "logdata": "apricot"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "altered-member": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "flavor=quince",
+            "logdata": "quince"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "flavor=quince",
+            "logdata": "quince"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "flavor=quince",
+            "logdata": "quince"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "bound-absent": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882012,
+            "msg": "absent-confirmed",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "absent=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882012,
+            "msg": "absent-confirmed",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "absent=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882012,
+            "msg": "absent-confirmed",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "absent=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "bound-empty": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882012,
+            "msg": "present",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "empty=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882012,
+            "msg": "present",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "empty=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882012,
+            "msg": "present",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "empty=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "wrong-key": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "wrong=",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882007,
+            "msg": "back=apricot",
+            "logdata": "apricot"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "wrong=",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882007,
+            "msg": "back=apricot",
+            "logdata": "apricot"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "wrong=",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882007,
+            "msg": "back=apricot",
+            "logdata": "apricot"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "empty-rule-key": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "empty-key=apricot",
+            "logdata": "apricot"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "empty-key=apricot",
+            "logdata": "apricot"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882010,
+            "msg": "positive",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "empty-key=apricot",
+            "logdata": "apricot"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "unbound-read": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "unbound=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "unbound=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "unbound=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "same-rule-write": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "same=plum",
+            "logdata": "plum"
+          },
+          {
+            "stage": 1,
+            "id": 882006,
+            "msg": "later=plum",
+            "logdata": "plum"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "same=plum",
+            "logdata": "plum"
+          },
+          {
+            "stage": 1,
+            "id": 882006,
+            "msg": "later=plum",
+            "logdata": "plum"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "same=plum",
+            "logdata": "plum"
+          },
+          {
+            "stage": 1,
+            "id": 882006,
+            "msg": "later=plum",
+            "logdata": "plum"
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "empty-operator-boundary": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882012,
+            "msg": "present",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "empty=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882012,
+            "msg": "present",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "empty=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "continue",
+          "2": "continue",
+          "3": "continue",
+          "4": "continue",
+          "5": "continue"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882012,
+            "msg": "present",
+            "logdata": ""
+          },
+          {
+            "stage": 1,
+            "id": 882004,
+            "msg": "empty=",
+            "logdata": ""
+          },
+          {
+            "stage": 2,
+            "id": 882020,
+            "msg": "phase2",
+            "logdata": ""
+          },
+          {
+            "stage": 3,
+            "id": 882030,
+            "msg": "phase3",
+            "logdata": ""
+          },
+          {
+            "stage": 5,
+            "id": 882050,
+            "msg": "logging",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  },
+  "empty-rule-key-setrsc-boundary": {
+    "load": [
+      "ok"
+    ],
+    "tx": {
+      "writer": {
+        "returns": {
+          "0": "continue",
+          "1": "Err(State(InvalidCollectionKey))",
+          "2": "Err(State(PreviousExecutionFailed))",
+          "3": "Err(State(PreviousExecutionFailed))",
+          "4": "Err(State(PreviousExecutionFailed))",
+          "5": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          }
+        ]
+      },
+      "reader": {
+        "returns": {
+          "0": "continue",
+          "1": "Err(State(InvalidCollectionKey))",
+          "2": "Err(State(PreviousExecutionFailed))",
+          "3": "Err(State(PreviousExecutionFailed))",
+          "4": "Err(State(PreviousExecutionFailed))",
+          "5": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          }
+        ]
+      },
+      "fresh": {
+        "returns": {
+          "0": "continue",
+          "1": "Err(State(InvalidCollectionKey))",
+          "2": "Err(State(PreviousExecutionFailed))",
+          "3": "Err(State(PreviousExecutionFailed))",
+          "4": "Err(State(PreviousExecutionFailed))",
+          "5": "Err(State(PreviousExecutionFailed))"
+        },
+        "messages": [
+          {
+            "stage": 1,
+            "id": 882001,
+            "msg": "method-get",
+            "logdata": ""
+          }
+        ]
+      }
+    }
+  }
+}

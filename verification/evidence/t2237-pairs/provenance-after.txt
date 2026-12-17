@@ -1,0 +1,37 @@
+e977a67e6509c394b0f371a4921a233e20d22f66
+ece436b9c037d3ce8ba95166a6c85b29d5e71883
+7d86a62ff85ae688d389ff7f2fa8720cda1e6959
+Accept plain message selectors in target updates
+
+Tracked product diff (empty expected):
+
+Restored fixture hashes:
+fixtures/altered_digit.conf: OK
+fixtures/altered_dot.conf: OK
+fixtures/bad_target.conf: OK
+fixtures/bare_target.conf: OK
+fixtures/case_key.conf: OK
+fixtures/double.conf: OK
+fixtures/empty_key.conf: OK
+fixtures/exact_public.conf: OK
+fixtures/extra_word.conf: OK
+fixtures/id_control.conf: OK
+fixtures/lower_directive.conf: OK
+fixtures/missing_both.conf: OK
+fixtures/missing_key.conf: OK
+fixtures/missing_target.conf: OK
+fixtures/no_update.conf: OK
+fixtures/quoted_space.conf: OK
+fixtures/single.conf: OK
+fixtures/tabs.conf: OK
+fixtures/tag_control.conf: OK
+fixtures/tag_quoted_control.conf: OK
+fixtures/unclosed_key.conf: OK
+fixtures/unmatched_key.conf: OK
+fixtures/upper_directive.conf: OK
+inputs.tsv: OK
+
+AFTER allowlisted versions:
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Linux 6.8.0-155-generic x86_64 GNU/Linux

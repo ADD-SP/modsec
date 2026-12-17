@@ -1,0 +1,1 @@
+LOAD	ERR	Rules error. File: /tmp/t2259-restored/evidence/fixtures/upper-single.conf. Line: 6. Column: 49. Expecting a variable, got:  :  'ARGS_GET:tray'

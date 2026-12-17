@@ -1,0 +1,14 @@
+{
+  "comment": 7800172837,
+  "pr": 1078,
+  "fenced_sha256": "2dbfecec4e7b1ec584c8eb7220a2452d178bc6c0df3ac6c5638b9307108e2b4f",
+  "inline_exact": [
+    "SecRuleUpdateTargetByMsg KiWi ARGS_GET:basket",
+    "secruleupdatetargetbymsg KiWi \"ARGS_GET:basket\""
+  ],
+  "exact_uris": [
+    "/grove?seed=fig&basket=kumquat",
+    "/grove?seed=fig&basket=melon"
+  ],
+  "limitations": "Full original rules/clients/transactions not published in comment. Reconstructed missing witness labels, rule order, trace storage and unspecified negative URI values. Published explicit directive bytes, operator kumquat, IDs 82400-82406 and documented positive/negative/control observations retained. No historical full-file hash or inode continuity claim."
+}

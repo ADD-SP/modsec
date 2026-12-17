@@ -1,0 +1,914 @@
+{
+  "matrix": {
+    "before": [
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225009,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225033,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:RamBuTan=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225081,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225105,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:RamBuTan=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225021,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225165,
+        "message": "fruit",
+        "logdata": "ARGS_POST_NAMES:RAMBUTAN=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225013,
+        "message": "fruit",
+        "logdata": "TX:k225009n=ARGS_NAMES:rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225025,
+        "message": "fruit",
+        "logdata": "TX:k225021n=ARGS_NAMES:rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225085,
+        "message": "fruit",
+        "logdata": "TX:k225081n=ARGS_GET_NAMES:rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225168,
+        "message": "fruit",
+        "logdata": "TX:k225165n=ARGS_POST_NAMES:RAMBUTAN"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225009,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225033,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:RamBuTan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225081,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:RAMBUTAN=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225105,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:RamBuTan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225021,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225165,
+        "message": "fruit",
+        "logdata": "ARGS_POST_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225013,
+        "message": "fruit",
+        "logdata": "TX:k225009n=ARGS_NAMES:rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225025,
+        "message": "fruit",
+        "logdata": "TX:k225021n=ARGS_NAMES:rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225084,
+        "message": "fruit",
+        "logdata": "TX:k225081n=ARGS_GET_NAMES:RAMBUTAN"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225169,
+        "message": "fruit",
+        "logdata": "TX:k225165n=ARGS_POST_NAMES:rambutan"
+      }
+    ],
+    "native": [
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225009,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225033,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:RAMBUTAN=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225081,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225105,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:RAMBUTAN=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225021,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:RAMBUTAN=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225165,
+        "message": "fruit",
+        "logdata": "ARGS_POST_NAMES:RAMBUTAN=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225013,
+        "message": "fruit",
+        "logdata": "TX:k225009n=ARGS_NAMES:rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225024,
+        "message": "fruit",
+        "logdata": "TX:k225021n=ARGS_NAMES:RAMBUTAN"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225036,
+        "message": "fruit",
+        "logdata": "TX:k225033n=ARGS_NAMES:RAMBUTAN"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225085,
+        "message": "fruit",
+        "logdata": "TX:k225081n=ARGS_GET_NAMES:rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225108,
+        "message": "fruit",
+        "logdata": "TX:k225105n=ARGS_GET_NAMES:RAMBUTAN"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225168,
+        "message": "fruit",
+        "logdata": "TX:k225165n=ARGS_POST_NAMES:RAMBUTAN"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225009,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:RAMBUTAN=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225033,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225081,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:RAMBUTAN=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225105,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225021,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225165,
+        "message": "fruit",
+        "logdata": "ARGS_POST_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225012,
+        "message": "fruit",
+        "logdata": "TX:k225009n=ARGS_NAMES:RAMBUTAN"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225025,
+        "message": "fruit",
+        "logdata": "TX:k225021n=ARGS_NAMES:rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225037,
+        "message": "fruit",
+        "logdata": "TX:k225033n=ARGS_NAMES:rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225084,
+        "message": "fruit",
+        "logdata": "TX:k225081n=ARGS_GET_NAMES:RAMBUTAN"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225109,
+        "message": "fruit",
+        "logdata": "TX:k225105n=ARGS_GET_NAMES:rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225169,
+        "message": "fruit",
+        "logdata": "TX:k225165n=ARGS_POST_NAMES:rambutan"
+      }
+    ],
+    "after": [
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225009,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225033,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:RamBuTan=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225081,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225105,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:RamBuTan=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225021,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:RAMBUTAN=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225165,
+        "message": "fruit",
+        "logdata": "ARGS_POST_NAMES:RAMBUTAN=rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225013,
+        "message": "fruit",
+        "logdata": "TX:k225009n=ARGS_NAMES:rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225024,
+        "message": "fruit",
+        "logdata": "TX:k225021n=ARGS_NAMES:RAMBUTAN"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225085,
+        "message": "fruit",
+        "logdata": "TX:k225081n=ARGS_GET_NAMES:rambutan"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 225168,
+        "message": "fruit",
+        "logdata": "TX:k225165n=ARGS_POST_NAMES:RAMBUTAN"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225009,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:RAMBUTAN=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225033,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:RamBuTan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225081,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:RAMBUTAN=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225105,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:RamBuTan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225021,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225165,
+        "message": "fruit",
+        "logdata": "ARGS_POST_NAMES:rambutan=rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225012,
+        "message": "fruit",
+        "logdata": "TX:k225009n=ARGS_NAMES:RAMBUTAN"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225025,
+        "message": "fruit",
+        "logdata": "TX:k225021n=ARGS_NAMES:rambutan"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225084,
+        "message": "fruit",
+        "logdata": "TX:k225081n=ARGS_GET_NAMES:RAMBUTAN"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 225169,
+        "message": "fruit",
+        "logdata": "TX:k225165n=ARGS_POST_NAMES:rambutan"
+      }
+    ]
+  },
+  "altered": {
+    "before": [
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226009,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226033,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:LyChEe=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226081,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226105,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:LyChEe=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226021,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226165,
+        "message": "fruit",
+        "logdata": "ARGS_POST_NAMES:LYCHEE=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226013,
+        "message": "fruit",
+        "logdata": "TX:k226009n=ARGS_NAMES:lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226025,
+        "message": "fruit",
+        "logdata": "TX:k226021n=ARGS_NAMES:lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226085,
+        "message": "fruit",
+        "logdata": "TX:k226081n=ARGS_GET_NAMES:lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226168,
+        "message": "fruit",
+        "logdata": "TX:k226165n=ARGS_POST_NAMES:LYCHEE"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226009,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226033,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:LyChEe=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226081,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:LYCHEE=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226105,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:LyChEe=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226021,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226165,
+        "message": "fruit",
+        "logdata": "ARGS_POST_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226013,
+        "message": "fruit",
+        "logdata": "TX:k226009n=ARGS_NAMES:lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226025,
+        "message": "fruit",
+        "logdata": "TX:k226021n=ARGS_NAMES:lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226084,
+        "message": "fruit",
+        "logdata": "TX:k226081n=ARGS_GET_NAMES:LYCHEE"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226169,
+        "message": "fruit",
+        "logdata": "TX:k226165n=ARGS_POST_NAMES:lychee"
+      }
+    ],
+    "native": [
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226009,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226033,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:LYCHEE=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226081,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226105,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:LYCHEE=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226021,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:LYCHEE=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226165,
+        "message": "fruit",
+        "logdata": "ARGS_POST_NAMES:LYCHEE=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226013,
+        "message": "fruit",
+        "logdata": "TX:k226009n=ARGS_NAMES:lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226024,
+        "message": "fruit",
+        "logdata": "TX:k226021n=ARGS_NAMES:LYCHEE"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226036,
+        "message": "fruit",
+        "logdata": "TX:k226033n=ARGS_NAMES:LYCHEE"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226085,
+        "message": "fruit",
+        "logdata": "TX:k226081n=ARGS_GET_NAMES:lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226108,
+        "message": "fruit",
+        "logdata": "TX:k226105n=ARGS_GET_NAMES:LYCHEE"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226168,
+        "message": "fruit",
+        "logdata": "TX:k226165n=ARGS_POST_NAMES:LYCHEE"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226009,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:LYCHEE=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226033,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226081,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:LYCHEE=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226105,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226021,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226165,
+        "message": "fruit",
+        "logdata": "ARGS_POST_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226012,
+        "message": "fruit",
+        "logdata": "TX:k226009n=ARGS_NAMES:LYCHEE"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226025,
+        "message": "fruit",
+        "logdata": "TX:k226021n=ARGS_NAMES:lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226037,
+        "message": "fruit",
+        "logdata": "TX:k226033n=ARGS_NAMES:lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226084,
+        "message": "fruit",
+        "logdata": "TX:k226081n=ARGS_GET_NAMES:LYCHEE"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226109,
+        "message": "fruit",
+        "logdata": "TX:k226105n=ARGS_GET_NAMES:lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226169,
+        "message": "fruit",
+        "logdata": "TX:k226165n=ARGS_POST_NAMES:lychee"
+      }
+    ],
+    "after": [
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226009,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226033,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:LyChEe=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226081,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226105,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:LyChEe=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226021,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:LYCHEE=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226165,
+        "message": "fruit",
+        "logdata": "ARGS_POST_NAMES:LYCHEE=lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226013,
+        "message": "fruit",
+        "logdata": "TX:k226009n=ARGS_NAMES:lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226024,
+        "message": "fruit",
+        "logdata": "TX:k226021n=ARGS_NAMES:LYCHEE"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226085,
+        "message": "fruit",
+        "logdata": "TX:k226081n=ARGS_GET_NAMES:lychee"
+      },
+      {
+        "tx": "upper-mixed-lower",
+        "snapshot": "final",
+        "rule": 226168,
+        "message": "fruit",
+        "logdata": "TX:k226165n=ARGS_POST_NAMES:LYCHEE"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226009,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:LYCHEE=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226033,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:LyChEe=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226081,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:LYCHEE=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226105,
+        "message": "fruit",
+        "logdata": "ARGS_GET_NAMES:LyChEe=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226021,
+        "message": "fruit",
+        "logdata": "ARGS_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226165,
+        "message": "fruit",
+        "logdata": "ARGS_POST_NAMES:lychee=lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226012,
+        "message": "fruit",
+        "logdata": "TX:k226009n=ARGS_NAMES:LYCHEE"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226025,
+        "message": "fruit",
+        "logdata": "TX:k226021n=ARGS_NAMES:lychee"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226084,
+        "message": "fruit",
+        "logdata": "TX:k226081n=ARGS_GET_NAMES:LYCHEE"
+      },
+      {
+        "tx": "lower-mixed-upper",
+        "snapshot": "final",
+        "rule": 226169,
+        "message": "fruit",
+        "logdata": "TX:k226165n=ARGS_POST_NAMES:lychee"
+      }
+    ]
+  }
+}

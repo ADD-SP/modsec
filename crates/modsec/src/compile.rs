@@ -710,6 +710,7 @@ pub(super) fn compile(
                     transformations: Vec::new(),
                     multi_match: false,
                     log: false,
+                    delivery_log: false,
                     message: None,
                     action_update_message: None,
                     logdata: None,
@@ -1182,6 +1183,7 @@ pub(super) fn compile(
                 let mut phase = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
+                let mut delivery_log_override = None;
                 // Keep the explicitly requested audit policy as message
                 // metadata; audit actions also change message retention below.
                 let mut audit_logging = None;
@@ -1234,18 +1236,21 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "log takes no argument"));
                         }
                         log = true;
+                        delivery_log_override = Some(true);
                         explicit_log = true;
                     } else if action.eq_ignore_ascii_case("nolog") {
                         if raw_argument.is_some() {
                             return Err(LoadError::new(line, "nolog takes no argument"));
                         }
                         log = false;
+                        delivery_log_override = Some(false);
                         explicit_log = true;
                     } else if action == "auditlog" {
                         if entry.argument.is_some() {
                             return Err(LoadError::new(line, "auditlog takes no argument"));
                         }
                         log = true;
+                        delivery_log_override = Some(true);
                         explicit_log = true;
                         audit_logging = Some(true);
                     } else if action == "noauditlog" {
@@ -1253,6 +1258,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "noauditlog takes no argument"));
                         }
                         log = false;
+                        delivery_log_override = Some(false);
                         explicit_log = true;
                         audit_logging = Some(false);
                     } else if action.eq_ignore_ascii_case("msg") {
@@ -1609,6 +1615,7 @@ pub(super) fn compile(
                     transformations: Vec::new(),
                     multi_match: false,
                     log,
+                    delivery_log: delivery_log_override.unwrap_or(log),
                     message,
                     action_update_message: None,
                     logdata,
@@ -2009,6 +2016,7 @@ pub(super) fn compile(
                 let mut redirect_path: Option<String> = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
+                let mut delivery_log_override = None;
                 let mut chain = false;
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut revision, mut severity) =
@@ -2109,22 +2117,26 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "log takes no argument"));
                         }
                         log = true;
+                        delivery_log_override = Some(true);
                         explicit_log = true;
                     } else if action.eq_ignore_ascii_case("nolog") {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "nolog takes no argument"));
                         }
                         log = false;
+                        delivery_log_override = Some(false);
                         explicit_log = true;
                     } else if action == "auditlog" {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "auditlog takes no argument"));
                         }
+                        delivery_log_override = Some(true);
                         audit_logging = Some(true);
                     } else if action == "noauditlog" {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "noauditlog takes no argument"));
                         }
+                        delivery_log_override = Some(false);
                         audit_logging = Some(false);
                     } else if action.eq_ignore_ascii_case("msg") {
                         if value == Some("") {
@@ -2657,6 +2669,7 @@ pub(super) fn compile(
                         .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
                     RuleCondition::TxValue {
                         name: name.to_owned(),
+                        updated_targets: Vec::new(),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
@@ -3146,6 +3159,8 @@ pub(super) fn compile(
                     phase,
                     transformations,
                     multi_match,
+                    delivery_log: delivery_log_override
+                        .unwrap_or_else(|| effective_log_default.map_or(log, |d| d.0.log)),
                     log: if explicit_log {
                         log
                     } else if audit_logging.is_some() {
@@ -3202,6 +3217,7 @@ pub(super) fn compile(
                 .and_then(Option::as_ref)
         {
             rules[index].log = default.log;
+            rules[index].delivery_log = default.log;
         }
     }
     let mut transforms_by_id = std::collections::HashMap::new();
@@ -3229,6 +3245,7 @@ pub(super) fn compile(
                 && let Some(log) = log
             {
                 rule.log = log;
+                rule.delivery_log = log;
             }
             if let Some(severity) = severity.as_ref() {
                 rule.severity_updates.push(severity.clone());
@@ -3317,6 +3334,7 @@ pub(super) fn compile(
                 {
                     starter.chain = false;
                     starter.log = false;
+                    starter.delivery_log = false;
                     starter.message = None;
                     starter.logdata = None;
                     grouped.push((starter, starter_line));
@@ -3457,14 +3475,27 @@ pub(super) fn compile(
                 "only one positive named argument or REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg",
             ));
         }
+        // ModSecurity stores a ByMsg argument target with a canonical family
+        // name and a lowercase selector. Keep this normalization local to
+        // this directive; ordinary rule and ByTag target spelling is separate.
         let addition = format!(
             "{}:{}",
-            parsed[0].variable,
-            parsed[0].selector.unwrap_or("")
+            parsed[0].variable.to_ascii_uppercase(),
+            parsed[0]
+                .selector
+                .unwrap_or("")
+                .trim_matches(['\'', '"'])
+                .to_ascii_lowercase()
         );
         for rule in &mut grouped {
             if rule.message.as_deref() != Some(message.as_str()) {
                 continue;
+            }
+            if matches!(rule.condition, RuleCondition::TxValue { .. }) && rule.multi_match {
+                return Err(LoadError::unsupported(
+                    line,
+                    "multiMatch with scalar TX target updates is unsupported",
+                ));
             }
             match &mut rule.condition {
                 RuleCondition::RequestVariables {
@@ -3473,9 +3504,50 @@ pub(super) fn compile(
                     compiled_targets,
                     ..
                 } => {
+                    if let Some(compiled) = compiled_targets {
+                        let position = selectors.len();
+                        compiled
+                            .append_positioned(&addition, &[position])
+                            .map_err(|error| LoadError::new(line, error.to_string()))?;
+                    }
                     updated_target_indices.push(selectors.len());
                     selectors.push(addition.clone());
-                    *compiled_targets = None;
+                }
+                RuleCondition::TxValue {
+                    updated_targets,
+                    operator,
+                    negated,
+                    ..
+                } => {
+                    if parsed.len() != 1
+                        || parsed[0].excluded
+                        || parsed[0].selector.is_none()
+                        || parsed[0].selector.is_some_and(|selector| {
+                            selector.starts_with('/') && selector.ends_with('/')
+                        })
+                        || !matches!(
+                            parsed[0].variable.to_ascii_uppercase().as_str(),
+                            "ARGS" | "ARGS_GET" | "ARGS_POST"
+                        )
+                    {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "scalar TX message updates support one positive named argument selector",
+                        ));
+                    }
+                    if *negated || matches!(operator, MethodOperator::Regex { negated: true, .. }) {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "negated scalar TX target updates are unsupported",
+                        ));
+                    }
+                    if !matches!(operator, MethodOperator::String(_)) {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "scalar TX message target updates currently support string operators only",
+                        ));
+                    }
+                    updated_targets.push(addition.clone());
                 }
                 _ => {
                     return Err(LoadError::unsupported(

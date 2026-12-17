@@ -1,0 +1,8 @@
+cases/altered.conf: OK
+cases/computed-empty.conf: OK
+cases/minimal-bound.conf: OK
+cases/minimal-unbound.conf: OK
+cases/missing-tx.conf: OK
+cases/selection.conf: OK
+cases/sequence.conf: OK
+inputs.tsv: OK

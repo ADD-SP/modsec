@@ -791,6 +791,54 @@ fn readback_keeps_explicit_query_source_precedence_after_phase_one() {
 }
 
 #[test]
+fn aggregate_readback_composes_explicit_query_and_empty_form_once() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let query = [
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+        Argument {
+            name: b"berry",
+            value: b"lime",
+        },
+    ];
+    let form: [Argument; 0] = [];
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/x?ignored=uri")
+            .with_headers(&headers)
+            .with_argument_sources(Some(&query), Some(&form)),
+    );
+    let read = |tx: &mut modsec::Transaction<'_, '_>| {
+        tx.readback(b"ARGS")
+            .unwrap()
+            .unwrap()
+            .iter()
+            .map(|v| (v.key.unwrap().to_vec(), v.bytes.to_vec()))
+            .collect::<Vec<_>>()
+    };
+    let expected = [
+        (b"fruit".to_vec(), b"pear".to_vec()),
+        (b"berry".to_vec(), b"lime".to_vec()),
+    ];
+    assert_eq!(read(&mut tx), expected);
+    assert_eq!(read(&mut tx), expected);
+    assert_eq!(
+        tx.readback(b"ARGS_NAMES")
+            .unwrap()
+            .unwrap()
+            .iter()
+            .map(|v| v.bytes.to_vec())
+            .collect::<Vec<_>>(),
+        [b"fruit".to_vec(), b"berry".to_vec()]
+    );
+}
+
+#[test]
 fn whole_tx_readback_projects_all_assigned_labels_as_normalized_keyed_bytes() {
     let rules = Engine.load("SecRuleEngine On\nSecAction \"id:181801,phase:1,pass,nolog,setvar:TX.Fruit=apple\"\nSecAction \"id:181802,phase:2,pass,nolog,setvar:TX.fruit=pear\"\n").unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
@@ -827,4 +875,78 @@ fn whole_tx_readback_projects_all_assigned_labels_as_normalized_keyed_bytes() {
     );
     let fresh = rules.transaction(Request::new("GET"));
     assert_eq!(fresh.readback(b"TX").unwrap(), Some(vec![]));
+}
+
+#[test]
+fn named_form_candidate_capture_drives_ordered_tx_effects_once_per_match() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule ARGS_POST:fruit \"@rx ^(.*)$\" \"id:224501,phase:2,pass,log,capture,setvar:TX.last=%{TX.1},setvar:TX.count=+1\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=GUAVA&fruit=APRICOT"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.tx_get("TX.count").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.last").unwrap(), Some(b"GUAVA".as_slice()));
+    assert_eq!(tx.messages().len(), 1);
+
+    let mut absent = rules.transaction(Request::new("POST"));
+    absent.process_request_headers().unwrap();
+    absent.process_request_body().unwrap();
+    assert_eq!(absent.tx_get("TX.count").unwrap(), None);
+    assert!(absent.messages().is_empty());
+}
+
+#[test]
+fn named_form_capture_replays_each_success_across_empty_member_before_count() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRequestBodyAccess On\nSecAction \"id:224510,phase:2,pass,nolog,setvar:TX.labels=seed\"\nSecRule ARGS_POST:crate_red \"@rx ^(APRICOT|GUAVA)$\" \"id:224511,phase:2,pass,log,capture,msg:'exact-capture',setvar:TX.labels=%{TX.labels}-%{TX.1}\"\nSecRule &ARGS_POST:/^crate_/ \"@eq 3\" \"id:224512,phase:2,pass,log,msg:'count-after-capture',setvar:TX.count=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}\"\nSecRule TX:labels \"@rx .+\" \"id:224513,phase:5,pass,log,msg:'later-witness',setvar:TX.later=%{TX.labels}|%{TX.0}|%{TX.1}|%{TX.count}|%{TX.name}\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"crate_red=APRICOT&crate_red=&crate_red=GUAVA"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(
+        tx.tx_get("TX.labels").unwrap(),
+        Some(b"seed-GUAVA-APRICOT".as_slice())
+    );
+    assert_eq!(tx.tx_get("TX.count").unwrap(), Some(b"3".as_slice()));
+    assert_eq!(
+        tx.tx_get("TX.name").unwrap(),
+        Some(b"ARGS_POST:regex(^crate_)".as_slice())
+    );
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.tx_get("TX.later").unwrap(),
+        Some(b"seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)".as_slice())
+    );
+    assert_eq!(tx.messages().len(), 3);
+
+    let mut absent = rules.transaction(Request::new("POST"));
+    absent.process_request_headers().unwrap();
+    absent.process_request_body().unwrap();
+    assert_eq!(
+        absent.tx_get("TX.labels").unwrap(),
+        Some(b"seed".as_slice())
+    );
+    assert_eq!(absent.tx_get("TX.count").unwrap(), None);
+    assert!(absent.messages().is_empty());
 }

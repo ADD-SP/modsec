@@ -1,0 +1,23 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.95s
+     Running `target/debug/examples/scalar_target_measure verification/gaps/T2224-scalar-target-update`
+LOAD	rules.conf	accepted
+CASE	original-only	URI=/?seed=pear	headers=Continue	body=Continue	count=1
+MESSAGE	original-only	id=31982	msg=Some("fruit label")	data=Some([84, 88, 58, 102, 114, 117, 105, 116, 61, 112, 101, 97, 114, 124, 84, 88, 58, 102, 114, 117, 105, 116, 61, 112, 101, 97, 114])	tags=Some([[102, 114, 117, 105, 116, 45, 116, 97, 103]])	ver=Some("fruit-v1")	rev=Some("7")
+CASE	added-only	URI=/?seed=plum&added=pear	headers=Continue	body=Continue	count=1
+MESSAGE	added-only	id=31982	msg=Some("fruit label")	data=Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 112, 101, 97, 114, 124, 65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 112, 101, 97, 114])	tags=Some([[102, 114, 117, 105, 116, 45, 116, 97, 103]])	ver=Some("fruit-v1")	rev=Some("7")
+CASE	both	URI=/?seed=pear&added=pear	headers=Continue	body=Continue	count=1
+MESSAGE	both	id=31982	msg=Some("fruit label")	data=Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 112, 101, 97, 114, 124, 65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 112, 101, 97, 114])	tags=Some([[102, 114, 117, 105, 116, 45, 116, 97, 103]])	ver=Some("fruit-v1")	rev=Some("7")
+CASE	neither	URI=/?seed=plum&added=plum	headers=Continue	body=Continue	count=0
+CASE	multiple-added	URI=/?seed=plum&added=plum&added=pear&added=pear	headers=Continue	body=Continue	count=1
+MESSAGE	multiple-added	id=31982	msg=Some("fruit label")	data=Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 112, 101, 97, 114, 124, 65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 61, 112, 101, 97, 114])	tags=Some([[102, 114, 117, 105, 116, 45, 116, 97, 103]])	ver=Some("fruit-v1")	rev=Some("7")
+CASE	absent-added	URI=/?seed=pear	headers=Continue	body=Continue	count=1
+MESSAGE	absent-added	id=31982	msg=Some("fruit label")	data=Some([84, 88, 58, 102, 114, 117, 105, 116, 61, 112, 101, 97, 114, 124, 84, 88, 58, 102, 114, 117, 105, 116, 61, 112, 101, 97, 114])	tags=Some([[102, 114, 117, 105, 116, 45, 116, 97, 103]])	ver=Some("fruit-v1")	rev=Some("7")
+LOAD	multimatch.conf	accepted
+CASE	scalar-multimatch	URI=/?seed=QuInCe&added=plum	headers=Continue	body=Continue	count=1
+MESSAGE	scalar-multimatch	id=31988	msg=Some("fruit label")	data=Some([84, 88, 58, 102, 114, 117, 105, 116, 47, 113, 117, 105, 110, 99, 101])	tags=Some([])	ver=None	rev=None
+CASE	added-multimatch	URI=/?seed=pear&added=QuInCe	headers=Continue	body=Continue	count=1
+MESSAGE	added-multimatch	id=31988	msg=Some("fruit label")	data=Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 47, 113, 117, 105, 110, 99, 101])	tags=Some([])	ver=None	rev=None
+CASE	both-multimatch	URI=/?seed=QuInCe&added=QuInCe	headers=Continue	body=Continue	count=1
+MESSAGE	both-multimatch	id=31988	msg=Some("fruit label")	data=Some([65, 82, 71, 83, 95, 71, 69, 84, 58, 97, 100, 100, 101, 100, 47, 113, 117, 105, 110, 99, 101])	tags=Some([])	ver=None	rev=None
+CASE	neither-multimatch	URI=/?seed=plum&added=plum	headers=Continue	body=Continue	count=0

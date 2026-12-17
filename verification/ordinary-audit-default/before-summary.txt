@@ -1,0 +1,21 @@
+cases 84 paired_records 756 cases_with_observable_failure 0 cases_with_annotation_difference 20 cases_with_legacy_channel_difference 4
+peach-rule-inherited-other-phase.conf {'tx': 0, 'phase': 1, 'reference': ['223305 Peach true true true'], 'rust': ['223305 Peach true true false']}
+peach-rule-late-noaudit.conf {'tx': 0, 'phase': 1, 'reference': ['223310 Peach true true false'], 'rust': ['223310 Peach true true true']}
+peach-rule-other-phase.conf {'tx': 0, 'phase': 1, 'reference': ['223311 Peach true true true'], 'rust': ['223311 Peach true true false']}
+peach-rule-phase2-late.conf {'tx': 0, 'phase': 2, 'reference': ['223314 Peach true true false'], 'rust': ['223314 Peach true true true']}
+peach-action-early-noaudit.conf {'tx': 0, 'phase': 1, 'reference': ['223330 Peach true true false'], 'rust': ['223330 Peach true true true']}
+peach-action-late-noaudit.conf {'tx': 0, 'phase': 1, 'reference': ['223331 Peach true true false'], 'rust': ['223331 Peach true true true']}
+peach-action-phase2-both.conf {'tx': 0, 'phase': 2, 'reference': ['223333 Peach true true false'], 'rust': ['223333 Peach true true true']}
+peach-action-phase2-reversed.conf {'tx': 0, 'phase': 2, 'reference': ['223334 Peach true true false'], 'rust': ['223334 Peach true true true']}
+peach-action-phase2-late.conf {'tx': 0, 'phase': 2, 'reference': ['223335 Peach true true false'], 'rust': ['223335 Peach true true true']}
+peach-action-phase5-noaudit.conf {'tx': 0, 'phase': 5, 'reference': ['223341 Peach true true false'], 'rust': ['223341 Peach true true true']}
+quince-rule-inherited-other-phase.conf {'tx': 0, 'phase': 1, 'reference': ['223347 Quince true true true'], 'rust': ['223347 Quince true true false']}
+quince-rule-late-noaudit.conf {'tx': 0, 'phase': 1, 'reference': ['223352 Quince true true false'], 'rust': ['223352 Quince true true true']}
+quince-rule-other-phase.conf {'tx': 0, 'phase': 1, 'reference': ['223353 Quince true true true'], 'rust': ['223353 Quince true true false']}
+quince-rule-phase2-late.conf {'tx': 0, 'phase': 2, 'reference': ['223356 Quince true true false'], 'rust': ['223356 Quince true true true']}
+quince-action-early-noaudit.conf {'tx': 0, 'phase': 1, 'reference': ['223372 Quince true true false'], 'rust': ['223372 Quince true true true']}
+quince-action-late-noaudit.conf {'tx': 0, 'phase': 1, 'reference': ['223373 Quince true true false'], 'rust': ['223373 Quince true true true']}
+quince-action-phase2-both.conf {'tx': 0, 'phase': 2, 'reference': ['223375 Quince true true false'], 'rust': ['223375 Quince true true true']}
+quince-action-phase2-reversed.conf {'tx': 0, 'phase': 2, 'reference': ['223376 Quince true true false'], 'rust': ['223376 Quince true true true']}
+quince-action-phase2-late.conf {'tx': 0, 'phase': 2, 'reference': ['223377 Quince true true false'], 'rust': ['223377 Quince true true true']}
+quince-action-phase5-noaudit.conf {'tx': 0, 'phase': 5, 'reference': ['223383 Quince true true false'], 'rust': ['223383 Quince true true true']}

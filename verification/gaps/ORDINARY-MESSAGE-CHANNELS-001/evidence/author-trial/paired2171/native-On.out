@@ -1,0 +1,211 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+LOAD	13
+SERVER	apple	p1	981001	fruit apple p1	value=1
+PHASE	apple	p1	1	1	1
+VIEW	apple	p1	1
+RETAINED	apple	p1	981001	fruit apple p1	value=1
+TX	apple	p1	p1	1
+TX	apple	p1	p5	-
+PHASE	apple	later	1	1	1
+SERVER	apple	p5-1	981005	fruit apple p5	value=1
+PHASE	apple	p5-1	1
+VIEW	apple	p5-1	2
+RETAINED	apple	p5-1	981001	fruit apple p1	value=1
+RETAINED	apple	p5-1	981005	fruit apple p5	value=1
+TX	apple	p5-1	p1	1
+TX	apple	p5-1	p5	1
+SERVER	apple	p5-2	981005	fruit apple p5	value=2
+PHASE	apple	p5-2	1
+VIEW	apple	p5-2	3
+RETAINED	apple	p5-2	981001	fruit apple p1	value=1
+RETAINED	apple	p5-2	981005	fruit apple p5	value=1
+RETAINED	apple	p5-2	981005	fruit apple p5	value=2
+TX	apple	p5-2	p1	1
+TX	apple	p5-2	p5	2
+SERVER	apple	p5-3	981005	fruit apple p5	value=3
+PHASE	apple	p5-3	1
+VIEW	apple	p5-3	4
+RETAINED	apple	p5-3	981001	fruit apple p1	value=1
+RETAINED	apple	p5-3	981005	fruit apple p5	value=1
+RETAINED	apple	p5-3	981005	fruit apple p5	value=2
+RETAINED	apple	p5-3	981005	fruit apple p5	value=3
+TX	apple	p5-3	p1	1
+TX	apple	p5-3	p5	3
+PHASE	pear	p1	1	1	1
+VIEW	pear	p1	0
+TX	pear	p1	p1	1
+TX	pear	p1	p5	-
+PHASE	pear	later	1	1	1
+PHASE	pear	p5-1	1
+VIEW	pear	p5-1	0
+TX	pear	p5-1	p1	1
+TX	pear	p5-1	p5	1
+PHASE	pear	p5-2	1
+VIEW	pear	p5-2	0
+TX	pear	p5-2	p1	1
+TX	pear	p5-2	p5	2
+PHASE	pear	p5-3	1
+VIEW	pear	p5-3	0
+TX	pear	p5-3	p1	1
+TX	pear	p5-3	p5	3
+SERVER	plum	p1	981021	fruit plum p1	value=1
+PHASE	plum	p1	1	1	1
+VIEW	plum	p1	1
+RETAINED	plum	p1	981021	fruit plum p1	value=1
+TX	plum	p1	p1	1
+TX	plum	p1	p5	-
+PHASE	plum	later	1	1	1
+SERVER	plum	p5-1	981025	fruit plum p5	value=1
+PHASE	plum	p5-1	1
+VIEW	plum	p5-1	2
+RETAINED	plum	p5-1	981021	fruit plum p1	value=1
+RETAINED	plum	p5-1	981025	fruit plum p5	value=1
+TX	plum	p5-1	p1	1
+TX	plum	p5-1	p5	1
+SERVER	plum	p5-2	981025	fruit plum p5	value=2
+PHASE	plum	p5-2	1
+VIEW	plum	p5-2	3
+RETAINED	plum	p5-2	981021	fruit plum p1	value=1
+RETAINED	plum	p5-2	981025	fruit plum p5	value=1
+RETAINED	plum	p5-2	981025	fruit plum p5	value=2
+TX	plum	p5-2	p1	1
+TX	plum	p5-2	p5	2
+SERVER	plum	p5-3	981025	fruit plum p5	value=3
+PHASE	plum	p5-3	1
+VIEW	plum	p5-3	4
+RETAINED	plum	p5-3	981021	fruit plum p1	value=1
+RETAINED	plum	p5-3	981025	fruit plum p5	value=1
+RETAINED	plum	p5-3	981025	fruit plum p5	value=2
+RETAINED	plum	p5-3	981025	fruit plum p5	value=3
+TX	plum	p5-3	p1	1
+TX	plum	p5-3	p5	3
+PHASE	peach	p1	1	1	1
+VIEW	peach	p1	0
+TX	peach	p1	p1	1
+TX	peach	p1	p5	-
+PHASE	peach	later	1	1	1
+PHASE	peach	p5-1	1
+VIEW	peach	p5-1	0
+TX	peach	p5-1	p1	1
+TX	peach	p5-1	p5	1
+PHASE	peach	p5-2	1
+VIEW	peach	p5-2	0
+TX	peach	p5-2	p1	1
+TX	peach	p5-2	p5	2
+PHASE	peach	p5-3	1
+VIEW	peach	p5-3	0
+TX	peach	p5-3	p1	1
+TX	peach	p5-3	p5	3
+SERVER	mango	p1	981041	fruit mango p1	value=1
+PHASE	mango	p1	1	1	1
+VIEW	mango	p1	1
+RETAINED	mango	p1	981041	fruit mango p1	value=1
+TX	mango	p1	p1	1
+TX	mango	p1	p5	-
+PHASE	mango	later	1	1	1
+SERVER	mango	p5-1	981045	fruit mango p5	value=1
+PHASE	mango	p5-1	1
+VIEW	mango	p5-1	2
+RETAINED	mango	p5-1	981041	fruit mango p1	value=1
+RETAINED	mango	p5-1	981045	fruit mango p5	value=1
+TX	mango	p5-1	p1	1
+TX	mango	p5-1	p5	1
+SERVER	mango	p5-2	981045	fruit mango p5	value=2
+PHASE	mango	p5-2	1
+VIEW	mango	p5-2	3
+RETAINED	mango	p5-2	981041	fruit mango p1	value=1
+RETAINED	mango	p5-2	981045	fruit mango p5	value=1
+RETAINED	mango	p5-2	981045	fruit mango p5	value=2
+TX	mango	p5-2	p1	1
+TX	mango	p5-2	p5	2
+SERVER	mango	p5-3	981045	fruit mango p5	value=3
+PHASE	mango	p5-3	1
+VIEW	mango	p5-3	4
+RETAINED	mango	p5-3	981041	fruit mango p1	value=1
+RETAINED	mango	p5-3	981045	fruit mango p5	value=1
+RETAINED	mango	p5-3	981045	fruit mango p5	value=2
+RETAINED	mango	p5-3	981045	fruit mango p5	value=3
+TX	mango	p5-3	p1	1
+TX	mango	p5-3	p5	3
+PHASE	guava	p1	1	1	1
+VIEW	guava	p1	0
+TX	guava	p1	p1	1
+TX	guava	p1	p5	-
+PHASE	guava	later	1	1	1
+PHASE	guava	p5-1	1
+VIEW	guava	p5-1	0
+TX	guava	p5-1	p1	1
+TX	guava	p5-1	p5	1
+PHASE	guava	p5-2	1
+VIEW	guava	p5-2	0
+TX	guava	p5-2	p1	1
+TX	guava	p5-2	p5	2
+PHASE	guava	p5-3	1
+VIEW	guava	p5-3	0
+TX	guava	p5-3	p1	1
+TX	guava	p5-3	p5	3
+PHASE	miss	p1	1	1	1
+VIEW	miss	p1	0
+TX	miss	p1	p1	-
+TX	miss	p1	p5	-
+PHASE	miss	later	1	1	1
+PHASE	miss	p5-1	1
+VIEW	miss	p5-1	0
+TX	miss	p5-1	p1	-
+TX	miss	p5-1	p5	-
+PHASE	miss	p5-2	1
+VIEW	miss	p5-2	0
+TX	miss	p5-2	p1	-
+TX	miss	p5-2	p5	-
+PHASE	miss	p5-3	1
+VIEW	miss	p5-3	0
+TX	miss	p5-3	p1	-
+TX	miss	p5-3	p5	-
+PHASE	put	p1	1	1	1
+VIEW	put	p1	0
+TX	put	p1	p1	-
+TX	put	p1	p5	-
+PHASE	put	later	1	1	1
+PHASE	put	p5-1	1
+VIEW	put	p5-1	0
+TX	put	p5-1	p1	-
+TX	put	p5-1	p5	-
+PHASE	put	p5-2	1
+VIEW	put	p5-2	0
+TX	put	p5-2	p1	-
+TX	put	p5-2	p5	-
+PHASE	put	p5-3	1
+VIEW	put	p5-3	0
+TX	put	p5-3	p1	-
+TX	put	p5-3	p5	-
+SERVER	fresh	p1	981001	fruit apple p1	value=1
+PHASE	fresh	p1	1	1	1
+VIEW	fresh	p1	1
+RETAINED	fresh	p1	981001	fruit apple p1	value=1
+TX	fresh	p1	p1	1
+TX	fresh	p1	p5	-
+PHASE	fresh	later	1	1	1
+SERVER	fresh	p5-1	981005	fruit apple p5	value=1
+PHASE	fresh	p5-1	1
+VIEW	fresh	p5-1	2
+RETAINED	fresh	p5-1	981001	fruit apple p1	value=1
+RETAINED	fresh	p5-1	981005	fruit apple p5	value=1
+TX	fresh	p5-1	p1	1
+TX	fresh	p5-1	p5	1
+SERVER	fresh	p5-2	981005	fruit apple p5	value=2
+PHASE	fresh	p5-2	1
+VIEW	fresh	p5-2	3
+RETAINED	fresh	p5-2	981001	fruit apple p1	value=1
+RETAINED	fresh	p5-2	981005	fruit apple p5	value=1
+RETAINED	fresh	p5-2	981005	fruit apple p5	value=2
+TX	fresh	p5-2	p1	1
+TX	fresh	p5-2	p5	2
+SERVER	fresh	p5-3	981005	fruit apple p5	value=3
+PHASE	fresh	p5-3	1
+VIEW	fresh	p5-3	4
+RETAINED	fresh	p5-3	981001	fruit apple p1	value=1
+RETAINED	fresh	p5-3	981005	fruit apple p5	value=1
+RETAINED	fresh	p5-3	981005	fruit apple p5	value=2
+RETAINED	fresh	p5-3	981005	fruit apple p5	value=3
+TX	fresh	p5-3	p1	1
+TX	fresh	p5-3	p5	3

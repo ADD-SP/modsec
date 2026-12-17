@@ -1,0 +1,59 @@
+LOAD accepted bytes=540
+INPUT 0 GET /grove?
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RETURN 0 body Continue
+RAW 0 body RuleMessage { rule_id: 220242, message: Some("later-orchard"), logdata: Some("0|empty|none"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 body 220242 later-orchard 0|empty|none
+INPUT 1 GET /grove?unrelated=PAPAYA
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RETURN 1 body Continue
+RAW 1 body RuleMessage { rule_id: 220242, message: Some("later-orchard"), logdata: Some("0|empty|none"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 body 220242 later-orchard 0|empty|none
+INPUT 2 GET /grove?crate_37=PAPAYA
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RAW 2 headers RuleMessage { rule_id: 220241, message: Some("orchard-label"), logdata: Some("ARGS_GET:/^crate_/|PAPAYA"), tags: ["fruit-control"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 220241 orchard-label ARGS_GET:/^crate_/|PAPAYA
+RETURN 2 body Continue
+RAW 2 body RuleMessage { rule_id: 220242, message: Some("later-orchard"), logdata: Some("1|PAPAYA|ARGS_GET:/^crate_/"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 body 220242 later-orchard 1|PAPAYA|ARGS_GET:/^crate_/
+INPUT 3 GET /grove?supplement=PAPAYA
+RETURN 3 connection Continue
+RETURN 3 headers Continue
+RAW 3 headers RuleMessage { rule_id: 220241, message: Some("orchard-label"), logdata: Some("ARGS_GET:supplement|PAPAYA"), tags: ["fruit-control"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 headers 220241 orchard-label ARGS_GET:supplement|PAPAYA
+RETURN 3 body Continue
+RAW 3 body RuleMessage { rule_id: 220242, message: Some("later-orchard"), logdata: Some("1|PAPAYA|ARGS_GET:supplement"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 body 220242 later-orchard 1|PAPAYA|ARGS_GET:supplement
+INPUT 4 GET /grove?crate_37=PAPAYA&supplement=PAPAYA
+RETURN 4 connection Continue
+RETURN 4 headers Continue
+RAW 4 headers RuleMessage { rule_id: 220241, message: Some("orchard-label"), logdata: Some("ARGS_GET:supplement|PAPAYA"), tags: ["fruit-control"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 headers 220241 orchard-label ARGS_GET:supplement|PAPAYA
+RETURN 4 body Continue
+RAW 4 body RuleMessage { rule_id: 220242, message: Some("later-orchard"), logdata: Some("2|PAPAYA|ARGS_GET:supplement"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 body 220242 later-orchard 2|PAPAYA|ARGS_GET:supplement
+INPUT 5 GET /grove?supplement=PAPAYA&crate_37=PAPAYA
+RETURN 5 connection Continue
+RETURN 5 headers Continue
+RAW 5 headers RuleMessage { rule_id: 220241, message: Some("orchard-label"), logdata: Some("ARGS_GET:supplement|PAPAYA"), tags: ["fruit-control"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 headers 220241 orchard-label ARGS_GET:supplement|PAPAYA
+RETURN 5 body Continue
+RAW 5 body RuleMessage { rule_id: 220242, message: Some("later-orchard"), logdata: Some("2|PAPAYA|ARGS_GET:supplement"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 body 220242 later-orchard 2|PAPAYA|ARGS_GET:supplement
+INPUT 6 GET /grove?crate_37=FIG&supplement=FIG
+RETURN 6 connection Continue
+RETURN 6 headers Continue
+RETURN 6 body Continue
+RAW 6 body RuleMessage { rule_id: 220242, message: Some("later-orchard"), logdata: Some("0|empty|none"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 6 body 220242 later-orchard 0|empty|none
+INPUT 7 GET /grove?crate_37=PAPAYA
+RETURN 7 connection Continue
+RETURN 7 headers Continue
+RAW 7 headers RuleMessage { rule_id: 220241, message: Some("orchard-label"), logdata: Some("ARGS_GET:/^crate_/|PAPAYA"), tags: ["fruit-control"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 7 headers 220241 orchard-label ARGS_GET:/^crate_/|PAPAYA
+RETURN 7 body Continue
+RAW 7 body RuleMessage { rule_id: 220242, message: Some("later-orchard"), logdata: Some("1|PAPAYA|ARGS_GET:/^crate_/"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 7 body 220242 later-orchard 1|PAPAYA|ARGS_GET:/^crate_/

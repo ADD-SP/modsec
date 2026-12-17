@@ -1,0 +1,2 @@
+pattern 26 full= True values= True
+renamed 26 full= True values= True

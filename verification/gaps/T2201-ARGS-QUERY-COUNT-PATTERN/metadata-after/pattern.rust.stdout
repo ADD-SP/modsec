@@ -1,0 +1,105 @@
+LOAD accepted bytes=349
+INPUT 0 GET /orchard?hamper_37=QUINCE&hamper_37=DAMSON
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RAW 0 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 220101 count ARGS_GET:regex(^hamper_)|2
+RETURN 0 body Continue
+RAW 0 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 body 220102 later-count ARGS_GET:regex(^hamper_):2
+INPUT 1 GET /orchard?hamper_37=QUINCE&hamper_82=DAMSON
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RAW 1 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 220101 count ARGS_GET:regex(^hamper_)|2
+RETURN 1 body Continue
+RAW 1 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 body 220102 later-count ARGS_GET:regex(^hamper_):2
+INPUT 2 GET /orchard?
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RAW 2 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 220101 count ARGS_GET:regex(^hamper_)|0
+RETURN 2 body Continue
+RAW 2 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 body 220102 later-count ARGS_GET:regex(^hamper_):0
+INPUT 3 GET /orchard?hamper_37=FIG
+RETURN 3 connection Continue
+RETURN 3 headers Continue
+RAW 3 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 headers 220101 count ARGS_GET:regex(^hamper_)|1
+RETURN 3 body Continue
+RAW 3 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 body 220102 later-count ARGS_GET:regex(^hamper_):1
+INPUT 4 GET /orchard?hamper_37=&hamper_82=
+RETURN 4 connection Continue
+RETURN 4 headers Continue
+RAW 4 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 headers 220101 count ARGS_GET:regex(^hamper_)|2
+RETURN 4 body Continue
+RAW 4 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 body 220102 later-count ARGS_GET:regex(^hamper_):2
+INPUT 5 GET /orchard?other_37=QUINCE&other_82=DAMSON
+RETURN 5 connection Continue
+RETURN 5 headers Continue
+RAW 5 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 headers 220101 count ARGS_GET:regex(^hamper_)|0
+RETURN 5 body Continue
+RAW 5 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 body 220102 later-count ARGS_GET:regex(^hamper_):0
+INPUT 6 GET /orchard?hamper_37=FIG&other_82=DAMSON
+RETURN 6 connection Continue
+RETURN 6 headers Continue
+RAW 6 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 6 headers 220101 count ARGS_GET:regex(^hamper_)|1
+RETURN 6 body Continue
+RAW 6 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 6 body 220102 later-count ARGS_GET:regex(^hamper_):1
+INPUT 7 GET /orchard?crate_09=PEAR&crate_09=APPLE
+RETURN 7 connection Continue
+RETURN 7 headers Continue
+RAW 7 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 7 headers 220101 count ARGS_GET:regex(^hamper_)|0
+RETURN 7 body Continue
+RAW 7 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 7 body 220102 later-count ARGS_GET:regex(^hamper_):0
+INPUT 8 GET /orchard?crate_09=PEAR&crate_14=APPLE
+RETURN 8 connection Continue
+RETURN 8 headers Continue
+RAW 8 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 8 headers 220101 count ARGS_GET:regex(^hamper_)|0
+RETURN 8 body Continue
+RAW 8 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 8 body 220102 later-count ARGS_GET:regex(^hamper_):0
+INPUT 9 GET /orchard?crate_09=PEAR
+RETURN 9 connection Continue
+RETURN 9 headers Continue
+RAW 9 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 9 headers 220101 count ARGS_GET:regex(^hamper_)|0
+RETURN 9 body Continue
+RAW 9 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 9 body 220102 later-count ARGS_GET:regex(^hamper_):0
+INPUT 10 GET /orchard?hamper%5F37=QUINCE&hamper%5F82=DAMSON
+RETURN 10 connection Continue
+RETURN 10 headers Continue
+RAW 10 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 10 headers 220101 count ARGS_GET:regex(^hamper_)|2
+RETURN 10 body Continue
+RAW 10 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 10 body 220102 later-count ARGS_GET:regex(^hamper_):2
+INPUT 11 GET /orchard?hamper_37=QUINCE&hamper_37=DAMSON
+RETURN 11 connection Continue
+RETURN 11 headers Continue
+RAW 11 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 11 headers 220101 count ARGS_GET:regex(^hamper_)|2
+RETURN 11 body Continue
+RAW 11 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 11 body 220102 later-count ARGS_GET:regex(^hamper_):2
+INPUT 12 GET /orchard
+RETURN 12 connection Continue
+RETURN 12 headers Continue
+RAW 12 headers RuleMessage { rule_id: 220101, message: Some("count"), logdata: Some("ARGS_GET:regex(^hamper_)|0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 12 headers 220101 count ARGS_GET:regex(^hamper_)|0
+RETURN 12 body Continue
+RAW 12 body RuleMessage { rule_id: 220102, message: Some("later-count"), logdata: Some("ARGS_GET:regex(^hamper_):0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 12 body 220102 later-count ARGS_GET:regex(^hamper_):0

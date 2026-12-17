@@ -3,6 +3,7 @@
 - **Category:** Compatibility behavior
 - **Status:** Partially fixed; residuals remain open
 - **Scope:** Slash-delimited member-name selectors on ordinary named `ARGS_GET` / `ARGS_POST` rules. This record does not cover count selectors or pattern-selected candidate traversal/order.
+- **Related count record:** `T2201-ARGS-QUERY-COUNT-PATTERN` separately tracks selected-member count semantics; it does not close any candidate-selection or chain-effect residual here.
 - **Discovery:** Public PR #1026 comment #7793216063, measured product base `2fc5c691b0d437336dee5658642154927083d941`.
 - **Fix:** PR #1040 production change at `80d0f8622fdb2d78227f2e807cc5ccb459e0c41a`, retained on current exact author head `b2d7f4a5e1b907d11f60a385660146e8e33de231` (which adds fresh evidence only).
 

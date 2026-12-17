@@ -1,0 +1,202 @@
+[
+  {
+    "case": "lf-open/direct",
+    "acceptance_equal": true,
+    "messages_equal": true,
+    "tag_bytes_equal": true,
+    "native_tags": [
+      [
+        "0",
+        "0",
+        "6e6563746172696e65220a706c756d"
+      ]
+    ],
+    "rust_tags": [
+      [
+        "0",
+        "0",
+        "6e6563746172696e65220a706c756d"
+      ]
+    ]
+  },
+  {
+    "case": "lf-open/include",
+    "acceptance_equal": true,
+    "messages_equal": true,
+    "tag_bytes_equal": true,
+    "native_tags": [
+      [
+        "0",
+        "0",
+        "6170706c65"
+      ],
+      [
+        "1",
+        "0",
+        "6e6563746172696e65220a706c756d0a"
+      ]
+    ],
+    "rust_tags": [
+      [
+        "0",
+        "0",
+        "6170706c65"
+      ],
+      [
+        "1",
+        "0",
+        "6e6563746172696e65220a706c756d0a"
+      ]
+    ]
+  },
+  {
+    "case": "lf-closed/direct",
+    "acceptance_equal": true,
+    "messages_equal": true,
+    "tag_bytes_equal": true,
+    "native_tags": [
+      [
+        "0",
+        "0",
+        "706c756d"
+      ]
+    ],
+    "rust_tags": [
+      [
+        "0",
+        "0",
+        "706c756d"
+      ]
+    ]
+  },
+  {
+    "case": "lf-closed/include",
+    "acceptance_equal": true,
+    "messages_equal": true,
+    "tag_bytes_equal": true,
+    "native_tags": [
+      [
+        "0",
+        "0",
+        "6170706c65"
+      ],
+      [
+        "1",
+        "0",
+        "706c756d"
+      ]
+    ],
+    "rust_tags": [
+      [
+        "0",
+        "0",
+        "6170706c65"
+      ],
+      [
+        "1",
+        "0",
+        "706c756d"
+      ]
+    ]
+  },
+  {
+    "case": "crlf-open/direct",
+    "acceptance_equal": true,
+    "messages_equal": true,
+    "tag_bytes_equal": true,
+    "native_tags": [
+      [
+        "0",
+        "0",
+        "6e6563746172696e65220d0a706c756d"
+      ]
+    ],
+    "rust_tags": [
+      [
+        "0",
+        "0",
+        "6e6563746172696e65220d0a706c756d"
+      ]
+    ]
+  },
+  {
+    "case": "crlf-open/include",
+    "acceptance_equal": true,
+    "messages_equal": true,
+    "tag_bytes_equal": true,
+    "native_tags": [
+      [
+        "0",
+        "0",
+        "6170706c65"
+      ],
+      [
+        "1",
+        "0",
+        "6e6563746172696e65220d0a706c756d0d0a"
+      ]
+    ],
+    "rust_tags": [
+      [
+        "0",
+        "0",
+        "6170706c65"
+      ],
+      [
+        "1",
+        "0",
+        "6e6563746172696e65220d0a706c756d0d0a"
+      ]
+    ]
+  },
+  {
+    "case": "crlf-closed/direct",
+    "acceptance_equal": true,
+    "messages_equal": true,
+    "tag_bytes_equal": true,
+    "native_tags": [
+      [
+        "0",
+        "0",
+        "706c756d"
+      ]
+    ],
+    "rust_tags": [
+      [
+        "0",
+        "0",
+        "706c756d"
+      ]
+    ]
+  },
+  {
+    "case": "crlf-closed/include",
+    "acceptance_equal": true,
+    "messages_equal": true,
+    "tag_bytes_equal": true,
+    "native_tags": [
+      [
+        "0",
+        "0",
+        "6170706c65"
+      ],
+      [
+        "1",
+        "0",
+        "706c756d"
+      ]
+    ],
+    "rust_tags": [
+      [
+        "0",
+        "0",
+        "6170706c65"
+      ],
+      [
+        "1",
+        "0",
+        "706c756d"
+      ]
+    ]
+  }
+]

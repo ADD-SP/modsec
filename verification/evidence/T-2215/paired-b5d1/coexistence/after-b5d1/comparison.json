@@ -1,0 +1,72 @@
+[
+  {
+    "case": "unbound-write",
+    "equal": false,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 5,
+      "reader": 5,
+      "fresh": 5
+    }
+  },
+  {
+    "case": "unbound-nowrite",
+    "equal": true,
+    "native_messages": {
+      "writer": 5,
+      "reader": 5,
+      "fresh": 5
+    },
+    "rust_messages": {
+      "writer": 5,
+      "reader": 5,
+      "fresh": 5
+    }
+  },
+  {
+    "case": "empty-selected-write",
+    "equal": true,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    }
+  },
+  {
+    "case": "empty-selected-nowrite",
+    "equal": true,
+    "native_messages": {
+      "writer": 5,
+      "reader": 5,
+      "fresh": 5
+    },
+    "rust_messages": {
+      "writer": 5,
+      "reader": 5,
+      "fresh": 5
+    }
+  },
+  {
+    "case": "selected-write",
+    "equal": true,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    }
+  }
+]

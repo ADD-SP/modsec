@@ -1,0 +1,198 @@
+LOAD accepted bytes=1153
+INPUT 0 GET	/orchard?basket_blue=PLUM&basket_blue=&basket_blue=LYCHEE&other=FIG	
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RAW 0 headers RuleMessage { rule_id: 224400, message: Some("method-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 224400 method-known 
+RAW 0 headers RuleMessage { rule_id: 224401, message: Some("uri-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 224401 uri-known 
+RAW 0 headers RuleMessage { rule_id: 224421, message: Some("fruit-member"), logdata: Some("PLUM|ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 224421 fruit-member PLUM|ARGS_GET:basket_blue
+RAW 0 headers RuleMessage { rule_id: 224422, message: Some("fruit-witness"), logdata: Some("2|seed-LYCHEE-PLUM|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 224422 fruit-witness 2|seed-LYCHEE-PLUM|
+RAW 0 headers RuleMessage { rule_id: 224462, message: Some("empty-member"), logdata: Some("ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 224462 empty-member ARGS_GET:basket_blue
+RAW 0 headers RuleMessage { rule_id: 224463, message: Some("name"), logdata: Some("basket_blue|ARGS_GET_NAMES:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 224463 name basket_blue|ARGS_GET_NAMES:basket_blue
+RETURN 0 body Continue
+RETURN 0 logging Continue
+RAW 0 logging RuleMessage { rule_id: 224464, message: Some("later"), logdata: Some("seed-LYCHEE-PLUM||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 logging 224464 later seed-LYCHEE-PLUM||||
+INPUT 1 GET	/orchard?basket_blue=LYCHEE&basket_blue=&basket_blue=PLUM&other=FIG	
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RAW 1 headers RuleMessage { rule_id: 224400, message: Some("method-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 224400 method-known 
+RAW 1 headers RuleMessage { rule_id: 224401, message: Some("uri-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 224401 uri-known 
+RAW 1 headers RuleMessage { rule_id: 224421, message: Some("fruit-member"), logdata: Some("LYCHEE|ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 224421 fruit-member LYCHEE|ARGS_GET:basket_blue
+RAW 1 headers RuleMessage { rule_id: 224422, message: Some("fruit-witness"), logdata: Some("2|seed-PLUM-LYCHEE|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 224422 fruit-witness 2|seed-PLUM-LYCHEE|
+RAW 1 headers RuleMessage { rule_id: 224462, message: Some("empty-member"), logdata: Some("ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 224462 empty-member ARGS_GET:basket_blue
+RAW 1 headers RuleMessage { rule_id: 224463, message: Some("name"), logdata: Some("basket_blue|ARGS_GET_NAMES:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 224463 name basket_blue|ARGS_GET_NAMES:basket_blue
+RETURN 1 body Continue
+RETURN 1 logging Continue
+RAW 1 logging RuleMessage { rule_id: 224464, message: Some("later"), logdata: Some("seed-PLUM-LYCHEE||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 logging 224464 later seed-PLUM-LYCHEE||||
+INPUT 2 GET	/orchard?basket_blue=PLUM&basket_blue=&basket_blue=PLUM&other=FIG	
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RAW 2 headers RuleMessage { rule_id: 224400, message: Some("method-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 224400 method-known 
+RAW 2 headers RuleMessage { rule_id: 224401, message: Some("uri-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 224401 uri-known 
+RAW 2 headers RuleMessage { rule_id: 224421, message: Some("fruit-member"), logdata: Some("PLUM|ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 224421 fruit-member PLUM|ARGS_GET:basket_blue
+RAW 2 headers RuleMessage { rule_id: 224422, message: Some("fruit-witness"), logdata: Some("2|seed-PLUM-PLUM|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 224422 fruit-witness 2|seed-PLUM-PLUM|
+RAW 2 headers RuleMessage { rule_id: 224462, message: Some("empty-member"), logdata: Some("ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 224462 empty-member ARGS_GET:basket_blue
+RAW 2 headers RuleMessage { rule_id: 224463, message: Some("name"), logdata: Some("basket_blue|ARGS_GET_NAMES:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 224463 name basket_blue|ARGS_GET_NAMES:basket_blue
+RETURN 2 body Continue
+RETURN 2 logging Continue
+RAW 2 logging RuleMessage { rule_id: 224464, message: Some("later"), logdata: Some("seed-PLUM-PLUM||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 logging 224464 later seed-PLUM-PLUM||||
+INPUT 3 GET	/orchard?basket_blue=PLUM&basket_blue=LYCHEE&other=FIG	
+RETURN 3 connection Continue
+RETURN 3 headers Continue
+RAW 3 headers RuleMessage { rule_id: 224400, message: Some("method-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 headers 224400 method-known 
+RAW 3 headers RuleMessage { rule_id: 224401, message: Some("uri-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 headers 224401 uri-known 
+RAW 3 headers RuleMessage { rule_id: 224421, message: Some("fruit-member"), logdata: Some("PLUM|ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 headers 224421 fruit-member PLUM|ARGS_GET:basket_blue
+RAW 3 headers RuleMessage { rule_id: 224422, message: Some("fruit-witness"), logdata: Some("2|seed-LYCHEE-PLUM|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 headers 224422 fruit-witness 2|seed-LYCHEE-PLUM|
+RAW 3 headers RuleMessage { rule_id: 224463, message: Some("name"), logdata: Some("basket_blue|ARGS_GET_NAMES:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 headers 224463 name basket_blue|ARGS_GET_NAMES:basket_blue
+RETURN 3 body Continue
+RETURN 3 logging Continue
+RAW 3 logging RuleMessage { rule_id: 224464, message: Some("later"), logdata: Some("seed-LYCHEE-PLUM||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 logging 224464 later seed-LYCHEE-PLUM||||
+INPUT 4 GET	/orchard?basket_blue=PLUM	
+RETURN 4 connection Continue
+RETURN 4 headers Continue
+RAW 4 headers RuleMessage { rule_id: 224400, message: Some("method-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 headers 224400 method-known 
+RAW 4 headers RuleMessage { rule_id: 224401, message: Some("uri-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 headers 224401 uri-known 
+RAW 4 headers RuleMessage { rule_id: 224421, message: Some("fruit-member"), logdata: Some("PLUM|ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 headers 224421 fruit-member PLUM|ARGS_GET:basket_blue
+RAW 4 headers RuleMessage { rule_id: 224422, message: Some("fruit-witness"), logdata: Some("1|seed-PLUM|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 headers 224422 fruit-witness 1|seed-PLUM|
+RAW 4 headers RuleMessage { rule_id: 224461, message: Some("single"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 headers 224461 single 
+RAW 4 headers RuleMessage { rule_id: 224463, message: Some("name"), logdata: Some("basket_blue|ARGS_GET_NAMES:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 headers 224463 name basket_blue|ARGS_GET_NAMES:basket_blue
+RETURN 4 body Continue
+RETURN 4 logging Continue
+RAW 4 logging RuleMessage { rule_id: 224464, message: Some("later"), logdata: Some("seed-PLUM||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 logging 224464 later seed-PLUM||||
+INPUT 5 GET	/orchard?basket_blue=LYCHEE	
+RETURN 5 connection Continue
+RETURN 5 headers Continue
+RAW 5 headers RuleMessage { rule_id: 224400, message: Some("method-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 headers 224400 method-known 
+RAW 5 headers RuleMessage { rule_id: 224401, message: Some("uri-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 headers 224401 uri-known 
+RAW 5 headers RuleMessage { rule_id: 224421, message: Some("fruit-member"), logdata: Some("LYCHEE|ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 headers 224421 fruit-member LYCHEE|ARGS_GET:basket_blue
+RAW 5 headers RuleMessage { rule_id: 224422, message: Some("fruit-witness"), logdata: Some("1|seed-LYCHEE|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 headers 224422 fruit-witness 1|seed-LYCHEE|
+RAW 5 headers RuleMessage { rule_id: 224461, message: Some("single"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 headers 224461 single 
+RAW 5 headers RuleMessage { rule_id: 224463, message: Some("name"), logdata: Some("basket_blue|ARGS_GET_NAMES:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 headers 224463 name basket_blue|ARGS_GET_NAMES:basket_blue
+RETURN 5 body Continue
+RETURN 5 logging Continue
+RAW 5 logging RuleMessage { rule_id: 224464, message: Some("later"), logdata: Some("seed-LYCHEE||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 logging 224464 later seed-LYCHEE||||
+INPUT 6 GET	/orchard?basket_blue=FIG&basket_blue=&other=LYCHEE	
+RETURN 6 connection Continue
+RETURN 6 headers Continue
+RAW 6 headers RuleMessage { rule_id: 224400, message: Some("method-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 6 headers 224400 method-known 
+RAW 6 headers RuleMessage { rule_id: 224401, message: Some("uri-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 6 headers 224401 uri-known 
+RAW 6 headers RuleMessage { rule_id: 224422, message: Some("fruit-witness"), logdata: Some("0|seed|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 6 headers 224422 fruit-witness 0|seed|
+RAW 6 headers RuleMessage { rule_id: 224462, message: Some("empty-member"), logdata: Some("ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 6 headers 224462 empty-member ARGS_GET:basket_blue
+RAW 6 headers RuleMessage { rule_id: 224463, message: Some("name"), logdata: Some("basket_blue|ARGS_GET_NAMES:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 6 headers 224463 name basket_blue|ARGS_GET_NAMES:basket_blue
+RETURN 6 body Continue
+RETURN 6 logging Continue
+RAW 6 logging RuleMessage { rule_id: 224464, message: Some("later"), logdata: Some("seed||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 6 logging 224464 later seed||||
+INPUT 7 GET	/orchard?basket_blue=	
+RETURN 7 connection Continue
+RETURN 7 headers Continue
+RAW 7 headers RuleMessage { rule_id: 224400, message: Some("method-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 7 headers 224400 method-known 
+RAW 7 headers RuleMessage { rule_id: 224401, message: Some("uri-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 7 headers 224401 uri-known 
+RAW 7 headers RuleMessage { rule_id: 224422, message: Some("fruit-witness"), logdata: Some("0|seed|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 7 headers 224422 fruit-witness 0|seed|
+RAW 7 headers RuleMessage { rule_id: 224461, message: Some("single"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 7 headers 224461 single 
+RAW 7 headers RuleMessage { rule_id: 224462, message: Some("empty-member"), logdata: Some("ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 7 headers 224462 empty-member ARGS_GET:basket_blue
+RAW 7 headers RuleMessage { rule_id: 224463, message: Some("name"), logdata: Some("basket_blue|ARGS_GET_NAMES:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 7 headers 224463 name basket_blue|ARGS_GET_NAMES:basket_blue
+RETURN 7 body Continue
+RETURN 7 logging Continue
+RAW 7 logging RuleMessage { rule_id: 224464, message: Some("later"), logdata: Some("seed||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 7 logging 224464 later seed||||
+INPUT 8 GET	/orchard?other=PLUM	
+RETURN 8 connection Continue
+RETURN 8 headers Continue
+RAW 8 headers RuleMessage { rule_id: 224400, message: Some("method-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 8 headers 224400 method-known 
+RAW 8 headers RuleMessage { rule_id: 224401, message: Some("uri-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 8 headers 224401 uri-known 
+RAW 8 headers RuleMessage { rule_id: 224422, message: Some("fruit-witness"), logdata: Some("0|seed|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 8 headers 224422 fruit-witness 0|seed|
+RAW 8 headers RuleMessage { rule_id: 224460, message: Some("absent"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 8 headers 224460 absent 
+RETURN 8 body Continue
+RETURN 8 logging Continue
+RAW 8 logging RuleMessage { rule_id: 224464, message: Some("later"), logdata: Some("seed||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 8 logging 224464 later seed||||
+INPUT 9 GET	/orchard?	
+RETURN 9 connection Continue
+RETURN 9 headers Continue
+RAW 9 headers RuleMessage { rule_id: 224400, message: Some("method-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 9 headers 224400 method-known 
+RAW 9 headers RuleMessage { rule_id: 224401, message: Some("uri-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 9 headers 224401 uri-known 
+RAW 9 headers RuleMessage { rule_id: 224422, message: Some("fruit-witness"), logdata: Some("0|seed|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 9 headers 224422 fruit-witness 0|seed|
+RAW 9 headers RuleMessage { rule_id: 224460, message: Some("absent"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 9 headers 224460 absent 
+RETURN 9 body Continue
+RETURN 9 logging Continue
+RAW 9 logging RuleMessage { rule_id: 224464, message: Some("later"), logdata: Some("seed||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 9 logging 224464 later seed||||
+INPUT 10 GET	/orchard?basket_blue=PLUM&basket_blue=&basket_blue=LYCHEE&other=FIG	
+RETURN 10 connection Continue
+RETURN 10 headers Continue
+RAW 10 headers RuleMessage { rule_id: 224400, message: Some("method-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 10 headers 224400 method-known 
+RAW 10 headers RuleMessage { rule_id: 224401, message: Some("uri-known"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 10 headers 224401 uri-known 
+RAW 10 headers RuleMessage { rule_id: 224421, message: Some("fruit-member"), logdata: Some("PLUM|ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 10 headers 224421 fruit-member PLUM|ARGS_GET:basket_blue
+RAW 10 headers RuleMessage { rule_id: 224422, message: Some("fruit-witness"), logdata: Some("2|seed-LYCHEE-PLUM|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 10 headers 224422 fruit-witness 2|seed-LYCHEE-PLUM|
+RAW 10 headers RuleMessage { rule_id: 224462, message: Some("empty-member"), logdata: Some("ARGS_GET:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 10 headers 224462 empty-member ARGS_GET:basket_blue
+RAW 10 headers RuleMessage { rule_id: 224463, message: Some("name"), logdata: Some("basket_blue|ARGS_GET_NAMES:basket_blue"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 10 headers 224463 name basket_blue|ARGS_GET_NAMES:basket_blue
+RETURN 10 body Continue
+RETURN 10 logging Continue
+RAW 10 logging RuleMessage { rule_id: 224464, message: Some("later"), logdata: Some("seed-LYCHEE-PLUM||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 10 logging 224464 later seed-LYCHEE-PLUM||||

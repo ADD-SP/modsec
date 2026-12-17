@@ -1,0 +1,3 @@
+writer	GET	/write	X-Empty	
+reader	GET	/read	X-Empty	
+fresh	GET	/read	X-Empty	

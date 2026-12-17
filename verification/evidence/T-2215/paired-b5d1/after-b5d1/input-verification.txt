@@ -1,0 +1,16 @@
+rules/altered-member.conf: OK
+rules/bound-absent.conf: OK
+rules/bound-empty.conf: OK
+rules/empty-operator-boundary.conf: OK
+rules/empty-rule-key-setrsc-boundary.conf: OK
+rules/empty-rule-key.conf: OK
+rules/literal-control.conf: OK
+rules/public-reconstructed-logdata.conf: OK
+rules/public-reconstructed-msg.conf: OK
+rules/same-rule-write.conf: OK
+rules/unbound-read.conf: OK
+rules/wrong-key.conf: OK
+inputs.tsv: OK
+cases.txt: OK
+rust.rs: OK
+native.cpp: OK

@@ -2,6 +2,8 @@
 
 Status: bounded fix implemented; residual candidate-effect mismatches remain open.
 
+Separate count-specific gap: `T2201-ARGS-QUERY-COUNT-PATTERN` tracks selected-member count semantics and its `MATCHED_VAR_NAME` metadata. This record does not close candidate-effect residuals here.
+
 ## Observation and scope
 
 At public integrated endpoint `2edb37f371c10ea274e16a5e6d0ab30206309e9d`, ordinary positive `ARGS_GET:/^basket_/` chain selection produced zero Rust events and six native events over three transactions. The literal selector and corresponding no-match controls agreed. The issue was selector matching: compiled target-list name patterns were not applied to query-member candidates. The fix uses existing compiled name-matching interfaces for slash-delimited `ARGS_GET` and `ARGS_POST` selectors. It does not alter candidate traversal, TX candidate ordering, exact named selection, syntax handling, or unrelated selector families.

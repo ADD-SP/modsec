@@ -1,0 +1,48 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 3 bytes=346 error=
+INPUT 0 GET /orchard?hamper_37=DAMSON
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `DAMSON' against variable `ARGS_GET:hamper_37' (Value: `DAMSON' ) [file "/tmp/t2202-pair/fixtures/target_noaddition.conf"] [line "3"] [id "219341"] [rev ""] [msg "fruit-label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749077193.836028"] [ref "v23,6"]
+OBS 0 headers 219341 fruit-label 
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `DAMSON' ) [file "/tmp/t2202-pair/fixtures/target_noaddition.conf"] [line "4"] [id "219342"] [rev ""] [msg "target-witness"] [data "1|DAMSON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749077193.836028"] [ref "o0,6"]
+OBS 0 body 219342 target-witness 1|DAMSON
+INPUT 1 GET /orchard?extra=DAMSON
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2202-pair/fixtures/target_noaddition.conf"] [line "4"] [id "219342"] [rev ""] [msg "target-witness"] [data "0|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749077144.865572"] [ref "o0,5"]
+OBS 1 body 219342 target-witness 0|empty
+INPUT 2 GET /orchard?hamper_37=FIG&extra=FIG
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2202-pair/fixtures/target_noaddition.conf"] [line "4"] [id "219342"] [rev ""] [msg "target-witness"] [data "0|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749077182.823770"] [ref "o0,5"]
+OBS 2 body 219342 target-witness 0|empty
+INPUT 3 GET /orchard?hamper_37=DAMSON&extra=DAMSON
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `DAMSON' against variable `ARGS_GET:hamper_37' (Value: `DAMSON' ) [file "/tmp/t2202-pair/fixtures/target_noaddition.conf"] [line "3"] [id "219341"] [rev ""] [msg "fruit-label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749077116.300971"] [ref "v23,6"]
+OBS 3 headers 219341 fruit-label 
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `DAMSON' ) [file "/tmp/t2202-pair/fixtures/target_noaddition.conf"] [line "4"] [id "219342"] [rev ""] [msg "target-witness"] [data "1|DAMSON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749077116.300971"] [ref "o0,6"]
+OBS 3 body 219342 target-witness 1|DAMSON
+INPUT 4 GET /orchard?unrelated=DAMSON
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2202-pair/fixtures/target_noaddition.conf"] [line "4"] [id "219342"] [rev ""] [msg "target-witness"] [data "0|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974907713.981007"] [ref "o0,5"]
+OBS 4 body 219342 target-witness 0|empty
+INPUT 5 GET /orchard?extra=DAMSON
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2202-pair/fixtures/target_noaddition.conf"] [line "4"] [id "219342"] [rev ""] [msg "target-witness"] [data "0|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749077168.430183"] [ref "o0,5"]
+OBS 5 body 219342 target-witness 0|empty

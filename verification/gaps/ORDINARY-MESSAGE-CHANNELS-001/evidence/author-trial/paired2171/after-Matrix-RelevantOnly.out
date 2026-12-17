@@ -1,0 +1,438 @@
+LOAD	accepted
+PHASE	apple	p1	Ok(Continue)	Ok(Continue)
+VIEW	apple	p1	1
+MESSAGES	apple	p1	981001	fruit apple p1	value=1	Some(true)
+VISIBILITY	apple	p1	981001	true	true
+TX	apple	p1	p1	1
+TX	apple	p1	p5	-
+SELECTED	apple	p1	None	false
+PHASE	apple	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	apple	p5-1	Ok(Continue)
+VIEW	apple	p5-1	2
+MESSAGES	apple	p5-1	981001	fruit apple p1	value=1	Some(true)
+MESSAGES	apple	p5-1	981005	fruit apple p5	value=1	Some(true)
+VISIBILITY	apple	p5-1	981001	true	true
+VISIBILITY	apple	p5-1	981005	true	true
+TX	apple	p5-1	p1	1
+TX	apple	p5-1	p5	1
+HOST-H	apple	p5-1	981001
+HOST-H	apple	p5-1	981005
+SELECTED	apple	p5-1	Some(true)	true
+PHASE	apple	p5-2	Ok(Continue)
+VIEW	apple	p5-2	3
+MESSAGES	apple	p5-2	981001	fruit apple p1	value=1	Some(true)
+MESSAGES	apple	p5-2	981005	fruit apple p5	value=1	Some(true)
+MESSAGES	apple	p5-2	981005	fruit apple p5	value=2	Some(true)
+VISIBILITY	apple	p5-2	981001	true	true
+VISIBILITY	apple	p5-2	981005	true	true
+VISIBILITY	apple	p5-2	981005	true	true
+TX	apple	p5-2	p1	1
+TX	apple	p5-2	p5	2
+HOST-H	apple	p5-2	981001
+HOST-H	apple	p5-2	981005
+HOST-H	apple	p5-2	981005
+SELECTED	apple	p5-2	Some(true)	true
+PHASE	apple	p5-3	Ok(Continue)
+VIEW	apple	p5-3	4
+MESSAGES	apple	p5-3	981001	fruit apple p1	value=1	Some(true)
+MESSAGES	apple	p5-3	981005	fruit apple p5	value=1	Some(true)
+MESSAGES	apple	p5-3	981005	fruit apple p5	value=2	Some(true)
+MESSAGES	apple	p5-3	981005	fruit apple p5	value=3	Some(true)
+VISIBILITY	apple	p5-3	981001	true	true
+VISIBILITY	apple	p5-3	981005	true	true
+VISIBILITY	apple	p5-3	981005	true	true
+VISIBILITY	apple	p5-3	981005	true	true
+TX	apple	p5-3	p1	1
+TX	apple	p5-3	p5	3
+HOST-H	apple	p5-3	981001
+HOST-H	apple	p5-3	981005
+HOST-H	apple	p5-3	981005
+HOST-H	apple	p5-3	981005
+SELECTED	apple	p5-3	Some(true)	true
+PHASE	pear	p1	Ok(Continue)	Ok(Continue)
+VIEW	pear	p1	1
+MESSAGES	pear	p1	981011	fruit pear p1	value=1	Some(false)
+VISIBILITY	pear	p1	981011	true	false
+TX	pear	p1	p1	1
+TX	pear	p1	p5	-
+SELECTED	pear	p1	None	false
+PHASE	pear	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	pear	p5-1	Ok(Continue)
+VIEW	pear	p5-1	2
+MESSAGES	pear	p5-1	981011	fruit pear p1	value=1	Some(false)
+MESSAGES	pear	p5-1	981015	fruit pear p5	value=1	Some(false)
+VISIBILITY	pear	p5-1	981011	true	false
+VISIBILITY	pear	p5-1	981015	true	false
+TX	pear	p5-1	p1	1
+TX	pear	p5-1	p5	1
+SELECTED	pear	p5-1	Some(false)	false
+PHASE	pear	p5-2	Ok(Continue)
+VIEW	pear	p5-2	3
+MESSAGES	pear	p5-2	981011	fruit pear p1	value=1	Some(false)
+MESSAGES	pear	p5-2	981015	fruit pear p5	value=1	Some(false)
+MESSAGES	pear	p5-2	981015	fruit pear p5	value=2	Some(false)
+VISIBILITY	pear	p5-2	981011	true	false
+VISIBILITY	pear	p5-2	981015	true	false
+VISIBILITY	pear	p5-2	981015	true	false
+TX	pear	p5-2	p1	1
+TX	pear	p5-2	p5	2
+SELECTED	pear	p5-2	Some(false)	false
+PHASE	pear	p5-3	Ok(Continue)
+VIEW	pear	p5-3	4
+MESSAGES	pear	p5-3	981011	fruit pear p1	value=1	Some(false)
+MESSAGES	pear	p5-3	981015	fruit pear p5	value=1	Some(false)
+MESSAGES	pear	p5-3	981015	fruit pear p5	value=2	Some(false)
+MESSAGES	pear	p5-3	981015	fruit pear p5	value=3	Some(false)
+VISIBILITY	pear	p5-3	981011	true	false
+VISIBILITY	pear	p5-3	981015	true	false
+VISIBILITY	pear	p5-3	981015	true	false
+VISIBILITY	pear	p5-3	981015	true	false
+TX	pear	p5-3	p1	1
+TX	pear	p5-3	p5	3
+SELECTED	pear	p5-3	Some(false)	false
+PHASE	plum	p1	Ok(Continue)	Ok(Continue)
+VIEW	plum	p1	0
+TX	plum	p1	p1	1
+TX	plum	p1	p5	-
+SELECTED	plum	p1	None	false
+PHASE	plum	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	plum	p5-1	Ok(Continue)
+VIEW	plum	p5-1	0
+TX	plum	p5-1	p1	1
+TX	plum	p5-1	p5	1
+SELECTED	plum	p5-1	Some(false)	false
+PHASE	plum	p5-2	Ok(Continue)
+VIEW	plum	p5-2	0
+TX	plum	p5-2	p1	1
+TX	plum	p5-2	p5	2
+SELECTED	plum	p5-2	Some(false)	false
+PHASE	plum	p5-3	Ok(Continue)
+VIEW	plum	p5-3	0
+TX	plum	p5-3	p1	1
+TX	plum	p5-3	p5	3
+SELECTED	plum	p5-3	Some(false)	false
+PHASE	peach	p1	Ok(Continue)	Ok(Continue)
+VIEW	peach	p1	0
+TX	peach	p1	p1	1
+TX	peach	p1	p5	-
+SELECTED	peach	p1	None	false
+PHASE	peach	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	peach	p5-1	Ok(Continue)
+VIEW	peach	p5-1	0
+TX	peach	p5-1	p1	1
+TX	peach	p5-1	p5	1
+SELECTED	peach	p5-1	Some(false)	false
+PHASE	peach	p5-2	Ok(Continue)
+VIEW	peach	p5-2	0
+TX	peach	p5-2	p1	1
+TX	peach	p5-2	p5	2
+SELECTED	peach	p5-2	Some(false)	false
+PHASE	peach	p5-3	Ok(Continue)
+VIEW	peach	p5-3	0
+TX	peach	p5-3	p1	1
+TX	peach	p5-3	p5	3
+SELECTED	peach	p5-3	Some(false)	false
+PHASE	mango	p1	Ok(Continue)	Ok(Continue)
+VIEW	mango	p1	1
+MESSAGES	mango	p1	981041	fruit mango p1	value=1	None
+VISIBILITY	mango	p1	981041	true	true
+TX	mango	p1	p1	1
+TX	mango	p1	p5	-
+SELECTED	mango	p1	None	false
+PHASE	mango	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	mango	p5-1	Ok(Continue)
+VIEW	mango	p5-1	2
+MESSAGES	mango	p5-1	981041	fruit mango p1	value=1	None
+MESSAGES	mango	p5-1	981045	fruit mango p5	value=1	None
+VISIBILITY	mango	p5-1	981041	true	true
+VISIBILITY	mango	p5-1	981045	true	true
+TX	mango	p5-1	p1	1
+TX	mango	p5-1	p5	1
+HOST-H	mango	p5-1	981041
+HOST-H	mango	p5-1	981045
+SELECTED	mango	p5-1	Some(true)	true
+PHASE	mango	p5-2	Ok(Continue)
+VIEW	mango	p5-2	3
+MESSAGES	mango	p5-2	981041	fruit mango p1	value=1	None
+MESSAGES	mango	p5-2	981045	fruit mango p5	value=1	None
+MESSAGES	mango	p5-2	981045	fruit mango p5	value=2	None
+VISIBILITY	mango	p5-2	981041	true	true
+VISIBILITY	mango	p5-2	981045	true	true
+VISIBILITY	mango	p5-2	981045	true	true
+TX	mango	p5-2	p1	1
+TX	mango	p5-2	p5	2
+HOST-H	mango	p5-2	981041
+HOST-H	mango	p5-2	981045
+HOST-H	mango	p5-2	981045
+SELECTED	mango	p5-2	Some(true)	true
+PHASE	mango	p5-3	Ok(Continue)
+VIEW	mango	p5-3	4
+MESSAGES	mango	p5-3	981041	fruit mango p1	value=1	None
+MESSAGES	mango	p5-3	981045	fruit mango p5	value=1	None
+MESSAGES	mango	p5-3	981045	fruit mango p5	value=2	None
+MESSAGES	mango	p5-3	981045	fruit mango p5	value=3	None
+VISIBILITY	mango	p5-3	981041	true	true
+VISIBILITY	mango	p5-3	981045	true	true
+VISIBILITY	mango	p5-3	981045	true	true
+VISIBILITY	mango	p5-3	981045	true	true
+TX	mango	p5-3	p1	1
+TX	mango	p5-3	p5	3
+HOST-H	mango	p5-3	981041
+HOST-H	mango	p5-3	981045
+HOST-H	mango	p5-3	981045
+HOST-H	mango	p5-3	981045
+SELECTED	mango	p5-3	Some(true)	true
+PHASE	guava	p1	Ok(Continue)	Ok(Continue)
+VIEW	guava	p1	0
+TX	guava	p1	p1	1
+TX	guava	p1	p5	-
+SELECTED	guava	p1	None	false
+PHASE	guava	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	guava	p5-1	Ok(Continue)
+VIEW	guava	p5-1	0
+TX	guava	p5-1	p1	1
+TX	guava	p5-1	p5	1
+SELECTED	guava	p5-1	Some(false)	false
+PHASE	guava	p5-2	Ok(Continue)
+VIEW	guava	p5-2	0
+TX	guava	p5-2	p1	1
+TX	guava	p5-2	p5	2
+SELECTED	guava	p5-2	Some(false)	false
+PHASE	guava	p5-3	Ok(Continue)
+VIEW	guava	p5-3	0
+TX	guava	p5-3	p1	1
+TX	guava	p5-3	p5	3
+SELECTED	guava	p5-3	Some(false)	false
+PHASE	miss	p1	Ok(Continue)	Ok(Continue)
+VIEW	miss	p1	0
+TX	miss	p1	p1	-
+TX	miss	p1	p5	-
+SELECTED	miss	p1	None	false
+PHASE	miss	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	miss	p5-1	Ok(Continue)
+VIEW	miss	p5-1	0
+TX	miss	p5-1	p1	-
+TX	miss	p5-1	p5	-
+SELECTED	miss	p5-1	Some(false)	false
+PHASE	miss	p5-2	Ok(Continue)
+VIEW	miss	p5-2	0
+TX	miss	p5-2	p1	-
+TX	miss	p5-2	p5	-
+SELECTED	miss	p5-2	Some(false)	false
+PHASE	miss	p5-3	Ok(Continue)
+VIEW	miss	p5-3	0
+TX	miss	p5-3	p1	-
+TX	miss	p5-3	p5	-
+SELECTED	miss	p5-3	Some(false)	false
+PHASE	put	p1	Ok(Continue)	Ok(Continue)
+VIEW	put	p1	1
+MESSAGES	put	p1	984901	fruit lychee method		Some(false)
+VISIBILITY	put	p1	984901	true	false
+TX	put	p1	p1	-
+TX	put	p1	p5	-
+SELECTED	put	p1	None	false
+PHASE	put	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	put	p5-1	Ok(Continue)
+VIEW	put	p5-1	1
+MESSAGES	put	p5-1	984901	fruit lychee method		Some(false)
+VISIBILITY	put	p5-1	984901	true	false
+TX	put	p5-1	p1	-
+TX	put	p5-1	p5	-
+SELECTED	put	p5-1	Some(false)	false
+PHASE	put	p5-2	Ok(Continue)
+VIEW	put	p5-2	1
+MESSAGES	put	p5-2	984901	fruit lychee method		Some(false)
+VISIBILITY	put	p5-2	984901	true	false
+TX	put	p5-2	p1	-
+TX	put	p5-2	p5	-
+SELECTED	put	p5-2	Some(false)	false
+PHASE	put	p5-3	Ok(Continue)
+VIEW	put	p5-3	1
+MESSAGES	put	p5-3	984901	fruit lychee method		Some(false)
+VISIBILITY	put	p5-3	984901	true	false
+TX	put	p5-3	p1	-
+TX	put	p5-3	p5	-
+SELECTED	put	p5-3	Some(false)	false
+PHASE	fresh	p1	Ok(Continue)	Ok(Continue)
+VIEW	fresh	p1	1
+MESSAGES	fresh	p1	981001	fruit apple p1	value=1	Some(true)
+VISIBILITY	fresh	p1	981001	true	true
+TX	fresh	p1	p1	1
+TX	fresh	p1	p5	-
+SELECTED	fresh	p1	None	false
+PHASE	fresh	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	fresh	p5-1	Ok(Continue)
+VIEW	fresh	p5-1	2
+MESSAGES	fresh	p5-1	981001	fruit apple p1	value=1	Some(true)
+MESSAGES	fresh	p5-1	981005	fruit apple p5	value=1	Some(true)
+VISIBILITY	fresh	p5-1	981001	true	true
+VISIBILITY	fresh	p5-1	981005	true	true
+TX	fresh	p5-1	p1	1
+TX	fresh	p5-1	p5	1
+HOST-H	fresh	p5-1	981001
+HOST-H	fresh	p5-1	981005
+SELECTED	fresh	p5-1	Some(true)	true
+PHASE	fresh	p5-2	Ok(Continue)
+VIEW	fresh	p5-2	3
+MESSAGES	fresh	p5-2	981001	fruit apple p1	value=1	Some(true)
+MESSAGES	fresh	p5-2	981005	fruit apple p5	value=1	Some(true)
+MESSAGES	fresh	p5-2	981005	fruit apple p5	value=2	Some(true)
+VISIBILITY	fresh	p5-2	981001	true	true
+VISIBILITY	fresh	p5-2	981005	true	true
+VISIBILITY	fresh	p5-2	981005	true	true
+TX	fresh	p5-2	p1	1
+TX	fresh	p5-2	p5	2
+HOST-H	fresh	p5-2	981001
+HOST-H	fresh	p5-2	981005
+HOST-H	fresh	p5-2	981005
+SELECTED	fresh	p5-2	Some(true)	true
+PHASE	fresh	p5-3	Ok(Continue)
+VIEW	fresh	p5-3	4
+MESSAGES	fresh	p5-3	981001	fruit apple p1	value=1	Some(true)
+MESSAGES	fresh	p5-3	981005	fruit apple p5	value=1	Some(true)
+MESSAGES	fresh	p5-3	981005	fruit apple p5	value=2	Some(true)
+MESSAGES	fresh	p5-3	981005	fruit apple p5	value=3	Some(true)
+VISIBILITY	fresh	p5-3	981001	true	true
+VISIBILITY	fresh	p5-3	981005	true	true
+VISIBILITY	fresh	p5-3	981005	true	true
+VISIBILITY	fresh	p5-3	981005	true	true
+TX	fresh	p5-3	p1	1
+TX	fresh	p5-3	p5	3
+HOST-H	fresh	p5-3	981001
+HOST-H	fresh	p5-3	981005
+HOST-H	fresh	p5-3	981005
+HOST-H	fresh	p5-3	981005
+SELECTED	fresh	p5-3	Some(true)	true
+PHASE	apricot	p1	Ok(Continue)	Ok(Continue)
+VIEW	apricot	p1	1
+MESSAGES	apricot	p1	982001	fruit apricot p1	value=1	Some(true)
+VISIBILITY	apricot	p1	982001	true	true
+TX	apricot	p1	p1	1
+TX	apricot	p1	p5	-
+SELECTED	apricot	p1	None	false
+PHASE	apricot	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	apricot	p5-1	Ok(Continue)
+VIEW	apricot	p5-1	2
+MESSAGES	apricot	p5-1	982001	fruit apricot p1	value=1	Some(true)
+MESSAGES	apricot	p5-1	982005	fruit apricot p5	value=1	Some(true)
+VISIBILITY	apricot	p5-1	982001	true	true
+VISIBILITY	apricot	p5-1	982005	true	true
+TX	apricot	p5-1	p1	1
+TX	apricot	p5-1	p5	1
+HOST-H	apricot	p5-1	982001
+HOST-H	apricot	p5-1	982005
+SELECTED	apricot	p5-1	Some(true)	true
+PHASE	apricot	p5-2	Ok(Continue)
+VIEW	apricot	p5-2	3
+MESSAGES	apricot	p5-2	982001	fruit apricot p1	value=1	Some(true)
+MESSAGES	apricot	p5-2	982005	fruit apricot p5	value=1	Some(true)
+MESSAGES	apricot	p5-2	982005	fruit apricot p5	value=2	Some(true)
+VISIBILITY	apricot	p5-2	982001	true	true
+VISIBILITY	apricot	p5-2	982005	true	true
+VISIBILITY	apricot	p5-2	982005	true	true
+TX	apricot	p5-2	p1	1
+TX	apricot	p5-2	p5	2
+HOST-H	apricot	p5-2	982001
+HOST-H	apricot	p5-2	982005
+HOST-H	apricot	p5-2	982005
+SELECTED	apricot	p5-2	Some(true)	true
+PHASE	apricot	p5-3	Ok(Continue)
+VIEW	apricot	p5-3	4
+MESSAGES	apricot	p5-3	982001	fruit apricot p1	value=1	Some(true)
+MESSAGES	apricot	p5-3	982005	fruit apricot p5	value=1	Some(true)
+MESSAGES	apricot	p5-3	982005	fruit apricot p5	value=2	Some(true)
+MESSAGES	apricot	p5-3	982005	fruit apricot p5	value=3	Some(true)
+VISIBILITY	apricot	p5-3	982001	true	true
+VISIBILITY	apricot	p5-3	982005	true	true
+VISIBILITY	apricot	p5-3	982005	true	true
+VISIBILITY	apricot	p5-3	982005	true	true
+TX	apricot	p5-3	p1	1
+TX	apricot	p5-3	p5	3
+HOST-H	apricot	p5-3	982001
+HOST-H	apricot	p5-3	982005
+HOST-H	apricot	p5-3	982005
+HOST-H	apricot	p5-3	982005
+SELECTED	apricot	p5-3	Some(true)	true
+PHASE	cherry	p1	Ok(Continue)	Ok(Continue)
+VIEW	cherry	p1	1
+MESSAGES	cherry	p1	982011	fruit cherry p1	value=1	Some(false)
+VISIBILITY	cherry	p1	982011	true	false
+TX	cherry	p1	p1	1
+TX	cherry	p1	p5	-
+SELECTED	cherry	p1	None	false
+PHASE	cherry	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	cherry	p5-1	Ok(Continue)
+VIEW	cherry	p5-1	2
+MESSAGES	cherry	p5-1	982011	fruit cherry p1	value=1	Some(false)
+MESSAGES	cherry	p5-1	982015	fruit cherry p5	value=1	Some(false)
+VISIBILITY	cherry	p5-1	982011	true	false
+VISIBILITY	cherry	p5-1	982015	true	false
+TX	cherry	p5-1	p1	1
+TX	cherry	p5-1	p5	1
+SELECTED	cherry	p5-1	Some(false)	false
+PHASE	cherry	p5-2	Ok(Continue)
+VIEW	cherry	p5-2	3
+MESSAGES	cherry	p5-2	982011	fruit cherry p1	value=1	Some(false)
+MESSAGES	cherry	p5-2	982015	fruit cherry p5	value=1	Some(false)
+MESSAGES	cherry	p5-2	982015	fruit cherry p5	value=2	Some(false)
+VISIBILITY	cherry	p5-2	982011	true	false
+VISIBILITY	cherry	p5-2	982015	true	false
+VISIBILITY	cherry	p5-2	982015	true	false
+TX	cherry	p5-2	p1	1
+TX	cherry	p5-2	p5	2
+SELECTED	cherry	p5-2	Some(false)	false
+PHASE	cherry	p5-3	Ok(Continue)
+VIEW	cherry	p5-3	4
+MESSAGES	cherry	p5-3	982011	fruit cherry p1	value=1	Some(false)
+MESSAGES	cherry	p5-3	982015	fruit cherry p5	value=1	Some(false)
+MESSAGES	cherry	p5-3	982015	fruit cherry p5	value=2	Some(false)
+MESSAGES	cherry	p5-3	982015	fruit cherry p5	value=3	Some(false)
+VISIBILITY	cherry	p5-3	982011	true	false
+VISIBILITY	cherry	p5-3	982015	true	false
+VISIBILITY	cherry	p5-3	982015	true	false
+VISIBILITY	cherry	p5-3	982015	true	false
+TX	cherry	p5-3	p1	1
+TX	cherry	p5-3	p5	3
+SELECTED	cherry	p5-3	Some(false)	false
+PHASE	date	p1	Ok(Continue)	Ok(Continue)
+VIEW	date	p1	0
+TX	date	p1	p1	1
+TX	date	p1	p5	-
+SELECTED	date	p1	None	false
+PHASE	date	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	date	p5-1	Ok(Continue)
+VIEW	date	p5-1	0
+TX	date	p5-1	p1	1
+TX	date	p5-1	p5	1
+SELECTED	date	p5-1	Some(false)	false
+PHASE	date	p5-2	Ok(Continue)
+VIEW	date	p5-2	0
+TX	date	p5-2	p1	1
+TX	date	p5-2	p5	2
+SELECTED	date	p5-2	Some(false)	false
+PHASE	date	p5-3	Ok(Continue)
+VIEW	date	p5-3	0
+TX	date	p5-3	p1	1
+TX	date	p5-3	p5	3
+SELECTED	date	p5-3	Some(false)	false
+PHASE	kiwi	p1	Ok(Continue)	Ok(Continue)
+VIEW	kiwi	p1	0
+TX	kiwi	p1	p1	1
+TX	kiwi	p1	p5	-
+SELECTED	kiwi	p1	None	false
+PHASE	kiwi	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	kiwi	p5-1	Ok(Continue)
+VIEW	kiwi	p5-1	0
+TX	kiwi	p5-1	p1	1
+TX	kiwi	p5-1	p5	1
+SELECTED	kiwi	p5-1	Some(false)	false
+PHASE	kiwi	p5-2	Ok(Continue)
+VIEW	kiwi	p5-2	0
+TX	kiwi	p5-2	p1	1
+TX	kiwi	p5-2	p5	2
+SELECTED	kiwi	p5-2	Some(false)	false
+PHASE	kiwi	p5-3	Ok(Continue)
+VIEW	kiwi	p5-3	0
+TX	kiwi	p5-3	p1	1
+TX	kiwi	p5-3	p5	3
+SELECTED	kiwi	p5-3	Some(false)	false

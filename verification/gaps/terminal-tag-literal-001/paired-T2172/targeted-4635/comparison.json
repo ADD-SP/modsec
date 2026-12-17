@@ -1,0 +1,50 @@
+[
+  {
+    "mode": "file",
+    "case": "original-fresh-closed-cr-next",
+    "accept": true,
+    "ordered_observations_equal": true
+  },
+  {
+    "mode": "file",
+    "case": "new-open-significant-text",
+    "accept": true,
+    "ordered_observations_equal": true
+  },
+  {
+    "mode": "file",
+    "case": "new-open-significant-comment",
+    "accept": true,
+    "ordered_observations_equal": true
+  },
+  {
+    "mode": "file",
+    "case": "altered-lf-text",
+    "accept": true,
+    "ordered_observations_equal": true
+  },
+  {
+    "mode": "text",
+    "case": "original-fresh-closed-cr-next",
+    "accept": true,
+    "ordered_observations_equal": true
+  },
+  {
+    "mode": "text",
+    "case": "new-open-significant-text",
+    "accept": true,
+    "ordered_observations_equal": true
+  },
+  {
+    "mode": "text",
+    "case": "new-open-significant-comment",
+    "accept": true,
+    "ordered_observations_equal": true
+  },
+  {
+    "mode": "text",
+    "case": "altered-lf-text",
+    "accept": true,
+    "ordered_observations_equal": true
+  }
+]

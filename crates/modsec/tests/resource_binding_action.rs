@@ -1,4 +1,4 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Header, Outcome, Request};
 
 #[test]
 fn resource_setvar_rhs_expands_bound_resource_member_colon_and_dot() {
@@ -88,6 +88,131 @@ fn computed_resource_key_accepts_hyphenated_tx_rule_names() {
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.resource_collection_key(), Some("ripe--basket"));
+}
+
+#[test]
+fn computed_resource_key_expands_absent_tx_label_to_empty_without_changing_tx_errors() {
+    for (id, reference) in [
+        (99015, "%{TX.missing}"),
+        (99016, "%{REQUEST_HEADERS:X-Label}"),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecAction \"id:{id},phase:1,initcol:resource={reference},pass,nolog\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.resource_collection_key(), Some(""));
+    }
+}
+
+#[test]
+fn empty_resource_selection_reads_and_writes_the_unbound_fruit_scope() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:99018,phase:1,setvar:RESOURCE.seed=fig,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:99019,phase:1,initcol:resource=%{REQUEST_HEADERS:X-Label},pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:99024,phase:1,initcol:resource=%{REQUEST_HEADERS:X-Label},pass,nolog\"\n",
+            "SecRule RESOURCE:seed \"@streq fig\" \"id:99020,phase:1,pass,log,msg:'seed',logdata:'seed=%{RESOURCE:seed}'\"\n",
+            "SecRule &RESOURCE:seed \"@eq 1\" \"id:99021,phase:1,pass,log,msg:'count-one'\"\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:99022,phase:1,setvar:RESOURCE.seed=lemon,pass,nolog\"\n",
+            "SecRule RESOURCE:seed \"@streq lemon\" \"id:99023,phase:2,pass,log,msg:'later-lemon'\"\n",
+        ))
+        .unwrap();
+    let empty_header = [Header {
+        name: b"X-Label",
+        value: b"",
+    }];
+
+    let mut writer = rules.transaction(Request::new("POST"));
+    assert_eq!(writer.process_request_headers().unwrap(), Outcome::Continue);
+    let mut selected = rules.transaction(Request::new("GET").with_headers(&empty_header));
+    assert_eq!(
+        selected.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(selected.resource_collection_key(), Some(""));
+    assert!(
+        selected
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "99020")
+    );
+    assert!(
+        selected
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "99021")
+    );
+    assert!(
+        selected
+            .messages()
+            .iter()
+            .any(|m| m.logdata.as_deref() == Some("seed=fig"))
+    );
+
+    let mut selected_writer = rules.transaction(Request::new("PUT").with_headers(&empty_header));
+    assert_eq!(
+        selected_writer.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        selected_writer.process_request_body().unwrap(),
+        Outcome::Continue
+    );
+    assert!(
+        selected_writer
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "99023")
+    );
+    let mut unselected_reader = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        unselected_reader.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        unselected_reader.process_request_body().unwrap(),
+        Outcome::Continue
+    );
+    assert!(
+        unselected_reader
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "99023")
+    );
+}
+
+#[test]
+fn absent_tx_resource_key_selects_empty_readback_without_missing_variable_error() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:99025,phase:1,setvar:RESOURCE.seed=fig,pass,nolog\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:99026,phase:1,initcol:resource=%{TX.missing},pass,nolog\"\n",
+            "SecRule RESOURCE:seed \"@streq fig\" \"id:99027,phase:1,pass,log,msg:'seed',logdata:'seed=%{RESOURCE:seed}'\"\n",
+            "SecRule &RESOURCE:seed \"@eq 1\" \"id:99028,phase:1,pass,log,msg:'count-one'\"\n",
+        ))
+        .unwrap();
+    let mut writer = rules.transaction(Request::new("POST"));
+    assert_eq!(writer.process_request_headers().unwrap(), Outcome::Continue);
+    let mut reader = rules.transaction(Request::new("GET"));
+    assert_eq!(reader.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(reader.resource_collection_key(), Some(""));
+    assert!(
+        reader
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "99027")
+    );
+    assert!(
+        reader
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "99028")
+    );
 }
 
 #[test]
@@ -254,10 +379,51 @@ fn later_action_assignment_remains_visible_in_two_transactions() {
 }
 
 #[test]
-fn unbound_or_malformed_resource_assignment_is_not_silenced() {
-    let unbound=Engine.load("SecRuleEngine On\nSecAction \"id:79301,phase:1,pass,log,setvar:resource.fruit=plum\"\n").unwrap();
-    let mut tx = unbound.transaction(Request::new("GET"));
-    assert!(tx.process_request_headers().is_err());
+fn unbound_resource_assignments_persist_separately_from_later_bound_collection() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:79300,phase:1,pass,log,msg:'unbound snapshot',logdata:'fruit=%{RESOURCE:fruit};juice=%{RESOURCE:juice}'\"\n",
+        "SecAction \"id:79301,phase:1,pass,nolog,setvar:RESOURCE.fruit=plum\"\n",
+        "SecAction \"id:79302,phase:2,pass,nolog,setvar:RESOURCE.juice=%{RESOURCE:fruit},setvar:RESOURCE.juice_dot=%{RESOURCE.fruit}\"\n",
+        "SecAction \"id:79303,phase:3,initcol:resource=fruit-box,pass,nolog\"\n",
+        "SecAction \"id:79304,phase:3,setvar:TX.literal=pear,setvar:TX.copy=%{TX.literal},setvar:RESOURCE.fruit=peach,pass,nolog\"\n",
+        "SecRule RESOURCE:fruit \"@streq peach\" \"id:79305,phase:3,pass,log,msg:'fruit visible'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.resource_collection_key(), Some("fruit-box"));
+    let hidden = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id.to_string() == "79300")
+        .unwrap();
+    assert_eq!(hidden.logdata.as_deref(), Some("fruit=;juice="));
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "79305")
+    );
+    assert_eq!(
+        tx.bind_resource("fruit-box")
+            .unwrap()
+            .get("fruit")
+            .unwrap()
+            .as_deref(),
+        Some(b"peach".as_slice())
+    );
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    let snapshot = fresh
+        .messages()
+        .iter()
+        .find(|m| m.rule_id.to_string() == "79300")
+        .unwrap();
+    assert_eq!(snapshot.logdata.as_deref(), Some("fruit=plum;juice=plum"));
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_response_headers().unwrap(), Outcome::Continue);
     let malformed=Engine.load("SecRuleEngine On\nSecAction \"id:79302,phase:1,pass,log,initcol:resource=fruit,setvar:resource.bad-name=plum\"\n").unwrap();
     let mut tx = malformed.transaction(Request::new("GET"));
     assert!(tx.process_request_headers().is_err());
@@ -381,6 +547,111 @@ fn resource_member_count_tracks_bound_member_presence_not_value_bytes() {
         ["79409"]
     );
     drop(fresh_rules);
+}
+
+#[test]
+fn resource_member_count_tracks_unbound_values_without_crossing_bound_buckets() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:79411,phase:1,setvar:resource.juice=plum,pass,nolog\"\n",
+        "SecRule &RESOURCE:juice \"@eq 1\" \"id:79412,phase:1,pass,log,msg:'unbound-present'\"\n",
+        "SecAction \"id:79413,phase:1,initcol:resource=fruit,pass,nolog\"\n",
+        "SecRule &RESOURCE:juice \"@eq 0\" \"id:79414,phase:1,pass,log,msg:'selected-bucket-empty'\"\n",
+        "SecAction \"id:79415,phase:1,setvar:resource.juice=pear,pass,nolog\"\n",
+        "SecRule &RESOURCE:juice \"@eq 1\" \"id:79416,phase:1,pass,log,msg:'selected-bucket-present'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids = tx
+        .messages()
+        .iter()
+        .map(|m| m.rule_id.to_string())
+        .collect::<Vec<_>>();
+    assert_eq!(ids, ["79412", "79414", "79416"]);
+
+    // A new transaction starts unbound and reads the retained unbound member,
+    // not the separately selected `fruit` bucket.
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    let ids = fresh
+        .messages()
+        .iter()
+        .map(|m| m.rule_id.to_string())
+        .collect::<Vec<_>>();
+    assert_eq!(ids, ["79412", "79416"]);
+}
+
+#[test]
+fn header_selected_resource_keeps_unbound_values_separate_from_empty_bucket() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:79421,phase:1,setvar:RESOURCE.label=plum,pass,nolog\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79422,phase:1,pass,log,msg:'unbound-present'\"\n",
+            "SecRule REQUEST_HEADERS:X-Basket \"@streq header-basket\" \"id:79423,phase:1,initcol:resource=header-basket,pass,nolog\"\n",
+            "SecRule &RESOURCE:label \"@eq 0\" \"id:79424,phase:1,pass,log,msg:'selected-empty'\"\n",
+            "SecRule RESOURCE:label \"@streq plum\" \"id:79425,phase:1,pass,log,msg:'unbound-leaked'\"\n",
+            "SecAction \"id:79426,phase:1,setvar:RESOURCE.label=pear,pass,nolog\"\n",
+            "SecRule RESOURCE:label \"@streq pear\" \"id:79427,phase:1,pass,log,msg:'selected-value'\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79428,phase:1,pass,log,msg:'selected-present'\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"X-Basket",
+        value: b"header-basket",
+    }];
+    let mut selected = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        selected.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(selected.resource_collection_key(), Some("header-basket"));
+    assert_eq!(
+        selected
+            .messages()
+            .iter()
+            .map(|m| m.rule_id.to_string())
+            .collect::<Vec<_>>(),
+        ["79422", "79424", "79427", "79428"]
+    );
+
+    // A separate transaction without the selector sees the unbound value, not
+    // the selected bucket's `pear`; a selected but empty bucket is distinct.
+    let mut unbound = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        unbound.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(unbound.resource_collection_key(), None);
+    assert_eq!(
+        unbound
+            .messages()
+            .iter()
+            .map(|m| m.rule_id.to_string())
+            .collect::<Vec<_>>(),
+        ["79422", "79425", "79427", "79428"]
+    );
+}
+
+#[test]
+fn unbound_resource_negation_requires_a_present_member() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESOURCE:plum \"!@streq fruit\" \"id:79431,phase:1,pass,log,msg:'absent-negated'\"\n",
+            "SecAction \"id:79432,phase:1,setvar:RESOURCE.empty=%{TX.missing},pass,nolog\"\n",
+            "SecRule RESOURCE:empty \"!@streq fruit\" \"id:79433,phase:1,pass,log,msg:'present-empty-negated'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [79433]
+    );
 }
 
 #[test]

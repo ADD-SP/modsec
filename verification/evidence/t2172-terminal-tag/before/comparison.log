@@ -1,0 +1,11 @@
+{
+  "paired_cases": 8,
+  "tag_mismatches": [
+    "crlf-open/include"
+  ],
+  "rust_ordered_open_rejections": [
+    "lf-open/ordered",
+    "crlf-open/ordered"
+  ]
+}
+measurement controls: PASS; compatibility assertion for CRLF Include tag bytes: FAIL

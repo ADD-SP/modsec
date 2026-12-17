@@ -1,6 +1,296 @@
 use modsec::{Argument, ConfigSource, Engine, Header, Outcome, Request};
 
 #[test]
+fn message_target_addition_retains_original_regex_candidate() {
+    // Keep the original name-pattern candidate when compiling the exact-name
+    // message addition. Each scenario has fresh transaction state.
+    for (id, original, added, expected) in [
+        (
+            31970,
+            Some((b"fruit".as_slice(), b"pear".as_slice())),
+            Some((b"extra".as_slice(), b"pear".as_slice())),
+            2,
+        ),
+        (
+            31971,
+            Some((b"fruit".as_slice(), b"pear".as_slice())),
+            None,
+            1,
+        ),
+        (
+            31972,
+            None,
+            Some((b"extra".as_slice(), b"pear".as_slice())),
+            1,
+        ),
+        (31973, None, None, 0),
+    ] {
+        let rule = format!(
+            "SecAction \"id:{id},phase:1,pass,nolog,setvar:TX.hits=0\"\nSecRule ARGS_GET:/^fr/ \"@streq pear\" \"id:{},phase:1,pass,nolog,msg:'fruit-pattern',setvar:TX.hits=+1\"\n",
+            id + 100
+        );
+        let update = "SecRuleUpdateTargetByMsg 'fruit-pattern' \"ARGS_GET:extra\"\n";
+        let rules = Engine
+            .load(&format!("SecRuleEngine On\n{rule}{update}"))
+            .unwrap();
+        let mut args = Vec::new();
+        if let Some((name, value)) = original {
+            args.push(Argument { name, value });
+        }
+        if let Some((name, value)) = added {
+            args.push(Argument { name, value });
+        }
+        let mut tx =
+            rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let messages = tx.messages();
+        assert!(
+            messages.is_empty(),
+            "nolog suppresses messages for rule id {id}"
+        );
+        let state = tx.readback(b"TX:hits").unwrap().unwrap();
+        assert_eq!(
+            state[0].bytes.as_ref(),
+            expected.to_string().as_bytes(),
+            "rule id {id}"
+        );
+    }
+}
+
+#[test]
+fn message_target_pattern_addition_preserves_metadata_order_and_later_tx_effects() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:31980,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty\"\n",
+            "SecRule ARGS_GET:/^fruit_/ \"@streq PEAR\" \"id:31981,phase:1,pass,log,msg:'fruit-label',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.saved_name=%{MATCHED_VAR_NAME}\"\n",
+            "SecRule TX:saved \"@rx .+\" \"id:31982,phase:2,pass,log,msg:'later-witness',logdata:'%{TX.hits}|%{TX.saved}|%{TX.saved_name}'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-label' \"ARGS_GET:extra\"\n",
+        ))
+        .unwrap();
+
+    // The regex-selector name reported for an original-only candidate is a
+    // separately tracked metadata residual (T2202-BYMSG-PATTERN-METADATA-001).
+    for (uri, expected_hits, expected_name) in [
+        (
+            b"/orchard?fruit_7=PEAR".as_slice(),
+            b"1".as_slice(),
+            Some(b"ARGS_GET:/^fruit_/".as_slice()),
+        ),
+        (
+            b"/orchard?extra=PEAR".as_slice(),
+            b"1".as_slice(),
+            Some(b"ARGS_GET:extra".as_slice()),
+        ),
+        (
+            b"/orchard?fruit_7=PEAR&extra=PEAR".as_slice(),
+            b"2".as_slice(),
+            Some(b"ARGS_GET:extra".as_slice()),
+        ),
+        (
+            b"/orchard?fruit_7=FIG&extra=FIG".as_slice(),
+            b"0".as_slice(),
+            None,
+        ),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let header_messages = tx.messages();
+        assert_eq!(header_messages.len(), usize::from(expected_name.is_some()));
+        if let Some(expected_name) = expected_name {
+            assert_eq!(header_messages[0].rule_id, 31981);
+            assert_eq!(header_messages[0].message.as_deref(), Some("fruit-label"));
+            assert_eq!(
+                tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(),
+                b"PEAR"
+            );
+            assert_eq!(
+                tx.readback(b"TX:saved_name").unwrap().unwrap()[0]
+                    .bytes
+                    .as_ref(),
+                expected_name
+            );
+        }
+
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let all_messages = tx.messages();
+        if let Some(expected_name) = expected_name {
+            assert_eq!(all_messages.len(), 2);
+            assert_eq!(all_messages[1].rule_id, 31982);
+            assert_eq!(all_messages[1].message.as_deref(), Some("later-witness"));
+            assert_eq!(
+                all_messages[1].logdata.as_deref(),
+                Some(
+                    format!(
+                        "{}|PEAR|{}",
+                        std::str::from_utf8(expected_hits).unwrap(),
+                        std::str::from_utf8(expected_name).unwrap()
+                    )
+                    .as_str()
+                )
+            );
+        } else {
+            assert_eq!(all_messages.len(), 1);
+            assert_eq!(all_messages[0].rule_id, 31982);
+            assert_eq!(all_messages[0].logdata.as_deref(), Some("0|empty|"));
+        }
+    }
+}
+
+#[test]
+fn message_target_update_accepts_plain_message_operand_and_is_effective() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateTargetByMsg fruit-added 'ARGS_GET:added'\n",
+            "SecRule ARGS_GET:original \"@streq pear\" \"id:31990,phase:1,pass,log,msg:'fruit-added'\"\n",
+            "SecRule ARGS_GET:added \"@streq pear\" \"id:31992,phase:1,pass,log,msg:'added-fruit',setvar:TX.observed=%{MATCHED_VAR}\"\n",
+            "SecRule TX:observed \"@streq pear\" \"id:31991,phase:1,pass,log,msg:'later-fruit'\"\n",
+        ))
+        .expect("plain static message selector loads");
+    let args = [
+        Argument {
+            name: b"original",
+            value: b"plum",
+        },
+        Argument {
+            name: b"added",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
+    assert_eq!(ids, [31990, 31992, 31991]);
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|message| message.message.as_deref() == Some("fruit-added"))
+    );
+}
+
+#[test]
+fn message_target_update_accepts_ascii_case_keyword_and_bare_named_target() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "secruleupdatetargetbymsg KiWi args_get:BASKET\n",
+            "SecRule ARGS_GET:seed \"@streq pear\" \"id:31996,phase:1,pass,log,msg:'KiWi'\"\n",
+            "SecRule ARGS_GET:basket \"@streq pear\" \"id:31997,phase:1,pass,log,msg:'basket hit',setvar:TX.readback=%{MATCHED_VAR_NAME}\"\n",
+            "SecRule TX:readback \"@streq ARGS_GET:basket\" \"id:31998,phase:1,pass,log,msg:'later readback',logdata:'%{TX.readback}'\"\n",
+        ))
+        .expect("ASCII-insensitive directive keyword and bare target load");
+    let args = [
+        Argument {
+            name: b"seed",
+            value: b"pear",
+        },
+        Argument {
+            name: b"basket",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
+    assert_eq!(ids, [31996, 31997, 31998]);
+    assert_eq!(tx.messages()[2].logdata.as_deref(), Some("ARGS_GET:basket"));
+
+    // The directive keyword is ASCII-insensitive; its message selector is not.
+    let case_mismatch = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SeCrUlEuPdAtEtArGeTbYmSg kiwi \"ARGS_GET:basket\"\n",
+            "SecRule ARGS_GET:seed \"@streq pear\" \"id:31999,phase:1,pass,log,msg:'KiWi'\"\n",
+        ))
+        .expect("quoted target and mixed-case directive load");
+    let mismatch_args = [
+        Argument {
+            name: b"seed",
+            value: b"plum",
+        },
+        Argument {
+            name: b"basket",
+            value: b"pear",
+        },
+    ];
+    let mut tx = case_mismatch
+        .transaction(Request::new("GET").with_argument_sources(Some(&mismatch_args), None));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [],
+        "lowercase message selector must not match KiWi"
+    );
+}
+
+#[test]
+fn message_target_update_normalizes_added_argument_identity_like_native() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:seed \"@streq pear\" \"id:31993,phase:1,pass,log,msg:'KiWi',setvar:TX.target=%{MATCHED_VAR_NAME}\"\n",
+            "SecRuleUpdateTargetByMsg KiWi args_get:TRAY\n",
+            "SecRule TX:target \"@streq ARGS_GET:tray\" \"id:31994,phase:1,pass,log,msg:'target readback',logdata:'%{TX.target}'\"\n",
+        ))
+        .expect("mixed-case family and selector on ByMsg target load");
+    let args = [
+        Argument {
+            name: b"seed",
+            value: b"plum",
+        },
+        Argument {
+            name: b"tray",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
+    assert_eq!(ids, [31993, 31994]);
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("ARGS_GET:tray"));
+}
+
+#[test]
+fn message_pattern_addition_coexists_with_id_target_update() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:/^fruit_/ \"@streq PEAR\" \"id:31983,phase:1,pass,log,msg:'fruit-label',setvar:TX.hits=+1\"\n",
+            "SecRuleUpdateTargetById 31983 \"ARGS_GET:by_id\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-label' \"ARGS_GET:by_msg\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/orchard?fruit_7=PEAR&by_id=PEAR&by_msg=PEAR",
+    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 31983);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit-label"));
+    assert_eq!(
+        tx.readback(b"TX:hits").unwrap().unwrap()[0].bytes.as_ref(),
+        b"3"
+    );
+}
+
+#[test]
 fn response_header_count_alias_is_not_a_rule_target_or_update_target() {
     assert!(Engine
         .load("SecRuleEngine On\nSecRule RESPONSE_HEADERS_COUNT \"@eq 0\" \"id:31990,phase:3,pass\"\n")
@@ -82,17 +372,22 @@ fn message_target_update_adds_header_to_exact_message_matches_only() {
 fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() {
     use modsec::LoadErrorKind;
 
-    for directive in [
-        "SecRuleUpdateTargetByMsg fruit REQUEST_HEADERS:X-Fruit",
-        "SecRuleUpdateTargetByMsg '' REQUEST_HEADERS:X-Fruit",
-    ] {
-        let error = Engine
-            .load(&format!("SecRuleEngine On\n{directive}\n"))
-            .expect_err("malformed message selector must be rejected");
-        assert_eq!(error.kind(), LoadErrorKind::Syntax, "{directive}");
-    }
+    let directive = "SecRuleUpdateTargetByMsg '' REQUEST_HEADERS:X-Fruit";
+    let error = Engine
+        .load(&format!("SecRuleEngine On\n{directive}\n"))
+        .expect_err("malformed message selector must be rejected");
+    assert_eq!(error.kind(), LoadErrorKind::Syntax, "{directive}");
 
-    for target in ["!REQUEST_HEADERS:X-Fruit", "REQUEST_HEADERS", "ARGS:fruit"] {
+    Engine
+        .load("SecRuleEngine On\nSecRuleUpdateTargetByMsg KiWi 'ARGS_GET:basket'\n")
+        .expect("single-quoted target operands remain supported");
+
+    for target in [
+        "!REQUEST_HEADERS:X-Fruit",
+        "REQUEST_HEADERS",
+        "REQUEST_HEADERS:X-Fruit",
+        "ARGS_GET:/fruit/",
+    ] {
         let error = Engine
             .load(&format!(
                 "SecRuleEngine On\nSecRule TX:fruit \"@streq GET\" \"id:31011,phase:1,pass,msg:'fruit label'\"\nSecRuleUpdateTargetByMsg 'fruit label' \"{target}\"\n"
@@ -113,6 +408,175 @@ fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() 
         ))
         .expect_err("matching unsupported rule target must be rejected");
     assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+
+    let error = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:fruit \"@gt 2\" \"id:31014,phase:1,pass,msg:'fruit label'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit label' \"ARGS_GET:added\"\n",
+        ))
+        .expect_err("unmeasured non-string scalar TX update operators must fail explicitly");
+    assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+
+    let error = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:fruit \"!@streq pear\" \"id:31013,phase:1,pass,msg:'fruit label'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit label' \"ARGS_GET:added\"\n",
+        ))
+        .expect_err("negated scalar TX target updates must not be approximated");
+    assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+}
+
+#[test]
+fn message_update_on_scalar_tx_adds_named_arguments_without_replacing_original() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/T2224-scalar-target-update/rules.conf"
+        ))
+        .expect("ordinary scalar TX rule accepts a positive named argument update");
+
+    let run = |uri: &[u8]| {
+        let mut transaction = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(
+            transaction.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        transaction
+            .messages()
+            .iter()
+            .filter(|message| message.rule_id == 31982)
+            .map(|message| {
+                (
+                    message.rule_id,
+                    message.message.clone(),
+                    message.logdata.clone(),
+                    message.tags.clone(),
+                    message.version.clone(),
+                    message.revision.clone(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+
+    let original_only = run(b"/?seed=pear");
+    assert_eq!(original_only.len(), 1);
+    assert_eq!(original_only[0].0, 31982);
+    assert!(
+        original_only[0]
+            .2
+            .as_deref()
+            .unwrap()
+            .contains("TX:fruit=pear")
+    );
+
+    let added_only = run(b"/?seed=plum&added=pear");
+    assert_eq!(added_only.len(), 1);
+    assert!(
+        added_only[0]
+            .2
+            .as_deref()
+            .unwrap()
+            .contains("ARGS_GET:added=pear")
+    );
+    assert_eq!(added_only[0].3, vec!["orchard-target"]);
+    assert_eq!(added_only[0].4.as_deref(), Some("orchard-v1"));
+    assert_eq!(added_only[0].5.as_deref(), Some("7"));
+    assert_eq!(
+        added_only[0].2.as_deref(),
+        Some("ARGS_GET:added=pear|ARGS_GET:added=pear")
+    );
+
+    let both = run(b"/?seed=pear&added=pear");
+    assert_eq!(
+        both.len(),
+        1,
+        "a rule with two hits emits one ordered message"
+    );
+    let both_nonmatching_added = run(b"/?seed=pear&added=plum");
+    assert_eq!(
+        both_nonmatching_added.len(),
+        1,
+        "original TX target remains active"
+    );
+    let multiple_hits = run(b"/?seed=plum&added=plum&added=pear&added=pear");
+    assert_eq!(multiple_hits.len(), 1);
+
+    let absent = run(b"/?seed=pear");
+    assert_eq!(
+        absent.len(),
+        1,
+        "the original scalar remains a candidate without the added label"
+    );
+    let mut count_control = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/?seed=plum&added=plum&added=plum",
+    ));
+    count_control.process_request_headers().unwrap();
+    assert_eq!(count_control.messages().len(), 1);
+    assert_eq!(count_control.messages()[0].rule_id, 31989);
+    assert_eq!(
+        count_control.messages()[0].message.as_deref(),
+        Some("count-control")
+    );
+    let no_match_rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:seed \"@rx .+\" \"id:31985,phase:1,pass,nolog,setvar:TX.fruit=%{MATCHED_VAR}\"\n",
+        "SecRule TX.fruit \"@streq pear\" \"id:31986,phase:1,pass,log,msg:'fruit label'\"\n",
+        "SecRuleUpdateTargetByMsg 'fruit label' \"ARGS_GET:added\"\n",
+    )).unwrap();
+    let mut no_match =
+        no_match_rules.transaction(Request::with_uri(b"GET", b"/?seed=plum&added=plum"));
+    no_match.process_request_headers().unwrap();
+    assert!(no_match.messages().is_empty());
+    let changed_label = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:31983,phase:1,pass,setvar:TX.other=pear\"\n",
+        "SecRule TX.other \"@streq pear\" \"id:31984,phase:1,pass,log,msg:'other label'\"\n",
+        "SecRuleUpdateTargetByMsg 'fruit label' \"ARGS_GET:added\"\n",
+    ));
+    assert!(
+        changed_label.is_ok(),
+        "an absent message label leaves the unrelated rule untouched"
+    );
+}
+
+#[test]
+fn message_update_on_scalar_tx_rejects_unmatched_multimatch_cardinality() {
+    let error = Engine
+        .load(include_str!(
+            "../../../verification/gaps/T2224-scalar-target-update/multimatch.conf"
+        ))
+        .expect_err("measured native multiMatch creates an unsupported message multiplicity");
+    assert_eq!(error.kind(), modsec::LoadErrorKind::Unsupported);
+}
+
+#[test]
+fn scalar_tx_added_candidate_metadata_round_trips_in_ordered_messages() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../verification/gaps/T2224-scalar-target-update/rules.conf"
+        ))
+        .unwrap();
+    let mut transaction = rules.transaction(Request::with_uri(b"GET", b"/?seed=pear&added=pear"));
+    transaction.process_request_headers().unwrap();
+    let messages = transaction.messages();
+    assert_eq!(messages.len(), 2);
+    assert_eq!(messages[0].rule_id, 31982);
+    assert_eq!(messages[0].message.as_deref(), Some("quince-ledger"));
+    assert_eq!(messages[0].tags, vec!["orchard-target"]);
+    assert_eq!(messages[0].version.as_deref(), Some("orchard-v1"));
+    assert_eq!(messages[0].revision.as_deref(), Some("7"));
+    assert_eq!(
+        transaction.message_logdata_bytes(0),
+        Some(b"ARGS_GET:added=pear|TX:fruit=pear".as_slice()),
+        "plural metadata must preserve both ordered original and added candidates"
+    );
+    assert_eq!(messages[1].rule_id, 31990);
+    assert_eq!(
+        transaction.message_logdata_bytes(1),
+        Some(b"ARGS_GET:added/pear".as_slice())
+    );
 }
 
 #[test]
@@ -358,6 +822,14 @@ fn message_named_args_target_retains_added_candidate_metadata() {
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
         assert_eq!(tx.messages().len(), 1, "{update}");
+        // Target-update provenance and the independent retained-message channel
+        // must both observe the same evaluated candidate metadata.
+        assert_eq!(tx.retained_messages().len(), 1, "{update}");
+        assert_eq!(
+            tx.retained_messages()[0].logdata.as_deref(),
+            Some("ARGS:added=apple"),
+            "{update}"
+        );
         assert_eq!(
             tx.message_contexts()[0].origin.as_ref().unwrap().line,
             2,

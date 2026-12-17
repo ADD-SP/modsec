@@ -121,14 +121,14 @@ enum NameMatch {
     Regex(crate::regex::Regex),
 }
 impl NameMatch {
-    fn compile(value: Option<&str>, response_header_name: bool) -> Result<Self, SelectionError> {
+    fn compile(value: Option<&str>, caseless_pattern: bool) -> Result<Self, SelectionError> {
         let Some(s) = value else { return Ok(Self::Any) };
         let s = s.trim_matches(['\'', '"']);
         if s.starts_with('/') && s.ends_with('/') && s.len() >= 2 {
-            // Response header name regexes are caseless by default in ModSecurity;
+            // Response header and ordinary query argument name regexes are caseless by default;
             // PCRE inline modifiers such as (?-i) retain their normal override.
             let pattern = &s[1..s.len() - 1];
-            let pattern = if response_header_name {
+            let pattern = if caseless_pattern {
                 format!("(?i){pattern}")
             } else {
                 pattern.to_owned()
@@ -228,10 +228,17 @@ impl Compiled {
                 }
                 let response_header_name =
                     family == "RESPONSE_HEADERS_NAMES" || family == "RESPONSE_HEADERS";
+                // v3.0.17 performs ordinary named query-argument lookups with
+                // caseless name patterns. This is independent of literal
+                // metadata matching and applies only to the query families.
+                let query_argument_name = matches!(family.as_str(), "ARGS_GET" | "ARGS_GET_NAMES");
                 Ok(Rule {
                     position,
                     family,
-                    name: NameMatch::compile(target.selector, response_header_name)?,
+                    name: NameMatch::compile(
+                        target.selector,
+                        response_header_name || query_argument_name,
+                    )?,
                     excluded: target.excluded,
                 })
             })
@@ -513,6 +520,47 @@ mod tests {
         assert_eq!(
             sensitive.iter().map(|v| v.value).collect::<Vec<_>>(),
             [b"pear".as_slice()]
+        );
+    }
+
+    #[test]
+    fn query_argument_name_regex_is_caseless_and_preserves_original_candidate() {
+        let query = [
+            Argument {
+                name: b"Crate_64",
+                value: b"pear",
+            },
+            Argument {
+                name: b"crate_64",
+                value: b"plum",
+            },
+            Argument {
+                name: b"noise",
+                value: b"apple",
+            },
+        ];
+        let request = Request::new("GET").with_argument_sources(Some(&query), None);
+        let selected = Compiled::new("ARGS_GET:/^crate_64$/")
+            .unwrap()
+            .select(&request)
+            .unwrap();
+        assert_eq!(
+            selected
+                .iter()
+                .map(|v| (v.name, v.value))
+                .collect::<Vec<_>>(),
+            [
+                (b"Crate_64".as_slice(), b"pear".as_slice()),
+                (b"crate_64".as_slice(), b"plum".as_slice()),
+            ]
+        );
+        let sensitive = Compiled::new("ARGS_GET:/(?-i)^crate_64$/")
+            .unwrap()
+            .select(&request)
+            .unwrap();
+        assert_eq!(
+            sensitive.iter().map(|v| v.name).collect::<Vec<_>>(),
+            [b"crate_64".as_slice()]
         );
     }
 

@@ -1,5 +1,83 @@
 use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 
+#[test]
+fn positive_argument_name_pattern_count_tracks_selected_members() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule &ARGS_GET:/^hamper_/ \"@eq 3\" \"id:220101,phase:1,pass,log,msg:'filtered-count',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.count=%{MATCHED_VAR}\"\n",
+        "SecRule TX:count \"@streq 3\" \"id:220102,phase:1,pass,log,msg:'count-readback'\"\n",
+        "SecRule &ARGS_GET:fruit \"@eq 1\" \"id:220103,phase:1,pass,log,msg:'literal-control'\"\n",
+        "SecRule &ARGS_GET \"@eq 4\" \"id:220104,phase:1,pass,log,msg:'whole-control'\"\n",
+    )).expect("count-pattern fixture loads");
+    let args = [
+        Argument {
+            name: b"hamper_apple",
+            value: b"pear",
+        },
+        Argument {
+            name: b"hamper_apple",
+            value: b"",
+        },
+        Argument {
+            name: b"hamper_plum",
+            value: b"apple",
+        },
+        Argument {
+            name: b"fruit",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    tx.process_request_headers().unwrap();
+    let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+    assert_eq!(ids, [220101, 220102, 220103, 220104]);
+    let count = tx.messages().iter().find(|m| m.rule_id == 220101).unwrap();
+    assert_eq!(count.logdata.as_deref(), Some("3;ARGS_GET:regex(^hamper_)"));
+}
+
+#[test]
+fn mixed_case_query_pattern_count_and_value_selection_preserve_source_names() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &ARGS_GET:/^crate_/ \"@eq 2\" \"id:220111,phase:1,pass,log,msg:'pattern-count',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}'\"\n",
+            "SecRule ARGS_GET:/^crate_/ \"@streq pear\" \"id:220112,phase:1,pass,log,msg:'pattern-value',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}'\"\n",
+        ))
+        .expect("mixed-case query pattern rules load");
+    let args = [
+        Argument {
+            name: b"Crate_64",
+            value: b"pear",
+        },
+        Argument {
+            name: b"noise",
+            value: b"plum",
+        },
+        Argument {
+            name: b"crate_65",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(
+        messages
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [220111, 220112]
+    );
+    assert_eq!(
+        messages[0].logdata.as_deref(),
+        Some("2;ARGS_GET:regex(^crate_)")
+    );
+    assert_eq!(
+        messages[1].logdata.as_deref(),
+        Some("pear;ARGS_GET:/^crate_/")
+    );
+}
+
 const NAMED_EXCLUSION_RULES: &str =
     include_str!("../../../verification/gaps/evidence/T-1622-raw-count/rules.conf");
 const NAMED_EXCLUSION_REQUESTS: &str =

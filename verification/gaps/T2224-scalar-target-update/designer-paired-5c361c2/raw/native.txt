@@ -1,0 +1,23 @@
+LOAD	rules.conf	accepted
+CASE	original-only	URI=/?seed=pear	connection=1	uri=1	headers=1	body=1	count=1
+MESSAGE	original-only	id=31982	msg=quince-ledger	data=TX:fruit=pear|TX:fruit=pear	tags=orchard-target
+CASE	added-only	URI=/?seed=plum&added=pear	connection=1	uri=1	headers=1	body=1	count=1
+MESSAGE	added-only	id=31982	msg=quince-ledger	data=ARGS_GET:added=pear|ARGS_GET:added=pear	tags=orchard-target
+CASE	both	URI=/?seed=pear&added=pear	connection=1	uri=1	headers=1	body=1	count=1
+MESSAGE	both	id=31982	msg=quince-ledger	data=ARGS_GET:added=pear|TX:fruit=pear	tags=orchard-target
+CASE	neither	URI=/?seed=plum&added=plum	connection=1	uri=1	headers=1	body=1	count=0
+CASE	multiple-added	URI=/?seed=plum&added=plum&added=pear&added=pear	connection=1	uri=1	headers=1	body=1	count=1
+MESSAGE	multiple-added	id=31982	msg=quince-ledger	data=ARGS_GET:added=pear|ARGS_GET:added=pear	tags=orchard-target
+CASE	absent-added	URI=/?seed=pear	connection=1	uri=1	headers=1	body=1	count=1
+MESSAGE	absent-added	id=31982	msg=quince-ledger	data=TX:fruit=pear|TX:fruit=pear	tags=orchard-target
+CASE	count-control	URI=/?seed=plum&added=plum&added=plum	connection=1	uri=1	headers=1	body=1	count=1
+MESSAGE	count-control	id=31989	msg=count-control	data=ARGS_GET:added=2	tags=
+LOAD	multimatch.conf	accepted
+CASE	scalar-multimatch	URI=/?seed=QuInCe&added=plum	connection=1	uri=1	headers=1	body=1	count=1
+MESSAGE	scalar-multimatch	id=31988	msg=quince-ledger	data=TX:fruit/quince	tags=orchard-target
+CASE	added-multimatch	URI=/?seed=pear&added=QuInCe	connection=1	uri=1	headers=1	body=1	count=1
+MESSAGE	added-multimatch	id=31988	msg=quince-ledger	data=ARGS_GET:added/quince	tags=orchard-target
+CASE	both-multimatch	URI=/?seed=QuInCe&added=QuInCe	connection=1	uri=1	headers=1	body=1	count=2
+MESSAGE	both-multimatch	id=31988	msg=quince-ledger	data=TX:fruit/quince	tags=orchard-target
+MESSAGE	both-multimatch	id=31988	msg=quince-ledger	data=ARGS_GET:added/quince	tags=orchard-target
+CASE	neither-multimatch	URI=/?seed=plum&added=plum	connection=1	uri=1	headers=1	body=1	count=0

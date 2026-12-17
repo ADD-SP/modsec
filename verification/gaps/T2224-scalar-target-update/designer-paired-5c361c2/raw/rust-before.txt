@@ -1,0 +1,2 @@
+LOAD	rules.conf	rejected	Unsupported	line 4: message target update matched a rule with unsupported target form
+LOAD	multimatch.conf	rejected	Unsupported	line 4: message target update matched a rule with unsupported target form

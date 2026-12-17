@@ -17,3 +17,13 @@ Rust 扩展 API 通过 `EngineConfig` 配置，采用同步调用。已注册的
 不支持前缀/算术插值、目标宏，也不支持链规则中的注册变量赋值（加载时拒绝）。这是 Rust provider 语义，不表示原生扩展兼容。测试位于 `tests/registered_variable_logdata.rs`，执行 `cargo test --locked -p modsec --test registered_variable_logdata`。
 
 合并后的公开消费者回归二进制为 `cargo test --locked -p modsec --test custom_extensions`；`combined::` 与 `transformations::` 模块仍支持单项测试过滤。
+
+## 变量目标失败观察
+
+`Observer::on_extension_failure` 在已注册变量目标或计数目标的实际调用失败时，
+提供事务标识、阶段、实际规则或链成员 ID、选择器、类别及借用的原始
+`TransactionError`。在同步回调期间检查强类型错误来源；若需后续使用，
+仅复制宿主需要的元数据。现有错误和观察回调不变，不重新调用提供者。
+成功、未知或空结果不会产生失败事件。回调 panic 会被捕获，事务输入无需
+具有静态生命周期。本有限增量路径不覆盖赋值或日志数据宏展开、操作符
+及转换；这些路径没有事件不代表成功。

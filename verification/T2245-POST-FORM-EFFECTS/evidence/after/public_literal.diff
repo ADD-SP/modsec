@@ -1,0 +1,31 @@
+--- native
++++ rust
+@@ -1,11 +1,11 @@
+ OBS 0 headers 223400 method-known 
+ OBS 0 headers 223401 uri-known 
+ OBS 0 body 223421 fruit-member APRICOT|ARGS_POST:crate_red
+-OBS 0 body 223422 fruit-witness 2|seed-GUAVA-APRICOT|
++OBS 0 body 223422 fruit-witness 2|seed-APRICOT-GUAVA|
+ OBS 1 headers 223400 method-known 
+ OBS 1 headers 223401 uri-known 
+ OBS 1 body 223421 fruit-member GUAVA|ARGS_POST:crate_red
+-OBS 1 body 223422 fruit-witness 2|seed-APRICOT-GUAVA|
++OBS 1 body 223422 fruit-witness 2|seed-GUAVA-APRICOT|
+ OBS 2 headers 223400 method-known 
+ OBS 2 headers 223401 uri-known 
+ OBS 2 body 223421 fruit-member APRICOT|ARGS_POST:crate_red
+@@ -13,7 +13,7 @@
+ OBS 3 headers 223400 method-known 
+ OBS 3 headers 223401 uri-known 
+ OBS 3 body 223421 fruit-member APRICOT|ARGS_POST:crate_red
+-OBS 3 body 223422 fruit-witness 2|seed-GUAVA-APRICOT|
++OBS 3 body 223422 fruit-witness 2|seed-APRICOT-GUAVA|
+ OBS 4 headers 223400 method-known 
+ OBS 4 headers 223401 uri-known 
+ OBS 4 body 223421 fruit-member APRICOT|ARGS_POST:crate_red
+@@ -37,4 +37,4 @@
+ OBS 10 headers 223400 method-known 
+ OBS 10 headers 223401 uri-known 
+ OBS 10 body 223421 fruit-member APRICOT|ARGS_POST:crate_red
+-OBS 10 body 223422 fruit-witness 2|seed-GUAVA-APRICOT|
++OBS 10 body 223422 fruit-witness 2|seed-APRICOT-GUAVA|

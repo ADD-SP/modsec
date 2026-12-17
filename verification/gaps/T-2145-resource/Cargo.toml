@@ -1,0 +1,6 @@
+[package]
+name = "t2145-pairs"
+version = "0.0.0"
+edition = "2024"
+[dependencies]
+modsec = { path = "/tmp/t2145-before/crates/modsec" }

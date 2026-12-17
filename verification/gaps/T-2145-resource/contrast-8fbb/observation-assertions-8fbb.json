@@ -1,0 +1,12 @@
+{
+  "unbound_literal_actual_value": true,
+  "unbound_literal_count1": true,
+  "unbound_literal_fresh_GET": true,
+  "late_binding_hides_value": true,
+  "switch_nonempty_distinct": true,
+  "switch_unbound_returns": true,
+  "seeded_colon_value": true,
+  "absent_colon_count1": true,
+  "seeded_dot_value": true,
+  "absent_dot_count1": true
+}

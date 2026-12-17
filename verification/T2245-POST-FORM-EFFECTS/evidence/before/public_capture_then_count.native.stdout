@@ -1,0 +1,112 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 4 bytes=556 error=
+INPUT 0 POST	/grove	crate_red=APRICOT&crate_red=&crate_red=GUAVA&other=PEACH
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(APRICOT|GUAVA)$' against variable `ARGS_POST:crate_red' (Value: `APRICOT' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "4"] [id "223451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564182.983358"] [ref "o0,5o0,5v148,5o0,7o0,7v119,7"]
+OBS 0 body 223451 exact-capture 
+RAW 0 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS_POST:regex(^crate_)' (Value: `3' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "5"] [id "223452"] [rev ""] [msg "count-after-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564182.983358"] [ref ""]
+OBS 0 body 223452 count-after-capture 
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-GUAVA-APRICOT' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "6"] [id "223453"] [rev ""] [msg "different-rule-witness"] [data "seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564182.983358"] [ref "o0,18"]
+OBS 0 body 223453 different-rule-witness seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)
+RETURN 0 logging 1
+INPUT 1 POST	/grove	crate_red=GUAVA&crate_red=&crate_red=APRICOT&other=PEACH
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(APRICOT|GUAVA)$' against variable `ARGS_POST:crate_red' (Value: `GUAVA' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "4"] [id "223451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564162.957268"] [ref "o0,7o0,7v146,7o0,5o0,5v119,5"]
+OBS 1 body 223451 exact-capture 
+RAW 1 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS_POST:regex(^crate_)' (Value: `3' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "5"] [id "223452"] [rev ""] [msg "count-after-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564162.957268"] [ref ""]
+OBS 1 body 223452 count-after-capture 
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-APRICOT-GUAVA' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "6"] [id "223453"] [rev ""] [msg "different-rule-witness"] [data "seed-APRICOT-GUAVA|GUAVA|GUAVA|3|ARGS_POST:regex(^crate_)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564162.957268"] [ref "o0,18"]
+OBS 1 body 223453 different-rule-witness seed-APRICOT-GUAVA|GUAVA|GUAVA|3|ARGS_POST:regex(^crate_)
+RETURN 1 logging 1
+INPUT 2 POST	/grove	crate_red=APRICOT&crate_red=&crate_red=APRICOT&other=PEACH
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(APRICOT|GUAVA)$' against variable `ARGS_POST:crate_red' (Value: `APRICOT' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "4"] [id "223451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564185.041780"] [ref "o0,7o0,7v148,7o0,7o0,7v119,7"]
+OBS 2 body 223451 exact-capture 
+RAW 2 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS_POST:regex(^crate_)' (Value: `3' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "5"] [id "223452"] [rev ""] [msg "count-after-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564185.041780"] [ref ""]
+OBS 2 body 223452 count-after-capture 
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-APRICOT-APRICOT' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "6"] [id "223453"] [rev ""] [msg "different-rule-witness"] [data "seed-APRICOT-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564185.041780"] [ref "o0,20"]
+OBS 2 body 223453 different-rule-witness seed-APRICOT-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)
+RETURN 2 logging 1
+INPUT 3 POST	/grove	crate_red=APRICOT&crate_red=GUAVA&other=PEACH
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(APRICOT|GUAVA)$' against variable `ARGS_POST:crate_red' (Value: `APRICOT' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "4"] [id "223451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "17974956418.184753"] [ref "o0,5o0,5v137,5o0,7o0,7v119,7"]
+OBS 3 body 223451 exact-capture 
+RAW 3 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-GUAVA-APRICOT' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "6"] [id "223453"] [rev ""] [msg "different-rule-witness"] [data "seed-GUAVA-APRICOT|APRICOT|APRICOT||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "17974956418.184753"] [ref "o0,18"]
+OBS 3 body 223453 different-rule-witness seed-GUAVA-APRICOT|APRICOT|APRICOT||
+RETURN 3 logging 1
+INPUT 4 POST	/grove	crate_red=APRICOT
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(APRICOT|GUAVA)$' against variable `ARGS_POST:crate_red' (Value: `APRICOT' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "4"] [id "223451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564171.002434"] [ref "o0,7o0,7v119,7"]
+OBS 4 body 223451 exact-capture 
+RAW 4 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-APRICOT' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "6"] [id "223453"] [rev ""] [msg "different-rule-witness"] [data "seed-APRICOT|APRICOT|APRICOT||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564171.002434"] [ref "o0,12"]
+OBS 4 body 223453 different-rule-witness seed-APRICOT|APRICOT|APRICOT||
+RETURN 4 logging 1
+INPUT 5 POST	/grove	crate_red=GUAVA
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(APRICOT|GUAVA)$' against variable `ARGS_POST:crate_red' (Value: `GUAVA' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "4"] [id "223451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564125.204794"] [ref "o0,5o0,5v119,5"]
+OBS 5 body 223451 exact-capture 
+RAW 5 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-GUAVA' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "6"] [id "223453"] [rev ""] [msg "different-rule-witness"] [data "seed-GUAVA|GUAVA|GUAVA||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564125.204794"] [ref "o0,10"]
+OBS 5 body 223453 different-rule-witness seed-GUAVA|GUAVA|GUAVA||
+RETURN 5 logging 1
+INPUT 6 POST	/grove	crate_red=PEACH&crate_red=&other=GUAVA
+RETURN 6 connection 1
+RETURN 6 uri 1
+RETURN 6 headers 1
+RETURN 6 body 1
+RAW 6 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "6"] [id "223453"] [rev ""] [msg "different-rule-witness"] [data "seed||||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564191.910651"] [ref "o0,4"]
+OBS 6 body 223453 different-rule-witness seed||||
+RETURN 6 logging 1
+INPUT 7 POST	/grove	crate_red=
+RETURN 7 connection 1
+RETURN 7 uri 1
+RETURN 7 headers 1
+RETURN 7 body 1
+RAW 7 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "6"] [id "223453"] [rev ""] [msg "different-rule-witness"] [data "seed||||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564173.675591"] [ref "o0,4"]
+OBS 7 body 223453 different-rule-witness seed||||
+RETURN 7 logging 1
+INPUT 8 POST	/grove	other=APRICOT
+RETURN 8 connection 1
+RETURN 8 uri 1
+RETURN 8 headers 1
+RETURN 8 body 1
+RAW 8 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "6"] [id "223453"] [rev ""] [msg "different-rule-witness"] [data "seed||||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "17974956416.752919"] [ref "o0,4"]
+OBS 8 body 223453 different-rule-witness seed||||
+RETURN 8 logging 1
+INPUT 9 POST	/grove	
+RETURN 9 connection 1
+RETURN 9 uri 1
+RETURN 9 headers 1
+RETURN 9 body 1
+RAW 9 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "6"] [id "223453"] [rev ""] [msg "different-rule-witness"] [data "seed||||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564193.927067"] [ref "o0,4"]
+OBS 9 body 223453 different-rule-witness seed||||
+RETURN 9 logging 1
+INPUT 10 POST	/grove	crate_red=APRICOT&crate_red=&crate_red=GUAVA&other=PEACH
+RETURN 10 connection 1
+RETURN 10 uri 1
+RETURN 10 headers 1
+RETURN 10 body 1
+RAW 10 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(APRICOT|GUAVA)$' against variable `ARGS_POST:crate_red' (Value: `APRICOT' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "4"] [id "223451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564140.259381"] [ref "o0,5o0,5v148,5o0,7o0,7v119,7"]
+OBS 10 body 223451 exact-capture 
+RAW 10 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS_POST:regex(^crate_)' (Value: `3' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "5"] [id "223452"] [rev ""] [msg "count-after-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564140.259381"] [ref ""]
+OBS 10 body 223452 count-after-capture 
+RAW 10 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-GUAVA-APRICOT' ) [file "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf"] [line "6"] [id "223453"] [rev ""] [msg "different-rule-witness"] [data "seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/grove"] [unique_id "179749564140.259381"] [ref "o0,18"]
+OBS 10 body 223453 different-rule-witness seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)
+RETURN 10 logging 1

@@ -1,0 +1,1 @@
+Repository base and standalone client registry package/version/checksum sets identical.
