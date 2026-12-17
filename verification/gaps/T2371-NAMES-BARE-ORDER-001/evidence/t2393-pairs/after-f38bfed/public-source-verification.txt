@@ -1,0 +1,1 @@
+All discussion pages read to null for #1105 and #1084. Current exact fenced minimal, duplicate and literal rule bytes match recovered physical files. TSV literal request bytes checked against specified public prose. No original historical inode continuity claimed.

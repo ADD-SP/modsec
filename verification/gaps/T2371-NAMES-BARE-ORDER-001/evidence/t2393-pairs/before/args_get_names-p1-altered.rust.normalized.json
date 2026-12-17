@@ -1,0 +1,1192 @@
+[
+  {
+    "tx": "forward-get",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apple=fig&apricot=plum"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "p1",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apricot=apricot"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apple=fig&apricot=plum"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "p2",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apricot=apricot"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apple=fig&apricot=plum"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "final",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apricot=apricot"
+  },
+  {
+    "tx": "forward-get",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "3|ARGS_GET_NAMES:apricot|seed/ARGS_GET_NAMES:apricot/ARGS_GET_NAMES:apple/ARGS_GET_NAMES:apricot"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "forward-form",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apple=fig&apricot=plum"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "p1",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apricot=apricot"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apple=fig&apricot=plum"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "p2",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apricot=apricot"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apple=fig&apricot=plum"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "final",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apricot=apricot"
+  },
+  {
+    "tx": "forward-combined",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "3|ARGS_GET_NAMES:apricot|seed/ARGS_GET_NAMES:apricot/ARGS_GET_NAMES:apple/ARGS_GET_NAMES:apricot"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apple=plum&apricot=pear&apple=fig"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "p1",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apple=apple"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apple=plum&apricot=pear&apple=fig"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "p2",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apple=apple"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apple=plum&apricot=pear&apple=fig"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "final",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apple=apple"
+  },
+  {
+    "tx": "mirror-get",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "3|ARGS_GET_NAMES:apple|seed/ARGS_GET_NAMES:apple/ARGS_GET_NAMES:apricot/ARGS_GET_NAMES:apple"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "mirror-form",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apple=plum&apricot=pear&apple=fig"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "p1",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apple=apple"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apple=plum&apricot=pear&apple=fig"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "p2",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apple=apple"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apple=plum&apricot=pear&apple=fig"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "final",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apple=apple"
+  },
+  {
+    "tx": "mirror-combined",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "3|ARGS_GET_NAMES:apple|seed/ARGS_GET_NAMES:apple/ARGS_GET_NAMES:apricot/ARGS_GET_NAMES:apple"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apple=fig"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "p1",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apple=apple"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apple=fig"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "p2",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apple=apple"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apple=fig"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "final",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apple=apple"
+  },
+  {
+    "tx": "distinct-get",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "2|ARGS_GET_NAMES:apple|seed/ARGS_GET_NAMES:apricot/ARGS_GET_NAMES:apple"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "distinct-form",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apple=fig"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "p1",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apple=apple"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apple=fig"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "p2",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apple=apple"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apple=fig"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "final",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apple=apple"
+  },
+  {
+    "tx": "distinct-combined",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "2|ARGS_GET_NAMES:apple|seed/ARGS_GET_NAMES:apricot/ARGS_GET_NAMES:apple"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apricot=fig&apricot=plum"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "p1",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apricot=apricot"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apricot=fig&apricot=plum"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "p2",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apricot=apricot"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apricot=fig&apricot=plum"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "final",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apricot=apricot"
+  },
+  {
+    "tx": "duplicate-get",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "3|ARGS_GET_NAMES:apricot|seed/ARGS_GET_NAMES:apricot/ARGS_GET_NAMES:apricot/ARGS_GET_NAMES:apricot"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "duplicate-form",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apricot=fig&apricot=plum"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "p1",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apricot=apricot"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apricot=fig&apricot=plum"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "p2",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apricot=apricot"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?apricot=pear&apricot=fig&apricot=plum"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "final",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:apricot=apricot"
+  },
+  {
+    "tx": "duplicate-combined",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "3|ARGS_GET_NAMES:apricot|seed/ARGS_GET_NAMES:apricot/ARGS_GET_NAMES:apricot/ARGS_GET_NAMES:apricot"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?APRICOT=pear&Apple=fig&Apricot=plum"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "p1",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:Apricot=apricot"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?APRICOT=pear&Apple=fig&Apricot=plum"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "p2",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:Apricot=apricot"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?APRICOT=pear&Apple=fig&Apricot=plum"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "final",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:Apricot=apricot"
+  },
+  {
+    "tx": "mixed-get",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "3|ARGS_GET_NAMES:Apricot|seed/ARGS_GET_NAMES:APRICOT/ARGS_GET_NAMES:Apple/ARGS_GET_NAMES:Apricot"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "mixed-form",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?APRICOT=pear&Apple=fig&Apricot=plum"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "p1",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:Apricot=apricot"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?APRICOT=pear&Apple=fig&Apricot=plum"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "p2",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:Apricot=apricot"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?APRICOT=pear&Apple=fig&Apricot=plum"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "final",
+    "rule": 239301,
+    "message": "fruit",
+    "data": "ARGS_GET_NAMES:Apricot=apricot"
+  },
+  {
+    "tx": "mixed-combined",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "3|ARGS_GET_NAMES:Apricot|seed/ARGS_GET_NAMES:APRICOT/ARGS_GET_NAMES:Apple/ARGS_GET_NAMES:Apricot"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=apricot"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=apricot"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=apricot"
+  },
+  {
+    "tx": "negative-get",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "negative-form",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=apricot"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=apricot"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=apricot"
+  },
+  {
+    "tx": "negative-combined",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=pear"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=pear"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "GET"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove?basket=pear"
+  },
+  {
+    "tx": "fresh-negative",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  },
+  {
+    "tx": "empty",
+    "phase": "p1",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "empty",
+    "phase": "p1",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "empty",
+    "phase": "p2",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "empty",
+    "phase": "p2",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "empty",
+    "phase": "final",
+    "rule": 239390,
+    "message": "method",
+    "data": "POST"
+  },
+  {
+    "tx": "empty",
+    "phase": "final",
+    "rule": 239391,
+    "message": "uri",
+    "data": "/grove"
+  },
+  {
+    "tx": "empty",
+    "phase": "final",
+    "rule": 239302,
+    "message": "later",
+    "data": "0|empty|seed"
+  }
+]

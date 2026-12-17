@@ -1,0 +1,20 @@
+forward-get	GET	/grove?nectarine=pear&nashi=fig&nectarine=plum	
+forward-form	POST	/grove	nectarine=pear&nashi=fig&nectarine=plum
+forward-combined	POST	/grove?nectarine=pear&nashi=fig&nectarine=plum	nectarine=pear&nashi=fig&nectarine=plum
+mirror-get	GET	/grove?nashi=plum&nectarine=pear&nashi=fig	
+mirror-form	POST	/grove	nashi=plum&nectarine=pear&nashi=fig
+mirror-combined	POST	/grove?nashi=plum&nectarine=pear&nashi=fig	nashi=plum&nectarine=pear&nashi=fig
+distinct-get	GET	/grove?nectarine=pear&nashi=fig	
+distinct-form	POST	/grove	nectarine=pear&nashi=fig
+distinct-combined	POST	/grove?nectarine=pear&nashi=fig	nectarine=pear&nashi=fig
+duplicate-get	GET	/grove?nectarine=pear&nectarine=fig&nectarine=plum	
+duplicate-form	POST	/grove	nectarine=pear&nectarine=fig&nectarine=plum
+duplicate-combined	POST	/grove?nectarine=pear&nectarine=fig&nectarine=plum	nectarine=pear&nectarine=fig&nectarine=plum
+mixed-get	GET	/grove?NECTARINE=pear&Nashi=fig&Nectarine=plum	
+mixed-form	POST	/grove	NECTARINE=pear&Nashi=fig&Nectarine=plum
+mixed-combined	POST	/grove?NECTARINE=pear&Nashi=fig&Nectarine=plum	NECTARINE=pear&Nashi=fig&Nectarine=plum
+negative-get	GET	/grove?basket=nectarine	
+negative-form	POST	/grove	basket=nectarine
+negative-combined	POST	/grove?basket=nectarine	basket=nectarine
+fresh-negative	GET	/grove?basket=pear	
+empty	POST	/grove	

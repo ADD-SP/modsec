@@ -1,0 +1,20 @@
+forward-get	GET	/grove?apricot=pear&apple=fig&apricot=plum	
+forward-form	POST	/grove	apricot=pear&apple=fig&apricot=plum
+forward-combined	POST	/grove?apricot=pear&apple=fig&apricot=plum	apricot=pear&apple=fig&apricot=plum
+mirror-get	GET	/grove?apple=plum&apricot=pear&apple=fig	
+mirror-form	POST	/grove	apple=plum&apricot=pear&apple=fig
+mirror-combined	POST	/grove?apple=plum&apricot=pear&apple=fig	apple=plum&apricot=pear&apple=fig
+distinct-get	GET	/grove?apricot=pear&apple=fig	
+distinct-form	POST	/grove	apricot=pear&apple=fig
+distinct-combined	POST	/grove?apricot=pear&apple=fig	apricot=pear&apple=fig
+duplicate-get	GET	/grove?apricot=pear&apricot=fig&apricot=plum	
+duplicate-form	POST	/grove	apricot=pear&apricot=fig&apricot=plum
+duplicate-combined	POST	/grove?apricot=pear&apricot=fig&apricot=plum	apricot=pear&apricot=fig&apricot=plum
+mixed-get	GET	/grove?APRICOT=pear&Apple=fig&Apricot=plum	
+mixed-form	POST	/grove	APRICOT=pear&Apple=fig&Apricot=plum
+mixed-combined	POST	/grove?APRICOT=pear&Apple=fig&Apricot=plum	APRICOT=pear&Apple=fig&Apricot=plum
+negative-get	GET	/grove?basket=apricot	
+negative-form	POST	/grove	basket=apricot
+negative-combined	POST	/grove?basket=apricot	basket=apricot
+fresh-negative	GET	/grove?basket=pear	
+empty	POST	/grove	
