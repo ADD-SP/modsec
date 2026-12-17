@@ -1,0 +1,646 @@
+[
+  {
+    "fixture": "capture_absent.conf",
+    "sha256": "5c13ac0747a29f2d70b4fbfbfdf280f7a6aa51c1f7aa4f96dcafc951703e1a6c",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/capture_absent.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 9
+  },
+  {
+    "fixture": "capture_absent.conf",
+    "sha256": "5c13ac0747a29f2d70b4fbfbfdf280f7a6aa51c1f7aa4f96dcafc951703e1a6c",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_absent.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 9
+  },
+  {
+    "fixture": "capture_miss.conf",
+    "sha256": "69ed4843364a2ea46658708f3153c80515c22bf2377552443a1ba8b3471a0c18",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/capture_miss.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 9
+  },
+  {
+    "fixture": "capture_miss.conf",
+    "sha256": "69ed4843364a2ea46658708f3153c80515c22bf2377552443a1ba8b3471a0c18",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_miss.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 9
+  },
+  {
+    "fixture": "capture_no_groups.conf",
+    "sha256": "8014dc70256c55031f94aa86cc648ced8f90ebbea40dfe7dc14b34f907a5e9f8",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/capture_no_groups.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_no_groups.conf",
+    "sha256": "8014dc70256c55031f94aa86cc648ced8f90ebbea40dfe7dc14b34f907a5e9f8",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_no_groups.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_no_groups_literal.conf",
+    "sha256": "75c2ce657158d88488b23dfe13940f2e0bc1d92be086bfb7f73c94437772d6fc",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/capture_no_groups_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_no_groups_literal.conf",
+    "sha256": "75c2ce657158d88488b23dfe13940f2e0bc1d92be086bfb7f73c94437772d6fc",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_no_groups_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_no_seed.conf",
+    "sha256": "d315120dfa4ca226d57d4805730029c971b8c90b35989681b651565bb3192e6a",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/capture_no_seed.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 6
+  },
+  {
+    "fixture": "capture_no_seed.conf",
+    "sha256": "d315120dfa4ca226d57d4805730029c971b8c90b35989681b651565bb3192e6a",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_no_seed.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 9
+  },
+  {
+    "fixture": "capture_optional_group.conf",
+    "sha256": "883f76e9db68a5caf204533c3eab58dba801a7c20ba718fb08a8187053abb88c",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/capture_optional_group.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_optional_group.conf",
+    "sha256": "883f76e9db68a5caf204533c3eab58dba801a7c20ba718fb08a8187053abb88c",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_optional_group.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_optional_group_literal.conf",
+    "sha256": "0ae50f934801368dc814f940cee233971d00edb64cd4ff212a2e07235d518684",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/capture_optional_group_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_optional_group_literal.conf",
+    "sha256": "0ae50f934801368dc814f940cee233971d00edb64cd4ff212a2e07235d518684",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_optional_group_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_phase_two.conf",
+    "sha256": "19c999aa15be93c058a0048aefd7327f20f9f28b3b08f07dcfac3d7fc40fa9fd",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/capture_phase_two.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_phase_two.conf",
+    "sha256": "19c999aa15be93c058a0048aefd7327f20f9f28b3b08f07dcfac3d7fc40fa9fd",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_phase_two.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_repeated_phase.conf",
+    "sha256": "0603895ef9920cb0c7708d951db8b438ee8d891f6652f28bfe344a44f2bfb990",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/capture_repeated_phase.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_repeated_phase.conf",
+    "sha256": "0603895ef9920cb0c7708d951db8b438ee8d891f6652f28bfe344a44f2bfb990",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_repeated_phase.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_two_groups.conf",
+    "sha256": "c6652a7832e6f3ecd7bdd0d35c337643ee8c4f63f15cb4b8a9c93e8a06f55741",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/capture_two_groups.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "capture_two_groups.conf",
+    "sha256": "c6652a7832e6f3ecd7bdd0d35c337643ee8c4f63f15cb4b8a9c93e8a06f55741",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_two_groups.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 9
+  },
+  {
+    "fixture": "capture_two_groups_literal.conf",
+    "sha256": "b7d1e26a7777d4d26d780755017f88f9f27c267318fb2ff88dca1ffe639522f5",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/capture_two_groups_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 9
+  },
+  {
+    "fixture": "capture_two_groups_literal.conf",
+    "sha256": "b7d1e26a7777d4d26d780755017f88f9f27c267318fb2ff88dca1ffe639522f5",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_two_groups_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 9
+  },
+  {
+    "fixture": "immediate_assignment.conf",
+    "sha256": "7e4cba262c4bb41b4cdc0591bd46479b4af78f5333e5fb5cb2177081f1c82359",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/immediate_assignment.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "immediate_assignment.conf",
+    "sha256": "7e4cba262c4bb41b4cdc0591bd46479b4af78f5333e5fb5cb2177081f1c82359",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/immediate_assignment.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "immediate_literal.conf",
+    "sha256": "5ca7d1690eea4f99a895f62face43c54f8dfe64ea20660e4400217a0a240ad52",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/immediate_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "immediate_literal.conf",
+    "sha256": "5ca7d1690eea4f99a895f62face43c54f8dfe64ea20660e4400217a0a240ad52",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/immediate_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "new_capture_literal.conf",
+    "sha256": "5e793a5de67966288e6c4f938d020635b72906647ce8303a50f39c95d191cb88",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/new_capture_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 9
+  },
+  {
+    "fixture": "new_capture_literal.conf",
+    "sha256": "5e793a5de67966288e6c4f938d020635b72906647ce8303a50f39c95d191cb88",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/new_capture_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 9
+  },
+  {
+    "fixture": "new_capture_min.conf",
+    "sha256": "5f69201e4075f27adbbcca46a57ba3691207ce6141b6f909862056998c2f403b",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/new_capture_min.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 9
+  },
+  {
+    "fixture": "new_capture_min.conf",
+    "sha256": "5f69201e4075f27adbbcca46a57ba3691207ce6141b6f909862056998c2f403b",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/new_capture_min.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 9
+  },
+  {
+    "fixture": "new_four_min.conf",
+    "sha256": "a9df1e052efba58c94d5b10acca459af2a8f0031a20441ac11342e9e6d913a00",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/new_four_min.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 11
+  },
+  {
+    "fixture": "new_four_min.conf",
+    "sha256": "a9df1e052efba58c94d5b10acca459af2a8f0031a20441ac11342e9e6d913a00",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/new_four_min.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 11
+  },
+  {
+    "fixture": "no_capture.conf",
+    "sha256": "bd6f3e5c7db0e0e69793db2491783f96fc9dabfe375fd91d456af7a2ee59ac46",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/no_capture.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "no_capture.conf",
+    "sha256": "bd6f3e5c7db0e0e69793db2491783f96fc9dabfe375fd91d456af7a2ee59ac46",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/no_capture.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 12
+  },
+  {
+    "fixture": "prior_two_no_groups.conf",
+    "sha256": "3407ed9fd81ce99e64d7bcce0d3f8a14cf9ee73c8dd724db418e8a1cf5081d27",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/prior_two_no_groups.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 8
+  },
+  {
+    "fixture": "prior_two_no_groups.conf",
+    "sha256": "3407ed9fd81ce99e64d7bcce0d3f8a14cf9ee73c8dd724db418e8a1cf5081d27",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/prior_two_no_groups.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 8
+  },
+  {
+    "fixture": "prior_two_no_groups_literal.conf",
+    "sha256": "03892d84fd257642477ba77e15b1b87179e62c5ff363541d0576a90640eec2c1",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/prior_two_no_groups_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 8
+  },
+  {
+    "fixture": "prior_two_no_groups_literal.conf",
+    "sha256": "03892d84fd257642477ba77e15b1b87179e62c5ff363541d0576a90640eec2c1",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/prior_two_no_groups_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 8
+  },
+  {
+    "fixture": "prior_two_one_group.conf",
+    "sha256": "ec8b019ca5692bfacf5783076ed0ae8e3d670ea94accc98bb8a06549ea3e8ada",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/prior_two_one_group.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 8
+  },
+  {
+    "fixture": "prior_two_one_group.conf",
+    "sha256": "ec8b019ca5692bfacf5783076ed0ae8e3d670ea94accc98bb8a06549ea3e8ada",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/prior_two_one_group.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 11
+  },
+  {
+    "fixture": "prior_two_one_group_literal.conf",
+    "sha256": "dbe7ceb8c99c1c349a12bfd571a9ab51bca82c782da65da4c43847f25f02956c",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/prior_two_one_group_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 11
+  },
+  {
+    "fixture": "prior_two_one_group_literal.conf",
+    "sha256": "dbe7ceb8c99c1c349a12bfd571a9ab51bca82c782da65da4c43847f25f02956c",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/prior_two_one_group_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 11
+  },
+  {
+    "fixture": "prior_two_optional_group.conf",
+    "sha256": "b0a58b378c257cf73485c5b24d508616d0d0608647d29f8d5b64363b1b1c6a9a",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 8
+  },
+  {
+    "fixture": "prior_two_optional_group.conf",
+    "sha256": "b0a58b378c257cf73485c5b24d508616d0d0608647d29f8d5b64363b1b1c6a9a",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 11
+  },
+  {
+    "fixture": "prior_two_optional_group_literal.conf",
+    "sha256": "7a1a520c05cddc2d325bf20c84dc876f028abe9805069f07f920b1af594ff9f9",
+    "engine": "rust",
+    "command": [
+      "/tmp/t2092-pair/before/target/debug/examples/t2092_pair",
+      "/tmp/t2092-pair/fixtures/prior_two_optional_group_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 11
+  },
+  {
+    "fixture": "prior_two_optional_group_literal.conf",
+    "sha256": "7a1a520c05cddc2d325bf20c84dc876f028abe9805069f07f920b1af594ff9f9",
+    "engine": "native",
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/prior_two_optional_group_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "exit": 0,
+    "observations": 11
+  }
+]

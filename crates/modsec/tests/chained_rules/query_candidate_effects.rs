@@ -243,3 +243,68 @@ fn ordinary_query_chain_rejects_invalid_rule_source() {
         .expect_err("malformed regular expression must be rejected during load");
     assert!(!error.to_string().is_empty());
 }
+
+#[test]
+fn negated_query_chain_applies_effects_per_effectively_matching_candidate() {
+    let source = "SecRuleEngine On\n\
+        SecAction \"id:207910,phase:1,pass,nolog,setvar:tx.hits=0,setvar:tx.children=0,setvar:tx.labels=seed\"\n\
+        SecRule ARGS_GET:fruit \"!@streq kiwi\" \"id:207911,phase:1,pass,log,msg:'root',logdata:'hits=%{tx.hits};children=%{tx.children};labels=%{tx.labels}',setvar:tx.hits=+1,setvar:'tx.labels=%{tx.labels}-%{MATCHED_VAR}',chain\"\n\
+        SecRule TX:hits \"@eq 2\" \"chain\"\n\
+        SecRule ARGS_GET:gate \"@streq open\" \"setvar:tx.children=+1\"\n\
+        SecRule REQUEST_METHOD \"@streq GET\" \"id:207912,phase:1,pass,log,msg:'witness',logdata:'hits=%{tx.hits};children=%{tx.children};labels=%{tx.labels}'\n";
+    let middle_source = source
+        .replace(
+            "SecRule ARGS_GET:fruit",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:207913,phase:1,nolog,chain\"\n        SecRule ARGS_GET:fruit",
+        )
+        .replace("phase:1,pass,log,msg:", "phase:1,log,msg:");
+    for (variant, source) in [source, middle_source.as_str()].into_iter().enumerate() {
+        let rules = Engine.load(source).unwrap();
+        for (uri, expected, root_count) in [
+            (
+                "/fruit?fruit=skip&fruit=skip&gate=open",
+                "hits=2;children=1;labels=seed-skip-skip",
+                1,
+            ),
+            (
+                "/fruit?fruit=kiwi&fruit=skip&gate=open",
+                "hits=1;children=0;labels=seed-skip",
+                0,
+            ),
+            (
+                "/fruit?fruit=kiwi&fruit=kiwi&gate=open",
+                "hits=0;children=0;labels=seed",
+                0,
+            ),
+            (
+                "/fruit?fruit=skip&fruit=kiwi&fruit=mango&gate=open",
+                "hits=2;children=1;labels=seed-mango-skip",
+                1,
+            ),
+            (
+                "/fruit?fruit=mango&fruit=kiwi&fruit=skip&gate=open",
+                "hits=2;children=1;labels=seed-skip-mango",
+                1,
+            ),
+            (
+                "/fruit?fruit=skip&fruit=skip&gate=closed",
+                "hits=2;children=0;labels=seed-skip-skip",
+                0,
+            ),
+            ("/fruit", "hits=0;children=0;labels=seed", 0),
+            ("/fruit?fruit=", "hits=1;children=0;labels=seed-", 0),
+        ] {
+            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            tx.process_request_headers().unwrap();
+            let root = tx
+                .messages()
+                .iter()
+                .find(|m| m.rule_id == 207911 || m.rule_id == 207913);
+            if variant == 0 {
+                assert_eq!(root.is_some(), root_count == 1, "{uri}");
+            }
+            let witness = tx.messages().iter().find(|m| m.rule_id == 207912).unwrap();
+            assert_eq!(witness.logdata.as_deref(), Some(expected), "{uri}");
+        }
+    }
+}

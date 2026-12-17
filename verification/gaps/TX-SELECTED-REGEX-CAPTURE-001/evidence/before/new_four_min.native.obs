@@ -1,0 +1,11 @@
+OBS 0 headers 208811 method-control 
+OBS 0 headers 208812 dynamic TX:orchard_05|GUAVA
+OBS 0 body 208813 name-witness TX:n|TX:orchard_05
+OBS 0 body 208814 value-witness TX:v|GUAVA
+OBS 1 headers 208812 dynamic TX:orchard_20|LYCHEE
+OBS 1 body 208813 name-witness TX:n|TX:orchard_20
+OBS 1 body 208814 value-witness TX:v|LYCHEE
+OBS 2 headers 208811 method-control 
+OBS 2 headers 208812 dynamic TX:orchard_05|GUAVA
+OBS 2 body 208813 name-witness TX:n|TX:orchard_05
+OBS 2 body 208814 value-witness TX:v|GUAVA

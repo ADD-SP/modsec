@@ -452,8 +452,9 @@ pub(super) fn request_headers(
                 && chain_member
                 && !multi_match
                 && matches!(condition,
-                    RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                    RuleCondition::RequestVariables { selectors, operator, negated, .. }
                     if selectors.len() == 1
+                        && (!*negated || matches!(operator, MethodOperator::String(_)))
                         && !matches!(operator, MethodOperator::Regex { negated: true, .. })
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
@@ -1538,6 +1539,7 @@ pub(super) fn request_headers(
                             let transformed =
                                 apply_rule_transformations(value, transformations, unicode_map)?;
                             let subject = transformed.as_ref();
+                            let mut regex_captures = None;
                             let current = match operator {
                                 MethodOperator::Custom(op) => op
                                     .evaluate(subject, &rhs)
@@ -1559,7 +1561,25 @@ pub(super) fn request_headers(
                                     crate::detector::detect_sqli(subject)?
                                 }
                                 MethodOperator::DetectXss => crate::detector::detect_xss(subject)?,
-                                MethodOperator::Regex { regex, .. } => match_regex_operand(
+                                MethodOperator::Regex {
+                                    regex,
+                                    negated: false,
+                                    ..
+                                } => {
+                                    regex_captures = match_regex_operand(
+                                        operator,
+                                        regex,
+                                        parameter.as_bytes(),
+                                        &rhs,
+                                        subject,
+                                    )?;
+                                    regex_captures.is_some()
+                                }
+                                MethodOperator::Regex {
+                                    regex,
+                                    negated: true,
+                                    ..
+                                } => match_regex_operand(
                                     operator,
                                     regex,
                                     parameter.as_bytes(),
@@ -1568,6 +1588,14 @@ pub(super) fn request_headers(
                                 )?
                                 .is_some(),
                             };
+                            if member_capture
+                                && current
+                                && regex_captures.is_some()
+                                && (chain_member || captures.is_none())
+                            {
+                                captures = regex_captures;
+                                capture_subject = Some(subject.to_vec());
+                            }
                             matched |= current;
                             has_nonmatching_candidate |= !current;
                             if current {
