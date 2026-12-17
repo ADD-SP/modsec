@@ -260,6 +260,10 @@ fn serial_emits_selected_b_and_f_sections_in_finalized_order() {
         })
         .unwrap()
         .unwrap();
+    assert_eq!(
+        bytes,
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\n\n---fruitbnd---F--\nHTTP/2 207\nX-Fruit: plum\n\n---fruitbnd---Z--\n\n"
+    );
     let b_marker = b"---fruitbnd---B--\n";
     let f_marker = b"---fruitbnd---F--\n";
     assert!(bytes.windows(b_marker.len()).any(|w| w == b_marker));

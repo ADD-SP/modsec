@@ -5561,7 +5561,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
         }
         if facts
             .sections
-            .last()
+            .iter()
+            .rev()
+            .find(|section| section.part != AuditLogPart::Z)
             .is_some_and(|section| section.part == AuditLogPart::B)
         {
             bytes.push(b'\n');
