@@ -870,6 +870,16 @@ pub(super) fn request_headers(
                     if selectors.iter().any(|selector| selector.split_once(':')
                         .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_POST") && !key.is_empty())));
                 let query_candidate_effects = query_chain_effects || ordinary_query_effects;
+                // Combined/form name patterns keep their capture paired with
+                // the same dictionary-group candidate as singular match context.
+                let standalone_argument_name_pattern = !chain_member
+                    && !multi_match
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.len() == 1 && selectors[0].split_once(':').is_some_and(
+                            |(family, key)| (family.eq_ignore_ascii_case("ARGS_NAMES")
+                                || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
+                                && key.starts_with('/') && key.ends_with('/')));
                 let mut query_effects = Vec::new();
                 let (leaf_matches, leaf_matched) = match condition {
                     // `conditions` recursively flattens groups, so reaching this arm
@@ -1776,6 +1786,7 @@ pub(super) fn request_headers(
                                             if member_capture
                                                 && matched
                                                 && (ordinary_query_effects
+                                                    || standalone_argument_name_pattern
                                                     || chain_member
                                                     || captures.is_none()
                                                     || header_projection.is_some_and(|header| !header.keyed || header.pattern)
@@ -2265,9 +2276,18 @@ pub(super) fn request_headers(
                             // occurrence vector in traversal order: it is also
                             // the provenance for MATCHED_VARS(_NAMES) and plural
                             // metadata projection below.
-                            matched_context = bare_name_context_indices(&leaf_matched_contexts)
+                            if let Some(index) = bare_name_context_indices(&leaf_matched_contexts)
                                 .last()
-                                .map(|&index| leaf_matched_contexts[index].clone());
+                                .copied()
+                            {
+                                matched_context = Some(leaf_matched_contexts[index].clone());
+                                if standalone_argument_name_pattern
+                                    && let Some((ranges, subject)) = leaf_query_captures.get(index)
+                                {
+                                    captures = ranges.clone();
+                                    capture_subject = subject.clone();
+                                }
+                            }
                         }
                         if ordinary_name_pattern && !chain_member && !multi_match {
                             query_effects.reverse();

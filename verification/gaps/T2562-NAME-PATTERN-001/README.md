@@ -74,3 +74,11 @@ safe third-party `pcre2` crate API (`regex.rs:44–65`). No project-authored uns
 object is identified as affected. Driver was alerted before this narrower source
 assessment; the assigned second reviewer must confirm the indirect scope.
 Ordinary checks are not substitutes if an affected §6.4 object is identified.
+
+## Integrated follow-up
+
+See [integration/README.md](integration/README.md) for the actual main merge,
+new header/terminal-query/multipart interaction controls, and the discovered
+standalone name-pattern capture/context mismatch and bounded fix. Earlier
+no-capture claims describe the initial delivery only; this follow-up covers
+standalone combined/form name-pattern captures. Other open limits remain.
