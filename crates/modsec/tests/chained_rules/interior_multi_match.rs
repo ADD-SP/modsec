@@ -133,3 +133,29 @@ fn multiple_interior_members_commit_only_their_own_rounds() {
         include_str!("../../../../verification/gaps/INTERIOR-MULTIMATCH-001/two.out"),
     );
 }
+
+#[test]
+fn interior_round_writes_keep_chain_observer_position() {
+    let observer = super::ChainObserver::default();
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/gaps/INTERIOR-MULTIMATCH-001/rules.conf"
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=Pear&gate=closed"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let events = observer.0.lock().unwrap();
+    assert_eq!(
+        events
+            .iter()
+            .map(|e| (e.1, e.2, e.3, e.4.as_str(), e.5.as_slice()))
+            .collect::<Vec<_>>(),
+        vec![
+            (1, 1, Some(250501), "n", b"1".as_slice()),
+            (1, 1, Some(250501), "path", b"/Pear".as_slice()),
+            (1, 1, Some(250501), "n", b"2".as_slice()),
+            (1, 1, Some(250501), "path", b"/Pear/pear".as_slice()),
+        ]
+    );
+}
