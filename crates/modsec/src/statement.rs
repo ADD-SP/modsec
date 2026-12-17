@@ -254,7 +254,10 @@ peg::parser! {
             ("a" / "A") ("t" / "T") ("e" / "E") ("T" / "t") ("a" / "A")
             ("r" / "R") ("g" / "G") ("e" / "E") ("t" / "T") ("B" / "b")
             ("y" / "Y") ("M" / "m") ("s" / "S") ("g" / "G")
-        rule msg_operand() = quoted_or_single() / (![' ' | '\t' | '\r' | '\n' | '"' | '\'' | '#'] [_])+
+        // The native ByMsg grammar permits single-quoted selectors only as a
+        // single token (the empty token is accepted too); double quotes are
+        // required for selectors containing whitespace.
+        rule msg_operand() = quoted() / "'" (![' ' | '\t' | '\r' | '\n' | '\''] [_])* "'" / (![' ' | '\t' | '\r' | '\n' | '"' | '\'' | '#'] [_])+
         pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
         pub rule remove_by_msg_selector() -> (usize, usize) =
             ws0() "SecRuleRemoveByMsg" ws()
