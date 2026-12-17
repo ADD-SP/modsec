@@ -1,4 +1,100 @@
-use modsec::{AuditTextContext, Engine, Request};
+use modsec::{AuditSerialContext, AuditTextContext, AuditTimeProvenance, Engine, Request};
+
+fn serial_context() -> AuditSerialContext<'static> {
+    AuditSerialContext {
+        boundary: "fruitbnd",
+        timestamp: "17/Dec/2026:12:00:00",
+        utc_offset_minutes: 345,
+        time_provenance: AuditTimeProvenance::Synthetic,
+    }
+}
+
+#[test]
+fn native_shaped_serial_binds_effective_identity_and_reuses_it() {
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts AZ\n")
+        .unwrap();
+    let request = |id| {
+        Request::with_uri(b"GET", b"/fruit")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_unique_id(id)
+    };
+    let mut first = rules.transaction(request(b"apple"));
+    first.process_request_headers().unwrap();
+    first.process_logging().unwrap();
+    let a = first
+        .serialize_audit_serial(serial_context())
+        .unwrap()
+        .unwrap();
+    assert!(a.starts_with(b"--fruitbnd--A--\n17/Dec/2026:12:00:00 +0545 apple "));
+    assert!(a.windows(2).any(|bytes| bytes == b"\n\n"));
+    assert!(a.ends_with(b"--fruitbnd--Z--\n\n"));
+    assert_eq!(
+        first
+            .serialize_audit_serial(serial_context())
+            .unwrap()
+            .unwrap(),
+        a
+    );
+    let mut second = rules.transaction(request(b"pear"));
+    second.process_request_headers().unwrap();
+    second.process_logging().unwrap();
+    let b = second
+        .serialize_audit_serial(serial_context())
+        .unwrap()
+        .unwrap();
+    assert!(b.windows(5).any(|part| part == b"pear "));
+    assert_ne!(a, b);
+}
+
+#[test]
+fn absent_identity_requires_opt_in_generated_correlation_and_validation_is_typed() {
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts AZ\n")
+        .unwrap();
+    let request = || {
+        Request::with_uri(b"GET", b"/fruit")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+    };
+    let mut plain = rules.transaction(request());
+    plain.process_request_headers().unwrap();
+    plain.process_logging().unwrap();
+    assert_eq!(
+        plain.serialize_audit_serial(serial_context()),
+        Err(modsec::AuditTextError::MissingTransactionIdentity)
+    );
+    let mut correlated = rules.transaction_with_correlation(request()).unwrap();
+    correlated.process_request_headers().unwrap();
+    correlated.process_logging().unwrap();
+    let record = correlated
+        .serialize_audit_serial(serial_context())
+        .unwrap()
+        .unwrap();
+    assert!(record.starts_with(b"--fruitbnd--A--\n17/Dec/2026:12:00:00 +0545 "));
+    let invalid = AuditSerialContext {
+        utc_offset_minutes: 901,
+        ..serial_context()
+    };
+    assert_eq!(
+        correlated.serialize_audit_serial(invalid),
+        Err(modsec::AuditTextError::InvalidContext)
+    );
+}
+
+#[test]
+fn disabled_audit_does_not_require_identity() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(tx.serialize_audit_serial(serial_context()).unwrap(), None);
+}
 
 #[test]
 fn serializes_finalized_a_z_bytes_per_transaction() {
