@@ -63,3 +63,6 @@ mod numeric_following_message;
 
 #[path = "message_logging/quoted_labels.rs"]
 mod quoted_labels;
+
+#[path = "message_logging/standalone_round_delivery.rs"]
+mod standalone_round_delivery;

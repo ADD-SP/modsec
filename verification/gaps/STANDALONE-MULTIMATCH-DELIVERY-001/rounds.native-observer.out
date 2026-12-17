@@ -1,0 +1,27 @@
+version|ModSecurity v3.0.17 (Linux)
+input|/garden?bloom=Azalea
+delivery|256020|garden|count=1;capture=Azalea
+delivery|256020|garden|count=2;capture=azalea
+delivery|256021|continued|2
+phases|1|1|1|1|1|intervention|0
+retained|256020|garden|count=1;capture=Azalea
+retained|256020|garden|count=2;capture=azalea
+retained|256021|continued|2
+input|/garden?bloom=azalea
+delivery|256020|garden|count=1;capture=azalea
+delivery|256021|continued|1
+phases|1|1|1|1|1|intervention|0
+retained|256020|garden|count=1;capture=azalea
+retained|256021|continued|1
+input|/garden?bed=Moss
+delivery|256021|continued|
+phases|1|1|1|1|1|intervention|0
+retained|256021|continued|
+input|/garden?bloom=Azalea
+delivery|256020|garden|count=1;capture=Azalea
+delivery|256020|garden|count=2;capture=azalea
+delivery|256021|continued|2
+phases|1|1|1|1|1|intervention|0
+retained|256020|garden|count=1;capture=Azalea
+retained|256020|garden|count=2;capture=azalea
+retained|256021|continued|2
