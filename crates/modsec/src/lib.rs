@@ -4010,9 +4010,10 @@ impl Engine {
                         continue;
                     }
                     "SecDebugLogLevel" => {
-                        debug_log_level = directive.body.trim().parse().map_err(|_| {
-                            LoadError::new(line, "invalid SecDebugLogLevel value")
-                        })?;
+                        debug_log_level =
+                            directive.body.trim().parse().map_err(|_| {
+                                LoadError::new(line, "invalid SecDebugLogLevel value")
+                            })?;
                         if debug_log_level > 12 {
                             return Err(LoadError::new(line, "unsupported SecDebugLogLevel value"));
                         }
