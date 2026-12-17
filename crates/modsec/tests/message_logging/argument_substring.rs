@@ -15,6 +15,9 @@ impl Observer for Trace {
     ) {
         let reference = match reason {
             Some(MatchReason::ArgumentSubstring(facts)) => Some(facts.reference()),
+            Some(MatchReason::ArgumentSubstringMultiple { candidates }) => {
+                Some(candidates.iter().map(|facts| facts.reference()).collect())
+            }
             _ => None,
         };
         self.0
@@ -81,7 +84,6 @@ fn query_substring_provenance_reaches_retention_and_host_delivery() {
 #[test]
 fn unsupported_provenance_never_fabricates_offsets_or_changes_matches() {
     for (uri, target, actions) in [
-        ("/basket?fruit=pear&fruit=pear", "ARGS_GET:fruit", ""),
         ("/basket?fruit=pe%61r", "ARGS_GET:fruit", ""),
         ("/basket?fruit=pear", "ARGS_GET:fruit", ",t:trim"),
         ("/basket?fruit=pear", "ARGS_GET:fruit", ",multiMatch"),
@@ -218,32 +220,160 @@ fn substring_origin_delivery_composes_with_mixed_query_method_effects() {
 
 #[test]
 fn ordinary_garden_multiple_and_lowercase_references() {
-    let fixtures = include_str!("../../../../verification/gaps/argument-substring-reference/multiple-lowercase/cases.tsv");
+    let fixtures = include_str!(
+        "../../../../verification/gaps/argument-substring-reference/multiple-lowercase/cases.tsv"
+    );
     let mut differences = Vec::new();
     for line in fixtures.lines() {
         let columns: Vec<_> = line.split('\t').collect();
-        let [label, target, transforms, uri, expected] = columns.as_slice() else {
+        let [
+            label,
+            target,
+            transforms,
+            uri,
+            expected,
+            native_selected,
+            selected,
+        ] = columns.as_slice()
+        else {
             panic!("invalid garden fixture");
         };
-        let trace = Trace::default();
-        let rules = Engine.load(&format!("SecRuleEngine On\nSecRule {target} \"@contains guava\" \"id:260401,phase:1,pass,log,t:{transforms},msg:'garden label'\"\n"))
+        let trace = GardenTrace::default();
+        let rules = Engine.load(&format!("SecRuleEngine On\nSecRule {target} \"@contains guava\" \"id:260401,phase:1,pass,log,t:{transforms},msg:'garden label',logdata:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}'\"\n"))
             .unwrap().with_phase_observer(trace.clone());
         for ordinal in 0..2 {
-            let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+            trace.0.lock().unwrap().clear();
+            let headers = [modsec::Header {
+                name: b"Host",
+                value: b"garden.example",
+            }];
+            let mut tx =
+                rules.transaction(Request::with_uri(b"GET", uri.as_bytes()).with_headers(&headers));
             assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
             let actual = match tx.message_match_reason(0) {
                 Some(MatchReason::ArgumentSubstring(facts)) => Some(facts.reference()),
+                Some(MatchReason::ArgumentSubstringMultiple { candidates }) => {
+                    Some(candidates.iter().map(|facts| facts.reference()).collect())
+                }
                 _ => None,
             };
-            println!("CASE={label} TX={ordinal} REF={actual:?} MESSAGES={}", tx.messages().len());
+            println!(
+                "CASE={label} TX={ordinal} REF={actual:?} MESSAGES={}",
+                tx.messages().len()
+            );
             if *expected == "-" {
                 assert!(tx.messages().is_empty());
                 assert_eq!(actual, None);
+                assert!(trace.0.lock().unwrap().is_empty());
             } else {
                 assert_eq!(tx.messages().len(), 1);
-                if actual.as_deref() != Some(*expected) { differences.push(label.to_string()); }
+                if actual.as_deref() != Some(*expected) {
+                    differences.push(label.to_string());
+                }
+                // Bare multi-key singular selection is a separately retained pre-existing
+                // difference. This metadata increment must not change that selection.
+                if label != &"bare_multiple" {
+                    assert_eq!(native_selected, selected);
+                }
+                assert_eq!(
+                    tx.messages()[0].logdata.as_deref(),
+                    Some(*selected),
+                    "{label}"
+                );
+                let candidates = match tx.message_match_reason(0).unwrap() {
+                    MatchReason::ArgumentSubstring(facts) => std::slice::from_ref(facts),
+                    MatchReason::ArgumentSubstringMultiple { candidates } => candidates.as_slice(),
+                    _ => panic!("unexpected garden reason"),
+                };
+                for facts in candidates {
+                    let offset = facts.variable_offset - b"GET ".len();
+                    let original = &uri.as_bytes()[offset..offset + facts.variable_length];
+                    let subject = if transforms.contains("lowercase") {
+                        assert_eq!(facts.transformations, ["t:lowercase"]);
+                        original.to_ascii_lowercase()
+                    } else {
+                        assert!(facts.transformations.is_empty());
+                        original.to_vec()
+                    };
+                    assert_eq!(facts.subject, subject);
+                    assert_eq!(
+                        &facts.subject[facts.match_offset..facts.match_offset + facts.match_length],
+                        b"guava"
+                    );
+                    assert_eq!(
+                        facts.match_offset,
+                        subject
+                            .windows(5)
+                            .position(|window| window == b"guava")
+                            .unwrap()
+                    );
+                    let name_end = offset - 1; // ordinary '=' separator
+                    let name_start = uri.as_bytes()[..name_end]
+                        .iter()
+                        .rposition(|b| matches!(b, b'?' | b'&'))
+                        .unwrap()
+                        + 1;
+                    let identity = if *target == "ARGS" {
+                        format!("ARGS:{}", &uri[name_start..name_end])
+                    } else {
+                        target.to_string()
+                    };
+                    assert_eq!(facts.matched_name, identity.as_bytes());
+                }
+                let callbacks = trace.0.lock().unwrap();
+                assert_eq!(callbacks.len(), 1);
+                let (transaction, occurrence, message, reason) = &callbacks[0];
+                assert_eq!(*transaction, tx.message_contexts()[0].transaction_id);
+                assert_eq!(tx.message_contexts()[0].phase, 1);
+                assert_eq!(*occurrence, 0);
+                assert_eq!(message, &tx.messages()[0]);
+                assert_eq!(reason.as_ref(), tx.message_match_reason(0));
+                drop(callbacks);
+                assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                assert_eq!(trace.0.lock().unwrap().len(), 1);
+                assert_eq!(tx.messages().len(), 1);
             }
         }
     }
-    assert!(differences.is_empty(), "missing references: {differences:?}");
+    assert!(
+        differences.is_empty(),
+        "missing references: {differences:?}"
+    );
+}
+
+#[test]
+fn ordinary_equal_pear_neighbors_keep_distinct_origins() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET:fruit \"@contains pear\" \"id:246702,phase:1,pass,log,t:none\"\n").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?fruit=pear&fruit=pear"));
+    tx.process_request_headers().unwrap();
+    let Some(MatchReason::ArgumentSubstringMultiple { candidates }) = tx.message_match_reason(0)
+    else {
+        panic!("missing equal physical occurrences");
+    };
+    assert_eq!(candidates.len(), 2);
+    assert_eq!(candidates[0].reference(), "o0,4v29,4");
+    assert_eq!(candidates[1].reference(), "o0,4v18,4");
+}
+
+// Keep owned host observations to compare the complete reason, not just its rendering.
+type GardenDelivery = (u64, usize, modsec::RuleMessage, Option<MatchReason>);
+#[derive(Debug, Default, Clone)]
+struct GardenTrace(Arc<Mutex<Vec<GardenDelivery>>>);
+impl Observer for GardenTrace {
+    fn on_phase(&self, _: PhaseEvent) {}
+    fn on_log_delivery_with_match_reason<'a>(
+        &self,
+        event: modsec::LogDeliveryObservation<'a>,
+        _: modsec::MessageByteMetadata<'a>,
+        reason: Option<&'a MatchReason>,
+    ) {
+        assert_eq!(event.phase, 1);
+        assert_eq!(event.rule_id, 260401);
+        self.0.lock().unwrap().push((
+            event.transaction_id,
+            event.occurrence,
+            event.message.clone(),
+            reason.cloned(),
+        ));
+    }
 }

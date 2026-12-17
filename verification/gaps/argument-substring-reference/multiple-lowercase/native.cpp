@@ -10,7 +10,7 @@
 static void delivery(void*, const void* p) {
     const auto& m = *static_cast<const modsecurity::RuleMessage*>(p);
     std::cout << "REF=" << m.m_reference << "\nMATCH=" << m.m_match
-              << "\nLOG=" << m.errorLog() << '\n';
+              << "\nSELECTED=" << m.m_data << "\nLOG=" << m.errorLog() << '\n';
 }
 int main(int argc, char** argv) {
     if (argc != 2) return 1;
@@ -28,7 +28,7 @@ int main(int argc, char** argv) {
         if (fields.size() < 4) return 3;
         std::string rule = "SecRuleEngine On\nSecRule " + fields[1]
             + " \"@contains guava\" \"id:260401,phase:1,pass,log,t:"
-            + fields[2] + ",msg:'garden label'\"\n";
+            + fields[2] + ",msg:'garden label',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n";
         modsecurity::RulesSet rules;
         int load = rules.load(rule.c_str());
         std::cout << "CASE=" << fields[0] << "\nRULE=" << rule

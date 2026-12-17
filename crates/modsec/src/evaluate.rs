@@ -342,7 +342,12 @@ fn argument_substring_eligible(rule: &Rule, request: &crate::Request<'_>, phase:
         return false;
     };
     leaves.next().is_none()
-        && transformations.unwrap_or(&rule.transformations).is_empty()
+        && matches!(
+            transformations.unwrap_or(&rule.transformations),
+            [] | [crate::transformations::PreparedTransformation::BuiltIn(
+                crate::transformations::Transformation::Lowercase
+            )]
+        )
         && !parameter.is_empty()
         && !parameter.contains("%{")
         && selectors.len() == 1
@@ -353,6 +358,24 @@ fn argument_substring_eligible(rule: &Rule, request: &crate::Request<'_>, phase:
                     && !key.starts_with('/')
                     && !key.ends_with('/')
             }))
+}
+
+/// Project authentic hit snapshots into reference order without touching evaluation.
+fn argument_substring_reason(
+    hits: &[(usize, crate::ArgumentSubstringMatch)],
+    match_count: usize,
+) -> Option<crate::MatchReason> {
+    if hits.is_empty() || hits.len() != match_count {
+        return None;
+    }
+    if hits.len() == 1 {
+        return Some(crate::MatchReason::ArgumentSubstring(hits[0].1.clone()));
+    }
+    let mut ordered = hits.to_vec();
+    ordered.sort_by_key(|(rank, _)| *rank);
+    Some(crate::MatchReason::ArgumentSubstringMultiple {
+        candidates: ordered.into_iter().map(|(_, facts)| facts).collect(),
+    })
 }
 
 /// Diagnostic-only metadata; removed rules never enter the executable ruleset.
@@ -1716,7 +1739,32 @@ pub(super) fn request_headers(
                                 } else {
                                     values
                                 };
-                                for value in values {
+                                // Reference order is independent of evaluation and action
+                                // order. Compute ranks from *all* physical candidates before
+                                // filtering, so nonmatching neighbors still affect collection
+                                // layout. Never recover origins by value equality.
+                                let reference_order = if argument_substring_eligible {
+                                    if selector.eq_ignore_ascii_case("ARGS") {
+                                        crate::variables::collection_indices(
+                                            &values
+                                                .iter()
+                                                .map(|value| value.key.unwrap_or(&[]))
+                                                .collect::<Vec<_>>(),
+                                        )
+                                    } else {
+                                        Some((0..values.len()).rev().collect())
+                                    }
+                                } else {
+                                    None
+                                };
+                                let reference_ranks = reference_order.map(|order| {
+                                    let mut ranks = vec![0; values.len()];
+                                    for (rank, index) in order.into_iter().enumerate() {
+                                        ranks[index] = rank;
+                                    }
+                                    ranks
+                                });
+                                for (value_index, value) in values.into_iter().enumerate() {
                                     has_candidate = true;
                                     let candidates: Vec<Vec<u8>> = if multi_match {
                                         crate::transformations::prepared_transformation_rounds_with_map(
@@ -2048,11 +2096,13 @@ pub(super) fn request_headers(
                                             matched_name = b"MODSEC_BUILD".to_vec();
                                         }
                                         if effective_match
+                                            && let Some(reference_ranks) = &reference_ranks
                                             && let Some(match_offset) = substring_offset
                                             && let Some(origin) =
                                                 request.query_value_origin(&value.bytes)
                                         {
-                                            argument_substring_matches.push(
+                                            argument_substring_matches.push((
+                                                reference_ranks[value_index],
                                                 crate::ArgumentSubstringMatch {
                                                     matched_name: matched_name.clone(),
                                                     subject: candidate.clone(),
@@ -2060,8 +2110,13 @@ pub(super) fn request_headers(
                                                     match_length: operator_parameter.len(),
                                                     variable_offset: origin.offset,
                                                     variable_length: origin.length,
+                                                    transformations: if transformations.is_empty() {
+                                                        Vec::new()
+                                                    } else {
+                                                        vec!["t:lowercase".to_owned()]
+                                                    },
                                                 },
-                                            );
+                                            ));
                                         }
                                         // For a bare header collection, the native
                                         // evaluator retains the final matching value
@@ -5648,16 +5703,12 @@ pub(super) fn request_headers(
                                     }),
                                     tags: retained_tags_bytes.as_deref(),
                                 };
-                                let reason = if argument_substring_matches.len() == 1
-                                    && matched_values.len() == 1
-                                {
-                                    Some(crate::MatchReason::ArgumentSubstring(
-                                        argument_substring_matches[0].clone(),
-                                    ))
-                                } else {
-                                    method_streq_reason(rule, request.method())
-                                        .or_else(|| header_streq_reason(rule, matched_values))
-                                };
+                                let reason = argument_substring_reason(
+                                    &argument_substring_matches,
+                                    matched_values.len(),
+                                )
+                                .or_else(|| method_streq_reason(rule, request.method()))
+                                .or_else(|| header_streq_reason(rule, matched_values));
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                                         observer.on_log_delivery_with_match_reason(
@@ -5670,14 +5721,12 @@ pub(super) fn request_headers(
                             continue;
                         }
                         message_match_reasons.push(
-                            if argument_substring_matches.len() == 1 && matched_values.len() == 1 {
-                                Some(crate::MatchReason::ArgumentSubstring(
-                                    argument_substring_matches[0].clone(),
-                                ))
-                            } else {
-                                method_streq_reason(rule, request.method())
-                                    .or_else(|| header_streq_reason(rule, matched_values))
-                            },
+                            argument_substring_reason(
+                                &argument_substring_matches,
+                                matched_values.len(),
+                            )
+                            .or_else(|| method_streq_reason(rule, request.method()))
+                            .or_else(|| header_streq_reason(rule, matched_values)),
                         );
                         messages.push(message.clone());
                         message_logdata_bytes.push(retained_logdata_bytes.clone());
