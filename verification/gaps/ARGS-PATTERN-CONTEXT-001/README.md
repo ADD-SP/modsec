@@ -77,3 +77,7 @@ are tracked separately on the PR, with exact revisions and commands. Gaps remain
 open pending independent integrated confirmation. Indirect regex/TX-consumer
 unsafe scope was alerted to the Driver; ordinary functional checks are no Safety
 substitute.
+
+## Integrated assertion reconciliation
+
+The integrated `query_singular_name::positive_string_and_transformed_value_keep_original_query_name` control also expected pattern selector text for `ARGS_GET:/^Dill$/`. Its expected identity now uses the physical `ARGS_GET:Dill`, consistent with the retained plain-pattern native observations. All four target variants, transformed value, TX readback and message assertions remain. This is a superseded expectation, not an unrelated bare/keyed behavior change. Integrated job `job-0000000000004677` preserved the initial failure; its other scoped tests, nightly formatting and Clippy passed.

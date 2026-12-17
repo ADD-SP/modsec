@@ -82,11 +82,9 @@ fn bare_query_identity_preserves_source_key_values_order_and_captures() {
 #[test]
 fn positive_string_and_transformed_value_keep_original_query_name() {
     for target in ["ARGS_GET", "args_get", "ARGS_GET:Dill", "ARGS_GET:/^Dill$/"] {
-        let expected_name = if target.contains('/') {
-            "ARGS_GET:/^Dill$/"
-        } else {
-            "ARGS_GET:Dill"
-        };
+        // Standalone query patterns retain the physical member name, just as
+        // bare and literal selectors do (ARGS-GET-PATTERN-CONTEXT-001).
+        let expected_name = "ARGS_GET:Dill";
         let rules = Engine.load(&format!("SecRuleEngine On\nSecRule {target} \"@contains pear\" \"id:426803,phase:1,pass,log,t:lowercase,setvar:tx.saved=%{{MATCHED_VAR_NAME}},logdata:'%{{MATCHED_VAR_NAME}}:%{{MATCHED_VAR}}'\"\nSecRule TX:saved \"@rx .\" \"id:426804,phase:1,pass,log,logdata:'%{{TX.saved}}'\"\n")).unwrap();
         let mut tx = rules.transaction(Request::with_uri(b"GET", b"/garden?Dill=PEAR&Other=apple"));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);

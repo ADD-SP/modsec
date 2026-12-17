@@ -51,3 +51,7 @@ Rust 使用 `messages()`。每文件加载一次规则，按输入顺序复用�
 保留继承的 Cargo 设置和锁定依赖；最终构建、回归、格式与 Clippy 在 PR 上按
 精确版本、命令分别留证。Gap 待独立集成复验，暂不关闭。间接正则/TX 消费者
 unsafe 范围已报告 Driver；普通功能检查不能代替 Safety 专项结论。
+
+## 集成断言协调
+
+集成测试 `query_singular_name::positive_string_and_transformed_value_keep_original_query_name` 的模式分支原先预期选择器文本 `ARGS_GET:/^Dill$/`，现按已保留的原版普通模式观测改为物理名称 `ARGS_GET:Dill`。四种目标、转换值、TX 回读和消息断言均保留；未改变无键或字面键行为。任务 `job-0000000000004677` 保留初次失败，其余定向测试、nightly 格式检查和 Clippy 均通过。
