@@ -50,3 +50,15 @@ SecRule RESPONSE_HEADERS:/^X-Basket$/ "@rx .*" "id:893209,phase:1,pass,log,msg:'
 最终公开源码转录保存在 `verification/gaps/evidence/T1923/original-public-repro.md`，逐字来自公开 #923 评论 #7780760202（补充 #7779953515）。它保存精确公开规则配置、12 行 TSV 用例、keys、原生和 Rust 观察客户端、比较脚本、全部 10 个标签及 20 个计数差异快照、历史命令矩阵和局限。产品集成 SHA 为 `e505ad1c3466b3281ef2cad57bacf11507e62161`，关联 PR head `188b3cb8216c49f96d0a5b6e643f24f918a48d8` 并非产品 SHA。转录不是新运行；配对归档仍属参与者证据。原始最终归档 `3cdeb35f-4859-450a-8e68-9c586753b2f7`（SHA-256 `297cf87f0fd9e94f9f9508d485449792bc52e8df64af0fce563ccd41ead4a841`）的受限二进制内容未被访问。
 
 共享 `early_response_headers` 测试二进制包括锚定重复/反转与字面选择器、更宽 `/^X-.*$/` 正则比较、大小写不同重复项谓词、fresh/延迟/阶段附加、空值/缺失值及独立正则名称计数和字面计数断言。当前 Rust 的谓词/计数结果仅作为回归固定，不宣称与原生兼容；对应 Gap 仍未解决。未断言 `*` 目标选择器语法。
+
+## 公开来源对账与端点复测（2026-12-17）
+
+起始公开夹具位于 PR **#923** 评论 **#7780760202**（并非本 PR 评论）。完整转录及应用保存在 `verification/gaps/evidence/T1923/original-public-repro.md`：两个原始配置（35 条 label 规则、9 条 count 规则）、按序排列的 12 个 TSV 事务、观察客户端、比较器及历史观察。PR #962 评论 **#7794442487** 指明该来源，并报告于 2026-12-17 对精确提交 `ed12e3fdc1923a15baa2013c55ebfb7e0f4491f4` 完成的参与者测量。两端使用相同物理配置/TSV/key 文件，每配置 12 个事务；参照为未经修改的已安装 ModSecurity v3.0.17，并按公开比较器比较有序 MSG/TX 记录（不规范化值、名称、消息、tags 或顺序）。
+
+该报告测得 label 快照 36/36 相等（2,997 条 MSG/TX 记录），count 快照 36/36 相等（2,916 条记录）。它逐项核对原报告十个 label 差异快照：此前 `X-Note=lychee`/`quince` 和 `X-Basket=nectarine`/`kumquat` 的保留 logdata 差异，在两端均显示原生值；对应 TX readback 仍为 `lychee` 或 `nectarine`。字面量 `X-Basket` 对照仍为 `kumquat`；wildcard/锚定名称为 `nectarine`；空值存在且与缺失不同；延迟附加的 phase 1 和新事务不继承 selector 值。在此测量范围内 IDs、消息文本、tags、TX 记录和顺序一致。另有四个事务（每配置 12 个快照）覆盖三重重复、反序、单值及 fresh 对照，两端一致。这些是合成水果标签上的端点观察，不证明本 PR 导致所有计数结果，也不表示重新运行了原始私有二进制夹具。
+
+计数与 logdata 修复分开处理。测量逐项检查原先 20 个 count 差异快照；attached total/literal/anchored-name selector 阶段总数分别为 original `3/0/0`、positive `2/1/1`、negative `2/1/1`、duplicate `3/2/2`、empty `2/1/1`；missing/fresh 及 delayed phase 1 为 `0/0/0`。三重重复对照为 `4/3/3`，单值为 `2/1/1`。报告称此端点的 count 日志和 TX 与公开原生描述一致，但明确**未将计数对齐归因于本 PR**。count/count-name 范围仍独立未解决；本记录不关闭该 Gap，也不宣称所有 Gap 已关闭。
+
+独立 Safety 报告为 PR #962 评论 **#7794538025**，同为精确 `ed12e3f…`。它列出 typed CXX 声明/传输、本地 `header_indices` 及受影响安全投影路径，提供有限的普通安全消费者证据，并明确异常/失败、平台及穷尽生命周期条件未测。该证据并非 §6.4 全面放行。集成父提交 `8b9b4ec8f10e32ef3632894ed027073204df4603` 已包含合并 #1017 的 typed CXX 路径；任务比较基线为 `e2ffdc5000108ad951f5d5de7d3b9c5760877522`。本 PR 并未重新引入旧 raw ABI，也未修改已导入桥接。不同的大小写变体谓词仍未解决（此前配对矩阵中的五个重建快照）；原始夹具端点 36/36 结果不解决该项。
+
+来源：公开 #923 评论 #7780760202；PR #962 评论 #7794442487、#7794538025。#7794442487 链接不可变 artifact `454c1db7-c0d7-46e2-9db2-2916a4338972`，报告包含来源、命令、观察和限制。参与者测量不替代主线独立验证，不构成安全豁免，也不关闭独立 count/case Gap。
