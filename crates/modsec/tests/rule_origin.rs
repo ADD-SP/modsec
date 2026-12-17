@@ -1062,6 +1062,97 @@ mod following_cr_word {
     }
 
     #[test]
+    fn exact_public_literal_label_fixture_keeps_runtime_semantics() {
+        use modsec::ConfigSource;
+        let dir = std::env::temp_dir().join(format!(
+            "public-literal-label-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        for separator in ["\n", "\r\n"] {
+            for ending in ["", separator] {
+                let content = format!(
+                    "SecRuleEngine On{separator}SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:729201,phase:1,pass,log,msg:'kumquat',tag:'olive'\"{separator}SecRule REQUEST_URI \"@streq /pomelo\" \"id:729202,phase:1,pass,log,msg:'satsuma',logdata:'mulberry',tag:'fig',tag:'fig',tag:'tamarillo\"{separator}SecFruit blueberry{ending}"
+                );
+                let disclosed = match (separator, ending.is_empty()) {
+                    ("\n", true) => include_bytes!(
+                        "../../../verification/gaps/terminal-tag-literal-001/public-7802358045/lf-no-final-ending.conf"
+                    )
+                    .as_slice(),
+                    ("\n", false) => include_bytes!(
+                        "../../../verification/gaps/terminal-tag-literal-001/public-7802358045/lf-final-ending.conf"
+                    )
+                    .as_slice(),
+                    ("\r\n", true) => include_bytes!(
+                        "../../../verification/gaps/terminal-tag-literal-001/public-7802358045/crlf-no-final-ending.conf"
+                    )
+                    .as_slice(),
+                    ("\r\n", false) => include_bytes!(
+                        "../../../verification/gaps/terminal-tag-literal-001/public-7802358045/crlf-final-ending.conf"
+                    )
+                    .as_slice(),
+                    _ => unreachable!(),
+                };
+                assert_eq!(content.as_bytes(), disclosed);
+                let child = dir.join("lf-end-literal.conf");
+                fs::write(&child, content.as_bytes()).unwrap();
+                let root = dir.join("root.conf");
+                fs::write(&root, "Include lf-end-literal.conf\n").unwrap();
+                let prefix = "# mulberry\n";
+                let ordered = [
+                    ConfigSource::new("prefix.conf", prefix),
+                    ConfigSource::new(&child, &content),
+                ];
+                for (rules, include_added_ending) in [
+                    (Engine.load(&content).unwrap(), false),
+                    (Engine.load_file(&child).unwrap(), false),
+                    (Engine.load_file(&root).unwrap(), true),
+                    (Engine.load_sources(&ordered).unwrap(), false),
+                ] {
+                    let mut expected = format!("tamarillo\"{separator}SecFruit blueberry{ending}");
+                    if include_added_ending {
+                        expected.push('\n');
+                    }
+                    assert!(matches!(
+                        rules.rule_label(729202),
+                        RuleLabelLookup::Rule(label)
+                            if label.tags == ["fig", "fig", expected.as_str()]
+                                && label.message == Some("satsuma")
+                    ));
+                    for (method, uri, ids) in [
+                        ("OPTIONS", "/pomelo", vec![729201, 729202]),
+                        ("GET", "/pomelo", vec![729202]),
+                        ("OPTIONS", "/elsewhere", vec![729201]),
+                        ("GET", "/elsewhere", vec![]),
+                    ] {
+                        let mut tx =
+                            rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
+                        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                        assert_eq!(
+                            tx.messages()
+                                .iter()
+                                .map(|message| message.rule_id)
+                                .collect::<Vec<_>>(),
+                            ids
+                        );
+                        if let Some(message) = tx.messages().iter().find(|m| m.rule_id == 729202) {
+                            assert_eq!(message.message.as_deref(), Some("satsuma"));
+                            assert_eq!(message.logdata.as_deref(), Some("mulberry"));
+                            assert_eq!(message.tags, ["fig", "fig", expected.as_str()]);
+                        }
+                    }
+                }
+                let malformed = format!("{content}{separator}SecRule REQUEST_METHOD");
+                let error = Engine.load(&malformed).unwrap_err();
+                assert_eq!(error.kind(), LoadErrorKind::Syntax);
+                assert_eq!(error.diagnostic_range().unwrap().start.line, 4);
+            }
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn adjacent_closed_rules_and_invalid_following_records_keep_boundaries() {
         for separator in ["\n", "\r\n"] {
             let first =
