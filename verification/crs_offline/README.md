@@ -560,3 +560,32 @@ rejects a swapped ID before reporting. The smoke demonstrates observer IDs and
 receipt emission for this run only: IDs are process-local, repeated runs may
 reuse them, and the sidecar is neither authenticated nor proof of filesystem
 identity or engine compatibility.
+# Ordinary-request construction authority boundary
+
+## Ordinary-request construction authority boundary
+
+Inspection of the mounted `/opt/owasp-crs-4.31.0` export found that its
+`.github/workflows/test.yml` declares `GO_FTW_VERSION: '2.3.0'`, downloads the
+`coreruleset/go-ftw` release asset, and invokes `ftw check` and `ftw run` for
+three regression targets. Its `quantitative.yaml` separately declares 2.5.0
+and invokes `ftw quantitative`. The export has no `.git` metadata, so these
+observations do **not** establish that it is commit
+`af4996c059bb1bdfc269f685b5c816d33027f242`; that commit's workflow contents
+remain unverified. In the same export, `tests/regression/requirements.txt`
+pins Python `ftw==1.3.0`, and `CRS_Tests.py` imports that package and uses its
+`TestRunner.run_stage`. This establishes a separate Python harness in the
+export, not which implementation constructs requests for CI's go-ftw run.
+Neither workflow nor these Python entry points establish effective request
+bytes.
+
+No local go-ftw 2.3.0 executable or version-matched implementation source is
+available. Therefore ordinary request completion remains unresolved: this
+adapter does not infer automatic headers, `Content-Length` behavior, or method
+and body serialization. It preserves explicitly supplied fixture values and
+absence separately, but does not treat either as effective wire fields. A
+bounded implementation of effective request semantics requires both (1) a
+locally verifiable CRS export at the pinned commit (or trusted pinned workflow
+source) and (2) the go-ftw 2.3.0 implementation source or binary accompanied by
+trusted provenance/version evidence. Python ftw 1.3.0 is not a substitute for
+that consumer. Until then no defaults are materialized; no request is
+dispatched and no network activity is performed.
