@@ -1,0 +1,12 @@
+{
+  "snapshots": 268,
+  "counts": {
+    "legacy_messages_equal_native_mismatches": 75,
+    "projected_retained_equal_native_mismatches": 36,
+    "projected_retained_equal_callback_mismatches": 36,
+    "tx_equal_mismatches": 0,
+    "selection_equal_emission_mismatches": 6,
+    "host_h_equal_emitted_ids_mismatches": 24
+  },
+  "assertions": "all 268 legacy messages/TX/host H/selection unchanged assertions passed"
+}
