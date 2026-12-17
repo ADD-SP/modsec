@@ -24,3 +24,13 @@ fn setrsc_rejects_empty_argument_as_a_typed_load_error() {
         .expect_err("empty setrsc key is unsupported");
     assert!(error.to_string().contains("setrsc"));
 }
+
+#[test]
+fn setrsc_accepts_equals_as_part_of_literal_key() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAction \"id:98106,phase:1,pass,nolog,setrsc:apple=pear\"\n")
+        .expect("equals is an ordinary key byte");
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.resource_collection_key(), Some("apple=pear"));
+}

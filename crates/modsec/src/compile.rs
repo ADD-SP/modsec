@@ -1492,7 +1492,7 @@ pub(super) fn compile(
                         }
                     } else if action == "setrsc" {
                         let key = argument.unwrap_or("").trim_matches(['\'', '"']);
-                        if key.is_empty() || key.contains('=') {
+                        if key.is_empty() {
                             return Err(LoadError::new(
                                 line,
                                 "setrsc requires a nonempty resource key",
@@ -2357,7 +2357,7 @@ pub(super) fn compile(
                         }
                     } else if action == "setrsc" {
                         let key = value.unwrap_or("").trim_matches(['\'', '"']);
-                        if key.is_empty() || key.contains('=') {
+                        if key.is_empty() {
                             return Err(LoadError::new(
                                 line,
                                 "setrsc requires a nonempty resource key",
