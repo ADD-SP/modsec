@@ -35,9 +35,14 @@ and a fresh GET transaction. A selected `fruit-box` PUT does not fall back to
 the prior unbound plum (count zero/empty); the following unbound GET again
 counts one/plum. The existing always-bound control agrees. The new count
 controls have no historical BEFORE pair, so this result is AFTER agreement,
-not a before/after delta. The broader prior suite remained 18/25 exact ordered
-message matches; eleven ordinary cases still differ on count witness messages,
-and five computed-empty cases remain a separate `MissingVariable` limitation.
+not a before/after delta. The exact-checkpoint paired report supersedes the earlier 502cb
+count-mismatch summary: all 16 ordinary configurations there have identical ordered cumulative
+message snapshots, including count witnesses. The 18/25 figure is aggregate
+execution parity across 25 measured configurations (plus two matching load
+rejections); it is not evidence of eleven remaining ordinary count mismatches.
+Five computed-empty controls remain a separate `MissingVariable` limitation.
+The two newly added count controls agree AFTER (2/2) but have no historical
+BEFORE pair; see the report for their bounded scope and detailed result.
 See `paired-7c10/REPORT-7c10.md` and its committed source-only package
 (including shared physical fixtures, client sources, raw and normalized
 results, commands, and checksums). This note does not imply all selector/count
