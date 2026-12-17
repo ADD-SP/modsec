@@ -1,0 +1,23 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 9.16s
+     Running tests/label_semantics.rs (target/debug/build/modsec/5b7e3144e19b6a81/out/label_semantics-5b7e3144e19b6a81)
+
+running 1 test
+CASE	apple	Continue	1	247601	fruit pair	b9a5
+CASE	pear	Continue	1	247601	fruit pair	9ebb
+CASE	plum	Continue	1	247601	fruit pair	a5f6
+CASE	guava	Continue	1	247601	fruit pair	1ebf
+CASE	APPLE	Continue	1	247601	fruit pair	b9a5
+CASE	PEAR	Continue	1	247601	fruit pair	9ebb
+CASE	PLUM	Continue	1	247601	fruit pair	a5f6
+CASE	GUAVA	Continue	1	247601	fruit pair	1ebf
+CASE	6170706c65	Continue	1	247601	fruit pair	6170706c65
+CASE	6170706C65	Continue	1	247601	fruit pair	6170706c65
+CASE	6170706c65f	Continue	1	247601	fruit pair	6170706c65
+CASE	4x	Continue	1	247601	fruit pair	61
+CASE		Continue	1	247601	fruit pair	
+CASE	a	Continue	1	247601	fruit pair	
+test ordinary_transformations::hex_decode_fruit_pairs_add_digits_before_byte_truncation ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 106 filtered out; finished in 0.00s
+

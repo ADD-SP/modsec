@@ -1141,7 +1141,13 @@ fn hex_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let mut output = Vec::with_capacity(input.len() / 2);
     for pair in input[..input.len() / 2 * 2].chunks(2) {
         if let [high, low] = pair {
-            output.push((hex_digit(*high) << 4) | hex_digit(*low));
+            // x2c multiplies and adds unsigned bytes, rather than OR-ing
+            // nibbles: out-of-alphabet digits can exceed 15.
+            output.push(
+                hex_digit(*high)
+                    .wrapping_mul(16)
+                    .wrapping_add(hex_digit(*low)),
+            );
         }
     }
     Cow::Owned(output)
