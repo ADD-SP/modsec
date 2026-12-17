@@ -147,7 +147,7 @@ fn explicit_reprocessing_replays_real_tx_effects_and_retains_misses() {
     let observer = Events::default();
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/REPEAT-PHASE-LOG-001/effect-3.conf"
+            "../../../../verification/gaps/REPEAT-PHASE-LOG-001/effect-3.conf"
         ))
         .unwrap()
         .with_phase_observer(observer.clone());
