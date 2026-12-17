@@ -111,3 +111,37 @@ fn ordinary_named_query_replays_capture_rhs_per_occurrence_once_per_rule() {
     }
     assert_eq!(calls.load(Ordering::SeqCst), 5);
 }
+
+#[test]
+fn repeated_query_capture_replay_coexists_with_message_target_additions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:216521,phase:1,pass,nolog,setvar:TX.path=start\"\n",
+            "SecRule ARGS_GET:crate \"@rx ^(Nectarine|Apricot)$\" \"id:216520,phase:1,pass,log,capture,msg:'fruit',setvar:TX.path=%{TX.path}/%{TX.1}\"\n",
+            "SecRule ARGS_GET:original \"@streq desired\" \"id:216522,phase:1,pass,nolog,msg:'added-target',setvar:TX.updated=yes\"\n",
+            "SecRuleUpdateTargetByMsg 'added-target' \"ARGS_GET:added\"\n",
+        ))
+        .unwrap();
+
+    let mut transaction = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/crate?crate=Nectarine&crate=Apricot&original=plain&added=desired",
+    ));
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        transaction.tx_get("path").unwrap(),
+        Some(b"start/Apricot/Nectarine".as_slice())
+    );
+    assert_eq!(
+        transaction.tx_get("1").unwrap(),
+        Some(b"Nectarine".as_slice())
+    );
+    assert_eq!(
+        transaction.tx_get("updated").unwrap(),
+        Some(b"yes".as_slice())
+    );
+}
