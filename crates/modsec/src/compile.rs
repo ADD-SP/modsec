@@ -49,6 +49,7 @@ fn is_plain_string_count_family(selector: &str) -> bool {
         "RESPONSE_HEADERS_NAMES",
         "RESPONSE_CONTENT_TYPE",
         "REQUEST_METHOD",
+        "REQUEST_PROTOCOL",
         "REQUEST_URI",
         "REQUEST_URI_RAW",
         "QUERY_STRING",
@@ -351,6 +352,7 @@ pub(super) enum Statement {
         actions_omitted: bool,
         terminal_action_eof: bool,
         terminal_physical_ending: String,
+        terminal_action_padding: String,
         line: usize,
         source_path: Option<std::path::PathBuf>,
     },
@@ -727,6 +729,7 @@ pub(super) fn compile(
                     inventory_kind: None,
                     inventory_declared_id: None,
                     inventory_chained: false,
+                    message_origin: None,
                 });
                 rule_lines.push(None);
             }
@@ -1602,6 +1605,7 @@ pub(super) fn compile(
                     inventory_kind: Some(crate::EnrolledRuleKind::SecAction),
                     inventory_declared_id: id_was_explicit.then_some(id),
                     inventory_chained: false,
+                    message_origin: None,
                 });
                 rule_lines.push(Some(line));
             }
@@ -1621,6 +1625,7 @@ pub(super) fn compile(
                 actions_omitted,
                 terminal_action_eof,
                 terminal_physical_ending,
+                terminal_action_padding,
                 line,
                 source_path,
             } => {
@@ -1658,6 +1663,7 @@ pub(super) fn compile(
                                 }
                                 None => match crate::action_list::parse_terminal_tag(
                                     &actions,
+                                    &terminal_action_padding,
                                     &terminal_physical_ending,
                                 )
                                 .map_err(|_| LoadError::new(line, "invalid action list"))?
@@ -1773,6 +1779,7 @@ pub(super) fn compile(
                         "GLOBAL",
                         "RESOURCE",
                         "REQUEST_METHOD",
+                        "REQUEST_PROTOCOL",
                         "REQUEST_URI",
                         "REQUEST_URI_RAW",
                         "QUERY_STRING",
@@ -1787,6 +1794,7 @@ pub(super) fn compile(
                 if let Some(selector) = variable.strip_prefix('&')
                     && [
                         "REQUEST_METHOD",
+                        "REQUEST_PROTOCOL",
                         "REQUEST_URI",
                         "REQUEST_URI_RAW",
                         "QUERY_STRING",
@@ -3134,6 +3142,7 @@ pub(super) fn compile(
                     inventory_kind: Some(crate::EnrolledRuleKind::SecRule),
                     inventory_declared_id: explicit_id.then_some(id),
                     inventory_chained: chain,
+                    message_origin: None,
                 });
                 rule_lines.push(Some(line));
             }

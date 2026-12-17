@@ -1,0 +1,62 @@
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling jobserver v0.1.32
+   Compiling shlex v1.3.0
+   Compiling find-msvc-tools v0.1.5
+   Compiling cc v1.2.40
+   Compiling typenum v1.20.1
+   Compiling hybrid-array v0.4.15
+   Compiling pkg-config v0.3.34
+   Compiling pcre2-sys v0.2.10
+   Compiling block-buffer v0.12.1
+   Compiling crypto-common v0.2.2
+   Compiling syn v2.0.119
+   Compiling regex-syntax v0.8.12
+   Compiling beef v0.5.2
+   Compiling cfg-if v1.0.5
+   Compiling fnv v1.0.7
+   Compiling lazy_static v1.5.1
+   Compiling cfg_aliases v0.2.2
+   Compiling logos-codegen v0.14.4
+   Compiling nix v0.29.0
+   Compiling digest v0.11.3
+   Compiling peg-runtime v0.8.3
+   Compiling peg-macros v0.8.4
+   Compiling logos-derive v0.14.4
+   Compiling modsec v0.1.0 (/tmp/occurrence-product/crates/modsec)
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling cpufeatures v0.3.1
+   Compiling sha1 v0.11.0
+   Compiling peg v0.8.4
+   Compiling pcre2 v0.2.11
+   Compiling logos v0.14.4
+   Compiling md-5 v0.11.0
+   Compiling tz-rs v0.7.3
+   Compiling roxmltree v0.20.0
+   Compiling json-event-parser v0.3.0
+    Finished `test` profile [unoptimized] target(s) in 8.72s
+     Running tests/rule_origin.rs (/tmp/occurrence-product/target/debug/build/modsec/d63e81bf8dda45b4/out/rule_origin-d63e81bf8dda45b4)
+
+running 16 tests
+test enrolled_declarations_join_duplicate_actions_to_their_own_origins ... ok
+test enrolled_declarations_keep_duplicate_rules_and_chain_starters_positional ... ok
+test inspects_finalized_static_labels_without_runtime_expansion ... ok
+test file_rule_origins_follow_typed_ids_and_include_locations ... ok
+test readback_keeps_explicit_and_late_phase_default_metadata_distinct ... ok
+test late_phase_defaults_match_retained_records_across_phases_and_transactions ... ok
+test terminal_tag_text_matrix::earlier_complete_tag_prefixes_remain_ordered_before_terminal_literal ... ok
+test terminal_tag_text_matrix::exact_public_original_and_physical_line_endings ... ok
+test terminal_tag_text_matrix::designer_measured_53_synthetic_configurations_load_from_fresh_source ... ok
+test terminal_tag_text_matrix::preserves_closed_duplicate_tag_order_and_rejects_nearby_errors ... ok
+test terminal_tag_text_matrix::terminal_tag_preserves_internal_ascii_spaces_and_quote_across_endings ... ok
+test terminal_tag_text_matrix::terminal_tag_punctuation_follows_literal_and_separator_boundaries ... ok
+test terminal_tag_text_matrix::terminal_tag_retains_horizontal_tabs_as_label_bytes ... ok
+test terminal_tag_text_matrix::unrelated_prior_sibling_does_not_enter_terminal_tag ... ok
+test terminal_unclosed_tag_is_retained_only_at_physical_rule_end ... ok
+test terminal_tag_text_matrix::nested_file_endings_keep_containing_text_order ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+

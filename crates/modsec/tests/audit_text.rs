@@ -161,3 +161,51 @@ fn missing_connection_fact_pair_is_typed_error() {
         Err(modsec::AuditTextError::IncompleteConnectionFacts)
     );
 }
+
+#[test]
+fn explicit_delivery_reports_sink_failure_and_allows_repeated_attempts() {
+    struct Sink(Vec<Vec<u8>>);
+    impl modsec::AuditSink for Sink {
+        type Error = &'static str;
+        fn write_record(
+            &mut self,
+            _: &modsec::AuditDestination,
+            record: &[u8],
+        ) -> Result<(), Self::Error> {
+            self.0.push(record.to_vec());
+            if self.0.len() == 1 {
+                Err("synthetic sink failure")
+            } else {
+                Ok(())
+            }
+        }
+    }
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Serial\n",
+            "SecAuditLog /synthetic/never-opened\nSecAuditLogParts AZ\n"
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let context = AuditTextContext {
+        transaction_id: "fruit-tx",
+        boundary: "fruit",
+        timestamp: "20261216-120000",
+    };
+    let mut sink = Sink(Vec::new());
+    assert_eq!(
+        tx.deliver_audit_text(context, &mut sink),
+        Ok(Some(Err("synthetic sink failure")))
+    );
+    assert_eq!(tx.deliver_audit_text(context, &mut sink), Ok(Some(Ok(()))));
+    assert_eq!(sink.0.len(), 2);
+    assert_eq!(sink.0[0], sink.0[1]);
+}

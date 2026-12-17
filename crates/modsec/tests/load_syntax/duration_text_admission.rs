@@ -74,11 +74,9 @@ fn count_references_fail_at_load_only_in_retained_text() {
     }
 
     // Count syntax remains supported at its actual variable-selector boundary.
-    assert!(
-        Engine
-            .load("SecRuleEngine On\nSecRule &ARGS \"@eq 0\" \"id:9983,phase:1,pass,nolog\"\n")
-            .is_ok()
-    );
+    assert!(Engine
+        .load("SecRuleEngine On\nSecRule &ARGS \"@eq 0\" \"id:9983,phase:1,pass,nolog\"\n")
+        .is_ok());
     for literal in ["plain &ARGS text", "plain %{ARGS} text"] {
         assert!(Engine.load(&rule("msg", literal)).is_ok(), "{literal}");
     }
@@ -97,11 +95,9 @@ fn unknown_macro_families_fail_during_load_for_rule_and_action() {
                     .expect_err("unknown macro family must be rejected at load time");
                 assert_eq!(error.kind(), LoadErrorKind::Syntax);
                 assert_eq!(error.line(), 2);
-                assert!(
-                    error
-                        .to_string()
-                        .contains("unknown retained-text macro family")
-                );
+                assert!(error
+                    .to_string()
+                    .contains("unknown retained-text macro family"));
             }
         }
     }
@@ -186,11 +182,9 @@ fn unknown_qualified_message_families_fail_at_load_without_rejecting_registered_
         let error = Engine.load(&action).expect_err("unknown qualified family");
         assert_eq!(error.kind(), LoadErrorKind::Syntax);
         assert_eq!(error.line(), 2);
-        assert!(
-            error
-                .to_string()
-                .contains("unknown retained-text macro family")
-        );
+        assert!(error
+            .to_string()
+            .contains("unknown retained-text macro family"));
 
         let rule = format!(
             "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:9989,phase:1,pass,log,msg:'fruit {spelling}'\"\n"
@@ -208,11 +202,9 @@ fn unknown_qualified_message_families_fail_at_load_without_rejecting_registered_
     variables.register("GROVE", RegisteredFruit).unwrap();
     let config = EngineConfig::default().with_variables(variables);
     for spelling in ["%{GROVE:rind}", "%{GROVE.rind}"] {
-        assert!(
-            Engine
-                .load_with_config(&rule("msg", spelling), &config)
-                .is_ok()
-        );
+        assert!(Engine
+            .load_with_config(&rule("msg", spelling), &config)
+            .is_ok());
     }
     let rules = Engine
         .load_with_config(&rule("msg", "%{GROVE}"), &config)

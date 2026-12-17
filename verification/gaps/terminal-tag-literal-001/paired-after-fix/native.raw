@@ -1,0 +1,1304 @@
+LOAD	/tmp/p2048/evidence/fixtures/original-after.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/original-after.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	0	headers	2
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	0	headers	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	headers	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	0	headers	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	headers	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	headers	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	headers	1	2	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	0	body	2
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	0	body	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	body	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	0	body	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	body	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	body	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	body	1	2	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_headers	2
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_headers	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_headers	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_headers	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_headers	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_headers	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_headers	1	2	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_body	2
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_body	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_body	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_body	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_body	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_body	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	response_body	1	2	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	0	logging	2
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	0	logging	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	logging	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	0	logging	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	logging	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	logging	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	0	logging	1	2	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/original-after.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/original-after.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	2	headers	2
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	2	headers	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	headers	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	2	headers	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	headers	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	headers	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	headers	1	2	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	2	body	2
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	2	body	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	body	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	2	body	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	body	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	body	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	body	1	2	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_headers	2
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_headers	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_headers	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_headers	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_headers	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_headers	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_headers	1	2	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_body	2
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_body	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_body	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_body	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_body	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_body	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	response_body	1	2	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	2	logging	2
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	2	logging	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	logging	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-after.conf	2	logging	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	logging	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	logging	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-after.conf	2	logging	1	2	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/original-after.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/original-after.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/original-after.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/minimal-after.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	headers	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	headers	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	body	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	body	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	response_headers	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	response_body	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	logging	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-after.conf	0	logging	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	headers	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	headers	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	body	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	body	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	response_headers	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	response_body	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	logging	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-after.conf	2	logging	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-after.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	headers	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	headers	0	0	68617a656c22
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	body	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	body	0	0	68617a656c22
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	response_headers	0	0	68617a656c22
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	response_body	0	0	68617a656c22
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	logging	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	0	logging	0	0	68617a656c22
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	headers	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	headers	0	0	68617a656c22
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	body	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	body	0	0	68617a656c22
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	response_headers	0	0	68617a656c22
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	response_body	0	0	68617a656c22
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	logging	1
+MSG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	2	logging	0	0	68617a656c22
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/minimal-no-after.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/original-internal.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/original-internal.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	0	headers	2
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	headers	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	headers	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	headers	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	headers	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	headers	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	headers	1	2	6f6c697665096272616e636822
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	0	body	2
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	body	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	body	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	body	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	body	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	body	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	body	1	2	6f6c697665096272616e636822
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_headers	2
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_headers	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_headers	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_headers	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_headers	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_headers	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_headers	1	2	6f6c697665096272616e636822
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_body	2
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_body	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_body	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_body	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_body	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_body	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	response_body	1	2	6f6c697665096272616e636822
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	0	logging	2
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	logging	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	logging	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	logging	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	logging	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	logging	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	0	logging	1	2	6f6c697665096272616e636822
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/original-internal.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/original-internal.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	2	headers	2
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	headers	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	headers	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	headers	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	headers	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	headers	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	headers	1	2	6f6c697665096272616e636822
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	2	body	2
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	body	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	body	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	body	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	body	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	body	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	body	1	2	6f6c697665096272616e636822
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_headers	2
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_headers	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_headers	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_headers	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_headers	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_headers	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_headers	1	2	6f6c697665096272616e636822
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_body	2
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_body	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_body	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_body	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_body	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_body	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	response_body	1	2	6f6c697665096272616e636822
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	2	logging	2
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	logging	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	logging	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	logging	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	logging	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	logging	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-internal.conf	2	logging	1	2	6f6c697665096272616e636822
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/original-internal.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/original-internal.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/original-internal.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/original-before.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/original-before.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	0	headers	2
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	0	headers	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	headers	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	0	headers	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	headers	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	headers	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	headers	1	2	77696c6c6f770922
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	0	body	2
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	0	body	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	body	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	0	body	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	body	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	body	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	body	1	2	77696c6c6f770922
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_headers	2
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_headers	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_headers	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_headers	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_headers	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_headers	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_headers	1	2	77696c6c6f770922
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_body	2
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_body	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_body	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_body	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_body	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_body	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	response_body	1	2	77696c6c6f770922
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	0	logging	2
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	0	logging	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	logging	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	0	logging	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	logging	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	logging	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	0	logging	1	2	77696c6c6f770922
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/original-before.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/original-before.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	2	headers	2
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	2	headers	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	headers	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	2	headers	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	headers	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	headers	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	headers	1	2	77696c6c6f770922
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	2	body	2
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	2	body	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	body	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	2	body	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	body	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	body	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	body	1	2	77696c6c6f770922
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_headers	2
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_headers	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_headers	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_headers	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_headers	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_headers	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_headers	1	2	77696c6c6f770922
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_body	2
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_body	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_body	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_body	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_body	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_body	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	response_body	1	2	77696c6c6f770922
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	2	logging	2
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	2	logging	0	202001	496e646578	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	logging	0	0	6c696e656e
+MSG	/tmp/p2048/evidence/fixtures/original-before.conf	2	logging	1	202002	4c6162656c73	
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	logging	1	0	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	logging	1	1	6269726368
+TAG	/tmp/p2048/evidence/fixtures/original-before.conf	2	logging	1	2	77696c6c6f770922
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/original-before.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/original-before.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/original-before.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/after-space.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-space.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	0	headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-space.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-space.conf	0	headers	0	0	68617a656c2220
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	0	body	1
+MSG	/tmp/p2048/evidence/fixtures/after-space.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-space.conf	0	body	0	0	68617a656c2220
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	0	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-space.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-space.conf	0	response_headers	0	0	68617a656c2220
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	0	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/after-space.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-space.conf	0	response_body	0	0	68617a656c2220
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	0	logging	1
+MSG	/tmp/p2048/evidence/fixtures/after-space.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-space.conf	0	logging	0	0	68617a656c2220
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-space.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-space.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	2	headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-space.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-space.conf	2	headers	0	0	68617a656c2220
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	2	body	1
+MSG	/tmp/p2048/evidence/fixtures/after-space.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-space.conf	2	body	0	0	68617a656c2220
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	2	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-space.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-space.conf	2	response_headers	0	0	68617a656c2220
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	2	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/after-space.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-space.conf	2	response_body	0	0	68617a656c2220
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	2	logging	1
+MSG	/tmp/p2048/evidence/fixtures/after-space.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-space.conf	2	logging	0	0	68617a656c2220
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-space.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-space.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-space.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/after-mixed.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	headers	0	0	68617a656c2220092020
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	body	1
+MSG	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	body	0	0	68617a656c2220092020
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	response_headers	0	0	68617a656c2220092020
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	response_body	0	0	68617a656c2220092020
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	logging	1
+MSG	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-mixed.conf	0	logging	0	0	68617a656c2220092020
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	headers	0	0	68617a656c2220092020
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	body	1
+MSG	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	body	0	0	68617a656c2220092020
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	response_headers	0	0	68617a656c2220092020
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	response_body	0	0	68617a656c2220092020
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	logging	1
+MSG	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-mixed.conf	2	logging	0	0	68617a656c2220092020
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-mixed.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/after-lf.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-lf.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	0	headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-lf.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-lf.conf	0	headers	0	0	68617a656c22090a
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	0	body	1
+MSG	/tmp/p2048/evidence/fixtures/after-lf.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-lf.conf	0	body	0	0	68617a656c22090a
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	0	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-lf.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-lf.conf	0	response_headers	0	0	68617a656c22090a
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	0	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/after-lf.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-lf.conf	0	response_body	0	0	68617a656c22090a
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	0	logging	1
+MSG	/tmp/p2048/evidence/fixtures/after-lf.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-lf.conf	0	logging	0	0	68617a656c22090a
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-lf.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-lf.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	2	headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-lf.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-lf.conf	2	headers	0	0	68617a656c22090a
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	2	body	1
+MSG	/tmp/p2048/evidence/fixtures/after-lf.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-lf.conf	2	body	0	0	68617a656c22090a
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	2	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-lf.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-lf.conf	2	response_headers	0	0	68617a656c22090a
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	2	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/after-lf.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-lf.conf	2	response_body	0	0	68617a656c22090a
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	2	logging	1
+MSG	/tmp/p2048/evidence/fixtures/after-lf.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-lf.conf	2	logging	0	0	68617a656c22090a
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-lf.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-lf.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-lf.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/after-crlf.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	headers	0	0	68617a656c22090d0a
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	body	1
+MSG	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	body	0	0	68617a656c22090d0a
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	response_headers	0	0	68617a656c22090d0a
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	response_body	0	0	68617a656c22090d0a
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	logging	1
+MSG	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-crlf.conf	0	logging	0	0	68617a656c22090d0a
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	headers	0	0	68617a656c22090d0a
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	body	1
+MSG	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	body	0	0	68617a656c22090d0a
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	response_headers	0	0	68617a656c22090d0a
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	response_body	0	0	68617a656c22090d0a
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	logging	1
+MSG	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-crlf.conf	2	logging	0	0	68617a656c22090d0a
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-crlf.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/after-indent.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-indent.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	0	headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-indent.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-indent.conf	0	headers	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	0	body	1
+MSG	/tmp/p2048/evidence/fixtures/after-indent.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-indent.conf	0	body	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	0	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-indent.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-indent.conf	0	response_headers	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	0	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/after-indent.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-indent.conf	0	response_body	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	0	logging	1
+MSG	/tmp/p2048/evidence/fixtures/after-indent.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-indent.conf	0	logging	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-indent.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-indent.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	2	headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-indent.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-indent.conf	2	headers	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	2	body	1
+MSG	/tmp/p2048/evidence/fixtures/after-indent.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-indent.conf	2	body	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	2	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/after-indent.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-indent.conf	2	response_headers	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	2	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/after-indent.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-indent.conf	2	response_body	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	2	logging	1
+MSG	/tmp/p2048/evidence/fixtures/after-indent.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/after-indent.conf	2	logging	0	0	68617a656c2209
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/after-indent.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/after-indent.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/after-indent.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/closed-tab.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	headers	1
+MSG	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	headers	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	body	1
+MSG	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	body	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	response_headers	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	response_body	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	logging	1
+MSG	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-tab.conf	0	logging	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	headers	1
+MSG	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	headers	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	body	1
+MSG	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	body	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	response_headers	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	response_body	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	logging	1
+MSG	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-tab.conf	2	logging	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-tab.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/closed-lf.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	headers	1
+MSG	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	headers	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	body	1
+MSG	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	body	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	response_headers	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	response_body	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	logging	1
+MSG	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-lf.conf	0	logging	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	headers	1
+MSG	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	headers	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	body	1
+MSG	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	body	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	response_headers	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	response_body	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	logging	1
+MSG	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-lf.conf	2	logging	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-lf.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/closed-internal.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	headers	1
+MSG	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	headers	0	0	6f6c697665096272616e6368
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	body	1
+MSG	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	body	0	0	6f6c697665096272616e6368
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	response_headers	0	0	6f6c697665096272616e6368
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	response_body	0	0	6f6c697665096272616e6368
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	logging	1
+MSG	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-internal.conf	0	logging	0	0	6f6c697665096272616e6368
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	headers	1
+MSG	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	headers	0	0	6f6c697665096272616e6368
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	body	1
+MSG	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	body	0	0	6f6c697665096272616e6368
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	response_headers	0	0	6f6c697665096272616e6368
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	response_body	0	0	6f6c697665096272616e6368
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	logging	1
+MSG	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-internal.conf	2	logging	0	0	6f6c697665096272616e6368
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-internal.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/open-no-outer.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	headers	1
+MSG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	headers	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	body	1
+MSG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	body	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	response_headers	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	response_body	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	logging	1
+MSG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	0	logging	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	headers	1
+MSG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	headers	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	body	1
+MSG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	body	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	response_headers	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	response_body	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	logging	1
+MSG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/open-no-outer.conf	2	logging	0	0	68617a656c
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/open-no-outer.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/bad-apostrophe.conf	ERR
+ERROR	52756c6573206572726f722e2046696c653a202f746d702f70323034382f65766964656e63652f66697874757265732f6261642d61706f7374726f7068652e636f6e662e204c696e653a20322e20436f6c756d6e3a2038362e20457870656374696e6720616e20616374696f6e2c20676f743a2020726f6c6c2209
+LOAD	/tmp/p2048/evidence/fixtures/bad-percent.conf	ERR
+ERROR	52756c6573206572726f722e2046696c653a202f746d702f70323034382f65766964656e63652f66697874757265732f6261642d70657263656e742e636f6e662e204c696e653a20322e20436f6c756d6e3a2038362e20457870656374696e672061207661726961626c652c20676f743a20203a202025726f6c6c2209
+LOAD	/tmp/p2048/evidence/fixtures/bad-after-text.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	headers	1
+MSG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	headers	0	0	68617a656c22096672756974
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	body	1
+MSG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	body	0	0	68617a656c22096672756974
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	response_headers	0	0	68617a656c22096672756974
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	response_body	0	0	68617a656c22096672756974
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	logging	1
+MSG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	0	logging	0	0	68617a656c22096672756974
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	headers	1
+MSG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	headers	0	0	68617a656c22096672756974
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	body	1
+MSG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	body	0	0	68617a656c22096672756974
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	response_headers	1
+MSG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	response_headers	0	0	68617a656c22096672756974
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	response_body	1
+MSG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	response_body	0	0	68617a656c22096672756974
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	logging	1
+MSG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/bad-after-text.conf	2	logging	0	0	68617a656c22096672756974
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/bad-after-text.conf	3	logging	0
+LOAD	/tmp/p2048/evidence/fixtures/nonterminal.conf	ERR
+ERROR	52756c6573206572726f722e2046696c653a202f746d702f70323034382f65766964656e63652f66697874757265732f6e6f6e7465726d696e616c2e636f6e662e204c696e653a20322e20436f6c756d6e3a203136322e20457870656374696e6720616e20616374696f6e2c20676f743a20204170706c652722
+LOAD	/tmp/p2048/evidence/fixtures/closed-next.conf	OK
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	0	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	0	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-next.conf	0	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	0	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	0	headers	2
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	headers	0	0	68617a656c
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	headers	1	204104	4170706c65	
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	0	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	0	body	2
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	body	0	0	68617a656c
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	body	1	204104	4170706c65	
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	0	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	0	response_headers	2
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	response_headers	0	0	68617a656c
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	response_headers	1	204104	4170706c65	
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	0	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	0	response_body	2
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	response_body	0	0	68617a656c
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	response_body	1	204104	4170706c65	
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	0	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	0	logging	2
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	logging	0	0	68617a656c
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	0	logging	1	204104	4170706c65	
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	1	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	1	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-next.conf	1	POST	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	1	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	1	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	1	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	1	body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	1	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	1	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	1	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	1	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	1	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	1	logging	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	2	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	2	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-next.conf	2	OPTIONS	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	2	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	2	headers	2
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	headers	0	0	68617a656c
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	headers	1	204104	4170706c65	
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	2	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	2	body	2
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	body	0	0	68617a656c
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	body	1	204104	4170706c65	
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	2	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	2	response_headers	2
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	response_headers	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	response_headers	0	0	68617a656c
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	response_headers	1	204104	4170706c65	
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	2	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	2	response_body	2
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	response_body	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	response_body	0	0	68617a656c
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	response_body	1	204104	4170706c65	
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	2	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	2	logging	2
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	logging	0	204103		
+TAG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	logging	0	0	68617a656c
+MSG	/tmp/p2048/evidence/fixtures/closed-next.conf	2	logging	1	204104	4170706c65	
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	3	connection	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	3	connection	0
+URI	/tmp/p2048/evidence/fixtures/closed-next.conf	3	GET	1
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	3	headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	3	headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	3	body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	3	body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	3	response_headers	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	3	response_headers	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	3	response_body	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	3	response_body	0
+PHASE	/tmp/p2048/evidence/fixtures/closed-next.conf	3	logging	1
+COUNT	/tmp/p2048/evidence/fixtures/closed-next.conf	3	logging	0

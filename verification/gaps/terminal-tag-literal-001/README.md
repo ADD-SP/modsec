@@ -191,3 +191,49 @@ or full native grammar. Native host logger is intentionally silent; retained
 public rule messages are observed. No claim to resolve all prior #937 gaps.
 Only explicitly selected versions, source/archive/header/library hashes, build
 settings and reproduction paths are collected. No environment dump or binaries.
+
+## T-2048 after-fix paired physical-file evidence
+
+The exact published public counterexample (full comment 7790903618, retrieved
+from PR #1002 discussion through `next_offset=null`) was run after fix at
+`bb71ba6346c4a7f243e289f1ec73b334f26a935a`. See
+[`paired-after-fix/README.md`](paired-after-fix/README.md) for reproducible
+source, shared physical fixtures/manifest, source-build commands, versions,
+raw ordered Rust/native observations and explicit limitations. The fixtures
+reconstruct both original-after and minimal-after. Both clients accept both and
+retain `hazel"\t` (hex `68617a656c2209`); the exact paired ordered projections
+are equal. 17/19 configurations agree; the two exceptions below remain open
+observations and are not native rejection controls.
+
+Two additional load differences were observed and deliberately kept distinct:
+
+1. `open-no-outer.conf`: omitting the final outer double quote is accepted by
+   native (retaining `hazel`) but rejected by Rust.
+2. `bad-after-text.conf`: appending `\tfruit` after the final quote is accepted
+   by native (retaining `hazel"\tfruit`) but rejected by Rust.
+
+The participating measurement did not establish either observation's
+introduction history; neither is evidence against the specifically fixed
+closed-action horizontal-padding case. Both remain unresolved and must not be
+silently classified as negative controls or claimed repaired. No gap closure is
+asserted here.
+
+## T-2048 修复后的双端物理文件证据
+
+公开反例原文（PR #1002 评论 7790903618；已通过 `next_offset=null` 完整
+读取）在修复提交
+`bb71ba6346c4a7f243e289f1ec73b334f26a935a` 上完成配对复现。可复现源码、共享
+物理规则文件和清单、源码构建命令、版本、Rust/native 原始有序观测及限制见
+[`paired-after-fix/README.zh-CN.md`](paired-after-fix/README.zh-CN.md)。原始
+original-after 与 minimal-after 均被两端接受，且保留 `hazel"\t`（十六进制
+`68617a656c2209`）；有序配对投影一致。19 项中 17 项一致，以下两项仍是未决
+差异，并非 native 拒绝控制：
+
+1. `open-no-outer.conf`：缺少末尾外层双引号；native 接受并保留 `hazel`，Rust
+   拒绝。
+2. `bad-after-text.conf`：末尾引号后追加 `\tfruit`；native 接受并保留
+   `hazel"\tfruit`，Rust 拒绝。
+
+本次参与式测量未确定这两种现象的引入历史；它们不否定闭合动作字段后水平空白
+这一特定修复。两项均保持未解决，不得作为负向控制或宣称已修复。本记录不表示
+Gap 已关闭。

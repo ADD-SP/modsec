@@ -10,30 +10,30 @@
 
 ## Related, distinct observations from the same finite paired report
 
-These are deliberately separate stable cases: the measured trigger and observed behavior are not the original successful-negation metadata defect. They are retained as open observations, not claimed as introduced or fixed by this change. Full original inputs and raw ordered records are in the report's `reversed`, `one-match`, `first-match`, `absent`, and `all-match` fixtures and `comparison.json`.
+These are deliberately separate stable cases: their trigger/observations are not interchangeable with the original successful-negation metadata defect. The current paired matrix and evidence are in `TX-SELECTED-MIXED-CANDIDATE-EVENTS-001/evidence/`; original T-1994 observations remain available in the public PR #988 discussion comment 7790959431.
 
 ### TX-SELECTED-CANDIDATE-ORDER-METADATA-001
 
-- Category/status: semantic difference; open, not attributed to this PR.
-- Evidence: paired report `reversed` fixture, each of three fresh transactions; Rust after `9b8606bf3cba71ef4ada145ba88ebeef27a4481d` retains `TX:fruit_pear|PEAR`, while installed v3.0.17 retains `TX:fruit_apple|APPLE`. Ordered events exist on both sides; nine retained-data differences total. The `ordered` fixture separately agrees when initialization order is APPLE then PEAR.
-- Scope: selected TX candidate ordering/context in this reversed initialization order only. Do not infer broader ordering behavior.
+- Category/status: semantic difference; open, not attributed to the predicate/action fix.
+- Evidence: current paired replay `reversed` and six reversed `three_*` fixtures. Ordered-insertion controls agree; reversing seed insertion still yields 9 old-fixture or 27 three-value retained-data differences per fixture across three transactions. Data include logdata and downstream witnesses; event sequences agree. Current raw files and normalized matrix are under the linked evidence directory.
+- Scope: measured candidate ordering/context differences when input insertion order reverses. Do not infer broader ordering behavior. Storage order was not changed.
 
 ### TX-SELECTED-MIXED-CANDIDATE-EVENTS-001
 
-- Category/status: semantic difference; open, pre-existing at measured base, not attributed to this PR.
-- Evidence: paired report `one-match` and `first-match` fixtures, three transactions each. Native emits selected-negated primary and dependent witness records absent in Rust; nine native-only records per fixture. Positive selected event agrees.
-- Scope: selected aggregate behavior with a mixture of underlying positive and nonmatching candidates. Separate one-match and first-match fixture inputs/raw records remain identifiable in the report.
+- Category/status: semantic difference; predicate/event and candidate-dependent action behavior locally repaired at `d8cae41c589cbabd4c8ca4abb543a5bda30a27cf`, awaiting independent confirmation.
+- Evidence: original `mixed_last` and `mixed_first` fixtures now agree fully in paired observations. The 12 new static/dynamic three-value permutations verify that successful negation exposes nonmatching candidate context to both logdata and setvar/witness actions. See `TX-SELECTED-MIXED-CANDIDATE-EVENTS-001.md` and its evidence package.
+- Scope: ordinary pattern-selected TX string negation over a non-empty candidate set. Reverse-insertion data differences are the separate candidate-order issue above; positive multi-match metadata remains separate below.
 
 ### TX-SELECTED-ABSENT-CANDIDATE-EVENT-001
 
-- Category/status: semantic difference; open, pre-existing at measured base, not attributed to this PR.
-- Evidence: paired report `absent` fixture, three transactions. With a selector matching zero candidates, Rust emits three selected-negated records carrying `|`; native emits none. Literal controls agree.
-- Scope: empty selected candidate set; distinct from successful negated evaluation over one or more candidates.
+- Category/status: semantic difference; locally repaired at `d8cae41c589cbabd4c8ca4abb543a5bda30a27cf`, awaiting independent confirmation.
+- Evidence: original `absent` and new `three_absent` fixtures agree with native across three transactions; zero selected candidates emits no selected-negated event. Raw ordered data are retained in the evidence package.
+- Scope: empty selected candidate set, distinct from successful negated evaluation over available candidates.
 
 ### TX-SELECTED-POSITIVE-MULTI-MATCH-METADATA-001
 
-- Category/status: semantic difference; open, pre-existing at measured base, not attributed to this PR.
-- Evidence: paired report `all-match` fixture, three transactions. Both candidate values match; primary retained metadata differs (native pear, Rust apple), while subsequent/nested witness context agrees. Three retained-data differences.
+- Category/status: semantic difference; open, separately tracked and not modified by this predicate/action repair.
+- Evidence: original `all_match` and new `three_all_equal` fixtures; each has three retained metadata differences. Raw ordered data are in the current evidence package.
 - Scope: positive multi-candidate metadata only; not a negation case.
 # Participating paired measurement, T-1994 / PR #988
 

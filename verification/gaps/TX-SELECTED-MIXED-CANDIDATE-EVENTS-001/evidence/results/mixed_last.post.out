@@ -1,0 +1,36 @@
+LOAD ok bytes=1756
+PHASE 0 connection Continue
+PHASE 0 request_headers Continue
+RAW 0 [RuleMessage { rule_id: 204301, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204310, message: Some("selected-wrong"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204311, message: Some("later-name-witness"), logdata: Some("TX:wrong|TX:citrus_a"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204312, message: Some("selected-equal"), logdata: Some("TX:citrus_z|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204313, message: Some("selected-method"), logdata: Some("TX:citrus_z|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204314, message: Some("literal-wrong"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204317, message: Some("single-equal-positive"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204320, message: Some("late-retained-name"), logdata: Some("TX:wrong|TX:citrus_a"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 0 204301 method-control 
+OBS 0 204310 selected-wrong TX:citrus_a|POMELO
+OBS 0 204311 later-name-witness TX:wrong|TX:citrus_a
+OBS 0 204312 selected-equal TX:citrus_z|CITRON
+OBS 0 204313 selected-method TX:citrus_z|CITRON
+OBS 0 204314 literal-wrong TX:citrus_a|POMELO
+OBS 0 204317 single-equal-positive TX:citrus_a|POMELO
+OBS 0 204320 late-retained-name TX:wrong|TX:citrus_a
+PHASE 0 request_body Continue
+PHASE 1 connection Continue
+PHASE 1 request_headers Continue
+RAW 1 [RuleMessage { rule_id: 204310, message: Some("selected-wrong"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204311, message: Some("later-name-witness"), logdata: Some("TX:wrong|TX:citrus_a"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204312, message: Some("selected-equal"), logdata: Some("TX:citrus_z|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204313, message: Some("selected-method"), logdata: Some("TX:citrus_z|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204314, message: Some("literal-wrong"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204317, message: Some("single-equal-positive"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204320, message: Some("late-retained-name"), logdata: Some("TX:wrong|TX:citrus_a"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 1 204310 selected-wrong TX:citrus_a|POMELO
+OBS 1 204311 later-name-witness TX:wrong|TX:citrus_a
+OBS 1 204312 selected-equal TX:citrus_z|CITRON
+OBS 1 204313 selected-method TX:citrus_z|CITRON
+OBS 1 204314 literal-wrong TX:citrus_a|POMELO
+OBS 1 204317 single-equal-positive TX:citrus_a|POMELO
+OBS 1 204320 late-retained-name TX:wrong|TX:citrus_a
+PHASE 1 request_body Continue
+PHASE 2 connection Continue
+PHASE 2 request_headers Continue
+RAW 2 [RuleMessage { rule_id: 204301, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204310, message: Some("selected-wrong"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204311, message: Some("later-name-witness"), logdata: Some("TX:wrong|TX:citrus_a"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204312, message: Some("selected-equal"), logdata: Some("TX:citrus_z|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204313, message: Some("selected-method"), logdata: Some("TX:citrus_z|CITRON"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204314, message: Some("literal-wrong"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204317, message: Some("single-equal-positive"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204320, message: Some("late-retained-name"), logdata: Some("TX:wrong|TX:citrus_a"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 2 204301 method-control 
+OBS 2 204310 selected-wrong TX:citrus_a|POMELO
+OBS 2 204311 later-name-witness TX:wrong|TX:citrus_a
+OBS 2 204312 selected-equal TX:citrus_z|CITRON
+OBS 2 204313 selected-method TX:citrus_z|CITRON
+OBS 2 204314 literal-wrong TX:citrus_a|POMELO
+OBS 2 204317 single-equal-positive TX:citrus_a|POMELO
+OBS 2 204320 late-retained-name TX:wrong|TX:citrus_a
+PHASE 2 request_body Continue

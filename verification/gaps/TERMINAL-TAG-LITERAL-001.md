@@ -36,3 +36,12 @@ Current implementation checkpoint: `e97275639d64a6eea32b18c3256a0210b16f6262`.
 - `cargo +nightly fmt --all -- --check`: passed after formatting-only commit `e9727563`.
 
 These are author-side checks, not independent review or new native parity measurements. No production unsafe/FFI object changed.
+
+### After-quote horizontal framing follow-up (T-2048)
+
+Public counterexample source: PR #1002, comment 7790903618 (full exact original/minimal byte constructions and independently observed native results). The generated `SecRule` PEG previously used a capture of the position before generic trailing whitespace, then required EOF; the grammar therefore rejected a legal horizontal suffix before terminal-tag recovery could see it. The repair consumes only ASCII space/tab after the closed action quote and records that exact range separately. Action text remains unchanged for ordinary action parsing. Only the existing terminal-tag recovery receives the captured padding; terminal-message recovery, quotes and other suffixes are not broadened.
+
+Permanent tests in `crates/modsec/tests/rule_origin.rs` reproduce the public two-rule OPTIONS input and the one-rule minimal case, assert ordered retained labels/messages and fresh negative GET behavior, exercise closed padded controls/indentation/CRLF, preserve nonterminal and malformed rejection controls, and retain existing internal/pre-quote and line-ending matrices. No parser behavior for non-horizontal suffix bytes is admitted.
+
+Fresh local native check used source-built `after-quote/native.cpp` against shared binary-exact `original.conf` and `minimal.conf` using `/usr/local` unmodified ModSecurity **3.0.17**. Command: `g++ -std=c++17 after-quote/native.cpp $(pkg-config --cflags --libs modsecurity) -Wl,-rpath,/usr/local/lib -o native && ./native manifest.txt`. Raw ordered output, stderr, manifest, inputs and version are retained in `after-quote/`. Native accepted both; tags include `hazel\"\t` (hex `68617a656c2209`); original retained prior duplicate tags in order. Rust previously rejected the exact after-quote minimal/original cases as recorded in cited comment 7790903618; after repair, the permanent shared integration test accepts and exercises them. This limited record does not claim a newly source-built before/after paired client run or broad native parity. Full historical paired cases remain in the evidence folder; this suffix follow-up remains attributable to its stated exact inputs.
+
