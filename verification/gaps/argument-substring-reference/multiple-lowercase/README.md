@@ -71,10 +71,11 @@ singular selection or host argument order. Never find an origin by equal bytes.
 A count mismatch or unavailable order/origin suppresses the explanation rather
 than manufacturing partial facts. Existing unsupported paths remain unsupported.
 
-## Separate pre-existing selection difference (open)
+## Historical selection difference (superseded expectation after #1254)
 
-`ARGUMENT-BARE-SUBSTRING-SELECTION-001`, category semantic-difference, found at
-4e14aaa924e676723ae29ed6d31478300bbbed3e, remains **open**: the bare_multiple
+At the original #1253 measurement, `ARGUMENT-BARE-SUBSTRING-SELECTION-001`,
+category semantic-difference, found at
+4e14aaa924e676723ae29ed6d31478300bbbed3e, was **open**: the bare_multiple
 fixture yields native `ARGS:label=ripeguava` versus Rust `ARGS:bed=guava` in
 singular MATCHED_VAR logdata. This is not an offset difference and is not fixed
 by reordering reasons. The permanent fixture separately asserts both measured
@@ -82,6 +83,17 @@ selections, retaining current Rust behavior as explicitly required. The metadata
 reference sequence agrees (`o0,5v16,5o0,5v28,10o4,5v45,9`). No full compatibility
 claim is made for this companion observation; broader bare-selection work needs
 separate authorization. Keyed selections and the other bare singleton agree.
+
+T-2626 follow-up: #1254's source-group singular-context projection now agrees with
+that native selection. The former seventh-column Rust expectation was stale,
+not a product regression. Only that expectation is corrected; all original
+metadata assertions remain, and native/Rust selection equality now applies to
+every matched case. A reversed source-group variant is added. The original
+13-case input and native receipts remain traceable in
+`../selection-baseline/`; the current fixture has 14 cases / 28 transactions.
+See `../selection-baseline/README.md` for paired evidence and the verification
+fault record. Original source-group semantic gaps remain pending independent
+integrated verification; this author update does not close them.
 
 ## Reproduction and scope
 

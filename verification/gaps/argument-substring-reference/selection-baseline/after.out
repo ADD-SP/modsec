@@ -1,0 +1,39 @@
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 1.08s
+     Running tests/message_logging.rs (target/debug/build/modsec/a0a5ca2c5bacb43e/out/message_logging-a0a5ca2c5bacb43e)
+
+running 1 test
+CASE=multiple TX=0 REF=Some("o0,5v31,5o0,5v19,5") MESSAGES=1 SELECTED=Some("ARGS:label=guava")
+CASE=multiple TX=1 REF=Some("o0,5v31,5o0,5v19,5") MESSAGES=1 SELECTED=Some("ARGS:label=guava")
+CASE=lowercase TX=0 REF=Some("o0,5v19,5t:lowercase") MESSAGES=1 SELECTED=Some("ARGS_GET:label=guava")
+CASE=lowercase TX=1 REF=Some("o0,5v19,5t:lowercase") MESSAGES=1 SELECTED=Some("ARGS_GET:label=guava")
+CASE=first_control TX=0 REF=Some("o0,5v19,5") MESSAGES=1 SELECTED=Some("ARGS:label=guava")
+CASE=first_control TX=1 REF=Some("o0,5v19,5") MESSAGES=1 SELECTED=Some("ARGS:label=guava")
+CASE=last_control TX=0 REF=Some("o0,5v30,5") MESSAGES=1 SELECTED=Some("ARGS:label=guava")
+CASE=last_control TX=1 REF=Some("o0,5v30,5") MESSAGES=1 SELECTED=Some("ARGS:label=guava")
+CASE=neighbors TX=0 REF=Some("o0,5v45,10o4,5v29,9") MESSAGES=1 SELECTED=Some("ARGS_GET:label=ripeguava")
+CASE=neighbors TX=1 REF=Some("o0,5v45,10o4,5v29,9") MESSAGES=1 SELECTED=Some("ARGS_GET:label=ripeguava")
+CASE=adjacent TX=0 REF=Some("o0,5v41,5o0,5v29,5") MESSAGES=1 SELECTED=Some("ARGS_GET:label=guava")
+CASE=adjacent TX=1 REF=Some("o0,5v41,5o0,5v29,5") MESSAGES=1 SELECTED=Some("ARGS_GET:label=guava")
+CASE=lower_same TX=0 REF=Some("o0,5v18,5t:lowercase") MESSAGES=1 SELECTED=Some("ARGS:label=guava")
+CASE=lower_same TX=1 REF=Some("o0,5v18,5t:lowercase") MESSAGES=1 SELECTED=Some("ARGS:label=guava")
+CASE=lower_nonmatch TX=0 REF=None MESSAGES=0 SELECTED=None
+CASE=lower_nonmatch TX=1 REF=None MESSAGES=0 SELECTED=None
+CASE=plain_upper_control TX=0 REF=None MESSAGES=0 SELECTED=None
+CASE=plain_upper_control TX=1 REF=None MESSAGES=0 SELECTED=None
+CASE=bare_lower TX=0 REF=Some("o4,5v27,9t:lowercase") MESSAGES=1 SELECTED=Some("ARGS:label=ripeguava")
+CASE=bare_lower TX=1 REF=Some("o4,5v27,9t:lowercase") MESSAGES=1 SELECTED=Some("ARGS:label=ripeguava")
+CASE=bare_multiple TX=0 REF=Some("o0,5v16,5o0,5v28,10o4,5v45,9") MESSAGES=1 SELECTED=Some("ARGS:label=ripeguava")
+CASE=bare_multiple TX=1 REF=Some("o0,5v16,5o0,5v28,10o4,5v45,9") MESSAGES=1 SELECTED=Some("ARGS:label=ripeguava")
+CASE=lower_multiple TX=0 REF=Some("o4,5v30,9t:lowercaseo0,5v18,5t:lowercase") MESSAGES=1 SELECTED=Some("ARGS_GET:label=guava")
+CASE=lower_multiple TX=1 REF=Some("o4,5v30,9t:lowercaseo0,5v18,5t:lowercase") MESSAGES=1 SELECTED=Some("ARGS_GET:label=guava")
+CASE=absent TX=0 REF=None MESSAGES=0 SELECTED=None
+CASE=absent TX=1 REF=None MESSAGES=0 SELECTED=None
+CASE=bare_reversed_groups TX=0 REF=Some("o0,5v18,10o4,5v45,9o0,5v33,5") MESSAGES=1 SELECTED=Some("ARGS:bed=guava")
+CASE=bare_reversed_groups TX=1 REF=Some("o0,5v18,10o4,5v45,9o0,5v33,5") MESSAGES=1 SELECTED=Some("ARGS:bed=guava")
+test argument_substring::ordinary_garden_multiple_and_lowercase_references ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 245 filtered out; finished in 0.01s
+
