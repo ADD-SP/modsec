@@ -1,0 +1,1 @@
+LOAD	ERR	line 8: only one positive named argument or REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg
