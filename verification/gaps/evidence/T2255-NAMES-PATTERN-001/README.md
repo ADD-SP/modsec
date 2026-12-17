@@ -14,3 +14,10 @@ observations, scope, limitations and explicitly separate duplicate-control
 finding. The current AFTER run is requested from the Designer against exact
 production checkpoint `5b726774bc759fba91deac1a90fc9d2b30dd6df0`; this package
 does not claim that run has completed.
+
+The successive Rust-only AFTER package at `paired-1ceccb28/` retains the
+Designer measurements through checkpoint `1ceccb28e0c262512c783621a3edf2a191a4add1`.
+It records correct counts and later TX effects but an unresolved selected
+fruit-message candidate-order difference. The current candidate-context fix
+is at `25bf6f7620bc6de5a27dcb4b570e3b08533e911e`; exact-checkpoint measurement
+is requested and not represented as complete here.

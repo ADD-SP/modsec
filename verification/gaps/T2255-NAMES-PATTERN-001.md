@@ -1,6 +1,6 @@
 # T2255-NAMES-PATTERN-001 — regex ARGS_GET_NAMES selection
 
-Status: **partially resolved; independent integrated-main recheck and review pending**.
+Status: **production fix and regression implemented; independent exact-head confirmation pending**.
 Discovery source: public PR #1082 comment #7800732748; wording erratum #7800747051.
 The exact public comment and extracted fenced fixtures are retained in
 [`evidence/T2255-NAMES-PATTERN-001/`](evidence/T2255-NAMES-PATTERN-001/).
@@ -12,6 +12,22 @@ later effects. Rust reported zero and no selected-name effect. See the paired
 raw/normalized records, hashes and reproduction instructions in the evidence
 directory. The before measurement is author-side Designer evidence, not an
 independent conclusion.
+
+The participating Designer later measured Rust-only AFTER at
+`1ceccb28e0c262512c783621a3edf2a191a4add1` against restored, hash-verified
+copies of the original shared files and reused the original native records.
+The complete source/raw/normalized bundle is retained under
+[`evidence/T2255-NAMES-PATTERN-001/paired-1ceccb28/`](evidence/T2255-NAMES-PATTERN-001/paired-1ceccb28/).
+Historical inode continuity was lost during workspace reset and is explicitly
+not claimed. At that endpoint, counts were equal 177/177 and the public
+singleton tx0 matched, but distinct-name fruit log context still differed:
+native reported the last matched physical name while Rust reported an earlier
+candidate. Later TX effects agreed. The current production change updates the
+singular context to the final matching candidate; its shared-binary regression
+asserts final physical-name value, count, per-candidate TX effects and later
+state. Designer AFTER rerun was requested for the exact production checkpoint
+`25bf6f7620bc6de5a27dcb4b570e3b08533e911e`; until received, this is not a
+claim that the paired counterexample is independently closed.
 
 The production correction extends compiled selector activation to
 `ARGS_GET_NAMES`, resolves slash selectors from the same physical selected

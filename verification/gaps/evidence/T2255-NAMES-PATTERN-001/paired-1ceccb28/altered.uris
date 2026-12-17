@@ -1,0 +1,15 @@
+/market?BaSkEt=MANGO
+/market?basket=MANGO
+/market?BASKET=MANGO
+/market?BaSkEt=PEAR
+/market?other=MANGO
+/market?BaSkEt=MANGO&BaSkEt=MANGO
+/market?BaSkEt=PEAR&BaSkEt=MANGO
+/market?BaSkEt=MANGO&BaSkEt=PEAR
+/market?basket=MANGO&BASKET=MANGO
+/market?BaSkEt=MANGO&other=PEAR
+/market?other=PEAR
+/market?BaSkEt=MANGO
+/market?BASKET=PEAR&basket=MELON&BaSkEt=MANGO
+/market?BaSkEt=MANGO&basket=PEAR&BaSkEt=MELON
+/market?other=PEAR&other=MELON
