@@ -43,6 +43,12 @@ pub enum CollectionError {
     LockPoisoned,
     /// Expiry deadline overflowed the system clock range.
     ExpiryOutOfRange,
+    /// A numeric update targeted an absent member.
+    MissingValue,
+    /// A numeric update found a value without a decimal prefix.
+    InvalidNumericValue,
+    /// A numeric update exceeded the representable integer range.
+    NumericOverflow,
 }
 
 impl std::fmt::Display for CollectionError {
@@ -50,8 +56,35 @@ impl std::fmt::Display for CollectionError {
         match self {
             Self::LockPoisoned => f.write_str("collection store lock poisoned"),
             Self::ExpiryOutOfRange => f.write_str("collection expiry is out of range"),
+            Self::MissingValue => f.write_str("collection value is absent"),
+            Self::InvalidNumericValue => f.write_str("collection value is not numeric"),
+            Self::NumericOverflow => f.write_str("collection numeric update overflowed"),
         }
     }
+}
+
+fn decimal_prefix(bytes: &[u8]) -> Option<i64> {
+    let sign = match bytes.first() {
+        Some(b'-') => -1i128,
+        Some(b'+') => 1,
+        _ => 1,
+    };
+    let digits = if bytes.first().is_some_and(|b| *b == b'+' || *b == b'-') {
+        &bytes[1..]
+    } else {
+        bytes
+    };
+    let n = digits.iter().take_while(|b| b.is_ascii_digit()).count();
+    if n == 0 {
+        return None;
+    }
+    i64::try_from(
+        sign * std::str::from_utf8(&digits[..n])
+            .ok()?
+            .parse::<i128>()
+            .ok()?,
+    )
+    .ok()
 }
 impl std::error::Error for CollectionError {}
 
@@ -191,6 +224,18 @@ impl ResourceBinding {
             StorageKey::ScopedResource(self.key.clone(), member.into()),
             value,
         )
+    }
+    /// Apply a checked integer delta without releasing the shared-store write lock.
+    pub(crate) fn add_numeric(&self, member: &str, delta: i64) -> Result<(), CollectionError> {
+        self.store.add_resource_numeric(&self.key, member, delta)
+    }
+    pub(crate) fn add_numeric_operand(
+        &self,
+        member: &str,
+        operand: &[u8],
+    ) -> Result<(), CollectionError> {
+        let delta = decimal_prefix(operand).ok_or(CollectionError::InvalidNumericValue)?;
+        self.add_numeric(member, delta)
     }
     /// Remove a member, returning its prior value when present.
     pub fn unset(&self, member: &str) -> Result<Option<Vec<u8>>, CollectionError> {
@@ -422,6 +467,31 @@ mod global_binding_tests {
 }
 
 impl CollectionStore {
+    fn add_resource_numeric(
+        &self,
+        key: &str,
+        member: &str,
+        delta: i64,
+    ) -> Result<(), CollectionError> {
+        let storage_key = StorageKey::ScopedResource(key.to_owned(), member.to_owned());
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?;
+        let entry = values
+            .get_mut(&storage_key)
+            .ok_or(CollectionError::MissingValue)?;
+        let bytes = entry
+            .value
+            .as_deref()
+            .ok_or(CollectionError::MissingValue)?;
+        let current = decimal_prefix(bytes).ok_or(CollectionError::InvalidNumericValue)?;
+        let result = current
+            .checked_add(delta)
+            .ok_or(CollectionError::NumericOverflow)?;
+        entry.value = Some(result.to_string().into_bytes());
+        Ok(())
+    }
     pub(crate) fn set_scoped_expiry_after(
         &self,
         key: StorageKey,

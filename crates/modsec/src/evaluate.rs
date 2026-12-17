@@ -2762,15 +2762,27 @@ pub(super) fn request_headers(
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                             )?;
-                            crate::collections::ResourceCollection::from_store(collections.clone())
-                                .bind(key)
-                                .map_err(|_| {
-                                    StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                })?
-                                .set(name.to_ascii_lowercase(), value)
-                                .map_err(StateError::from)?;
+                            let binding = crate::collections::ResourceCollection::from_store(
+                                collections.clone(),
+                            )
+                            .bind(key)
+                            .map_err(|_| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?;
+                            let relative =
+                                operand.first().is_some_and(|b| *b == b'+' || *b == b'-')
+                                    && operand.get(1).is_some_and(u8::is_ascii_digit);
+                            if relative {
+                                binding
+                                    .add_numeric_operand(&name.to_ascii_lowercase(), &value)
+                                    .map_err(StateError::from)?;
+                            } else {
+                                binding
+                                    .set(name.to_ascii_lowercase(), value)
+                                    .map_err(StateError::from)?;
+                            }
                             continue;
                         }
                         if !tx_regex_matches.is_empty() {

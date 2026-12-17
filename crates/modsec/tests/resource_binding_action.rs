@@ -170,3 +170,37 @@ fn unbound_or_malformed_resource_assignment_is_not_silenced() {
     let mut tx = malformed.transaction(Request::new("GET"));
     assert!(tx.process_request_headers().is_err());
 }
+
+#[test]
+fn bound_resource_literal_relative_updates_are_arithmetic_and_shared() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:79401,phase:1,initcol:resource=fruit,pass,nolog\"\n",
+        "SecAction \"id:79402,phase:1,setvar:RESOURCE.count=5,pass,nolog\"\n",
+        "SecAction \"id:79403,phase:1,setvar:RESOURCE.count=+2,pass,nolog\"\n",
+        "SecAction \"id:79404,phase:1,setvar:RESOURCE.count=-1,pass,nolog\"\n",
+        "SecRule RESOURCE:count \"@streq 6\" \"id:79405,phase:1,pass,log,msg:'count',logdata:'count=%{RESOURCE:count}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .find(|m| m.rule_id.to_string() == "79405")
+            .unwrap()
+            .logdata
+            .as_deref(),
+        Some("count=6")
+    );
+    let mut rebound = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        rebound.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(
+        rebound
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "79405")
+    );
+}
