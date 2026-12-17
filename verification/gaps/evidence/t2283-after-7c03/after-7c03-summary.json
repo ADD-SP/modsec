@@ -1,0 +1,97 @@
+[
+  {
+    "fixture": "controls",
+    "snapshots": 10,
+    "equal": 10
+  },
+  {
+    "fixture": "get-mq-c0",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "get-mq-c1",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "get-pair-c0",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "get-pair-c1",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "get-qm-c0",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "get-qm-c1",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "get-single-c0",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "get-single-c1",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "post-mq-c0",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "post-mq-c1",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "post-pair-c0",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "post-pair-c1",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "post-qm-c0",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "post-qm-c1",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "post-single-c0",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "post-single-c1",
+    "snapshots": 45,
+    "equal": 45
+  },
+  {
+    "fixture": "public-get",
+    "snapshots": 15,
+    "equal": 15
+  },
+  {
+    "fixture": "public-post",
+    "snapshots": 10,
+    "equal": 10
+  }
+]
