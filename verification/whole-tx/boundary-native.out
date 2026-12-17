@@ -1,0 +1,11 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/whole-tx/boundary.conf bytes=338 load=4 error=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=3
+id=248010 message="other fruit" data=""
+id=248011 message="any fruit" data=""
+id=248012 message="lower fruit" data=""
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=3
+id=248010 message="other fruit" data=""
+id=248011 message="any fruit" data=""
+id=248012 message="lower fruit" data=""
