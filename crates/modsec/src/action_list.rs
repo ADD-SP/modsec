@@ -127,10 +127,12 @@ pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
 }
 
 fn strip_terminal_ending(source: &str) -> &str {
-    ["\r\n\r\n", "\n\n", "\r\n", "\r", "\n"]
-        .into_iter()
-        .find_map(|ending| source.strip_suffix(ending))
-        .unwrap_or(source)
+    let end = source
+        .as_bytes()
+        .iter()
+        .rposition(|byte| !matches!(byte, b'\r' | b'\n'))
+        .map_or(0, |index| index + 1);
+    &source[..end]
 }
 /// Parse the narrowly observed v3.0.17 terminal `msg:'label` spelling.
 /// The caller must establish that the outer action field is closed and ends

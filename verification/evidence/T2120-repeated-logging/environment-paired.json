@@ -1,0 +1,15 @@
+{
+  "before_endpoint": "2fc5c691b0d437336dee5658642154927083d941",
+  "after_endpoint": "ca995056bc08cea6a0d51015ed2d5db35fda1382",
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "cxx": "c++ (Debian 14.2.0-19) 14.2.0",
+  "reference_pkg_version": "3.0.17",
+  "reference_flags": "-I/usr/local/include -lmodsecurity",
+  "official_archive_sha256": "f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50",
+  "profile": "dev unoptimized + debuginfo",
+  "rust_build_settings": {
+    "CARGO_TARGET_DIR": "separate /tmp/logging2120/target-before and target-after",
+    "RUSTC_WRAPPER": ""
+  }
+}

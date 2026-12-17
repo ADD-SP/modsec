@@ -1,6 +1,41 @@
 use modsec::{Engine, Outcome, Request};
 
 #[test]
+fn resource_setvar_rhs_expands_bound_resource_member_colon_and_dot() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:78190,phase:1,pass,nolog,initcol:resource=fruit\"\n",
+        "SecAction \"id:78191,phase:1,pass,nolog,setvar:RESOURCE.pulp=11\"\n",
+        "SecAction \"id:78192,phase:2,pass,nolog,setvar:RESOURCE.juice=%{RESOURCE:pulp},setvar:RESOURCE.juice_dot=%{resource.PULP}\"\n",
+        "SecRule RESOURCE:juice \"@streq 11\" \"id:78193,phase:3,pass,log,msg:'juice=11'\"\n",
+        "SecRule RESOURCE:juice_dot \"@streq 11\" \"id:78194,phase:3,pass,log,msg:'juice_dot=11'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "78193")
+    );
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "78194")
+    );
+    let resource = tx.bind_resource("fruit").unwrap();
+    assert_eq!(
+        resource.get("juice").unwrap().as_deref(),
+        Some(b"11".as_slice())
+    );
+    assert_eq!(
+        resource.get("juice_dot").unwrap().as_deref(),
+        Some(b"11".as_slice())
+    );
+}
+
+#[test]
 fn resource_binding_is_transaction_local_and_only_activates_on_match() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

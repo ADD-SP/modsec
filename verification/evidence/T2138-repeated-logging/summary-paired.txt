@@ -1,0 +1,52 @@
+84/84 ordinary repeat/native ordered message snapshots equal; 12 pear noauditlog snapshots differ (native container empty, Rust retains messages)
+96/96 legacy snapshots equal their first call
+64/64 early Rust calls return typed State error
+192/192 readback/identity checks true
+all emitted physical records retain supplied identity; latest H equals retained native messages excluding noauditlog
+Off quince-a messages=[0, 2, 4] native_records=[0, 0, 0] rust_views=[False, False, False]
+Off miss-b messages=[0, 0, 0] native_records=[0, 0, 0] rust_views=[False, False, False]
+Off guava-c messages=[1, 2, 3] native_records=[0, 0, 0] rust_views=[False, False, False]
+Off quince-d messages=[0, 2, 4] native_records=[0, 0, 0] rust_views=[False, False, False]
+Off peach-e messages=[0, 0, 1] native_records=[0, 0, 0] rust_views=[False, False, False]
+Off pear-f messages=[0, 0, 0] native_records=[0, 0, 0] rust_views=[False, False, False]
+Off mango-g messages=[1, 2, 3] native_records=[0, 0, 0] rust_views=[False, False, False]
+Off absent-h messages=[0, 0, 0] native_records=[0, 0, 0] rust_views=[False, False, False]
+On quince-a messages=[0, 2, 4] native_records=[1, 2, 3] rust_views=[True, True, True]
+On miss-b messages=[0, 0, 0] native_records=[1, 2, 3] rust_views=[True, True, True]
+On guava-c messages=[1, 2, 3] native_records=[1, 2, 3] rust_views=[True, True, True]
+On quince-d messages=[0, 2, 4] native_records=[1, 2, 3] rust_views=[True, True, True]
+On peach-e messages=[0, 0, 1] native_records=[1, 2, 3] rust_views=[True, True, True]
+On pear-f messages=[0, 0, 0] native_records=[1, 2, 3] rust_views=[True, True, True]
+On mango-g messages=[1, 2, 3] native_records=[1, 2, 3] rust_views=[True, True, True]
+On absent-h messages=[0, 0, 0] native_records=[1, 2, 3] rust_views=[True, True, True]
+RelevantOnly quince-a messages=[0, 2, 4] native_records=[0, 1, 2] rust_views=[False, False, False]
+RelevantOnly miss-b messages=[0, 0, 0] native_records=[0, 0, 0] rust_views=[False, False, False]
+RelevantOnly guava-c messages=[1, 2, 3] native_records=[1, 2, 3] rust_views=[True, True, True]
+RelevantOnly quince-d messages=[0, 2, 4] native_records=[0, 1, 2] rust_views=[False, False, False]
+RelevantOnly peach-e messages=[0, 0, 1] native_records=[0, 0, 1] rust_views=[False, False, False]
+RelevantOnly pear-f messages=[0, 0, 0] native_records=[0, 0, 0] rust_views=[False, False, False]
+RelevantOnly mango-g messages=[1, 2, 3] native_records=[1, 2, 3] rust_views=[True, True, True]
+RelevantOnly absent-h messages=[0, 0, 0] native_records=[0, 0, 0] rust_views=[False, False, False]
+Absent quince-a messages=[0, 2, 4] native_records=[0, 0, 0] rust_views=[False, False, False]
+Absent miss-b messages=[0, 0, 0] native_records=[0, 0, 0] rust_views=[False, False, False]
+Absent guava-c messages=[1, 2, 3] native_records=[0, 0, 0] rust_views=[False, False, False]
+Absent quince-d messages=[0, 2, 4] native_records=[0, 0, 0] rust_views=[False, False, False]
+Absent peach-e messages=[0, 0, 1] native_records=[0, 0, 0] rust_views=[False, False, False]
+Absent pear-f messages=[0, 0, 0] native_records=[0, 0, 0] rust_views=[False, False, False]
+Absent mango-g messages=[1, 2, 3] native_records=[0, 0, 0] rust_views=[False, False, False]
+Absent absent-h messages=[0, 0, 0] native_records=[0, 0, 0] rust_views=[False, False, False]
+
+PAIRED AFTER:
+96/96 AFTER repeat selected-view presence equals native cumulative physical-record presence (not delivery count)
+96/96 AFTER repeat messages/results unchanged from BEFORE
+96/96 AFTER default snapshots exactly equal BEFORE default
+64/64 AFTER early calls typed State error; 192/192 stable readback/identity checks; TX readbacks unchanged
+84/96 AFTER/native public message snapshots equal; 12 pear noauditlog projections remain different
+quince-a native physical=[0, 1, 2] before views=[False, False, False] after views=[False, True, True]
+miss-b native physical=[0, 0, 0] before views=[False, False, False] after views=[False, False, False]
+guava-c native physical=[1, 2, 3] before views=[True, True, True] after views=[True, True, True]
+quince-d native physical=[0, 1, 2] before views=[False, False, False] after views=[False, True, True]
+peach-e native physical=[0, 0, 1] before views=[False, False, False] after views=[False, False, True]
+pear-f native physical=[0, 0, 0] before views=[False, False, False] after views=[False, False, False]
+mango-g native physical=[1, 2, 3] before views=[True, True, True] after views=[True, True, True]
+absent-h native physical=[0, 0, 0] before views=[False, False, False] after views=[False, False, False]

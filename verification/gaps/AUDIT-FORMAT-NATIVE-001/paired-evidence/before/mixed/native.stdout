@@ -1,0 +1,18 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=4 error=
+tx=basket-E.42 fruit=apricot
+connection return=1 messages=
+uri return=1 messages=
+p1 return=1 messages=95861:apricot-one,
+p2 return=1 messages=95861:apricot-one,
+p3 return=1 messages=95861:apricot-one,
+p4 return=1 messages=95861:apricot-one,
+p5 return=1 messages=95861:apricot-one,95862:apricot-five,
+tx=basket-F.73 fruit=mulberry
+connection return=1 messages=
+uri return=1 messages=
+p1 return=1 messages=
+p2 return=1 messages=
+p3 return=1 messages=
+p4 return=1 messages=
+p5 return=1 messages=

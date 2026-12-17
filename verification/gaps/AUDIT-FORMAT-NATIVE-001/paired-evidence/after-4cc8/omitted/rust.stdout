@@ -1,0 +1,17 @@
+load=accepted
+tx=basket-E.42 fruit=apricot
+connection return=Ok(Continue) messages=[]
+p1 return=Ok(Continue) messages=[RuleMessage { rule_id: 95861, message: Some("apricot-one"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+p2 return=Ok(Continue) messages=[RuleMessage { rule_id: 95861, message: Some("apricot-one"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+p3 return=Ok(Continue) messages=[RuleMessage { rule_id: 95861, message: Some("apricot-one"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+p4 return=Ok(Continue) messages=[RuleMessage { rule_id: 95861, message: Some("apricot-one"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+p5 return=Ok(Continue) messages=[RuleMessage { rule_id: 95861, message: Some("apricot-one"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 95862, message: Some("apricot-five"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+serial=some
+tx=basket-F.73 fruit=mulberry
+connection return=Ok(Continue) messages=[]
+p1 return=Ok(Continue) messages=[]
+p2 return=Ok(Continue) messages=[]
+p3 return=Ok(Continue) messages=[]
+p4 return=Ok(Continue) messages=[]
+p5 return=Ok(Continue) messages=[]
+serial=some

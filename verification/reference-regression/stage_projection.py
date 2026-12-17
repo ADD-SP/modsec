@@ -11,11 +11,11 @@ ACTUAL_SCHEMA = {"status": frozenset(("apple", "banana", "orange")),
                  "outcome": None, "host_effect": None,
                  "rust_result": None,
                  "native_phase_return": frozenset((1,)),
-                 "message": None, "logdata": None, "tags": None, "messages": None}
+                 "rule_id": None, "message": None, "logdata": None, "tags": None, "messages": None}
 ACTUAL_TYPES = {"status": (str, int), "intervention": (bool,), "message_count": (int,),
                 "outcome": (str,), "host_effect": (str,), "rust_result": (str,),
                 "native_phase_return": (int,), "message": (str,), "logdata": (str,),
-                "tags": (list,), "messages": (list,)}
+                "tags": (list,), "messages": (list,), "rule_id": (int,)}
 
 NATIVE_BATCH_SCHEMA = "modsec-reference-run-batch/v1"
 RUST_BATCH_SCHEMA = "modsec-rust-reference-run-batch/v1"
@@ -66,9 +66,11 @@ def adapt_rust_batch(record, manifest):
             # their exact shape (including absence) for downstream typed
             # projection; never derive messages or tags from assertions.
             for field in ("outcome", "host_effect", "message_count", "message",
-                          "logdata", "tags", "messages"):
+                          "logdata", "tags", "messages", "rule_id"):
                 if field in found:
                     item[field] = found[field]
+                if field + "_availability" in found:
+                    item[field + "_availability"] = found[field + "_availability"]
         projected.append(item)
     disposition = record.get("disposition")
     # Only complete, successful transaction runs are usable observations.
@@ -184,6 +186,14 @@ def adapt_native_batch(record, manifest):
                     intervention_status_valid = False
             if "intervention" in observed:
                 item["intervention"] = observed["intervention"]
+            # Optional supplied observations only. Current native batch output
+            # does not emit these channels: do not synthesize them from expected
+            # labels, message_count, logs or a neighboring transaction.
+            for field in ("outcome", "host_effect", "message_count", "message", "logdata", "tags", "messages", "rule_id"):
+                if field in observed:
+                    item[field] = observed[field]
+                if field + "_availability" in observed:
+                    item[field + "_availability"] = observed[field + "_availability"]
             item["original"] = observed
         projected.append(item)
     ledger = record.get("observation", {}).get("phase_calls") if isinstance(record.get("observation"), dict) else None
@@ -335,11 +345,15 @@ def project_pair(native, rust, declaration, fields):
                         "not_applicable" if explicitly_not_applicable else
                         "unavailable" if not ns or not rs or field not in ns or field not in rs else
                         "measured")
+        channel_unavailable = any(
+            stage is not None and field + "_availability" in stage
+            and stage[field + "_availability"] != "available"
+            for stage in (ns, rs))
         if availability == "not_applicable":
             result = "not_applicable"
         elif reliability != "reliable":
             result = "not_comparable"
-        elif not ns or not rs or field not in ns or field not in rs:
+        elif channel_unavailable or not ns or not rs or field not in ns or field not in rs:
             result = "invalid_or_missing"
         elif field not in ACTUAL_SCHEMA:
             result = "invalid_or_missing"
@@ -348,19 +362,27 @@ def project_pair(native, rust, declaration, fields):
                   all(type(tag) is str for tag in side) for side in (a, b))) or
               (field == "messages" and not all(
                   all(isinstance(item, dict) and
-                      all(key in ("message", "logdata", "tags") for key in item) and
+                      all(key in ("rule_id", "message", "logdata", "tags") for key in item) and
                       all((key in ("message", "logdata") and type(value) is str) or
+                          (key == "rule_id" and type(value) is int and value >= 0) or
                           (key == "tags" and isinstance(value, list) and
                            all(type(tag) is str for tag in value))
                           for key, value in item.items())
                       for item in side)
                   for side in (a, b))) or
+              (field == "messages" and not all(
+                  all("rule_id" in item for item in side)
+                  for side in (a, b) for item in side)) or
               (type(a) is str and ACTUAL_SCHEMA[field] is not None and (a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field])) or
               (field == "status" and type(a) is int and (not 100 <= a <= 999 or not 100 <= b <= 999)) or
-              (field == "message_count" and type(a) is int and (a < 0 or b < 0))):
+              (field in ("message_count", "rule_id") and type(a) is int and (a < 0 or b < 0))):
             result = "invalid_or_missing"
         else:
             result = "equal" if a == b else "different"
+        # A present null or malformed value is not measured evidence. Preserve
+        # the raw values, but never advertise the failed comparison as measured.
+        if result == "invalid_or_missing" and availability == "measured":
+            availability = "unavailable"
         comparisons.append({"field": field, "native": a, "rust": b, "disposition": result,
                             "availability": availability})
     return {"mapping": {"identity": identity, "one_to_one": bool(correspondence), "reliability": reliability},

@@ -1,0 +1,22 @@
+{
+  "inputs.tsv": {
+    "sha256": "8fef166d2ef3e73acf6157b564bdef248f5cf35a144f4a7756a301936d94147c",
+    "device": 92,
+    "inode": 11324436
+  },
+  "Off.conf": {
+    "sha256": "db10e9669d08769b7d4467371a6587f6e9b343a6c86731d945ba0aee88502ca4",
+    "device": 92,
+    "inode": 11324437
+  },
+  "On.conf": {
+    "sha256": "d99a14b06dcd3a991b30818132b1931e43c5f1dc4ed5081ad6c4725067ba2d38",
+    "device": 92,
+    "inode": 11324438
+  },
+  "RelevantOnly.conf": {
+    "sha256": "68987011da83874e430d0b89d73976bdbf4c32a8a87143ac8a1cdb79df4ba61b",
+    "device": 92,
+    "inode": 11324439
+  }
+}
