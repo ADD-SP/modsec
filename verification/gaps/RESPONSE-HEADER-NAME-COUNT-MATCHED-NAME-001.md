@@ -6,3 +6,7 @@
 - **Evidence:** `verification/gaps/evidence/T1923/paired.tar.gz`, SHA-256 `07aaa7821e426e02f7325ee56f3af8334d97679112aa48a306e6cfbfca1dcfb8`; contains exact constructed rule fixtures, raw results, source and commands. These are reconstructed controls, not the unavailable complete original count fixture.
 
 No production behavior was changed and no root cause or compatibility closure is claimed. The test matrix is finite, local, and uses ordinary synthetic labels only.
+
+## Integrated-main follow-up
+
+The current-main source-rebuilt paired matrix (`verification/gaps/evidence/T1923/current-main/`) confirms the constructed name-bearing count records still differ in 66/66 complete snapshots due to native regex canonical spelling versus Rust slash-pattern spelling, including the corresponding TX name field. Numeric count values agree in the separate values-only control. This record remains a distinct, unresolved formatting observation; the exact original private fixture is unavailable, and the participating matrix is not independent closure.

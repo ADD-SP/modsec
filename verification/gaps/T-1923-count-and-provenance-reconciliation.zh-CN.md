@@ -22,3 +22,9 @@
 此 PR 已重置到公共主线 `1e40bc75ac8961c8f5174e39a0794acd00ea228a`；提交 `bbf3932bcb2be50536c3be5f99ddd085e53764c2` 记录主线合并，`8c5f32f0df6cdb4338ea4f895c8ccf098fa6937d` 记录限定范围的上下文顺序修正。集成主线已包含 #1098 的自有、已初始化类型化状态路由；本功能未将原生异常转换为 `Result`，也未替换主线 evaluator。相对该主线父提交，功能生产差异限于 `evaluate.rs` 和 `state.rs`；测试仍位于 `early_response_headers.rs`。独立的谓词/计数名观察仍未解决；不声称改动了计数。
 
 在 `8c5f32f0df6cdb4338ea4f895c8ccf098fa6937d` 上：禁告警的锁定依赖 `cargo test -p modsec --test early_response_headers` 通过 12/12；现有精确 `phase1::three_independent_transactions` 回归通过 1/1；禁告警锁定依赖 `cargo build -p modsec` 和库 Clippy 通过；nightly fmt 检查通过。这些是作者自测，不是独立主线复验或 §6.4 证据。响应顺序路径仍间接影响 `collection_indices`/`modsec_header_indices`；仍需针对当前 head 的专门 §6.4 证据。未声称可合并。
+
+## 较新集成主线配对检查
+
+后续作者以来源重建的公开报告夹具，在实际当前主线父提交 `1e40bc75ac8961c8f5174e39a0794acd00ea228a` 与候选 `cfe96a59bcfcaf11cff1d948f6c829990440a0d1` 上重新构建并配对运行。精确原始归档、比较器和限制见 `verification/gaps/evidence/T1923/current-main/`。标签 MSG/TX 完全相同为父提交 46/66、候选 61/66；增加的 15 个一致快照均为保留 logdata 关联。候选仍有 5 个标签快照仅在正则匹配名拼写上不同；TX 无差异。在当前主线父提交和候选上，均未观察到重建的大小写变体谓词遗漏。仅数值的 count 观察在两版本均为 66/66 一致；包含 `MATCHED_VAR_NAME` 的 count 观察仍因单独的正则名拼写及对应 TX 名称字段而不同。因此，较早 `4796d...` 的 count/大小写谓词观察应保留为历史记录；较新行为已存在于集成主线，不归因于本 PR。完整原始私有输入仍不可用；保留独立 count/case Gap 历史，不声称精确重放所有历史输入或已关闭。
+
+另一次精确公开源码恢复补充了此前仅重跑有限重建矩阵的疑虑：从 #923 评论 #7780760202 转录的最终源码块，已在当前主线父提交 `1e40bc75ac8961c8f5174e39a0794acd00ea228a` 和候选 `cfe96a59bcfcaf11cff1d948f6c829990440a0d1` 上重新构建运行。结果：标签 MSG/TX 精确一致从 26/36 到 36/36；count 两版本均为 36/36。见 `verification/gaps/evidence/T1923/current-main/public-recovery/`。这未恢复不可用的私有完整工件。单独的当前主线 count-name 与 case-variant 控制仍仅由其重建矩阵说明，不声称测量任何未取得的原始输入。

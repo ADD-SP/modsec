@@ -14,3 +14,7 @@ Input order is `x-basket=kumquat;X-Basket=nectarine`. Native retains rule 894104
 The baseline/candidate raw paired records and same-file reproducer are in `verification/gaps/evidence/T1923/paired.tar.gz` (SHA-256 `07aaa7821e426e02f7325ee56f3af8334d97679112aa48a306e6cfbfca1dcfb8`). The actual full original fixture was unavailable; this rule/input is preserved as a reconstructed observation. Native observations and the Rust mismatch are unchanged before/after the T-1923 fix. The scoped fix corrects the separate retained-logdata association case; it does not alter this selector predicate.
 
 Keep this issue distinct from the named-response-header count records and from `RESPONSE-HEADER-REGEX-LOGDATA-001`. It is unresolved and not a claim of general case-insensitive matching behavior.
+
+## Integrated-main follow-up
+
+The reconstructed public-report-derived case-variant inputs were rerun on current-main parent `1e40bc75ac8961c8f5174e39a0794acd00ea228a` and candidate `cfe96a59bcfcaf11cff1d948f6c829990440a0d1`. The former predicate miss (rule 894104 and phase variants) was not observed at either revision; the candidate's remaining differences in the five cumulative snapshots are only the separate regex matched-name formatting in rule 894105/894205/894305 logdata. This mainline behavior predates T-1923. Preserve the historical public observation and this result as separate-version evidence; the original full private source fixture is unavailable and no independent closure is claimed. Details/raw output: `verification/gaps/evidence/T1923/current-main/`.
