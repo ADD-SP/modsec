@@ -382,6 +382,7 @@ fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() 
         .load("SecRuleEngine On\nSecRuleUpdateTargetByMsg KiWi 'ARGS_GET:basket'\n")
         .expect_err("native rejects a single-quoted target operand");
     assert_eq!(single_quoted_target.kind(), LoadErrorKind::Syntax);
+    assert_eq!(single_quoted_target.line(), 2);
 
     // Public #1091 counterexample: the directive keyword and message selector
     // are accepted independently; only the single-quoted target is rejected.
@@ -389,6 +390,7 @@ fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() 
         .load("SecRuleEngine On\nSECRULEUPDATETARGETBYMSG 'LoQuAt' 'ARGS_GET:crate'\n")
         .expect_err("the public native counterexample must remain rejected");
     assert_eq!(public_single_quoted_target.kind(), LoadErrorKind::Syntax);
+    assert_eq!(public_single_quoted_target.line(), 2);
 
     // A single-quoted message selector followed by a bare target is distinct
     // syntax and remains supported.
