@@ -338,15 +338,13 @@ fn same_keyed_query_contexts(contexts: &[(Vec<u8>, Vec<u8>)]) -> bool {
 
 fn is_single_request_header_name_pattern(selectors: &[String], selector: &str) -> bool {
     selectors.len() == 1
-        && selector
-            .split_once(':')
-            .is_some_and(|(family, pattern)| {
-                (family.eq_ignore_ascii_case("REQUEST_HEADERS")
-                    || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
-                    && pattern.starts_with('/')
-                    && pattern.ends_with('/')
-                    && pattern.len() > 2
-            })
+        && selector.split_once(':').is_some_and(|(family, pattern)| {
+            (family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
+                && pattern.starts_with('/')
+                && pattern.ends_with('/')
+                && pattern.len() > 2
+        })
 }
 
 fn has_explicit_target_union(rule: &Rule) -> bool {
