@@ -1,0 +1,46 @@
+## Independent post-merge comparison: selectors now match; duplicate regex-match logdata still differs
+
+**Actual tested product checkout:** `e505ad1c3466b3281ef2cad57bacf11507e62161`, independently verified with `git rev-parse HEAD` in primary and disposable checkout. This report is attached to verified merged PR head `188b3cb8216c49f96d0a5b6e643f24f918a48d8c`; it does not misidentify the integrated test SHA as that PR head.
+
+I first inspected `early_response_headers.rs` and the checked-in native source examples, then compiled new Rust and C++ consumers. **Both read the same physical configuration file and TSV inputs.** No product changes, archived executables, instrumentation or traffic. Installed pkg-config/runtime reference is v3.0.17; Appendix A tarball SHA-256 matches.
+
+### Main comparison — actual paired observations
+
+Twelve fresh transactions reuse one loaded ruleset per client: original X-Note quince/Content-Type persimmon/X-Note lychee; **new** X-Basket nectarine positive, pomelo negative, kumquat+nectarine duplicate, empty-valued field; each attached case before phase1 and between phases1/2; missing and final fresh transactions. Both use PATCH /orchard/nectarine, HTTP/1.1, Host orchard.invalid, empty bodies, ordered header additions and phases1/2/3. Response status200/protocol are supplied at phase3. Native correctly calls `processURI(URI, method, "1.1")`; independent method/URI known-answer rules emit IDs893000/893001 in every transaction.
+
+Both load labels.conf (native35 rules, Rust accepted). **All 36 snapshots agree on ordered retained rule IDs, message text, ordered tags and all TX value/name readbacks.** The original literal X-Note value / anchored name selection now produces the corresponding TX/messages; new anchored and literal X-Basket positive/name selectors also match in all applicable phases. Negative pomelo does not satisfy nectarine; empty differs from missing; delayed attachment does not replay phase1; final fresh transaction has no inherited label state.
+
+However, **10/36 complete snapshots differ in retained expanded logdata** (26 entirely agree). New discriminating rule, present in the shared file:
+
+```apache
+SecRule RESPONSE_HEADERS:/^X-Basket$/ "@rx .*" "id:893209,phase:1,pass,log,msg:'p1s9',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',tag:'orchard',tag:'p1s9',setvar:TX.p1s9=%{MATCHED_VAR},setvar:TX.p1s9n=%{MATCHED_VAR_NAME}"
+```
+
+With ordered X-Basket=kumquat, Content-Type=text/plain, X-Basket=nectarine:
+- **Native:** message893209, msg p1s9, logdata `RESPONSE_HEADERS:X-Basket=nectarine`.
+- **Rust:** same ID/msg, logdata `RESPONSE_HEADERS:X-Basket=kumquat`.
+- **Both actually read back:** TX.p1s9=`nectarine`, TX.p1s9n=`RESPONSE_HEADERS:X-Basket`; tags `orchard,p1s9` in order.
+
+The same difference occurs in phase2/3 and after between-phase attachment. The original X-Note wildcard counterpart gives native lychee versus Rust quince in logdata. The **literal** X-Basket wildcard control agrees. This is retained public log metadata, not an assertion about unconnected internal ordering. Please retain this counterexample in the permanent gap/regression workflow; this run does not establish its root cause or when it originated.
+
+### Adjacent count observation — separate configuration
+
+counts.conf loads on both (native9/Rust accepted). Total and literal X-Basket counts agree. For `&RESPONSE_HEADERS_NAMES:/^X-Basket$/ "@ge 0"`, native reports1 (single/empty) or2 (duplicate), Rust0 after attachment, in both message logdata and TX. Missing/fresh and pre-attachment phase1 are0 on both. Complete count snapshots:16 agree,20 differ. This is separate from the selector/value conclusion, not evidence that ordinary anchored name selection still fails.
+
+### Commands, evidence and limits
+
+Executed:
+- C++17 source compilation using `pkg-config --cflags --libs modsecurity`: passed.
+- `cargo run --locked -p modsec --example probe923 -- <shared.conf> <cases.tsv> <keys.txt>`, once for each configuration: passed, normal Cargo environment, **not offline**.
+- `cargo test --locked -p modsec --test early_response_headers`: **8 passed**, intended named tests retained.
+- Clippy, formatting, warning-denied production build and workspace tests: **not run here**; no results inferred.
+
+Native all72 phase calls return1; Rust all72 public outcomes Continue. **Native phase return1 is not an intervention/status verdict.** No intervention query or disruptive action was used; no native intervention status is inferred. TX values were directly observed through public installed `m_collections.m_tx_collection->resolveFirst`, messages through `m_rulesMessages`/`rule_message.h`, not inferred from native phase integers.
+
+Durable evidence: artifact **`3cdeb35f-4859-450a-8e68-9c586753b2f7`**, `T-1914-923-sources-shared-fixtures-raw-comparison.tar.gz`,170467 bytes, SHA-256 `297cf87f0fd9e94f9f9508d485449792bc52e8df64af0fce563ccd41ead4a841`. Contains **both final executable source files**, every shared config/input/key file, Cargo.lock, build/test logs, raw outputs, full normalized comparisons/diffs, hashes, origin/versions/features and clean reproduction commands. No binary included. Sandbox artifact is not a public GitHub download.
+
+Normalization preserves transaction/phase association, retained message order and all compared bytes/presence; it does not equate phase results or strip the differing logdata. Public source/license/advisory provenance is retained: reference Apache-2.0, advisory API returned30 entries; mandated v3.0.17 is not claimed advisory-clean and no advisory reproduction was performed. No dependencies changed.
+
+Limits: empty *value*, not attached-empty host collection; no invalid/repeated ordering, phases4/5, audit sinks/full message-field equivalence, concurrency, unsafe verification, official/CRS/random suites, or historical-endpoint rerun. Native connection setup has no corresponding Rust connection-stage call; no rule selects connection fields. Only ordinary local synthetic pass/log rules were tested. **Finite Phase1 independent conformance evidence, not final acceptance, broad compatibility, regression attribution or Gap closure.**
+
+<!-- kon-swarm:c85050876ea751ce964d75719b7600388df943fef2cbca81888f31d247503de9 -->
