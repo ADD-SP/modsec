@@ -1230,3 +1230,6 @@ mod following_cr_word {
 }
 #[path = "rule_origin/continued_terminal_tag.rs"]
 mod continued_terminal_tag;
+
+#[path = "configuration_loading/ordinary_action_diagnostics.rs"]
+mod ordinary_action_diagnostics;

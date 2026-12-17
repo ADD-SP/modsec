@@ -1,0 +1,12 @@
+/root/evidence2135/current/evidence/fixtures/chain.conf inode=15885954 size=1579
+/root/evidence2135/current/evidence/fixtures/child_miss.conf inode=15885952 size=1580
+/root/evidence2135/current/evidence/fixtures/identity.conf inode=15885950 size=1574
+/root/evidence2135/current/evidence/fixtures/interior_chain.conf inode=15885955 size=1647
+/root/evidence2135/current/evidence/fixtures/interior_child_miss.conf inode=15885951 size=1648
+/root/evidence2135/current/evidence/fixtures/interior_identity.conf inode=15885956 size=1642
+/root/evidence2135/current/evidence/fixtures/interior_no_multi.conf inode=15885958 size=1636
+/root/evidence2135/current/evidence/fixtures/interior_outer_log.conf inode=15885953 size=1655
+/root/evidence2135/current/evidence/fixtures/interior_repeat.conf inode=15885949 size=1659
+/root/evidence2135/current/evidence/fixtures/no_multi.conf inode=15885957 size=1568
+/root/evidence2135/current/evidence/fixtures/repeat.conf inode=15885959 size=1591
+/root/evidence2135/current/evidence/inputs.txt inode=15885947 size=503

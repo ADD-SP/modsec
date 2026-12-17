@@ -129,6 +129,15 @@ peg::parser! {
             ("msg:" / "MSG:" / "Msg:" / "tag:" / "TAG:" / "Tag:")
             (!['#'] [_])*
         rule action_field() = quoted() / bare_metadata_action()
+        // Ordinary SecRule logdata may itself contain a double-quoted value
+        // inside the double-quoted action envelope. Keep this exception
+        // scoped to logdata; arbitrary nested quotes remain syntax errors.
+        rule action_payload_unit() =
+            (("logdata:" / "LOGDATA:" / "Logdata:") "'" (!"'" [_])* "'")
+            / (("logdata:" / "LOGDATA:" / "Logdata:")
+                "\"" (!"\"" "\\" [_] / !"\"" [_])* "\"")
+            / (!"\"" "\\" [_] / !"\"" [_])
+        rule rule_action_payload() = action_payload_unit()*
         // A target field may be a single double-quoted list. Its own
         // delimiters belong to this envelope; separators are parsed later.
         rule target_field() = quoted() / (!ws() [_])+
@@ -172,7 +181,7 @@ peg::parser! {
             // final action string at EOF (unlike operator strings). Keep this
             // recovery local to this final field; it must not consume a later
             // statement or relax other quoted operands.
-            actions:(action_separator() a0:position!() field:(payload:$("\"" (!"\"" "\\" [_] / !"\"" [_])* "\"") { (payload, true) } / payload:$("\"" [_]*) { (payload, false) }) a1:position!() { (a0, a1, field) })?
+            actions:(action_separator() a0:position!() field:(payload:$("\"" rule_action_payload() "\"") { (payload, true) } / payload:$("\"" [_]*) { (payload, false) }) a1:position!() { (a0, a1, field) })?
             padding_start:position!() tail:$terminal_tag_suffix() padding_end:position!() ![_]
             {? let (a0, a1, (payload, closed)) = actions.unwrap_or((start, start, ("", false)));
                let ordinary_padding = tail.bytes().all(|b| matches!(b, b' ' | b'\t'));
@@ -554,6 +563,29 @@ pub fn parse(source: &str) -> Result<SecRule<'_>, ParseError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sec_rule_logdata_quotes_are_nested_without_relaxing_other_actions() {
+        let source = "SecRule REQUEST_METHOD \"@unconditionalMatch\" \"id:8,phase:1,pass,logdata:\\\"fruit label\\\"\"";
+        assert!(parse(source).is_ok());
+        let unrelated = "SecRule REQUEST_METHOD \"@unconditionalMatch\" \"id:8,phase:1,pass,msg:\"fruit label\"\"";
+        assert!(parse(unrelated).is_err());
+    }
+
+    #[test]
+    fn nested_logdata_quote_retains_payload_and_malformed_other_quote_still_rejects() {
+        let source =
+            r#"SecRule REQUEST_METHOD "@streq GET" "id:8,phase:1,pass,logdata:\"fruit label\"""#;
+        let parsed = parse(source).unwrap();
+        assert_eq!(
+            parsed.actions,
+            r#""id:8,phase:1,pass,logdata:\"fruit label\"""#
+        );
+        assert!(
+            parse(r#"SecRule REQUEST_METHOD "@streq GET" "id:8,phase:1,pass,msg:"fruit label"""#)
+                .is_err()
+        );
+    }
 
     #[test]
     fn parses_real_crs_startup_statement_shapes() {

@@ -1,0 +1,53 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.79s
+     Running tests/chained_rules.rs (target/debug/build/modsec/eb798566e77213df/out/chained_rules-eb798566e77213df)
+
+running 5 tests
+test standalone_uri_rounds::ordinary_single_final_uri_round_is_unchanged ... /orchard?fruit=PAPAYA: ["solo=papaya", "count=1;capture=papaya"]
+/orchard?fruit=papaya: ["solo=papaya", "count=1;capture=papaya"]
+/ORCHARD?fruit=Papaya: ["solo=papaya", "count=1;capture=papaya"]
+/orchard?fruit=PEAR: ["count=;capture="]
+/orchard: ["count=;capture="]
+/orchard?fruit=PAPAYA: ["solo=papaya", "count=1;capture=papaya"]
+/ORCHARD?fruit=papaya: ["solo=papaya", "count=1;capture=papaya"]
+/market?fruit=APRICOT: ["count=;capture="]
+/market?fruit=apricot: ["count=;capture="]
+/MARKET?fruit=Apricot: ["count=;capture="]
+ok
+test standalone_uri_rounds::published_standalone_uri_capture_rounds ... /orchard?fruit=PAPAYA: ["solo=PAPAYA", "solo=papaya", "count=2;capture=papaya"]
+/orchard?fruit=papaya: ["solo=papaya", "count=1;capture=papaya"]
+/ORCHARD?fruit=Papaya: ["solo=papaya", "count=1;capture=papaya"]
+/orchard?fruit=PEAR: ["count=;capture="]
+/orchard: ["count=;capture="]
+/orchard?fruit=PAPAYA: ["solo=PAPAYA", "solo=papaya", "count=2;capture=papaya"]
+/ORCHARD?fruit=papaya: ["solo=papaya", "solo=papaya", "count=2;capture=papaya"]
+/market?fruit=APRICOT: ["count=;capture="]
+/market?fruit=apricot: ["count=;capture="]
+/MARKET?fruit=Apricot: ["count=;capture="]
+ok
+test standalone_uri_rounds::standalone_uri_rounds_reject_unknown_transformation ... ok
+test standalone_uri_rounds::standalone_uri_rounds_return_to_prior_spelling_and_skip_identity ... /orchard?fruit=PAPAYA: ["count=;capture="]
+/orchard?fruit=papaya: ["count=;capture="]
+/ORCHARD?fruit=Papaya: ["count=;capture="]
+/orchard?fruit=PEAR: ["count=;capture="]
+/orchard: ["count=;capture="]
+/orchard?fruit=PAPAYA: ["count=;capture="]
+/ORCHARD?fruit=papaya: ["count=;capture="]
+/market?fruit=APRICOT: ["solo=APRICOT", "solo=apricot", "solo=APRICOT", "solo=apricot", "count=4;capture=apricot"]
+/market?fruit=apricot: ["solo=apricot", "solo=APRICOT", "solo=apricot", "count=3;capture=apricot"]
+/MARKET?fruit=Apricot: ["solo=apricot", "solo=APRICOT", "solo=apricot", "count=3;capture=apricot"]
+ok
+test standalone_uri_rounds::standalone_uri_string_rounds_without_capture ... /orchard?fruit=PAPAYA: ["n=1", "n=2", "n=3", "count=3"]
+/orchard?fruit=papaya: ["n=1", "n=2", "count=2"]
+/ORCHARD?fruit=Papaya: ["n=1", "n=2", "n=3", "count=3"]
+/orchard?fruit=PEAR: ["n=1", "n=2", "n=3", "count=3"]
+/orchard: ["count="]
+/orchard?fruit=PAPAYA: ["n=1", "n=2", "n=3", "count=3"]
+/ORCHARD?fruit=papaya: ["n=1", "n=2", "n=3", "count=3"]
+/market?fruit=APRICOT: ["n=1", "n=2", "n=3", "count=3"]
+/market?fruit=apricot: ["n=1", "n=2", "count=2"]
+/MARKET?fruit=Apricot: ["n=1", "n=2", "n=3", "count=3"]
+ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 73 filtered out; finished in 0.02s
+

@@ -1,0 +1,12 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 4.92s
+     Running tests/request_body_contracts.rs (target/debug/build/modsec/8437471c59dac97a/out/request_body_contracts-8437471c59dac97a)
+
+running 2 tests
+test multipart_file_metadata::ordinary_text_field_does_not_become_file_metadata ... ok
+label="plum" body_messages=2
+label="" body_messages=2
+test multipart_file_metadata::ordinary_file_metadata_survives_body_and_later_readback_without_reading_files ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.01s
+

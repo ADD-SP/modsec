@@ -1115,5 +1115,13 @@ mod multi_match;
 mod multi_match_method_return;
 #[path = "chained_rules/replay_design_trial.rs"]
 mod replay_design_trial;
+#[path = "chained_rules/standalone_uri_rounds.rs"]
+mod standalone_uri_rounds;
 #[path = "chained_rules/tx_chain_operand.rs"]
 mod tx_chain_operand;
+
+#[path = "chained_rules/interior_multi_match.rs"]
+mod interior_multi_match;
+
+#[path = "chained_rules/scalar_member_rounds.rs"]
+mod scalar_member_rounds;

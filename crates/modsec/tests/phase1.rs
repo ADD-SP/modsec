@@ -1,5 +1,7 @@
 use modsec::{Engine, Header, Outcome, Request};
 
+#[path = "phase1/html_entity_tests.rs"]
+mod html_entity_tests;
 #[path = "collection_state/setrsc.rs"]
 mod setrsc_tests;
 
@@ -2226,6 +2228,39 @@ fn validation_operators_execute_and_preserve_typed_parameter_errors() {
 }
 
 #[test]
+fn validate_byte_range_harness_projection_does_not_override_load_rejection() {
+    // The v3.0.17 unit fixture's ordinal 3 expects a false operator verdict
+    // for NUL with the malformed parameter `xxx`. Its unit harness ignores
+    // operator initialization failure and projects a zero-initialized table;
+    // public ruleset loading correctly rejects the same malformed parameter.
+    let error = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateByteRange xxx\" \"id:998003,phase:1,pass\"\n")
+        .unwrap_err();
+    assert!(
+        std::error::Error::source(&error)
+            .unwrap()
+            .downcast_ref::<modsec::validation::ByteRangeError>()
+            .is_some()
+    );
+}
+
+#[test]
+fn validate_byte_range_accepts_fixture_ordinal_seven_under_public_load() {
+    // Keep the original fixture text (U+00D0 followed by U+0090) and its
+    // 0-255 parameter. Both UTF-8 bytes of each scalar are in range.
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateByteRange 0-255\" \"id:998004,phase:1,deny,status:406\"\n")
+        .unwrap();
+    assert_eq!(
+        rules
+            .transaction(Request::new("Ð\u{90}"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
+    );
+}
+
+#[test]
 fn static_regex_positive_negative_and_invalid() {
     let rules = Engine
         .load(concat!(
@@ -2469,6 +2504,19 @@ fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selector_is_reta
             .load("SecRuleEngine On\nSecRule TX:/[/ \"@rx x\" \"id:9920,phase:1,deny\"\n")
             .is_ok()
     );
+}
+
+#[test]
+fn negated_pattern_selected_tx_regex_does_not_match_an_empty_selection() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9921,phase:1,pass,nolog,setvar:TX.fruit=apple\"\n",
+            "SecRule TX:/^vegetable_[0-9]+$/ \"!@rx .\" \"id:9922,phase:1,deny,status:420\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
 }
 
 #[test]
@@ -3087,3 +3135,6 @@ fn rule_id_width_boundaries_keep_full_identity_and_reject_overflow() {
             .is_err()
     );
 }
+
+#[path = "grouped_sources/form_composition_trial.rs"]
+mod form_composition_trial;

@@ -74,3 +74,80 @@ The 20 current differing byte comparisons are indexed below. For every indexed r
 - Applicability: historical fixture rows `urlDecode.json#4/#5` record expected space conversion versus literal-plus output, but fixture replay alone did not establish live v3.0.17 behavior. Participating author-side native/Rust comparison on the unmodified v3.0.17 runtime and exact Rust source checkpoint `9a6a35e5dfa60a241fa9f6b8f928bd4732f34ea3` observed direct-component and retained `MATCHED_VAR` agreement for all six benign literal cases after this change (6/6; BEFORE was 5/6). The `peach+apple` case now yields `peach apple`; `%2B` remains a literal plus in both implementations (single pass); plain space, `%20`, `%70each%20apple`, and negative `apple` controls agree. This supports the ordinary `t:urlDecode` gap's applicability; it is author-side evidence, not independent verification, and does not change fixture expectations or resolve other rows.
 - Paired report artifact: `4eaf2950-2c0d-48d0-a31f-5558940496b5` (SHA-256 `33386d10c07b4f7c14502637b0c74e79ebd5b9101f55c0ad0790c400e2b500a2`). It records source/runtime identity, inputs, raw and normalized observations, commands and limits. BEFORE artifact: `3b625358-c855-4b64-a365-5da6d8411edc`.
 - Limits: benign fixed fruit labels only; no service, form submission, network activity, production libmodsecurity linkage, malformed/adversarial input, or `urlDecodeUni` conclusion. This scoped fix does not resolve other rows in this discrepancy index.
+### T-2459: default scalar-byte conversion
+
+The original v3.0.17 records at zero-based ordinals 6 and 8 were read
+individually from `test/test-cases/secrules-language-tests/transformations/urlDecodeUni.json`
+in the local source archive (`/opt/modsecurity-v3.0.17.tar.gz`, SHA-256
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`). Their
+inputs and expectations remain unchanged. With the default mapping, native
+`src/actions/transformations/url_decode_uni.cc` converts a `%uHHHH` scalar to
+its low byte, with the special full-width ASCII adjustment for U+FF01–U+FF5E.
+The Rust implementation previously preserved most scalars above U+00FF as
+literal escape text and mapped only part of this range. Existing independent
+native observations for these unchanged official inputs are recorded in
+report #1340201 and Designer report 5847.
+
+Regression command: `cargo test -p modsec --lib transformations::tests::url_decode_uni_narrows_unicode_scalars_to_the_low_byte --locked`.
+This covers low-byte narrowing across U+1100/U+11FF and U+FF00/U+FF7F/U+FF80/
+U+FFFF, the full-width endpoints, plus signs, Latin-1 and malformed/incomplete
+escapes. Source-level native observation: v3.0.17 `url_decode_uni.cc`, lines
+67–90 (default `x2c` conversion and full-width adjustment). Scope is only the
+default scalar conversion; explicit per-ruleset Unicode maps and unrelated
+transformations are unchanged. Native runtime was not separately invoked for
+this task; this evidence uses the pinned unmodified source implementation.
+
+#### T-2459 selected-record runtime comparison (2026-12-17)
+
+Selected records are retained verbatim (JSON objects, unchanged `input` and
+`output`) in `UNIT-TRANSFORM-001/urlDecodeUni-selected-records.json`. The
+archive is `/opt/modsecurity-v3.0.17.tar.gz`, SHA-256
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`; member
+`modsecurity-v3.0.17/test/test-cases/secrules-language-tests/transformations/urlDecodeUni.json`,
+member SHA-256 `677f81ecd7bc57a75367608eb4b91a391a3ff1c143a226bb780c0e3798ad7d88`.
+Only ordinals 6 and 8 were extracted. Both are benign Unicode scalar conversion
+sequences. Installed native runtime was `pkg-config --modversion modsecurity`
+= `3.0.17`, linked with `-lmodsecurity`; Rust was this workspace's `modsec`
+crate at the tested working revision.
+
+Reproduction: feed each retained `input` byte string to
+`modsecurity::actions::transformations::UrlDecodeUni::transform(value,
+nullptr)` in a small C++ caller linked against `-lmodsecurity`, and to
+`modsec::apply_transformations(input, &[Transformation::UrlDecodeUni])` in a
+Rust caller; hex-encode the returned bytes. For this run, inputs were extracted
+from the named member/ordinals with Python `tarfile`/`json`, native caller was
+compiled using `g++ -std=c++17 -I/opt/modsecurity-3.0.17/src ... -lmodsecurity`,
+and Rust caller was executed with `cargo run -p modsec --example
+_measure_urluni --locked` (temporary example read stdin and hex-encoded the
+public API result). The exact native output, Rust output, and fixture expected
+bytes matched byte-for-byte:
+
+| Ordinal | Input bytes | Expected/native/Rust bytes | Result |
+|---:|---:|---:|---|
+| 6 | 1537 | 257 | equal; expected SHA-256 `c927ef7fb9b31055e3ef2b50ebcb8015aaf52849fb3eb45652cd73559d412738` |
+| 8 | 780 | 130 | equal; expected SHA-256 `4a8399861e9b78c8eeb1fd5390b31c84ee5b74da1497876b591b6be74d48802e` |
+
+The retained full inputs and expectations allow independent reproduction. This
+focused evidence covers only default `urlDecodeUni` ordinary scalar conversion
+and these two source records; it does not cover explicit Unicode maps, other
+transformations, or full official test suites. Existing normal/boundary/error
+regressions remain in the crate tests. No unrelated transformation behavior is
+claimed.
+
+### T-2491: bounded ordinary Base64 component investigation
+
+[BASE64-LINE-LAYOUT-001](BASE64-LINE-LAYOUT-001.md) records a separately
+confirmed line-terminal-space discrepancy using 75 ordinary synthetic component
+inputs, not official fixtures. Its local fix must not be interpreted as replay
+or closure of the historical `base64Decode.json#5` adapter observation. That
+row remains unconfirmed and requires its own authorized native comparison.
+
+### T-2508: bounded ordinary Base64 follow-up
+
+[Evidence and limits](T-2508-base64-ordinary/README.md)
+([中文](T-2508-base64-ordinary/README.zh-CN.md)): only zero-based
+`base64Decode.json#5` was inspected as inert data after release provenance
+verification. Its non-layout escape spelling was not interpreted or replayed.
+246 ordinary generated fruit-layout component comparisons agree with unmodified
+3.0.17; no production correction is warranted in that bounded scope. These
+comparisons do not reproduce or close the historical fixture observation.

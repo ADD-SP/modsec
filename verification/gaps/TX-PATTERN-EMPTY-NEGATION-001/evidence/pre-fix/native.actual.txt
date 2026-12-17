@@ -1,0 +1,14 @@
+version=ModSecurity v3.0.17 (Linux)
+load=854
+connection=1
+uri=1
+request_headers=callback id=920180 tx=ordinary-form phase=1 text=POST without Content-Length and Transfer-Encoding headers
+1
+intervention phase=request_headers present=0 status=0 disruptive=0
+append=1
+request_body=1
+intervention phase=request_body present=0 status=0 disruptive=0
+form=test=value
+logging=1
+message id=920180 tx=ordinary-form phase=1 text=POST without Content-Length and Transfer-Encoding headers
+expected_no_920420=1

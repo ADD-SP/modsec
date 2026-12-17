@@ -1,0 +1,376 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 1.36s
+     Running tests/chained_rules.rs (target/debug/build/modsec/eb798566e77213df/out/chained_rules-eb798566e77213df)
+
+running 9 tests
+published
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+942301||
+942301||
+942301|parent|
+942302|count=2|
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+942301||
+942301||
+942301|parent|
+942302|count=2|
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+942301||
+942301|parent|
+942302|count=1|
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+942301||
+942301|parent|
+942302|count=1|
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+942302|count=|
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+942301||
+942301||
+942301|parent|
+942302|count=2|
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+942301||
+942301||
+942301|parent|
+942302|count=2|
+
+test scalar_member_rounds::published_scalar_member_observation ... ok
+interior
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952302|readback|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0
+952303|readback|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1
+
+test scalar_member_rounds::interior_scalar_member_rounds_before_open_or_closed_gate ... ok
+identity
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952302|readback|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0
+952303|readback|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1
+
+test scalar_member_rounds::scalar_member_adjacent_identity_rounds_are_not_repeated ... ok
+return
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301||
+952301|parent|n=3;path=//DAMSON?gate=open//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1
+952302|readback|n=3;path=//DAMSON?gate=open//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1
+952303|readback|n=3;path=//DAMSON?gate=open//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301||
+952302|readback|n=3;path=//DAMSON?gate=closed//damson?gate=closed//DAMSON?GATE=CLOSED;capture=DAMSON;child=0
+952303|readback|n=3;path=//DAMSON?gate=closed//damson?gate=closed//DAMSON?GATE=CLOSED;capture=DAMSON;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1
+952302|readback|n=2;path=//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1
+952303|readback|n=2;path=//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1
+952302|readback|n=2;path=//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1
+952303|readback|n=2;path=//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301||
+952301|parent|n=3;path=//DAMSON?gate=open//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1
+952302|readback|n=3;path=//DAMSON?gate=open//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1
+952303|readback|n=3;path=//DAMSON?gate=open//damson?gate=open//DAMSON?GATE=OPEN;capture=DAMSON;child=1
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301||
+952301|parent|n=3;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open//ORCHARD/DAMSON?GATE=OPEN;capture=DAMSON;child=1
+952302|readback|n=3;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open//ORCHARD/DAMSON?GATE=OPEN;capture=DAMSON;child=1
+952303|readback|n=3;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open//ORCHARD/DAMSON?GATE=OPEN;capture=DAMSON;child=1
+
+test scalar_member_rounds::scalar_member_rounds_return_to_prior_spelling ... ok
+string
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301|parent|n=1;path=//damson?gate=open;capture=;child=0
+952302|readback|n=1;path=//damson?gate=open;capture=;child=0
+952303|readback|n=1;path=//damson?gate=open;capture=;child=0
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952301||
+952301|parent|n=1;path=//damson?gate=closed;capture=;child=0
+952302|readback|n=1;path=//damson?gate=closed;capture=;child=0
+952303|readback|n=1;path=//damson?gate=closed;capture=;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301|parent|n=1;path=//damson?gate=open;capture=;child=0
+952302|readback|n=1;path=//damson?gate=open;capture=;child=0
+952303|readback|n=1;path=//damson?gate=open;capture=;child=0
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301|parent|n=1;path=//damson?gate=open;capture=;child=0
+952302|readback|n=1;path=//damson?gate=open;capture=;child=0
+952303|readback|n=1;path=//damson?gate=open;capture=;child=0
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301|parent|n=1;path=//damson?gate=open;capture=;child=0
+952302|readback|n=1;path=//damson?gate=open;capture=;child=0
+952303|readback|n=1;path=//damson?gate=open;capture=;child=0
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=;child=0
+952302|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=;child=0
+952303|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=;child=0
+
+test scalar_member_rounds::scalar_member_unknown_transformation_is_a_load_error ... ok
+test scalar_member_rounds::scalar_member_string_rounds_without_capture ... ok
+single
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=1;path=//damson?gate=closed;capture=damson;child=0
+952303|readback|n=1;path=//damson?gate=closed;capture=damson;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//orchard/damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//orchard/damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//orchard/damson?gate=open;capture=damson;child=1
+
+test scalar_member_rounds::scalar_member_without_multimatch_keeps_final_only ... ok
+terminal
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=0
+952302|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=0
+952303|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=0
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0
+952302|readback|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0
+952303|readback|n=2;path=//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=0
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=0
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=0
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=0
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=0
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=0
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=0
+952302|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=0
+952303|readback|n=2;path=//DAMSON?gate=open//damson?gate=open;capture=damson;child=0
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=0
+952302|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=0
+952303|readback|n=2;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=0
+
+test scalar_member_rounds::terminal_scalar_member_rounds ... ok
+two
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301||
+952301||
+952301|parent|n=4;path=//DAMSON?gate=open//damson?gate=open//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+952302|readback|n=4;path=//DAMSON?gate=open//damson?gate=open//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+952303|readback|n=4;path=//DAMSON?gate=open//damson?gate=open//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301||
+952301||
+952302|readback|n=4;path=//DAMSON?gate=closed//damson?gate=closed//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0
+952303|readback|n=4;path=//DAMSON?gate=closed//damson?gate=closed//DAMSON?gate=closed//damson?gate=closed;capture=damson;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301|parent|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1
+952302|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1
+952303|readback|n=2;path=//damson?gate=open//damson?gate=open;capture=damson;child=1
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301||
+952301||
+952301|parent|n=4;path=//DAMSON?gate=open//damson?gate=open//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+952302|readback|n=4;path=//DAMSON?gate=open//damson?gate=open//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+952303|readback|n=4;path=//DAMSON?gate=open//damson?gate=open//DAMSON?gate=open//damson?gate=open;capture=damson;child=1
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301||
+952301||
+952301||
+952301||
+952301|parent|n=4;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1
+952302|readback|n=4;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1
+952303|readback|n=4;path=//ORCHARD/damson?gate=open//orchard/damson?gate=open//ORCHARD/damson?gate=open//orchard/damson?gate=open;capture=damson;child=1
+
+test scalar_member_rounds::two_scalar_members_commit_only_their_own_rounds ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 83 filtered out; finished in 0.02s
+

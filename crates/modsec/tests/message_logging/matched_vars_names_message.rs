@@ -18,14 +18,16 @@ fn messages(
 #[test]
 fn plural_matched_names_expand_in_retained_message_and_logdata() {
     let rules = Engine.load("SecRuleEngine On\nSecAction \"id:93501,phase:1,pass,nolog,setvar:TX.fruit_kiwi=pear,setvar:TX.fruit_nectarine=pear\"\nSecRule TX:/^fruit_/ \"@streq pear\" \"id:93502,phase:1,pass,log,msg:'%{MATCHED_VARS_NAMES}|%{MATCHED_VAR_NAME}|%{MATCHED_VARS}',logdata:'%{MATCHED_VARS_NAMES}|%{MATCHED_VAR_NAME}|%{MATCHED_VARS}',setvar:TX.copy_name=%{MATCHED_VARS_NAMES}\"\nSecAction \"id:93503,phase:1,pass,log,msg:'later=%{MATCHED_VARS_NAMES};copy=%{TX.copy_name}'\"\n").unwrap();
+    // Native evidence: verification/tx-pattern-order/plural/. The singular
+    // retained name is the final candidate; plural projection stays separate.
     let got = messages(&rules, b"/fruit").unwrap();
     assert_eq!(
         got[0].1.as_deref(),
-        Some("TX:fruit_kiwi|TX:fruit_kiwi|pear")
+        Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
     );
     assert_eq!(
         got[0].2.as_deref(),
-        Some("TX:fruit_kiwi|TX:fruit_kiwi|pear")
+        Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
     );
     assert_eq!(got[1].1.as_deref(), Some("later=;copy=TX:fruit_nectarine"));
 }
@@ -73,7 +75,7 @@ fn updated_plural_metadata_preserves_match_and_miss_context_boundaries() {
     let got = messages(&ordinary, b"/fruit").unwrap();
     assert_eq!(
         got[0].1.as_deref(),
-        Some("ordinary=TX:fruit_kiwi|TX:fruit_kiwi")
+        Some("ordinary=TX:fruit_kiwi|TX:fruit_nectarine")
     );
     assert_eq!(got[0].2.as_deref(), Some("ordinary-data=TX:fruit_kiwi"));
 
@@ -89,7 +91,7 @@ fn updated_plural_metadata_preserves_match_and_miss_context_boundaries() {
     let got = messages(&updated, b"/fruit").unwrap();
     assert_eq!(
         got[0].1.as_deref(),
-        Some("updated=TX:fruit_kiwi|TX:fruit_kiwi")
+        Some("updated=TX:fruit_kiwi|TX:fruit_nectarine")
     );
     assert_eq!(got[0].2.as_deref(), Some("updated-data=TX:fruit_kiwi"));
     assert_eq!(got[1].1.as_deref(), Some("copy=TX:fruit_nectarine"));

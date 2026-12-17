@@ -333,6 +333,8 @@ pub struct LoadError {
     diagnostic_range: Option<Box<source_map::SourceRange>>,
     parse_cause: Option<statement::ParseError>,
     web_app_id_cause: Option<WebAppIdError>,
+    action_list_cause: Option<Box<action_list::ParseError>>,
+    rule_id_cause: Option<std::num::ParseIntError>,
 }
 /// Typed reason a `SecWebAppId` operand was rejected.
 ///
@@ -383,7 +385,25 @@ impl LoadError {
             diagnostic_range: None,
             parse_cause: None,
             web_app_id_cause: None,
+            action_list_cause: None,
+            rule_id_cause: None,
         }
+    }
+    fn invalid_rule_id(line: usize, cause: std::num::ParseIntError) -> Self {
+        let mut error = Self::new(line, "invalid id");
+        error.rule_id_cause = Some(cause);
+        error
+    }
+    fn action_list(line: usize, actions: &str, cause: action_list::ParseError) -> Self {
+        let mut message = cause.to_string();
+        if let Some(action) = action_list::incomplete_action(actions) {
+            use std::fmt::Write;
+            // Writing to a String is infallible.
+            let _ = write!(message, " for action `{action}`");
+        }
+        let mut error = Self::new(line, message);
+        error.action_list_cause = Some(Box::new(cause));
+        error
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
         let mut error = Self::new(line, message);
@@ -404,6 +424,8 @@ impl LoadError {
             diagnostic_range: None,
             parse_cause: None,
             web_app_id_cause: None,
+            action_list_cause: None,
+            rule_id_cause: None,
         }
     }
     /// One-based source line associated with the error.
@@ -421,6 +443,20 @@ impl LoadError {
     pub fn diagnostic_range(&self) -> Option<&source_map::SourceRange> {
         self.diagnostic_range.as_deref()
     }
+    /// Underlying integer conversion error for an invalid rule `id` action.
+    ///
+    /// The human-readable diagnostic remains `invalid id`; callers can
+    /// inspect the integer error kind without parsing that message.
+    pub fn rule_id_cause(&self) -> Option<&std::num::ParseIntError> {
+        self.rule_id_cause.as_ref()
+    }
+    /// Underlying action-list syntax error, with a byte offset in the action payload.
+    ///
+    /// The offset is not a physical source column. The enclosing error retains
+    /// its source line; explicit-source loading also retains the caller's label.
+    pub fn action_list_cause(&self) -> Option<&action_list::ParseError> {
+        self.action_list_cause.as_deref()
+    }
     /// Typed reason when a `SecWebAppId` operand was rejected.
     pub fn web_app_id_cause(&self) -> Option<WebAppIdError> {
         self.web_app_id_cause
@@ -433,9 +469,19 @@ impl fmt::Display for LoadError {
 }
 impl Error for LoadError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
-        self.byte_range
+        self.rule_id_cause
             .as_ref()
             .map(|e| e as &(dyn Error + 'static))
+            .or_else(|| {
+                self.action_list_cause
+                    .as_deref()
+                    .map(|e| e as &(dyn Error + 'static))
+            })
+            .or_else(|| {
+                self.byte_range
+                    .as_ref()
+                    .map(|e| e as &(dyn Error + 'static))
+            })
             .or_else(|| {
                 self.parse_cause
                     .as_ref()
@@ -728,12 +774,44 @@ pub struct ExtensionFailureObservation<'a> {
     pub error: &'a TransactionError,
 }
 
+/// Supported host debug stream thresholds, independent of the file destination.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub enum DebugObservationLevel {
+    /// No host debug callbacks (the default).
+    #[default]
+    Off,
+    /// Supported ordinary phase, rule-outcome, and retention diagnostics (level 4).
+    Execution,
+    /// Execution diagnostics plus the disabled-audit-engine notice (level 5).
+    Audit,
+}
+
+/// One synchronous ordinary debug record; references expire when the callback returns.
+///
+/// Text contains engine-generated metadata, not request bytes or expanded rule messages.
+/// This is a bounded stream, not every native debug diagnostic or native wording.
+#[derive(Debug, Clone, Copy)]
+pub struct DebugObservation<'a> {
+    /// Opaque process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Native-equivalent diagnostic threshold, currently 4 or 5.
+    pub level: u8,
+    /// Engine-generated diagnostic text, borrowed for this callback only.
+    pub event: &'a str,
+}
+
 /// Synchronous, read-only recipient of transaction phase and rule events.
 /// Implementations are shared across transactions and must support concurrent calls.
 /// Panics raised by callbacks during Rust unwinding are contained and ignored, so
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe the explicitly enabled host debug stream.
+    ///
+    /// Configure with `RuleSet::with_debug_observation_level`. Independent of
+    /// phase/rule callbacks and file logging; ordinary unwinding is contained.
+    fn on_debug(&self, _event: DebugObservation<'_>) {}
+
     /// Observe an actual failed registered variable target dispatch.
     ///
     /// Emitted before phase completion; never emitted on success or a miss.
@@ -864,6 +942,10 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_rule_context(&self, event: RuleObservation) {
         self.on_rule(event.rule);
     }
+    /// Observe the real input and result for the narrowly supported scalar
+    /// `REQUEST_METHOD @streq` evaluation. Bytes are borrowed for this call.
+    /// Other selectors/operators and chains are intentionally excluded.
+    fn on_method_streq(&self, _event: MethodStreqObservation<'_>) {}
     /// Observe a typed custom Action failure at its ordinary top-level rule boundary.
     /// Called synchronously once before the original typed error is returned; callback
     /// panics are contained. This is opt-in and does not replace rule or phase events.
@@ -915,21 +997,40 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// Observe delivery to the host-facing rule log channel. This is distinct
     /// from retaining a record in `Transaction::messages()` and from `on_message`:
     /// it is called for the measured effective non-disruptive logged matches that
-    /// deliver host warnings and have a retained record. A retained record alone does
+    /// deliver host warnings and have a retained record. For ordinary unchained
+    /// matches, a final ordered action disabling delivery also disables this callback,
+    /// without removing the legacy `messages()` record. A retained record alone does
     /// not imply delivery: disruptive matches are reported by `on_message` (when
     /// retained) and the transaction outcome, not this warning channel. The delivery
-    /// carries its retained occurrence and record. This callback is synchronous and
-    /// infallible; borrowed data is valid only during the call, and panics are
-    /// contained like other observer callbacks.
+    /// carries its retained occurrence and record. This is a structured delivery
+    /// notification, not a rendered error-log line: it does not synthesize host
+    /// formatting, quoting, escaping, or fields that the rule did not provide.
+    /// Implementations can synchronously copy the associated message and byte
+    /// metadata into their own host log sink. This callback is infallible; borrowed
+    /// data is valid only during the call, and panics are contained like other
+    /// observer callbacks.
     fn on_log_delivery(&self, _event: LogDeliveryObservation<'_>) {}
-    /// Observe log delivery with borrowed original byte metadata. The default
-    /// forwards exactly once to [`Observer::on_log_delivery`].
+    /// Observe log delivery with borrowed original message and logdata bytes. This
+    /// preserves their values without applying host-log escaping or formatting. The
+    /// default forwards exactly once to [`Observer::on_log_delivery`].
     fn on_log_delivery_with_metadata<'a>(
         &self,
         event: LogDeliveryObservation<'a>,
         _metadata: MessageByteMetadata<'a>,
     ) {
         self.on_log_delivery(event);
+    }
+    /// Observe a host log delivery with supported match provenance. The default
+    /// forwards exactly once to [`Observer::on_log_delivery_with_metadata`], so
+    /// existing callbacks and public event struct literals are unchanged.
+    /// `None` means that no supported explanation is available, not no match.
+    fn on_log_delivery_with_match_reason<'a>(
+        &self,
+        event: LogDeliveryObservation<'a>,
+        metadata: MessageByteMetadata<'a>,
+        _reason: Option<&'a MatchReason>,
+    ) {
+        self.on_log_delivery_with_metadata(event, metadata);
     }
     /// Observe a request phase boundary. Events contain summaries, not request data.
     /// A panic is swallowed when the process uses unwinding; aborting panics remain
@@ -1099,6 +1200,86 @@ impl<'a> MessageByteMetadata<'a> {
     pub fn tag_bytes(self) -> Option<&'a [Vec<u8>]> {
         self.tags
     }
+
+    /// Render the measured native ordinary error-log `[msg "…"]` field from
+    /// the original expanded message bytes. Returns `None` when the message
+    /// was unavailable; an explicitly empty message renders as `[msg ""]`.
+    /// Controls and non-ASCII bytes use native `\\xNN` escaping; printable
+    /// quotes and backslashes remain literal in this field. This allocates
+    /// only when explicitly requested.
+    pub fn rendered_message_field(self) -> Option<Vec<u8>> {
+        self.message
+            .map(|bytes| render_native_log_field(b"msg", bytes, false))
+    }
+
+    /// Render the measured native ordinary error-log `[data "…"]` field.
+    /// Native output limits the data value to 200 bytes and appends its
+    /// omitted-byte count; unavailable and empty data remain distinct. This
+    /// renders only the field and does not claim whole-line parity.
+    pub fn rendered_data_field(self) -> Option<Vec<u8>> {
+        self.logdata.map(|bytes| {
+            let mut value = Vec::new();
+            let visible = bytes.len().min(200);
+            value.extend_from_slice(&bytes[..visible]);
+            if bytes.len() > visible {
+                value.extend_from_slice(
+                    format!(" ({} characters omitted)", bytes.len() - visible).as_bytes(),
+                );
+            }
+            render_native_log_field(b"data", &value, true)
+        })
+    }
+}
+
+fn render_native_log_field(name: &[u8], value: &[u8], escape_special: bool) -> Vec<u8> {
+    let mut output = Vec::with_capacity(name.len() + value.len() + 4);
+    output.push(b'[');
+    output.extend_from_slice(name);
+    output.extend_from_slice(b" \"");
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    for &byte in value {
+        if !(32..=126).contains(&byte) || (escape_special && (byte == b'"' || byte == b'\\')) {
+            output.extend_from_slice(b"\\x");
+            output.push(HEX[(byte >> 4) as usize]);
+            output.push(HEX[(byte & 0x0f) as usize]);
+        } else {
+            output.push(byte);
+        }
+    }
+    output.extend_from_slice(b"\"]");
+    output
+}
+
+#[cfg(test)]
+mod native_log_field_tests {
+    use super::render_native_log_field;
+
+    #[test]
+    fn escapes_quotes_backslashes_controls_and_non_ascii_bytes() {
+        assert_eq!(
+            render_native_log_field(b"msg", b"a\"\\\n\xff", false),
+            br#"[msg "a"\\x0a\xff"]"#
+        );
+        assert_eq!(
+            render_native_log_field(b"data", b"a\"\\\n\xff", true),
+            br#"[data "a\x22\x5c\x0a\xff"]"#
+        );
+    }
+
+    #[test]
+    fn truncates_data_by_native_byte_limit_before_escaping() {
+        let mut value = vec![b'a'; 201];
+        value[199] = b'"';
+        let metadata = super::MessageByteMetadata {
+            message: None,
+            logdata: Some(&value),
+            tags: None,
+        };
+        let rendered = metadata.rendered_data_field().unwrap();
+        assert!(rendered.starts_with(b"[data \""));
+        assert!(rendered.ends_with(br#"\x22 (1 characters omitted)"]"#));
+        assert!(rendered[7..206].iter().all(|&byte| byte == b'a'));
+    }
 }
 
 /// A measured host-facing warning delivery for an effective non-disruptive rule
@@ -1221,6 +1402,22 @@ pub struct RuleEvent {
     pub matched: bool,
     /// Status code when this matching rule denied the transaction.
     pub intervention: Option<u16>,
+}
+
+/// Actual facts from one ordinary scalar method string-equality candidate.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MethodStreqObservation<'a> {
+    pub transaction_id: u64,
+    pub phase: u8,
+    pub rule_id: RuleId,
+    /// Original request method bytes, before transformations.
+    pub input: &'a [u8],
+    /// Candidate bytes actually passed to `@streq` after transformations.
+    pub candidate: &'a [u8],
+    /// Expanded operand actually passed to the operator.
+    pub operand: &'a [u8],
+    pub matched: bool,
+    pub effective_match: bool,
 }
 
 /// Boundary state.
@@ -1380,9 +1577,10 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
-    /// Apply an operator to values whose TX key matches a compiled regex.
-    TxRegex {
-        regex: Result<regex::Regex, String>,
+    /// Apply an operator to all TX values or to regex-selected keys.
+    TxSelected {
+        /// None selects the whole collection without invoking a key matcher.
+        regex: Option<Result<regex::Regex, String>>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
@@ -1837,6 +2035,7 @@ fn audit_timestamp_to_iso(timestamp: &str) -> Option<String> {
 pub struct RuleSet {
     debug_log: Option<Arc<std::sync::Mutex<std::fs::File>>>,
     debug_log_level: u8,
+    debug_observation_level: DebugObservationLevel,
     debug_log_path: Option<std::path::PathBuf>,
     rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     enrolled_origins: Vec<Option<RuleOrigin>>,
@@ -2029,6 +2228,39 @@ impl RuleSet {
     /// ```
     pub fn debug_log_level(&self) -> u8 {
         self.debug_log_level
+    }
+
+    /// Configure the host debug stream after loading, without rewriting rule text.
+    ///
+    /// Consumes this ruleset; clones and transactions borrowing another ruleset
+    /// retain their configuration. Does not open files, change the loaded
+    /// `SecDebugLogLevel`, or enable other observer callbacks. Attach a recipient
+    /// with `Self::with_phase_observer`. Only the documented level-4/5 subset is
+    /// supported; this is not full native level-1-through-9 tracing.
+    ///
+    /// ```
+    /// use modsec::{DebugObservation, DebugObservationLevel, Engine, Observer, PhaseEvent, Request};
+    /// #[derive(Debug)] struct FruitTrace;
+    /// impl Observer for FruitTrace {
+    ///     fn on_phase(&self, _: PhaseEvent) {}
+    ///     fn on_debug(&self, event: DebugObservation<'_>) {
+    ///         assert_eq!(event.level, 4);
+    ///     }
+    /// }
+    /// let rules = Engine.load("SecRuleEngine On")?
+    ///     .with_phase_observer(FruitTrace)
+    ///     .with_debug_observation_level(DebugObservationLevel::Execution);
+    /// rules.transaction(Request::new("GET")).process_request_headers()?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn with_debug_observation_level(mut self, level: DebugObservationLevel) -> Self {
+        self.debug_observation_level = level;
+        self
+    }
+
+    /// Return the host debug threshold, independent of `Self::debug_log_level`.
+    pub fn debug_observation_level(&self) -> DebugObservationLevel {
+        self.debug_observation_level
     }
 
     /// Returns the exact accepted `SecDebugLog` path text, if configured.
@@ -2348,7 +2580,9 @@ impl RuleSet {
             request_body_multipart_boundary_quoted: None,
             request_body_multipart_unmatched_boundary: None,
             request_body_file_sizes: None,
+            request_body_file_metadata: None,
             query_arguments: None,
+            query_origins: Vec::new(),
             collections: self.collections.clone(),
             audit_decision: None,
             audit_override: None,
@@ -4269,7 +4503,7 @@ impl Engine {
                         .map(|cwd| cwd.join("memory.conf"));
                 }
             }
-            let actions = parsed
+            let mut actions = parsed
                 .actions
                 .strip_prefix('"')
                 .map(|s| {
@@ -4281,6 +4515,35 @@ impl Engine {
                     s.to_owned()
                 })
                 .unwrap_or_default();
+            // The released scanner's bare accuracy/maturity token consumes
+            // commas, outer double quotes and newlines up to an apostrophe or
+            // physical EOF. On the terminal apostrophe-free path, suffix log
+            // actions and later defaults are operand text, not declarations.
+            // Keep the existing quoted/nonterminal paths unchanged.
+            if let Some(start) = action_list::bare_numeric_operand(&actions) {
+                let offset = parsed.actions_span.start + 1 + start;
+                let suffix = logical
+                    .map_span(offset..offset, &source_map)
+                    .ok()
+                    .and_then(|range| source.get(range.start.byte..));
+                if suffix.is_some_and(action_list::numeric_apostrophe_boundary) {
+                    return Err(LoadError::new(
+                        line,
+                        "unexpected apostrophe after an unquoted numeric metadata operand",
+                    ));
+                }
+            }
+            let numeric_tail = action_list::terminal_numeric_end(&actions).filter(|end| {
+                let offset = parsed.actions_span.start + 1 + end;
+                logical
+                    .map_span(offset..offset, &source_map)
+                    .ok()
+                    .and_then(|range| source.get(range.start.byte..))
+                    .is_some_and(|suffix| !suffix.contains('\''))
+            });
+            if let Some(end) = numeric_tail {
+                actions.truncate(end);
+            }
             // A logical-line boundary is not necessarily the end of the
             // complete source document: it may be a physical newline, a
             // continuation, or an expanded Include boundary. Keep EOF
@@ -4385,6 +4648,9 @@ impl Engine {
                 line,
                 source_path: rule_source_path,
             });
+            if numeric_tail.is_some() {
+                break;
+            }
         }
 
         let mut compiled = compile::compile(
@@ -4477,6 +4743,7 @@ impl Engine {
             rule_origins,
             enrolled_origins,
             phase_observer: None,
+            debug_observation_level: DebugObservationLevel::Off,
             mode: compiled.mode,
             mode_was_configured: compiled.mode_was_configured,
             audit_engine,
@@ -5035,8 +5302,10 @@ pub struct Transaction<'s, 'r> {
     request_body_multipart_boundary_quoted: Option<bool>,
     request_body_multipart_unmatched_boundary: Option<u8>,
     request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
+    request_body_file_metadata: Option<Vec<UploadMetadata<'r>>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
+    query_origins: Vec<fields::ArgumentOrigin>,
     collections: collections::CollectionStore,
     audit_decision: Option<bool>,
     audit_override: Option<AuditEngineMode>,
@@ -5190,6 +5459,11 @@ pub struct RuleMessageContext {
 /// A supported, byte-preserving explanation of a successful rule match.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum MatchReason {
+    /// An evaluated ordinary positive literal `@contains` on an automatically
+    /// parsed query value. Offsets are byte counts in the operator subject and
+    /// native request-line coordinate space, respectively. No reconstructed
+    /// source lookup is performed. See [`ArgumentSubstringMatch`].
+    ArgumentSubstring(ArgumentSubstringMatch),
     /// `REQUEST_METHOD @streq` compared these method and operand bytes.
     RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
     /// A successful ordinary literal `REQUEST_HEADERS:key @streq` match.
@@ -5219,6 +5493,38 @@ pub enum MatchReason {
         operator: String,
         operand: Vec<u8>,
     },
+}
+
+/// Authentic match and source facts for a single ordinary query-value match.
+///
+/// Currently restricted to phase 1, bare ARGS or one literal ARGS/ARGS_GET key, one
+/// successful physical candidate, no chain, no multiMatch, no transformations,
+/// and unchanged origin-form URL components. Host-supplied arguments carry no provenance.
+/// No error-log prefix, escaping, or full line rendering is implied.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ArgumentSubstringMatch {
+    /// Selected variable identity from the evaluator.
+    pub matched_name: Vec<u8>,
+    /// Actual bytes passed to the operator.
+    pub subject: Vec<u8>,
+    /// First matching substring position in `subject` (native `o`).
+    pub match_offset: usize,
+    /// Matching literal operand length (native `o` length).
+    pub match_length: usize,
+    /// Original variable offset in `METHOD URI` request-line coordinates (native `v`).
+    pub variable_offset: usize,
+    /// Original variable byte length (native `v` length).
+    pub variable_length: usize,
+}
+
+impl ArgumentSubstringMatch {
+    /// Render the native reference field value, not an entire log line.
+    pub fn reference(&self) -> String {
+        format!(
+            "o{},{}v{},{}",
+            self.match_offset, self.match_length, self.variable_offset, self.variable_length
+        )
+    }
 }
 
 /// One observed successful keyed request-header candidate for an ambiguous
@@ -5633,7 +5939,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Both native retained-message and callback channels use the ordered delivery
     /// gate. Audit relevance is a separate policy flag. This trial covers only
     /// ordinary unchained records, not disruptive or completed-chain messages.
-    /// Legacy [`Self::messages`] and observer delivery remain unchanged.
+    /// Legacy [`Self::messages`] remains a separate view. Its ordinary log-delivery
+    /// callback additionally honors the final ordered delivery gate.
     ///
     /// ```
     /// use modsec::{Engine, Request};
@@ -5718,6 +6025,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Return the typed explanation associated with a recorded message.
     /// Unsupported explanations are `None`; index follows [`Transaction::messages`].
+    ///
+    /// ```
+    /// use modsec::{Engine, MatchReason, Request};
+    /// let rules = Engine.load("SecRuleEngine On\nSecRule ARGS:fruit \"@contains pear\" \"id:42,phase:1,pass,log\"\n")?;
+    /// let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?fruit=ripepearpear"));
+    /// tx.process_request_headers()?;
+    /// if let Some(MatchReason::ArgumentSubstring(facts)) = tx.message_match_reason(0) {
+    ///     assert_eq!(facts.reference(), "o4,4v18,12");
+    /// } else { panic!("expected supported argument match"); }
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
     pub fn message_match_reason(&self, index: usize) -> Option<&MatchReason> {
         self.message_match_reasons
             .get(index)
@@ -5847,8 +6165,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize a finalized ordinary transaction as a compact native-shaped JSON object in memory.
-    /// This explicitly bounded API currently supports only selected A and Z parts;
-    /// any additional selected part returns `UnsupportedSection`. No destination
+    /// This explicitly bounded API supports selected A, C, E and Z parts;
+    /// any other selected part returns `UnsupportedSection`. No destination
     /// is opened and no sink is called. `transaction_id` supplies `unique_id`,
     /// `boundary` supplies deployment `server_id`, and `timestamp` supplies
     /// `time_stamp`; mandatory request/response and connection facts come from
@@ -5890,12 +6208,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let Some(facts) = self.finalized_audit_record() else {
             return Ok(None);
         };
-        if let Some(part) = facts
-            .sections
-            .iter()
-            .map(|s| s.part)
-            .find(|p| !matches!(p, AuditLogPart::A | AuditLogPart::Z))
-        {
+        if let Some(part) = facts.sections.iter().map(|s| s.part).find(|p| {
+            !matches!(
+                p,
+                AuditLogPart::A | AuditLogPart::C | AuditLogPart::E | AuditLogPart::Z
+            )
+        }) {
             return Err(AuditTextError::UnsupportedSection(part));
         }
         let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
@@ -5979,8 +6297,59 @@ impl<'s, 'r> Transaction<'s, 'r> {
         quoted(&mut out, hostname);
         out.push_str(",\"uri\":");
         quoted(&mut out, uri);
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::C) {
+            let body = facts
+                .sections
+                .iter()
+                .find(|s| s.part == AuditLogPart::C)
+                .and_then(|s| s.request_body)
+                .unwrap_or_default();
+            let body = self
+                .request_body_decision
+                .filter(|decision| {
+                    decision.inspection_enabled()
+                        && decision.exceeds_limit()
+                        && self.ruleset.request_body_policy.action
+                            == request_body::BodyLimitAction::ProcessPartial
+                })
+                .map_or(body, |decision| decision.inspected_body());
+            let body = std::str::from_utf8(body).map_err(|_| AuditTextError::InvalidContext)?;
+            // Native JSON decodes request bodies as text and writes line breaks
+            // using visible hexadecimal escapes, unlike response bodies.
+            let body = body.replace("\r", "\\x0d").replace("\n", "\\x0a");
+            out.push_str(",\"body\":");
+            quoted(&mut out, &body);
+        }
         out.push_str("},\"response\":{\"http_code\":");
         out.push_str(&status.to_string());
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::E) {
+            let body = facts
+                .sections
+                .iter()
+                .find(|s| s.part == AuditLogPart::E)
+                .and_then(|s| s.response_body)
+                .unwrap_or_default();
+            // Native audit JSON reflects ModSecurity's selected response-media
+            // projection, not the host's complete response bytes. An unselected
+            // Content-Type still serializes the response body field as empty.
+            let body = if !self.response_body_is_selected() {
+                &body[..0]
+            } else if self.ruleset.response_body_access
+                && self.ruleset.response_body_limit > 0
+                && body.len() > self.ruleset.response_body_limit
+                && self.ruleset.response_body_limit_action
+                    == request_body::BodyLimitAction::ProcessPartial
+            {
+                self.retained_response_body()
+                    .filter(|retained| retained.len() < body.len())
+                    .unwrap_or(body)
+            } else {
+                body
+            };
+            let body = std::str::from_utf8(body).map_err(|_| AuditTextError::InvalidContext)?;
+            out.push_str(",\"body\":");
+            quoted(&mut out, body);
+        }
         out.push_str("}}}\n");
         Ok(Some(out.into_bytes()))
     }
@@ -7360,20 +7729,25 @@ impl<'s, 'r> Transaction<'s, 'r> {
             && !self.request.has_legacy_arguments()
             && self.query_arguments.is_none()
         {
-            self.query_arguments = match parse_query_with_separator(
+            self.query_arguments = match fields::parse_query_with_origins(
                 self.request.uri(),
                 FormLimits {
                     max_bytes: 1_048_576,
                     max_fields: usize::MAX,
                 },
                 self.ruleset.argument_separator,
+                self.request.method().len(),
             ) {
-                Ok(arguments) => arguments.map(|mut arguments| {
-                    // Native v3.0.17 skips arguments after the cap without failing
-                    // request processing. Keep the earliest arguments, in order.
-                    arguments.truncate(self.ruleset.arguments_limit);
-                    arguments
-                }),
+                Ok((arguments, mut origins)) => {
+                    origins.truncate(self.ruleset.arguments_limit);
+                    self.query_origins = origins;
+                    arguments.map(|mut arguments| {
+                        // Native v3.0.17 skips arguments after the cap without failing
+                        // request processing. Keep the earliest arguments, in order.
+                        arguments.truncate(self.ruleset.arguments_limit);
+                        arguments
+                    })
+                }
                 Err(_) => {
                     self.processing_failed = true;
                     self.observe_phase(PhaseBoundary::Finished, Some(PhaseResult::Error));
@@ -7396,6 +7770,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let evaluation_request = if self.query_arguments.is_some() {
             self.request
                 .with_argument_sources(Some(&query_arguments), self.request.form_arguments())
+                .with_query_origins(&self.query_origins)
         } else {
             self.request
         };
@@ -7414,7 +7789,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .map_or(evaluation_request, |id| {
                 evaluation_request.with_effective_unique_id(id.as_bytes())
             });
-        let mut rule_outcomes = self.ruleset.debug_log.as_ref().map(|_| Vec::new());
+        let mut rule_outcomes = (self.ruleset.debug_log.is_some()
+            || (self.ruleset.phase_observer.is_some()
+                && self.ruleset.debug_observation_level >= DebugObservationLevel::Execution))
+            .then(Vec::new);
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -7504,9 +7882,32 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn write_debug_event(&self, event: &str) -> Result<(), TransactionError> {
+        self.write_debug_event_at(4, event)
+    }
+
+    fn write_debug_event_at(&self, level: u8, event: &str) -> Result<(), TransactionError> {
+        let threshold = match self.ruleset.debug_observation_level {
+            DebugObservationLevel::Off => 0,
+            DebugObservationLevel::Execution => 4,
+            DebugObservationLevel::Audit => 5,
+        };
+        if level <= threshold
+            && let Some(observer) = &self.ruleset.phase_observer
+        {
+            let _ = catch_unwind(AssertUnwindSafe(|| {
+                observer.on_debug(DebugObservation {
+                    transaction_id: self.observer_transaction_id,
+                    level,
+                    event,
+                })
+            }));
+        }
         let Some(sink) = &self.ruleset.debug_log else {
             return Ok(());
         };
+        if level > self.ruleset.debug_log_level {
+            return Ok(());
+        }
         let mut file = sink.lock().map_err(|_| {
             TransactionError::DebugLog(std::io::Error::other("diagnostic sink lock poisoned"))
         })?;
@@ -7568,6 +7969,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
+    ///
+    /// Each invocation emits a level-4 `phase_started:2` diagnostic before
+    /// processing, including repeated calls and calls with no body. Host debug
+    /// delivery requires an enabled [`DebugObservationLevel`] and observer.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
         self.request_body_call_count = self.request_body_call_count.saturating_add(1);
         let invocation = self.request_body_call_count;
@@ -7578,7 +7983,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     fn process_request_body_inner(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase_number(2, PhaseBoundary::Started, None);
-        let result = self.process_request_body_evaluate();
+        // Native 3.0.17 announces REQUEST_BODY at public API entry, even
+        // with no body or on repeated calls. Do not infer this from messages
+        // or rule evaluations: neither is required to enter this phase.
+        let result = self
+            .write_debug_event("phase_started:2")
+            .and_then(|()| self.process_request_body_evaluate());
         self.observe_result(2, &result);
         result
     }
@@ -7772,18 +8182,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            let (arguments, headers, quoted_boundary, file_sizes, unmatched_boundary) =
-                multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
-                    |error| {
-                        TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
-                    },
-                )?;
+            let (
+                arguments,
+                headers,
+                quoted_boundary,
+                file_sizes,
+                unmatched_boundary,
+                file_metadata,
+            ) = multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
+                |error| TransactionError::RequestBodyProcessing(format!("multipart: {error:?}")),
+            )?;
             self.request_body_arguments = Some(arguments);
             self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
             self.request_body_part_headers = Some(headers);
             self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
             self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
+            self.request_body_file_metadata = Some(file_metadata);
         }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
@@ -7892,6 +8307,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
+        let file_metadata = self.request_body_file_metadata.clone();
+        let request = if let Some(labels) = file_metadata.as_deref() {
+            request.with_multipart_file_metadata(labels)
+        } else {
+            request
+        };
         let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
         let file_sizes = owned_file_sizes.as_deref();
         let request = if let Some(sizes) = file_sizes {
@@ -8296,11 +8717,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .response_body_snapshot
             .map_or(self.request, |body| self.request.with_response_body(body));
         let outcome = self.process_phase_once_with_request(5, request)?;
-        if self.ruleset.debug_log_level >= 5
+        if (self.ruleset.debug_log_level >= 5
+            || self.ruleset.debug_observation_level >= DebugObservationLevel::Audit)
             && !self.debug_audit_engine_notice_written
             && self.audit_override.unwrap_or(self.ruleset.audit_engine) == AuditEngineMode::Off
         {
-            self.write_debug_event("Audit log engine was not set.")?;
+            self.write_debug_event_at(5, "Audit log engine was not set.")?;
             self.debug_audit_engine_notice_written = true;
         }
         self.refresh_audit_decision()?;
@@ -8495,6 +8917,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
+        // Parsed metadata stays transaction-local and remains visible after phase 2.
+        let file_metadata = (phase > 2 && self.body_processed)
+            .then(|| self.request_body_file_metadata.clone())
+            .flatten();
+        let request = if let Some(labels) = file_metadata.as_deref() {
+            request.with_multipart_file_metadata(labels)
+        } else {
+            request
+        };
+        let file_sizes = (phase > 2 && self.body_processed)
+            .then(|| self.request_body_file_sizes.clone())
+            .flatten();
+        let request = if let Some(sizes) = file_sizes.as_deref() {
+            request.with_multipart_file_sizes(sizes)
+        } else {
+            request
+        };
         // Phase 2 computes a bounded inspected view retained by the transaction.
         // Rebind only this rule-facing snapshot in subsequent stages; the public
         // request and caller-owned bytes continue to borrow the original input.
@@ -8549,7 +8988,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // Level-four diagnostics report evaluator outcomes for ordinary rules
         // in every transaction phase. The evaluator owns this record: do not
         // infer a match from retained messages (nolog rules have none).
-        let mut rule_outcomes = self.ruleset.debug_log.as_ref().map(|_| Vec::new());
+        let mut rule_outcomes = (self.ruleset.debug_log.is_some()
+            || (self.ruleset.phase_observer.is_some()
+                && self.ruleset.debug_observation_level >= DebugObservationLevel::Execution))
+            .then(Vec::new);
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
@@ -9527,6 +9969,58 @@ SecRule MATCHED_VAR_NAME "@streq ARGS:color" "id:900098,phase:1,deny,status:462"
     }
 
     #[test]
+    fn matched_vars_regex_selector_filters_chain_snapshot() {
+        let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET:quince \"@streq pear\" \"id:900110,phase:1,pass,nolog,chain\"\nSecRule MATCHED_VARS:/^ARGS_GET:quince$/ \"@streq pear\" \"setvar:TX.regex_selected=yes\"\nSecRule TX:regex_selected \"@streq yes\" \"id:900111,phase:1,deny,status:466\"\n").unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?quince=pear"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 466,
+                rule_id: 900111
+            }
+        );
+    }
+
+    #[test]
+    fn matched_vars_regex_selector_is_caseless_and_matches_substrings() {
+        let rules = Engine
+            .load(
+                "SecRuleEngine On\nSecRule ARGS_GET:quince \"@streq pear\" \"id:900112,phase:1,pass,nolog,chain\"\nSecRule MATCHED_VARS:/quinc/ \"@streq pear\" \"setvar:TX.regex_selected=yes\"\nSecRule TX:regex_selected \"@streq yes\" \"id:900113,phase:1,deny,status:467\"\n",
+            )
+            .unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?quince=pear"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 467,
+                rule_id: 900113
+            }
+        );
+    }
+
+    #[test]
+    fn matched_vars_regex_alternation_requires_quoting() {
+        let unquoted = Engine.load(
+            "SecRuleEngine On\nSecRule MATCHED_VARS:/^ARGS_GET:(?:quince|plum)$/ \"@streq pear\" \"id:900114,phase:1,pass,nolog\"\n",
+        );
+        assert!(unquoted.is_err());
+
+        let quoted = Engine
+            .load(
+                "SecRuleEngine On\nSecRule ARGS_GET:quince \"@streq pear\" \"id:900115,phase:1,pass,nolog,chain\"\nSecRule MATCHED_VARS:'/^ARGS_GET:(?:quince|plum)$/' \"@streq pear\" \"setvar:TX.regex_alternation=matched\"\nSecRule TX:regex_alternation \"@streq matched\" \"id:900116,phase:1,deny,status:468\"\n",
+            )
+            .unwrap();
+        let mut tx = quoted.transaction(Request::with_uri(b"GET", b"/?quince=pear"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 468,
+                rule_id: 900116
+            }
+        );
+    }
+
+    #[test]
     fn matched_var_absence_and_nonmatching_rules_do_not_invent_context() {
         let rules = Engine
             .load(
@@ -9980,6 +10474,108 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
         fn on_phase(&self, event: PhaseEvent) {
             self.0.lock().unwrap().push(event);
         }
+    }
+
+    type MethodFact = (u64, u8, u64, Vec<u8>, Vec<u8>, Vec<u8>, bool, bool);
+    #[derive(Clone, Debug, Default)]
+    struct MethodFacts(std::sync::Arc<std::sync::Mutex<Vec<MethodFact>>>);
+    impl Observer for MethodFacts {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_method_streq(&self, e: super::MethodStreqObservation<'_>) {
+            self.0.lock().unwrap().push((
+                e.transaction_id,
+                e.phase,
+                e.rule_id,
+                e.input.to_vec(),
+                e.candidate.to_vec(),
+                e.operand.to_vec(),
+                e.matched,
+                e.effective_match,
+            ));
+        }
+    }
+
+    #[test]
+    fn method_streq_observation_reports_real_scalar_facts_and_excludes_others() {
+        let seen = MethodFacts::default();
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,pass,nolog\"\n",
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:992,phase:1,pass,nolog\"\n",
+                "SecRule REQUEST_URI \"@streq /x\" \"id:993,phase:1,pass,nolog\"\n",
+            ))
+            .unwrap()
+            .with_phase_observer(seen.clone());
+        let mut tx = rules.transaction(Request::with_uri(b"POST", b"/x"));
+        tx.process_request_headers().unwrap();
+        let facts = seen.0.lock().unwrap();
+        assert_eq!(facts.len(), 2);
+        assert_eq!(
+            (
+                facts[0].2,
+                facts[0].3.as_slice(),
+                facts[0].4.as_slice(),
+                facts[0].5.as_slice(),
+                facts[0].6,
+                facts[0].7
+            ),
+            (
+                991,
+                b"POST".as_slice(),
+                b"POST".as_slice(),
+                b"POST".as_slice(),
+                true,
+                true
+            )
+        );
+        assert_eq!((facts[1].2, facts[1].6, facts[1].7), (992, false, false));
+        assert!(
+            facts
+                .iter()
+                .all(|e| e.0 == tx.observer_transaction_id() && e.1 == 1)
+        );
+    }
+
+    #[test]
+    fn method_fact_observation_preserves_the_phase_one_example_across_transactions() {
+        let seen = MethodFacts::default();
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n",
+            ))
+            .unwrap()
+            .with_phase_observer(seen.clone());
+        let mut outcomes = Vec::new();
+        let mut transaction_ids = Vec::new();
+        for method in [b"GET".as_slice(), b"POST", b"GET"] {
+            let mut tx = rules.transaction(Request::with_uri(method, b"/example"));
+            transaction_ids.push(tx.observer_transaction_id());
+            outcomes.push(tx.process_request_headers().unwrap());
+        }
+        assert_eq!(outcomes[0], Outcome::Continue);
+        assert_eq!(
+            outcomes[1],
+            Outcome::Deny {
+                status: 403,
+                rule_id: 1001
+            }
+        );
+        assert_eq!(outcomes[2], Outcome::Continue);
+        assert_ne!(transaction_ids[0], transaction_ids[1]);
+        assert_ne!(transaction_ids[1], transaction_ids[2]);
+        let facts = seen.0.lock().unwrap();
+        assert_eq!(facts.len(), 3);
+        assert_eq!(
+            facts.iter().map(|fact| fact.0).collect::<Vec<_>>(),
+            transaction_ids
+        );
+        assert_eq!(
+            facts.iter().map(|fact| fact.6).collect::<Vec<_>>(),
+            [false, true, false]
+        );
+        assert!(facts.iter().all(|fact| fact.2 == 1001 && fact.1 == 1));
     }
 
     #[test]

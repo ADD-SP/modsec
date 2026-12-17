@@ -11,6 +11,8 @@
 
 This directory records reproducible behavior differences by stable identifier.
 
+- [CHAIN-QUERY-MULTIMATCH-001](CHAIN-QUERY-MULTIMATCH-001.md) — ordinary positive named-query chain starter effects are measured and covered; distinct interior-member propagation remains an open gap.
+
 - [T-1727-early-response-content-type](T-1727-early-response-content-type.md) — early preloaded `RESPONSE_CONTENT_TYPE` scalar visibility; paired replay evidence pending.
 
 - [SECRULE-OMITTED-CONTINUATION-001](SECRULE-OMITTED-CONTINUATION-001.md) — omitted-action chain continuation boundary; corrected implementation, exact-input independent recheck pending.
@@ -54,3 +56,9 @@ engine behavior from verification-adapter faults.
 - [TX-ASSIGNMENT-EXTRA-EQUALS-001](TX-ASSIGNMENT-EXTRA-EQUALS-001.md) — public v3.0.17 rejects an extra unquoted equals in ordinary TX literal RHS; Rust typed load rejection and colon controls recorded.
 - [T-1716-count-multimatch](T-1716-count-multimatch.md) — ordered multiMatch effects for plain named ARGS_GET/ARGS_POST counts; bounded paired evidence, independent verification pending.
 - [T-1716-count-multimatch.zh-CN](T-1716-count-multimatch.zh-CN.md) — 命名参数计数的有序 multiMatch 轮次；有界配对证据，待独立验证。
+- [TX-ASSIGNMENT-ESCAPED-EQUALS-001](TX-ASSIGNMENT-ESCAPED-EQUALS-001.md) — ordinary interior-literal escaped equals repaired; leading escaped RHS remains open. Separate from unescaped-equals rejection. / 普通内部字面文本的转义等号已修复；起始转义 RHS 仍开放，区别于未转义等号拒绝。
+- [SECRULE-LOGDATA-INNER-QUOTE-001](SECRULE-LOGDATA-INNER-QUOTE-001/README.md) — ordinary SecRule single-quoted logdata retains inner double-quoted text; generated grammar correction and bounded paired fruit fixture, independent verification pending.
+- [SCALAR-STANDALONE-MULTIMATCH-001](SCALAR-STANDALONE-MULTIMATCH-001.md) — standalone positive scalar URI successful round actions/captures/messages; local correction and permanent ordinary fruit controls, independent integrated confirmation pending.
+
+- [T2525-001](T2525-001.json) — bare numeric metadata consumes physical source before a later quoted message; bounded admission repair, independent integrated verification pending.
+- [T2525-002](T2525-002.json) — quoted-first/bare-second numeric metadata still loses the latter field in Rust; existing projection difference, open.

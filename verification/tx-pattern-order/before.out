@@ -1,0 +1,12 @@
+file=verification/tx-pattern-order/min-selected.conf
+load=accepted
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("echo") data=Some("papaya")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=None retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("echo") data=Some("papaya")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=None retained=2

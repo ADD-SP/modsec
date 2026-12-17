@@ -646,6 +646,8 @@ pub fn apply_transformations<'a>(
 }
 
 /// Apply transformations using an explicit Unicode map for `urlDecodeUni`.
+/// Mapped entries take precedence. A missing entry uses the same low-byte
+/// fallback as conversion without a map, with U+FF01..U+FF5E folded to ASCII.
 /// Other transformations and standalone defaults are unchanged.
 pub fn apply_transformations_with_map<'a>(
     input: &'a [u8],
@@ -1037,17 +1039,29 @@ fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     if input.is_empty() {
         return value;
     }
-    // Match ordinary line-folded values while keeping spaces and tabs in
-    // non-terminal positions as syntax errors. The original input remains the
-    // fallback for every rejected form.
+    // The released decoder permits spaces at the end of a line or buffer,
+    // but not between digits on the same line. Keep the original input as
+    // the fallback for rejected layouts.
     let mut compact = Vec::with_capacity(input.len());
     let mut index = 0;
     while index < input.len() {
         match input[index] {
             b'\r' if input.get(index + 1) == Some(&b'\n') => index += 2,
             b'\n' => index += 1,
-            b' ' if input[index..].iter().all(|byte| *byte == b' ') => break,
-            b' ' | b'\r' | b'\t' | 0x0b | 0x0c => return value,
+            b' ' => {
+                while input.get(index) == Some(&b' ') {
+                    index += 1;
+                }
+                if index == input.len() {
+                    break;
+                }
+                if input[index] != b'\n'
+                    && !(input[index] == b'\r' && input.get(index + 1) == Some(&b'\n'))
+                {
+                    return value;
+                }
+            }
+            b'\r' | b'\t' | 0x0b | 0x0c => return value,
             byte => {
                 compact.push(byte);
                 index += 1;
@@ -1055,7 +1069,7 @@ fn base64_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
         }
     }
     let encoded = compact.as_slice();
-    if encoded.is_empty() || (!encoded.contains(&b'=') && !encoded.len().is_multiple_of(4)) {
+    if !encoded.contains(&b'=') && !encoded.len().is_multiple_of(4) {
         return value;
     }
     let mut output = Vec::with_capacity(encoded.len() * 3 / 4);
@@ -1141,7 +1155,13 @@ fn hex_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let mut output = Vec::with_capacity(input.len() / 2);
     for pair in input[..input.len() / 2 * 2].chunks(2) {
         if let [high, low] = pair {
-            output.push((hex_digit(*high) << 4) | hex_digit(*low));
+            // x2c multiplies and adds unsigned bytes, rather than OR-ing
+            // nibbles: out-of-alphabet digits can exceed 15.
+            output.push(
+                hex_digit(*high)
+                    .wrapping_mul(16)
+                    .wrapping_add(hex_digit(*low)),
+            );
         }
     }
     Cow::Owned(output)
@@ -1163,19 +1183,21 @@ fn url_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 }
 
 fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
-    // Support the HTML entities commonly present in CRS normalization vectors.
-    // Unknown or malformed references remain byte-for-byte unchanged.
+    // The reference consumes whole alphanumeric names and numeric digit runs;
+    // a trailing semicolon is optional. Unknown names remain unchanged.
     let bytes = value.as_ref();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
     while i < bytes.len() {
         if bytes[i] == b'&' {
             let rest = &bytes[i..];
-            if let Some(end) = rest.iter().position(|byte| *byte == b';')
-                && let Some(decoded) = decode_named_entity(&rest[1..end])
-            {
+            let name_end = 1 + rest[1..]
+                .iter()
+                .take_while(|byte| byte.is_ascii_alphanumeric())
+                .count();
+            if let Some(decoded) = decode_named_entity(&rest[1..name_end]) {
                 out.push(decoded);
-                i += end + 1;
+                i += name_end + usize::from(rest.get(name_end) == Some(&b';'));
                 continue;
             }
             if rest.starts_with(b"&#") {
@@ -1193,20 +1215,26 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
                     }
                     end += 1;
                 }
-                if end > start && (!hex_mode || rest.get(end) == Some(&b';')) {
-                    let digits = &rest[start..end];
-                    let parsed = if hex_mode {
-                        u32::from_str_radix(std::str::from_utf8(digits).unwrap_or(""), 16).ok()
-                    } else {
-                        std::str::from_utf8(digits)
-                            .ok()
-                            .and_then(|s| s.parse().ok())
-                    };
-                    if let Some(cp) = parsed.filter(|cp| *cp <= 0xff) {
-                        out.push(cp as u8);
-                        i += end + usize::from(rest.get(end) == Some(&b';'));
-                        continue;
-                    }
+                if end > start {
+                    // Match positive strtol conversion followed by unsigned-char
+                    // narrowing, including saturation at the platform's LONG_MAX.
+                    // Digits were validated above; no text/UTF-8 conversion is needed.
+                    let radix = if hex_mode { 16 } else { 10 };
+                    let parsed = rest[start..end].iter().fold(0_u64, |number, byte| {
+                        let digit = if hex_mode {
+                            // The scan above accepts only hexadecimal digits.
+                            u64::from(hex(*byte).unwrap_or(0))
+                        } else {
+                            u64::from(*byte - b'0')
+                        };
+                        number
+                            .saturating_mul(radix)
+                            .saturating_add(digit)
+                            .min(std::ffi::c_long::MAX as u64)
+                    });
+                    out.push(parsed as u8);
+                    i += end + usize::from(rest.get(end) == Some(&b';'));
+                    continue;
                 }
             }
         }
@@ -1377,11 +1405,13 @@ fn css_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 }
 
 fn hex_digit(byte: u8) -> u8 {
-    match byte {
-        b'0'..=b'9' => byte - b'0',
-        b'a'..=b'f' => byte - b'a' + 10,
-        b'A'..=b'F' => byte - b'A' + 10,
-        _ => 0,
+    // ModSecurity v3.0.17's xsingle2c uses this ASCII bit-folding formula
+    // without validating the digit alphabet. Preserve its byte-wrapping result
+    // for non-hex bytes as well as its ordinary hexadecimal conversion.
+    if byte >= b'A' {
+        (byte & 0xdf).wrapping_sub(b'A').wrapping_add(10)
+    } else {
+        byte.wrapping_sub(b'0')
     }
 }
 
@@ -1588,20 +1618,19 @@ fn url_decode_uni<'a>(
             )
         {
             let cp = (a as u16) << 12 | (b as u16) << 8 | (c as u16) << 4 | d as u16;
-            // Default 20127 mapping is byte identity for U+0000..U+00FF,
-            // plus the full-width ASCII block (U+FF01..U+FF5E).
-            if let Some((map, mapped)) = unicode_map {
-                if mapped[cp as usize] {
-                    out.push(map[cp as usize]);
-                } else {
-                    out.extend_from_slice(&bytes[i..i + 6]);
-                }
-            } else if cp <= 0xff {
-                out.push(cp as u8);
-            } else if (0xff01..=0xff5e).contains(&cp) {
-                out.push((cp - 0xfee0) as u8);
+            // A configured entry takes precedence; a missing entry uses the
+            // same low-byte/fullwidth fallback as conversion without a map.
+            if let Some((map, mapped)) = unicode_map
+                && mapped[cp as usize]
+            {
+                out.push(map[cp as usize]);
             } else {
-                out.extend_from_slice(&bytes[i..i + 6]);
+                let low = cp as u8;
+                out.push(if (0xff01..=0xff5e).contains(&cp) {
+                    low + 0x20
+                } else {
+                    low
+                });
             }
             i += 6;
             continue;
@@ -1763,6 +1792,9 @@ mod tests {
             b"YXBw\nbGU=",
             b"YXBw\r\nbGU=",
             b"YXBwbGU=  ",
+            b"YXBwbGU= \n",
+            b"YXBw  \nbGU=",
+            b"YXBw  \r\nbGU=",
         ] {
             assert_eq!(
                 apply_transformations(input, &[Transformation::Base64Decode]).as_ref(),
@@ -1772,7 +1804,6 @@ mod tests {
         for invalid in [
             b" YXBwbGU=".as_slice(),
             b"YXBw bGU=",
-            b"YXBwbGU= \n",
             b"YXBw\tbGU=",
             b"YXBwbGU=Z",
             b"YXBwbG!=",
@@ -1791,6 +1822,64 @@ mod tests {
             apply_transformations(b"YXBw\nbGU=", &[Transformation::Base64DecodeExt]).as_ref(),
             b"apple"
         );
+    }
+
+    #[test]
+    fn base64_decode_ordinary_fruit_layout_boundaries() {
+        for (encoded, fruit) in [
+            ("Zmln", "fig"),
+            ("cGVhcg==", "pear"),
+            ("YXBwbGU=", "apple"),
+            ("YmFuYW5h", "banana"),
+            ("YXByaWNvdA==", "apricot"),
+            ("bXVsYmVycnk=", "mulberry"),
+        ] {
+            for separator in ["\n", "\r\n", "  \n", "  \r\n"] {
+                let folded = format!("{}{separator}{}", &encoded[..4], &encoded[4..]);
+                assert_eq!(
+                    apply_transformations(folded.as_bytes(), &[Transformation::Base64Decode])
+                        .as_ref(),
+                    fruit.as_bytes()
+                );
+            }
+            for suffix in [" \n", "  ", " \r\n"] {
+                let input = format!("{encoded}{suffix}");
+                assert_eq!(
+                    apply_transformations(input.as_bytes(), &[Transformation::Base64Decode])
+                        .as_ref(),
+                    fruit.as_bytes()
+                );
+            }
+            for input in [
+                format!(" {encoded}"),
+                format!("{} {}", &encoded[..2], &encoded[2..]),
+                format!("{encoded}\t"),
+                format!("{encoded}\r"),
+            ] {
+                assert_eq!(
+                    apply_transformations(input.as_bytes(), &[Transformation::Base64Decode])
+                        .as_ref(),
+                    input.as_bytes()
+                );
+            }
+            let unpadded = encoded.trim_end_matches('=');
+            let expected = if unpadded.len() == encoded.len() {
+                fruit
+            } else {
+                unpadded
+            };
+            assert_eq!(
+                apply_transformations(unpadded.as_bytes(), &[Transformation::Base64Decode])
+                    .as_ref(),
+                expected.as_bytes()
+            );
+        }
+        for input in [b"".as_slice(), b"   ", b" \n", b"  \r\n "] {
+            assert_eq!(
+                apply_transformations(input, &[Transformation::Base64Decode]).as_ref(),
+                b""
+            );
+        }
     }
 
     #[test]
@@ -1834,7 +1923,14 @@ mod tests {
         );
         assert_eq!(
             apply_transformations(b"4x", &[Transformation::HexDecode]).as_ref(),
-            &[0x40]
+            &[0x61]
+        );
+        assert_eq!(
+            apply_transformations(b"01234567890a0z01234567890a", &[Transformation::HexDecode])
+                .as_ref(),
+            &[
+                0x01, 0x23, 0x45, 0x67, 0x89, 0x0a, b'#', 0x01, 0x23, 0x45, 0x67, 0x89, 0x0a
+            ]
         );
         assert_eq!(
             apply_transformations(&[b'a', b' ', 0xff], &[Transformation::UrlEncode]).as_ref(),
@@ -2350,7 +2446,7 @@ mod tests {
                 &[Transformation::UrlDecodeUni]
             )
             .as_ref(),
-            b" \0\xffA~%uff00%u1100%Q1%"
+            b" \0\xffA~\0\0%Q1%"
         );
         assert_eq!(
             apply_transformations(
@@ -2371,6 +2467,26 @@ mod tests {
         assert_eq!(
             apply_transformations(b"%2521", &[Transformation::UrlDecodeUni]).as_ref(),
             b"%21"
+        );
+    }
+
+    #[test]
+    fn url_decode_uni_narrows_unicode_scalars_to_the_low_byte() {
+        assert_eq!(
+            apply_transformations(
+                b"+%u1100%u11ff%uff00%uff7f%uff80%uffff%uff01%uff5e%u2021%u00e9",
+                &[Transformation::UrlDecodeUni]
+            )
+            .as_ref(),
+            b" \0\xff\0\x7f\x80\xff!~!\xe9"
+        );
+        assert_eq!(
+            apply_transformations(b"%u", &[Transformation::UrlDecodeUni]).as_ref(),
+            b"%u"
+        );
+        assert_eq!(
+            apply_transformations(b"%u12xz", &[Transformation::UrlDecodeUni]).as_ref(),
+            b"%u12xz"
         );
     }
 
@@ -2584,6 +2700,35 @@ mod unicode_map_loader_tests {
     }
 
     #[test]
+    fn configured_decode_ordinary_unmapped_scalars_use_default_fallback() {
+        let map = UnicodeMap::parse("1252\n1242:51 ff34:5a\n", 1252).unwrap();
+        let cases: &[(&[u8], &[u8], &[u8])] = &[
+            (b"%u2363", b"c", b"c"),
+            (b"%u1242+%uFF34+%u2363", b"Q Z c", b"B T c"),
+            (b"%uFF41%uFF5A%uFF42%uFF59", b"azby", b"azby"),
+            (b"%u2363%u1242%u2363", b"cQc", b"cBc"),
+            (b"%u0041%U0062", b"Ab", b"Ab"),
+            (b"Letters", b"Letters", b"Letters"),
+            (b"", b"", b""),
+            (b"%u006", b"%u006", b"%u006"),
+            (b"%u00G1", b"%u00G1", b"%u00G1"),
+        ];
+        for &(input, mapped, default) in cases {
+            assert_eq!(
+                apply_transformations_with_map(input, &[Transformation::UrlDecodeUni], &map)
+                    .as_ref(),
+                mapped,
+                "configured input {input:?}"
+            );
+            assert_eq!(
+                apply_transformations(input, &[Transformation::UrlDecodeUni]).as_ref(),
+                default,
+                "default input {input:?}"
+            );
+        }
+    }
+
+    #[test]
     fn configured_decode_distinguishes_unmapped_nul_and_punctuation() {
         let map = UnicodeMap::parse("1252\n0000:00\n00e9:2e\n", 1252).unwrap();
         let decoded = apply_transformations_with_map(
@@ -2591,7 +2736,9 @@ mod unicode_map_loader_tests {
             &[Transformation::UrlDecodeUni],
             &map,
         );
-        assert_eq!(decoded.as_ref(), b"\0.%u1234");
+        // The old literal-retention expectation conflicted with v3.0.17:
+        // missing map entries use the low byte, while mapped NUL is retained.
+        assert_eq!(decoded.as_ref(), b"\0.4");
     }
 
     #[test]

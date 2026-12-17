@@ -1,0 +1,27 @@
+ModSecurity v3.0.17 (Linux)
+uri=/DAMSON?gate=open
+delivery|952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+delivery|952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+delivery|952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+uri=/DAMSON?gate=closed
+delivery|952302|readback|n=1;path=//damson?gate=closed;capture=damson;child=0
+delivery|952303|readback|n=1;path=//damson?gate=closed;capture=damson;child=0
+uri=/damson?gate=open
+delivery|952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+delivery|952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+delivery|952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+uri=/Damson?gate=open
+delivery|952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+delivery|952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+delivery|952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+uri=/plum?gate=open
+delivery|952302|readback|n=0;path=;capture=;child=0
+delivery|952303|readback|n=0;path=;capture=;child=0
+uri=/DAMSON?gate=open
+delivery|952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+delivery|952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+delivery|952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+uri=/ORCHARD/damson?gate=open
+delivery|952301|parent|n=1;path=//orchard/damson?gate=open;capture=damson;child=1
+delivery|952302|readback|n=1;path=//orchard/damson?gate=open;capture=damson;child=1
+delivery|952303|readback|n=1;path=//orchard/damson?gate=open;capture=damson;child=1
