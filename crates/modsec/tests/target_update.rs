@@ -1,6 +1,21 @@
 use modsec::{Argument, ConfigSource, Engine, Header, Outcome, Request};
 
 #[test]
+fn empty_single_quoted_bymsg_selector_is_accepted_without_matching_missing_message() {
+    let engine = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:fruit \"@streq damson\" \"id:31900,phase:1,pass,log\"\n",
+            "SecRuleUpdateTargetByMsg '' \"ARGS_GET:added\"\n",
+        ))
+        .expect("native accepts an empty quoted ByMsg selector");
+    let mut tx = engine.transaction(Request::with_uri(b"GET", b"/fruit?fruit=damson&added=golden"));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().is_empty());
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn message_target_update_adds_one_named_resource_member_to_header_rule() {
     for (id, fruit, header, update, expected) in [
         (31901, Some("pear"), "plum", "\"RESOURCE:label\"", 1),
@@ -629,11 +644,9 @@ fn scalar_message_update_adds_literal_header_without_replacing_tx_target() {
 fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() {
     use modsec::LoadErrorKind;
 
-    let directive = "SecRuleUpdateTargetByMsg '' REQUEST_HEADERS:X-Fruit";
-    let error = Engine
-        .load(&format!("SecRuleEngine On\n{directive}\n"))
-        .expect_err("malformed message selector must be rejected");
-    assert_eq!(error.kind(), LoadErrorKind::Syntax, "{directive}");
+    Engine
+        .load("SecRuleEngine On\nSecRuleUpdateTargetByMsg '' REQUEST_HEADERS:X-Fruit\n")
+        .expect("empty quoted ByMsg selector is accepted");
 
     let single_quoted_target = Engine
         .load("SecRuleEngine On\nSecRuleUpdateTargetByMsg KiWi 'ARGS_GET:basket'\n")

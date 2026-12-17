@@ -459,9 +459,6 @@ pub fn parse_msg_target_update(source: &str) -> Result<RuleMsgTargetUpdate<'_>, 
     } else {
         operand
     };
-    if message.is_empty() {
-        return Err(ParseError { offset: ms });
-    }
     Ok(RuleMsgTargetUpdate {
         message,
         target: &source[ts..te],
