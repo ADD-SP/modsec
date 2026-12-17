@@ -1,0 +1,179 @@
+{
+  "stage": "before",
+  "passed": 43,
+  "total": 43,
+  "assertions": [
+    {
+      "assertion": "rust: seven accepted loads",
+      "passed": true
+    },
+    {
+      "assertion": "rust: 112 actual transactions",
+      "passed": true
+    },
+    {
+      "assertion": "rust: all five phase calls return Continue and body attach succeeds",
+      "passed": true
+    },
+    {
+      "assertion": "native: seven accepted loads",
+      "passed": true
+    },
+    {
+      "assertion": "native: 112 actual transactions",
+      "passed": true
+    },
+    {
+      "assertion": "native: all public phase return integers and URI/connection/attach = 1",
+      "passed": true
+    },
+    {
+      "assertion": "minimal/public-minimal: native later hits 2",
+      "passed": true
+    },
+    {
+      "assertion": "minimal/public-minimal: Rust before later hits 1",
+      "passed": true
+    },
+    {
+      "assertion": "minimal/public-minimal: single retained matching message and unchanged metadata",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/both: native later hits 3",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/both: Rust before later hits 1",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/both: single retained matching message and unchanged metadata",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/both: phase4 readback equals phase2 each engine",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/query-dupe: native later hits 2",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/query-dupe: Rust before later hits 1",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/query-dupe: single retained matching message and unchanged metadata",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/query-dupe: phase4 readback equals phase2 each engine",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/query-reverse: native later hits 2",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/query-reverse: Rust before later hits 1",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/query-reverse: single retained matching message and unchanged metadata",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/query-reverse: phase4 readback equals phase2 each engine",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/form-dupe: native later hits 2",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/form-dupe: Rust before later hits 1",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/form-dupe: single retained matching message and unchanged metadata",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/form-dupe: phase4 readback equals phase2 each engine",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/form-reverse: native later hits 2",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/form-reverse: Rust before later hits 1",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/form-reverse: single retained matching message and unchanged metadata",
+      "passed": true
+    },
+    {
+      "assertion": "ordinary/form-reverse: phase4 readback equals phase2 each engine",
+      "passed": true
+    },
+    {
+      "assertion": "changed/changed-both: native later hits 3",
+      "passed": true
+    },
+    {
+      "assertion": "changed/changed-both: Rust before later hits 1",
+      "passed": true
+    },
+    {
+      "assertion": "changed/changed-both: single retained matching message and unchanged metadata",
+      "passed": true
+    },
+    {
+      "assertion": "changed/changed-both: phase4 readback equals phase2 each engine",
+      "passed": true
+    },
+    {
+      "assertion": "changed/changed-query-dupe: native later hits 2",
+      "passed": true
+    },
+    {
+      "assertion": "changed/changed-query-dupe: Rust before later hits 1",
+      "passed": true
+    },
+    {
+      "assertion": "changed/changed-query-dupe: single retained matching message and unchanged metadata",
+      "passed": true
+    },
+    {
+      "assertion": "changed/changed-query-dupe: phase4 readback equals phase2 each engine",
+      "passed": true
+    },
+    {
+      "assertion": "changed/changed-form-dupe: native later hits 2",
+      "passed": true
+    },
+    {
+      "assertion": "changed/changed-form-dupe: Rust before later hits 1",
+      "passed": true
+    },
+    {
+      "assertion": "changed/changed-form-dupe: single retained matching message and unchanged metadata",
+      "passed": true
+    },
+    {
+      "assertion": "changed/changed-form-dupe: phase4 readback equals phase2 each engine",
+      "passed": true
+    },
+    {
+      "assertion": "no-update: all ordered measured messages agree",
+      "passed": true
+    },
+    {
+      "assertion": "absent-message: all ordered measured messages agree",
+      "passed": true
+    }
+  ]
+}
