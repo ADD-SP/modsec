@@ -187,9 +187,21 @@ fn bare_query_and_form_name_targets_keep_field_identity() {
 fn lowercase_on_bare_query_name_keeps_original_name_identity() {
     let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET_NAMES \"@streq kumquat\" \"id:209984,phase:1,pass,log,t:lowercase,msg:'name',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR};%{TX.name}',setvar:TX.name=%{MATCHED_VAR_NAME}\"\nSecRule TX:name \"@streq ARGS_GET_NAMES:Kumquat\" \"id:209985,phase:1,deny,status:403\"\n").unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?Kumquat=KUMQUAT"));
-    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Deny { status: 403, rule_id: 209985 });
-    assert_eq!(tx.readback(b"TX:name").unwrap().unwrap()[0].bytes.as_ref(), b"ARGS_GET_NAMES:Kumquat");
-    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("ARGS_GET_NAMES:Kumquat=kumquat;ARGS_GET_NAMES:Kumquat"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 209985
+        }
+    );
+    assert_eq!(
+        tx.readback(b"TX:name").unwrap().unwrap()[0].bytes.as_ref(),
+        b"ARGS_GET_NAMES:Kumquat"
+    );
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET_NAMES:Kumquat=kumquat;ARGS_GET_NAMES:Kumquat")
+    );
 }
 
 #[test]
