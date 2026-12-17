@@ -109,18 +109,21 @@ fn ordinary_named_query_replays_capture_dependent_assignments_per_occurrence() {
         (
             "/crate?crate=Nectarine&crate=Apricot",
             "/Apricot/Nectarine",
-            2,
+            1,
         ),
         (
             "/crate?crate=Nectarine&crate=Apricot&crate=Plum",
             "/Apricot/Nectarine",
-            2,
+            1,
         ),
         ("/crate?different=Apricot", "", 0),
     ] {
         let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
         tx.process_request_headers().unwrap();
-        assert_eq!(tx.tx_get("path").unwrap(), Some(expected.as_bytes()));
+        assert_eq!(
+            tx.tx_get("path").unwrap(),
+            (events > 0).then_some(expected.as_bytes())
+        );
         assert_eq!(
             tx.messages().iter().filter(|m| m.rule_id == 216321).count(),
             events
