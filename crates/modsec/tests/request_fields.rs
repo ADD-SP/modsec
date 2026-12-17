@@ -4144,11 +4144,11 @@ fn transformed_bare_args_names_retains_last_successful_field_identity() {
 
 // Keep the historically selectable request-fields target as the shared binary
 // anchor; related suites remain selectable by their module-qualified names.
-#[path = "request_header_cookie_suites/header_name_selectors.rs"]
-mod header_name_selectors;
+#[path = "request_header_cookie_suites/cookie_semantics.rs"]
+mod cookie_semantics;
 #[path = "request_header_cookie_suites/header_candidate_setvar.rs"]
 mod header_candidate_setvar;
 #[path = "request_header_cookie_suites/header_matched_names.rs"]
 mod header_matched_names;
-#[path = "request_header_cookie_suites/cookie_semantics.rs"]
-mod cookie_semantics;
+#[path = "request_header_cookie_suites/header_name_selectors.rs"]
+mod header_name_selectors;
