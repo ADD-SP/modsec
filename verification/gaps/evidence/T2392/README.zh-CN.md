@@ -17,11 +17,11 @@ SecRule RESPONSE_HEADERS:/^X-.*$/ "@rx .*" "id:894103,phase:1,pass,log,msg:'p1s3
 
 参与任务的 Designer 修复前报告记录 216 个快照（24 个规则/输入组合 × 3 次新事务 × phase 1/2/3）：171 相同、45 不同。其原生公开最小输入观测到 retained logdata `RESPONSE_HEADERS:X-Other=guava`、`TX.p1s3=guava`、`TX.p1s3n=RESPONSE_HEADERS:X-Other`；此前 Rust 行为使用 apricot。原生端在反序、改变无关标签以及相同拼写对照中也选择 guava。窄锚定、字面选择和 `@streq apricot` 情况一致；全新空输入无消息/TX。公开 #962 最小反例与独立 #923 谓词对照区分；修复前后者一致。
 
-以上为 Designer 修复前观测，不是作者独立对照。随后 Designer 在精确生产 checkpoint `3c9ff79853d712987c59b899a3fa10cb51d0e03b` 执行 Rust 修复后测量；之后仅测试/文档/证据提交改变 head。修复后标准快照216/216与相同保存的原生记录一致，先前45个宽泛选择器差异均解决；原 #923 最小控制继续18/18一致。精确公开混合标签用例的 TX 和 retained logdata 都选中相同原生物理 occurrence。反序、更改最后值、重复相同拼写、修改无关标签、锚定/字面/先前谓词、全新空输入对照保留预期结果。比较有序消息字段/tags 和 TX 存在性/字节。完整端点范围见 `after/AFTER-REPORT.md`。
+以上为 Designer 修复前观测，不是作者独立对照。原先在 `3c9ff79853d712987c59b899a3fa10cb51d0e03b` 的 AFTER 保留于 `after/`。审查后，Designer 在精确生产 checkpoint `b28c4b48d7a7fe96c8a82740b2fb8a00e36da01d` 重新执行 Rust AFTER 测量；报告及原始/规范化记录保存在 `after-final/AFTER-REPORT.md`。此端点对应当前已发布 head 的生产 checkpoint。该测量复用已保存的 native 观察和经哈希核验的共享输入；没有重复 native/BEFORE 对照。AFTER 标准快照216/216与 native 一致；原 #923 最小控制仍18/18一致。精确公开混合标签用例的 TX 和 retained logdata 均选中与 native 相同的物理 occurrence。反序、更改最后值、重复相同拼写、修改无关标签、锚定/字面/先前谓词、全新空输入对照均保留实测结果。比较有序消息字段/tags 和 TX 存在性/字节。完整端点范围见 `after-final/AFTER-REPORT.md`。
 
-修复后 source-only archive 哈希为 `22ea3c2db207b530d6bf033c3251c6727434b03d20e2ec95ace676997b1f7f40`；报告确认归档 fixture 哈希一致，但因 scratch 恢复后路径/inode 改变，明确不声称历史 inode/clone 连续性。归档保留原 BEFORE/native 原始观测；为整理证据未重复 BEFORE/native 测量。修复后原始输出、规范化记录、规则、源客户端、比较/校验代码、命令、版本和日志保存在 `after/`。两端均用安装的未修改 v3.0.17 和新编译客户端，不运行归档可执行文件。这些是参与实现者证据，不是独立审查、§6.4 安全结论或验收。
+最终 AFTER source-only archive 哈希为 `22ea3c2db207b530d6bf033c3251c6727434b03d20e2ec95ace676997b1f7f40`；报告确认归档 fixture 哈希一致，但因 scratch 恢复后路径/inode 改变，明确不声称历史 inode/clone 连续性。归档保留原 BEFORE/native 原始观测；最终 AFTER 没有重复 BEFORE/native 测量。最终 AFTER 原始输出、规范化记录、规则、源客户端、比较/校验代码、命令、版本和日志保存在 `after-final/`。两端均用安装的未修改 v3.0.17 和新编译客户端，不运行归档可执行文件。这些是参与实现者证据，不是独立审查、§6.4 安全结论或验收。
 
-**重要端点限定：** 此修复后运行对应 `3c9ff79853d712987c59b899a3fa10cb51d0e03b`。后续源码审阅发现还需修正第二条 leaf-level TX replay 路径，并已在 `fa73ed6e8e1a42a02d059a9c13c23ae36cc01e7d` 修复，当前任务 checkpoint 为 `b28c4b48d7a7fe96c8a82740b2fb8a00e36da01d`。因此存档 `after/` 对第一条 TX/logdata 路径有价值，但**不是最终 head 的 AFTER 证据**；已要求 Designer 在精确 `b28c4b48d7a7fe96c8a82740b2fb8a00e36da01d` 上仅重新运行 Rust AFTER，对照复用已保存 native 观察。该补充完成前不得宣称旧 AFTER 覆盖最终生产 checkpoint。
+较早的 `after/` 端点仅作溯源保留，已由 `after-final/` 取代；后者报告核验端点为 `b28c4b48d7a7fe96c8a82740b2fb8a00e36da01d`。最终 AFTER 只重跑 Rust，并与记录中的同版本 native 输出及完全相同输入比较。合并证据时仍明确区分 BEFORE/native 与 AFTER 源端点，不声称历史 inode 连续性。
 
 ## 复现
 
@@ -33,7 +33,7 @@ SecRule RESPONSE_HEADERS:/^X-.*$/ "@rx .*" "id:894103,phase:1,pass,log,msg:'p1s3
 
 Designer 对 `[0,2,1]` 及 index-1 完整名称/值配对的有限源码解释见 [`MECHANISM.md`](MECHANISM.md)；它明确属于源码推导，不是跨平台 unordered-map 顺序保证，也不能替代实测对照。
 
-发布 head §6.4 需覆盖的调用可达对象清单：`evaluate::native_ordered_matches` / `native_order_indices`（安全内部函数）→ `variables::collection_indices`（安全 wrapper）→ `header_bridge::ffi::header_indices` → 现有 `unsafe extern "C" modsec_header_indices` 声明及调用块 → 现有 C++ `modsec_header_indices` 实现。header-index FFI contract 及实现均未改变，但间接可达性仍需审查。未新增 unsafe 代码或依赖。合并前须在已发布精确 head 上附独立安全证据。
+发布 head §6.4 可达对象清单（独立报告已覆盖）：`evaluate::native_ordered_matches` / `native_order_indices`（安全内部函数）→ `variables::collection_indices`（安全 wrapper）→ `header_bridge::ffi::header_indices`（`crates/modsec/src/header_bridge.rs` 的 typed generated CXX bridge declaration/adaptation）→ generated CXX glue 与现有 C++ helper。当前源码不是历史 `unsafe extern "C" modsec_header_indices` 声明；实际 typed contract 为 `header_indices(bytes: &[u8], offsets: &[usize], indices: Vec<usize>) -> HeaderOrder`。安全消费者 `variables::{header_indices,headers,header_names}` 也间接受影响。bridge 和 foreign contract 未变，但可达性受影响。没有新增 unsafe 代码或依赖。精确发布 head 的独立逐对象报告见讨论项 `7807849136`。
 
 作者当前记录的命令和结果（revision `032ce3ab83de69178ffec34584120fe6fccd62cb`、锁定依赖、继承 Cargo 设置）：
 
