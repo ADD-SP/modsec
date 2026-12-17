@@ -9,7 +9,10 @@ fn empty_single_quoted_bymsg_selector_is_accepted_without_matching_missing_messa
             "SecRuleUpdateTargetByMsg '' \"ARGS_GET:added\"\n",
         ))
         .expect("native accepts an empty quoted ByMsg selector");
-    let mut tx = engine.transaction(Request::with_uri(b"GET", b"/fruit?fruit=damson&added=golden"));
+    let mut tx = engine.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?fruit=damson&added=golden",
+    ));
     tx.process_request_headers().unwrap();
     assert!(tx.messages().is_empty());
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
