@@ -2128,7 +2128,9 @@ pub(super) fn request_headers(
                     } else if selector.split_once(':').is_some_and(|(family, name)| {
                         (family.eq_ignore_ascii_case("ARGS_GET")
                             || family.eq_ignore_ascii_case("ARGS_POST")
-                            || family.eq_ignore_ascii_case("ARGS_GET_NAMES"))
+                            || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                            || family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                            || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
                             && name.starts_with('/')
                             && name.ends_with('/')
                     }) {
@@ -2283,7 +2285,9 @@ pub(super) fn request_headers(
                         .and_then(|(family, name)| {
                             ((family.eq_ignore_ascii_case("ARGS_GET")
                                 || family.eq_ignore_ascii_case("ARGS_POST")
-                                || family.eq_ignore_ascii_case("ARGS_GET_NAMES"))
+                                || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                || family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
                                 && name.starts_with('/')
                                 && name.ends_with('/'))
                             .then(|| {

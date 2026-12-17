@@ -1,0 +1,77 @@
+LOAD OK
+CASE positive
+CONNECTION Continue
+PHASE 1 Continue
+MSG 893000 control | /fruit-conformance|GET
+MSG 893001 count-1 | REQUEST_HEADERS:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS:/^X-Fruit-((Lychee))$/|0
+MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=3|REQUEST_HEADERS:x-fruit-lychee|3
+MSG 893003 count-3 | REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/|0
+MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=3|REQUEST_HEADERS_NAMES:x-fruit-lychee|3
+MSG 893005 count-5 | REQUEST_HEADERS:/^X-Fruit-Missing$/=0|REQUEST_HEADERS:/^X-Fruit-Missing$/|0
+MSG 893006 count-6 | REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/|0
+MSG 893010 selected-value | REQUEST_HEADERS:X-Fruit-Lychee=rambutan
+MSG 893011 selected-name | REQUEST_HEADERS_NAMES:X-Fruit-Lychee=x-fruit-lychee
+CASE reverse
+CONNECTION Continue
+PHASE 1 Continue
+MSG 893000 control | /fruit-conformance|GET
+MSG 893001 count-1 | REQUEST_HEADERS:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS:/^X-Fruit-((Lychee))$/|0
+MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=3|REQUEST_HEADERS:x-fruit-lychee|3
+MSG 893003 count-3 | REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/|0
+MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=3|REQUEST_HEADERS_NAMES:x-fruit-lychee|3
+MSG 893005 count-5 | REQUEST_HEADERS:/^X-Fruit-Missing$/=0|REQUEST_HEADERS:/^X-Fruit-Missing$/|0
+MSG 893006 count-6 | REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/|0
+MSG 893010 selected-value | REQUEST_HEADERS:X-Fruit-Lychee=lychee
+MSG 893011 selected-name | REQUEST_HEADERS_NAMES:X-Fruit-Lychee=x-fruit-lychee
+CASE negative-value
+CONNECTION Continue
+PHASE 1 Continue
+MSG 893000 control | /fruit-conformance|GET
+MSG 893001 count-1 | REQUEST_HEADERS:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS:/^X-Fruit-((Lychee))$/|0
+MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=1|REQUEST_HEADERS:x-fruit-lychee|1
+MSG 893003 count-3 | REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/|0
+MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=1|REQUEST_HEADERS_NAMES:x-fruit-lychee|1
+MSG 893005 count-5 | REQUEST_HEADERS:/^X-Fruit-Missing$/=0|REQUEST_HEADERS:/^X-Fruit-Missing$/|0
+MSG 893006 count-6 | REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/|0
+MSG 893011 selected-name | REQUEST_HEADERS_NAMES:X-Fruit-Lychee=x-fruit-lychee
+CASE value-is-not-name
+CONNECTION Continue
+PHASE 1 Continue
+MSG 893000 control | /fruit-conformance|GET
+MSG 893001 count-1 | REQUEST_HEADERS:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS:/^X-Fruit-((Lychee))$/|0
+MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=0|REQUEST_HEADERS:x-fruit-lychee|0
+MSG 893003 count-3 | REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/|0
+MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=0|REQUEST_HEADERS_NAMES:x-fruit-lychee|0
+MSG 893005 count-5 | REQUEST_HEADERS:/^X-Fruit-Missing$/=0|REQUEST_HEADERS:/^X-Fruit-Missing$/|0
+MSG 893006 count-6 | REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/|0
+CASE empty-value
+CONNECTION Continue
+PHASE 1 Continue
+MSG 893000 control | /fruit-conformance|GET
+MSG 893001 count-1 | REQUEST_HEADERS:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS:/^X-Fruit-((Lychee))$/|0
+MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=1|REQUEST_HEADERS:x-fruit-lychee|1
+MSG 893003 count-3 | REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/|0
+MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=1|REQUEST_HEADERS_NAMES:x-fruit-lychee|1
+MSG 893005 count-5 | REQUEST_HEADERS:/^X-Fruit-Missing$/=0|REQUEST_HEADERS:/^X-Fruit-Missing$/|0
+MSG 893006 count-6 | REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/|0
+MSG 893011 selected-name | REQUEST_HEADERS_NAMES:X-Fruit-Lychee=x-fruit-lychee
+CASE absent
+CONNECTION Continue
+PHASE 1 Continue
+MSG 893000 control | /fruit-conformance|GET
+MSG 893001 count-1 | REQUEST_HEADERS:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS:/^X-Fruit-((Lychee))$/|0
+MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=0|REQUEST_HEADERS:x-fruit-lychee|0
+MSG 893003 count-3 | REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/|0
+MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=0|REQUEST_HEADERS_NAMES:x-fruit-lychee|0
+MSG 893005 count-5 | REQUEST_HEADERS:/^X-Fruit-Missing$/=0|REQUEST_HEADERS:/^X-Fruit-Missing$/|0
+MSG 893006 count-6 | REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/|0
+CASE fresh
+CONNECTION Continue
+PHASE 1 Continue
+MSG 893000 control | /fruit-conformance|GET
+MSG 893001 count-1 | REQUEST_HEADERS:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS:/^X-Fruit-((Lychee))$/|0
+MSG 893002 count-2 | REQUEST_HEADERS:x-fruit-lychee=0|REQUEST_HEADERS:x-fruit-lychee|0
+MSG 893003 count-3 | REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-((Lychee))$/|0
+MSG 893004 count-4 | REQUEST_HEADERS_NAMES:x-fruit-lychee=0|REQUEST_HEADERS_NAMES:x-fruit-lychee|0
+MSG 893005 count-5 | REQUEST_HEADERS:/^X-Fruit-Missing$/=0|REQUEST_HEADERS:/^X-Fruit-Missing$/|0
+MSG 893006 count-6 | REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/=0|REQUEST_HEADERS_NAMES:/^X-Fruit-Missing$/|0

@@ -1,0 +1,4 @@
+/tmp/t2378-pairs/public/rules.conf inode=7255806
+/tmp/t2378-pairs/public/inputs.tsv inode=7255807
+/tmp/t2378-pairs/altered/rules.conf inode=7208965
+/tmp/t2378-pairs/altered/inputs.tsv inode=7208966
