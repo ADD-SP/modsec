@@ -656,7 +656,7 @@ impl TransactionState {
             rest = &after[end + 1..];
         }
         staged.extend_from_slice(rest);
-self.expand_bytes_with_context_inner_and_plural_fallback(
+        self.expand_bytes_with_context_inner_and_plural_fallback(
             &staged,
             (matched, logdata_match),
             request_method,
@@ -823,6 +823,7 @@ self.expand_bytes_with_context_inner_and_plural_fallback(
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn expand_bytes_with_context_inner_and_plural_fallback(
         &self,
         input: &[u8],

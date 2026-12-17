@@ -4214,7 +4214,7 @@ pub(super) fn request_headers(
                             };
                             state.expand_logdata_for_rule(
                                 chunk,
-logdata_match
+                                logdata_match
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 retained_metadata_match
                                     .as_ref()
