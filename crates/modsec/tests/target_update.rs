@@ -174,6 +174,27 @@ fn message_target_update_accepts_plain_message_operand_and_is_effective() {
 }
 
 #[test]
+fn message_target_update_accepts_ascii_case_keyword_and_bare_named_target() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateTargetByMsg KiWi ARGS_GET:basket\n",
+            "SecRule ARGS_GET:seed \"@streq pear\" \"id:31996,phase:1,pass,log,msg:'KiWi'\"\n",
+            "SecRule ARGS_GET:basket \"@streq pear\" \"id:31997,phase:1,pass,log,msg:'basket hit',setvar:TX.readback=%{MATCHED_VAR}\"\n",
+            "SecRule TX:readback \"@streq pear\" \"id:31998,phase:1,pass,log,msg:'later readback'\"\n",
+        ))
+        .expect("ASCII-insensitive directive keyword and bare target load");
+    let args = [
+        Argument { name: b"seed", value: b"pear" },
+        Argument { name: b"basket", value: b"pear" },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx.messages().iter().map(|message| message.rule_id).collect();
+    assert_eq!(ids, [31996, 31997, 31998]);
+}
+
+#[test]
 fn message_pattern_addition_coexists_with_id_target_update() {
     let rules = Engine
         .load(concat!(
