@@ -101,3 +101,14 @@ PR-specific delta after removal of CXX. Existing unrelated FFI is not claimed
 tested, cleared or changed. Driver and independent reviewers must reassess this
 inventory on the full published head; ordinary QA cannot substitute for any
 applicable dedicated Safety report.
+
+The additional grouped `argument_substring::substring_origin_delivery_composes_with_mixed_query_method_effects`
+control permanently addresses the integrated #7816349809 match-metadata overlap.
+It composes singleton Contains/origin delivery with multi-key/method replay in
+three transactions (swapped occurrences and empty/missing inputs), checks exact
+retained and callback references/transaction association, and ensures no origin
+reason leaks to mixed or later messages. It checks typed count/path/capture,
+last-success metadata and phase-2 reads. Targeted locked execution passed one
+selected test. An initial test-only offset expectation used a three-byte GET
+prefix; corrected references account for the actual four-byte method pear.
+This is Rust functional QA, not a new native comparison or Safety evidence.

@@ -64,3 +64,11 @@ fields 无 unsafe 对象。正则仍经既有 pcre2 安全接口，重放不增�
 或改变所有权契约。删除 CXX 后，作者未识别 PR 特有增量间接影响的项目 unsafe
 对象；不宣称测试、放行或修改其他 FFI。Driver 与独立审查者须对完整发布头
 复核清单，普通 QA 不能替代任何适用专职 Safety 证据。
+
+新增共享 `argument_substring::substring_origin_delivery_composes_with_mixed_query_method_effects`
+永久覆盖 #7816349809 的集成元数据交互：三个事务组合单选择器 Contains/来源
+投递与多键/方法重放，包含交换重复项及空/缺失输入，断言保留和回调来源偏移、
+事务关联、混合/后续消息不泄漏来源原因，以及类型化次数/路径/捕获和阶段 2
+回读。定向锁定执行一个测试通过。最初测试预期误用了三字节 GET 前缀，已按
+实际四字节 pear 方法修正偏移；不是生产修复。本项仅 Rust 功能 QA，不是新增
+原版对照或 Safety 证据。
