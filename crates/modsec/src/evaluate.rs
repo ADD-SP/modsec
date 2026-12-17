@@ -322,15 +322,21 @@ fn slash_query_name_plural_metadata_match(
     request: &Request<'_>,
 ) -> Option<(Vec<u8>, Vec<u8>)> {
     request.query_arguments()?.iter().find_map(|argument| {
-        matched_values.iter().find(|(_, name)| {
-            name.split(|byte| *byte == b':').nth(1)
-                .is_some_and(|key| key.eq_ignore_ascii_case(argument.name))
-        }).cloned()
+        matched_values
+            .iter()
+            .find(|(_, name)| {
+                name.split(|byte| *byte == b':')
+                    .nth(1)
+                    .is_some_and(|key| key.eq_ignore_ascii_case(argument.name))
+            })
+            .cloned()
     })
 }
 
 fn is_slash_query_name_selector(rule: &Rule) -> bool {
-    !rule.chain && !rule.multi_match && matches!(&rule.condition,
+    !rule.chain
+        && !rule.multi_match
+        && matches!(&rule.condition,
         RuleCondition::RequestVariables { selectors, .. }
             if selectors.len() == 1 && selectors[0].split_once(':').is_some_and(|(family, key)|
                 family.eq_ignore_ascii_case("ARGS_GET_NAMES") && key.starts_with('/') && key.ends_with('/')))
@@ -1460,7 +1466,7 @@ pub(super) fn request_headers(
                                         // ordinary unkeyed REQUEST_HEADERS selector gets its
                                         // field name from the real request candidate; other
                                         // built-in families retain their existing projection.
-                                    let mut matched_name = match value.key {
+                                        let mut matched_name = match value.key {
                                             Some(_)
                                                 if selector.get(..9).is_some_and(|family| {
                                                     family.eq_ignore_ascii_case("RESOURCE:")
