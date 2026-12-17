@@ -63,5 +63,12 @@ native 原始 stderr 保留合成随机事务 ID；不声称错误日志文字�
 `bb93cd01d9596675a1622a947f1cffac68c2848f`，定向测试、完整 `modsec` lib 测试（280）
 和 `resource_binding_action`（22）均通过。锁定依赖下包构建 `-D warnings` 与全部目标
 Clippy 通过；nightly fmt 首次只报告该测试排版，修复后复查通过。已请求针对清除交互的
-native AFTER 配对证据，目前等待中；尚不声称该交互的行为一致。未影响 unsafe/FFI 或
+native AFTER 配对证据保存在 `evidence/clear-empty-key-after/`。在精确产品检查点
+`bb93cd01d9596675a1622a947f1cffac68c2848f`，重新构建的 Rust 与未修改的已安装
+v3.0.17 源码客户端对全部 70 个事务使用相同夹具和输入。参与设计者报告有序消息数组
+70/70、阶段成功对 70/70；缺失、空值及重复请求头中最后值为空的清除均删除成员，命名
+pear、prefix、literal 和 TX 控制仍一致。9830a400 上 BEFORE 为消息 58/70、阶段 64/70。
+由于跨轮次临时文件系统不可用，输入字节从仅源码 BEFORE 证据恢复并用全部七个哈希核验；
+不声称跨轮物理文件身份相同。每次配对运行中两端读取同一物理文件。这是参与作者证据，
+不是独立验证；范围仅限有限合成 pass/log，不作广泛兼容声明。未影响 unsafe/FFI 或
 §6.4 对象。

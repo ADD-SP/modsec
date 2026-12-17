@@ -118,6 +118,17 @@ the public host bind API remains strict. Permanent regression
 `modsec` lib tests (280), and `resource_binding_action` (22) passed. Locked
 `-D warnings` package build and package all-target Clippy passed; nightly fmt
 initially found only formatting in this test, which was fixed and the check
-rerun. Matched native AFTER evidence for the clear-specific interaction is
-requested and pending; no parity claim for that interaction is made yet. No
-unsafe/FFI or §6.4 objects are affected.
+rerun. Matched native AFTER evidence is recorded under
+`evidence/clear-empty-key-after/`. At exact production checkpoint
+`bb93cd01d9596675a1622a947f1cffac68c2848f`, rebuilt Rust and unmodified
+installed v3.0.17 source clients consumed the same fixtures and inputs for all
+70 transactions. Participating designer reports 70/70 ordered message arrays
+and 70/70 successful phase pairs; absent, empty and repeated-empty-last clears
+remove the member, while named pear, prefix, literal and TX controls continue
+to agree. BEFORE on `9830a400` was 58/70 message and 64/70 phase pairs. Because
+the original temporary filesystem was unavailable across turns, exact bytes
+were restored from the source-only BEFORE artifact and checked against all
+seven hashes; cross-turn physical identity is not claimed. Within each paired
+run both clients used the same physical files. This is participating author
+evidence, not independent verification. Scope is finite synthetic pass/log
+cases; no broad compatibility claim. No unsafe/FFI or §6.4 objects are affected.
