@@ -24,11 +24,16 @@ fn physical_continuation_before_actions_preserves_terminal_tag_and_controls() {
             }
         }
     }
-    let incomplete = "SecRuleEngine On\nSecRule REQUEST_METHOD \\{ending} \"id:234303,phase:1,pass,log,tag:'pear\"\nSecRule";
-    assert_eq!(
-        engine.load(incomplete).unwrap_err().kind(),
-        LoadErrorKind::Syntax
-    );
+    for ending in ["\n", "\r\n"] {
+        let incomplete = format!(
+            "SecRuleEngine On{ending}SecRule REQUEST_METHOD \\{ending} \"id:234303,phase:1,pass,log,tag:'pear{ending}SecRule"
+        );
+        assert_eq!(
+            engine.load(&incomplete).unwrap_err().kind(),
+            LoadErrorKind::Syntax,
+            "{incomplete:?}"
+        );
+    }
 }
 
 #[test]
