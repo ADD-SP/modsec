@@ -11,6 +11,22 @@ from adapt import extract, main, stage, CaseFailures
 
 
 class ExtractTests(unittest.TestCase):
+    def test_header_pair_order_and_duplicates_survive_adapter_projection(self):
+        # JSON object members cannot represent repeated header names; the
+        # regression schema's ordered pair list can. Exercise only inert labels.
+        headers = [["Fruit", "apple"], ["fRuIt", "pear"], ["Other", "plum"]]
+        fixture = [{"rules": ["SecRuleEngine On"],
+                    "request": {"method": "GET", "headers": headers},
+                    "expected": {"http_code": 200}}]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "synthetic.json"
+            path.write_text(json.dumps(fixture), encoding="utf-8")
+            record = extract(path)[0]
+            projected = json.loads(json.dumps(record["input"]["request"]))
+        self.assertEqual(projected["headers"], headers)
+        self.assertEqual([h[0] for h in projected["headers"]],
+                         ["Fruit", "fRuIt", "Other"])
+
     def test_preserves_fixture_input_and_assertion_and_marks_unrun(self):
         fixture = [{"rules": ["SecRuleEngine On"], "request": {"method": "GET"},
                     "expected": {"http_code": 200, "log": {"no_expect_ids": [44]}}}]
