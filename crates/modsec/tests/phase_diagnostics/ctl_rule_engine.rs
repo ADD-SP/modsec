@@ -1,6 +1,6 @@
 use modsec::{Engine, Outcome, Request};
 
-const SOURCE: &str = include_str!("../../../verification/gaps/T1077-native-startup-fruit.conf");
+const SOURCE: &str = include_str!("../../../../verification/gaps/T1077-native-startup-fruit.conf");
 
 #[test]
 fn phase_one_ctl_applies_to_later_actions_and_phase_invocations() {

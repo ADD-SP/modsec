@@ -9,7 +9,8 @@ use std::{
 #[test]
 fn level_four_records_actual_phase_three_and_four_evaluator_results() {
     let directory = std::env::temp_dir().join(format!(
-        "modsec-debug-response-{}",
+        "modsec-debug-response-{}-{}",
+        std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
