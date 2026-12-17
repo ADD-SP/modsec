@@ -1,0 +1,3 @@
+Input bytes and physical files identical BEFORE/AFTER; public native stdout byte-identical.
+Cargo.lock unchanged between endpoints.
+No production src delta from measured production checkpoint to supplied test-only bundle head 4a00bc06e257ca9eaf64766e4a929343b85a2474.

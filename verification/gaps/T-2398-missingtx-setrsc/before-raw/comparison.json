@@ -1,0 +1,572 @@
+{
+  "missingtx-reduced": {
+    "equal": false,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 13,
+    "rust_messages": 0,
+    "native_phases": 35,
+    "rust_phases": 7,
+    "rust_errors": [
+      [
+        "PHASE",
+        "missingtx-reduced",
+        "get0",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "missingtx-reduced",
+        "post1",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "missingtx-reduced",
+        "get2",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "missingtx-reduced",
+        "put3",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "missingtx-reduced",
+        "get4",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "missingtx-reduced",
+        "head5",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "missingtx-reduced",
+        "post6",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ]
+    ]
+  },
+  "missing": {
+    "equal": false,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 52,
+    "rust_messages": 7,
+    "native_phases": 35,
+    "rust_phases": 7,
+    "rust_errors": [
+      [
+        "PHASE",
+        "missing",
+        "get0",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "missing",
+        "post1",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "missing",
+        "get2",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "missing",
+        "put3",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "missing",
+        "get4",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "missing",
+        "head5",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "missing",
+        "post6",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ]
+    ]
+  },
+  "computedempty": {
+    "equal": false,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 52,
+    "rust_messages": 7,
+    "native_phases": 35,
+    "rust_phases": 7,
+    "rust_errors": [
+      [
+        "PHASE",
+        "computedempty",
+        "get0",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "computedempty",
+        "post1",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "computedempty",
+        "get2",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "computedempty",
+        "put3",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "computedempty",
+        "get4",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "computedempty",
+        "head5",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "computedempty",
+        "post6",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ]
+    ]
+  },
+  "unbound": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 52,
+    "rust_messages": 52,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "named": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 52,
+    "rust_messages": 52,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "altered": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 52,
+    "rust_messages": 52,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "initcol": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 52,
+    "rust_messages": 52,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "bound-before": {
+    "equal": false,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 59,
+    "rust_messages": 14,
+    "native_phases": 35,
+    "rust_phases": 7,
+    "rust_errors": [
+      [
+        "PHASE",
+        "bound-before",
+        "get0",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-before",
+        "post1",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-before",
+        "get2",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-before",
+        "put3",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-before",
+        "get4",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-before",
+        "head5",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-before",
+        "post6",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ]
+    ]
+  },
+  "bound-after-only": {
+    "equal": false,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 35,
+    "rust_messages": 14,
+    "native_phases": 35,
+    "rust_phases": 7,
+    "rust_errors": [
+      [
+        "PHASE",
+        "bound-after-only",
+        "get0",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-after-only",
+        "post1",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-after-only",
+        "get2",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-after-only",
+        "put3",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-after-only",
+        "get4",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-after-only",
+        "head5",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-after-only",
+        "post6",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ]
+    ]
+  },
+  "empty-reselect": {
+    "equal": false,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 66,
+    "rust_messages": 7,
+    "native_phases": 35,
+    "rust_phases": 7,
+    "rust_errors": [
+      [
+        "PHASE",
+        "empty-reselect",
+        "get0",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "empty-reselect",
+        "post1",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "empty-reselect",
+        "get2",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "empty-reselect",
+        "put3",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "empty-reselect",
+        "get4",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "empty-reselect",
+        "head5",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "empty-reselect",
+        "post6",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ]
+    ]
+  },
+  "bound-after": {
+    "equal": false,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 59,
+    "rust_messages": 14,
+    "native_phases": 35,
+    "rust_phases": 7,
+    "rust_errors": [
+      [
+        "PHASE",
+        "bound-after",
+        "get0",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-after",
+        "post1",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-after",
+        "get2",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-after",
+        "put3",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-after",
+        "get4",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-after",
+        "head5",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-after",
+        "post6",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ]
+    ]
+  },
+  "bound-computed": {
+    "equal": false,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 59,
+    "rust_messages": 14,
+    "native_phases": 35,
+    "rust_phases": 7,
+    "rust_errors": [
+      [
+        "PHASE",
+        "bound-computed",
+        "get0",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-computed",
+        "post1",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-computed",
+        "get2",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-computed",
+        "put3",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-computed",
+        "get4",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-computed",
+        "head5",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ],
+      [
+        "PHASE",
+        "bound-computed",
+        "post6",
+        "1",
+        "Err(State(InvalidCollectionKey))"
+      ]
+    ]
+  },
+  "named-reselect": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 59,
+    "rust_messages": 59,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "literal-empty": {
+    "equal": false,
+    "native_load": "accepted",
+    "rust_load": "rejected",
+    "native_messages": 0,
+    "rust_messages": 0,
+    "native_phases": 35,
+    "rust_phases": 0,
+    "rust_errors": []
+  },
+  "quoted-empty": {
+    "equal": true,
+    "native_load": "rejected",
+    "rust_load": "rejected",
+    "native_messages": 0,
+    "rust_messages": 0,
+    "native_phases": 0,
+    "rust_phases": 0,
+    "rust_errors": []
+  },
+  "no-argument": {
+    "equal": true,
+    "native_load": "rejected",
+    "rust_load": "rejected",
+    "native_messages": 0,
+    "rust_messages": 0,
+    "native_phases": 0,
+    "rust_phases": 0,
+    "rust_errors": []
+  },
+  "public-case-reduced": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 13,
+    "rust_messages": 13,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  }
+}
