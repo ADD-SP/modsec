@@ -168,8 +168,16 @@ fn native_serial_escapes_lf_only_in_selected_response_body_text() {
         .unwrap()
         .unwrap();
 
-    assert!(record.windows(27).any(|part| part == b"guava\\x0d\\x0aquince\\x0dplum"));
-    assert!(!record.windows(17).any(|part| part == b"guava\r\nquince\rplum"));
+    assert!(
+        record
+            .windows(27)
+            .any(|part| part == b"guava\\x0d\\x0aquince\\x0dplum")
+    );
+    assert!(
+        !record
+            .windows(17)
+            .any(|part| part == b"guava\r\nquince\rplum")
+    );
 }
 
 #[test]
