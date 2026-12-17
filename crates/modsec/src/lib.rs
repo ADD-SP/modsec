@@ -793,6 +793,9 @@ pub enum DebugObservationLevel {
 ///
 /// Text contains engine-generated metadata, not request bytes or expanded rule messages.
 /// This is a bounded stream, not every native debug diagnostic or native wording.
+/// Ordinary configured-removal and evaluation records are delivered during evaluation,
+/// in rule order relative to actual log delivery, not replayed after the phase.
+/// Retention summaries remain phase-end diagnostics, not additional log deliveries.
 #[derive(Debug, Clone, Copy)]
 pub struct DebugObservation<'a> {
     /// Opaque process-local transaction correlation token.
