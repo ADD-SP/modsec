@@ -21,6 +21,8 @@ SecRule RESPONSE_HEADERS:/^X-.*$/ "@rx .*" "id:894103,phase:1,pass,log,msg:'p1s3
 
 修复后 source-only archive 哈希为 `22ea3c2db207b530d6bf033c3251c6727434b03d20e2ec95ace676997b1f7f40`；报告确认归档 fixture 哈希一致，但因 scratch 恢复后路径/inode 改变，明确不声称历史 inode/clone 连续性。归档保留原 BEFORE/native 原始观测；为整理证据未重复 BEFORE/native 测量。修复后原始输出、规范化记录、规则、源客户端、比较/校验代码、命令、版本和日志保存在 `after/`。两端均用安装的未修改 v3.0.17 和新编译客户端，不运行归档可执行文件。这些是参与实现者证据，不是独立审查、§6.4 安全结论或验收。
 
+**重要端点限定：** 此修复后运行对应 `3c9ff79853d712987c59b899a3fa10cb51d0e03b`。后续源码审阅发现还需修正第二条 leaf-level TX replay 路径，并已在 `fa73ed6e8e1a42a02d059a9c13c23ae36cc01e7d` 修复，当前任务 checkpoint 为 `b28c4b48d7a7fe96c8a82740b2fb8a00e36da01d`。因此存档 `after/` 对第一条 TX/logdata 路径有价值，但**不是最终 head 的 AFTER 证据**；已要求 Designer 在精确 `b28c4b48d7a7fe96c8a82740b2fb8a00e36da01d` 上仅重新运行 Rust AFTER，对照复用已保存 native 观察。该补充完成前不得宣称旧 AFTER 覆盖最终生产 checkpoint。
+
 ## 复现
 
 在一次性产品源码检出上运行；脚本仅向该一次性检出复制临时 example consumer。它复用仓库中的规则/输入文件，编译 Rust 源码及新的 C++ 客户端，输出带端点标识的原始及规范化结果。使用 `before/reproduce.sh`、`after/reproduce-after.sh` 及各自报告中的端点精确命令。修复前比较明确检查原差异；修复后比较检查完整有序记录相同。此复现不运行安全测试套件或场景。
@@ -28,6 +30,8 @@ SecRule RESPONSE_HEADERS:/^X-.*$/ "@rx .*" "id:894103,phase:1,pass,log,msg:'p1s3
 ## 实现及验证范围
 
 产品变更在 `crates/modsec/src/evaluate.rs`。实现通过现有安全 collection-index wrapper 获得原生顺序，再重排索引，并将头字段名和值保持为配对。不会改变请求处理、计数、method、chain/multiMatch、传输、FFI 声明、native bridge 或 foreign contract。现有分组集成二进制 `early_response_headers` 增加精确 894103 断言、顺序/无关标签用例、锚定及字面控制、空值区别，并保留原谓词回归。
+
+Designer 对 `[0,2,1]` 及 index-1 完整名称/值配对的有限源码解释见 [`MECHANISM.md`](MECHANISM.md)；它明确属于源码推导，不是跨平台 unordered-map 顺序保证，也不能替代实测对照。
 
 发布 head §6.4 需覆盖的调用可达对象清单：`evaluate::native_ordered_matches` / `native_order_indices`（安全内部函数）→ `variables::collection_indices`（安全 wrapper）→ `header_bridge::ffi::header_indices` → 现有 `unsafe extern "C" modsec_header_indices` 声明及调用块 → 现有 C++ `modsec_header_indices` 实现。header-index FFI contract 及实现均未改变，但间接可达性仍需审查。未新增 unsafe 代码或依赖。合并前须在已发布精确 head 上附独立安全证据。
 
