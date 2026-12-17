@@ -1,0 +1,24 @@
+   Compiling modsec v0.1.0 (/tmp/T2165-trial/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.83s
+     Running tests/replay_design_trial.rs (/workspace/target/debug/build/modsec/54a9a12e6e2777f1/out/replay_design_trial-54a9a12e6e2777f1)
+
+running 1 test
+test ordinary_named_query_replays_capture_dependent_assignments_per_occurrence ... FAILED
+
+failures:
+
+---- ordinary_named_query_replays_capture_dependent_assignments_per_occurrence stdout ----
+
+thread 'ordinary_named_query_replays_capture_dependent_assignments_per_occurrence' (4940) panicked at crates/modsec/tests/replay_design_trial.rs:124:9:
+assertion `left == right` failed
+  left: 1
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    ordinary_named_query_replays_capture_dependent_assignments_per_occurrence
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --test replay_design_trial`

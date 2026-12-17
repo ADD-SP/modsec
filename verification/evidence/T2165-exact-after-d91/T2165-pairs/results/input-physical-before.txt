@@ -1,0 +1,7 @@
+/tmp/T2165-pairs/inputs/multimatch.conf 12102463 1070
+/tmp/T2165-pairs/inputs/public.conf 12102460 288
+/tmp/T2165-pairs/inputs/basket.uris 12102466 549
+/tmp/T2165-pairs/inputs/nocapture.conf 12102464 1051
+/tmp/T2165-pairs/inputs/ordinary.conf 12102461 1059
+/tmp/T2165-pairs/inputs/crate.uris 12102465 570
+/tmp/T2165-pairs/inputs/altered.conf 12102462 1056

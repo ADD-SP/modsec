@@ -1,0 +1,5 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+Linux x86_64
+RUSTC_WRAPPER= RUSTFLAGS=-D warnings CARGO_TARGET_DIR=/workspace/target
+d91aa1cf63118d21e2bb1fc0f47aa3eec82d2638
