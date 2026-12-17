@@ -1,5 +1,6 @@
 """Paired synthetic-only transformation report; does not read any inventory."""
 import hashlib
+import base64
 import json
 import subprocess
 import tempfile
@@ -9,7 +10,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "unit-replay"))
 from test_native_transform_kat import runner
-from replay_transformations import replay_bound_entry, run_adapter
+from replay_transformations import replay_bound_entry, run_adapter, parse_adapter_output as runner_parse
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = (("lowercase", b"ApPlE", b"apple"), ("none", b"PeAr", b"PeAr"),
@@ -20,7 +21,8 @@ CASES = (("lowercase", b"ApPlE", b"apple"), ("none", b"PeAr", b"PeAr"),
          ("trimLeft", b" pear", b"pear"),
          ("trimRight", b"pear ", b"pear"),
          ("trimLeft", b"", b""), ("trimRight", b"", b""),
-         ("trimLeft", b"pear", b"pear"), ("trimRight", b"pear", b"pear"))
+         ("trimLeft", b"pear", b"pear"), ("trimRight", b"pear", b"pear"),
+         ("lowercase", b"ApPlE", b"apple"))
 
 
 def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
@@ -70,11 +72,21 @@ def paired_report(native_invoke=None, rust_invoke=run_adapter, expected=None):
                             and native.get("ordinal") == i and native.get("case", {}).get("name") == name
                             and native.get("case", {}).get("input") == value.decode("ascii")
                             and native.get("effective_input_hex") == value.hex() and native.get("actual") is not None)
+            raw_stdout = rust.get("adapter_stdout_base64")
+            try:
+                raw_stdout = base64.b64decode(raw_stdout, validate=True) if isinstance(raw_stdout, str) else None
+            except (ValueError, TypeError):
+                raw_stdout = None
+            # The actual value must be decoded from the measured wire record;
+            # a detached ledger hex field or assertion is not a measurement.
+            wire_actual, wire_error = runner_parse(raw_stdout, rust.get("adapter_returncode"))
             rust_valid = (source_current and rust.get("source_sha256") == digest
                           and rust.get("source_case") == {"type": "tfn", "name": name,
                               "input": value.decode("ascii"), "output": wanted.decode("ascii")}
                           and rust.get("ordinal") == i and rust.get("id") == f"transformations:synthetic-fruit#{i}"
-                          and rust.get("input_hex") == value.hex() and rust.get("actual_output_hex") is not None)
+                          and rust.get("category") == "transformations" and rust.get("input_hex") == value.hex()
+                          and rust.get("actual_output_hex") is not None and rust.get("adapter_returncode") == 0 and wire_error is None
+                          and wire_actual is not None and wire_actual.hex() == rust.get("actual_output_hex"))
             nactual = bytes.fromhex(native["actual"]) if native_valid else None
             ractual = bytes.fromhex(rust["actual_output_hex"]) if rust_valid else None
             ntransport = native.get("error")
