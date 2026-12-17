@@ -1,6 +1,46 @@
 use modsec::{Engine, Header, Observer, PhaseCall, PhaseCallObservation, PhaseCallResult, Request};
 use std::sync::{Arc, Mutex};
 
+#[derive(Debug, Default, Clone)]
+struct RequestCalls(Arc<Mutex<Vec<modsec::RequestPhaseCallObservation>>>);
+impl Observer for RequestCalls {
+    fn on_phase(&self, _: modsec::PhaseEvent) {}
+    fn on_request_phase_call(&self, event: modsec::RequestPhaseCallObservation) {
+        self.0.lock().unwrap().push(event);
+    }
+}
+
+#[test]
+fn request_phase_calls_report_each_invocation_and_preserve_error_classification() {
+    let seen = RequestCalls::default();
+    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,deny,status:403\"\n").unwrap().with_phase_observer(seen.clone());
+    let mut denied = rules.transaction(Request::new("POST"));
+    assert!(matches!(
+        denied.process_request_headers().unwrap(),
+        modsec::Outcome::Deny { status: 403, .. }
+    ));
+    assert_eq!(
+        denied.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        fresh.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    let events = seen.0.lock().unwrap();
+    assert_eq!(events.len(), 3);
+    assert_eq!(
+        (events[0].phase, events[0].invocation, events[0].result),
+        (1, 1, PhaseCallResult::Deny)
+    );
+    assert_eq!(
+        (events[1].phase, events[1].invocation, events[1].result),
+        (1, 2, PhaseCallResult::Continue)
+    );
+    assert_ne!(events[0].transaction_id, events[2].transaction_id);
+}
+
 #[derive(Debug)]
 struct ProviderFailure;
 impl std::fmt::Display for ProviderFailure {
