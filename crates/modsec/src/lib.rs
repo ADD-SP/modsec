@@ -5943,7 +5943,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return ordinary records saved for the native-compatible host channels.
     /// Both native retained-message and callback channels use the ordered delivery
     /// gate. Audit relevance is a separate policy flag. This trial covers only
-    /// ordinary unchained records, not disruptive or completed-chain messages.
+    /// ordinary unchained records and logged chain completions/interior rounds,
+    /// not disruptive messages or audit-only chain behavior.
     /// Legacy [`Self::messages`] remains a separate view. Its ordinary log-delivery
     /// callback additionally honors the final ordered delivery gate.
     ///

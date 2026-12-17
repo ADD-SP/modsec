@@ -2965,7 +2965,9 @@ pub(super) fn request_headers(
                     member.multi_match = true;
                     member.chain = false;
                     member.log = true;
-                    member.delivery_log = interior_uri_rounds && rule.delivery_log;
+                    // Query and URI interior rounds share the starter's ordered
+                    // host delivery gate, even when their message/data is empty.
+                    member.delivery_log = rule.delivery_log;
                     member.message = None;
                     member.action_update_message = None;
                     member.logdata = None;
@@ -5165,7 +5167,13 @@ pub(super) fn request_headers(
                         1
                     };
                     for _ in 0..repeat_count {
-                        if rule.delivery_log && !rule.chain && !rule.continuation_member {
+                        // Completed ordinary logged chains and early interior rounds
+                        // are saved in the same order as their host deliveries. Keep
+                        // the existing audit-only unchained gate independent of the
+                        // legacy messages view.
+                        if rule.delivery_log
+                            && (rule.log || (!rule.chain && !rule.continuation_member))
+                        {
                             state.ordinary_relevant |= message.audit_logging != Some(false);
                             state.ordinary_retained.push(message.clone());
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
