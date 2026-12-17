@@ -289,6 +289,9 @@ impl<'a> Request<'a> {
     }
 
     /// Attach request-body bytes by borrow. `Some(&[])` denotes a present empty body.
+    /// Ordinary multipart filename labels are borrowed during body processing
+    /// and become available to FILES rules in that and later phases. They are
+    /// metadata only: this API never opens filenames or saves body data.
     pub fn with_request_body(mut self, body: &'a [u8]) -> Self {
         self.request_body = Some(body);
         self

@@ -15,7 +15,9 @@
 - Rust before / 修复前: phase-2 metadata rule does not match; regression observes
   one pre-body message instead of two. / 阶段 2 元数据规则不匹配，仅有阶段 1 消息。
 - Root cause / 根因: multipart parser records sizes but omits filename metadata;
-  resolver only sees explicit host metadata. / 解析器仅记录大小，未提供文件名，解析器仅见宿主元数据。
+  resolver only sees explicit host metadata; ordinary FILES macros were absent
+  and size snapshots were not carried into later phases. / 解析器仅记录大小，未提供文件名，解析器仅见宿主元数据。
+- Fix / 修复: borrowed parsed labels, scoped metadata macros, later size snapshots; independent confirmation pending / 借用标签、限定元数据宏及后续大小快照，待独立确认。
 - Permanent regression / 永久回归:
   `request_body_contracts::multipart_file_metadata` (test module).
 - Reproduce / 复现: see `verification/T2509/README.md`.
