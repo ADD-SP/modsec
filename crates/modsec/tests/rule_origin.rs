@@ -1,3 +1,17 @@
+// Rule-origin and enrollment metadata regressions share one integration-test binary.
+#[path = "rule_origin/compiled_metadata_native_fixtures.rs"]
+mod compiled_metadata_native_fixtures;
+#[path = "rule_origin/component_signature.rs"]
+mod component_signature;
+#[path = "rule_origin/enrolled_chain_extent.rs"]
+mod enrolled_chain_extent;
+#[path = "rule_origin/enrolled_rules.rs"]
+mod enrolled_rules;
+#[path = "rule_origin/gap_0001_second_case.rs"]
+mod gap_0001_second_case;
+#[path = "rule_origin/idless_standalone_action.rs"]
+mod idless_standalone_action;
+
 use modsec::{Engine, RuleLabelLookup, RuleSeverityOrigin, Severity};
 use std::{
     fs,
