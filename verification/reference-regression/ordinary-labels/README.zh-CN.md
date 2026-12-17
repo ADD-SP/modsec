@@ -24,3 +24,7 @@ Rust 客户端现会在每次实际调用 `process_request_headers()` 后立即�
 这些合成阶段报告不代表完整运行时准入、兼容性、套件覆盖或引擎/native 执行。
 
 普通类型化标签报告保留 fresh GET 的实测 `messages=0`、结果和宿主效果，但该事务没有选中消息的标签或 ID。这不代表观察到了空消息账本：旧客户端协议没有提供完整账本。合成完整报告 KAT 单独证明显式测得的 `messages: []` 可比较，而缺失、null、格式错误或标记不可用的通道不可比较。完整合成消息记录中的规则 ID 作为实测关联数据比较，绝不以预期 ID 替代。若完整记录缺少实测 `rule_id`，关联不可用，即使其他标签相同也不得计为相等。有序重复项仍有意义。覆盖计数仅计实测相同或不同字段。
+
+### Rust 客户端自测
+
+永久单元测试覆盖有序 GET/POST/GET/GET 观测、字节 URI 与重复请求头、畸形规则及不支持选项。测试断言文件和加载错误确为错误，而有效未匹配则成功返回 `Continue` 且无消息。从工作区根目录运行：`cargo test --locked -p ordinary-labels-rust`、`cargo clippy --locked -p ordinary-labels-rust --all-targets -- -D warnings`、`cargo +nightly fmt --all -- --check` 和 `cargo llvm-cov -p ordinary-labels-rust --locked --json`。覆盖率仅限此 package，不排除任何文件。这是合成客户端自测覆盖，不代表套件覆盖或引擎兼容性结论。
