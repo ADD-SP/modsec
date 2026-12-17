@@ -412,6 +412,21 @@ fn scalar_message_update_adds_literal_header_without_replacing_tx_target() {
         (vec![31021], Some(b"2".to_vec()))
     );
 
+    // Both the original scalar TX candidate and the added header candidate
+    // match. The scalar action runs once per matching candidate; the later
+    // rule observes the resulting TX value in the same transaction.
+    let mut both = rules.transaction(Request::new("GET").with_headers(&[Header {
+        name: b"X-Fruit",
+        value: b"red",
+    }]));
+    both.tx_set("fruit", b"red").unwrap();
+    assert_eq!(both.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(both.tx_get("hits").unwrap(), Some(&b"2"[..]));
+    assert_eq!(
+        both.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        vec![31021]
+    );
+
     let original = Engine.load("SecRuleEngine On\nSecRule TX:fruit \"@streq red\" \"id:31023,phase:1,pass,log,msg:'other label'\"\nSecRuleUpdateTargetByMsg 'fruit label' REQUEST_HEADERS:X-Fruit\n").unwrap();
     let mut tx = original.transaction(Request::new("GET").with_headers(&[Header {
         name: b"X-Fruit",
