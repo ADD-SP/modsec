@@ -176,6 +176,31 @@ fn native_serial_omits_empty_absent_and_unselected_body_sections() {
 }
 
 #[test]
+fn native_serial_body_bytes_ignore_access_off() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts AZCE\nSecRequestBodyAccess Off\nSecResponseBodyAccess Off\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_request_body(b"apple pear")
+            .with_response_body(b"mango plum")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_unique_id(b"fruit-id"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let bytes = tx
+        .serialize_audit_serial(serial_context())
+        .unwrap()
+        .unwrap();
+    assert!(bytes.windows(10).any(|part| part == b"apple pear"));
+    assert!(bytes.windows(10).any(|part| part == b"mango plum"));
+}
+
+#[test]
 fn serial_timestamp_rejects_impossible_calendar_and_clock_fields() {
     let rules = Engine
         .load("SecAuditEngine On\nSecAuditLogParts AZ\n")
