@@ -6024,11 +6024,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
         Ok(Some(bytes))
     }
 
-    /// Serialize selected Serial A/Z sections using this transaction's effective
-    /// identity, never a separately supplied mutable ID. An explicitly supplied
-    /// unique ID takes precedence; otherwise use `transaction_with_correlation`.
+    /// Serialize supported selected Native Serial sections, including nonempty
+    /// request/response body sections C/E and framing A/Z. Body bytes are emitted
+    /// only when selected and attached; empty or absent bodies are omitted. The
+    /// legacy text adapter remains separate and keeps its typed unsupported
+    /// section contract. Uses this transaction's effective identity, never a
+    /// separately supplied mutable ID. An explicitly supplied unique ID takes
+    /// precedence; otherwise use `transaction_with_correlation`.
     /// The timestamp and offset remain explicit host facts. No clock is sampled
-    /// and no timezone is guessed. Native-shaped A/Z delimiters and blank lines
+    /// and no timezone is guessed. Native-shaped delimiters and blank lines
     /// follow the bounded native observation; the boundary is caller supplied.
     ///
     /// ```
@@ -6122,6 +6126,18 @@ impl<'s, 'r> Transaction<'s, 'r> {
             b"\n\n"
         });
         for section in &facts.sections {
+            if matches!(section.part, AuditLogPart::C | AuditLogPart::E) {
+                let body = if section.part == AuditLogPart::C {
+                    section.request_body
+                } else {
+                    section.response_body
+                };
+                // Native Serial omits body parts without bytes; an attached empty
+                // body is distinct from a nonempty section but has no wire section.
+                if body.is_none_or(|body| body.is_empty()) {
+                    continue;
+                }
+            }
             let marker = match section.part {
                 AuditLogPart::B => b"B".as_slice(),
                 AuditLogPart::C => b"C".as_slice(),
