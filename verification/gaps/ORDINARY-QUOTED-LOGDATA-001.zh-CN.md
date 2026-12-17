@@ -34,3 +34,5 @@
 干净公共主线 `T-2461` 的 `359c99e6a0db4ef649176d9dbb502acbb4bd39a6` 在事务前拒绝两条声明（ID 10004 诊断字节 109、第二行第 93 列；ID 10006 字节 104、第二行第 88 列），因此不声称此端点的保留字节。该端点不是 PR 目标。较早记录的 #1171 后主线测量同样在事务前拒绝。当前分支结果证明 ID 10004 先前缺失的末尾 `22` 现已在 #1171 后分支保留；ID 10006 仍完全相同。范围和局限仍仅限这两个输入及上述端点；不宣称普遍引号兼容。嵌套 `msg` 和不完整声明残余仍开放，独立增量审查/处置也尚待完成。
 
 精确当前头 `44d2d8a75f9ab7b69a3592e2bec09fe6b55ea806` 的检查（作者环境，继承 Cargo 设置，x86_64 Linux；未覆盖特殊 RUSTFLAGS）：`cargo test -p modsec --test message_logging quoted_logdata --locked`：3 项通过、190 项过滤；`cargo test -p modsec --test phase1 --locked`：103 项通过，含 §2.1；`cargo build --workspace --locked`：通过；`cargo clippy --workspace --locked -- -D warnings`：通过；`cargo +nightly fmt --all -- --check`：通过。独立端点比较命令及原始日志另存于上述 artifact。
+
+在精确源码版本 `032fae6fc154fa83c484db3da5591b603368678b`（本双语差距记录更新提交）完成的验证：定向 quoted-logdata 集成测试 3/3 通过（`cargo test -p modsec --test message_logging quoted_logdata --locked`）；phase1 103/103 通过（`cargo test -p modsec --test phase1 --locked`）；锁定 workspace 构建通过（`cargo build --workspace --locked`）；workspace Clippy 通过（`cargo clippy --workspace --locked -- -D warnings`）；nightly 格式检查通过（`cargo +nightly fmt --all -- --check`）。本次仅文档提交，被测源码与该提交代码完全一致。
