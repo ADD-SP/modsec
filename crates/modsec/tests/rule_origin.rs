@@ -921,3 +921,105 @@ mod terminal_tag_suffix_cases {
         }
     }
 }
+
+mod following_cr_word {
+    use super::*;
+    use modsec::{LoadErrorKind, Outcome, Request};
+
+    #[test]
+    fn following_word_keeps_cr_bytes_and_public_transaction_messages() {
+        let dir = std::env::temp_dir().join(format!(
+            "following-cr-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        for separator in ["\n", "\r\n"] {
+            for ending in ["", separator] {
+                let source = format!(
+                    "SecRuleEngine On{separator}SecRule REQUEST_METHOD \"@streq HEAD\" \"id:926401,phase:1,pass,log,msg:'pear'\"{separator}SecRule REQUEST_URI \"@streq /guava\" \"id:926402,phase:1,pass,log,msg:'lychee',tag:'apricot\"{separator}clem\rentine{ending}"
+                );
+                let child = dir.join("fruit.conf");
+                fs::write(&child, &source).unwrap();
+                let root = dir.join("root.conf");
+                let include = "Include fruit.conf\n";
+                fs::write(&root, include).unwrap();
+                let text_rules = Engine.load(&source).unwrap();
+                let file_rules = Engine.load_file(&child).unwrap();
+                let include_rules = Engine.load_file(&root).unwrap();
+                let memory_rules = Engine
+                    .load_with_source_and_includes(include, &root)
+                    .unwrap();
+                for (rules, is_include, is_text) in [
+                    (&text_rules, false, true),
+                    (&file_rules, false, false),
+                    (&include_rules, true, false),
+                    (&memory_rules, true, false),
+                ] {
+                    let expected = format!(
+                        "apricot\"{separator}clem\rentine{ending}{}",
+                        if is_include { "\n" } else { "" }
+                    );
+                    for (method, uri, ids) in [
+                        ("HEAD", "/guava", vec![926401, 926402]),
+                        ("GET", "/guava", vec![926402]),
+                        ("HEAD", "/melon", vec![926401]),
+                        ("HEAD", "/guava", vec![926401, 926402]),
+                    ] {
+                        let mut tx =
+                            rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
+                        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                        assert_eq!(
+                            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                            ids
+                        );
+                        for (m, c) in tx.messages().iter().zip(tx.message_contexts()) {
+                            if m.rule_id == 926402 {
+                                assert_eq!(m.tags, [expected.as_str()]);
+                                assert_eq!(m.message.as_deref(), Some("lychee"));
+                            }
+                            if is_text {
+                                assert!(c.origin.is_none());
+                            } else {
+                                let origin = c.origin.as_ref().unwrap();
+                                assert_eq!(origin.path, fs::canonicalize(&child).unwrap());
+                                assert_eq!(origin.line, if m.rule_id == 926401 { 2 } else { 3 });
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn adjacent_closed_rules_and_invalid_following_records_keep_boundaries() {
+        for separator in ["\n", "\r\n"] {
+            let first =
+                "SecRule REQUEST_METHOD \"@streq HEAD\" \"id:926402,phase:1,pass,log,tag:'apricot";
+            let second =
+                "SecRule REQUEST_METHOD \"@streq HEAD\" \"id:926403,phase:1,pass,log,tag:'pear'\"";
+            let closed = format!("{first}'\"{separator}{second}{separator}");
+            let rules = Engine.load_with_source(&closed, "fruit.conf").unwrap();
+            let mut tx = rules.transaction(Request::with_uri(b"HEAD", b"/guava"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                [926402, 926403]
+            );
+            assert_eq!(rules.rule_origin(926403).unwrap().line(), 2);
+            for tail in [second, "SecRule REQUEST_METHOD", "SecFruit kiwi"] {
+                let source =
+                    format!("{first}\"{separator}clem\rentine{separator}{tail}{separator}");
+                let error = Engine.load(&source).unwrap_err();
+                assert_eq!(error.kind(), LoadErrorKind::Syntax);
+                assert!(error.diagnostic_range().is_some());
+            }
+            let malformed = format!("{first}'\"{separator}SecRule REQUEST_METHOD{separator}");
+            let error = Engine.load(&malformed).unwrap_err();
+            assert_eq!(error.kind(), LoadErrorKind::Syntax);
+            assert_eq!(error.diagnostic_range().unwrap().start.line, 2);
+        }
+    }
+}

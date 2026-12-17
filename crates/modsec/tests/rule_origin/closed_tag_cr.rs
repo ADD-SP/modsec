@@ -94,25 +94,3 @@ fn cr_boundary_does_not_recover_open_tag_or_swallow_a_malformed_next_rule() {
         );
     }
 }
-
-#[test]
-fn embedded_cr_in_following_terminal_tag_word_is_retained_and_rules_execute() {
-    for (separator, ending) in [("\n", ""), ("\n", "\n"), ("\r\n", ""), ("\r\n", "\r\n")] {
-        let label = "fruit\rlabel";
-        let source = format!(
-            "SecRuleEngine On{separator}SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:213010,phase:1,pass,log,tag:'pear\"{separator}{label}{ending}"
-        );
-        let rules = Engine.load(&source).unwrap();
-        let expected = format!("pear\"{separator}{label}{ending}");
-        assert!(
-            matches!(rules.rule_label(213010), RuleLabelLookup::Rule(row) if row.tags == [expected.as_str()])
-        );
-        let mut tx = rules.transaction(Request::with_uri(b"OPTIONS", b"/fruit"));
-        tx.process_request_headers().unwrap();
-        assert_eq!(
-            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-            [213010]
-        );
-        assert_eq!(tx.messages()[0].tags, [expected]);
-    }
-}

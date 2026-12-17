@@ -1,0 +1,22 @@
+   Compiling modsec v0.1.0 (/tmp/t2269-prototype/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 1.06s
+     Running tests/rule_origin.rs (target/debug/build/modsec/70aadf0678442ce2/out/rule_origin-70aadf0678442ce2)
+
+running 1 test
+test closed_tag_cr::embedded_cr_in_terminal_tag_label_is_retained_and_rules_still_execute ... FAILED
+
+failures:
+
+---- closed_tag_cr::embedded_cr_in_terminal_tag_label_is_retained_and_rules_still_execute stdout ----
+
+thread 'closed_tag_cr::embedded_cr_in_terminal_tag_label_is_retained_and_rules_still_execute' (4224) panicked at crates/modsec/tests/rule_origin/closed_tag_cr.rs:105:42:
+called `Result::unwrap()` on an `Err` value: LoadError { line: 2, message: "invalid or unsupported directive syntax", byte_range: None, kind: Syntax, diagnostic_range: Some(SourceRange { start: Position { byte: 126, line: 2, column: 110 }, end: Position { byte: 126, line: 2, column: 110 } }), parse_cause: None, web_app_id_cause: None }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    closed_tag_cr::embedded_cr_in_terminal_tag_label_is_retained_and_rules_still_execute
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 28 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --test rule_origin`
