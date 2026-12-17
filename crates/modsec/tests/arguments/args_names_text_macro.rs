@@ -69,3 +69,21 @@ fn retained_macro_with_form_names_and_query_precedence() {
 fn empty_form_body_does_not_create_names() {
     observed_form(b"/fruit", b"", "names=");
 }
+
+#[test]
+fn whole_collection_macro_assignment_is_visible_to_later_rule_and_reused_ruleset_isolated() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:138111,phase:1,pass,nolog,setvar:TX.first=%{ArGs_NaMeS}\"\nSecRule TX.first \"@streq plum\" \"id:138112,phase:1,pass,log,msg:'read=%{TX.first}'\"\n")
+        .unwrap();
+    for uri in [b"/fruit?plum=1".as_slice(), b"/fruit?plum=1&pear=2"] {
+        let mut tx = rules.transaction(Request::with_uri(b"POST", uri));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.tx_get("TX.first").unwrap(), Some(b"plum".as_slice()));
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("read=plum"));
+    }
+    let mut absent = rules.transaction(Request::with_uri(b"POST", b"/fruit"));
+    absent.process_request_headers().unwrap();
+    assert_eq!(absent.tx_get("TX.first").unwrap(), Some(b"".as_slice()));
+    assert!(absent.messages().is_empty());
+}
