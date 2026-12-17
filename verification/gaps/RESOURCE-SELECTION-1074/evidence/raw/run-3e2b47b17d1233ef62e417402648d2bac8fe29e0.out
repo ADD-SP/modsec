@@ -1,0 +1,20 @@
+configs 17 ordered_equal 17
+public-item1 True 31 31
+computed-before True 378 378
+computed-after True 378 378
+missing-before True 378 378
+missing-after True 378 378
+header-before True 369 369
+header-after True 369 369
+explicit-empty-before True 1 1
+explicit-empty-after True 1 1
+named-before True 369 369
+named-after True 333 333
+dynamic-named-before True 369 369
+dynamic-named-after True 333 333
+computed-empty-first True 241 241
+header-empty-first True 232 232
+explicit-empty-empty-first True 1 1
+altered-computed True 280 280
+native assertions 27 / 27
+rust assertions 27 / 27
