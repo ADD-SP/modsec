@@ -233,7 +233,7 @@ fn ordinary_garden_multiple_and_lowercase_references() {
             uri,
             expected,
             native_selected,
-            selected,
+            _historical_selected,
         ] = columns.as_slice()
         else {
             panic!("invalid garden fixture");
@@ -270,14 +270,12 @@ fn ordinary_garden_multiple_and_lowercase_references() {
                 if actual.as_deref() != Some(*expected) {
                     differences.push(label.to_string());
                 }
-                // Bare multi-key singular selection is a separately retained pre-existing
-                // difference. This metadata increment must not change that selection.
-                if label != &"bare_multiple" {
-                    assert_eq!(native_selected, selected);
-                }
+                // The last fixture column preserves the historical observation.
+                // The integrated bare-selection fix now agrees with the native
+                // column, independently of physical provenance ordering.
                 assert_eq!(
                     tx.messages()[0].logdata.as_deref(),
-                    Some(*selected),
+                    Some(*native_selected),
                     "{label}"
                 );
                 let candidates = match tx.message_match_reason(0).unwrap() {
