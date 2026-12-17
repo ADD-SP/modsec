@@ -1,0 +1,74 @@
+# Independent integrated #1032 comparison (not acceptance)
+
+Actual primary and disposable scratch `git rev-parse HEAD` both printed `2fc5c691b0d437336dee5658642154927083d941`, matching T-2117 workspace.base. Merged PR head is `f899f7e0838a0fdd3c37bbfd747ba73a2de56773`, verified ancestor/second parent of this main merge. The actual PR fork is `cef124f45ffdefb0ed7cd6ecd2f856df14d08414`; inspected fork-to-head serializer/test changes are the framing increment. This is a new independent execution, not reuse of #1024 results or the author's bundle. No product edits.
+
+## Setup and reproduction
+
+Started with `crates/modsec/tests/audit_text.rs` and checked-in `verification/gaps/ordinary-tx-transform-control.cpp`, then wrote both clients afresh. Final `native.cpp` and `rust.rs` are retained, with every shared configuration, inputs.tsv, native physical sink snapshots, Rust byte outputs, raw phase/message outcomes, normalizer, provenance and build/test logs. No archived executable/script was executed. The new executable clients were compiled from source; only a temporary uncommitted Rust example was added in scratch.
+
+In the reference image with the fixed product checkout at /workspace, extract this evidence directory to /tmp/audit1032 and run:
+
+```
+bash /tmp/audit1032/run.sh
+python3 /tmp/audit1032/normalize.py > /tmp/audit1032/summary.txt
+```
+
+run.sh asserts actual HEAD, compiles native.cpp with C++17 -Wall -Wextra -Werror and installed pkg-config modsecurity flags, builds/runs Rust with normal `cargo --locked` (not offline), and runs targeted regressions. Each configuration starts with absent destination.log on BOTH sides. The native sink is copied to evidence then removed before Rust executes. Both clients read exactly the SAME physical `<mode>.conf` and inputs.tsv, not separately generated rule text. Only disposable local synthetic audit sinks; no traffic or external destination.
+
+Native reference: pkg-config/runtime 3.0.17, linked /usr/local/lib/libmodsecurity.so.3. Archive SHA-256 is f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50. Installed-source transaction.cc and Serial writer match that archive byte-for-byte. This checks supplied installation provenance, not an independent rebuild of the installed library. Rust/Cargo 1.100.1, Debian C++ 14.2.0; Cargo.lock unchanged. No instrumentation or reference modification. Build settings/selected component macros and hashes are retained; no full environment collected. Optional native capabilities and official native-suite failures were not independently exercised.
+
+## Inputs, ordered calls and provenance
+
+The first four rows replay public #1024 comment 7792546821's harvest-a/b/c/d transaction facts: PROPFIND /harvest/plum?tray=7, Host harvest.invalid, X-Harvest plum/fig/plum/fig, supplied a/d identities, ordinary no-ID b, opt-in correlated no-ID c, connection 192.0.2.181:6319 -> 192.0.2.182:8093. Original rules 84171/84172 and Known witnesses 84173/84174 are retained. Equivalent common configurations also contain the new benign apricot rules; these do not match harvest rows. This is a discriminator replay with added independent cases, not byte-identical archived configuration recovery.
+
+New positive/negative rows use OPTIONS /basket/apricot?slot=9, X-Harvest apricot/mulberry, distinct supplied identities basket-E.42 / basket-F.73, connection 198.51.100.41:7241 -> 198.51.100.42:8087. Rules 95861/95862 log apricot in phases 1/5; Known adds method/URI witnesses 95863/95864. All rules pass; no disruptive actions. No request/response body submitted. Response is 202 HTTP/1.1 with Content-Type text/plain.
+
+Ordered connection and URI setup (native processURI: URI, method, version), request headers, phases 1/2, response headers/status/protocol, phases 3/4, phase 5 then phase 5 again. Rust attaches response facts at the same phase boundary. Public native m_rulesMessages and Rust tx.messages() are recorded at each phase. Known method/URI witness IDs actually appear on BOTH clients in order. Native intervention getter actually reports false/status field 0 at every observed call; phase return 1 alone is NOT treated as outcome. Rust phases actually return Ok(Continue). Supplied response 202 is not an intervention status.
+
+TZ is NST3:30 (-0330), UTC0 (+0000) for RelevantOnly, CHAST-12:45 (+1245) for Known. Native constructor/logging host epochs are recorded around an explicit 1100ms separation. Rust first-record context REPLAYS the native-observed token, timestamp and offset from the actual native bytes via contexts.py. This deliberately fixes content provenance to isolate punctuation, order, identity and line structure. It is not evidence that Rust automatically samples/generates the same clock/token. Additional Rust serializations replay original synthetic context newharvest / 30/Apr/2032:23:59:58 / -210 and change only provenance; bytes remain equal under provenance-only change. Provenance is a caller annotation, not native clock validation.
+
+## Actual results
+
+30 paired transactions; each invokes logging twice.
+
+| Shared mode | Native emitted transactions | Rust serializable transactions | Supplied-ID first records byte-identical |
+|---|---:|---:|---:|
+| On | 6 | 5 | 4 |
+| Off | 0 | 0 | 0 |
+| RelevantOnly | 3 (a,c,e) | 3 (a,c,e) | 2 |
+| Known (On) | 6 | 5 | 4 |
+| Inactive (rule engine Off, audit RelevantOnly) | 0 | 0 | 0 |
+
+**Framing repair independently confirmed in this scope.** Ten supplied-ID first records (including new positive AND negative) match the actual native physical bytes exactly when given the observed native context. A then Z, triple hyphens around token content, bracket enclosing timestamp plus offset, one identity, client address/port then server address/port, and both blank-line separators agree. Example actual native AND Rust Known positive:
+
+```
+---qmjPh0ON---A--
+[17/Dec/2026:15:35:20 +1245] basket-E.42 198.51.100.41 7241 198.51.100.42 8087
+
+---qmjPh0ON---Z--
+
+```
+
+The original synthetic Rust context now yields `---newharvest---A--\n[30/Apr/2032:23:59:58 -0330] harvest-a ...`, correcting the original discriminator's punctuation while keeping supplied synthetic content distinct from host facts.
+
+**Remaining observable differences, not repaired or newly attributed regressions:**
+
+1. Ordinary absent identity b: native automatically generates a distinct ID and emits in On/Known; Rust returns actual Err(MissingTransactionIdentity). Opt-in c emits actual Rust modsec-tx-1 versus native automatic 179747579826.812384 in On. Raw identities remain recorded, not silently equated. Both engines preserve each effective identity across repeats; supplied E/F remain distinct. This is the known automatic-vs-opt-in boundary.
+2. Repeated phase 5: new positive e in Off records native [95861,95862] -> [95861,95862,95862], Rust [95861,95862] -> unchanged. Known e records native [95861,95863,95864,95862] -> adds 95862; Rust unchanged. Original a/c reproduce the same 84172 difference. Off still retains rule messages despite emitting no audit record; Inactive has no messages in either client. Each emitted native transaction has TWO records retaining identity/constructor time but fresh boundaries. Rust immutable serializations repeat identically, including after repeated phase 5. Observation-only serialization equality must not be claimed as repeated-phase parity.
+3. Native automatically writes the configured temporary sink; Rust never creates it in these runs, returning explicit bytes instead. Negative f is emitted under On/Known but not RelevantOnly; audit Off emits none. No automatic delivery parity is established.
+4. Initial additional configuration `SecAuditLogFormat Native` was accepted by native but rejected by Rust at line 4 (unsupported directive syntax). Original failed source/config/raw outputs are retained under initial-format-rejection. Final BOTH clients use the same default Native format by omitting that directive; the successful physical-byte comparison does not erase this loading difference. No attribution to this framing-only PR is made.
+
+Normalization stores raw parsed metadata plus physical strings replacing only token/time CONTENT. Punctuation, section order, line separators, connections and raw identities remain; generated identity provenance is explicit. Supplied-ID exact equality is separately checked on raw first-record bytes, not inferred from normalized output. Missing records are retained, never counted as parity passes.
+
+## Checks and limits
+
+Separate successful observations on fixed main: C++ compilation; Rust --locked build; all final paired executions; normalizer; `cargo test --locked -p modsec --test audit_text --test phase1` ran 10 + 98 tests, zero filtered, all passed. A first setup run exposed the format-directive loading difference; final shared default-format runs succeeded. Primary product checkout remains unmodified. No workspace tests, Clippy, formatting, coverage, Miri, performance, advisory/dependency admission or official-suite execution is claimed; no dependency change.
+
+Only A/Z, benign local no-body synthetic inputs, supplied/replayed host context, and listed modes were exercised. No live traffic, credentials, external target, security research, native clock mutation, instrumentation, disruptive actions, sink-failure/retry, concurrency, other audit sections, full message-metadata/error-log parity, or general acceptance. Unconnected internals are not classified as observable gaps. No new framing mismatch found; broader identity, automatic sink, phase-5 and format-loading differences remain bounded follow-up evidence. GAP-0110 is not closed by this study.
+
+
+## Durable evidence
+Final source-only bundle: local artifact `1d261f58-8dd9-4280-8574-7ff51246fb9d`, SHA-256 `56cf86255b30c69c191cd2545a21d849e409fcf5ed16ee372984ab4646083f62` (26,217 bytes). Contains both final executable sources, all physical shared fixtures, raw/normalized results, reproducibility commands and report; no executable included. Immediate recovery artifact `e19e7257-56dd-4bab-8e90-64b29497cfe6` is superseded by final evidence. Artifact IDs are local durable evidence, not public download URLs.
+
+
+<!-- kon-swarm:e5977d3b2f638b91a5bc33675eafe54ebccdb0e1212f87f2a900ba685a55c28d -->
