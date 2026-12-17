@@ -1,0 +1,16 @@
+15601976 /tmp/t2363-paired/inputs/both.conf
+15601972 /tmp/t2363-paired/inputs/both.tsv
+15601979 /tmp/t2363-paired/inputs/header-order-minimal.conf
+15601980 /tmp/t2363-paired/inputs/header-order-minimal.tsv
+15601968 /tmp/t2363-paired/inputs/nonmatch-label.conf
+15601969 /tmp/t2363-paired/inputs/nonmatch-label.tsv
+15601982 /tmp/t2363-paired/inputs/original-only.conf
+15601973 /tmp/t2363-paired/inputs/original-only.tsv
+15601974 /tmp/t2363-paired/inputs/peach.conf
+15601977 /tmp/t2363-paired/inputs/peach.tsv
+15601975 /tmp/t2363-paired/inputs/plum-quoted.conf
+15601971 /tmp/t2363-paired/inputs/plum-quoted.tsv
+15601978 /tmp/t2363-paired/inputs/quince-quoted.conf
+15601981 /tmp/t2363-paired/inputs/quince-quoted.tsv
+15601970 /tmp/t2363-paired/inputs/quince.conf
+15601967 /tmp/t2363-paired/inputs/quince.tsv
