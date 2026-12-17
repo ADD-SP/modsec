@@ -509,6 +509,44 @@ fn native_order_indices(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Vec<usize> {
         .unwrap_or_else(|| (0..matched_values.len()).collect())
 }
 
+// Pattern selection iterates the complete header dictionary before filtering.
+// Rebuilding that dictionary from successful, family-prefixed matches changes
+// bucket placement when an unselected header is present. Project full physical
+// names first, then retain successful occurrences with their capture snapshots.
+fn request_header_name_pattern_indices(
+    matched_values: &[(Vec<u8>, Vec<u8>)],
+    request: &Request<'_>,
+) -> Vec<usize> {
+    let headers = request.headers();
+    let names = headers.iter().map(|header| header.name).collect::<Vec<_>>();
+    let Some(order) = crate::variables::collection_indices(&names) else {
+        return native_order_indices(matched_values);
+    };
+    let mut used = vec![false; matched_values.len()];
+    let mut selected = Vec::with_capacity(matched_values.len());
+    for physical in order {
+        if let Some(index) = matched_values
+            .iter()
+            .enumerate()
+            .position(|(index, (_, name))| {
+                !used[index]
+                    && name
+                        .iter()
+                        .position(|byte| *byte == b':')
+                        .is_some_and(|at| &name[at + 1..] == headers[physical].name)
+            })
+        {
+            used[index] = true;
+            selected.push(index);
+        }
+    }
+    if selected.len() == matched_values.len() {
+        selected
+    } else {
+        native_order_indices(matched_values)
+    }
+}
+
 fn slash_query_name_plural_metadata_match(
     matched_values: &[(Vec<u8>, Vec<u8>)],
     request: &Request<'_>,
@@ -549,6 +587,7 @@ struct OrdinaryHeader {
     names: bool,
     pattern: bool,
     keyed: bool,
+    request_names: bool,
 }
 
 fn ordinary_header(rule: &Rule) -> Option<OrdinaryHeader> {
@@ -587,6 +626,7 @@ fn ordinary_header(rule: &Rule) -> Option<OrdinaryHeader> {
     }
     Some(OrdinaryHeader {
         names,
+        request_names: family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"),
         keyed: key.is_some(),
         pattern: key.is_some_and(|key| key.starts_with('/') && key.ends_with('/')),
     })
@@ -738,6 +778,13 @@ pub(super) fn request_headers(
         let is_chain = matches!(rule.condition, RuleCondition::All(_));
         let mut capture_subject: Option<Vec<u8>> = None;
         let mut tx_regex_matches = Vec::new();
+        // Only ordinary same-family positive unions opt into capture publication.
+        // Keep chain, multiMatch, mixed-query and negated replay contracts intact.
+        let tx_union_capture_replay = !is_chain
+            && !rule.multi_match
+            && matches!(&rule.condition, RuleCondition::TxSelected { targets, negated: false, .. }
+                if targets.len() > 1 && targets.iter().all(|target| !matches!(target, crate::TxProjection::Query(_))));
+        let mut tx_union_captures = Vec::new();
         let mut rule_matches = true;
         let mut matched: Option<(Vec<u8>, Vec<u8>)> = None;
         // Unlike MATCHED_VAR, MATCHED_VARS observes one match from each
@@ -2273,8 +2320,13 @@ pub(super) fn request_headers(
                         {
                             // Candidate effects and the final capture follow the dictionary
                             // projection. Keep range/subject and physical name/value paired.
-                            if let Some(index) =
-                                native_order_indices(&leaf_matched_contexts).last().copied()
+                            if let Some(index) = (if header.request_names {
+                                request_header_name_pattern_indices(&leaf_matched_contexts, request)
+                            } else {
+                                native_order_indices(&leaf_matched_contexts)
+                            })
+                            .last()
+                            .copied()
                             {
                                 matched_context = leaf_matched_contexts.get(index).cloned();
                                 if let Some((ranges, subject)) = leaf_query_captures.get(index) {
@@ -2768,6 +2820,24 @@ pub(super) fn request_headers(
                                     )?
                                     .is_some(),
                                 };
+                                if tx_union_capture_replay && member_capture && current {
+                                    // Store owned capture bytes beside each successful projection:
+                                    // later assignments can mutate TX, but not this candidate snapshot.
+                                    tx_union_captures.push(regex_captures.as_ref().map(|ranges| {
+                                        ranges
+                                            .iter()
+                                            .enumerate()
+                                            .filter_map(|(index, range)| {
+                                                range.as_ref().map(|range| {
+                                                    (
+                                                        index.to_string(),
+                                                        subject[range.clone()].to_vec(),
+                                                    )
+                                                })
+                                            })
+                                            .collect::<Vec<_>>()
+                                    }));
+                                }
                                 if member_capture
                                     && current
                                     && regex_captures.is_some()
@@ -4214,6 +4284,13 @@ pub(super) fn request_headers(
                         }
                     }
                 }
+                // A positive union's retained message uses its final successful
+                // capture, including when no setvar action needs replay.
+                if tx_union_capture_replay && let Some(Some(values)) = tx_union_captures.last() {
+                    for (name, value) in values {
+                        state.set_bytes(name, value.clone())?;
+                    }
+                }
                 // Native v3.0.17 applies each adjacent ordinary TX assignment for each
                 // successful candidate before proceeding to the next candidate.
                 // Header hits use the same bounded scheduling with their own projection.
@@ -4336,10 +4413,14 @@ pub(super) fn request_headers(
                             matched_values.iter().enumerate().collect();
                         if let Some(header) = header_projection {
                             if header.pattern {
-                                candidate_contexts = native_order_indices(matched_values)
-                                    .into_iter()
-                                    .map(|index| (index, &matched_values[index]))
-                                    .collect();
+                                candidate_contexts = (if header.request_names {
+                                    request_header_name_pattern_indices(matched_values, request)
+                                } else {
+                                    native_order_indices(matched_values)
+                                })
+                                .into_iter()
+                                .map(|index| (index, &matched_values[index]))
+                                .collect();
                             } else if header.keyed {
                                 candidate_contexts.reverse();
                             }
@@ -4772,7 +4853,17 @@ pub(super) fn request_headers(
                                 continue;
                             }
                             if !tx_regex_matches.is_empty() {
-                                for (matched_value, matched_name) in &tx_regex_matches {
+                                for (candidate_index, (matched_value, matched_name)) in
+                                    tx_regex_matches.iter().enumerate()
+                                {
+                                    if tx_union_capture_replay
+                                        && let Some(Some(values)) =
+                                            tx_union_captures.get(candidate_index)
+                                    {
+                                        for (name, value) in values {
+                                            state.set_bytes(name, value.clone())?;
+                                        }
+                                    }
                                     let key = ip_collection_key.as_deref().unwrap_or("");
                                     if let Some(rest) = expression
                                         .get(..7)

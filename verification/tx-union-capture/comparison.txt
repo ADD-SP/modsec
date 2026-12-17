@@ -1,0 +1,12 @@
+minimal: 1 retained records equal
+literals: 8 retained records equal
+reverse: 8 retained records equal
+patterns: 8 retained records equal
+patterns-reverse: 8 retained records equal
+literal-pattern: 8 retained records equal
+pattern-literal: 8 retained records equal
+duplicate: 8 retained records equal
+singleton: 8 retained records equal
+nonmatch: 8 retained records equal
+last-match: 8 retained records equal
+absent: 7 retained records equal
