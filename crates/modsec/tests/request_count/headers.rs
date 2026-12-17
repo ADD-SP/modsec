@@ -22,9 +22,15 @@ fn run(fields: &[(&[u8], &[u8])]) -> Vec<(u64, String)> {
         .collect()
 }
 
+type HeaderCase = (
+    &'static str,
+    &'static [(&'static [u8], &'static [u8])],
+    usize,
+);
+
 #[test]
 fn ordinary_request_header_pattern_counts_physical_occurrences_and_metadata() {
-    let cases: &[(&str, &[(&[u8], &[u8])], usize)] = &[
+    let cases: &[HeaderCase] = &[
         (
             "positive",
             &[
@@ -61,10 +67,30 @@ fn ordinary_request_header_pattern_counts_physical_occurrences_and_metadata() {
     ];
     for (label, headers, expected) in cases {
         let observed = run(headers);
-        assert_eq!(observed.iter().map(|x| x.0).collect::<Vec<_>>(), [882001, 882002, 882003, 882004], "{label}");
-        assert_eq!(observed[0].1, format!("{expected};REQUEST_HEADERS:regex(^X-Fruit-((Pomelo))$)"), "{label}");
-        assert_eq!(observed[1].1, format!("{expected};REQUEST_HEADERS:x-fruit-pomelo"), "{label}");
-        assert_eq!(observed[2].1, format!("{expected};REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Pomelo))$)"), "{label}");
-        assert_eq!(observed[3].1, format!("{expected};REQUEST_HEADERS_NAMES:x-fruit-pomelo"), "{label}");
+        assert_eq!(
+            observed.iter().map(|x| x.0).collect::<Vec<_>>(),
+            [882001, 882002, 882003, 882004],
+            "{label}"
+        );
+        assert_eq!(
+            observed[0].1,
+            format!("{expected};REQUEST_HEADERS:regex(^X-Fruit-((Pomelo))$)"),
+            "{label}"
+        );
+        assert_eq!(
+            observed[1].1,
+            format!("{expected};REQUEST_HEADERS:x-fruit-pomelo"),
+            "{label}"
+        );
+        assert_eq!(
+            observed[2].1,
+            format!("{expected};REQUEST_HEADERS_NAMES:regex(^X-Fruit-((Pomelo))$)"),
+            "{label}"
+        );
+        assert_eq!(
+            observed[3].1,
+            format!("{expected};REQUEST_HEADERS_NAMES:x-fruit-pomelo"),
+            "{label}"
+        );
     }
 }
