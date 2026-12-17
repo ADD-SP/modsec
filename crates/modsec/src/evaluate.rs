@@ -1062,6 +1062,27 @@ pub(super) fn request_headers(
                             } else {
                                 values
                             };
+                            // The native named-query lookup traverses the selected
+                            // physical occurrences in reverse order. Keep this local
+                            // to one ordinary named ARGS_GET selector in non-chain
+                            // multiMatch rules; transformation rounds still run
+                            // forward within each occurrence. In particular, don't
+                            // collapse equal-valued physical occurrences.
+                            let values = if multi_match
+                                && !chain_member
+                                && selectors.len() == 1
+                                && selector.split_once(':').is_some_and(|(family, key)| {
+                                    family.eq_ignore_ascii_case("ARGS_GET")
+                                        && !key.is_empty()
+                                        && !key.starts_with('/')
+                                        && !key.ends_with('/')
+                                }) {
+                                let mut values = values;
+                                values.reverse();
+                                values
+                            } else {
+                                values
+                            };
                             for value in values {
                                 has_candidate = true;
                                 let candidates: Vec<Vec<u8>> = if multi_match {
