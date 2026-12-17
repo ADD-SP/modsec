@@ -1,0 +1,25 @@
+{
+  "original-after": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:202001,phase:1,pass,log,msg:'Index',tag:'linen'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:202002,phase:1,pass,log,msg:'Labels',tag:'birch',tag:'birch',tag:'hazel\"\t",
+  "minimal-after": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\"\t",
+  "open-no-outer": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel",
+  "bad-after-text": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\"\tfruit",
+  "tabs": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208301,phase:1,pass,log,msg:'pear',tag:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208302,phase:1,log,pass,msg:'plum',tag:'lime',tag:'lime',tag:'mango\"\t\t",
+  "mixed": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208301,phase:1,pass,log,msg:'pear',tag:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208302,phase:1,log,pass,msg:'plum',tag:'lime',tag:'lime',tag:'mango\"\t  \t ",
+  "bare-cr": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208301,phase:1,pass,log,msg:'pear',tag:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208302,phase:1,log,pass,msg:'plum',tag:'lime',tag:'lime',tag:'mango\"\t\r",
+  "double-lf": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208301,phase:1,pass,log,msg:'pear',tag:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208302,phase:1,log,pass,msg:'plum',tag:'lime',tag:'lime',tag:'mango\"\t\n\n",
+  "crlf-blank": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208301,phase:1,pass,log,msg:'pear',tag:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208302,phase:1,log,pass,msg:'plum',tag:'lime',tag:'lime',tag:'mango\" \t\r\n\r\n",
+  "closed-next": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208301,phase:1,pass,log,msg:'pear',tag:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208302,phase:1,log,pass,msg:'plum',tag:'lime',tag:'lime',tag:'mango'\"\t \r\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208303,phase:1,pass,log,msg:'apple',tag:'peach'\"\r\n",
+  "open-next": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208301,phase:1,pass,log,msg:'pear',tag:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208302,phase:1,log,pass,msg:'plum',tag:'lime',tag:'lime',tag:'mango\"\t \r\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208303,phase:1,pass,log,msg:'apple'\"\r\n",
+  "apostrophe": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208301,phase:1,pass,log,msg:'pear',tag:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208302,phase:1,log,pass,msg:'plum',tag:'lime',tag:'lime',tag:'mango'plum\"\t ",
+  "percent": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208301,phase:1,pass,log,msg:'pear',tag:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208302,phase:1,log,pass,msg:'plum',tag:'lime',tag:'lime',tag:'mango%plum\"\t ",
+  "no-outer": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208301,phase:1,pass,log,msg:'pear',tag:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208302,phase:1,log,pass,msg:'plum',tag:'lime',tag:'lime',tag:'mango",
+  "text": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208301,phase:1,pass,log,msg:'pear',tag:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208302,phase:1,log,pass,msg:'plum',tag:'lime',tag:'lime',tag:'mango\"\tpear",
+  "space-text": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208301,phase:1,pass,log,msg:'pear',tag:'kiwi'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208302,phase:1,log,pass,msg:'plum',tag:'lime',tag:'lime',tag:'mango\"  pear",
+  "min-cr": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208304,phase:1,pass,log,tag:'mango\"\t\r",
+  "min-double-lf": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208304,phase:1,pass,log,tag:'mango\"\t\n\n",
+  "min-crlf-blank": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208304,phase:1,pass,log,tag:'mango\" \t\r\n\r\n",
+  "min-space-text": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208304,phase:1,pass,log,tag:'mango\"  pear",
+  "single-lf": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208304,phase:1,pass,log,tag:'mango\"\t\n",
+  "single-crlf": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:208304,phase:1,pass,log,tag:'mango\" \t\r\n"
+}
+

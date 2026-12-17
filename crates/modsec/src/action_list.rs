@@ -126,6 +126,12 @@ pub fn parse(source: &str) -> Result<Vec<Entry<'_>>, ParseError> {
         .collect()
 }
 
+fn strip_terminal_ending(source: &str) -> &str {
+    ["\r\n\r\n", "\n\n", "\r\n", "\r", "\n"]
+        .into_iter()
+        .find_map(|ending| source.strip_suffix(ending))
+        .unwrap_or(source)
+}
 /// Parse the narrowly observed v3.0.17 terminal `msg:'label` spelling.
 /// The caller must establish that the outer action field is closed and ends
 /// at the physical end of the complete source document. The native retained
@@ -139,10 +145,7 @@ pub(crate) fn parse_terminal_message<'a>(
     }
     // The action payload is a logical record and omits the physical record
     // terminator. Preserve it from the original source-line provenance.
-    let candidate = source
-        .strip_suffix("\r\n")
-        .or_else(|| source.strip_suffix('\n'))
-        .unwrap_or(source);
+    let candidate = source;
     let Ok((label_start, label_end, prefix_len)) = actions::terminal_message(candidate) else {
         return Ok(None);
     };
@@ -184,10 +187,7 @@ pub(crate) fn parse_terminal_tag<'a>(
     if (source.ends_with("\r\n") || source.ends_with('\n')) && physical_ending.is_empty() {
         return Ok(None);
     }
-    let candidate = source
-        .strip_suffix("\r\n")
-        .or_else(|| source.strip_suffix('\n'))
-        .unwrap_or(source);
+    let candidate = strip_terminal_ending(source);
     // PEG repetition cannot backtrack across an earlier complete tag: its
     // prefix stops at the first `,tag:` even when that candidate is closed.
     // Try each literal tag boundary in source order; only a candidate whose

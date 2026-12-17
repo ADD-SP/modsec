@@ -1,0 +1,6 @@
+native_build=0
+native_run=0
+rust_clean_target_build_run=0
+fixture_hashes_before=0
+fixture_hashes_after=0
+projection_assertions=0
