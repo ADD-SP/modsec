@@ -10,3 +10,16 @@
 - Rust regression: `cargo test --locked -p modsec --test header_name_selectors` exercises those hits, distinguishes values from names, duplicate count, case variant, absent selector, regex selector (no scope claim), response miss/absence, phase order, and transaction isolation.
 - Reproduction: run the C probe against local installed v3.0.17 as above; count probe used same compile flags and a separate temporary source. Rust command as given above.
 - Limits: does not establish general selector case-folding beyond the tested request spelling, wildcard/regex/exclusion behavior, macro identity, or other variable families. No external traffic or real header data.
+
+## T-2564 duplicate spelling follow-through (open)
+
+Public #1154 comment 7820706153 is independently reproduced by new author clients
+on integrated edc150fff08b023144f65b0ad53e58c794a5eb8b. Immediate literal-NAMES
+logdata agrees but subsequent TX.saved spelling differs with X-Herb / x-herb.
+Root cause is duplicate effect replay order, not lookup/byte folding.
+2aa48cbe6ad04f56cee5022174ce161a39097575 reverses ordinary literal NAMES effects
+as paired contexts for both request and response. Evidence, original actual
+BEFORE results, minimized scope and permanent assertions are in
+verification/header-garden/README.md. Author AFTER 108 paired transactions
+(12 configs) agrees; independent exact-head and integrated verification remain
+open. Existing original evidence is retained; no new duplicate gap ID created.
