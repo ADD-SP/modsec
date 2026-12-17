@@ -1,0 +1,82 @@
+# Independent #1024 integrated comparison: bounded findings, not acceptance
+
+## Endpoint and reproduction
+Actual primary and scratch `git rev-parse HEAD` both equal `2976a505575ccb90664a263cb584046c39eedc05`, matching T-2100 workspace.base. Merged PR head is `fce5cfbff82b5b58078b29e13c1032cf416a0a44`, verified ancestor of this endpoint. Additional checkout endpoints were verified: T-2072 `e0aabe53685d6a43eee904309a8d90a2e90f567b`, T-2084 the published PR head. I read original #1016 comment 7791860896 and GAP-0110. Its previous main comparison was at f293a5c0de00604ec43bbb2ee9cc5d35e7bb7c0f; those results are not represented as covering this endpoint.
+
+I first located `crates/modsec/tests/audit_text.rs` and `verification/gaps/ordinary-tx-transform-control.cpp`, then built two new source clients. No product edits. Only a temporary Rust example in scratch; no archived executable or borrowed generic harness was run.
+
+Installed reference: pkg-config 3.0.17; runtime reports ModSecurity v3.0.17 (Linux), linked /usr/local/lib/libmodsecurity.so.3. Official archive SHA-256 f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50; transaction.cc and Serial writer source match the archive byte-for-byte. No instrumentation or reference modifications. Rust/Cargo 1.100.1, C++ 14.2.0. Cargo.lock retained; normal `--locked`, not offline resolution. Source/binary provenance is recorded, not a claim of a full independent rebuild of the installed reference.
+
+Reproduce in the supplied reference image at the exact checkout, extract final bundle to /tmp/audit1024 and run `bash /tmp/audit1024/reproduce.sh`. It compiles the C++ source with `-std=c++17 -Wall -Wextra -Werror` and pkg-config flags; copies rust.rs to the temporary example and runs `cargo run --locked -p modsec --example probe1024`; runs targeted tests and normalization. Both final executable source files, every literal shared fixture, raw outputs, native synthetic sink bytes, Rust bytes, checks, and normalization are retained. No executable included.
+
+## Identical shared fixtures and calls
+Both clients read the SAME physical /tmp/audit1024/{On,Off,RelevantOnly,Known}.conf and inputs.txt; rules are not generated independently. Each side starts with absent destination.log, loads once, then processes fresh transactions in order:
+- harvest-a: supplied identity, X-Harvest plum (positive);
+- harvest-b: absent identity, ordinary Rust transaction, fig (negative);
+- harvest-c: absent supplied identity, Rust opt-in correlation, plum;
+- harvest-d: supplied identity, fig.
+
+Inputs are new, different from the author tests and previous comparison: PROPFIND /harvest/plum?tray=7, HTTP/1.1; Host harvest.invalid and X-Harvest plum/fig/plum/fig; connection 192.0.2.181:6319 -> 192.0.2.182:8093. No request/response body submitted. Response 202 HTTP/1.1, Content-Type text/plain. These are synthetic local facts, not targets or traffic.
+
+Ordered native connection/URI setup, header attachment, phases 1/2, response header attachment and phases 3/4, phase 5 then phase 5 again; Rust supplies the same facts in Request then invokes the same phases in order. Rust serializations before phase 1, after phase 4, twice after phase 5, and once after repeated phase 5 are observation-only. C++ processURI uses URI, method, version. Known.conf adds method and URI witnesses 84173/84174: both actually appear in both clients in the expected phase-1 order, confirming argument orientation.
+
+Common rules: On rule engine, Serial AZ audit, disposable configured path, audit engine mode as named; pass/log/auditlog match rules 84171 (phase 1) and 84172 (phase 5), X-Harvest @streq plum. No disruptive action. Native public intervention getter actually reports false/status field 0 throughout; this is not inferred from phase integer 1, nor confused with caller-supplied response status 202. Rust observed Ok(Continue) throughout.
+
+## Results and actionable differences
+16 paired transactions across the four shared configurations, plus repeated logging and Rust-only typed controls.
+
+| Mode | Native transactions emitted (each twice) | Rust transactions serializable |
+|---|---|---|
+| On | a,b,c,d | a,c,d; b MissingTransactionIdentity |
+| Off | none | none |
+| RelevantOnly | a,c | a,c |
+| Known (On) | a,b,c,d | a,c,d; b MissingTransactionIdentity |
+
+a/c positive initial message IDs: [84171,84172]; b/d negative: []. Known initial positive: [84171,84173,84174,84172]; negative: [84173,84174]. This includes Off: audit disablement does not remove retained rule messages. No cross-transaction message leakage observed.
+
+**1. The new serializer is still not physically native Serial-shaped.** Actual first final-run native record:
+```
+---6vYWxpV4---A--
+[16/Dec/2026:22:39:31 -0330] harvest-a 192.0.2.181 6319 192.0.2.182 8093
+
+---6vYWxpV4---Z--
+
+```
+Actual Rust:
+```
+--newharvest--A--
+30/Apr/2032:23:59:58 -0330 harvest-a 192.0.2.181 6319 192.0.2.182 8093
+
+--newharvest--Z--
+
+```
+A then Z, blank separators, one identity and ordered connection fields are now present, unlike #1016's duplicated explicit association. However native brackets its time, and its physical delimiters have three hyphens on either side of the generated token; this Rust context produces two. These syntax differences are retained in normalization, not classified as random data. The bracket mismatch persists independently of boundary-value conventions. For a native-shaped promise, add measured physical-byte regressions and correct these differences; otherwise narrow that promise. This is an observed compatibility discrepancy, not proof of a newly introduced regression in old APIs.
+
+**2. Identity binding improved within explicit scope, not automatic parity.** Supplied IDs appear once and remain unchanged across repeated Rust serialization. With absent supplied ID, native generates distinct IDs and retains each on repeat. Rust ordinary transaction returns typed MissingTransactionIdentity; opt-in correlation emits the observed modsec-tx-1 for c. This is the documented opt-in boundary. Normalization keeps b and c distinct, preserves supplied IDs, and separately labels native-generated versus Rust-generated identities. It does not equate their formats or erase the missing b record.
+
+**3. Repeated logging has an observable semantic difference.** Native repeated phase 5 adds another 84172 message on positives: [84171,84172,84172], or Known [84171,84173,84174,84172,84172]. Rust remains [84171,84172] (Known likewise unchanged). Native emits twice with the same transaction identity and constructor timestamp but a fresh boundary; Rust's three explicit serialized byte results are identical. Off still has the repeated-message difference despite emitting no record. This is broader existing process_logging behavior, not attributed to this serializer patch without historical reproduction. Preserve it as a follow-up conformance case, not a repaired retry/deduplication claim.
+
+**4. Context provenance is input, not measured parity.** Native TZ=NST3:30 yields measured -0330; a deliberate 1100 ms wait separates construction and logging. First transaction host observation at construction is 22:39:31 and logging at 22:39:32; both native records retain 22:39:31. Rust's April 2032 timestamp and -210 minute offset are deliberately synthetic typed inputs, not sampled clock readings. Changing only provenance Synthetic -> HostClock yields equal Rust results/bytes; this enum does not validate an actual clock reading. No native time injection or internal-field mutation was attempted.
+
+Rust has no automatic configured-path output in these runs; serialization returns bytes and this harness writes them to separate local evidence files. Native configured file appears only for selected modes. This remains outside the bytes-only increment; neither actual sink delivery parity nor exactly-once delivery is claimed.
+
+## Rust-only civil-time controls
+Eligible supplied-ID transactions:
+- 31/Apr/2032:23:59:58, 29/Feb/2100:00:00:00, 00/May/2032:00:00:00 -> Err(InvalidContext).
+- 29/Feb/2000:23:59:59 -> accepted.
+- 30/Apr/2032:23:59:60 -> accepted. Validation permits second 60 without establishing a valid leap-second instant; do not claim all impossible civil instants are rejected. The leap-second policy needs clarification if stricter validity is intended; this is not a native paired mismatch.
+- offsets -840/+840 accepted, +841 -> InvalidContext.
+Off/ineligible transactions return Ok(None) before validation, and missing-identity b returns MissingTransactionIdentity first. Those are gates, not successful invalid-time validation.
+
+## Evidence interpretation and checks
+normalized.json retains raw timestamp/identity/boundary metadata plus normalized physical strings. Only generated value content is replaced with provenance-specific placeholders; brackets, hyphen counts, blank lines, identity count, ordered connections/sections and per-transaction associations remain. Public message sequences and actual phase/intervention outcomes are retained. Normalizer checks record reconstruction, expected selected native count, distinct identities and repeat equality; it deliberately makes NO whole-parity assertion.
+
+Checks separately: C++ compilation succeeded; final paired Rust runs all succeeded; independent final reproduction exited 0; `cargo test --locked -p modsec --test audit_text --test phase1` passed 10 + 98 tests, zero filtered (including established phase1 regressions). An extra control initially had a temporary-example syntax error; corrected and final runs succeeded, diagnostic retained. No product fix needed. Workspace tests, Clippy, formatting, coverage, Miri, performance, dependency admission and advisory audit were not executed or claimed in this comparison; no dependency/product changes.
+
+Limitations: A/Z only, benign local synthetic no-body fixtures. No real logs, traffic, credentials, target interaction, instrumentation, interventions, security research, native clock mutation, sink-failure/retry comparison, concurrency, other audit sections, full message metadata/error-log parity, official-suite completion or acceptance. GAP-0110 remains open. These concrete results supersede neither unrelated findings nor older revision-specific evidence.
+
+## Durable final evidence
+Source-only final artifact `cbeaf195-b546-4a9d-8a14-cd138877c8d6`, SHA-256 `81f460488605f6cdf6a3d79e31b9413f79bb384ddce5c1c5c52fab3394db1512` (23,625 bytes). Immediate recovery artifact `18ed0013-19cc-49b8-b485-aea6b59822fa` predates added provenance/offset controls and is superseded by the final bundle. These are local durable evidence IDs, not public HTTP downloads.
+
+
+<!-- kon-swarm:5a5195fff3e8989330fb5a31294992b873a75a0e6c3aa6beb51b4158ce2e3bff -->
