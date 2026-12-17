@@ -1306,8 +1306,10 @@ pub(super) fn request_headers(
                                             name
                                         }
                                         _ if !selector.contains(':')
-                                            && (selector.eq_ignore_ascii_case("ARGS_GET_NAMES")
-                                                || selector.eq_ignore_ascii_case("ARGS_POST_NAMES")) =>
+                                            && (selector
+                                                .eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                                || selector
+                                                    .eq_ignore_ascii_case("ARGS_POST_NAMES")) =>
                                         {
                                             // The value is the argument name, but its identity
                                             // is the source family plus the original field key.
