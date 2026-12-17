@@ -11,7 +11,7 @@ fn message_target_update_adds_one_named_resource_member_to_header_rule() {
         (31905, Some("pear"), "plum", "RESOURCE:label", 0),
     ] {
         let mut rules = format!(
-            "SecRuleEngine On\nSecAction \"id:{},phase:1,pass,nolog,initcol:resource=fruit-box\"\n",
+            "SecRuleEngine On\nSecAction \"id:{},phase:1,pass,nolog,initcol:resource=fruit-box,setvar:TX.hits=0\"\n",
             id + 100
         );
         if let Some(fruit) = fruit {
@@ -26,14 +26,18 @@ fn message_target_update_adds_one_named_resource_member_to_header_rule() {
             "fruit-label"
         };
         rules.push_str(&format!(
-            "SecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:{id},phase:1,pass,log,msg:'{msg}',setvar:TX.matched=%{{MATCHED_VAR_NAME}}\"\n"
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:{id},phase:1,pass,log,msg:'{msg}',setvar:TX.hits=+1,setvar:TX.matched=%{{MATCHED_VAR_NAME}}\"\n"
         ));
         rules.push_str(&format!(
             "SecRuleUpdateTargetByMsg 'fruit-label' {update}\n"
         ));
         rules.push_str(&format!(
-            "SecRule TX:matched \"@streq RESOURCE:label\" \"id:{},phase:2,pass,log,msg:'later-label'\"\n",
+            "SecRule TX:matched \"@streq RESOURCE:fruit-box::::label\" \"id:{},phase:2,pass,log,msg:'later-label'\"\n",
             id + 102
+        ));
+        rules.push_str(&format!(
+            "SecRule TX:hits \"@eq {expected}\" \"id:{},phase:2,pass,log,msg:'later-hit-count'\"\n",
+            id + 103
         ));
         let rules = Engine.load(&rules).unwrap_or_else(|error| {
             panic!("scoped RESOURCE update failed to load for {id}: {error}")
@@ -52,7 +56,7 @@ fn message_target_update_adds_one_named_resource_member_to_header_rule() {
                     .bytes
                     .as_ref(),
                 if id == 31901 || id == 31902 {
-                    b"RESOURCE:label".as_slice()
+                    b"RESOURCE:fruit-box::::label".as_slice()
                 } else {
                     b"REQUEST_HEADERS:X-Fruit".as_slice()
                 },
@@ -66,6 +70,11 @@ fn message_target_update_adds_one_named_resource_member_to_header_rule() {
             tx.messages().iter().any(|m| m.rule_id == id + 102),
             id == 31901 || id == 31902,
             "later phase observes selected label for {id}"
+        );
+        assert_eq!(
+            tx.messages().iter().any(|m| m.rule_id == id + 103),
+            true,
+            "later phase observes candidate effect count for {id}"
         );
     }
 }

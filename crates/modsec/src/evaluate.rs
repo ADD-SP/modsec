@@ -1320,6 +1320,18 @@ pub(super) fn request_headers(
                                     // field name from the real request candidate; other
                                     // built-in families retain their existing projection.
                                     let matched_name = match value.key {
+                                        Some(_)
+                                            if selector.get(..9).is_some_and(|family| {
+                                                family.eq_ignore_ascii_case("RESOURCE:")
+                                            }) =>
+                                        {
+                                            format!(
+                                                "RESOURCE:{}::::{}",
+                                                resource_collection_key.as_deref().unwrap_or(""),
+                                                &selector[9..]
+                                            )
+                                            .into_bytes()
+                                        }
                                         Some(key) if custom_resolved.is_some() => {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
@@ -3093,6 +3105,11 @@ pub(super) fn request_headers(
             let replay_query = !is_chain
                 && matched_values.len() > 1
                 && (replay_count
+                    || (has_target_updates
+                        && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
+                            if selectors.iter().any(|selector| selector
+                                .get(..9)
+                                .is_some_and(|family| family.eq_ignore_ascii_case("RESOURCE:")))))
                     || ordinary_post_capture_replay
                     || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. } if selectors.iter().any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS")))
                     || matches!(rule.condition,
