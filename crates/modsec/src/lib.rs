@@ -1600,12 +1600,32 @@ pub struct AuditTextContext<'a> {
     pub timestamp: &'a str,
 }
 
+/// Provenance of the civil timestamp supplied to native-shaped audit output.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditTimeProvenance {
+    /// Sampled by the host clock and projected using the stated UTC offset.
+    HostClock,
+    /// Fixed synthetic/test instant; not a measured wall-clock reading.
+    Synthetic,
+}
+
+/// Timestamp inputs for the identity-bound Serial A/Z serializer.
+/// `timestamp` is `DD/Mon/YYYY:HH:MM:SS`; `utc_offset_minutes` is east of UTC.
+#[derive(Debug, Clone, Copy)]
+pub struct AuditSerialContext<'a> {
+    pub boundary: &'a str,
+    pub timestamp: &'a str,
+    pub utc_offset_minutes: i16,
+    pub time_provenance: AuditTimeProvenance,
+}
+
 /// Failure to serialize the intentionally narrow A/Z-only audit format.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditTextError {
     InvalidContext,
     UnsupportedSection(AuditLogPart),
     IncompleteConnectionFacts,
+    MissingTransactionIdentity,
 }
 impl fmt::Display for AuditTextError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -1613,6 +1633,84 @@ impl fmt::Display for AuditTextError {
     }
 }
 impl Error for AuditTextError {}
+
+fn audit_timestamp_to_iso(timestamp: &str) -> Option<String> {
+    let bytes = timestamp.as_bytes();
+    if bytes.len() != 20
+        || bytes[2] != b'/'
+        || bytes[6] != b'/'
+        || bytes[11] != b':'
+        || bytes[14] != b':'
+        || bytes[17] != b':'
+    {
+        return None;
+    }
+    let month = match &bytes[3..6] {
+        b"Jan" => b"01",
+        b"Feb" => b"02",
+        b"Mar" => b"03",
+        b"Apr" => b"04",
+        b"May" => b"05",
+        b"Jun" => b"06",
+        b"Jul" => b"07",
+        b"Aug" => b"08",
+        b"Sep" => b"09",
+        b"Oct" => b"10",
+        b"Nov" => b"11",
+        b"Dec" => b"12",
+        _ => return None,
+    };
+    if !bytes[0..2]
+        .iter()
+        .chain(&bytes[7..11])
+        .chain(&bytes[12..14])
+        .chain(&bytes[15..17])
+        .chain(&bytes[18..20])
+        .all(u8::is_ascii_digit)
+    {
+        return None;
+    }
+    let number =
+        |range: std::ops::Range<usize>| -> Option<u32> { timestamp.get(range)?.parse().ok() };
+    let day = number(0..2)?;
+    let year = number(7..11)?;
+    let hour = number(12..14)?;
+    let minute = number(15..17)?;
+    let second = number(18..20)?;
+    let month_number = match month {
+        b"01" => 1,
+        b"02" => 2,
+        b"03" => 3,
+        b"04" => 4,
+        b"05" => 5,
+        b"06" => 6,
+        b"07" => 7,
+        b"08" => 8,
+        b"09" => 9,
+        b"10" => 10,
+        b"11" => 11,
+        _ => 12,
+    };
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month_number {
+        2 if leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    };
+    if day == 0 || day > days || hour > 23 || minute > 59 || second > 60 {
+        return None;
+    }
+    Some(format!(
+        "{}{}{}-{}{}{}",
+        &timestamp[7..11],
+        std::str::from_utf8(month).ok()?,
+        &timestamp[0..2],
+        &timestamp[12..14],
+        &timestamp[15..17],
+        &timestamp[18..20]
+    ))
+}
 /// Immutable, shareable compiled ruleset.
 #[derive(Debug, Clone)]
 pub struct RuleSet {
@@ -5221,6 +5319,90 @@ impl<'s, 'r> Transaction<'s, 'r> {
         bytes.extend_from_slice(b"--");
         bytes.extend_from_slice(context.boundary.as_bytes());
         bytes.extend_from_slice(b"-Z--\n");
+        Ok(Some(bytes))
+    }
+
+    /// Serialize selected Serial A/Z sections using this transaction's effective
+    /// identity, never a separately supplied mutable ID. An explicitly supplied
+    /// unique ID takes precedence; otherwise use `transaction_with_correlation`.
+    /// The timestamp and offset remain explicit host facts. No clock is sampled
+    /// and no timezone is guessed. Native-shaped A/Z delimiters and blank lines
+    /// follow the bounded native observation; the boundary is caller supplied.
+    ///
+    /// ```
+    /// use modsec::{AuditSerialContext, AuditTimeProvenance, Engine, Request};
+    /// let rules = Engine.load("SecAuditEngine On\nSecAuditLogParts AZ\n")?;
+    /// let request = Request::new("GET")
+    ///     .with_remote_addr(b"192.0.2.1").with_remote_port(b"1234")
+    ///     .with_server_addr(b"192.0.2.2").with_server_port(b"80");
+    /// let mut tx = rules.transaction_with_correlation(request)?;
+    /// tx.process_request_headers()?;
+    /// tx.process_logging()?;
+    /// let record = tx.serialize_audit_serial(AuditSerialContext {
+    ///     boundary: "fruitbnd", timestamp: "17/Dec/2026:12:00:00",
+    ///     utc_offset_minutes: 0, time_provenance: AuditTimeProvenance::Synthetic,
+    /// })?.expect("eligible record");
+    /// assert!(record.windows(5).any(|bytes| bytes == b"+0000"));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn serialize_audit_serial(
+        &self,
+        context: AuditSerialContext<'_>,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        if self.request_headers_intervened
+            || self.processing_failed
+            || self.finalized_audit_record().is_none()
+        {
+            return Ok(None);
+        }
+        let Some(identity) = self.correlation_id() else {
+            return Err(AuditTextError::MissingTransactionIdentity);
+        };
+        if context.utc_offset_minutes.unsigned_abs() > 14 * 60 {
+            return Err(AuditTextError::InvalidContext);
+        }
+        let identity = std::str::from_utf8(identity).map_err(|_| AuditTextError::InvalidContext)?;
+        let iso_timestamp =
+            audit_timestamp_to_iso(context.timestamp).ok_or(AuditTextError::InvalidContext)?;
+        let base = self.serialize_audit_text(AuditTextContext {
+            transaction_id: identity,
+            boundary: context.boundary,
+            timestamp: &iso_timestamp,
+        })?;
+        let Some(_validated_legacy_projection) = base else {
+            return Ok(None);
+        };
+        let sign = if context.utc_offset_minutes < 0 {
+            b'-'
+        } else {
+            b'+'
+        };
+        let offset = context.utc_offset_minutes.unsigned_abs();
+        let suffix = format!("{}{:02}{:02}", char::from(sign), offset / 60, offset % 60);
+        let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
+            self.remote_addr(),
+            self.remote_port(),
+            self.server_addr(),
+            self.server_port(),
+        ) else {
+            return Err(AuditTextError::IncompleteConnectionFacts);
+        };
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"--");
+        bytes.extend_from_slice(context.boundary.as_bytes());
+        bytes.extend_from_slice(b"--A--\n");
+        bytes.extend_from_slice(context.timestamp.as_bytes());
+        bytes.push(b' ');
+        bytes.extend_from_slice(suffix.as_bytes());
+        bytes.push(b' ');
+        bytes.extend_from_slice(identity.as_bytes());
+        for field in [remote_addr, remote_port, server_addr, server_port] {
+            bytes.push(b' ');
+            bytes.extend_from_slice(field);
+        }
+        bytes.extend_from_slice(b"\n\n--");
+        bytes.extend_from_slice(context.boundary.as_bytes());
+        bytes.extend_from_slice(b"--Z--\n\n");
         Ok(Some(bytes))
     }
 
