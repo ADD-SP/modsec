@@ -3,6 +3,9 @@
 Status: harness-only distinction confirmed for ordinal 3; ordinal 7 remains a
 fixture expectation not established as an observable execution mismatch.
 
+Discovery SHA: `217927245ae66c93b5797358020c6fd7e56e106c` (the first
+checkpoint recording this distinction and its source-bound observations).
+
 ## Source-bound records
 
 Source: `/opt/modsecurity-v3.0.17.tar.gz`, SHA-256
@@ -32,6 +35,13 @@ initialization and evaluates a zero-initialized table. Its false boolean is
 therefore an internal projection, not evidence that native rule admission or
 construction succeeds. Public native and Rust loading both reject the malformed
 parameter. Production remains strict; no invalid state is manufactured.
+Source attribution: upstream v3.0.17 `test/unit/unit.cc`,
+`OperatorTest::init` calls `op->init(t.filename, &error)` and returns the
+operator without checking the initialization result; `perform_unit_test_once`
+then evaluates it. The scoped ordinal-3 expectation is therefore attributable
+to that harness flow, not a successful public ruleset load. The upstream test
+source path and this explanation concern only this selected record; no other
+fixture records were inspected.
 
 For ordinal 7, preserve the official `ret:0` expectation, but do not treat it
 as an admitted-rule result. Public ordinary ruleset admission succeeds on both
