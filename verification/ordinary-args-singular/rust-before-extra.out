@@ -1,0 +1,14 @@
+TARGET ARGS
+URI /garden?fern=plum&oak=rose&fern=rosebud
+outcome=Continue
+garden data=direct=ARGS:oak:rose
+readback data=n=2;path=/ARGS:oak:rose/ARGS:fern:rosebud
+TARGET ARGS:a
+URI /garden?fern=plum&oak=rose&fern=rosebud
+outcome=Continue
+readback data=n=;path=
+TARGET ARGS_GET
+URI /garden?fern=plum&oak=rose&fern=rosebud
+outcome=Continue
+garden data=direct=oak:rose
+readback data=n=2;path=/fern:rosebud/oak:rose
