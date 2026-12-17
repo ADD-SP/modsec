@@ -15,12 +15,15 @@ fn interleaved_transactions_are_attributed_across_phases() {
     let events = Events::default();
     let rules = Engine
         .load(concat!(
+            "SecDebugLogLevel 0\n",
             "SecRuleEngine On\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:811,phase:1,pass,nolog\"\n",
             "SecRule REQUEST_BODY \"@contains apple\" \"id:812,phase:2,pass,nolog\"\n",
         ))
         .unwrap()
         .with_phase_observer(events.clone());
+    // The synchronous host observation is independent of the native debug sink.
+    assert_eq!(rules.debug_log_level(), 0);
     let body_a = b"apple";
     let body_b = b"pear";
     let mut a = rules.transaction(Request::new("POST").with_request_body(body_a));
