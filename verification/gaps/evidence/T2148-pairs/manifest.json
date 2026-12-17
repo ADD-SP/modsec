@@ -1,0 +1,218 @@
+[
+  {
+    "name": "harvest-mm0-cap0-lower0",
+    "rules": "harvest-mm0-cap0-lower0.conf",
+    "inputs": "harvest.uris",
+    "event_id": 214801,
+    "multi": 0,
+    "capture": 0,
+    "transforms": "t:none"
+  },
+  {
+    "name": "harvest-mm0-cap0-lower1",
+    "rules": "harvest-mm0-cap0-lower1.conf",
+    "inputs": "harvest.uris",
+    "event_id": 214801,
+    "multi": 0,
+    "capture": 0,
+    "transforms": "t:none,t:lowercase"
+  },
+  {
+    "name": "harvest-mm0-cap1-lower0",
+    "rules": "harvest-mm0-cap1-lower0.conf",
+    "inputs": "harvest.uris",
+    "event_id": 214801,
+    "multi": 0,
+    "capture": 1,
+    "transforms": "t:none"
+  },
+  {
+    "name": "harvest-mm0-cap1-lower1",
+    "rules": "harvest-mm0-cap1-lower1.conf",
+    "inputs": "harvest.uris",
+    "event_id": 214801,
+    "multi": 0,
+    "capture": 1,
+    "transforms": "t:none,t:lowercase"
+  },
+  {
+    "name": "harvest-mm1-cap0-lower0",
+    "rules": "harvest-mm1-cap0-lower0.conf",
+    "inputs": "harvest.uris",
+    "event_id": 214801,
+    "multi": 1,
+    "capture": 0,
+    "transforms": "t:none"
+  },
+  {
+    "name": "harvest-mm1-cap0-lower1",
+    "rules": "harvest-mm1-cap0-lower1.conf",
+    "inputs": "harvest.uris",
+    "event_id": 214801,
+    "multi": 1,
+    "capture": 0,
+    "transforms": "t:none,t:lowercase"
+  },
+  {
+    "name": "harvest-mm1-cap1-lower0",
+    "rules": "harvest-mm1-cap1-lower0.conf",
+    "inputs": "harvest.uris",
+    "event_id": 214801,
+    "multi": 1,
+    "capture": 1,
+    "transforms": "t:none"
+  },
+  {
+    "name": "harvest-mm1-cap1-lower1",
+    "rules": "harvest-mm1-cap1-lower1.conf",
+    "inputs": "harvest.uris",
+    "event_id": 214801,
+    "multi": 1,
+    "capture": 1,
+    "transforms": "t:none,t:lowercase"
+  },
+  {
+    "name": "harvest-repeat-lower",
+    "rules": "harvest-repeat-lower.conf",
+    "inputs": "harvest.uris",
+    "event_id": 214801,
+    "multi": 1,
+    "capture": 1,
+    "transforms": "t:none,t:lowercase,t:lowercase"
+  },
+  {
+    "name": "harvest-identity-trim",
+    "rules": "harvest-identity-trim.conf",
+    "inputs": "harvest.uris",
+    "event_id": 214801,
+    "multi": 1,
+    "capture": 1,
+    "transforms": "t:none,t:trim"
+  },
+  {
+    "name": "harvest-alternate-success",
+    "rules": "harvest-alternate-success.conf",
+    "inputs": "harvest.uris",
+    "event_id": 214801,
+    "multi": 1,
+    "capture": 1,
+    "transforms": "t:none,t:lowercase,t:uppercase"
+  },
+  {
+    "name": "harvest-return-lower",
+    "rules": "harvest-return-lower.conf",
+    "inputs": "harvest.uris",
+    "event_id": 214801,
+    "multi": 1,
+    "capture": 1,
+    "transforms": "t:none,t:lowercase,t:uppercase,t:lowercase"
+  },
+  {
+    "name": "orchard-mm0-cap0-lower0",
+    "rules": "orchard-mm0-cap0-lower0.conf",
+    "inputs": "orchard.uris",
+    "event_id": 214901,
+    "multi": 0,
+    "capture": 0,
+    "transforms": "t:none"
+  },
+  {
+    "name": "orchard-mm0-cap0-lower1",
+    "rules": "orchard-mm0-cap0-lower1.conf",
+    "inputs": "orchard.uris",
+    "event_id": 214901,
+    "multi": 0,
+    "capture": 0,
+    "transforms": "t:none,t:lowercase"
+  },
+  {
+    "name": "orchard-mm0-cap1-lower0",
+    "rules": "orchard-mm0-cap1-lower0.conf",
+    "inputs": "orchard.uris",
+    "event_id": 214901,
+    "multi": 0,
+    "capture": 1,
+    "transforms": "t:none"
+  },
+  {
+    "name": "orchard-mm0-cap1-lower1",
+    "rules": "orchard-mm0-cap1-lower1.conf",
+    "inputs": "orchard.uris",
+    "event_id": 214901,
+    "multi": 0,
+    "capture": 1,
+    "transforms": "t:none,t:lowercase"
+  },
+  {
+    "name": "orchard-mm1-cap0-lower0",
+    "rules": "orchard-mm1-cap0-lower0.conf",
+    "inputs": "orchard.uris",
+    "event_id": 214901,
+    "multi": 1,
+    "capture": 0,
+    "transforms": "t:none"
+  },
+  {
+    "name": "orchard-mm1-cap0-lower1",
+    "rules": "orchard-mm1-cap0-lower1.conf",
+    "inputs": "orchard.uris",
+    "event_id": 214901,
+    "multi": 1,
+    "capture": 0,
+    "transforms": "t:none,t:lowercase"
+  },
+  {
+    "name": "orchard-mm1-cap1-lower0",
+    "rules": "orchard-mm1-cap1-lower0.conf",
+    "inputs": "orchard.uris",
+    "event_id": 214901,
+    "multi": 1,
+    "capture": 1,
+    "transforms": "t:none"
+  },
+  {
+    "name": "orchard-mm1-cap1-lower1",
+    "rules": "orchard-mm1-cap1-lower1.conf",
+    "inputs": "orchard.uris",
+    "event_id": 214901,
+    "multi": 1,
+    "capture": 1,
+    "transforms": "t:none,t:lowercase"
+  },
+  {
+    "name": "orchard-repeat-lower",
+    "rules": "orchard-repeat-lower.conf",
+    "inputs": "orchard.uris",
+    "event_id": 214901,
+    "multi": 1,
+    "capture": 1,
+    "transforms": "t:none,t:lowercase,t:lowercase"
+  },
+  {
+    "name": "orchard-identity-trim",
+    "rules": "orchard-identity-trim.conf",
+    "inputs": "orchard.uris",
+    "event_id": 214901,
+    "multi": 1,
+    "capture": 1,
+    "transforms": "t:none,t:trim"
+  },
+  {
+    "name": "orchard-alternate-success",
+    "rules": "orchard-alternate-success.conf",
+    "inputs": "orchard.uris",
+    "event_id": 214901,
+    "multi": 1,
+    "capture": 1,
+    "transforms": "t:none,t:lowercase,t:uppercase"
+  },
+  {
+    "name": "orchard-return-lower",
+    "rules": "orchard-return-lower.conf",
+    "inputs": "orchard.uris",
+    "event_id": 214901,
+    "multi": 1,
+    "capture": 1,
+    "transforms": "t:none,t:lowercase,t:uppercase,t:lowercase"
+  }
+]

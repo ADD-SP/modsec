@@ -1,0 +1,16 @@
+/basket?orchard=Apricot&orchard=Melon
+/basket?orchard=Melon&orchard=Apricot
+/basket?orchard=Apricot&orchard=Apricot
+/basket?orchard=apricot&orchard=melon
+/basket?orchard=Apricot&orchard=Apricot&orchard=Melon
+/basket?other=Fig&orchard=Apricot&other=Pear&orchard=Melon&other=Plum
+/basket?orchard=apricot&orchard=Apricot&orchard=melon&orchard=Melon
+/basket?orchard=Apricot
+/basket?orchard=apricot
+/basket?orchard=Plum&orchard=Apricot
+/basket?orchard=
+/basket
+/basket?ORCHARD=Apricot&orchard=Melon
+/basket?orchard=Apricot&orchard=Melon
+/basket?orchard=Plum
+/basket?orchard=Apricot&orchard=Apricot&orchard=Apricot&orchard=Melon&orchard=Melon&orchard=Apricot

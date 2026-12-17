@@ -290,16 +290,85 @@ fn named_query_pattern_selection_combines_with_multi_match_effects() {
 }
 
 #[test]
-fn mixed_selector_multi_match_does_not_replay_query_capture_overwrites() {
+fn named_query_multi_match_orders_physical_occurrences_before_transform_rounds() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecRule ARGS_GET:fruit|REQUEST_METHOD \"@rx ^(Pear|pear)$\" \"id:16,phase:1,pass,multiMatch,capture,t:none,t:lowercase,setvar:TX.hits=+1\"\n",
-        "SecRule TX:hits \"@streq 1\" \"id:17,phase:1,pass,nolog,setvar:TX.witness=%{TX.1}\"\n",
+        "SecRule ARGS_GET:harvest \"@rx ^(Lime|lime|Guava|guava)$\" \"id:29,phase:1,pass,log,multiMatch,capture,t:none,t:lowercase,msg:fruit,logdata:'%{TX.1}',setvar:TX.pair=%{TX.pair}/%{TX.1}\"\n",
     )).unwrap();
-    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=Pear"));
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?harvest=Guava&harvest=Lime"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.tx_get("TX.hits").unwrap(), Some(b"1".as_slice()));
-    // The query-specific successful-round replay is intentionally limited to
-    // query-only selectors; mixed-family rules retain the initial capture.
-    assert_eq!(tx.tx_get("TX.witness").unwrap(), Some(b"Pear".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|message| message.rule_id == 29)
+            .map(|message| message.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("Lime"), Some("lime"), Some("Guava"), Some("guava")]
+    );
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"guava".as_slice()));
+    assert_eq!(
+        tx.tx_get("TX.pair").unwrap(),
+        Some(b"/Lime/lime/Guava/guava".as_slice())
+    );
+}
+
+#[test]
+fn mixed_query_method_multi_match_replays_successful_rounds() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:harvest|REQUEST_METHOD \"@rx ^(Guava|guava)$\" \"id:18,phase:1,pass,log,multiMatch,capture,t:none,t:lowercase,msg:fruit,logdata:'n=%{TX.n};capture=%{TX.1}',setvar:TX.n=+1\"\n",
+        "SecRule TX:n \"@streq 2\" \"id:19,phase:1,pass,nolog,setvar:TX.witness=%{TX.1}\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?harvest=Guava"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"guava".as_slice()));
+    assert_eq!(tx.tx_get("TX.witness").unwrap(), Some(b"guava".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|m| m.rule_id == 18)
+            .map(|m| m.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("n=1;capture=Guava"), Some("n=2;capture=guava")]
+    );
+}
+
+#[test]
+fn scalar_method_multi_match_replays_distinct_successful_transformations() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@rx ^(GET|get)$\" \"id:20,phase:1,pass,log,multiMatch,capture,t:lowercase,t:uppercase,msg:method,logdata:'n=%{TX.n};capture=%{TX.1}',setvar:TX.n=+1\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"get".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|m| m.rule_id == 20)
+            .map(|m| m.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("n=1;capture=GET"), Some("n=2;capture=get")]
+    );
+}
+
+#[test]
+fn scalar_method_identity_multi_match_does_not_duplicate_success_effects() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@rx ^(GET)$\" \"id:21,phase:1,pass,log,multiMatch,capture,t:none,t:lowercase,msg:method,logdata:'n=%{TX.n};capture=%{TX.1}',setvar:TX.n=+1\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"1".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|m| m.rule_id == 21)
+            .map(|m| m.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("n=1;capture=GET")]
+    );
 }

@@ -1,0 +1,1 @@
+Counter({('phase 1/2/5 witnesses retain final state', True): 1536, ('each retained multiMatch event preserves sequential RHS dependencies', True): 1024, ('direct public TX equals final witness', True): 768, ('public observed event ordering', True): 3, ('public observed event ordering', False): 1})
