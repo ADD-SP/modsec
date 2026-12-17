@@ -498,11 +498,12 @@ impl TransactionState {
             &str,
             Option<&str>,
             &crate::collections::CollectionStore,
+            &crate::collections::ResourceCollection,
             Option<&str>,
             Option<&str>,
         ),
     ) -> Result<Vec<u8>, StateError> {
-        let (global, scope, _revision, collections, ip_key, resource_key) = context;
+        let (global, scope, _revision, collections, resources, ip_key, resource_key) = context;
         let mut staged = Vec::with_capacity(input.len());
         let mut rest = input;
         while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
@@ -641,7 +642,7 @@ impl TransactionState {
                     StateError::InvalidMacro("non-UTF-8 RESOURCE member".to_owned())
                 })?;
                 if let Some(key) = resource_key
-                    && let Some(value) = collections
+                    && let Some(value) = resources
                         .get_resource(key, &member.to_ascii_lowercase())
                         .map_err(StateError::from)?
                 {
@@ -2117,7 +2118,15 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
-                (&globals.bind(), "", None, &collections, Some("melon"), None),
+                (
+                    &globals.bind(),
+                    "",
+                    None,
+                    &collections,
+                    &crate::collections::ResourceCollection::from_store(collections.clone()),
+                    Some("melon"),
+                    None,
+                ),
             )
         };
         assert_eq!(expand(b"%{IP:color}").unwrap(), b"");
@@ -2154,7 +2163,15 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
-                (&globals.bind(), "", None, &collections, None, Some("fruit")),
+                (
+                    &globals.bind(),
+                    "",
+                    None,
+                    &collections,
+                    &crate::collections::ResourceCollection::from_store(collections.clone()),
+                    None,
+                    Some("fruit"),
+                ),
             )
         };
         assert_eq!(expand(b"%{RESOURCE:plum}").unwrap(), b"");
@@ -2177,7 +2194,15 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
-                (&globals.bind(), "", None, &collections, Some("mango"), None),
+                (
+                    &globals.bind(),
+                    "",
+                    None,
+                    &collections,
+                    &crate::collections::ResourceCollection::from_store(collections.clone()),
+                    Some("mango"),
+                    None,
+                ),
             )
         };
         for template in [

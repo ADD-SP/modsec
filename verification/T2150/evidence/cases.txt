@@ -1,0 +1,11 @@
+original
+cycle
+mixed_cycle
+lower
+repeated_lower
+identity
+unchanged
+final_only
+failed_upper
+altered_cycle
+adapter

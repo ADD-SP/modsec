@@ -1,0 +1,3 @@
+# Manifest scope note
+
+`B2-MANIFEST.sha256` is the manifest for the fresh requested-head source-build ledger and its current output tree; `sha256sum -c B2-MANIFEST.sha256` passes from this directory. `EXACT-MANIFEST.sha256` was retained verbatim from the copied evidence package as a historical manifest. It does not verify every fresh replacement under `after/` (95 entries differ); do not cite it as verification of this fresh tree. The complete source-only artifact itself is identified by archive SHA-256 `c011f389f3427faa09ee94d7d39b4843c498a2369b0b9836e4d79004df232200`, and the fresh report SHA-256 is `fe060837078ede72d4d6e2758d51c9d529ec94e928ce734ada3007087f0595cb`.

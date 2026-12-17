@@ -1,0 +1,32 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 4 bytes=492 error=
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2122-evidence/fixtures/negative_mixed.conf"] [line "3"] [id "210201"] [rev ""] [msg "negative-chain"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747723633.007402"] [ref "v40,4v29,4v0,3"]
+OBS 0 headers 210201 negative-chain 
+RAW 0 headers ModSecurity: Warning.  [file "/tmp/t2122-evidence/fixtures/negative_mixed.conf"] [line "5"] [id "210202"] [rev ""] [msg "negative-immediate"] [data "hits=2;children=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747723633.007402"] [ref ""]
+OBS 0 headers 210202 negative-immediate hits=2;children=1
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning.  [file "/tmp/t2122-evidence/fixtures/negative_mixed.conf"] [line "6"] [id "210203"] [rev ""] [msg "negative-later"] [data "hits=2;children=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747723633.007402"] [ref ""]
+OBS 0 body 210203 negative-later hits=2;children=1
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2122-evidence/fixtures/negative_mixed.conf"] [line "3"] [id "210201"] [rev ""] [msg "negative-chain"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747723648.925385"] [ref "v40,4v29,4v0,3"]
+OBS 1 headers 210201 negative-chain 
+RAW 1 headers ModSecurity: Warning.  [file "/tmp/t2122-evidence/fixtures/negative_mixed.conf"] [line "5"] [id "210202"] [rev ""] [msg "negative-immediate"] [data "hits=2;children=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747723648.925385"] [ref ""]
+OBS 1 headers 210202 negative-immediate hits=2;children=1
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning.  [file "/tmp/t2122-evidence/fixtures/negative_mixed.conf"] [line "6"] [id "210203"] [rev ""] [msg "negative-later"] [data "hits=2;children=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747723648.925385"] [ref ""]
+OBS 1 body 210203 negative-later hits=2;children=1
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2122-evidence/fixtures/negative_mixed.conf"] [line "3"] [id "210201"] [rev ""] [msg "negative-chain"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747723676.942263"] [ref "v40,4v29,4v0,3"]
+OBS 2 headers 210201 negative-chain 
+RAW 2 headers ModSecurity: Warning.  [file "/tmp/t2122-evidence/fixtures/negative_mixed.conf"] [line "5"] [id "210202"] [rev ""] [msg "negative-immediate"] [data "hits=2;children=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747723676.942263"] [ref ""]
+OBS 2 headers 210202 negative-immediate hits=2;children=1
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning.  [file "/tmp/t2122-evidence/fixtures/negative_mixed.conf"] [line "6"] [id "210203"] [rev ""] [msg "negative-later"] [data "hits=2;children=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747723676.942263"] [ref ""]
+OBS 2 body 210203 negative-later hits=2;children=1

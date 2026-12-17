@@ -1,5 +1,8 @@
 use modsec::{Engine, Outcome, Request};
 
+#[path = "multi_match_method_return.rs"]
+mod method_return;
+
 #[test]
 fn multi_match_exposes_successive_transforms_once_to_later_rules() {
     let rules = Engine.load(concat!(
@@ -254,6 +257,42 @@ fn ordinary_query_multi_match_preserves_success_multiplicity_and_controls() {
 }
 
 #[test]
+fn named_query_pattern_selection_combines_with_multi_match_effects() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule ARGS_GET:/^fruit_/ \"@rx ^pear$\" \"id:16,phase:1,pass,log,msg:hit,logdata:%{TX.n},multiMatch,setvar:TX.n=+1\"\n",
+        )
+        .unwrap();
+
+    let mut matched = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?fruit_red=pear&fruit_green=pear&other=pear",
+    ));
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(matched.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(matched.messages().len(), 2);
+    assert_eq!(
+        matched
+            .messages()
+            .iter()
+            .map(|message| message.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("1"), Some("2")]
+    );
+
+    let mut miss = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?fruit_red=apple&fruit_green=plum&other=pear",
+    ));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(miss.tx_get("TX.n").unwrap(), None);
+    assert!(miss.messages().is_empty());
+}
+
+#[test]
 fn named_query_multi_match_orders_physical_occurrences_before_transform_rounds() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -306,15 +345,19 @@ fn scalar_method_multi_match_replays_distinct_successful_transformations() {
     )).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
-    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"get".as_slice()));
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"3".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"GET".as_slice()));
     assert_eq!(
         tx.messages()
             .iter()
             .filter(|m| m.rule_id == 20)
             .map(|m| m.logdata.as_deref())
             .collect::<Vec<_>>(),
-        vec![Some("n=1;capture=GET"), Some("n=2;capture=get")]
+        vec![
+            Some("n=1;capture=GET"),
+            Some("n=2;capture=get"),
+            Some("n=3;capture=GET"),
+        ]
     );
 }
 

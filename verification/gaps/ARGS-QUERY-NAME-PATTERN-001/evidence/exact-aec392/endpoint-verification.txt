@@ -1,0 +1,6 @@
+BEFORE configs 28 compatible 17 rust_rows 108 native_rows 168
+AFTER configs 28 compatible 24 rust_rows 153 native_rows 168
+remaining: pattern_candidates,pattern_candidates_reverse,pattern_repeat_mixed,count_pattern
+changed versus measured b2d7: 
+Replay, status, native stability, fixture and input identity assertions: PASS
+Every AFTER ordered OBS stream equals measured 4da198972ff1c76e8a205d8a8585fb9678dc3826: PASS

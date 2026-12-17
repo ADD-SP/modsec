@@ -364,3 +364,102 @@ fn receipt_and_ordinary_loaders_preserve_nested_physical_failure_origin() {
     assert_eq!(fs::read(&child).unwrap(), child_bytes.as_bytes());
     fs::remove_dir_all(dir).unwrap();
 }
+
+mod include_diagnostic_prototype {
+    use super::*;
+    use modsec::{EngineConfig, SourceFailure};
+
+    fn check(
+        failure: SourceFailure,
+        parent: &std::path::Path,
+        line: usize,
+        child: &std::path::Path,
+    ) {
+        let site = failure.include.unwrap();
+        assert_eq!(site.path, parent);
+        assert_eq!(site.line, line);
+        match failure.error {
+            SourceError::Io { path, source } => {
+                assert_eq!(path, child);
+                assert_eq!(source.kind(), std::io::ErrorKind::NotFound);
+                assert!(source.raw_os_error().is_some());
+            }
+            other => panic!("unexpected error: {other}"),
+        }
+    }
+
+    #[test]
+    fn direct_nested_and_memory_retain_innermost_physical_declaration() {
+        let dir = scratch();
+        fs::create_dir_all(&dir).unwrap();
+        let root = dir.join("apple.conf");
+        let pear = dir.join("pear.conf");
+        let absent = dir.join("plum.conf");
+        let config = EngineConfig::default();
+        let text = "# apple\r\n\r\nInclude pear.conf\r\n";
+        fs::write(&root, text).unwrap();
+        for line in [2, 4] {
+            fs::write(
+                &pear,
+                format!("{}Include plum.conf\n", "# pear\n".repeat(line - 1)),
+            )
+            .unwrap();
+            for capture in [false, true] {
+                check(
+                    Engine
+                        .load_file_with_diagnostics(&root, &config, capture)
+                        .unwrap_err(),
+                    &pear,
+                    line,
+                    &absent,
+                );
+                check(
+                    Engine
+                        .load_with_source_and_includes_with_diagnostics(
+                            text, &root, &config, capture,
+                        )
+                        .unwrap_err(),
+                    &pear,
+                    line,
+                    &absent,
+                );
+                check(
+                    Engine
+                        .load_with_source_and_includes_with_diagnostics(
+                            "\n# apple\nInclude plum.conf\n",
+                            &root,
+                            &config,
+                            capture,
+                        )
+                        .unwrap_err(),
+                    &root,
+                    3,
+                    &absent,
+                );
+            }
+            assert!(
+                matches!(Engine.load_file(&root), Err(SourceError::Io { path, source }) if path == absent && source.kind() == std::io::ErrorKind::NotFound)
+            );
+        }
+        fs::write(&pear, "# pear\nSecRuleEngine On\n").unwrap();
+        let (rules, reads) = Engine
+            .load_file_with_diagnostics(&root, &config, true)
+            .unwrap();
+        assert!(rules.component_signatures().is_empty());
+        assert_eq!(reads.len(), 2);
+        let failure = Engine
+            .load_file_with_diagnostics(&absent, &config, true)
+            .unwrap_err();
+        assert!(failure.include.is_none());
+        assert!(
+            matches!(failure.error, SourceError::Io { path, source } if path == absent && source.kind() == std::io::ErrorKind::NotFound)
+        );
+        for source in ["", "# apple\n\n"] {
+            let (_, reads) = Engine
+                .load_with_source_and_includes_with_diagnostics(source, &root, &config, true)
+                .unwrap();
+            assert!(reads.is_empty());
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+}
