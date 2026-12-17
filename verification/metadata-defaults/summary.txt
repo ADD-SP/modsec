@@ -1,0 +1,5 @@
+cases=96 accepted=72 rejected=24; admission, phase completion and no intervention agree
+Label content is retained in raw outputs and asserted by the permanent Rust regression; native fields reviewed separately. No nondeterministic log text is rewritten.
+Log-presence differences: 2
+('id:248701,maturity:1,accuracy:2 later=1 default=SecDefaultAction "phase:1,pass,nolog"', 'GET')
+('id:248701,maturity:1,accuracy:2 later=1 default=SecDefaultAction "phase:1,pass,nolog"', 'GET')

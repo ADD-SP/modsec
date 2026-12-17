@@ -1,0 +1,24 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.79s
+     Running tests/chained_rules.rs (target/debug/build/modsec/eb798566e77213df/out/chained_rules-eb798566e77213df)
+
+running 1 test
+test interior_multi_match::ordinary_interior_rounds_survive_later_gate_and_keep_parent_completion ... FAILED
+
+failures:
+
+---- interior_multi_match::ordinary_interior_rounds_survive_later_gate_and_keep_parent_completion stdout ----
+
+thread 'interior_multi_match::ordinary_interior_rounds_survive_later_gate_and_keep_parent_completion' (1740) panicked at crates/modsec/tests/chained_rules/interior_multi_match.rs:20:9:
+assertion `left == right` failed: /fruit?fruit=Pear&gate=open
+  left: Some([49])
+ right: Some([50])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    interior_multi_match::ordinary_interior_rounds_survive_later_gate_and_keep_parent_completion
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 73 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --test chained_rules`
