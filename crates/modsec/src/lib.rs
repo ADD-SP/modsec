@@ -5117,6 +5117,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// host-semantics projection only; the engine does not emit log bytes.
     /// `messages()` remains the broader server-message inspection API. Records
     /// suppressed by `nolog` are not in that collection.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load(concat!(
+    ///     "SecRuleEngine On\n",
+    ///     "SecRule REQUEST_METHOD \"@streq GET\" \"id:991653,phase:1,pass,log,noauditlog,msg:'apple'\"\n",
+    /// )).unwrap();
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers().unwrap();
+    /// let (_, channels) = tx.message_visibility().next().unwrap();
+    /// assert!(channels.server_log);
+    /// assert!(!channels.audit_retained);
+    /// ```
     pub fn message_visibility(
         &self,
     ) -> impl Iterator<Item = (&RuleMessage, RuleMessageVisibility)> {
