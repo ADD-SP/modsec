@@ -106,7 +106,12 @@ fn repeated_logging_refreshes_relevant_only_audit_selection_on_late_match() {
     assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit quince 2"));
     assert_eq!(tx.audit_decision(), Some(true));
     let record = tx.finalized_audit_record().unwrap();
-    assert!(record.sections.iter().any(|section| section.part == modsec::AuditLogPart::H));
+    assert!(
+        record
+            .sections
+            .iter()
+            .any(|section| section.part == modsec::AuditLogPart::H)
+    );
 
     // The legacy finalizer remains idempotent, and the opt-in call appends a
     // second real phase-five result without losing the prior selection.
