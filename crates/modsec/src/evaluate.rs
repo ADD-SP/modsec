@@ -3063,10 +3063,15 @@ pub(super) fn request_headers(
                                     binding.set(member, value).map_err(StateError::from)?;
                                 }
                             } else {
-                                // The reference engine completes ordinary RESOURCE
-                                // assignments before initcol without creating a namespace.
-                                // Keep RHS expansion/validation above, but there is no target
-                                // collection to mutate until a key is bound.
+                                if relative {
+                                    collections
+                                        .add_unbound_resource_numeric(&member, &value)
+                                        .map_err(StateError::from)?;
+                                } else {
+                                    collections
+                                        .set_unbound_resource(&member, value)
+                                        .map_err(StateError::from)?;
+                                }
                             }
                             continue;
                         }
