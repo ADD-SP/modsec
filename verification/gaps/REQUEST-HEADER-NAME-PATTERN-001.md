@@ -26,3 +26,19 @@
 - Limits: finite synthetic fruit-label pass/log examples only. No malformed selector
   measurement, mixed-selector or response-metadata claim, instrumentation, traffic,
   intervention, private API or security testing.
+
+## Related negative-selector regression (T-2381)
+
+The positive ordinary request-header name-pattern fallback must not leak into
+negative-selector compilation. PR #1107 (public comment #7806506347) introduced
+the ordinary positive request-header fallback; PR #1096 (public comment
+#7806507115) and review comments #6391514348 and #6391498508 identify that the
+existing `target_exclusions::compiled_selectors_apply_exclusions_to_borrowed_candidates`
+assertion passed on parent `5999439bb1d38ace61d25742069b60f206eac375` but failed
+after integration at `4b6b4aca75ef15dcb07c9f17d38714fdceebdb67`. The fix scopes
+malformed slash-selector literal fallback to positive request-header selectors;
+negative malformed selectors continue to be rejected. This is a Rust regression
+repair, not independent or native confirmation of the positive behavior. The
+targeted component assertion plus `target_update`, `request_fields` name-selector,
+and §2.1 checks are recorded in the repair PR. No unrelated evaluator ordering,
+pattern-count, ByMsg, query, response-metadata, or native behavior is claimed.
