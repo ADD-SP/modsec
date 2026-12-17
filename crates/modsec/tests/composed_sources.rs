@@ -166,11 +166,11 @@ fn composed_ordinary_load_uses_registered_rust_transformation() {
     let sources = [
         ConfigSource::new(
             "default.conf",
-            "SecDefaultAction \"phase:1,pass,log,t:lowercase\"\n",
+            "SecDefaultAction \"phase:1,pass,log,t:rustOnly\"\n",
         ),
         ConfigSource::new(
             "rules.conf",
-            "SecRule REQUEST_HEADERS:X-Fruit \"@streq rust:fig\" \"id:995021,msg:'extension',t:none,t:rustOnly\"\n",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq rust:fig\" \"id:995021,msg:'extension'\"\n",
         ),
     ];
     let rules = Engine
@@ -187,6 +187,47 @@ fn composed_ordinary_load_uses_registered_rust_transformation() {
             .iter()
             .any(|m| m.message.as_deref() == Some("extension"))
     );
+}
+
+#[test]
+fn composed_defaults_resolve_other_builtins_and_are_loader_scoped() {
+    let sources = [
+        ConfigSource::new(
+            "encoded.conf",
+            "SecDefaultAction \"phase:1,pass,log,t:base64Encode\"\n",
+        ),
+        ConfigSource::new(
+            "rules.conf",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq Zmln\" \"id:995022,msg:'base64 inherited'\"\n",
+        ),
+    ];
+    let rules = Engine.load_sources_composed(&sources).unwrap();
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"fig",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().iter().any(|m| m.rule_id == 995022));
+
+    // The ordinary loader does not inherit composed-source defaults.
+    let ordinary = Engine
+        .load_sources(&[ConfigSource::new(
+            "rule.conf",
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq Zmln\" \"id:995023,phase:1,pass,log,msg:'base64 inherited'\"\n",
+        )])
+        .unwrap();
+    let mut tx = ordinary.transaction(Request::new("GET").with_headers(&headers));
+    tx.process_request_headers().unwrap();
+    assert!(!tx.messages().iter().any(|m| m.rule_id == 995022));
+
+    let malformed = [ConfigSource::new(
+        "bad-name.conf",
+        "SecDefaultAction \"phase:1,pass,log,t:bad-name\"\n",
+    )];
+    let error = Engine.load_sources_composed(&malformed).unwrap_err();
+    assert!(matches!(error, modsec::SourceError::RuleAt { path, source }
+        if path.ends_with("bad-name.conf") && source.kind() == modsec::LoadErrorKind::Unsupported));
 }
 
 #[test]

@@ -2387,7 +2387,10 @@ impl Engine {
                         || !default.log
                         || default.audit_log
                         || default.transformations.iter().any(|name| {
-                            !matches!(name.as_str(), "lowercase" | "uppercase" | "trim" | "hexEncode")
+                            !matches!(
+                                name.as_str(),
+                                "lowercase" | "uppercase" | "trim" | "hexEncode"
+                            )
                         })
                     {
                         return Err(SourceError::RuleAt {
