@@ -1,0 +1,8 @@
+LOAD ACCEPT
+TX 0 GET /apple HEADERS Err(State(InvalidMacro("RESOURCE")))
+MSG before-write-fruit DATA 
+TX 1 POST /pear HEADERS Err(State(InvalidMacro("RESOURCE")))
+MSG post-bind DATA 
+MSG before-write-fruit DATA 
+TX 2 GET /apple HEADERS Err(State(InvalidMacro("RESOURCE")))
+MSG before-write-fruit DATA 

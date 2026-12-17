@@ -1,0 +1,460 @@
+CASE	bare
+LOAD	OK
+TX	quince-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+TX	fig-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	quince-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	empty-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	repeat-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	repeat-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	mixed-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	mixed-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	empty-first
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	empty-last
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+CASE	prefix
+LOAD	OK
+TX	quince-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+TX	fig-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	quince-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	empty-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	repeat-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	repeat-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	mixed-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	mixed-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	empty-first
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	empty-last
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:X-Bucket")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+CASE	mixed
+LOAD	OK
+TX	quince-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:x-bUcKeT")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+TX	fig-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:x-bUcKeT")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	quince-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:x-bUcKeT")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:x-bUcKeT")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:x-bUcKeT")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	empty-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:x-bUcKeT")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	repeat-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:x-bUcKeT")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	repeat-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:x-bUcKeT")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	mixed-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:x-bUcKeT")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	mixed-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:x-bUcKeT")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	empty-first
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:x-bUcKeT")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+TX	empty-last
+RETURN	connection	Ok(Continue)
+RETURN	headers	Err(State(InvalidMacro("REQUEST_HEADERS:x-bUcKeT")))
+KEY	None
+RETURN	body	Err(State(PreviousExecutionFailed))
+MSG	921001	method-get	
+CASE	literal
+LOAD	OK
+TX	quince-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	fig-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	quince-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-first
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-last
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+CASE	tx
+LOAD	OK
+TX	quince-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	fig-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	quince-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-first
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-last
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum

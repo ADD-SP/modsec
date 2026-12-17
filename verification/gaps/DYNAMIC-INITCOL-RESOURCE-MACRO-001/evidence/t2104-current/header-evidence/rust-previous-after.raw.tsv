@@ -1,0 +1,598 @@
+CASE	bare
+LOAD	OK
+TX	quince-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("quince")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	fig-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fig")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	quince-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fig")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	repeat-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fig")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	mixed-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-first
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fig")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	empty-last
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+CASE	prefix
+LOAD	OK
+TX	quince-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	fig-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-fig")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	quince-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-fig")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	repeat-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-fig")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	mixed-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-first
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-fig")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	empty-last
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+CASE	mixed
+LOAD	OK
+TX	quince-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	fig-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-fig")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	quince-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-fig")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	repeat-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-fig")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	mixed-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-first
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-fig")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921006	later	label=
+TX	empty-last
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+CASE	literal
+LOAD	OK
+TX	quince-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	fig-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	quince-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-first
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-last
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+CASE	tx
+LOAD	OK
+TX	quince-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	fig-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	quince-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-write
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	absent-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-read
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	repeat-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-qf
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	mixed-fq
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-first
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
+TX	empty-last
+RETURN	connection	Ok(Continue)
+RETURN	headers	Ok(Continue)
+KEY	Some("fruit-quince")
+RETURN	body	Ok(Continue)
+MSG	921001	method-get	
+MSG	921002	bind	
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum

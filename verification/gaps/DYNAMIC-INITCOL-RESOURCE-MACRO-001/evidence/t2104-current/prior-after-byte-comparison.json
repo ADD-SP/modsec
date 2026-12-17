@@ -1,0 +1,10 @@
+{
+  "header-evidence": {
+    "native.raw.tsv": true,
+    "rust-after.raw.tsv": true
+  },
+  "t2104-clear-evidence": {
+    "native.raw.tsv": true,
+    "rust-clear-after.raw.tsv": true
+  }
+}

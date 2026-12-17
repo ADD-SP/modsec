@@ -1,0 +1,22 @@
+LOAD ACCEPT
+TX 0 GET /apple URI 1 HEADERS 1
+MSG bind-apple DATA 
+MSG write-pear DATA 
+MSG switch-write DATA plum
+MSG quince-read DATA 
+MSG return-apple DATA 
+MSG apple-read DATA plum
+TX 1 POST /pear URI 1 HEADERS 1
+MSG bind-apple DATA 
+MSG write-pear DATA 
+MSG switch-write DATA plum
+MSG quince-read DATA 
+MSG return-apple DATA 
+MSG apple-read DATA plum
+TX 2 GET /apple URI 1 HEADERS 1
+MSG bind-apple DATA 
+MSG write-pear DATA 
+MSG switch-write DATA plum
+MSG quince-read DATA 
+MSG return-apple DATA 
+MSG apple-read DATA plum
