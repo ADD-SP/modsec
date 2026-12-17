@@ -4,7 +4,7 @@
 
 这是一次合并解析/编译，**不等同于多次调用原生 ModSecurity `RulesSet` 加载**。设置和重复 ID 按本引擎的合并流语义处理，不应推断为原生重复加载语义。带行来源的错误保留源标签。已加载规则集不支持后续可变追加。
 
-运行 `cargo test -p modsec --locked --test load_sources`，验证两个源的顺序反转、规则实际执行、重复 ID、来源错误及合并设置控制。
+运行 `cargo test -p modsec --locked --test load_configuration::load_sources`，验证两个源的顺序反转、规则实际执行、重复 ID、来源错误及合并设置控制。
 
 ## v3.0.17 原生对照
 
