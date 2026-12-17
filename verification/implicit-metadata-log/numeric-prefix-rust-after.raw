@@ -1,0 +1,6 @@
+source=SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:886,phase:1,pass,accuracy:12x,maturity:-7tail"
+SecRule REQUEST_METHOD "@streq POST" "id:887,phase:1,pass,accuracy:+9.ignored,maturity:0x"
+load=accepted
+886=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: Some(12), maturity: None }) 887=Unknown
+headers=Continue messages=[RuleMessage { rule_id: 886, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(12), maturity: Some(0), audit_logging: None }]
