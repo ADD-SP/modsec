@@ -1,5 +1,7 @@
 use modsec::{Engine, Header, Outcome, Request};
 
+#[path = "phase1/html_entity_tests.rs"]
+mod html_entity_tests;
 #[path = "collection_state/setrsc.rs"]
 mod setrsc_tests;
 
@@ -2222,6 +2224,39 @@ fn validation_operators_execute_and_preserve_typed_parameter_errors() {
             status: 403,
             rule_id: 1000
         }
+    );
+}
+
+#[test]
+fn validate_byte_range_harness_projection_does_not_override_load_rejection() {
+    // The v3.0.17 unit fixture's ordinal 3 expects a false operator verdict
+    // for NUL with the malformed parameter `xxx`. Its unit harness ignores
+    // operator initialization failure and projects a zero-initialized table;
+    // public ruleset loading correctly rejects the same malformed parameter.
+    let error = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateByteRange xxx\" \"id:998003,phase:1,pass\"\n")
+        .unwrap_err();
+    assert!(
+        std::error::Error::source(&error)
+            .unwrap()
+            .downcast_ref::<modsec::validation::ByteRangeError>()
+            .is_some()
+    );
+}
+
+#[test]
+fn validate_byte_range_accepts_fixture_ordinal_seven_under_public_load() {
+    // Keep the original fixture text (U+00D0 followed by U+0090) and its
+    // 0-255 parameter. Both UTF-8 bytes of each scalar are in range.
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@validateByteRange 0-255\" \"id:998004,phase:1,deny,status:406\"\n")
+        .unwrap();
+    assert_eq!(
+        rules
+            .transaction(Request::new("Ð\u{90}"))
+            .process_request_headers()
+            .unwrap(),
+        Outcome::Continue
     );
 }
 

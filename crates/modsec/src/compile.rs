@@ -1220,16 +1220,16 @@ pub(super) fn compile(
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
-                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
+                    .map_err(|cause| LoadError::action_list(line, &actions, cause))?;
                 for entry in parsed {
                     let action = entry.name;
                     let raw_argument = entry.argument;
-                    let argument = entry.argument.map(|v| v.trim_matches(['\'', '"']));
+                    let argument = entry.argument.map(strip_matching_action_quotes);
                     if action.eq_ignore_ascii_case("id") {
                         let v = argument.unwrap_or("");
                         id = Some(
                             v.parse::<crate::RuleId>()
-                                .map_err(|_| LoadError::new(line, "invalid id"))?,
+                                .map_err(|cause| LoadError::invalid_rule_id(line, cause))?,
                         );
                     } else if action.eq_ignore_ascii_case("phase") {
                         let v = argument.unwrap_or("");
@@ -1695,12 +1695,12 @@ pub(super) fn compile(
                 } else {
                     match crate::action_list::parse(&actions) {
                         Ok(parsed) => parsed,
-                        Err(_) if terminal_action_eof => {
+                        Err(cause) if terminal_action_eof => {
                             match crate::action_list::parse_terminal_message(
                                 &actions,
                                 &terminal_physical_ending,
                             )
-                            .map_err(|_| LoadError::new(line, "invalid action list"))?
+                            .map_err(|cause| LoadError::action_list(line, &actions, cause))?
                             {
                                 Some((parsed, message)) => {
                                     terminal_message = Some(message);
@@ -1711,21 +1711,27 @@ pub(super) fn compile(
                                     &terminal_action_padding,
                                     &terminal_physical_ending,
                                 )
-                                .map_err(|_| LoadError::new(line, "invalid action list"))?
+                                .map_err(|cause| LoadError::action_list(line, &actions, cause))?
                                 {
                                     Some((parsed, tag)) => {
                                         terminal_tag = Some(tag);
                                         parsed
                                     }
                                     None => {
-                                        return Err(LoadError::new(line, "invalid action list"));
+                                        return Err(LoadError::action_list(line, &actions, cause));
                                     }
                                 },
                             }
                         }
-                        Err(_) => return Err(LoadError::new(line, "invalid action list")),
+                        Err(cause) => return Err(LoadError::action_list(line, &actions, cause)),
                     }
                 };
+                // Transformation actions are executable rule work even when
+                // `t:none` clears the resulting plan. An explicit phase or
+                // disruptive action is not required for that ordinary form.
+                let has_transform_action = parsed_actions
+                    .iter()
+                    .any(|action| action.name.eq_ignore_ascii_case("t"));
                 let requested_phase = parsed_actions
                     .iter()
                     .find(|a| a.name == "phase")
@@ -2068,12 +2074,12 @@ pub(super) fn compile(
                         chain = true;
                         continue;
                     }
-                    let value = entry.argument.map(|v| v.trim_matches(['\'', '"']));
+                    let value = entry.argument.map(strip_matching_action_quotes);
                     if action.eq_ignore_ascii_case("id") {
                         let v = value.unwrap_or("");
                         id = Some(
                             v.parse::<crate::RuleId>()
-                                .map_err(|_| LoadError::new(line, "invalid id"))?,
+                                .map_err(|cause| LoadError::invalid_rule_id(line, cause))?,
                         );
                     } else if action == "status" {
                         let v = value.unwrap_or("");
@@ -2477,12 +2483,13 @@ pub(super) fn compile(
                     ));
                 }
                 if !(1..=5).contains(&phase)
-                    || (parent.is_none() && actionless)
+                    || (parent.is_none() && actionless && !explicit_id)
                     || (parent.is_none()
                         && !effective_deny
                         && !effective_pass
                         && !block
                         && compiled_actions.is_empty()
+                        && !has_transform_action
                         && inherited.is_none()
                         && requested_phase.is_none()
                         && skip.is_none()
@@ -2653,10 +2660,12 @@ pub(super) fn compile(
                         negated,
                         transformations: transformations.clone(),
                     }
-                } else if let Some(pattern) = tx_regex {
-                    RuleCondition::TxRegex {
-                        regex: crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
-                            .map_err(|error| error.to_string()),
+                } else if variable.eq_ignore_ascii_case("TX") || tx_regex.is_some() {
+                    RuleCondition::TxSelected {
+                        regex: tx_regex.map(|pattern| {
+                            crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
+                                .map_err(|error| error.to_string())
+                        }),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
@@ -2736,6 +2745,19 @@ pub(super) fn compile(
                         }
                     }
                     for target in &targets {
+                        if matches!(
+                            target.variable.to_ascii_uppercase().as_str(),
+                            "MATCHED_VARS" | "MATCHED_VARS_NAMES"
+                        ) && target.selector.is_some_and(|selector| {
+                            selector.contains('|')
+                                && !(selector.starts_with('\'') && selector.ends_with('\''))
+                                && !(selector.starts_with('"') && selector.ends_with('"'))
+                        }) {
+                            return Err(LoadError::new(
+                                line,
+                                "unquoted pipe is a target separator in matched-variable selectors",
+                            ));
+                        }
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
                             "REQUEST_HEADERS"

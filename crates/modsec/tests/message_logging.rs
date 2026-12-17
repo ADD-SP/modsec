@@ -3,6 +3,8 @@
 mod current_rule_dynamic_logdata;
 #[path = "message_logging/empty_message_behavior.rs"]
 mod empty_message_behavior;
+#[path = "message_logging/escaped_quote_logdata.rs"]
+mod escaped_quote_logdata;
 #[path = "message_logging/matched_vars_names_message.rs"]
 mod matched_vars_names_message;
 #[path = "message_logging/ordinary_log_phase_selection.rs"]
@@ -39,3 +41,9 @@ mod debug_log_response_phases;
 mod duration;
 #[path = "phase_diagnostics/redirect_host_outcome.rs"]
 mod redirect_host_outcome;
+
+#[path = "message_logging/argument_substring.rs"]
+mod argument_substring;
+
+#[path = "message_logging/ordinary_host_observation.rs"]
+mod ordinary_host_observation;

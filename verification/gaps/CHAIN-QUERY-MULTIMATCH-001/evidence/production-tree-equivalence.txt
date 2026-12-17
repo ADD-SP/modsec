@@ -1,0 +1,3 @@
+Earlier paired production checkpoint: 2fd83b883ecd6a90b9d0fe66d3c3461f61f41b3c.
+
+The later paired AFTER evidence is at exact production HEAD 1f06db46a9cc2e5a52d7368fd00d400a6e910c2d. `REPORT.md` and `assert-current.py` in `paired-1f06/` assert this endpoint and the tested `crates/modsec/src/evaluate.rs` SHA-256 ea4227a8826823b6b44ac84b778a443ac03b1ef559cce58595328caaf0b8b674. The evidence-only commit after that production tree leaves production files unchanged. This documents tested tree identity; it does not imply any independent replay.

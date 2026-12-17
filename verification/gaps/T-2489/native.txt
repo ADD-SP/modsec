@@ -1,0 +1,27 @@
+version=ModSecurity v3.0.17 (Linux)
+plain	changed=0	width=10	hex=66727569743a70656172
+empty	changed=0	width=0	hex=
+named-period	changed=1	width=16	hex=66727569743a706561722e6170706c65
+named-period-open	changed=1	width=11	hex=66727569743a706561722e
+named-period-space	changed=1	width=17	hex=66727569743a706561722e206170706c65
+named-case	changed=1	width=16	hex=66727569743a706561722e6170706c65
+named-comma	changed=1	width=16	hex=66727569743a706561722c6170706c65
+named-plus	changed=1	width=16	hex=66727569743a706561722b6170706c65
+named-space	changed=1	width=16	hex=66727569743a70656172a06170706c65
+unknown	changed=0	width=22	hex=66727569743a706561722666727569743b6170706c65
+name-whole-token	changed=0	width=22	hex=66727569743a7065617226706572696f646170706c65
+decimal	changed=1	width=10	hex=66727569743a50656172
+hex	changed=1	width=10	hex=66727569743a50656172
+hex-open	changed=1	width=11	hex=66727569743a5070656172
+hex-uppercase	changed=1	width=11	hex=66727569743a5070656172
+decimal-open	changed=1	width=11	hex=66727569743a5070656172
+decimal-wide	changed=1	width=10	hex=66727569743a50656172
+hex-wide	changed=1	width=10	hex=66727569743a50656172
+decimal-leading-zero	changed=1	width=10	hex=66727569743a50656172
+multiple	changed=1	width=17	hex=66727569743a506561722c6170706c652e
+numeric-no-digits	changed=0	width=13	hex=66727569743a26233b70656172
+hex-no-digits	changed=0	width=14	hex=66727569743a2623783b70656172
+amp-tail	changed=0	width=11	hex=66727569743a7065617226
+numeric-tail	changed=0	width=12	hex=66727569743a706561722623
+hex-tail	changed=0	width=13	hex=66727569743a70656172262378
+cases=25 changed=16 mismatches=0
