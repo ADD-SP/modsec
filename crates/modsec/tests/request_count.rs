@@ -195,7 +195,7 @@ fn interleaved_repeated_pattern_name_retains_native_selected_candidate() {
                     value: b"PLUM",
                 },
                 Argument {
-                    name: b"MELON",
+                    name: b"MeLoN",
                     value: b"PEACH",
                 },
             ],
@@ -269,7 +269,7 @@ fn interleaved_repeated_pattern_name_retains_native_selected_candidate() {
             Some(format!("{expected_name};ARGS_GET_NAMES:{expected_name}").as_str())
         );
         let retained_name = if expected_name == "MeLoN" {
-            "MELON"
+            "MeLoN"
         } else {
             expected_name
         };

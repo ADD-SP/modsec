@@ -1690,8 +1690,18 @@ pub(super) fn request_headers(
                         let equivalent_names = names.first().is_some_and(|first| {
                             names.iter().all(|name| name.eq_ignore_ascii_case(first))
                         });
-                        let native_index = if equivalent_names {
+                        let repeated_equivalent_name = leaf_matched_contexts
+                            .iter()
+                            .enumerate()
+                            .any(|(index, (_, name))| {
+                                leaf_matched_contexts[..index]
+                                    .iter()
+                                    .any(|(_, prior)| prior == name)
+                            });
+                        let native_index = if equivalent_names && repeated_equivalent_name {
                             Some(0)
+                        } else if equivalent_names {
+                            retained.len().checked_sub(1)
                         } else {
                             crate::variables::collection_indices(&names)
                                 .and_then(|order| order.last().copied())
