@@ -301,7 +301,7 @@ fn same_keyed_query_contexts(contexts: &[(Vec<u8>, Vec<u8>)]) -> bool {
             return false;
         };
         matched_name.split_once(':').is_some_and(|(family, key)| {
-            family.eq_ignore_ascii_case("ARGS_GET")
+            (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                 && !key.is_empty()
                 && !key.starts_with('/')
                 && !key.ends_with('/')
