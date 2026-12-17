@@ -10002,12 +10002,9 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
         }
     }
 
+    type MethodFact = (u64, u8, u64, Vec<u8>, Vec<u8>, Vec<u8>, bool, bool);
     #[derive(Clone, Debug, Default)]
-    struct MethodFacts(
-        std::sync::Arc<
-            std::sync::Mutex<Vec<(u64, u8, u64, Vec<u8>, Vec<u8>, Vec<u8>, bool, bool)>>,
-        >,
-    );
+    struct MethodFacts(std::sync::Arc<std::sync::Mutex<Vec<MethodFact>>>);
     impl Observer for MethodFacts {
         fn on_phase(&self, _: PhaseEvent) {}
         fn on_method_streq(&self, e: super::MethodStreqObservation<'_>) {
