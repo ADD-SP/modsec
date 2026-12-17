@@ -1,0 +1,180 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 7 bytes=884 error=
+INPUT 0 GET /pantry?Crate_64=QUINCE
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "2"] [id "224400"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593890.325383"] [ref "v0,3"]
+OBS	0	headers	224400	method-control	
+RAW 0 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?Crate_64=QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "3"] [id "224401"] [rev ""] [msg "uri-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593890.325383"] [ref "o0,8v4,23"]
+OBS	0	headers	224401	uri-control	
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `QUINCE' against variable `ARGS_GET:Crate_64' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "5"] [id "224403"] [rev ""] [msg "quince-basket"] [data "ARGS_GET:Crate_64|QUINCE"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593890.325383"] [ref "v21,6"]
+OBS	0	headers	224403	quince-basket	ARGS_GET:Crate_64|QUINCE
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "6"] [id "224404"] [rev ""] [msg "quince-count"] [data "ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593890.325383"] [ref ""]
+OBS	0	headers	224404	quince-count	ARGS_GET:crate_64|1
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "8"] [id "224406"] [rev ""] [msg "later-quince"] [data "1|QUINCE|ARGS_GET:Crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593890.325383"] [ref "o0,6"]
+OBS	0	body	224406	later-quince	1|QUINCE|ARGS_GET:Crate_64|1
+INPUT 1 GET /pantry?crate_64=QUINCE
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "2"] [id "224400"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593882.153788"] [ref "v0,3"]
+OBS	1	headers	224400	method-control	
+RAW 1 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?crate_64=QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "3"] [id "224401"] [rev ""] [msg "uri-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593882.153788"] [ref "o0,8v4,23"]
+OBS	1	headers	224401	uri-control	
+RAW 1 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `QUINCE' against variable `ARGS_GET:crate_64' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "5"] [id "224403"] [rev ""] [msg "quince-basket"] [data "ARGS_GET:crate_64|QUINCE"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593882.153788"] [ref "v21,6"]
+OBS	1	headers	224403	quince-basket	ARGS_GET:crate_64|QUINCE
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "6"] [id "224404"] [rev ""] [msg "quince-count"] [data "ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593882.153788"] [ref ""]
+OBS	1	headers	224404	quince-count	ARGS_GET:crate_64|1
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "8"] [id "224406"] [rev ""] [msg "later-quince"] [data "1|QUINCE|ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593882.153788"] [ref "o0,6"]
+OBS	1	body	224406	later-quince	1|QUINCE|ARGS_GET:crate_64|1
+INPUT 2 GET /pantry?CRATE_64=QUINCE
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "2"] [id "224400"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593838.148030"] [ref "v0,3"]
+OBS	2	headers	224400	method-control	
+RAW 2 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?CRATE_64=QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "3"] [id "224401"] [rev ""] [msg "uri-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593838.148030"] [ref "o0,8v4,23"]
+OBS	2	headers	224401	uri-control	
+RAW 2 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `QUINCE' against variable `ARGS_GET:CRATE_64' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "5"] [id "224403"] [rev ""] [msg "quince-basket"] [data "ARGS_GET:CRATE_64|QUINCE"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593838.148030"] [ref "v21,6"]
+OBS	2	headers	224403	quince-basket	ARGS_GET:CRATE_64|QUINCE
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "6"] [id "224404"] [rev ""] [msg "quince-count"] [data "ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593838.148030"] [ref ""]
+OBS	2	headers	224404	quince-count	ARGS_GET:crate_64|1
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "8"] [id "224406"] [rev ""] [msg "later-quince"] [data "1|QUINCE|ARGS_GET:CRATE_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593838.148030"] [ref "o0,6"]
+OBS	2	body	224406	later-quince	1|QUINCE|ARGS_GET:CRATE_64|1
+INPUT 3 GET /pantry?cRaTe_64=QUINCE
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "2"] [id "224400"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593863.376513"] [ref "v0,3"]
+OBS	3	headers	224400	method-control	
+RAW 3 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?cRaTe_64=QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "3"] [id "224401"] [rev ""] [msg "uri-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593863.376513"] [ref "o0,8v4,23"]
+OBS	3	headers	224401	uri-control	
+RAW 3 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `QUINCE' against variable `ARGS_GET:cRaTe_64' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "5"] [id "224403"] [rev ""] [msg "quince-basket"] [data "ARGS_GET:cRaTe_64|QUINCE"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593863.376513"] [ref "v21,6"]
+OBS	3	headers	224403	quince-basket	ARGS_GET:cRaTe_64|QUINCE
+RAW 3 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "6"] [id "224404"] [rev ""] [msg "quince-count"] [data "ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593863.376513"] [ref ""]
+OBS	3	headers	224404	quince-count	ARGS_GET:crate_64|1
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "8"] [id "224406"] [rev ""] [msg "later-quince"] [data "1|QUINCE|ARGS_GET:cRaTe_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593863.376513"] [ref "o0,6"]
+OBS	3	body	224406	later-quince	1|QUINCE|ARGS_GET:cRaTe_64|1
+INPUT 4 GET /pantry?Crate_65=QUINCE&reserve=QUINCE
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RAW 4 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "2"] [id "224400"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593860.193498"] [ref "v0,3"]
+OBS	4	headers	224400	method-control	
+RAW 4 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?Crate_65=QUINCE&reserve=QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "3"] [id "224401"] [rev ""] [msg "uri-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593860.193498"] [ref "o0,8v4,38"]
+OBS	4	headers	224401	uri-control	
+RAW 4 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "6"] [id "224404"] [rev ""] [msg "quince-count"] [data "ARGS_GET:crate_64|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593860.193498"] [ref ""]
+OBS	4	headers	224404	quince-count	ARGS_GET:crate_64|0
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "8"] [id "224406"] [rev ""] [msg "later-quince"] [data "0|empty|empty|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593860.193498"] [ref "o0,5"]
+OBS	4	body	224406	later-quince	0|empty|empty|0
+INPUT 5 GET /pantry?unrelated=QUINCE
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RAW 5 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "2"] [id "224400"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593892.816965"] [ref "v0,3"]
+OBS	5	headers	224400	method-control	
+RAW 5 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?unrelated=QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "3"] [id "224401"] [rev ""] [msg "uri-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593892.816965"] [ref "o0,8v4,24"]
+OBS	5	headers	224401	uri-control	
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "6"] [id "224404"] [rev ""] [msg "quince-count"] [data "ARGS_GET:crate_64|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593892.816965"] [ref ""]
+OBS	5	headers	224404	quince-count	ARGS_GET:crate_64|0
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "8"] [id "224406"] [rev ""] [msg "later-quince"] [data "0|empty|empty|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593892.816965"] [ref "o0,5"]
+OBS	5	body	224406	later-quince	0|empty|empty|0
+INPUT 6 GET /pantry?Crate_64=PLUM
+RETURN 6 connection 1
+RETURN 6 uri 1
+RETURN 6 headers 1
+RAW 6 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "2"] [id "224400"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593816.001053"] [ref "v0,3"]
+OBS	6	headers	224400	method-control	
+RAW 6 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?Crate_64=PLUM' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "3"] [id "224401"] [rev ""] [msg "uri-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593816.001053"] [ref "o0,8v4,21"]
+OBS	6	headers	224401	uri-control	
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "6"] [id "224404"] [rev ""] [msg "quince-count"] [data "ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593816.001053"] [ref ""]
+OBS	6	headers	224404	quince-count	ARGS_GET:crate_64|1
+RETURN 6 body 1
+RAW 6 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "8"] [id "224406"] [rev ""] [msg "later-quince"] [data "0|empty|empty|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593816.001053"] [ref "o0,5"]
+OBS	6	body	224406	later-quince	0|empty|empty|1
+INPUT 7 GET /pantry?Crate_64=QUINCE&Crate_64=QUINCE
+RETURN 7 connection 1
+RETURN 7 uri 1
+RETURN 7 headers 1
+RAW 7 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "2"] [id "224400"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593863.348296"] [ref "v0,3"]
+OBS	7	headers	224400	method-control	
+RAW 7 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?Crate_64=QUINCE&Crate_64=QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "3"] [id "224401"] [rev ""] [msg "uri-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593863.348296"] [ref "o0,8v4,39"]
+OBS	7	headers	224401	uri-control	
+RAW 7 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `QUINCE' against variable `ARGS_GET:Crate_64' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "5"] [id "224403"] [rev ""] [msg "quince-basket"] [data "ARGS_GET:Crate_64|QUINCE"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593863.348296"] [ref "v37,6v21,6"]
+OBS	7	headers	224403	quince-basket	ARGS_GET:Crate_64|QUINCE
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "6"] [id "224404"] [rev ""] [msg "quince-count"] [data "ARGS_GET:crate_64|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593863.348296"] [ref ""]
+OBS	7	headers	224404	quince-count	ARGS_GET:crate_64|2
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET:crate_64' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "7"] [id "224405"] [rev ""] [msg "two-fields"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593863.348296"] [ref ""]
+OBS	7	headers	224405	two-fields	
+RETURN 7 body 1
+RAW 7 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "8"] [id "224406"] [rev ""] [msg "later-quince"] [data "2|QUINCE|ARGS_GET:Crate_64|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593863.348296"] [ref "o0,6"]
+OBS	7	body	224406	later-quince	2|QUINCE|ARGS_GET:Crate_64|2
+INPUT 8 GET /pantry?Crate_64=PLUM&crate_64=QUINCE
+RETURN 8 connection 1
+RETURN 8 uri 1
+RETURN 8 headers 1
+RAW 8 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "2"] [id "224400"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593881.563336"] [ref "v0,3"]
+OBS	8	headers	224400	method-control	
+RAW 8 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?Crate_64=PLUM&crate_64=QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "3"] [id "224401"] [rev ""] [msg "uri-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593881.563336"] [ref "o0,8v4,37"]
+OBS	8	headers	224401	uri-control	
+RAW 8 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `QUINCE' against variable `ARGS_GET:crate_64' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "5"] [id "224403"] [rev ""] [msg "quince-basket"] [data "ARGS_GET:crate_64|QUINCE"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593881.563336"] [ref "v35,6"]
+OBS	8	headers	224403	quince-basket	ARGS_GET:crate_64|QUINCE
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "6"] [id "224404"] [rev ""] [msg "quince-count"] [data "ARGS_GET:crate_64|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593881.563336"] [ref ""]
+OBS	8	headers	224404	quince-count	ARGS_GET:crate_64|2
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET:crate_64' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "7"] [id "224405"] [rev ""] [msg "two-fields"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593881.563336"] [ref ""]
+OBS	8	headers	224405	two-fields	
+RETURN 8 body 1
+RAW 8 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "8"] [id "224406"] [rev ""] [msg "later-quince"] [data "1|QUINCE|ARGS_GET:crate_64|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593881.563336"] [ref "o0,6"]
+OBS	8	body	224406	later-quince	1|QUINCE|ARGS_GET:crate_64|2
+INPUT 9 GET /pantry?Crate_64=QUINCE&crate_64=PLUM
+RETURN 9 connection 1
+RETURN 9 uri 1
+RETURN 9 headers 1
+RAW 9 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "2"] [id "224400"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593827.098636"] [ref "v0,3"]
+OBS	9	headers	224400	method-control	
+RAW 9 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?Crate_64=QUINCE&crate_64=PLUM' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "3"] [id "224401"] [rev ""] [msg "uri-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593827.098636"] [ref "o0,8v4,37"]
+OBS	9	headers	224401	uri-control	
+RAW 9 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `QUINCE' against variable `ARGS_GET:Crate_64' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "5"] [id "224403"] [rev ""] [msg "quince-basket"] [data "ARGS_GET:Crate_64|QUINCE"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593827.098636"] [ref "v21,6"]
+OBS	9	headers	224403	quince-basket	ARGS_GET:Crate_64|QUINCE
+RAW 9 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "6"] [id "224404"] [rev ""] [msg "quince-count"] [data "ARGS_GET:crate_64|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593827.098636"] [ref ""]
+OBS	9	headers	224404	quince-count	ARGS_GET:crate_64|2
+RAW 9 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET:crate_64' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "7"] [id "224405"] [rev ""] [msg "two-fields"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593827.098636"] [ref ""]
+OBS	9	headers	224405	two-fields	
+RETURN 9 body 1
+RAW 9 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "8"] [id "224406"] [rev ""] [msg "later-quince"] [data "1|QUINCE|ARGS_GET:Crate_64|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593827.098636"] [ref "o0,6"]
+OBS	9	body	224406	later-quince	1|QUINCE|ARGS_GET:Crate_64|2
+INPUT 10 GET /pantry?unrelated=QUINCE
+RETURN 10 connection 1
+RETURN 10 uri 1
+RETURN 10 headers 1
+RAW 10 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "2"] [id "224400"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593827.433624"] [ref "v0,3"]
+OBS	10	headers	224400	method-control	
+RAW 10 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?unrelated=QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "3"] [id "224401"] [rev ""] [msg "uri-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593827.433624"] [ref "o0,8v4,24"]
+OBS	10	headers	224401	uri-control	
+RAW 10 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "6"] [id "224404"] [rev ""] [msg "quince-count"] [data "ARGS_GET:crate_64|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593827.433624"] [ref ""]
+OBS	10	headers	224404	quince-count	ARGS_GET:crate_64|0
+RETURN 10 body 1
+RAW 10 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "8"] [id "224406"] [rev ""] [msg "later-quince"] [data "0|empty|empty|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593827.433624"] [ref "o0,5"]
+OBS	10	body	224406	later-quince	0|empty|empty|0
+INPUT 11 GET /pantry?Crate_64=QUINCE
+RETURN 11 connection 1
+RETURN 11 uri 1
+RETURN 11 headers 1
+RAW 11 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "2"] [id "224400"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593883.880608"] [ref "v0,3"]
+OBS	11	headers	224400	method-control	
+RAW 11 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?Crate_64=QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "3"] [id "224401"] [rev ""] [msg "uri-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593883.880608"] [ref "o0,8v4,23"]
+OBS	11	headers	224401	uri-control	
+RAW 11 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `QUINCE' against variable `ARGS_GET:Crate_64' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "5"] [id "224403"] [rev ""] [msg "quince-basket"] [data "ARGS_GET:Crate_64|QUINCE"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593883.880608"] [ref "v21,6"]
+OBS	11	headers	224403	quince-basket	ARGS_GET:Crate_64|QUINCE
+RAW 11 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "6"] [id "224404"] [rev ""] [msg "quince-count"] [data "ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593883.880608"] [ref ""]
+OBS	11	headers	224404	quince-count	ARGS_GET:crate_64|1
+RETURN 11 body 1
+RAW 11 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `QUINCE' ) [file "/tmp/t2244-pairs/fixtures/altered_literal.conf"] [line "8"] [id "224406"] [rev ""] [msg "later-quince"] [data "1|QUINCE|ARGS_GET:Crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593883.880608"] [ref "o0,6"]
+OBS	11	body	224406	later-quince	1|QUINCE|ARGS_GET:Crate_64|1

@@ -1,0 +1,13 @@
+GET	/pantry?crate_64=PERSIMMON
+GET	/pantry?reserve=PERSIMMON
+GET	/pantry?crate_64=PERSIMMON&reserve=PERSIMMON
+GET	/pantry?crate_64=MIRABELLE&reserve=MIRABELLE
+GET	/pantry?crate_64=PERSIMMON&crate_64=MIRABELLE
+GET	/pantry?crate_64=MIRABELLE&crate_64=PERSIMMON
+GET	/pantry?reserve=MIRABELLE&reserve=PERSIMMON
+GET	/pantry?reserve=PERSIMMON&crate_64=PERSIMMON
+GET	/pantry?Crate_64=PERSIMMON&Reserve=PERSIMMON
+GET	/pantry?crate_65=PERSIMMON&other=PERSIMMON
+GET	/pantry?crate_64=PERSIMMON&idfruit=PERSIMMON&reserve=PERSIMMON
+GET	/pantry?unrelated=PERSIMMON
+GET	/pantry?reserve=PERSIMMON

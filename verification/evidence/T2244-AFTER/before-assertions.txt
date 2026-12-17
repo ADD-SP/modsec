@@ -1,0 +1,5 @@
+altered_lower limited non-name-metadata equality 3/12
+altered_mixed limited non-name-metadata equality 2/12
+altered_upper limited non-name-metadata equality 3/12
+altered_literal limited non-name-metadata equality 12/12
+known-answer/control assertions 155 / 155
