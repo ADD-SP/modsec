@@ -55,6 +55,53 @@ fn invalid_and_missing_destination_are_explicit_and_isolated() {
 }
 
 #[test]
+fn audit_format_native_is_effective_and_other_values_do_not_degrade() {
+    use modsec::AuditLogFormat;
+
+    for value in ["Native", "native", "nAtIvE"] {
+        let configured = Engine
+            .load(&format!(
+                "SecAuditLogFormat {value}\nSecAuditLogType Serial\nSecAuditLog /synthetic/fruit\n"
+            ))
+            .unwrap();
+        assert_eq!(configured.audit_log_format(), AuditLogFormat::Native);
+        assert_eq!(
+            configured.audit_destination().unwrap().format,
+            AuditLogFormat::Native
+        );
+    }
+    let implicit = Engine.load("SecAuditEngine Off\n").unwrap();
+    assert_eq!(implicit.audit_log_format(), AuditLogFormat::Native);
+    let no_destination = Engine.load("SecAuditLogFormat Native\n").unwrap();
+    assert!(no_destination.audit_destination().is_none());
+    assert_eq!(no_destination.audit_log_format(), AuditLogFormat::Native);
+
+    for value in ["", "Mystery", "Native extra", "Native\"", "Na tive"] {
+        let result = Engine.load(&format!("SecAuditLogFormat {value}\n"));
+        assert!(result.is_err(), "unexpected acceptance: {value:?}");
+    }
+    for format in ["JSON", "HTTPS"] {
+        assert!(
+            Engine
+                .load(&format!("SecAuditLogFormat {format}\n"))
+                .is_err()
+        );
+    }
+    assert!(
+        Engine
+            .load("SecAuditLogFormat Native\nSecAuditLogFormat Mystery\n")
+            .is_err()
+    );
+    assert_eq!(
+        Engine
+            .load("SecAuditLogFormat native\nSecAuditLogFormat Native\n")
+            .unwrap()
+            .audit_log_format(),
+        AuditLogFormat::Native
+    );
+}
+
+#[test]
 fn serial_dispatch_uses_native_policy_not_a_mandatory_rule_match() {
     let on = Engine
         .load(concat!(

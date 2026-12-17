@@ -161,7 +161,7 @@ peg::parser! {
             "SecRequestBodyNoFilesLimit" / "SecPcreMatchLimitRecursion" /
             "SecResponseBodyLimitAction" / "SecRequestBodyLimitAction" /
             "SecResponseBodyMimeType" / component_signature_keyword() /
-            "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" /
+            "SecArgumentSeparator" / "SecAuditLogParts" / "SecAuditLogType" / "SecAuditLogFormat" /
             "SecParseXmlIntoArgs" / "SecRequestBodyAccess" / "SecResponseBodyAccess" /
             "SecArgumentsLimit" / "SecResponseBodyLimit" /
             "SecPcreMatchLimit" / "SecRequestBodyLimit" / "SecAuditEngine" /

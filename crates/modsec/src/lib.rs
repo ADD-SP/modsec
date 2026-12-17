@@ -1190,10 +1190,18 @@ pub enum AuditLogType {
     Concurrent,
 }
 
+/// Audit record representation selected by `SecAuditLogFormat`.
+/// Only Native is currently implemented; other recognized formats fail loading.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AuditLogFormat {
+    Native,
+}
+
 /// Immutable configured audit destination metadata. Paths are never opened by the engine.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AuditDestination {
     pub log_type: AuditLogType,
+    pub format: AuditLogFormat,
     pub path: String,
 }
 
@@ -1724,6 +1732,7 @@ pub struct RuleSet {
     mode_was_configured: bool,
     audit_engine: AuditEngineMode,
     audit_log_parts: Vec<AuditLogPart>,
+    audit_log_format: AuditLogFormat,
     audit_destination: Option<AuditDestination>,
     audit_relevant_status: Result<regex::Regex, String>,
     rules: Vec<Rule>,
@@ -2052,6 +2061,11 @@ impl RuleSet {
     /// Selected audit destination; metadata only, never opened by the engine.
     pub fn audit_destination(&self) -> Option<&AuditDestination> {
         self.audit_destination.as_ref()
+    }
+
+    /// Effective audit serialization format, including when no destination is configured.
+    pub fn audit_log_format(&self) -> AuditLogFormat {
+        self.audit_log_format
     }
     /// Return the configured `SecWebAppId` label (empty when omitted).
     pub fn web_app_id(&self) -> &str {
@@ -3269,6 +3283,7 @@ impl Engine {
             AuditLogPart::Z,
         ];
         let mut audit_log_type = AuditLogType::Serial;
+        let mut audit_log_format = AuditLogFormat::Native;
         let mut audit_log_path: Option<String> = None;
         let mut audit_relevant_status = regex::Regex::new("^(?:5\\d\\d|4\\d\\d)$")
             .map_err(|error| {
@@ -3600,6 +3615,24 @@ impl Engine {
                                 ));
                             }
                         };
+                        continue;
+                    }
+                    name if name.eq_ignore_ascii_case("SecAuditLogFormat") => {
+                        match directive.body.trim().to_ascii_lowercase().as_str() {
+                            "native" => audit_log_format = AuditLogFormat::Native,
+                            "json" | "http" | "xml" => {
+                                return Err(LoadError::unsupported(
+                                    line,
+                                    "SecAuditLogFormat is recognized but only Native serialization is supported",
+                                ));
+                            }
+                            _ => {
+                                return Err(LoadError::new(
+                                    line,
+                                    "invalid SecAuditLogFormat value",
+                                ));
+                            }
+                        }
                         continue;
                     }
                     name if name.eq_ignore_ascii_case("SecAuditLog") => {
@@ -4162,6 +4195,7 @@ impl Engine {
         };
         let audit_destination = audit_log_path.map(|path| AuditDestination {
             log_type: audit_log_type,
+            format: audit_log_format,
             path,
         });
         let collections = collections::CollectionStore::default();
@@ -4201,6 +4235,7 @@ impl Engine {
             mode_was_configured: compiled.mode_was_configured,
             audit_engine,
             audit_log_parts,
+            audit_log_format,
             audit_destination,
             audit_relevant_status,
             rules: compiled.rules,
