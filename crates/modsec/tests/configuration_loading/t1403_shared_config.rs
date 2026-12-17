@@ -1,6 +1,6 @@
 use modsec::{Engine, Header, Outcome, Request};
 
-const SHARED: &str = include_str!("../../../verification/gaps/T1403-native/shared.conf");
+const SHARED: &str = include_str!("../../../../verification/gaps/T1403-native/shared.conf");
 
 fn run(rules: &modsec::RuleSet, label: &str) {
     let request = if label == "B" {
