@@ -1777,6 +1777,7 @@ pub(super) fn compile(
                         "FILES_NAMES",
                         "FILES_SIZES",
                         "GLOBAL",
+                        "RESOURCE",
                         "REQUEST_METHOD",
                         "REQUEST_PROTOCOL",
                         "REQUEST_URI",
