@@ -500,11 +500,13 @@ pub(super) fn request_headers(
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
-                        || (selectors.len() == 2
+                        || (selectors.len() >= 2
                             && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
-                            && selectors.iter().any(|selector| selector.split_once(':')
-                                .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
-                                    && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))))
+                            && selectors.iter().filter(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD"))
+                                .all(|selector| selector.split_once(':')
+                                    .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
+                                        && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
+                            && selectors.iter().any(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD")))
                         && (!*negated || matches!(operator, MethodOperator::String(_))))
                 );
             ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
