@@ -298,6 +298,42 @@ impl<'a> SourceMap<'a> {
                 merged.push(line);
             }
         }
+        // Retain only a generated, terminal open-tag record plus its bounded
+        // ordinary suffix/comment tail. A following declaration is not
+        // swallowed: the generated SecRule envelope rejects it.
+        for index in 0..merged.len() {
+            let start = merged[index].start;
+            let open_tag = crate::statement::parse(merged[index].text()).is_ok_and(|parsed| {
+                parsed.actions_closed
+                    && crate::action_list::parse_terminal_tag(
+                        &parsed.actions[1..parsed.actions.len() - 1],
+                        "",
+                        "",
+                    )
+                    .is_ok_and(|tag| tag.is_some())
+            });
+            if !open_tag {
+                continue;
+            }
+            let tail = self.source[start..].trim_end_matches(['\r', '\n']);
+            let suffix_is_significant = crate::statement::parse(tail).is_ok_and(|parsed| {
+                !tail[parsed.actions_padding]
+                    .bytes()
+                    .all(|byte| matches!(byte, b' ' | b'\t'))
+            });
+            if suffix_is_significant {
+                let end = start + tail.len();
+                merged.truncate(index);
+                merged.push(LogicalLine {
+                    text: tail.to_owned(),
+                    origins: (start..end).collect(),
+                    eof_origin: end,
+                    record_end: self.source.len(),
+                    start,
+                });
+                break;
+            }
+        }
         merged
     }
 }

@@ -766,3 +766,68 @@ mod execution_occurrence {
 
 #[path = "rule_origin/closed_tag_cr.rs"]
 mod closed_tag_cr;
+
+mod terminal_tag_suffix_cases {
+    use super::*;
+    use modsec::{Outcome, Request};
+
+    fn source(suffix: &str, following: &str) -> String {
+        format!(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq HEAD\" \"id:61721,phase:1,pass,log,msg:'apple',tag:'pear'\"\nSecRule REQUEST_URI \"@streq /quince\" \"id:61722,phase:1,pass,log,msg:'peach',logdata:'cherry',tag:'grape',tag:'grape',tag:'nectarine\"{suffix}{following}"
+        )
+    }
+
+    #[test]
+    fn open_tag_text_and_comment_suffixes_preserve_literal_metadata_and_order() {
+        for suffix in [
+            " guava",
+            "\tlychee",
+            " .-!",
+            "\n# mango\r\n",
+            "\r\n# lychee\r\n",
+        ] {
+            let input = source(suffix, "");
+            let rules = Engine.load(&input).unwrap();
+            let expected = format!("nectarine\"{suffix}");
+            assert!(
+                matches!(rules.rule_label(61722), RuleLabelLookup::Rule(label)
+                if label.tags == ["grape", "grape", expected.as_str()]
+                    && label.message == Some("peach") && label.logdata == Some("cherry"))
+            );
+            for (method, uri, ids) in [
+                ("HEAD", "/quince", vec![61721, 61722]),
+                ("GET", "/quince", vec![61722]),
+                ("HEAD", "/plum", vec![61721]),
+                ("HEAD", "/quince", vec![61721, 61722]),
+            ] {
+                let mut tx =
+                    rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
+                assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                assert_eq!(
+                    tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                    ids
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn declarations_after_open_tag_reject_but_closed_and_padding_controls_survive() {
+        for next in [
+            "SecMarker peach",
+            "SecRuleEngine On",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:61723,phase:1,pass,log,tag:'plum'\"",
+        ] {
+            assert!(Engine.load(&source("\n", next)).is_err());
+            let closed =
+                source("", &format!("\n{next}")).replace("tag:'nectarine\"", "tag:'nectarine'\"");
+            let rules = Engine.load(&closed).unwrap();
+            assert!(
+                matches!(rules.rule_label(61722), RuleLabelLookup::Rule(label)
+                if label.tags == ["grape", "grape", "nectarine"])
+            );
+        }
+        assert!(Engine.load(&source(" guava", "")).is_ok());
+        assert!(Engine.load(&source("\r\n", "")).is_ok());
+    }
+}

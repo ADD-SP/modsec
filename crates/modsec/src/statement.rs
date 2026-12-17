@@ -137,6 +137,10 @@ peg::parser! {
         rule bare_streq() = "@streq" ws() (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+
         pub rule legacy_operands() =
             ws0() legacy_operand() (ws() legacy_operand())* ws0() ("#" (!['\n'] [_])*)? ws0() ![_]
+        rule terminal_tag_suffix() =
+            (!['%' | '\'' | '\\' | '"' | '\r' | '\n' | '\x00'..='\x08' | '\x0a'..='\x1f' | '\x7f'] [_])*
+            (("\r\n" / "\r" / "\n") [' ' | '\t']* "#" (!['%' | '\'' | '\\' | '"' | '\r' | '\n' | '\x00'..='\x08' | '\x0a'..='\x1f' | '\x7f'] [_])*)*
+            ['\r' | '\n']*
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize, bool, usize, usize) =
             start:position!() ws0() "SecRule" ws() t0:position!()
             target_field() t1:position!() ws() o0:position!() (quoted() / bare_streq()) o1:position!()
@@ -144,9 +148,17 @@ peg::parser! {
             // final action string at EOF (unlike operator strings). Keep this
             // recovery local to this final field; it must not consume a later
             // statement or relax other quoted operands.
-            actions:(ws() a0:position!() closed:("\"" (!"\"" "\\" [_] / !"\"" [_])* "\"" { true } / "\"" [_]* { false }) a1:position!() { (a0, a1, closed) })?
-            padding_start:position!() [' ' | '\t']* padding_end:position!() ![_]
-            { let (a0, a1, closed) = actions.unwrap_or((start, start, false)); (t0, t1, o0, o1, a0, a1, closed, padding_start, padding_end) }
+            actions:(ws() a0:position!() field:(payload:$("\"" (!"\"" "\\" [_] / !"\"" [_])* "\"") { (payload, true) } / payload:$("\"" [_]*) { (payload, false) }) a1:position!() { (a0, a1, field) })?
+            padding_start:position!() tail:$terminal_tag_suffix() padding_end:position!() ![_]
+            {? let (a0, a1, (payload, closed)) = actions.unwrap_or((start, start, ("", false)));
+               let ordinary_padding = tail.bytes().all(|b| matches!(b, b' ' | b'\t'));
+               let open_tag = closed && crate::action_list::parse_terminal_tag(
+                   &payload[1..payload.len()-1], "", ""
+               ).is_ok_and(|tag| tag.is_some());
+               if ordinary_padding || open_tag {
+                   Ok((t0, t1, o0, o1, a0, a1, closed, padding_start, padding_end))
+               } else { Err("terminal open tag suffix") }
+            }
         pub rule sec_action() -> (usize, usize) =
             ws0() "SecAction" ws() a0:position!() quoted() a1:position!() ws0() ![_]
             { (a0, a1) }
