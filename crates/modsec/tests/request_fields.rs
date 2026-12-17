@@ -4254,7 +4254,11 @@ fn literal_argument_name_selector_retains_first_physical_spelling() {
     reversed.process_request_body().unwrap();
     reversed.process_response_headers().unwrap();
     assert_eq!(
-        reversed.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        reversed
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
         [229110, 229113]
     );
     assert_eq!(
