@@ -4,7 +4,7 @@ use modsec::{Engine, Outcome, Request};
 fn stored_numeric_prefix_is_used_by_later_phase_after_relative_setvar() {
     let rules = Engine
         .load(include_str!(
-            "../../../../verification/gaps/evidence/relative-tx-nonnumeric/T948-original.rules"
+            "../../../../../verification/gaps/evidence/relative-tx-nonnumeric/T948-original.rules"
         ))
         .unwrap();
     for (method, expected) in [
@@ -36,7 +36,7 @@ fn stored_numeric_prefix_is_used_by_later_phase_after_relative_setvar() {
 fn reduced_stored_prefix_rule_denies_only_put_with_decimal_prefix_value() {
     let rules = Engine
         .load(include_str!(
-            "../../../../verification/gaps/evidence/relative-tx-nonnumeric/T948-minimal.rules"
+            "../../../../../verification/gaps/evidence/relative-tx-nonnumeric/T948-minimal.rules"
         ))
         .unwrap();
     for method in [b"GET".as_slice(), b"POST", b"HEAD", b"DELETE"] {
