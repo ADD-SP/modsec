@@ -7,6 +7,8 @@ use crate::{
     state::{StateError, TransactionState},
 };
 
+type CandidateContext<'a> = (usize, &'a (Vec<u8>, Vec<u8>));
+
 /// Route the evaluator's compiled built-in list through the same prepared
 /// sequence executor used by registered transformations. Rules still retain
 /// their established built-in representation at this stage.
@@ -3343,7 +3345,7 @@ pub(super) fn request_headers(
                     if reverse_named_argument_effects {
                         candidate_contexts.reverse();
                     } else if bare_named_argument_effects {
-                        let mut groups: Vec<Vec<(usize, &(Vec<u8>, Vec<u8>))>> = Vec::new();
+                        let mut groups: Vec<Vec<CandidateContext<'_>>> = Vec::new();
                         for candidate in candidate_contexts {
                             let name = &candidate.1.1;
                             let key = name
