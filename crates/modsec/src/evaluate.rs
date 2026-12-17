@@ -2738,7 +2738,18 @@ pub(super) fn request_headers(
                         && !leaf_matched_contexts.is_empty()
                     {
                         {
-                            let mut contexts = leaf_matched_contexts.iter().collect::<Vec<_>>();
+                            let mut contexts = if !is_chain
+                                && !rule.chain
+                                && !rule.multi_match
+                                && response_header_pattern_selector(rule)
+                            {
+                                native_order_indices(&leaf_matched_contexts)
+                                    .into_iter()
+                                    .map(|index| &leaf_matched_contexts[index])
+                                    .collect()
+                            } else {
+                                leaf_matched_contexts.iter().collect::<Vec<_>>()
+                            };
                             // The keyed RESPONSE_HEADERS selector's candidate projection
                             // applies scalar TX effects in the order observed in v3.0.17.
                             // Keep truth and MATCHED_VAR on the ordinary forward result.
