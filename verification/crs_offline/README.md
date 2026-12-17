@@ -523,3 +523,22 @@ profile, startup observations, and transaction linkage also validate. Legacy
 rows without receipts retain their former shape and receive no fabricated
 receipt. Synthetic KAT: `python3 -m unittest test_producer_conversion
 test_paired_report` from this directory.
+
+### Strict measured Rust receipt binding (opt-in)
+
+`bind_measured_rust_receipts(rows, bundle, load_bytes)` is an opt-in stricter
+consumer: it requires the legacy receipt structure, exact independently supplied
+LOAD bytes, and equality of each receipt transaction ID with the corresponding
+already-parsed observer ID. Stage ordinals must map uniquely through the binder;
+reordering receipt-array entries is harmless. Missing observer IDs, swapped or
+duplicate IDs, detached stages/loads, missing bytes, or unequal bytes are
+rejected. Present-empty bytes remain distinct from absent bytes. The legacy
+`bind_rust_receipt_bundle` remains caller-supplied association only and preserves
+its prior shape/behavior; it is not silently upgraded. Neither API authenticates
+who produced the sidecar or proves filesystem identity. Fixed Rust smoke command
+and complete converter/binder/report KAT, using only the checked-in synthetic
+retained-fruit inputs and inert in-memory receipt mutations: build with
+`cargo build -p modsec-unit-replay --locked`, then
+`python3 -m unittest test_producer_conversion test_paired_report` from this
+directory. No native runner, general suite, policy, network, or intervention is
+used. These checks do not establish native equivalence or broad compatibility.
