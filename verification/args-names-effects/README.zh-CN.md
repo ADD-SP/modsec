@@ -13,3 +13,9 @@
 验证：`cargo test --workspace --locked` 在 `841dfa4f4fc3eca98c52da7961f63ed327d7e573` 通过；同一生产内容的 `cargo clippy --workspace --all-targets --locked -- -D warnings` 通过。`cargo +nightly fmt --all -- --check` 首次发现新增代码格式问题，修复后在 `5839b160899a7c29a755c6217c89c54faef9054e` 通过。`request_fields` 二进制在该 SHA 下 100 项测试全部通过。工作区测试包含既有 §2.1 phase1 测试；可直接运行 `cargo test -p modsec --test phase1 --locked`。
 
 未新增或修改 FFI/unsafe 代码；无项目自写 unsafe 对象受影响。未新增依赖。原生对照仅为参与设计者的源码配对运行，非独立证据。不涉及官方套件、流量、真实策略或安全场景。
+
+## 与集成主线变更的共存检查
+
+任务分支仅与主线合并一次，主线端点为 `a0d98f0e135f679c826b0313af7dbc16044eec2a`；合并结果为 `e975c7e7cbde2c5a054d0c15b88dfc4c687f6e57`。主线在 `evaluate.rs` 增加 RESOURCE 选择器候选上下文及重放资格，与普通候选调度存在交叠。新增回归 `crates/modsec/tests/collection_state/resource_binding_action.rs` 中的 `resource_binding_action::resource_and_argument_name_effects_coexist_without_replay_cross_talk`，在同一事务中检查绑定的合成 RESOURCE 成员及重复查询/表单参数名称；精确断言 RESOURCE 仅产生一次效果、参数名称产生五次效果、phase-3 见证和日志数据顺序，以及 fresh negative 中 RESOURCE 保持一次、参数名称效果为零且仅有 RESOURCE 见证。此项是集成源码上的 Rust 回归，不是新增组合情形的原生实现对照；不据此宣称跨引擎兼容。已请求参与设计者 agent-5430 对精确合并端点配对复测，尚待回复。
+
+集成端点检查分别为：`cargo test -p modsec --test collection_state --locked`（108 项通过）、`cargo test -p modsec --test request_fields --locked`（100 项通过）、`cargo test -p modsec --test phase1 --locked three_independent_transactions`（选中的 §2.1 测试通过）、`cargo clippy -p modsec --all-targets --locked -- -D warnings` 及 `cargo +nightly fmt --all -- --check` 通过。各检查分别记录，不替代配对测量。
