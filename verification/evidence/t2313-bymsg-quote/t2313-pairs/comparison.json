@@ -1,0 +1,14 @@
+{
+  "restored_bytes_match_original": true,
+  "restored_physical_files_unchanged_between_repeat_before_and_after": true,
+  "historical_physical_continuity": false,
+  "before_replay_normalized_matches_original": true,
+  "native_before_after_normalized_equal": true,
+  "rust_changed_configurations": [
+    "altered-single",
+    "public-single"
+  ],
+  "after_admission_residual": [
+    "older-spaces"
+  ]
+}

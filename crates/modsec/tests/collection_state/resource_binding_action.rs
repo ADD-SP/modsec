@@ -1,6 +1,82 @@
 use modsec::{Engine, Header, Outcome, Request};
 
 #[test]
+fn resource_and_argument_name_effects_coexist_without_replay_cross_talk() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRequestBodyAccess On\n",
+        "SecAction \"id:79701,phase:1,pass,nolog,initcol:resource=fruit\"\n",
+        "SecAction \"id:79706,phase:1,pass,nolog,setvar:RESOURCE.label=fruit,setvar:TX.resource_hits=0,setvar:TX.arg_hits=0\"\n",
+        "SecRule RESOURCE:label \"@streq fruit\" \"id:79702,phase:1,pass,nolog,setvar:TX.resource_hits=+1\"\n",
+        "SecRule ARGS_NAMES \"@streq peach\" \"id:79703,phase:2,pass,nolog,t:none,t:lowercase,setvar:TX.arg_hits=+1\"\n",
+        "SecRule TX:resource_hits \"@eq 1\" \"id:79704,phase:3,pass,log,msg:fruit,logdata:'resource=%{TX.resource_hits}'\"\n",
+        "SecRule TX:arg_hits \"@eq 5\" \"id:79705,phase:3,pass,log,msg:fruit,logdata:'args=%{TX.arg_hits}'\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/basket?PeAcH=pear&PeAcH=plum&PeAcH=fig")
+            .with_headers(&headers)
+            .with_request_body(b"PeAcH=pear&PeAcH=plum"),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.readback(b"TX:resource_hits").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"1"
+    );
+    assert_eq!(
+        tx.readback(b"TX:arg_hits").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"5"
+    );
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [79704, 79705]
+    );
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("resource=1"));
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("args=5"));
+
+    let mut negative = rules.transaction(
+        Request::with_uri(b"POST", b"/basket?Pear=pear")
+            .with_headers(&headers)
+            .with_request_body(b"Fig=plum"),
+    );
+    negative.process_request_headers().unwrap();
+    negative.process_request_body().unwrap();
+    assert_eq!(
+        negative.readback(b"TX:resource_hits").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"1"
+    );
+    assert_eq!(
+        negative.readback(b"TX:arg_hits").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"0"
+    );
+    negative.process_response_headers().unwrap();
+    assert_eq!(
+        negative
+            .messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [79704]
+    );
+}
+
+#[test]
 fn resource_setvar_rhs_expands_bound_resource_member_colon_and_dot() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

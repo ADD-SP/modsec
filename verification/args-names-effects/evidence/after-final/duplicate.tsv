@@ -1,0 +1,3 @@
+exact	POST	/basket?PeAcH=pear&PeAcH=plum&PeAcH=fig	PeAcH=pear&PeAcH=plum
+negative	POST	/basket?Pear=peach	Fig=peach
+fresh-negative	POST	/basket?Pear=peach	Fig=peach

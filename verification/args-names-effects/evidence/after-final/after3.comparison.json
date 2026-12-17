@@ -1,0 +1,1834 @@
+{
+  "duplicate": {
+    "native_records": 3,
+    "rust_records": 3,
+    "equal": true,
+    "differences": []
+  },
+  "literal": {
+    "native_records": 7,
+    "rust_records": 7,
+    "equal": true,
+    "differences": []
+  },
+  "peach-bare": {
+    "native_records": 134,
+    "rust_records": 134,
+    "equal": true,
+    "differences": []
+  },
+  "peach-literal": {
+    "native_records": 134,
+    "rust_records": 134,
+    "equal": false,
+    "differences": [
+      {
+        "case": "body",
+        "phase": "final",
+        "native": [
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PEACH=peach"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:PEACH=peach"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "2|seed/ARGS_NAMES:PeAcH/ARGS_NAMES:PEACH"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "2|seed/ARGS_POST_NAMES:PeAcH/ARGS_POST_NAMES:PEACH"
+          }
+        ],
+        "rust": [
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PEACH=peach"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:PEACH=peach"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:PEACH"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "1|seed/ARGS_POST_NAMES:PEACH"
+          }
+        ]
+      },
+      {
+        "case": "duplicates",
+        "phase": "final",
+        "native": [
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "3|seed/ARGS_NAMES:PeAcH/ARGS_NAMES:PeAcH/ARGS_NAMES:PeAcH"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "3|seed/ARGS_GET_NAMES:PeAcH/ARGS_GET_NAMES:PeAcH/ARGS_GET_NAMES:PeAcH"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "5|seed/ARGS_NAMES:PeAcH/ARGS_NAMES:PeAcH/ARGS_NAMES:PeAcH/ARGS_NAMES:PeAcH/ARGS_NAMES:PeAcH"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "3|seed/ARGS_GET_NAMES:PeAcH/ARGS_GET_NAMES:PeAcH/ARGS_GET_NAMES:PeAcH"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "2|seed/ARGS_POST_NAMES:PeAcH/ARGS_POST_NAMES:PeAcH"
+          }
+        ],
+        "rust": [
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:PeAcH"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:PeAcH"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:PeAcH"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:PeAcH"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "1|seed/ARGS_POST_NAMES:PeAcH"
+          }
+        ]
+      },
+      {
+        "case": "mixed",
+        "phase": "final",
+        "native": [
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:peACH=peach"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "3|seed/ARGS_NAMES:peach/ARGS_NAMES:PEACH/ARGS_NAMES:PeAcH"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "3|seed/ARGS_GET_NAMES:peach/ARGS_GET_NAMES:PEACH/ARGS_GET_NAMES:PeAcH"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "5|seed/ARGS_NAMES:Peach/ARGS_NAMES:peACH/ARGS_NAMES:peach/ARGS_NAMES:PEACH/ARGS_NAMES:PeAcH"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "3|seed/ARGS_GET_NAMES:peach/ARGS_GET_NAMES:PEACH/ARGS_GET_NAMES:PeAcH"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "2|seed/ARGS_POST_NAMES:Peach/ARGS_POST_NAMES:peACH"
+          }
+        ],
+        "rust": [
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:PeAcH=peach"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:peACH=peach"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:PeAcH"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:PeAcH"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:PeAcH"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:PeAcH"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "1|seed/ARGS_POST_NAMES:peACH"
+          }
+        ]
+      },
+      {
+        "case": "query",
+        "phase": "final",
+        "native": [
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PEACH=peach"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:PEACH=peach"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PEACH=peach"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:PEACH=peach"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "2|seed/ARGS_NAMES:PeAcH/ARGS_NAMES:PEACH"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "2|seed/ARGS_GET_NAMES:PeAcH/ARGS_GET_NAMES:PEACH"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "2|seed/ARGS_NAMES:PeAcH/ARGS_NAMES:PEACH"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "2|seed/ARGS_GET_NAMES:PeAcH/ARGS_GET_NAMES:PEACH"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "0|seed"
+          }
+        ],
+        "rust": [
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PEACH=peach"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:PEACH=peach"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:PEACH=peach"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:PEACH=peach"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:PEACH"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:PEACH"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:PEACH"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:PEACH"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "0|seed"
+          }
+        ]
+      },
+      {
+        "case": "reverse",
+        "phase": "final",
+        "native": [
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:peach=peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:peach=peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:peach=peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:peach=peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:Peach=peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "3|seed/ARGS_NAMES:PeAcH/ARGS_NAMES:PEACH/ARGS_NAMES:peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "3|seed/ARGS_GET_NAMES:PeAcH/ARGS_GET_NAMES:PEACH/ARGS_GET_NAMES:peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "5|seed/ARGS_NAMES:peACH/ARGS_NAMES:Peach/ARGS_NAMES:PeAcH/ARGS_NAMES:PEACH/ARGS_NAMES:peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "3|seed/ARGS_GET_NAMES:PeAcH/ARGS_GET_NAMES:PEACH/ARGS_GET_NAMES:peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "2|seed/ARGS_POST_NAMES:peACH/ARGS_POST_NAMES:Peach"
+          }
+        ],
+        "rust": [
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:peach=peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:peach=peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:peach=peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:peach=peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:Peach=peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:peach"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "1|seed/ARGS_POST_NAMES:Peach"
+          }
+        ]
+      }
+    ]
+  },
+  "lychee-bare": {
+    "native_records": 134,
+    "rust_records": 134,
+    "equal": true,
+    "differences": []
+  },
+  "lychee-literal": {
+    "native_records": 134,
+    "rust_records": 134,
+    "equal": false,
+    "differences": [
+      {
+        "case": "body",
+        "phase": "final",
+        "native": [
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LYCHEE=lychee"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:LYCHEE=lychee"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "2|seed/ARGS_NAMES:LyChEe/ARGS_NAMES:LYCHEE"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "2|seed/ARGS_POST_NAMES:LyChEe/ARGS_POST_NAMES:LYCHEE"
+          }
+        ],
+        "rust": [
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LYCHEE=lychee"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:LYCHEE=lychee"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:LYCHEE"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "body",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "1|seed/ARGS_POST_NAMES:LYCHEE"
+          }
+        ]
+      },
+      {
+        "case": "duplicates",
+        "phase": "final",
+        "native": [
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "3|seed/ARGS_NAMES:LyChEe/ARGS_NAMES:LyChEe/ARGS_NAMES:LyChEe"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "3|seed/ARGS_GET_NAMES:LyChEe/ARGS_GET_NAMES:LyChEe/ARGS_GET_NAMES:LyChEe"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "5|seed/ARGS_NAMES:LyChEe/ARGS_NAMES:LyChEe/ARGS_NAMES:LyChEe/ARGS_NAMES:LyChEe/ARGS_NAMES:LyChEe"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "3|seed/ARGS_GET_NAMES:LyChEe/ARGS_GET_NAMES:LyChEe/ARGS_GET_NAMES:LyChEe"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "2|seed/ARGS_POST_NAMES:LyChEe/ARGS_POST_NAMES:LyChEe"
+          }
+        ],
+        "rust": [
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:LyChEe"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:LyChEe"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:LyChEe"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:LyChEe"
+          },
+          {
+            "case": "duplicates",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "1|seed/ARGS_POST_NAMES:LyChEe"
+          }
+        ]
+      },
+      {
+        "case": "mixed",
+        "phase": "final",
+        "native": [
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:lyCHEE=lychee"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "3|seed/ARGS_NAMES:lychee/ARGS_NAMES:LYCHEE/ARGS_NAMES:LyChEe"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "3|seed/ARGS_GET_NAMES:lychee/ARGS_GET_NAMES:LYCHEE/ARGS_GET_NAMES:LyChEe"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "5|seed/ARGS_NAMES:Lychee/ARGS_NAMES:lyCHEE/ARGS_NAMES:lychee/ARGS_NAMES:LYCHEE/ARGS_NAMES:LyChEe"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "3|seed/ARGS_GET_NAMES:lychee/ARGS_GET_NAMES:LYCHEE/ARGS_GET_NAMES:LyChEe"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "2|seed/ARGS_POST_NAMES:Lychee/ARGS_POST_NAMES:lyCHEE"
+          }
+        ],
+        "rust": [
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:LyChEe=lychee"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:lyCHEE=lychee"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:LyChEe"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:LyChEe"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:LyChEe"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:LyChEe"
+          },
+          {
+            "case": "mixed",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "1|seed/ARGS_POST_NAMES:lyCHEE"
+          }
+        ]
+      },
+      {
+        "case": "query",
+        "phase": "final",
+        "native": [
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LYCHEE=lychee"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:LYCHEE=lychee"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LYCHEE=lychee"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:LYCHEE=lychee"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "2|seed/ARGS_NAMES:LyChEe/ARGS_NAMES:LYCHEE"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "2|seed/ARGS_GET_NAMES:LyChEe/ARGS_GET_NAMES:LYCHEE"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "2|seed/ARGS_NAMES:LyChEe/ARGS_NAMES:LYCHEE"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "2|seed/ARGS_GET_NAMES:LyChEe/ARGS_GET_NAMES:LYCHEE"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "0|seed"
+          }
+        ],
+        "rust": [
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LYCHEE=lychee"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:LYCHEE=lychee"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:LYCHEE=lychee"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:LYCHEE=lychee"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:LYCHEE"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:LYCHEE"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:LYCHEE"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:LYCHEE"
+          },
+          {
+            "case": "query",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "0|seed"
+          }
+        ]
+      },
+      {
+        "case": "reverse",
+        "phase": "final",
+        "native": [
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:lychee=lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:lychee=lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:lychee=lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:lychee=lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:Lychee=lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "3|seed/ARGS_NAMES:LyChEe/ARGS_NAMES:LYCHEE/ARGS_NAMES:lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "3|seed/ARGS_GET_NAMES:LyChEe/ARGS_GET_NAMES:LYCHEE/ARGS_GET_NAMES:lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "5|seed/ARGS_NAMES:lyCHEE/ARGS_NAMES:Lychee/ARGS_NAMES:LyChEe/ARGS_NAMES:LYCHEE/ARGS_NAMES:lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "3|seed/ARGS_GET_NAMES:LyChEe/ARGS_GET_NAMES:LYCHEE/ARGS_GET_NAMES:lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "2|seed/ARGS_POST_NAMES:lyCHEE/ARGS_POST_NAMES:Lychee"
+          }
+        ],
+        "rust": [
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229201,
+            "message": "fruit",
+            "data": "ARGS_NAMES:lychee=lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229211,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:lychee=lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229290,
+            "message": "method",
+            "data": ""
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229291,
+            "message": "uri",
+            "data": ""
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229231,
+            "message": "fruit",
+            "data": "ARGS_NAMES:lychee=lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229241,
+            "message": "fruit",
+            "data": "ARGS_GET_NAMES:lychee=lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229251,
+            "message": "fruit",
+            "data": "ARGS_POST_NAMES:Lychee=lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229202,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229212,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229222,
+            "message": "fruit",
+            "data": "0|seed"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229232,
+            "message": "fruit",
+            "data": "1|seed/ARGS_NAMES:lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229242,
+            "message": "fruit",
+            "data": "1|seed/ARGS_GET_NAMES:lychee"
+          },
+          {
+            "case": "reverse",
+            "phase": "final",
+            "id": 229252,
+            "message": "fruit",
+            "data": "1|seed/ARGS_POST_NAMES:Lychee"
+          }
+        ]
+      }
+    ]
+  },
+  "peach-plain": {
+    "native_records": 104,
+    "rust_records": 104,
+    "equal": true,
+    "differences": []
+  }
+}

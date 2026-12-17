@@ -1,0 +1,23 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 4 
+STATUS exact uri 1
+STATUS exact p1 1
+STATUS exact p2 1
+MSG	exact	p2	229101	6672756974	415247535f4e414d45533a50654163483d7065616368
+STATUS exact p3 1
+STATUS exact p4 1
+STATUS exact p5 1
+MSG	exact	final	229101	6672756974	415247535f4e414d45533a50654163483d7065616368
+MSG	exact	final	229102	6672756974	35
+STATUS negative uri 1
+STATUS negative p1 1
+STATUS negative p2 1
+STATUS negative p3 1
+STATUS negative p4 1
+STATUS negative p5 1
+STATUS fresh-negative uri 1
+STATUS fresh-negative p1 1
+STATUS fresh-negative p2 1
+STATUS fresh-negative p3 1
+STATUS fresh-negative p4 1
+STATUS fresh-negative p5 1

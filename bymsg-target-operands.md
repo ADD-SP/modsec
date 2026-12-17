@@ -1,7 +1,9 @@
 # `SecRuleUpdateTargetByMsg` operands
 
-The native parser accepts an ordinary unquoted target operand as well as a
-quoted target operand. The directive keyword is ASCII case-insensitive. The
+The native parser accepts an ordinary unquoted target operand and a
+double-quoted target operand. A single-quoted target is rejected. The
+message selector may still be single-quoted independently (including before a
+bare target). The directive keyword is ASCII case-insensitive. The
 message selector remains exact and case-sensitive: spelling the selector with
 different case does not match a differently cased rule message.
 

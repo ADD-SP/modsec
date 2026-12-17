@@ -68,10 +68,9 @@ fn custom_count_operator_preserves_typed_failure_source() {
     let modsec::TransactionError::OperatorFailure(err) = err else {
         panic!("typed operator error expected")
     };
-    assert!(
-        err.source()
-            .is_some_and(|source| source.downcast_ref::<Cause>().is_some())
-    );
+    assert!(err
+        .source()
+        .is_some_and(|source| source.downcast_ref::<Cause>().is_some()));
     assert_eq!(calls.lock().unwrap().len(), 1);
 }
 
@@ -120,8 +119,26 @@ fn custom_count_positive_miss_and_empty_controls_and_negation() {
         ]
     );
 
-    // Negation is not part of this method-operator syntax; positive and false
-    // outcomes above exercise the supported custom dispatch contract.
+    let negated_calls: Calls = Arc::new(Mutex::new(Vec::new()));
+    let mut negated_config = EngineConfig::new();
+    negated_config
+        .operators_mut()
+        .register("observecount", Observe(negated_calls.clone()))
+        .unwrap();
+    let negated = Engine.load_with_config("SecRuleEngine On\nSecRule &REQUEST_HEADERS \"!@observecount 1\" \"id:23105,phase:1,pass,log,t:lowercase\"\n", &negated_config).unwrap();
+    let mut negated_empty = negated.transaction(Request::new("GET"));
+    negated_empty.process_request_headers().unwrap();
+    assert_eq!(negated_empty.messages().len(), 1);
+    let mut negated_match = negated.transaction(Request::new("GET").with_headers(&headers));
+    negated_match.process_request_headers().unwrap();
+    assert_eq!(negated_match.messages().len(), 0);
+    assert_eq!(
+        &*negated_calls.lock().unwrap(),
+        &[
+            (b"0".to_vec(), b"1".to_vec()),
+            (b"1".to_vec(), b"1".to_vec())
+        ]
+    );
 }
 
 #[test]
@@ -157,10 +174,8 @@ fn count_transformation_order_and_failure_skip_operator() {
     let modsec::TransactionError::TransformationFailure(error) = error else {
         panic!("typed transformation error expected")
     };
-    assert!(
-        std::error::Error::source(&error)
-            .is_some_and(|source| source.downcast_ref::<Cause>().is_some())
-    );
+    assert!(std::error::Error::source(&error)
+        .is_some_and(|source| source.downcast_ref::<Cause>().is_some()));
     assert_eq!(calls.lock().unwrap().len(), before);
 }
 

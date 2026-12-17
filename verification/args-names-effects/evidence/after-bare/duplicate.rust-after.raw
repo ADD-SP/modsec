@@ -1,0 +1,19 @@
+LOAD accepted
+STATUS exact p1 Ok(Continue)
+STATUS exact p2 Ok(Continue)
+MSG	exact	p2	229101	6672756974	415247535f4e414d45533a50654163483d7065616368
+STATUS exact p3 Ok(Continue)
+STATUS exact p4 Ok(Continue)
+STATUS exact p5 Ok(Continue)
+MSG	exact	final	229101	6672756974	415247535f4e414d45533a50654163483d7065616368
+MSG	exact	final	229103	6672756974	31
+STATUS negative p1 Ok(Continue)
+STATUS negative p2 Ok(Continue)
+STATUS negative p3 Ok(Continue)
+STATUS negative p4 Ok(Continue)
+STATUS negative p5 Ok(Continue)
+STATUS fresh-negative p1 Ok(Continue)
+STATUS fresh-negative p2 Ok(Continue)
+STATUS fresh-negative p3 Ok(Continue)
+STATUS fresh-negative p4 Ok(Continue)
+STATUS fresh-negative p5 Ok(Continue)
