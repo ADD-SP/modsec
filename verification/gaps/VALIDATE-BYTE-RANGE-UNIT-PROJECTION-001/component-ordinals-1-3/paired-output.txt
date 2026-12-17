@@ -1,0 +1,18 @@
+3.0.17
+2.1.0
+runtime=ModSecurity v3.0.17 (Linux)
+ordinal=1 init=0 effective_len=8 actual=1 expected=1 assertion=1 error=Not able to convert '' into a number
+ordinal=2 init=0 effective_len=8 actual=1 expected=1 assertion=1 error=Not able to convert 'xxx' into a number
+ordinal=3 init=0 effective_len=0 actual=0 expected=0 assertion=1 error=Not able to convert 'xxx' into a number
+    Finished `test` profile [unoptimized] target(s) in 0.05s
+     Running unittests src/lib.rs (target/debug/build/modsec/d31cac8bfbc75d89/out/modsec-d31cac8bfbc75d89)
+
+running 2 tests
+ordinal=1 init=false effective_len=8 actual=1 expected=1 assertion=true
+ordinal=2 init=false effective_len=8 actual=1 expected=1 assertion=true
+ordinal=3 init=false effective_len=0 actual=0 expected=0 assertion=true
+test validation::tests::ordinary_unit_range_components::ordinary_initialized_component_and_public_parser_share_evaluation ... ok
+test validation::tests::ordinary_unit_range_components::original_ordinals_one_through_three ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 303 filtered out; finished in 0.00s
+
