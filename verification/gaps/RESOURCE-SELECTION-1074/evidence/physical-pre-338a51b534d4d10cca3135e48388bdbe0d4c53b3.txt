@@ -1,0 +1,36 @@
+inputs.tsv: OK
+cases/altered-computed.conf: OK
+cases/computed-after.conf: OK
+cases/computed-before.conf: OK
+cases/computed-empty-first.conf: OK
+cases/dynamic-named-after.conf: OK
+cases/dynamic-named-before.conf: OK
+cases/explicit-empty-after.conf: OK
+cases/explicit-empty-before.conf: OK
+cases/explicit-empty-empty-first.conf: OK
+cases/header-after.conf: OK
+cases/header-before.conf: OK
+cases/header-empty-first.conf: OK
+cases/missing-after.conf: OK
+cases/missing-before.conf: OK
+cases/named-after.conf: OK
+cases/named-before.conf: OK
+cases/public-item1.conf: OK
+68 13897848 7231 inputs.tsv
+68 13897824 1470 cases/altered-computed.conf
+68 13897821 1459 cases/computed-after.conf
+68 13897828 1459 cases/computed-before.conf
+68 13897826 1459 cases/computed-empty-first.conf
+68 13897835 1457 cases/dynamic-named-after.conf
+68 13897834 1457 cases/dynamic-named-before.conf
+68 13897825 1447 cases/explicit-empty-after.conf
+68 13897827 1447 cases/explicit-empty-before.conf
+68 13897831 1447 cases/explicit-empty-empty-first.conf
+68 13897823 1443 cases/header-after.conf
+68 13897822 1443 cases/header-before.conf
+68 13897836 1443 cases/header-empty-first.conf
+68 13897832 1430 cases/missing-after.conf
+68 13897830 1430 cases/missing-before.conf
+68 13897829 1427 cases/named-after.conf
+68 13897833 1427 cases/named-before.conf
+68 13897837 495 cases/public-item1.conf

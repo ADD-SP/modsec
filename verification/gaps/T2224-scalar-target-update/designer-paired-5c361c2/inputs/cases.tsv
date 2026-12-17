@@ -1,0 +1,7 @@
+original-only	/?seed=pear
+added-only	/?seed=plum&added=pear
+both	/?seed=pear&added=pear
+neither	/?seed=plum&added=plum
+multiple-added	/?seed=plum&added=plum&added=pear&added=pear
+absent-added	/?seed=pear
+count-control	/?seed=plum&added=plum&added=plum

@@ -1,0 +1,6 @@
+{
+  "excluded_rule": 883010,
+  "configurations_equal": 5,
+  "transactions_equal": 15,
+  "explicit_unbound_pear_assertions": "PASS"
+}

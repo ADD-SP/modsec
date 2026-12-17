@@ -1,0 +1,15 @@
+configs=13 native_accept=13 rust_accept=10 jointly_executed_transactions=80 message_difference_transactions=2
+args-id accept accept differences=[]
+args-msg accept accept differences=[]
+args-tag accept accept differences=[]
+scalar-absent-label accept accept differences=[]
+scalar-allargs-msg accept accept differences=[]
+scalar-changed-label accept accept differences=[]
+scalar-count-msg accept reject differences=[]
+scalar-dot-msg accept accept differences=[]
+scalar-id accept reject differences=[]
+scalar-msg-multimatch accept accept differences=['both', 'multi-hit']
+scalar-msg accept accept differences=[]
+scalar-no-update accept accept differences=[]
+scalar-tag accept reject differences=[]
+assertions 184 failed 2

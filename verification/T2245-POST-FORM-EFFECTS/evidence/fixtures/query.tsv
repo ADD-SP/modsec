@@ -1,0 +1,11 @@
+GET	/orchard?basket_blue=PLUM&basket_blue=&basket_blue=LYCHEE&other=FIG	
+GET	/orchard?basket_blue=LYCHEE&basket_blue=&basket_blue=PLUM&other=FIG	
+GET	/orchard?basket_blue=PLUM&basket_blue=&basket_blue=PLUM&other=FIG	
+GET	/orchard?basket_blue=PLUM&basket_blue=LYCHEE&other=FIG	
+GET	/orchard?basket_blue=PLUM	
+GET	/orchard?basket_blue=LYCHEE	
+GET	/orchard?basket_blue=FIG&basket_blue=&other=LYCHEE	
+GET	/orchard?basket_blue=	
+GET	/orchard?other=PLUM	
+GET	/orchard?	
+GET	/orchard?basket_blue=PLUM&basket_blue=&basket_blue=LYCHEE&other=FIG	

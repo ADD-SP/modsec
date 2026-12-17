@@ -1,0 +1,308 @@
+{
+  "before_sha": "abf35202bc2eca5561250d2e1a66e056caae4e34",
+  "after_sha": "877c71b7df17bc7d7e4254c94670c0f56417d925",
+  "configs": [
+    {
+      "config": "altered_literal",
+      "transactions": 12,
+      "equal_before": 6,
+      "equal_after": 6,
+      "events_before": {
+        "native": 59,
+        "rust": 59
+      },
+      "events_after": {
+        "native": 59,
+        "rust": 59
+      }
+    },
+    {
+      "config": "altered_lower",
+      "transactions": 12,
+      "equal_before": 2,
+      "equal_after": 3,
+      "events_before": {
+        "native": 60,
+        "rust": 50
+      },
+      "events_after": {
+        "native": 60,
+        "rust": 60
+      }
+    },
+    {
+      "config": "altered_mixed",
+      "transactions": 12,
+      "equal_before": 2,
+      "equal_after": 3,
+      "events_before": {
+        "native": 60,
+        "rust": 48
+      },
+      "events_after": {
+        "native": 60,
+        "rust": 60
+      }
+    },
+    {
+      "config": "altered_upper",
+      "transactions": 12,
+      "equal_before": 2,
+      "equal_after": 3,
+      "events_before": {
+        "native": 60,
+        "rust": 49
+      },
+      "events_after": {
+        "native": 60,
+        "rust": 60
+      }
+    },
+    {
+      "config": "counts_numeric",
+      "transactions": 13,
+      "equal_before": 12,
+      "equal_after": 13,
+      "events_before": {
+        "native": 54,
+        "rust": 54
+      },
+      "events_after": {
+        "native": 54,
+        "rust": 54
+      }
+    },
+    {
+      "config": "literal_plain",
+      "transactions": 13,
+      "equal_before": 12,
+      "equal_after": 12,
+      "events_before": {
+        "native": 46,
+        "rust": 46
+      },
+      "events_after": {
+        "native": 46,
+        "rust": 46
+      }
+    },
+    {
+      "config": "prefix_plain",
+      "transactions": 13,
+      "equal_before": 5,
+      "equal_after": 5,
+      "events_before": {
+        "native": 47,
+        "rust": 46
+      },
+      "events_after": {
+        "native": 47,
+        "rust": 47
+      }
+    },
+    {
+      "config": "public_literal",
+      "transactions": 6,
+      "equal_before": 6,
+      "equal_after": 6,
+      "events_before": {
+        "native": 10,
+        "rust": 10
+      },
+      "events_after": {
+        "native": 10,
+        "rust": 10
+      }
+    },
+    {
+      "config": "public_msg",
+      "transactions": 6,
+      "equal_before": 6,
+      "equal_after": 6,
+      "events_before": {
+        "native": 10,
+        "rust": 10
+      },
+      "events_after": {
+        "native": 10,
+        "rust": 10
+      }
+    },
+    {
+      "config": "public_plain",
+      "transactions": 6,
+      "equal_before": 6,
+      "equal_after": 6,
+      "events_before": {
+        "native": 8,
+        "rust": 8
+      },
+      "events_after": {
+        "native": 8,
+        "rust": 8
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "assertion": "altered_literal: native ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "altered_literal: both consumers exit zero",
+      "passed": true
+    },
+    {
+      "assertion": "altered_literal: restored input hashes match original",
+      "passed": true
+    },
+    {
+      "assertion": "altered_literal: limited non-name-metadata ordered equality after",
+      "passed": true
+    },
+    {
+      "assertion": "altered_literal: Rust ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "altered_lower: native ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "altered_lower: both consumers exit zero",
+      "passed": true
+    },
+    {
+      "assertion": "altered_lower: restored input hashes match original",
+      "passed": true
+    },
+    {
+      "assertion": "altered_lower: limited non-name-metadata ordered equality after",
+      "passed": true
+    },
+    {
+      "assertion": "altered_mixed: native ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "altered_mixed: both consumers exit zero",
+      "passed": true
+    },
+    {
+      "assertion": "altered_mixed: restored input hashes match original",
+      "passed": true
+    },
+    {
+      "assertion": "altered_mixed: limited non-name-metadata ordered equality after",
+      "passed": true
+    },
+    {
+      "assertion": "altered_upper: native ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "altered_upper: both consumers exit zero",
+      "passed": true
+    },
+    {
+      "assertion": "altered_upper: restored input hashes match original",
+      "passed": true
+    },
+    {
+      "assertion": "altered_upper: limited non-name-metadata ordered equality after",
+      "passed": true
+    },
+    {
+      "assertion": "counts_numeric: native ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "counts_numeric: both consumers exit zero",
+      "passed": true
+    },
+    {
+      "assertion": "counts_numeric: restored input hashes match original",
+      "passed": true
+    },
+    {
+      "assertion": "literal_plain: native ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "literal_plain: both consumers exit zero",
+      "passed": true
+    },
+    {
+      "assertion": "literal_plain: restored input hashes match original",
+      "passed": true
+    },
+    {
+      "assertion": "literal_plain: Rust ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "prefix_plain: native ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "prefix_plain: both consumers exit zero",
+      "passed": true
+    },
+    {
+      "assertion": "prefix_plain: restored input hashes match original",
+      "passed": true
+    },
+    {
+      "assertion": "public_literal: native ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "public_literal: both consumers exit zero",
+      "passed": true
+    },
+    {
+      "assertion": "public_literal: restored input hashes match original",
+      "passed": true
+    },
+    {
+      "assertion": "public_literal: Rust ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "public_msg: native ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "public_msg: both consumers exit zero",
+      "passed": true
+    },
+    {
+      "assertion": "public_msg: restored input hashes match original",
+      "passed": true
+    },
+    {
+      "assertion": "public_msg: Rust ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "public_plain: native ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "public_plain: both consumers exit zero",
+      "passed": true
+    },
+    {
+      "assertion": "public_plain: restored input hashes match original",
+      "passed": true
+    },
+    {
+      "assertion": "public_plain: Rust ordered normalized observations unchanged",
+      "passed": true
+    },
+    {
+      "assertion": "original numeric count exact ordered equality after",
+      "passed": true
+    }
+  ]
+}

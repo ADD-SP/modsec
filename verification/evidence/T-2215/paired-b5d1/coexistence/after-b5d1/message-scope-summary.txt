@@ -1,0 +1,2 @@
+PASS: 5/5 configurations, 15/15 transactions equal excluding only direct predicate 883010.
+PASS: unbound writer/reader/fresh messages and logdata equal pear in phases 1/2/3/5.

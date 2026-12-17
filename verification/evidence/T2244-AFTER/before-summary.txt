@@ -1,0 +1,10 @@
+altered_literal {'native': 0, 'rust': 0} 6/12 {'native': 59, 'rust': 59}
+altered_lower {'native': 0, 'rust': 0} 2/12 {'native': 60, 'rust': 50}
+altered_mixed {'native': 0, 'rust': 0} 2/12 {'native': 60, 'rust': 48}
+altered_upper {'native': 0, 'rust': 0} 2/12 {'native': 60, 'rust': 49}
+counts_numeric {'native': 0, 'rust': 0} 12/13 {'native': 54, 'rust': 54}
+literal_plain {'native': 0, 'rust': 0} 12/13 {'native': 46, 'rust': 46}
+prefix_plain {'native': 0, 'rust': 0} 5/13 {'native': 47, 'rust': 46}
+public_literal {'native': 0, 'rust': 0} 6/6 {'native': 10, 'rust': 10}
+public_msg {'native': 0, 'rust': 0} 6/6 {'native': 10, 'rust': 10}
+public_plain {'native': 0, 'rust': 0} 6/6 {'native': 8, 'rust': 8}

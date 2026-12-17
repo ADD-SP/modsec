@@ -1,0 +1,10 @@
+   Compiling modsec v0.1.0 (/tmp/t2269-prototype/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 3.39s
+     Running tests/rule_origin.rs (target/debug/build/modsec/70aadf0678442ce2/out/rule_origin-70aadf0678442ce2)
+
+running 2 tests
+test following_cr_word_prototype::adjacent_closed_rules_and_invalid_following_records_keep_boundaries ... ok
+test following_cr_word_prototype::following_word_keeps_cr_bytes_and_public_transaction_messages ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.02s
+

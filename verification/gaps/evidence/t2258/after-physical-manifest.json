@@ -1,0 +1,158 @@
+[
+  {
+    "path": "/tmp/T2258-evidence/inputs.tsv",
+    "device": 134,
+    "inode": 3146086,
+    "sha256": "5ac2c80a9a7d4b2da9f619ea7e59dff5fdd2fa7e76fad301211c23f0ac647669"
+  },
+  {
+    "path": "/tmp/T2258-evidence/public.tsv",
+    "device": 134,
+    "inode": 3145735,
+    "sha256": "3ad0a81ffee1dac39678ddc86c94b97b9e745525e5b99b8ce2caabcd43140914"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/mq-c0-p1-multi.conf",
+    "device": 134,
+    "inode": 3146046,
+    "sha256": "879596b416ded401ed00d50e577557a1797a07151f0885863505f0d7966b1ff4"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/mq-c0-p1-second.conf",
+    "device": 134,
+    "inode": 3146063,
+    "sha256": "5a7935696bcc3954d0c98123c8134b410db7a518b38a918ad3503e7ba24ee545"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/mq-c0-p1.conf",
+    "device": 134,
+    "inode": 3146045,
+    "sha256": "86cb77ff9e6318c433ef3c5614ab5e42e05d61b15bf71b762f4cc947ceeffcef"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/mq-c0-p2.conf",
+    "device": 134,
+    "inode": 3146058,
+    "sha256": "99cb4adf768a4bce3e732b3e66d08a7206e293ed6c4a0731f1058fa0244eb1c5"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/mq-c0-p3.conf",
+    "device": 134,
+    "inode": 3146039,
+    "sha256": "ba953caf71ddf406f2c4e4322110fc100f6aef85ff4324a8ed961e5c6d71f2a1"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/mq-c1-p1-multi.conf",
+    "device": 134,
+    "inode": 3146024,
+    "sha256": "ad327a611ec10ff0824b1acd45767ab7ab87240429e61d30ea208bda5afd59cc"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/mq-c1-p1-second.conf",
+    "device": 134,
+    "inode": 3146043,
+    "sha256": "47b99e5f1e719460e26e5c610e14a76d14675b671edcb37a41d90441f6388f20"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/mq-c1-p1.conf",
+    "device": 134,
+    "inode": 3146057,
+    "sha256": "c710600c77994ee4fe7e6a07fa9738036c4f57834b3f83d69f88c934bf827861"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/mq-c1-p2.conf",
+    "device": 134,
+    "inode": 3146051,
+    "sha256": "6d2b8229521c44d2ba10a32667bd2dddb05277f169eca7939ecfed58eefc61a6"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/mq-c1-p3.conf",
+    "device": 134,
+    "inode": 3146048,
+    "sha256": "5d84e76c99b7462a06661dc269af1270905b672b00ea990d4ee29e37a998332b"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/public-capture.conf",
+    "device": 134,
+    "inode": 3146054,
+    "sha256": "33a24e808edce69146d2715d9793da07b408044de4748de3aebde4554beface7"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/public.conf",
+    "device": 134,
+    "inode": 3146026,
+    "sha256": "f4fe051baf7a7f2f91a47f862c132c8c4a70b1c64a277b737ffdffe5b8e6232e"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/qm-c0-p1-multi.conf",
+    "device": 134,
+    "inode": 3146056,
+    "sha256": "ba575dfd210f1cf5347b6d88932bab8cadf2963922a39fedb4b6d5810969ebae"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/qm-c0-p1-second.conf",
+    "device": 134,
+    "inode": 3146028,
+    "sha256": "534c6d38c0ea6cfed50b40ddbaf6a7be715f303f837f8b2da96551d5697db5da"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/qm-c0-p1.conf",
+    "device": 134,
+    "inode": 3146034,
+    "sha256": "3fd52b31cfbb449ec6473bbccae1adb1d8520f89ab8710561c253ba4a5d4740c"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/qm-c0-p2.conf",
+    "device": 134,
+    "inode": 3146029,
+    "sha256": "e456b3fe137dfb6fe808bfc1e47922246842aa3a7a2c05cff115f955b38fd8dd"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/qm-c0-p3.conf",
+    "device": 134,
+    "inode": 3146055,
+    "sha256": "c87add7d7934ec5343f3399ab4cac67495b7fe82aa391dbda4c65d312ef4a547"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/qm-c1-p1-multi.conf",
+    "device": 134,
+    "inode": 3146037,
+    "sha256": "646ded8864fcd70a4760588dc226c97176870a014b0a457673c32f73bdee9cf0"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/qm-c1-p1-second.conf",
+    "device": 134,
+    "inode": 3146031,
+    "sha256": "d06728a32b70885299ea846981e1319c6fb6cfca6b5c04bd579842f378fe733c"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/qm-c1-p1.conf",
+    "device": 134,
+    "inode": 3146065,
+    "sha256": "9b9024534413741063697032bb95122f5bcbf30243ebb799ce6f515743f1fb89"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/qm-c1-p2.conf",
+    "device": 134,
+    "inode": 3146061,
+    "sha256": "e70eb9b50cd5d79b23a40f28491c66a3c0bbf9f4dfd4c0062d7c441ccd0a365a"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/qm-c1-p3.conf",
+    "device": 134,
+    "inode": 3146059,
+    "sha256": "1ab098c440227222aaf25da46a7c9e01837b727287cac7a370075b77263dc6f1"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/query-c0-second.conf",
+    "device": 134,
+    "inode": 3146035,
+    "sha256": "02b4805b76674821319304c9a507693f0ebb3f630baf99ca8ab96c2b27055714"
+  },
+  {
+    "path": "/tmp/T2258-evidence/rules/query-c1-second.conf",
+    "device": 134,
+    "inode": 3146053,
+    "sha256": "5d014ec0c7a57d405d03a6069acd0aaa71878ff021b749f04c60c0dfbec3b716"
+  }
+]

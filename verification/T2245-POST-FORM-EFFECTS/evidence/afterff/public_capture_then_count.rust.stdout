@@ -1,0 +1,100 @@
+LOAD accepted bytes=556
+INPUT 0 POST	/grove	crate_red=APRICOT&crate_red=&crate_red=GUAVA&other=PEACH
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RETURN 0 body Continue
+RAW 0 body RuleMessage { rule_id: 223451, message: Some("exact-capture"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 body 223451 exact-capture 
+RAW 0 body RuleMessage { rule_id: 223452, message: Some("count-after-capture"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 body 223452 count-after-capture 
+RAW 0 body RuleMessage { rule_id: 223453, message: Some("different-rule-witness"), logdata: Some("seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 body 223453 different-rule-witness seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)
+RETURN 0 logging Continue
+INPUT 1 POST	/grove	crate_red=GUAVA&crate_red=&crate_red=APRICOT&other=PEACH
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RETURN 1 body Continue
+RAW 1 body RuleMessage { rule_id: 223451, message: Some("exact-capture"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 body 223451 exact-capture 
+RAW 1 body RuleMessage { rule_id: 223452, message: Some("count-after-capture"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 body 223452 count-after-capture 
+RAW 1 body RuleMessage { rule_id: 223453, message: Some("different-rule-witness"), logdata: Some("seed-APRICOT-GUAVA|GUAVA|GUAVA|3|ARGS_POST:regex(^crate_)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 body 223453 different-rule-witness seed-APRICOT-GUAVA|GUAVA|GUAVA|3|ARGS_POST:regex(^crate_)
+RETURN 1 logging Continue
+INPUT 2 POST	/grove	crate_red=APRICOT&crate_red=&crate_red=APRICOT&other=PEACH
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RETURN 2 body Continue
+RAW 2 body RuleMessage { rule_id: 223451, message: Some("exact-capture"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 body 223451 exact-capture 
+RAW 2 body RuleMessage { rule_id: 223452, message: Some("count-after-capture"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 body 223452 count-after-capture 
+RAW 2 body RuleMessage { rule_id: 223453, message: Some("different-rule-witness"), logdata: Some("seed-APRICOT-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 body 223453 different-rule-witness seed-APRICOT-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)
+RETURN 2 logging Continue
+INPUT 3 POST	/grove	crate_red=APRICOT&crate_red=GUAVA&other=PEACH
+RETURN 3 connection Continue
+RETURN 3 headers Continue
+RETURN 3 body Continue
+RAW 3 body RuleMessage { rule_id: 223451, message: Some("exact-capture"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 body 223451 exact-capture 
+RAW 3 body RuleMessage { rule_id: 223453, message: Some("different-rule-witness"), logdata: Some("seed-GUAVA-APRICOT|APRICOT|APRICOT||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 3 body 223453 different-rule-witness seed-GUAVA-APRICOT|APRICOT|APRICOT||
+RETURN 3 logging Continue
+INPUT 4 POST	/grove	crate_red=APRICOT
+RETURN 4 connection Continue
+RETURN 4 headers Continue
+RETURN 4 body Continue
+RAW 4 body RuleMessage { rule_id: 223451, message: Some("exact-capture"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 body 223451 exact-capture 
+RAW 4 body RuleMessage { rule_id: 223453, message: Some("different-rule-witness"), logdata: Some("seed-APRICOT|APRICOT|APRICOT||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 4 body 223453 different-rule-witness seed-APRICOT|APRICOT|APRICOT||
+RETURN 4 logging Continue
+INPUT 5 POST	/grove	crate_red=GUAVA
+RETURN 5 connection Continue
+RETURN 5 headers Continue
+RETURN 5 body Continue
+RAW 5 body RuleMessage { rule_id: 223451, message: Some("exact-capture"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 body 223451 exact-capture 
+RAW 5 body RuleMessage { rule_id: 223453, message: Some("different-rule-witness"), logdata: Some("seed-GUAVA|GUAVA|GUAVA||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 5 body 223453 different-rule-witness seed-GUAVA|GUAVA|GUAVA||
+RETURN 5 logging Continue
+INPUT 6 POST	/grove	crate_red=PEACH&crate_red=&other=GUAVA
+RETURN 6 connection Continue
+RETURN 6 headers Continue
+RETURN 6 body Continue
+RAW 6 body RuleMessage { rule_id: 223453, message: Some("different-rule-witness"), logdata: Some("seed||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 6 body 223453 different-rule-witness seed||||
+RETURN 6 logging Continue
+INPUT 7 POST	/grove	crate_red=
+RETURN 7 connection Continue
+RETURN 7 headers Continue
+RETURN 7 body Continue
+RAW 7 body RuleMessage { rule_id: 223453, message: Some("different-rule-witness"), logdata: Some("seed||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 7 body 223453 different-rule-witness seed||||
+RETURN 7 logging Continue
+INPUT 8 POST	/grove	other=APRICOT
+RETURN 8 connection Continue
+RETURN 8 headers Continue
+RETURN 8 body Continue
+RAW 8 body RuleMessage { rule_id: 223453, message: Some("different-rule-witness"), logdata: Some("seed||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 8 body 223453 different-rule-witness seed||||
+RETURN 8 logging Continue
+INPUT 9 POST	/grove	
+RETURN 9 connection Continue
+RETURN 9 headers Continue
+RETURN 9 body Continue
+RAW 9 body RuleMessage { rule_id: 223453, message: Some("different-rule-witness"), logdata: Some("seed||||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 9 body 223453 different-rule-witness seed||||
+RETURN 9 logging Continue
+INPUT 10 POST	/grove	crate_red=APRICOT&crate_red=&crate_red=GUAVA&other=PEACH
+RETURN 10 connection Continue
+RETURN 10 headers Continue
+RETURN 10 body Continue
+RAW 10 body RuleMessage { rule_id: 223451, message: Some("exact-capture"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 10 body 223451 exact-capture 
+RAW 10 body RuleMessage { rule_id: 223452, message: Some("count-after-capture"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 10 body 223452 count-after-capture 
+RAW 10 body RuleMessage { rule_id: 223453, message: Some("different-rule-witness"), logdata: Some("seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 10 body 223453 different-rule-witness seed-GUAVA-APRICOT|APRICOT|APRICOT|3|ARGS_POST:regex(^crate_)
+RETURN 10 logging Continue

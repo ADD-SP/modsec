@@ -1327,6 +1327,8 @@ enum RuleCondition {
     /// Apply a byte or numeric operator to a present TX variable value.
     TxValue {
         name: String,
+        /// Positive named argument selectors appended by SecRuleUpdateTargetByMsg.
+        updated_targets: Vec<String>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
@@ -1619,6 +1621,25 @@ pub struct FinalizedAuditRecord<'a> {
     pub response_headers_processed: bool,
     /// Whether the logging phase has finalized eligibility.
     pub logging_processed: bool,
+}
+
+/// Borrowed, occurrence-aligned H message evidence for a finalized audit decision.
+/// `selected` distinguishes unselected H from selected H with no messages;
+/// optional per-occurrence values distinguish unavailable data from available empty bytes.
+#[derive(Debug, Clone, Copy)]
+pub struct FinalizedAuditMessages<'a> {
+    /// Whether section H was selected.
+    pub selected: bool,
+    /// Retained display messages, present only when H was selected.
+    pub messages: Option<&'a [RuleMessage]>,
+    /// Occurrence attribution, parallel to messages.
+    pub contexts: Option<&'a [RuleMessageContext]>,
+    /// Original expanded message bytes, parallel to messages.
+    pub text_bytes: Option<&'a [Option<Vec<u8>>]>,
+    /// Original expanded tag bytes, parallel to messages; order and duplicates retained.
+    pub tag_bytes: Option<&'a [Option<Vec<Vec<u8>>>]>,
+    /// Original expanded logdata bytes, parallel to messages.
+    pub logdata_bytes: Option<&'a [Option<Vec<u8>>]>,
 }
 
 /// Caller-supplied framing context for the bounded native-text serializer.
@@ -4047,7 +4068,11 @@ impl Engine {
                 message_origin_updates.push(line);
                 continue;
             }
-            if text.trim_start().starts_with("SecRuleUpdateTargetByMsg") {
+            if text
+                .trim_start()
+                .get(.."SecRuleUpdateTargetByMsg".len())
+                .is_some_and(|keyword| keyword.eq_ignore_ascii_case("SecRuleUpdateTargetByMsg"))
+            {
                 let update = statement::parse_msg_target_update(text)
                     .map_err(|_| LoadError::new(line, "invalid SecRuleUpdateTargetByMsg syntax"))?;
                 statements.push(compile::Statement::MsgTargetUpdate {
@@ -5732,7 +5757,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// has finalized an eligible decision. Only selected, currently supported
     /// sections are present; unsupported sections are omitted, not fabricated.
     /// This does not serialize bytes or change audit routing. All fact data is
-    /// borrowed from this transaction.
+    /// borrowed from this transaction. Selected H exposes occurrence-aligned
+    /// phase context and original expanded message/logdata/tag bytes; unavailable
+    /// values remain distinct from available empty bytes, and repeated tags stay ordered.
     ///
     /// ```
     /// let rules = modsec::Engine
@@ -5763,6 +5790,49 @@ impl<'s, 'r> Transaction<'s, 'r> {
             request_headers_processed: self.processed,
             response_headers_processed: self.response_headers_processed,
             logging_processed: self.logging_processed,
+        })
+    }
+
+    /// Return finalized per-occurrence message evidence without extending
+    /// `AuditLogSection`'s public struct-literal requirements.
+    ///
+    /// The result is available only after logging finalized an eligible record.
+    /// H selection is explicit; all slices borrow retained transaction storage.
+    /// Repeated calls return the same occurrence ordering and values. `None`
+    /// means H was not selected; selected H with no messages has `Some(&[])`.
+    /// Per-occurrence optional byte values retain unavailable versus available
+    /// empty data.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load(concat!(
+    ///     "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\n",
+    ///     "SecAuditLogParts H\n",
+    ///     "SecRule REQUEST_METHOD \"@streq GET\" \"id:991,phase:1,pass,log,msg:'pear',tag:'ripe'\"\n",
+    /// )).unwrap();
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers().unwrap();
+    /// tx.process_logging().unwrap();
+    /// let messages = tx.finalized_audit_messages().unwrap();
+    /// assert!(messages.selected);
+    /// assert_eq!(messages.contexts.unwrap()[0].phase, 1);
+    /// assert_eq!(messages.text_bytes.unwrap()[0].as_deref(), Some(b"pear".as_slice()));
+    /// assert_eq!(messages.tag_bytes.unwrap()[0].as_deref(), Some(&[b"ripe".to_vec()][..]));
+    /// ```
+    pub fn finalized_audit_messages(&self) -> Option<FinalizedAuditMessages<'_>> {
+        self.finalized_audit_record()?;
+        let selected = self
+            .audit_parts
+            .as_ref()
+            .unwrap_or(&self.ruleset.audit_log_parts)
+            .contains(&AuditLogPart::H);
+        Some(FinalizedAuditMessages {
+            selected,
+            messages: selected.then_some(self.retained_messages()),
+            contexts: selected.then_some(self.message_contexts.as_slice()),
+            text_bytes: selected.then_some(self.message_text_bytes.as_slice()),
+            tag_bytes: selected.then_some(self.message_tag_bytes.as_slice()),
+            logdata_bytes: selected.then_some(self.state.ordinary_logdata.as_slice()),
         })
     }
 

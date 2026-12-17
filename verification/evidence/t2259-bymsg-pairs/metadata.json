@@ -1,0 +1,149 @@
+{
+  "public-quoted": {
+    "label": "KiWi",
+    "key": "basket",
+    "added": true,
+    "directive": "SecRuleUpdateTargetByMsg KiWi \"ARGS_GET:basket\""
+  },
+  "public-plain": {
+    "label": "KiWi",
+    "key": "basket",
+    "added": true,
+    "directive": "SecRuleUpdateTargetByMsg KiWi ARGS_GET:basket"
+  },
+  "public-lower-keyword": {
+    "label": "KiWi",
+    "key": "basket",
+    "added": true,
+    "directive": "secruleupdatetargetbymsg KiWi \"ARGS_GET:basket\""
+  },
+  "plain": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": true,
+    "directive": "SecRuleUpdateTargetByMsg BeRrY ARGS_GET:tray"
+  },
+  "lower-plain": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": true,
+    "directive": "secruleupdatetargetbymsg BeRrY ARGS_GET:tray"
+  },
+  "mixed-plain": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": true,
+    "directive": "sEcRuLeUpDaTeTaRgEtByMsG BeRrY ARGS_GET:tray"
+  },
+  "upper-single": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": true,
+    "directive": "SECRULEUPDATETARGETBYMSG 'BeRrY' 'ARGS_GET:tray'"
+  },
+  "quoted-both": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": true,
+    "directive": "SecRuleUpdateTargetByMsg \"BeRrY\" \"ARGS_GET:tray\""
+  },
+  "single-msg-plain": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": true,
+    "directive": "SecRuleUpdateTargetByMsg 'BeRrY' ARGS_GET:tray"
+  },
+  "message-case-miss": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": false,
+    "directive": "SecRuleUpdateTargetByMsg berry ARGS_GET:tray"
+  },
+  "message-case-miss-quoted": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": false,
+    "directive": "SecRuleUpdateTargetByMsg \"berry\" \"ARGS_GET:tray\""
+  },
+  "key-case-miss": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": true,
+    "directive": "SecRuleUpdateTargetByMsg BeRrY ARGS_GET:TRAY"
+  },
+  "collection-lower": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": true,
+    "directive": "SecRuleUpdateTargetByMsg BeRrY args_get:tray"
+  },
+  "no-update": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": false,
+    "directive": ""
+  },
+  "missing-target": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": null,
+    "directive": "SecRuleUpdateTargetByMsg BeRrY"
+  },
+  "missing-message": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": null,
+    "directive": "SecRuleUpdateTargetByMsg"
+  },
+  "missing-target-lower": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": null,
+    "directive": "secruleupdatetargetbymsg BeRrY"
+  },
+  "unknown-target": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": null,
+    "directive": "SecRuleUpdateTargetByMsg BeRrY FRUIT_UNKNOWN:tray"
+  },
+  "extra-operand": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": null,
+    "directive": "SecRuleUpdateTargetByMsg BeRrY ARGS_GET:tray plum"
+  },
+  "public-exact-quoted": {
+    "label": "KiWi",
+    "key": "basket",
+    "added": true,
+    "directive": "SecRuleUpdateTargetByMsg KiWi \"ARGS_GET:basket\"",
+    "public": true
+  },
+  "public-exact-plain": {
+    "label": "KiWi",
+    "key": "basket",
+    "added": true,
+    "directive": "SecRuleUpdateTargetByMsg KiWi ARGS_GET:basket",
+    "public": true
+  },
+  "public-exact-lower": {
+    "label": "KiWi",
+    "key": "basket",
+    "added": true,
+    "directive": "secruleupdatetargetbymsg KiWi \"ARGS_GET:basket\"",
+    "public": true
+  },
+  "upper-quoted": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": true,
+    "directive": "SECRULEUPDATETARGETBYMSG BeRrY \"ARGS_GET:tray\""
+  },
+  "other-target-miss": {
+    "label": "BeRrY",
+    "key": "tray",
+    "added": false,
+    "directive": "SecRuleUpdateTargetByMsg BeRrY ARGS_GET:crate"
+  }
+}

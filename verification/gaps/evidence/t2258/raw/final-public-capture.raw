@@ -1,0 +1,41 @@
+LOAD OK
+TX 0 connection Continue
+TX 0 phase 1 return Continue
+TX 0 phase 1 message RuleMessage { rule_id: 225301, message: Some("fruit"), logdata: Some("n=2;mv=Salak;cap=Salak"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 2 return Continue
+TX 0 phase 2 message RuleMessage { rule_id: 225301, message: Some("fruit"), logdata: Some("n=2;mv=Salak;cap=Salak"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 2 message RuleMessage { rule_id: 225302, message: Some("later"), logdata: Some("n=2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 3 return Continue
+TX 0 phase 3 message RuleMessage { rule_id: 225301, message: Some("fruit"), logdata: Some("n=2;mv=Salak;cap=Salak"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 3 message RuleMessage { rule_id: 225302, message: Some("later"), logdata: Some("n=2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 4 return Continue
+TX 0 phase 4 message RuleMessage { rule_id: 225301, message: Some("fruit"), logdata: Some("n=2;mv=Salak;cap=Salak"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 4 message RuleMessage { rule_id: 225302, message: Some("later"), logdata: Some("n=2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 5 return Continue
+TX 0 phase 5 message RuleMessage { rule_id: 225301, message: Some("fruit"), logdata: Some("n=2;mv=Salak;cap=Salak"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 5 message RuleMessage { rule_id: 225302, message: Some("later"), logdata: Some("n=2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 1 connection Continue
+TX 1 phase 1 return Continue
+TX 1 phase 2 return Continue
+TX 1 phase 2 message RuleMessage { rule_id: 225302, message: Some("later"), logdata: Some("n=0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 1 phase 3 return Continue
+TX 1 phase 3 message RuleMessage { rule_id: 225302, message: Some("later"), logdata: Some("n=0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 1 phase 4 return Continue
+TX 1 phase 4 message RuleMessage { rule_id: 225302, message: Some("later"), logdata: Some("n=0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 1 phase 5 return Continue
+TX 1 phase 5 message RuleMessage { rule_id: 225302, message: Some("later"), logdata: Some("n=0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 connection Continue
+TX 2 phase 1 return Continue
+TX 2 phase 1 message RuleMessage { rule_id: 225301, message: Some("fruit"), logdata: Some("n=2;mv=Salak;cap=Salak"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 2 return Continue
+TX 2 phase 2 message RuleMessage { rule_id: 225301, message: Some("fruit"), logdata: Some("n=2;mv=Salak;cap=Salak"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 2 message RuleMessage { rule_id: 225302, message: Some("later"), logdata: Some("n=2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 3 return Continue
+TX 2 phase 3 message RuleMessage { rule_id: 225301, message: Some("fruit"), logdata: Some("n=2;mv=Salak;cap=Salak"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 3 message RuleMessage { rule_id: 225302, message: Some("later"), logdata: Some("n=2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 4 return Continue
+TX 2 phase 4 message RuleMessage { rule_id: 225301, message: Some("fruit"), logdata: Some("n=2;mv=Salak;cap=Salak"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 4 message RuleMessage { rule_id: 225302, message: Some("later"), logdata: Some("n=2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 5 return Continue
+TX 2 phase 5 message RuleMessage { rule_id: 225301, message: Some("fruit"), logdata: Some("n=2;mv=Salak;cap=Salak"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 5 message RuleMessage { rule_id: 225302, message: Some("later"), logdata: Some("n=2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }

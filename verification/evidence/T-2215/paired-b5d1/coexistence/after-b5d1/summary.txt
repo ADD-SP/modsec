@@ -1,0 +1,6 @@
+unbound-write DIFFER {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 5, 'reader': 5, 'fresh': 5}
+unbound-nowrite MATCH {'writer': 5, 'reader': 5, 'fresh': 5} {'writer': 5, 'reader': 5, 'fresh': 5}
+empty-selected-write MATCH {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 6, 'reader': 6, 'fresh': 6}
+empty-selected-nowrite MATCH {'writer': 5, 'reader': 5, 'fresh': 5} {'writer': 5, 'reader': 5, 'fresh': 5}
+selected-write MATCH {'writer': 6, 'reader': 6, 'fresh': 6} {'writer': 6, 'reader': 6, 'fresh': 6}
+adapter/native observed-value assertions PASS; equality count 4 / 5

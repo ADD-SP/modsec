@@ -1,0 +1,44 @@
+[
+  {
+    "fixture": "form_capture.conf",
+    "before_equal": false,
+    "after_equal": true,
+    "input_hashes_equal": true,
+    "native_before_after_equal": true
+  },
+  {
+    "fixture": "form_ordinary.conf",
+    "before_equal": false,
+    "after_equal": true,
+    "input_hashes_equal": true,
+    "native_before_after_equal": true
+  },
+  {
+    "fixture": "public_capture_then_count.conf",
+    "before_equal": false,
+    "after_equal": true,
+    "input_hashes_equal": true,
+    "native_before_after_equal": true
+  },
+  {
+    "fixture": "public_literal.conf",
+    "before_equal": false,
+    "after_equal": true,
+    "input_hashes_equal": true,
+    "native_before_after_equal": true
+  },
+  {
+    "fixture": "query_capture.conf",
+    "before_equal": true,
+    "after_equal": true,
+    "input_hashes_equal": true,
+    "native_before_after_equal": true
+  },
+  {
+    "fixture": "query_ordinary.conf",
+    "before_equal": true,
+    "after_equal": true,
+    "input_hashes_equal": true,
+    "native_before_after_equal": true
+  }
+]

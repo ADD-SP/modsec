@@ -4082,6 +4082,67 @@ fn request_line_and_path_readback_matches_rule_resolver_without_running_phase() 
 }
 
 #[test]
+fn transformed_bare_args_names_keeps_original_field_identity() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRequestBodyAccess On\nSecRule ARGS_NAMES \"@streq rambutan\" \"id:224700,phase:1,pass,log,t:none,t:lowercase,msg:rambutan,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.saved=%{MATCHED_VAR_NAME}\"\nSecRule TX:saved \"@streq ARGS_NAMES:RamBuTan\" \"id:224701,phase:3,pass,log,t:none,setvar:tx.witness=native,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\nSecRule TX:saved \"@streq ARGS_NAMES:rambutan\" \"id:224702,phase:3,pass,log,t:none,setvar:tx.witness=rust,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n")
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/orchard?RamBuTan=rose")
+            .with_headers(&headers)
+            .with_request_body(b"Fig=amber"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(),
+        b"ARGS_NAMES:RamBuTan"
+    );
+    assert_eq!(
+        tx.readback(b"TX:witness").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"native"
+    );
+}
+
+#[test]
+fn transformed_bare_args_names_retains_last_successful_field_identity() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_NAMES \"@streq rambutan\" \"id:225009,phase:1,pass,nolog,t:none,t:lowercase,setvar:tx.saved=%{MATCHED_VAR_NAME}\"\nSecRule TX:saved \"@streq ARGS_NAMES:rambutan\" \"id:225013,phase:3,pass,nolog,setvar:tx.witness=native\"\nSecRule TX:saved \"@streq ARGS_NAMES:RAMBUTAN\" \"id:225012,phase:3,pass,nolog,setvar:tx.witness=rust\"\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(
+            b"POST",
+            b"/orchard?RAMBUTAN=ROSE&RamBuTan=rose&rambutan=red",
+        )
+        .with_headers(&headers)
+        .with_request_body(b"rambutan=ROSE&RamBuTan=rose&RAMBUTAN=red"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    assert_eq!(
+        tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(),
+        b"ARGS_NAMES:rambutan"
+    );
+    assert_eq!(
+        tx.readback(b"TX:witness").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"native"
+    );
+}
+
+#[test]
 fn repair_preserves_bare_fruit_name_identity_without_intervention() {
     let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET_NAMES \"@streq fruit\" \"id:213581,phase:1,pass,nolog,setvar:TX.get=%{MATCHED_VAR_NAME}\"\nSecRule TX:get \"@streq ARGS_GET_NAMES:fruit\" \"id:213582,phase:1,pass,nolog,setvar:TX.get_seen=yes\"\nSecRule ARGS_POST_NAMES \"@streq fruit\" \"id:213583,phase:2,pass,nolog,setvar:TX.post=%{MATCHED_VAR_NAME}\"\nSecRule TX:post \"@streq ARGS_POST_NAMES:fruit\" \"id:213584,phase:2,pass,log,msg:fruit,setvar:TX.post_seen=yes\"\n").unwrap();
     let headers = [Header {
@@ -4109,4 +4170,78 @@ fn repair_preserves_bare_fruit_name_identity_without_intervention() {
         tx.messages().iter().filter(|m| m.rule_id == 213584).count(),
         1
     );
+}
+
+#[test]
+fn integrated_fruit_starter_preserves_transformed_name_identity() {
+    let rules = Engine.load(r#"SecRuleEngine On
+SecRule ARGS_NAMES "@streq rambutan" "id:2135910,phase:1,pass,nolog,t:none,t:lowercase,setvar:tx.before=%{MATCHED_VAR_NAME}"
+SecRule REQUEST_METHOD "@streq GET" "id:2135911,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.child=0"
+SecRule ARGS_GET:harvest "@rx ^(Guava|guava)$" "id:2135912,phase:1,pass,log,msg:parent,multiMatch,t:none,t:lowercase,capture,setvar:tx.n=+1,chain"
+SecRule REQUEST_METHOD "@streq GET" "t:none,setvar:tx.child=+1,chain"
+SecRule ARGS_GET:gate "@streq open" "t:none"
+SecRule ARGS_NAMES "@streq rambutan" "id:2135913,phase:1,pass,log,t:none,t:lowercase,msg:fruit,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.after=%{MATCHED_VAR_NAME}"
+"#).unwrap();
+    for suffix in ["", "&gate=closed", "&gate=open"] {
+        let uri =
+            format!("/orchard?harvest=Guava&RAMBUTAN=rose&RamBuTan=red&rambutan=amber{suffix}");
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        for key in ["before", "after"] {
+            assert_eq!(
+                tx.tx_get(key).unwrap(),
+                Some(b"ARGS_NAMES:rambutan".as_slice())
+            );
+        }
+        assert_eq!(tx.tx_get("n").unwrap(), Some(b"2".as_slice()));
+        assert_eq!(tx.tx_get("child").unwrap(), Some(b"1".as_slice()));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter(|m| m.rule_id == 2135912)
+                .count(),
+            2
+        );
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .find(|m| m.rule_id == 2135913)
+                .unwrap()
+                .logdata
+                .as_deref(),
+            Some("ARGS_NAMES:rambutan=rambutan")
+        );
+    }
+}
+
+#[test]
+fn integrated_fruit_starter_preserves_empty_resource_fallback() {
+    let rules = Engine.load(r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:2135920,phase:1,pass,nolog,setvar:resource.fruit=fig"
+SecRule REQUEST_METHOD "@streq GET" "id:2135921,phase:1,pass,nolog,initcol:resource=%{TX.missing},setvar:tx.n=0,setvar:tx.child=0"
+SecRule ARGS_GET:harvest "@rx ^(Guava|guava)$" "id:2135922,phase:1,pass,log,msg:parent,multiMatch,t:none,t:lowercase,setvar:tx.n=+1,chain"
+SecRule REQUEST_METHOD "@streq GET" "t:none,setvar:tx.child=+1,chain"
+SecRule ARGS_GET:gate "@streq open" "t:none"
+SecRule RESOURCE:fruit "@streq fig" "id:2135923,phase:1,pass,log,msg:fig,setvar:tx.fruit=fig"
+SecRule &RESOURCE:fruit "@eq 1" "id:2135924,phase:1,pass,nolog,setvar:tx.count=one"
+"#).unwrap();
+    let mut writer = rules.transaction(Request::new("POST"));
+    assert_eq!(writer.process_request_headers().unwrap(), Outcome::Continue);
+    for suffix in ["", "&gate=closed", "&gate=open"] {
+        let uri = format!("/orchard?harvest=Guava{suffix}");
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.resource_collection_key(), Some(""));
+        assert_eq!(tx.tx_get("n").unwrap(), Some(b"2".as_slice()));
+        assert_eq!(tx.tx_get("child").unwrap(), Some(b"1".as_slice()));
+        assert_eq!(tx.tx_get("fruit").unwrap(), Some(b"fig".as_slice()));
+        assert_eq!(tx.tx_get("count").unwrap(), Some(b"one".as_slice()));
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter(|m| m.rule_id == 2135922)
+                .count(),
+            2
+        );
+    }
 }

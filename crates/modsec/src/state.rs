@@ -422,6 +422,7 @@ impl TransactionState {
             Some(request),
             (true, missing_matched_is_empty),
             None,
+            None,
         )
     }
 
@@ -441,10 +442,12 @@ impl TransactionState {
             Some(request),
             (true, true),
             None,
+            None,
         )
     }
 
     /// Expand retained rule messages with the transaction's selected GLOBAL collection.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn expand_message_with_global(
         &self,
         input: &[u8],
@@ -453,6 +456,11 @@ impl TransactionState {
         request: &crate::Request<'_>,
         global: &crate::collections::GlobalBinding,
         scope: &str,
+        resource: Option<(
+            &crate::collections::CollectionStore,
+            &crate::collections::ResourceCollection,
+            Option<&str>,
+        )>,
     ) -> Result<Vec<u8>, StateError> {
         self.expand_bytes_with_context_inner(
             input,
@@ -461,27 +469,7 @@ impl TransactionState {
             Some(request),
             (true, true),
             Some((global, scope)),
-        )
-    }
-
-    /// Expand retained logdata with the transaction's currently selected
-    /// GLOBAL collection.
-    pub(crate) fn expand_logdata_with_global(
-        &self,
-        input: &[u8],
-        matched: Option<(&[u8], &[u8])>,
-        request_method: Option<&[u8]>,
-        request: &crate::Request<'_>,
-        global: &crate::collections::GlobalBinding,
-        scope: &str,
-    ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(
-            input,
-            matched,
-            request_method,
-            Some(request),
-            (true, true),
-            Some((global, scope)),
+            resource,
         )
     }
 
@@ -641,11 +629,21 @@ impl TransactionState {
                 let member = std::str::from_utf8(member).map_err(|_| {
                     StateError::InvalidMacro("non-UTF-8 RESOURCE member".to_owned())
                 })?;
+                let member = member.to_ascii_lowercase();
                 let value = match resource_key {
-                    Some(key) => resources.get_resource(key, &member.to_ascii_lowercase()),
-                    None => collections.get_unbound_resource(&member.to_ascii_lowercase()),
-                }
-                .map_err(StateError::from)?;
+                    Some("") => resources
+                        .get_resource("", &member)
+                        .map_err(StateError::from)?
+                        .or(collections
+                            .get_unbound_resource(&member)
+                            .map_err(StateError::from)?),
+                    Some(key) => resources
+                        .get_resource(key, &member)
+                        .map_err(StateError::from)?,
+                    None => collections
+                        .get_unbound_resource(&member)
+                        .map_err(StateError::from)?,
+                };
                 if let Some(value) = value {
                     staged.extend_from_slice(&value);
                 }
@@ -655,7 +653,15 @@ impl TransactionState {
             rest = &after[end + 1..];
         }
         staged.extend_from_slice(rest);
-        self.expand_logdata_with_global(&staged, matched, request_method, request, global, scope)
+        self.expand_bytes_with_context_inner(
+            &staged,
+            matched,
+            request_method,
+            Some(request),
+            (true, true),
+            Some((global, scope)),
+            Some((collections, resources, resource_key)),
+        )
     }
 
     /// Expand macros using borrowed request fields in addition to transaction state.
@@ -672,6 +678,7 @@ impl TransactionState {
             request_method,
             request,
             (false, false),
+            None,
             None,
         )
     }
@@ -744,7 +751,20 @@ impl TransactionState {
                     substituted.extend_from_slice(&value.bytes);
                 }
             } else {
-                substituted.extend_from_slice(&remaining[start..start + end + 3]);
+                let reference = std::str::from_utf8(&after[..end])
+                    .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+                let name = reference
+                    .get(..3)
+                    .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+                    .map(|_| &reference[3..]);
+                if let Some(name) = name {
+                    let key = normalize_rule_name(name)?;
+                    if let Some(value) = self.values.get(&key) {
+                        substituted.extend_from_slice(value);
+                    }
+                } else {
+                    substituted.extend_from_slice(&remaining[start..start + end + 3]);
+                }
             }
             remaining = &after[end + 1..];
         }
@@ -770,9 +790,11 @@ impl TransactionState {
             request,
             (true, true),
             Some((global, scope)),
+            None,
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn expand_bytes_with_context_inner(
         &self,
         input: &[u8],
@@ -781,6 +803,11 @@ impl TransactionState {
         request: Option<&crate::Request<'_>>,
         missing_empty: (bool, bool),
         global: Option<(&crate::collections::GlobalBinding, &str)>,
+        resource: Option<(
+            &crate::collections::CollectionStore,
+            &crate::collections::ResourceCollection,
+            Option<&str>,
+        )>,
     ) -> Result<Vec<u8>, StateError> {
         let (missing_tx_is_empty, missing_matched_is_empty) = missing_empty;
         let mut output = Vec::with_capacity(input.len());
@@ -950,6 +977,44 @@ impl TransactionState {
                     .get_for(scope, &name.to_ascii_lowercase())
                     .map_err(StateError::from)?
                 {
+                    output.extend_from_slice(&value);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if let Some(member) = reference
+                .get(..9)
+                .filter(|prefix| {
+                    prefix.eq_ignore_ascii_case("RESOURCE:")
+                        || prefix.eq_ignore_ascii_case("RESOURCE.")
+                })
+                .map(|_| &reference[9..])
+            {
+                if member.is_empty()
+                    || !member
+                        .bytes()
+                        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let (collections, resources, key) =
+                    resource.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                let member = member.to_ascii_lowercase();
+                let value = match key {
+                    Some("") => resources
+                        .get_resource("", &member)
+                        .map_err(StateError::from)?
+                        .or(collections
+                            .get_unbound_resource(&member)
+                            .map_err(StateError::from)?),
+                    Some(key) => resources
+                        .get_resource(key, &member)
+                        .map_err(StateError::from)?,
+                    None => collections
+                        .get_unbound_resource(&member)
+                        .map_err(StateError::from)?,
+                };
+                if let Some(value) = value {
                     output.extend_from_slice(&value);
                 }
                 remaining = &after[end + 1..];
@@ -1615,6 +1680,7 @@ impl TransactionState {
                             request,
                             (true, true),
                             None,
+                            None,
                         )?
                     } else {
                         // Ordinary SecRule logdata metadata is interpolated using
@@ -1629,6 +1695,7 @@ impl TransactionState {
                                 request_method,
                                 request,
                                 (true, false),
+                                None,
                                 None,
                             )?
                         } else {
@@ -1686,6 +1753,7 @@ impl TransactionState {
                         request_method,
                         request,
                         (true, missing_tx_is_empty),
+                        None,
                         None,
                     )?
                 } else {

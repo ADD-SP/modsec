@@ -1,0 +1,12 @@
+literal-control
+public-reconstructed-msg
+public-reconstructed-logdata
+altered-member
+bound-absent
+bound-empty
+wrong-key
+empty-rule-key
+unbound-read
+same-rule-write
+empty-operator-boundary
+empty-rule-key-setrsc-boundary

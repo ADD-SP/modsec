@@ -1,0 +1,2 @@
+   Compiling modsec v0.1.0 (/tmp/t2259-pairs/before/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s

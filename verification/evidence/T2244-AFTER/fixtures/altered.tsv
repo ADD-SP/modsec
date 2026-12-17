@@ -1,0 +1,12 @@
+GET	/pantry?Crate_64=QUINCE
+GET	/pantry?crate_64=QUINCE
+GET	/pantry?CRATE_64=QUINCE
+GET	/pantry?cRaTe_64=QUINCE
+GET	/pantry?Crate_65=QUINCE&reserve=QUINCE
+GET	/pantry?unrelated=QUINCE
+GET	/pantry?Crate_64=PLUM
+GET	/pantry?Crate_64=QUINCE&Crate_64=QUINCE
+GET	/pantry?Crate_64=PLUM&crate_64=QUINCE
+GET	/pantry?Crate_64=QUINCE&crate_64=PLUM
+GET	/pantry?unrelated=QUINCE
+GET	/pantry?Crate_64=QUINCE

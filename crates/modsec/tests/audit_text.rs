@@ -827,3 +827,33 @@ fn explicit_delivery_reports_sink_failure_and_allows_repeated_attempts() {
     assert_eq!(sink.0.len(), 2);
     assert_eq!(sink.0[0], sink.0[1]);
 }
+
+#[test]
+fn delivery_without_destination_or_finalized_record_never_calls_sink() {
+    struct Sink(usize);
+    impl modsec::AuditSink for Sink {
+        type Error = &'static str;
+        fn write_record(
+            &mut self,
+            _: &modsec::AuditDestination,
+            _: &[u8],
+        ) -> Result<(), Self::Error> {
+            self.0 += 1;
+            Ok(())
+        }
+    }
+    let ctx = AuditTextContext {
+        transaction_id: "fruit",
+        boundary: "fruit",
+        timestamp: "20261216-120000",
+    };
+    let plain = Engine.load("SecRuleEngine On").unwrap();
+    let tx = plain.transaction(Request::new("GET"));
+    let mut sink = Sink(0);
+    assert_eq!(tx.deliver_audit_text(ctx, &mut sink), Ok(None));
+
+    let configured = Engine.load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogType Serial\nSecAuditLog fruit.log\nSecAuditLogParts AZ").unwrap();
+    let tx = configured.transaction(Request::new("GET"));
+    assert_eq!(tx.deliver_audit_text(ctx, &mut sink), Ok(None));
+    assert_eq!(sink.0, 0);
+}

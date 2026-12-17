@@ -1,0 +1,12 @@
+{"argv": ["/tmp/t2245-pair/bin/native", "/tmp/t2245-pair/evidence/fixtures/form_capture.conf", "/tmp/t2245-pair/evidence/fixtures/form.tsv"], "exit": 0}
+{"argv": ["/tmp/t2245-pair/checkff/target/debug/examples/t2245_pair", "/tmp/t2245-pair/evidence/fixtures/form_capture.conf", "/tmp/t2245-pair/evidence/fixtures/form.tsv"], "exit": 0}
+{"argv": ["/tmp/t2245-pair/bin/native", "/tmp/t2245-pair/evidence/fixtures/form_ordinary.conf", "/tmp/t2245-pair/evidence/fixtures/form.tsv"], "exit": 0}
+{"argv": ["/tmp/t2245-pair/checkff/target/debug/examples/t2245_pair", "/tmp/t2245-pair/evidence/fixtures/form_ordinary.conf", "/tmp/t2245-pair/evidence/fixtures/form.tsv"], "exit": 0}
+{"argv": ["/tmp/t2245-pair/bin/native", "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf", "/tmp/t2245-pair/evidence/fixtures/public.tsv"], "exit": 0}
+{"argv": ["/tmp/t2245-pair/checkff/target/debug/examples/t2245_pair", "/tmp/t2245-pair/evidence/fixtures/public_capture_then_count.conf", "/tmp/t2245-pair/evidence/fixtures/public.tsv"], "exit": 0}
+{"argv": ["/tmp/t2245-pair/bin/native", "/tmp/t2245-pair/evidence/fixtures/public_literal.conf", "/tmp/t2245-pair/evidence/fixtures/public.tsv"], "exit": 0}
+{"argv": ["/tmp/t2245-pair/checkff/target/debug/examples/t2245_pair", "/tmp/t2245-pair/evidence/fixtures/public_literal.conf", "/tmp/t2245-pair/evidence/fixtures/public.tsv"], "exit": 0}
+{"argv": ["/tmp/t2245-pair/bin/native", "/tmp/t2245-pair/evidence/fixtures/query_capture.conf", "/tmp/t2245-pair/evidence/fixtures/query.tsv"], "exit": 0}
+{"argv": ["/tmp/t2245-pair/checkff/target/debug/examples/t2245_pair", "/tmp/t2245-pair/evidence/fixtures/query_capture.conf", "/tmp/t2245-pair/evidence/fixtures/query.tsv"], "exit": 0}
+{"argv": ["/tmp/t2245-pair/bin/native", "/tmp/t2245-pair/evidence/fixtures/query_ordinary.conf", "/tmp/t2245-pair/evidence/fixtures/query.tsv"], "exit": 0}
+{"argv": ["/tmp/t2245-pair/checkff/target/debug/examples/t2245_pair", "/tmp/t2245-pair/evidence/fixtures/query_ordinary.conf", "/tmp/t2245-pair/evidence/fixtures/query.tsv"], "exit": 0}

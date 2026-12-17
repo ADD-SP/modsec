@@ -1,0 +1,175 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 bytes=694 error=
+INPUT 0 GET /pantry?crate_64=PERSIMMON
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593882.815377"] [ref ""]
+OBS	0	headers	223610	named-count	ARGS_GET:crate_64|1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593882.815377"] [ref ""]
+OBS	0	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593882.815377"] [ref ""]
+OBS	0	headers	223612	reserve-count	ARGS_GET:reserve|0
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "1|1|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593882.815377"] [ref "o0,1"]
+OBS	0	body	223614	counts-later	1|1|0
+INPUT 1 GET /pantry?reserve=PERSIMMON
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959384.335422"] [ref ""]
+OBS	1	headers	223610	named-count	ARGS_GET:crate_64|0
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959384.335422"] [ref ""]
+OBS	1	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|0
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959384.335422"] [ref ""]
+OBS	1	headers	223612	reserve-count	ARGS_GET:reserve|1
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "0|0|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959384.335422"] [ref "o0,1"]
+OBS	1	body	223614	counts-later	0|0|1
+INPUT 2 GET /pantry?crate_64=PERSIMMON&reserve=PERSIMMON
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593892.790617"] [ref ""]
+OBS	2	headers	223610	named-count	ARGS_GET:crate_64|1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593892.790617"] [ref ""]
+OBS	2	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593892.790617"] [ref ""]
+OBS	2	headers	223612	reserve-count	ARGS_GET:reserve|1
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "1|1|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593892.790617"] [ref "o0,1"]
+OBS	2	body	223614	counts-later	1|1|1
+INPUT 3 GET /pantry?crate_64=MIRABELLE&reserve=MIRABELLE
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593861.773965"] [ref ""]
+OBS	3	headers	223610	named-count	ARGS_GET:crate_64|1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593861.773965"] [ref ""]
+OBS	3	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593861.773965"] [ref ""]
+OBS	3	headers	223612	reserve-count	ARGS_GET:reserve|1
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "1|1|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593861.773965"] [ref "o0,1"]
+OBS	3	body	223614	counts-later	1|1|1
+INPUT 4 GET /pantry?crate_64=PERSIMMON&crate_64=MIRABELLE
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RAW 4 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593815.962077"] [ref ""]
+OBS	4	headers	223610	named-count	ARGS_GET:crate_64|2
+RAW 4 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593815.962077"] [ref ""]
+OBS	4	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|2
+RAW 4 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593815.962077"] [ref ""]
+OBS	4	headers	223612	reserve-count	ARGS_GET:reserve|0
+RAW 4 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET:regex(^crate_)' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "5"] [id "223613"] [rev ""] [msg "two-fruits"] [data "2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593815.962077"] [ref ""]
+OBS	4	headers	223613	two-fruits	2
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "2|2|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593815.962077"] [ref "o0,1"]
+OBS	4	body	223614	counts-later	2|2|0
+INPUT 5 GET /pantry?crate_64=MIRABELLE&crate_64=PERSIMMON
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959384.451296"] [ref ""]
+OBS	5	headers	223610	named-count	ARGS_GET:crate_64|2
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959384.451296"] [ref ""]
+OBS	5	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|2
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959384.451296"] [ref ""]
+OBS	5	headers	223612	reserve-count	ARGS_GET:reserve|0
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET:regex(^crate_)' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "5"] [id "223613"] [rev ""] [msg "two-fruits"] [data "2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959384.451296"] [ref ""]
+OBS	5	headers	223613	two-fruits	2
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "2|2|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959384.451296"] [ref "o0,1"]
+OBS	5	body	223614	counts-later	2|2|0
+INPUT 6 GET /pantry?reserve=MIRABELLE&reserve=PERSIMMON
+RETURN 6 connection 1
+RETURN 6 uri 1
+RETURN 6 headers 1
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593859.862501"] [ref ""]
+OBS	6	headers	223610	named-count	ARGS_GET:crate_64|0
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593859.862501"] [ref ""]
+OBS	6	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|0
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `2' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593859.862501"] [ref ""]
+OBS	6	headers	223612	reserve-count	ARGS_GET:reserve|2
+RETURN 6 body 1
+RAW 6 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "0|0|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593859.862501"] [ref "o0,1"]
+OBS	6	body	223614	counts-later	0|0|2
+INPUT 7 GET /pantry?reserve=PERSIMMON&crate_64=PERSIMMON
+RETURN 7 connection 1
+RETURN 7 uri 1
+RETURN 7 headers 1
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593810.058419"] [ref ""]
+OBS	7	headers	223610	named-count	ARGS_GET:crate_64|1
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593810.058419"] [ref ""]
+OBS	7	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|1
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593810.058419"] [ref ""]
+OBS	7	headers	223612	reserve-count	ARGS_GET:reserve|1
+RETURN 7 body 1
+RAW 7 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "1|1|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593810.058419"] [ref "o0,1"]
+OBS	7	body	223614	counts-later	1|1|1
+INPUT 8 GET /pantry?Crate_64=PERSIMMON&Reserve=PERSIMMON
+RETURN 8 connection 1
+RETURN 8 uri 1
+RETURN 8 headers 1
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593812.205774"] [ref ""]
+OBS	8	headers	223610	named-count	ARGS_GET:crate_64|1
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593812.205774"] [ref ""]
+OBS	8	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|1
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593812.205774"] [ref ""]
+OBS	8	headers	223612	reserve-count	ARGS_GET:reserve|1
+RETURN 8 body 1
+RAW 8 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "1|1|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593812.205774"] [ref "o0,1"]
+OBS	8	body	223614	counts-later	1|1|1
+INPUT 9 GET /pantry?crate_65=PERSIMMON&other=PERSIMMON
+RETURN 9 connection 1
+RETURN 9 uri 1
+RETURN 9 headers 1
+RAW 9 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959383.588046"] [ref ""]
+OBS	9	headers	223610	named-count	ARGS_GET:crate_64|0
+RAW 9 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959383.588046"] [ref ""]
+OBS	9	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|1
+RAW 9 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959383.588046"] [ref ""]
+OBS	9	headers	223612	reserve-count	ARGS_GET:reserve|0
+RETURN 9 body 1
+RAW 9 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "0|1|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959383.588046"] [ref "o0,1"]
+OBS	9	body	223614	counts-later	0|1|0
+INPUT 10 GET /pantry?crate_64=PERSIMMON&idfruit=PERSIMMON&reserve=PERSIMMON
+RETURN 10 connection 1
+RETURN 10 uri 1
+RETURN 10 headers 1
+RAW 10 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593888.877633"] [ref ""]
+OBS	10	headers	223610	named-count	ARGS_GET:crate_64|1
+RAW 10 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593888.877633"] [ref ""]
+OBS	10	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|1
+RAW 10 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593888.877633"] [ref ""]
+OBS	10	headers	223612	reserve-count	ARGS_GET:reserve|1
+RETURN 10 body 1
+RAW 10 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "1|1|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593888.877633"] [ref "o0,1"]
+OBS	10	body	223614	counts-later	1|1|1
+INPUT 11 GET /pantry?unrelated=PERSIMMON
+RETURN 11 connection 1
+RETURN 11 uri 1
+RETURN 11 headers 1
+RAW 11 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959388.878310"] [ref ""]
+OBS	11	headers	223610	named-count	ARGS_GET:crate_64|0
+RAW 11 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959388.878310"] [ref ""]
+OBS	11	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|0
+RAW 11 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959388.878310"] [ref ""]
+OBS	11	headers	223612	reserve-count	ARGS_GET:reserve|0
+RETURN 11 body 1
+RAW 11 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "0|0|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959388.878310"] [ref "o0,1"]
+OBS	11	body	223614	counts-later	0|0|0
+INPUT 12 GET /pantry?reserve=PERSIMMON
+RETURN 12 connection 1
+RETURN 12 uri 1
+RETURN 12 headers 1
+RAW 12 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:crate_64' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "2"] [id "223610"] [rev ""] [msg "named-count"] [data "ARGS_GET:crate_64|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593842.018718"] [ref ""]
+OBS	12	headers	223610	named-count	ARGS_GET:crate_64|0
+RAW 12 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "3"] [id "223611"] [rev ""] [msg "pattern-count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593842.018718"] [ref ""]
+OBS	12	headers	223611	pattern-count	ARGS_GET:regex(^crate_)|0
+RAW 12 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:reserve' (Value: `1' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "4"] [id "223612"] [rev ""] [msg "reserve-count"] [data "ARGS_GET:reserve|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593842.018718"] [ref ""]
+OBS	12	headers	223612	reserve-count	ARGS_GET:reserve|1
+RETURN 12 body 1
+RAW 12 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `0' ) [file "/tmp/t2244-pairs/fixtures/counts_numeric.conf"] [line "6"] [id "223614"] [rev ""] [msg "counts-later"] [data "0|0|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593842.018718"] [ref "o0,1"]
+OBS	12	body	223614	counts-later	0|0|1

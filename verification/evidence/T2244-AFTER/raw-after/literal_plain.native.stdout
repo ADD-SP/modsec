@@ -1,0 +1,159 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 bytes=633 error=
+INPUT 0 GET /pantry?crate_64=PERSIMMON
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593895.454755"] [ref "v0,3"]
+OBS	0	headers	223600	known-method	
+RAW 0 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?crate_64=PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593895.454755"] [ref "o0,8v4,26"]
+OBS	0	headers	223601	known-uri	
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PERSIMMON' against variable `ARGS_GET:crate_64' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "5"] [id "223603"] [rev ""] [msg "persimmon-basket"] [data "ARGS_GET:crate_64|PERSIMMON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593895.454755"] [ref "v21,9"]
+OBS	0	headers	223603	persimmon-basket	ARGS_GET:crate_64|PERSIMMON
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "1|PERSIMMON|ARGS_GET:crate_64"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593895.454755"] [ref "o0,9"]
+OBS	0	body	223604	later-fruit	1|PERSIMMON|ARGS_GET:crate_64
+INPUT 1 GET /pantry?reserve=PERSIMMON
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593835.158161"] [ref "v0,3"]
+OBS	1	headers	223600	known-method	
+RAW 1 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?reserve=PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593835.158161"] [ref "o0,8v4,25"]
+OBS	1	headers	223601	known-uri	
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593835.158161"] [ref "o0,5"]
+OBS	1	body	223604	later-fruit	0|empty|empty
+INPUT 2 GET /pantry?crate_64=PERSIMMON&reserve=PERSIMMON
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593880.470300"] [ref "v0,3"]
+OBS	2	headers	223600	known-method	
+RAW 2 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?crate_64=PERSIMMON&reserve=PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593880.470300"] [ref "o0,8v4,44"]
+OBS	2	headers	223601	known-uri	
+RAW 2 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PERSIMMON' against variable `ARGS_GET:crate_64' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "5"] [id "223603"] [rev ""] [msg "persimmon-basket"] [data "ARGS_GET:crate_64|PERSIMMON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593880.470300"] [ref "v21,9"]
+OBS	2	headers	223603	persimmon-basket	ARGS_GET:crate_64|PERSIMMON
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "1|PERSIMMON|ARGS_GET:crate_64"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593880.470300"] [ref "o0,9"]
+OBS	2	body	223604	later-fruit	1|PERSIMMON|ARGS_GET:crate_64
+INPUT 3 GET /pantry?crate_64=MIRABELLE&reserve=MIRABELLE
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593865.909662"] [ref "v0,3"]
+OBS	3	headers	223600	known-method	
+RAW 3 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?crate_64=MIRABELLE&reserve=MIRABELLE' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593865.909662"] [ref "o0,8v4,44"]
+OBS	3	headers	223601	known-uri	
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593865.909662"] [ref "o0,5"]
+OBS	3	body	223604	later-fruit	0|empty|empty
+INPUT 4 GET /pantry?crate_64=PERSIMMON&crate_64=MIRABELLE
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RAW 4 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593891.757936"] [ref "v0,3"]
+OBS	4	headers	223600	known-method	
+RAW 4 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?crate_64=PERSIMMON&crate_64=MIRABELLE' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593891.757936"] [ref "o0,8v4,45"]
+OBS	4	headers	223601	known-uri	
+RAW 4 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PERSIMMON' against variable `ARGS_GET:crate_64' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "5"] [id "223603"] [rev ""] [msg "persimmon-basket"] [data "ARGS_GET:crate_64|PERSIMMON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593891.757936"] [ref "v21,9"]
+OBS	4	headers	223603	persimmon-basket	ARGS_GET:crate_64|PERSIMMON
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "1|PERSIMMON|ARGS_GET:crate_64"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593891.757936"] [ref "o0,9"]
+OBS	4	body	223604	later-fruit	1|PERSIMMON|ARGS_GET:crate_64
+INPUT 5 GET /pantry?crate_64=MIRABELLE&crate_64=PERSIMMON
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RAW 5 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959385.097053"] [ref "v0,3"]
+OBS	5	headers	223600	known-method	
+RAW 5 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?crate_64=MIRABELLE&crate_64=PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959385.097053"] [ref "o0,8v4,45"]
+OBS	5	headers	223601	known-uri	
+RAW 5 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PERSIMMON' against variable `ARGS_GET:crate_64' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "5"] [id "223603"] [rev ""] [msg "persimmon-basket"] [data "ARGS_GET:crate_64|PERSIMMON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959385.097053"] [ref "v40,9"]
+OBS	5	headers	223603	persimmon-basket	ARGS_GET:crate_64|PERSIMMON
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "1|PERSIMMON|ARGS_GET:crate_64"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959385.097053"] [ref "o0,9"]
+OBS	5	body	223604	later-fruit	1|PERSIMMON|ARGS_GET:crate_64
+INPUT 6 GET /pantry?reserve=MIRABELLE&reserve=PERSIMMON
+RETURN 6 connection 1
+RETURN 6 uri 1
+RETURN 6 headers 1
+RAW 6 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593834.524377"] [ref "v0,3"]
+OBS	6	headers	223600	known-method	
+RAW 6 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?reserve=MIRABELLE&reserve=PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593834.524377"] [ref "o0,8v4,43"]
+OBS	6	headers	223601	known-uri	
+RETURN 6 body 1
+RAW 6 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593834.524377"] [ref "o0,5"]
+OBS	6	body	223604	later-fruit	0|empty|empty
+INPUT 7 GET /pantry?reserve=PERSIMMON&crate_64=PERSIMMON
+RETURN 7 connection 1
+RETURN 7 uri 1
+RETURN 7 headers 1
+RAW 7 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959386.599629"] [ref "v0,3"]
+OBS	7	headers	223600	known-method	
+RAW 7 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?reserve=PERSIMMON&crate_64=PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959386.599629"] [ref "o0,8v4,44"]
+OBS	7	headers	223601	known-uri	
+RAW 7 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PERSIMMON' against variable `ARGS_GET:crate_64' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "5"] [id "223603"] [rev ""] [msg "persimmon-basket"] [data "ARGS_GET:crate_64|PERSIMMON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959386.599629"] [ref "v39,9"]
+OBS	7	headers	223603	persimmon-basket	ARGS_GET:crate_64|PERSIMMON
+RETURN 7 body 1
+RAW 7 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "1|PERSIMMON|ARGS_GET:crate_64"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "17974959386.599629"] [ref "o0,9"]
+OBS	7	body	223604	later-fruit	1|PERSIMMON|ARGS_GET:crate_64
+INPUT 8 GET /pantry?Crate_64=PERSIMMON&Reserve=PERSIMMON
+RETURN 8 connection 1
+RETURN 8 uri 1
+RETURN 8 headers 1
+RAW 8 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593819.061772"] [ref "v0,3"]
+OBS	8	headers	223600	known-method	
+RAW 8 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?Crate_64=PERSIMMON&Reserve=PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593819.061772"] [ref "o0,8v4,44"]
+OBS	8	headers	223601	known-uri	
+RAW 8 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PERSIMMON' against variable `ARGS_GET:Crate_64' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "5"] [id "223603"] [rev ""] [msg "persimmon-basket"] [data "ARGS_GET:Crate_64|PERSIMMON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593819.061772"] [ref "v21,9"]
+OBS	8	headers	223603	persimmon-basket	ARGS_GET:Crate_64|PERSIMMON
+RETURN 8 body 1
+RAW 8 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "1|PERSIMMON|ARGS_GET:Crate_64"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593819.061772"] [ref "o0,9"]
+OBS	8	body	223604	later-fruit	1|PERSIMMON|ARGS_GET:Crate_64
+INPUT 9 GET /pantry?crate_65=PERSIMMON&other=PERSIMMON
+RETURN 9 connection 1
+RETURN 9 uri 1
+RETURN 9 headers 1
+RAW 9 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593890.816677"] [ref "v0,3"]
+OBS	9	headers	223600	known-method	
+RAW 9 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?crate_65=PERSIMMON&other=PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593890.816677"] [ref "o0,8v4,42"]
+OBS	9	headers	223601	known-uri	
+RETURN 9 body 1
+RAW 9 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593890.816677"] [ref "o0,5"]
+OBS	9	body	223604	later-fruit	0|empty|empty
+INPUT 10 GET /pantry?crate_64=PERSIMMON&idfruit=PERSIMMON&reserve=PERSIMMON
+RETURN 10 connection 1
+RETURN 10 uri 1
+RETURN 10 headers 1
+RAW 10 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593839.167915"] [ref "v0,3"]
+OBS	10	headers	223600	known-method	
+RAW 10 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?crate_64=PERSIMMON&idfruit=PERSIMMON&reserve=PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593839.167915"] [ref "o0,8v4,62"]
+OBS	10	headers	223601	known-uri	
+RAW 10 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PERSIMMON' against variable `ARGS_GET:crate_64' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "5"] [id "223603"] [rev ""] [msg "persimmon-basket"] [data "ARGS_GET:crate_64|PERSIMMON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593839.167915"] [ref "v21,9"]
+OBS	10	headers	223603	persimmon-basket	ARGS_GET:crate_64|PERSIMMON
+RETURN 10 body 1
+RAW 10 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "1|PERSIMMON|ARGS_GET:crate_64"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593839.167915"] [ref "o0,9"]
+OBS	10	body	223604	later-fruit	1|PERSIMMON|ARGS_GET:crate_64
+INPUT 11 GET /pantry?unrelated=PERSIMMON
+RETURN 11 connection 1
+RETURN 11 uri 1
+RETURN 11 headers 1
+RAW 11 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593828.761215"] [ref "v0,3"]
+OBS	11	headers	223600	known-method	
+RAW 11 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?unrelated=PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593828.761215"] [ref "o0,8v4,27"]
+OBS	11	headers	223601	known-uri	
+RETURN 11 body 1
+RAW 11 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593828.761215"] [ref "o0,5"]
+OBS	11	body	223604	later-fruit	0|empty|empty
+INPUT 12 GET /pantry?reserve=PERSIMMON
+RETURN 12 connection 1
+RETURN 12 uri 1
+RETURN 12 headers 1
+RAW 12 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "2"] [id "223600"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593837.626334"] [ref "v0,3"]
+OBS	12	headers	223600	known-method	
+RAW 12 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/pantry?' against variable `REQUEST_URI' (Value: `/pantry?reserve=PERSIMMON' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "3"] [id "223601"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593837.626334"] [ref "o0,8v4,25"]
+OBS	12	headers	223601	known-uri	
+RETURN 12 body 1
+RAW 12 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `empty' ) [file "/tmp/t2244-pairs/fixtures/literal_plain.conf"] [line "6"] [id "223604"] [rev ""] [msg "later-fruit"] [data "0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/pantry"] [unique_id "179749593837.626334"] [ref "o0,5"]
+OBS	12	body	223604	later-fruit	0|empty|empty

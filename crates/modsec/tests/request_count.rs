@@ -35,6 +35,49 @@ fn positive_argument_name_pattern_count_tracks_selected_members() {
     assert_eq!(count.logdata.as_deref(), Some("3;ARGS_GET:regex(^hamper_)"));
 }
 
+#[test]
+fn mixed_case_query_pattern_count_and_value_selection_preserve_source_names() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule &ARGS_GET:/^crate_/ \"@eq 2\" \"id:220111,phase:1,pass,log,msg:'pattern-count',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}'\"\n",
+            "SecRule ARGS_GET:/^crate_/ \"@streq pear\" \"id:220112,phase:1,pass,log,msg:'pattern-value',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}'\"\n",
+        ))
+        .expect("mixed-case query pattern rules load");
+    let args = [
+        Argument {
+            name: b"Crate_64",
+            value: b"pear",
+        },
+        Argument {
+            name: b"noise",
+            value: b"plum",
+        },
+        Argument {
+            name: b"crate_65",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(
+        messages
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [220111, 220112]
+    );
+    assert_eq!(
+        messages[0].logdata.as_deref(),
+        Some("2;ARGS_GET:regex(^crate_)")
+    );
+    assert_eq!(
+        messages[1].logdata.as_deref(),
+        Some("pear;ARGS_GET:/^crate_/")
+    );
+}
+
 const NAMED_EXCLUSION_RULES: &str =
     include_str!("../../../verification/gaps/evidence/T-1622-raw-count/rules.conf");
 const NAMED_EXCLUSION_REQUESTS: &str =

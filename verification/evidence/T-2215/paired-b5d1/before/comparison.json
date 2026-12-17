@@ -1,0 +1,170 @@
+[
+  {
+    "case": "literal-control",
+    "equal": true,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    }
+  },
+  {
+    "case": "public-reconstructed-msg",
+    "equal": false,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 2,
+      "reader": 2,
+      "fresh": 2
+    }
+  },
+  {
+    "case": "public-reconstructed-logdata",
+    "equal": true,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    }
+  },
+  {
+    "case": "altered-member",
+    "equal": false,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 2,
+      "reader": 2,
+      "fresh": 2
+    }
+  },
+  {
+    "case": "bound-absent",
+    "equal": false,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 2,
+      "reader": 2,
+      "fresh": 2
+    }
+  },
+  {
+    "case": "bound-empty",
+    "equal": false,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 2,
+      "reader": 2,
+      "fresh": 2
+    }
+  },
+  {
+    "case": "wrong-key",
+    "equal": false,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 1,
+      "reader": 1,
+      "fresh": 1
+    }
+  },
+  {
+    "case": "empty-rule-key",
+    "equal": false,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 2,
+      "reader": 2,
+      "fresh": 2
+    }
+  },
+  {
+    "case": "unbound-read",
+    "equal": false,
+    "native_messages": {
+      "writer": 5,
+      "reader": 5,
+      "fresh": 5
+    },
+    "rust_messages": {
+      "writer": 1,
+      "reader": 1,
+      "fresh": 1
+    }
+  },
+  {
+    "case": "same-rule-write",
+    "equal": false,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 1,
+      "reader": 1,
+      "fresh": 1
+    }
+  },
+  {
+    "case": "empty-operator-boundary",
+    "equal": false,
+    "native_messages": {
+      "writer": 7,
+      "reader": 7,
+      "fresh": 7
+    },
+    "rust_messages": {
+      "writer": 2,
+      "reader": 2,
+      "fresh": 2
+    }
+  },
+  {
+    "case": "empty-rule-key-setrsc-boundary",
+    "equal": false,
+    "native_messages": {
+      "writer": 6,
+      "reader": 6,
+      "fresh": 6
+    },
+    "rust_messages": {
+      "writer": 1,
+      "reader": 1,
+      "fresh": 1
+    }
+  }
+]
