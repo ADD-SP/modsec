@@ -1,0 +1,33 @@
+LOAD	accepted
+PHASE	original-only	Ok(Continue),Ok(Continue)
+MSG	original-only	93104	1	fruit-label	REQUEST_HEADERS:X-Fruit|pear
+MSG	original-only	93105	1	later-fruit	1|REQUEST_HEADERS:X-Fruit|pear
+MSG	original-only	93106	1	method-post	
+MSG	original-only	93107	1	uri-orchard	
+PHASE	addition-only	Ok(Continue),Ok(Continue)
+MSG	addition-only	93104	1	fruit-label	RESOURCE:pear-basket::::peel|pear
+MSG	addition-only	93105	1	later-fruit	1|RESOURCE:pear-basket::::peel|pear
+MSG	addition-only	93107	1	uri-orchard	
+PHASE	both	Ok(Continue),Ok(Continue)
+MSG	both	93104	1	fruit-label	RESOURCE:plum-basket::::peel|pear
+MSG	both	93105	1	later-fruit	2|RESOURCE:plum-basket::::peel|pear
+MSG	both	93107	1	uri-orchard	
+PHASE	neither	Ok(Continue),Ok(Continue)
+MSG	neither	93105	1	later-fruit	0|none|none
+MSG	neither	93107	1	uri-orchard	
+PHASE	missing-member	Ok(Continue),Ok(Continue)
+MSG	missing-member	93105	1	later-fruit	0|none|none
+MSG	missing-member	93107	1	uri-orchard	
+PHASE	unbound-write	Ok(Continue),Ok(Continue)
+MSG	unbound-write	93104	1	fruit-label	RESOURCE:::::peel|pear
+MSG	unbound-write	93105	1	later-fruit	1|RESOURCE:::::peel|pear
+MSG	unbound-write	93106	1	method-post	
+MSG	unbound-write	93107	1	uri-orchard	
+PHASE	unbound-read	Ok(Continue),Ok(Continue)
+MSG	unbound-read	93104	1	fruit-label	RESOURCE:::::peel|pear
+MSG	unbound-read	93105	1	later-fruit	1|RESOURCE:::::peel|pear
+MSG	unbound-read	93107	1	uri-orchard	
+PHASE	selected-read	Ok(Continue),Ok(Continue)
+MSG	selected-read	93104	1	fruit-label	RESOURCE:pear-basket::::peel|pear
+MSG	selected-read	93105	1	later-fruit	1|RESOURCE:pear-basket::::peel|pear
+MSG	selected-read	93107	1	uri-orchard	

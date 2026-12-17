@@ -1,0 +1,10 @@
+//! Shared integration-test binary for ordinary, isolated audit projection cases.
+
+#[path = "audit_harness/destination.rs"]
+mod destination;
+#[path = "audit_harness/finalized_record.rs"]
+mod finalized_record;
+#[path = "audit_harness/log_parts.rs"]
+mod log_parts;
+#[path = "audit_harness/text.rs"]
+mod text;

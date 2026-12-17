@@ -1,0 +1,8 @@
+55 7753728 fixtures/altered-label.conf
+55 7753730 fixtures/bare.conf
+55 7753729 fixtures/base.conf
+55 7753727 fixtures/case-miss.conf
+55 7753733 fixtures/inputs.tsv
+55 7753726 fixtures/missing-label.conf
+55 7753731 fixtures/phase2.conf
+55 7753732 fixtures/quoted.conf

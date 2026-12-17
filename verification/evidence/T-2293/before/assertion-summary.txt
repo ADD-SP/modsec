@@ -1,0 +1,25 @@
+{
+  "checks": 452,
+  "passed": 450,
+  "failed": [
+    {
+      "input": "26_action.conf",
+      "implementation": "rust",
+      "expected_load": "error",
+      "passed": false,
+      "checks": [
+        "load"
+      ]
+    },
+    {
+      "input": "26_rule.conf",
+      "implementation": "rust",
+      "expected_load": "error",
+      "passed": false,
+      "checks": [
+        "load"
+      ]
+    }
+  ]
+}
+Comparator known-answer controls: identity accepted; changed severity, phase, message, load all detected.

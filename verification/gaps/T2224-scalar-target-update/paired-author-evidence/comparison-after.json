@@ -1,0 +1,79 @@
+{
+  "rust": {
+    "minimal": [
+      "accepted"
+    ],
+    "ordinary": [
+      "accepted"
+    ],
+    "query": [
+      "accepted"
+    ],
+    "form": [
+      "accepted"
+    ],
+    "no-update": [
+      "accepted"
+    ],
+    "changed": [
+      "accepted"
+    ],
+    "absent-message": [
+      "accepted"
+    ]
+  },
+  "native": {
+    "minimal": [
+      "accepted"
+    ],
+    "ordinary": [
+      "accepted"
+    ],
+    "query": [
+      "accepted"
+    ],
+    "form": [
+      "accepted"
+    ],
+    "no-update": [
+      "accepted"
+    ],
+    "changed": [
+      "accepted"
+    ],
+    "absent-message": [
+      "accepted"
+    ]
+  },
+  "agreements": {
+    "minimal": [
+      16,
+      16
+    ],
+    "ordinary": [
+      16,
+      16
+    ],
+    "query": [
+      16,
+      16
+    ],
+    "form": [
+      16,
+      16
+    ],
+    "no-update": [
+      16,
+      16
+    ],
+    "changed": [
+      16,
+      16
+    ],
+    "absent-message": [
+      16,
+      16
+    ]
+  },
+  "differences": []
+}
