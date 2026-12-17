@@ -234,6 +234,7 @@ pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_wit
 /// throughout loading, evaluation, extensions, and retained observations.
 pub type RuleId = u64;
 
+mod collection_order;
 mod variables;
 pub use variables::{RequestVariables, Value as VariableValue, VariableResolutionError};
 
@@ -5007,85 +5008,17 @@ impl EngineConfig {
     }
 }
 
-// Model the measured GCC 14/libstdc++ unordered_multimap iteration used by
-// v3.0.17's AnchoredSetVariable. This is deliberately limited to ASCII names
-// and the observed initial reserve/one-rehash cases; standard-library
-// iteration order is not a cross-platform API guarantee.
+// Use the same safe, byte-oriented collection policy as rule-facing header
+// projections. This keeps audit serialization from retaining a second,
+// size-limited approximation of the native unordered-multimap order.
 fn native_header_order<'a, 'h>(headers: &'a [Header<'h>]) -> Vec<&'a Header<'h>> {
-    // Keep the pre-existing caller order beyond the explicitly measured
-    // one-rehash fixture sizes rather than extrapolating a library detail.
-    if headers.len() > 12 {
-        return headers.iter().collect();
-    }
-    let hash = |index: usize, buckets: usize| {
-        headers[index]
-            .name
-            .iter()
-            .map(|byte| usize::from(byte.to_ascii_lowercase()))
-            .sum::<usize>()
-            % buckets
-    };
-    let same_key = |a: usize, b: usize| headers[a].name.eq_ignore_ascii_case(headers[b].name);
-    let mut iteration = Vec::<usize>::new();
-    for index in 0..headers.len().min(11) {
-        let bucket = hash(index, 11);
-        if let Some(first) = iteration.iter().position(|prior| same_key(*prior, index)) {
-            iteration.insert(first, index);
-        } else if let Some(first) = iteration
-            .iter()
-            .position(|prior| hash(*prior, 11) == bucket)
-        {
-            iteration.insert(first, index);
-        } else {
-            iteration.insert(0, index);
-        }
-    }
-    // The native collection reserves ten buckets and the measured libstdc++
-    // rehashes this 12-entry control to 23 buckets. Its rehash preserves
-    // consecutive new-bucket runs and prepends other bucket groups.
-    if headers.len() > 11 {
-        let old = iteration;
-        let mut rebuilt = Vec::<usize>::with_capacity(old.len());
-        let mut previous = None::<usize>;
-        for index in old {
-            let bucket = hash(index, 23);
-            if let Some(prev) = previous.filter(|prev| hash(*prev, 23) == bucket) {
-                // `previous` was added in an earlier loop iteration and is
-                // never removed from `rebuilt`; finding it is an invariant.
-                let position = rebuilt
-                    .iter()
-                    .position(|item| *item == prev)
-                    .expect("previous rehash node remains in rebuilt order");
-                rebuilt.insert(position + 1, index);
-            } else if let Some(first) = rebuilt.iter().position(|item| hash(*item, 23) == bucket) {
-                rebuilt.insert(first, index);
-            } else {
-                rebuilt.insert(0, index);
-            }
-            previous = Some(index);
-        }
-        iteration = rebuilt;
-    }
-    if headers.len() > 11 {
-        for index in 11..headers.len() {
-            let bucket = hash(index, 23);
-            if let Some(first) = iteration.iter().position(|prior| same_key(*prior, index)) {
-                iteration.insert(first, index);
-            } else if let Some(first) = iteration
-                .iter()
-                .position(|prior| hash(*prior, 23) == bucket)
-            {
-                iteration.insert(first, index);
-            } else {
-                iteration.insert(0, index);
-            }
-        }
-    }
-    iteration
-        .into_iter()
-        .rev()
-        .map(|index| &headers[index])
-        .collect()
+    let names: Vec<&[u8]> = headers.iter().map(|header| header.name).collect();
+    let order = crate::collection_order::indices(&names)
+        // If the supported policy cannot represent the requested bucket
+        // growth, retain the existing physical order rather than inventing a
+        // partially modeled projection.
+        .unwrap_or_else(|| (0..headers.len()).collect());
+    order.into_iter().map(|index| &headers[index]).collect()
 }
 
 #[cfg(test)]
@@ -5953,7 +5886,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// Return ordinary records saved for the native-compatible host channels.
     /// Both native retained-message and callback channels use the ordered delivery
     /// gate. Audit relevance is a separate policy flag. This trial covers only
-    /// ordinary unchained records, not disruptive or completed-chain messages.
+    /// ordinary unchained records and logged chain completions/interior rounds,
+    /// not disruptive messages or audit-only chain behavior.
     /// Legacy [`Self::messages`] remains a separate view. Its ordinary log-delivery
     /// callback additionally honors the final ordered delivery gate.
     ///
@@ -10947,7 +10881,6 @@ mod empty_literal_message_tests {
         }
     }
 }
-mod header_bridge;
 
 // Shared by phase boundaries and evaluator-owned live rule diagnostics.
 fn write_debug_event_at(

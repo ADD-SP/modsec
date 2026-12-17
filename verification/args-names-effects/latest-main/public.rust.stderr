@@ -1,0 +1,11 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+   Compiling quote v1.0.47
+   Compiling syn v2.0.119
+   Compiling peg-macros v0.8.4
+   Compiling logos-codegen v0.14.4
+   Compiling logos-derive v0.14.4
+   Compiling logos v0.14.4
+   Compiling peg v0.8.4
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.98s
+     Running `target/debug/examples/t2393_public_scratch verification/args-names-effects/latest-main/public-7817296270.conf`

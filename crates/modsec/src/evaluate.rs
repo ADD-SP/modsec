@@ -7,6 +7,32 @@ use crate::{
     state::{StateError, TransactionState},
 };
 
+/// Group successful bare-name contexts by first-seen ASCII-insensitive member.
+/// Indices retain physical occurrence identity and spelling; no context is moved
+/// or deduplicated. Each group and its members retain their encounter order.
+/// BTreeMap lookup avoids a quadratic scan of distinct names: O(n log n) key
+/// comparisons, O(B + n) storage, where B is the total member-name byte length.
+fn bare_name_context_indices(contexts: &[(Vec<u8>, Vec<u8>)]) -> Vec<usize> {
+    let mut by_name = std::collections::BTreeMap::new();
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    for (index, (_, name)) in contexts.iter().enumerate() {
+        let member = name
+            .iter()
+            .position(|byte| *byte == b':')
+            .map_or(name.as_slice(), |colon| &name[colon + 1..]);
+        let next_group = groups.len();
+        let group = *by_name
+            .entry(member.to_ascii_lowercase())
+            .or_insert(next_group);
+        if group == next_group {
+            groups.push(Vec::new());
+        }
+        // Every stored group index was created above before its first use.
+        groups[group].push(index);
+    }
+    groups.into_iter().flatten().collect()
+}
+
 /// Route the evaluator's compiled built-in list through the same prepared
 /// sequence executor used by registered transformations. Rules still retain
 /// their established built-in representation at this stage.
@@ -2136,6 +2162,25 @@ pub(super) fn request_headers(
                         } else {
                             any
                         };
+                        if !chain_member
+                            && !multi_match
+                            && selectors.len() == 1
+                            && selectors.iter().any(|selector| {
+                                matches!(
+                                    selector.to_ascii_uppercase().as_str(),
+                                    "ARGS_NAMES" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES"
+                                )
+                            })
+                        {
+                            // Derive the native per-name order only for singular
+                            // match-context selection. Keep the physical
+                            // occurrence vector in traversal order: it is also
+                            // the provenance for MATCHED_VARS(_NAMES) and plural
+                            // metadata projection below.
+                            matched_context = bare_name_context_indices(&leaf_matched_contexts)
+                                .last()
+                                .map(|&index| leaf_matched_contexts[index].clone());
+                        }
                         if ordinary_name_pattern && !chain_member && !multi_match {
                             query_effects.reverse();
                         }
@@ -3041,7 +3086,9 @@ pub(super) fn request_headers(
                     member.multi_match = true;
                     member.chain = false;
                     member.log = true;
-                    member.delivery_log = interior_uri_rounds && rule.delivery_log;
+                    // Query and URI interior rounds share the starter's ordered
+                    // host delivery gate, even when their message/data is empty.
+                    member.delivery_log = rule.delivery_log;
                     member.message = None;
                     member.action_update_message = None;
                     member.logdata = None;
@@ -3888,6 +3935,18 @@ pub(super) fn request_headers(
                             })
                         })
                 );
+                // Bare argument-name collections expose each physical field, but
+                // native collection iteration groups case-insensitively equal
+                // names while preserving occurrence order within each name.
+                // Keep this distinct from the reverse traversal of keyed names.
+                let bare_named_argument_effects = matches!(
+                    &rule.condition,
+                    RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.len() == 1 && selectors.iter().any(|selector| {
+                            matches!(selector.to_ascii_uppercase().as_str(),
+                                "ARGS_NAMES" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES")
+                        })
+                );
                 let replay_query = !is_chain
                     && matched_values.len() > 1
                     && (replay_count
@@ -3945,6 +4004,11 @@ pub(super) fn request_headers(
                             matched_values.iter().enumerate().collect();
                         if reverse_named_argument_effects {
                             candidate_contexts.reverse();
+                        } else if bare_named_argument_effects {
+                            candidate_contexts = bare_name_context_indices(matched_values)
+                                .into_iter()
+                                .map(|index| (index, &matched_values[index]))
+                                .collect();
                         }
                         for (candidate_index, context) in candidate_contexts {
                             for action in &rule.actions[action_index..end] {
@@ -5241,7 +5305,13 @@ pub(super) fn request_headers(
                         1
                     };
                     for _ in 0..repeat_count {
-                        if rule.delivery_log && !rule.chain && !rule.continuation_member {
+                        // Completed ordinary logged chains and early interior rounds
+                        // are saved in the same order as their host deliveries. Keep
+                        // the existing audit-only unchained gate independent of the
+                        // legacy messages view.
+                        if rule.delivery_log
+                            && (rule.log || (!rule.chain && !rule.continuation_member))
+                        {
                             state.ordinary_relevant |= message.audit_logging != Some(false);
                             state.ordinary_retained.push(message.clone());
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
@@ -6097,5 +6167,27 @@ mod tests {
             Ok(Outcome::Continue)
         ));
         assert_eq!(state.get("x").unwrap(), Some(b"".as_slice()));
+    }
+}
+
+#[cfg(test)]
+mod bare_name_context_tests {
+    use super::bare_name_context_indices;
+
+    #[test]
+    fn grouping_preserves_every_physical_index_and_byte_spelling() {
+        assert!(bare_name_context_indices(&[]).is_empty());
+        let contexts = [
+            b"ARGS_NAMES:Nashi".as_slice(),
+            b"ARGS_NAMES:nectarine",
+            b"ARGS_NAMES:nAsHi",
+            b"ARGS_NAMES:\xff",
+            b"ARGS_NAMES:",
+            b"ARGS_NAMES:\xff",
+        ]
+        .map(|name| (b"fruit".to_vec(), name.to_vec()));
+        assert_eq!(bare_name_context_indices(&contexts[..1]), [0]);
+        assert_eq!(bare_name_context_indices(&contexts), [0, 2, 1, 3, 5, 4]);
+        assert_eq!(contexts[2].1, b"ARGS_NAMES:nAsHi");
     }
 }

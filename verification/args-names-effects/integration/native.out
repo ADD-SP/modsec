@@ -1,0 +1,28 @@
+run=0 phase=1 continue=1
+239302	bare	ARGS_NAMES:nashi=nashi
+239303	mixed	REQUEST_METHOD=Salak
+239304	whole	TX:saved=ARGS_NAMES:nashi
+239305	starter	
+239305	starter	
+run=0 phase=2 continue=1
+239302	bare	ARGS_NAMES:nashi=nashi
+239303	mixed	REQUEST_METHOD=Salak
+239304	whole	TX:saved=ARGS_NAMES:nashi
+239305	starter	
+239305	starter	
+239306	later	3|ARGS_NAMES:nashi|seed/ARGS_NAMES:Nectarine/ARGS_NAMES:nectarine/ARGS_NAMES:nashi
+run=1 phase=1 continue=1
+239302	bare	ARGS_NAMES:nashi=nashi
+239303	mixed	REQUEST_METHOD=Salak
+239304	whole	TX:saved=ARGS_NAMES:nashi
+239305	starter	
+239305	starter	
+run=1 phase=2 continue=1
+239302	bare	ARGS_NAMES:nashi=nashi
+239303	mixed	REQUEST_METHOD=Salak
+239304	whole	TX:saved=ARGS_NAMES:nashi
+239305	starter	
+239305	starter	
+239306	later	3|ARGS_NAMES:nashi|seed/ARGS_NAMES:Nectarine/ARGS_NAMES:nectarine/ARGS_NAMES:nashi
+run=2 phase=1 continue=1
+run=2 phase=2 continue=1
