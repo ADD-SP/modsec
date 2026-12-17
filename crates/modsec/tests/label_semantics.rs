@@ -22,6 +22,8 @@ mod tx_transformations;
 // executable while retaining module-qualified individual test selection.
 #[path = "labels/bare_streq_native_matrix.rs"]
 mod bare_streq_native_matrix;
+#[path = "labels/capture.rs"]
+mod capture;
 #[path = "labels/dynamic_string_operands.rs"]
 mod dynamic_string_operands;
 #[path = "labels/js_decode_fruit_headers.rs"]
@@ -34,13 +36,11 @@ mod pcre_limits;
 mod phrase_files;
 #[path = "labels/phrase_resource_receipts.rs"]
 mod phrase_resource_receipts;
-#[path = "labels/unicode_map.rs"]
-mod unicode_map;
+#[path = "labels/rx_global.rs"]
+mod rx_global;
 #[path = "labels/t1811_string_operand_fixtures.rs"]
 mod t1811_string_operand_fixtures;
 #[path = "labels/unconditional_match.rs"]
 mod unconditional_match;
-#[path = "labels/capture.rs"]
-mod capture;
-#[path = "labels/rx_global.rs"]
-mod rx_global;
+#[path = "labels/unicode_map.rs"]
+mod unicode_map;
