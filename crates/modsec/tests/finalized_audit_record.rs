@@ -1,6 +1,26 @@
 use modsec::{AuditLogPart, Engine, Header, Request};
 
 #[test]
+fn audit_log_section_keeps_its_original_struct_literal_contract() {
+    let section = modsec::AuditLogSection {
+        part: AuditLogPart::H,
+        request_headers: None,
+        response_headers: None,
+        request_body: None,
+        response_body: None,
+        request_method: None,
+        request_uri: None,
+        request_protocol: None,
+        response_protocol: None,
+        response_status: None,
+        messages: None,
+        message_logdata_bytes: None,
+        producer_components: None,
+    };
+    assert_eq!(section.part, AuditLogPart::H);
+}
+
+#[test]
 fn selected_h_exposes_occurrence_aligned_original_logdata_bytes() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n",
@@ -30,6 +50,124 @@ fn selected_h_exposes_occurrence_aligned_original_logdata_bytes() {
             .collect::<Vec<_>>(),
         [Some(b"p\xeache".as_slice()), None, Some(b"".as_slice())]
     );
+}
+
+#[test]
+fn selected_h_projects_occurrence_phase_and_original_message_and_tag_bytes() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:7340,phase:1,pass,log,msg:'fruit',tag:'pear',tag:'pear'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("POST"));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let record = tx.finalized_audit_record().unwrap();
+    let projected = tx.finalized_audit_messages().unwrap();
+    assert!(projected.selected);
+    assert_eq!(projected.messages.unwrap().len(), 1);
+    assert_eq!(projected.contexts.unwrap()[0].phase, 1);
+    assert_eq!(
+        projected.text_bytes.unwrap()[0].as_deref(),
+        Some(b"fruit".as_slice())
+    );
+    assert_eq!(
+        projected.tag_bytes.unwrap()[0].as_deref(),
+        Some(&[b"pear".to_vec(), b"pear".to_vec()][..])
+    );
+    let h = record
+        .sections
+        .iter()
+        .find(|s| s.part == AuditLogPart::H)
+        .unwrap();
+    assert_eq!(h.messages.unwrap().len(), 1);
+    assert_eq!(tx.message_text_bytes(0), Some(b"fruit".as_slice()));
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit"));
+}
+
+#[test]
+fn finalized_h_message_projection_distinguishes_selection_and_aligns_repeated_phases() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7350,phase:1,pass,log,msg:'early',tag:'pear',tag:'pear'\"\n",
+        "SecRule RESPONSE_HEADERS:X-Fruit \"@rx .*\" \"id:7351,phase:3,pass,log,msg:'late',tag:'plum',logdata:'%{RESPONSE_HEADERS:X-Fruit}'\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"p\x80ar",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    assert!(tx.finalized_audit_messages().is_none());
+    tx.process_request_headers().unwrap();
+    // Repeating a completed phase does not duplicate its message occurrence.
+    tx.process_request_headers().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_logging().unwrap();
+
+    let first = tx.finalized_audit_messages().unwrap();
+    let again = tx.finalized_audit_messages().unwrap();
+    assert!(first.selected);
+    let messages = first.messages.unwrap();
+    assert_eq!(
+        messages.iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [7350, 7351]
+    );
+    assert_eq!(
+        first
+            .contexts
+            .unwrap()
+            .iter()
+            .map(|c| c.phase)
+            .collect::<Vec<_>>(),
+        [1, 3]
+    );
+    assert_eq!(
+        first
+            .text_bytes
+            .unwrap()
+            .iter()
+            .map(Option::as_deref)
+            .collect::<Vec<_>>(),
+        [Some(&b"early"[..]), Some(&b"late"[..])]
+    );
+    assert_eq!(
+        first.tag_bytes.unwrap()[0].as_deref(),
+        Some(&[b"pear".to_vec(), b"pear".to_vec()][..])
+    );
+    assert_eq!(
+        first.tag_bytes.unwrap()[1].as_deref(),
+        Some(&[b"plum".to_vec()][..])
+    );
+    assert_eq!(
+        first.logdata_bytes.unwrap(),
+        &[None, Some(b"p\x80ar".to_vec())]
+    );
+    assert_eq!(again.messages.unwrap().len(), 2);
+    assert_eq!(again.contexts.unwrap()[1].phase, 3);
+    assert_eq!(messages[0].message.as_deref(), Some("early"));
+
+    let no_h = Engine.load(concat!(
+        "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts B\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:7352,phase:1,pass,log,msg:'retained but not selected'\"\n",
+    )).unwrap();
+    let mut no_h_tx = no_h.transaction(Request::new("GET"));
+    no_h_tx.process_request_headers().unwrap();
+    no_h_tx.process_logging().unwrap();
+    let not_selected = no_h_tx.finalized_audit_messages().unwrap();
+    assert!(!not_selected.selected);
+    assert!(not_selected.messages.is_none());
+    assert!(not_selected.contexts.is_none());
+
+    let empty = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\nSecAuditLogParts H\n")
+        .unwrap();
+    let mut empty_tx = empty.transaction(Request::new("GET"));
+    empty_tx.process_request_headers().unwrap();
+    empty_tx.process_logging().unwrap();
+    let selected_empty = empty_tx.finalized_audit_messages().unwrap();
+    assert!(selected_empty.selected);
+    assert_eq!(selected_empty.messages.unwrap(), &[]);
+    assert_eq!(selected_empty.contexts.unwrap(), &[]);
 }
 
 #[test]
