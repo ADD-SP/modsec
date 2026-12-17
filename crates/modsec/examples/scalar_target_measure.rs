@@ -7,7 +7,14 @@ fn main() -> Result<(), Box<dyn Error>> {
         ("rules.conf", "cases.tsv"),
         ("multimatch.conf", "multimatch-cases.tsv"),
     ] {
-        let rules = Engine.load(&fs::read_to_string(format!("{root}/{rule_file}"))?)?;
+        let rules_source = fs::read_to_string(format!("{root}/{rule_file}"))?;
+        let rules = match Engine.load(&rules_source) {
+            Ok(rules) => rules,
+            Err(error) => {
+                println!("LOAD\t{rule_file}\trejected\t{:?}\t{error}", error.kind());
+                continue;
+            }
+        };
         println!("LOAD\t{rule_file}\taccepted");
         for line in fs::read_to_string(format!("{root}/{cases_file}"))?.lines() {
             let (case, uri) = line.split_once('\t').ok_or("invalid case row")?;

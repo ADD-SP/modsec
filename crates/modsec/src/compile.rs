@@ -3484,6 +3484,12 @@ pub(super) fn compile(
             if rule.message.as_deref() != Some(message.as_str()) {
                 continue;
             }
+            if matches!(rule.condition, RuleCondition::TxValue { .. }) && rule.multi_match {
+                return Err(LoadError::unsupported(
+                    line,
+                    "multiMatch with scalar TX target updates is unsupported",
+                ));
+            }
             match &mut rule.condition {
                 RuleCondition::RequestVariables {
                     selectors,

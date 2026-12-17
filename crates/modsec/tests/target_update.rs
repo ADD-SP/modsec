@@ -188,8 +188,8 @@ fn message_update_on_scalar_tx_adds_named_arguments_without_replacing_original()
             .unwrap()
             .contains("ARGS_GET:added=pear")
     );
-    assert_eq!(added_only[0].3, vec!["fruit-tag"]);
-    assert_eq!(added_only[0].4.as_deref(), Some("fruit-v1"));
+    assert_eq!(added_only[0].3, vec!["orchard-target"]);
+    assert_eq!(added_only[0].4.as_deref(), Some("orchard-v1"));
     assert_eq!(added_only[0].5.as_deref(), Some("7"));
     assert_eq!(
         added_only[0].2.as_deref(),
@@ -217,6 +217,13 @@ fn message_update_on_scalar_tx_adds_named_arguments_without_replacing_original()
         1,
         "the original scalar remains a candidate without the added label"
     );
+    let count_control = run(b"/?seed=plum&added=plum&added=plum");
+    assert_eq!(count_control.len(), 1);
+    assert_eq!(
+        count_control[0].0, 31989,
+        "an unrelated count selector stays independent"
+    );
+    assert_eq!(count_control[0].1.as_deref(), Some("count-control"));
     let no_match_rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecRule ARGS_GET:seed \"@rx .+\" \"id:31985,phase:1,pass,nolog,setvar:TX.fruit=%{MATCHED_VAR}\"\n",
@@ -240,36 +247,13 @@ fn message_update_on_scalar_tx_adds_named_arguments_without_replacing_original()
 }
 
 #[test]
-fn message_update_on_scalar_tx_replays_multimatch_on_the_added_argument() {
-    let rules = Engine
+fn message_update_on_scalar_tx_rejects_unmatched_multimatch_cardinality() {
+    let error = Engine
         .load(include_str!(
             "../../../verification/gaps/T2224-scalar-target-update/multimatch.conf"
         ))
-        .unwrap();
-    for (uri, expected) in [
-        (b"/?seed=QuInCe&added=plum".as_slice(), "TX:fruit"),
-        (b"/?seed=pear&added=QuInCe", "ARGS_GET:added"),
-        (b"/?seed=QuInCe&added=QuInCe", "ARGS_GET:added"),
-    ] {
-        let mut transaction = rules.transaction(Request::with_uri(b"GET", uri));
-        assert_eq!(
-            transaction.process_request_headers().unwrap(),
-            Outcome::Continue
-        );
-        let messages = transaction.messages();
-        assert_eq!(messages.len(), 1);
-        assert_eq!(messages[0].rule_id, 31988);
-        assert!(
-            messages[0]
-                .logdata
-                .as_deref()
-                .unwrap()
-                .starts_with(expected)
-        );
-    }
-    let mut neither = rules.transaction(Request::with_uri(b"GET", b"/?seed=plum&added=plum"));
-    neither.process_request_headers().unwrap();
-    assert!(neither.messages().is_empty());
+        .expect_err("measured native multiMatch creates an unsupported message multiplicity");
+    assert_eq!(error.kind(), modsec::LoadErrorKind::Unsupported);
 }
 
 #[test]
