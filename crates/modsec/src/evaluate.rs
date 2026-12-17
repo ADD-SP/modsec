@@ -595,6 +595,14 @@ pub(super) fn request_headers(
                     && selectors.len() == 1 && selectors[0].split_once(':').is_some_and(|(family, key)|
                     family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                     && !key.starts_with('/') && !key.ends_with('/')));
+        // Scalar URI successes have the same early starter commit boundary as
+        // named-query rounds. Keep this separate from collection traversal order.
+        let early_uri_rounds = is_chain
+            && matches!(conditions(&rule.condition).next(),
+                Some((RuleCondition::RequestVariables { selectors, operator, negated: false, .. }, _, Some(true), Some(_)))
+                if !matches!(operator, MethodOperator::Regex { negated: true, .. })
+                    && selectors.len() == 1
+                    && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
         let mut members = conditions(&rule.condition).enumerate();
         let mut starter_committed = false;
         loop {
@@ -1462,11 +1470,13 @@ pub(super) fn request_headers(
                                 // The native named-query lookup traverses the selected
                                 // physical occurrences in reverse order. Keep this local
                                 // to one ordinary named ARGS_GET selector in non-chain
-                                // multiMatch rules; transformation rounds still run
+                                // multiMatch rules and the starter of an ordinary
+                                // named-query chain; transformation rounds still run
                                 // forward within each occurrence. In particular, don't
                                 // collapse equal-valued physical occurrences.
                                 let values = if multi_match
-                                    && !chain_member
+                                    && (!chain_member
+                                        || (early_query_rounds && member_position == 0))
                                     && selectors.len() == 1
                                     && selector.split_once(':').is_some_and(|(family, key)| {
                                         family.eq_ignore_ascii_case("ARGS_GET")
@@ -1913,7 +1923,11 @@ pub(super) fn request_headers(
                                                 ));
                                             }
                                             let retain_round = !multi_match
-                                                || !selector.eq_ignore_ascii_case("ARGS_GET")
+                                                || !(early_uri_rounds
+                                                    && member_position == 0
+                                                    && selector
+                                                        .eq_ignore_ascii_case("REQUEST_URI"))
+                                                    && !selector.eq_ignore_ascii_case("ARGS_GET")
                                                     && !selector.split_once(':').is_some_and(
                                                         |(family, key)| {
                                                             family.eq_ignore_ascii_case("ARGS_GET")
@@ -2862,7 +2876,7 @@ pub(super) fn request_headers(
                 if leaf_matched.is_some() {
                     matched = leaf_matched.clone();
                 }
-                if early_query_rounds && member_position == 0 {
+                if (early_query_rounds || early_uri_rounds) && member_position == 0 {
                     // Suspend only scheduling: resume the same predicate iterator after
                     // committing the already collected starter success contexts.
                     let mut starter = rule.clone();
@@ -3334,7 +3348,9 @@ pub(super) fn request_headers(
                             family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                         })
                 })));
-            let execute_count_rounds = execute_count_rounds && !is_chain;
+            let execute_count_rounds = (execute_count_rounds
+                || (early_uri_rounds && starter_commit.is_some()))
+                && !is_chain;
             let count_rounds: Vec<_> = if execute_count_rounds {
                 matched_values.iter().cloned().map(Some).collect()
             } else {
@@ -3617,15 +3633,16 @@ pub(super) fn request_headers(
                 // Publish them at the action-scheduling boundary, before any action
                 // can expand a TX macro.
                 if execute_count_rounds
-                    && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
-                    if selectors.iter().all(|selector| {
-                        selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                            ||
-                        selector.eq_ignore_ascii_case("ARGS_GET")
-                            || selector.split_once(':').is_some_and(|(family, key)| {
-                                family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
-                            })
-                    }))
+                    && (early_uri_rounds && starter_commit.is_some()
+                        || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.iter().all(|selector| {
+                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                                ||
+                            selector.eq_ignore_ascii_case("ARGS_GET")
+                                || selector.split_once(':').is_some_and(|(family, key)| {
+                                    family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                                })
+                        })))
                     && let Some((round_captures, round_subject)) =
                         query_round_captures.get(round_index)
                 {
@@ -4904,6 +4921,17 @@ pub(super) fn request_headers(
                                     // Native retained logdata and TX replay follow
                                     // the same patterned response-header order.
                                     native_ordered_values.last().or(matched.as_ref())
+                                } else if !rule.chain
+                                    && matches!(
+                                        &rule.condition,
+                                        RuleCondition::TxSelected { regex: None, .. }
+                                    )
+                                {
+                                    // Whole-TX actions replay each successful candidate,
+                                    // but the single retained log record observes the
+                                    // final candidate. Do not change the scalar match or
+                                    // the action replay list to select this metadata.
+                                    tx_regex_matches.last().or(matched.as_ref())
                                 } else {
                                     retained_metadata_match.as_ref().or(matched.as_ref())
                                 };

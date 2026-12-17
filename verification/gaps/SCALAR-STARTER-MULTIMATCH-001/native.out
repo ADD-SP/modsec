@@ -1,0 +1,31 @@
+/basket?fruit=Damson&gate=ripe result=1
+later=1,1,1,1 intervention=0
+249801|fruit|1:garden>/basket:0
+249801|fruit|2:garden>/basket>/basket:0
+249802|readback|2:garden>/basket>/basket:1:/basket:/basket
+/basket?fruit=Damson&gate=green result=1
+later=1,1,1,1 intervention=0
+249801|fruit|1:garden>/basket:0
+249801|fruit|2:garden>/basket>/basket:0
+249802|readback|2:garden>/basket>/basket:0:/basket:/basket
+/basket?fruit=damson&gate=ripe result=1
+later=1,1,1,1 intervention=0
+249801|fruit|1:garden>/basket:0
+249802|readback|1:garden>/basket:1:/basket:/basket
+/basket?fruit=DAMSON result=1
+later=1,1,1,1 intervention=0
+249801|fruit|1:garden>/basket:0
+249801|fruit|2:garden>/basket>/basket:0
+249802|readback|2:garden>/basket>/basket:0:/basket:/basket
+/BASKET?fruit=Damson&gate=ripe result=1
+later=1,1,1,1 intervention=0
+249801|fruit|1:garden>/basket:0
+249802|readback|1:garden>/basket:1:/basket:/basket
+/plum?gate=ripe result=1
+later=1,1,1,1 intervention=0
+249802|readback|0:garden:0::
+/basket?fruit=Damson&gate=ripe result=1
+later=1,1,1,1 intervention=0
+249801|fruit|1:garden>/basket:0
+249801|fruit|2:garden>/basket>/basket:0
+249802|readback|2:garden>/basket>/basket:1:/basket:/basket
