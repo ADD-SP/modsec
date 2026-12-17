@@ -71,6 +71,14 @@ peg::parser! {
         rule logdata_item() -> (usize, usize) = ws() start:position!() ['l' | 'L'] ['o' | 'O'] ['g' | 'G'] ['d' | 'D'] ['a' | 'A'] ['t' | 'T'] ['a' | 'A'] ":" (quoted() / logdata_bare()) end:position!() ws() { (start,end) }
         rule ordinary_item() -> (usize, usize) = message_item() / logdata_item() / (ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) })
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()
+        // At physical EOF the released scanner treats the outer quote after
+        // setrsc: as an opening predicate quote. Only the following physical
+        // line ending supplies the resource label; this is not an empty key.
+        pub rule terminal_resource_prefix() -> usize =
+            (item() ",")* ws() start:position!()
+            ['s' | 'S'] ['e' | 'E'] ['t' | 'T'] ['r' | 'R'] ['s' | 'S'] ['c' | 'C'] ":" ![_]
+            { start }
+
         pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
 
         // Released scanner FREE_TEXT_QUOTE excludes apostrophes, not commas
@@ -130,6 +138,19 @@ peg::parser! {
             ![_]
             { (label_start, label_start + label.len(), prefix.len()) }
     }
+}
+
+/// Lower only the released terminal predicate-quote spelling, preserving bytes.
+pub(crate) fn recover_terminal_resource(source: &str, ending: &str) -> Option<String> {
+    if ending.is_empty()
+        || !ending
+            .bytes()
+            .all(|byte| matches!(byte, b' ' | b'\t' | b'\r' | b'\n'))
+    {
+        return None;
+    }
+    actions::terminal_resource_prefix(source).ok()?;
+    Some(format!("{source}'{ending}'"))
 }
 
 pub(crate) fn incomplete_action(source: &str) -> Option<&str> {

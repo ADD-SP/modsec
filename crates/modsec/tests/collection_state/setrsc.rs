@@ -19,7 +19,7 @@ fn setrsc_binds_literal_key_for_later_rules_not_earlier_rules() {
 
 #[test]
 fn setrsc_keeps_argumentless_and_quoted_empty_distinct() {
-    for (id, action) in [(98105, "setrsc"), (98111, "setrsc:''"), (98119, "setrsc:")] {
+    for (id, action) in [(98105, "setrsc"), (98111, "setrsc:''")] {
         let error = Engine
             .load(&format!(
                 "SecRuleEngine On\nSecAction \"id:{id},phase:1,pass,{action}\"\n"
@@ -63,4 +63,63 @@ fn absent_tx_macro_in_setrsc_selects_empty_resource_key_and_continues() {
     assert_eq!(tx.tx_get("readback").unwrap(), Some(b"yes".as_slice()));
     assert_eq!(tx.tx_get("empty").unwrap(), Some(b"yes".as_slice()));
     assert_eq!(tx.tx_get("named").unwrap(), Some(b"yes".as_slice()));
+}
+
+#[test]
+fn terminal_unquoted_setrsc_preserves_physical_label_and_later_readback() {
+    for form in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
+        for ending in ["\n", "\r\n", " \t\n", " \t", "\n\n"] {
+            let source = format!(
+                "SecRuleEngine On\n\
+                 SecAction \"id:98210,phase:1,pass,setrsc:GardenTray,setvar:RESOURCE.petal=iris\"\n\
+                 SecAction \"id:98211,phase:2,pass,setvar:RESOURCE.petal=rose\"\n\
+                 SecRule RESOURCE:petal \"@streq rose\" \"id:98212,phase:2,pass,log,msg:'garden',logdata:'%{{MATCHED_VAR_NAME}}|%{{MATCHED_VAR}}'\"\n\
+                 {form} \"id:98213,phase:1,pass,log,setrsc:\"{ending}"
+            );
+            let rules = Engine.load(&source).unwrap();
+            for method in ["GET", "POST", "GET"] {
+                let mut tx = rules.transaction(Request::new(method));
+                assert_eq!(
+                    tx.process_request_headers().unwrap(),
+                    modsec::Outcome::Continue
+                );
+                let key = if form == "SecAction" || method == "POST" {
+                    ending
+                } else {
+                    "GardenTray"
+                };
+                assert_eq!(tx.resource_collection_key(), Some(key));
+                assert_eq!(
+                    tx.process_request_body().unwrap(),
+                    modsec::Outcome::Continue
+                );
+                let index = tx
+                    .messages()
+                    .iter()
+                    .position(|message| message.rule_id == 98212)
+                    .unwrap();
+                assert_eq!(
+                    tx.message_logdata_bytes(index),
+                    Some(format!("RESOURCE:{key}::::petal|rose").as_bytes())
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn unquoted_setrsc_requires_terminal_physical_predicate_bytes() {
+    for form in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
+        for suffix in [
+            "\"",
+            ",log\"\n",
+            ", log\"\n",
+            "\"\nSecAction \"id:98222,phase:1,pass\"\n",
+            "\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:98222,phase:1,pass\"\n",
+        ] {
+            let source =
+                format!("SecRuleEngine On\n{form} \"id:98221,phase:1,pass,setrsc:{suffix}");
+            assert!(Engine.load(&source).is_err(), "accepted {source:?}");
+        }
+    }
 }
