@@ -441,6 +441,7 @@ impl TransactionState {
     }
 
     /// Expand retained rule messages with the transaction's selected GLOBAL collection.
+    #[allow(clippy::too_many_arguments)]
     pub(crate) fn expand_message_with_global(
         &self,
         input: &[u8],
@@ -773,6 +774,7 @@ impl TransactionState {
         )
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn expand_bytes_with_context_inner(
         &self,
         input: &[u8],
@@ -958,14 +960,25 @@ impl TransactionState {
             }
             if let Some(member) = reference
                 .get(..9)
-                .filter(|prefix| prefix.eq_ignore_ascii_case("RESOURCE:") || prefix.eq_ignore_ascii_case("RESOURCE."))
+                .filter(|prefix| {
+                    prefix.eq_ignore_ascii_case("RESOURCE:")
+                        || prefix.eq_ignore_ascii_case("RESOURCE.")
+                })
                 .map(|_| &reference[9..])
             {
-                if member.is_empty() || !member.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_') {
+                if member.is_empty()
+                    || !member
+                        .bytes()
+                        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                {
                     return Err(StateError::InvalidMacro(reference.to_owned()));
                 }
-                let (resources, key) = resource.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
-                if let Some(value) = resources.get_resource(key, &member.to_ascii_lowercase()).map_err(StateError::from)? {
+                let (resources, key) =
+                    resource.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                if let Some(value) = resources
+                    .get_resource(key, &member.to_ascii_lowercase())
+                    .map_err(StateError::from)?
+                {
                     output.extend_from_slice(&value);
                 }
                 remaining = &after[end + 1..];
