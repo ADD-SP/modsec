@@ -926,22 +926,7 @@ fn combined_arguments_view<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
 }
 
 pub(crate) fn collection_indices(names: &[&[u8]]) -> Option<Vec<usize>> {
-    // Flatten names into a call-owned byte buffer and checked boundaries. The
-    // generated CXX bridge borrows both slices only during this synchronous
-    // call and returns an owned index vector; no native pointer is retained.
-    let total = names
-        .iter()
-        .try_fold(0usize, |total, name| total.checked_add(name.len()))?;
-    let mut bytes = Vec::with_capacity(total);
-    let mut offsets = Vec::with_capacity(names.len() + 1);
-    offsets.push(0);
-    for name in names {
-        bytes.extend_from_slice(name);
-        offsets.push(bytes.len());
-    }
-    let initialized_indices = vec![0; names.len()];
-    let result = crate::header_bridge::ffi::header_indices(&bytes, &offsets, initialized_indices);
-    crate::header_bridge::decode_order(result, names.len())
+    crate::collection_order::indices(names)
 }
 
 fn header_indices(headers: &[Header<'_>]) -> Option<Vec<usize>> {

@@ -1,0 +1,112 @@
+//! Safe, byte-oriented model for the project's selected GNU collection-order policy.
+//!
+//! This is an independently written Rust policy model; it is not a C++ ABI
+//! guarantee. The reference policy is GNU libstdc++ 14.2, 64-bit observations.
+//! Names are ASCII-folded and indexed without moving the caller's occurrences.
+use std::collections::BTreeMap;
+
+const BUCKETS: &[u64] = &[
+    11,23,47,97,199,409,823,1741,3739,7517,15173,30727,62233,126271,256279,
+    520241,1056323,2144977,4355707,8844859,17961079,36473443,74066549,
+    150406843,305431229,620239453,1259520799,2557710269,6442450933,
+    17179869143,34359738337,68719476731,206158430123,412316860387,
+    1099511627689,2199023255531,4398046511093,13194139533241,
+    26388279066581,52776558133177,105553116266399,211106232532861,
+    562949953421231,1125899906842597,4503599627370449,18014398509481951,
+    36028797018963913,72057594037927931,288230376151711717,
+    1152921504606846883,
+];
+
+#[derive(Clone, Copy, Default)]
+struct Link { prev: Option<usize>, next: Option<usize> }
+
+fn folded(key: &[u8]) -> Vec<u8> {
+    key.iter().map(|b| if b.is_ascii_uppercase() { b + 32 } else { *b }).collect()
+}
+
+/// Return a permutation of physical occurrences in the selected dictionary order.
+/// Empty input is valid and remains distinct from an unavailable projection.
+pub(crate) fn indices(names: &[&[u8]]) -> Option<Vec<usize>> {
+    let n = names.len();
+    let mut links = vec![Link::default(); n];
+    let mut hashes = Vec::with_capacity(n);
+    let mut keys = Vec::with_capacity(n);
+    let mut bucket_first: BTreeMap<usize, usize> = BTreeMap::new();
+    let mut equal_first: BTreeMap<Vec<u8>, usize> = BTreeMap::new();
+    let (mut head, mut tail): (Option<usize>, Option<usize>) = (None, None);
+    let mut bucket_count = 11usize;
+    let mut growth = 0usize;
+
+    for (i, name) in names.iter().enumerate() {
+        let key = folded(name);
+        let hash = name.iter().fold(0usize, |sum, b| sum.wrapping_add(if b.is_ascii_uppercase() { (b + 32) as usize } else { *b as usize }));
+        keys.push(key.clone()); hashes.push(hash);
+        if i >= bucket_count {
+            growth += 1;
+            bucket_count = usize::try_from(*BUCKETS.get(growth).unwrap_or(&u64::MAX)).ok()?;
+            let old: Vec<usize> = walk(head, &links, i)?;
+            head = None; tail = None; bucket_first.clear();
+            let mut old_prev: Option<usize> = None;
+            for &at in &old {
+                let b = hashes[at] % bucket_count;
+                if let Some(prev) = old_prev.filter(|p| hashes[*p] % bucket_count == b) {
+                    let next = links[prev].next;
+                    links[at] = Link { prev: Some(prev), next };
+                    links[prev].next = Some(at);
+                    if let Some(next) = next { links[next].prev = Some(at); } else { tail = Some(at); }
+                } else {
+                    let before = bucket_first.get(&b).copied().or(head);
+                    insert_before(at, before, &mut head, &mut tail, &mut links);
+                    bucket_first.insert(b, at);
+                }
+                old_prev = Some(at);
+            }
+        }
+        let b = hash % bucket_count;
+        let before = equal_first.get(&key).copied().or_else(|| bucket_first.get(&b).copied()).or(head);
+        insert_before(i, before, &mut head, &mut tail, &mut links);
+        equal_first.insert(key, i);
+        bucket_first.entry(b).or_insert(i);
+    }
+    let mut order = walk(head, &links, n)?;
+    order.reverse();
+    Some(order)
+}
+
+fn insert_before(i: usize, before: Option<usize>, head: &mut Option<usize>, tail: &mut Option<usize>, links: &mut [Link]) {
+    if let Some(next) = before {
+        let prev = links[next].prev;
+        links[i] = Link { prev, next: Some(next) };
+        links[next].prev = Some(i);
+        if let Some(prev) = prev { links[prev].next = Some(i); } else { *head = Some(i); }
+    } else {
+        links[i].prev = *tail;
+        if let Some(prev) = *tail { links[prev].next = Some(i); } else { *head = Some(i); }
+        *tail = Some(i);
+    }
+}
+
+fn walk(head: Option<usize>, links: &[Link], count: usize) -> Option<Vec<usize>> {
+    let mut output = Vec::with_capacity(count);
+    let mut next = head;
+    while let Some(i) = next {
+        if output.len() >= count { return None; }
+        output.push(i);
+        next = links.get(i)?.next;
+    }
+    (output.len() == count).then_some(output)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn permutation_and_byte_case_are_preserved() {
+        let input: [&[u8]; 5] = [b"Fruit", b"pear", b"fruit", b"Pear", b"\xff\0"];
+        let out = indices(&input).expect("bounded test input");
+        let mut sorted = out.clone(); sorted.sort_unstable();
+        assert_eq!(sorted, [0,1,2,3,4]);
+        assert_eq!(indices(&[]), Some(vec![]));
+        assert_eq!(indices(&[b"".as_slice()]), Some(vec![0]));
+    }
+}

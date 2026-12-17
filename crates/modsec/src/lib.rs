@@ -235,6 +235,7 @@ pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_wit
 pub type RuleId = u64;
 
 mod variables;
+mod collection_order;
 pub use variables::{RequestVariables, Value as VariableValue, VariableResolutionError};
 
 /// Error returned when a transaction readback selector is outside its supported scope.
@@ -10380,4 +10381,3 @@ mod empty_literal_message_tests {
         }
     }
 }
-mod header_bridge;
