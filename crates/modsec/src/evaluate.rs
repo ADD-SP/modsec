@@ -2680,7 +2680,13 @@ pub(super) fn request_headers(
                     && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
                     && selectors.iter().any(|selector| selector.split_once(':').is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()))
         )
-        .then(|| matched_values.last().cloned())
+        .then(|| {
+            matched_values
+                .iter()
+                .find(|(_, name)| name.eq_ignore_ascii_case(b"REQUEST_METHOD"))
+                .cloned()
+                .or_else(|| matched_values.last().cloned())
+        })
         .flatten();
         for (round_index, count_round) in count_rounds.into_iter().enumerate() {
             let mut matched = count_round.clone().or_else(|| matched.clone());
@@ -2750,7 +2756,8 @@ pub(super) fn request_headers(
                                 )?;
                                 let expanded = state.expand_message_with_global(
                                     &with_duration,
-                                    retained_metadata_match.as_ref().or(matched.as_ref())
+                                    matched
+                                        .as_ref()
                                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                     Some(request.method()),
                                     request,
@@ -2797,7 +2804,8 @@ pub(super) fn request_headers(
                             state
                                 .expand_logdata_for_rule(
                                     &with_duration,
-                                    retained_metadata_match.as_ref().or(matched.as_ref())
+                                    matched
+                                        .as_ref()
                                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                     Some(request.method()),
                                     request,
@@ -3968,7 +3976,9 @@ pub(super) fn request_headers(
                         |chunk| {
                             state.expand_message_with_global(
                                 chunk,
-                                retained_metadata_match.as_ref().or(matched.as_ref())
+                                retained_metadata_match
+                                    .as_ref()
+                                    .or(matched.as_ref())
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 request,
@@ -4025,7 +4035,9 @@ pub(super) fn request_headers(
                         |chunk| {
                             state.expand_logdata_for_rule(
                                 chunk,
-                                retained_metadata_match.as_ref().or(matched.as_ref())
+                                retained_metadata_match
+                                    .as_ref()
+                                    .or(matched.as_ref())
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
                                 request,
