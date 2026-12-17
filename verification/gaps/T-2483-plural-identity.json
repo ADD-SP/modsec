@@ -1,0 +1,17 @@
+{
+  "id": "T2483-001",
+  "category": "semantic difference",
+  "status": "fixed-awaiting-independent-reverification",
+  "discovered_sha": "2fd2c2a9a1ed13f29bde14ee0e4a3e6a0136b1db",
+  "reproduced_sha": "6fb0fd28dc78ca1c6f2b098913a84cd269dc5297",
+  "source": "PR #1185 comment 7815715480",
+  "scope": "Plural MATCHED_VARS/MATCHED_VARS_NAMES chain candidate identity in later TX and log readback",
+  "expected": "MATCHED_VAR_NAME includes plural family prefix before original candidate name",
+  "actual_before": "Original candidate name without plural family prefix",
+  "root_cause": "Plural selection reused source collection identity instead of qualifying it with the selected plural collection family",
+  "fix_commit": "67c4c3e032fe7b286ac2552922638dc75c5a0e43",
+  "evidence": "T-2483-plural-identity/",
+  "regression": "message_logging::plural_selector_identity",
+  "related_excluded": "PR #1191 singular starter identity gap",
+  "limits": "Ordinary synthetic query/header pass/log fixtures only; independent review/reverification pending"
+}
