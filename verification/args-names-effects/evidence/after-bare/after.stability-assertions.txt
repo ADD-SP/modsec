@@ -1,0 +1,2 @@
+PASS: all 14 raw ordered engine records byte-identical BEFORE/AFTER; normalized records identical; all input bytes unchanged.
+NOT parity: full post-fix assertion failed at Rust bare 229202 count1 vs native3; no-transform control agrees.
