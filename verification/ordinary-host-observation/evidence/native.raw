@@ -1,0 +1,29 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=6
+transaction method=GET uri=/apple
+callback id=248601 phase=1 same_tx=1 msg="apple"
+phase=1 result=1
+callback id=248603 phase=2 same_tx=1 msg="apple"
+phase=2 result=1
+callback id=248605 phase=5 same_tx=1 msg="apple"
+phase=5 result=1
+retained id=248601 phase=1 same_tx=1 msg="apple"
+retained id=248603 phase=2 same_tx=1 msg="apple"
+retained id=248605 phase=5 same_tx=1 msg="apple"
+counts callback=3 retained=3 intervention=0 status=200
+transaction method=POST uri=/apple
+phase=1 result=1
+phase=2 result=1
+phase=5 result=1
+counts callback=0 retained=0 intervention=0 status=200
+transaction method=GET uri=/apple
+callback id=248601 phase=1 same_tx=1 msg="apple"
+phase=1 result=1
+callback id=248603 phase=2 same_tx=1 msg="apple"
+phase=2 result=1
+callback id=248605 phase=5 same_tx=1 msg="apple"
+phase=5 result=1
+retained id=248601 phase=1 same_tx=1 msg="apple"
+retained id=248603 phase=2 same_tx=1 msg="apple"
+retained id=248605 phase=5 same_tx=1 msg="apple"
+counts callback=3 retained=3 intervention=0 status=200
