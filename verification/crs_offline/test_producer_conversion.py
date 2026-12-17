@@ -236,6 +236,13 @@ class ProducerConversionTests(unittest.TestCase):
         report = paired_report(inventory, native_rows, rust_rows)
         self.assertEqual([r["actual_ids_comparison"] for r in report["rows"]],
                          ["unavailable", "unavailable"])
+        reported_native = [row["native"][0] for row in report["rows"]]
+        self.assertEqual([bytes.fromhex(row["producer_load_input_hex"]) for row in reported_native],
+                         [fixture_bytes, fixture_bytes])
+        self.assertEqual([row["producer_load_return"] for row in reported_native], ["2", "2"])
+        self.assertEqual([row["producer_load_instance"] for row in reported_native], ["0", "0"])
+        self.assertEqual([row["producer_transaction_id"] for row in reported_native],
+                         [row["producer_transaction_id"] for row in native_rows])
         self.assertEqual(report["rows"][0]["native"][0]["raw"]["actual_ordered_ids"], [73021, 73022])
         self.assertIsNone(report["rows"][0]["native"][0]["actual_ordered_ids"])
         # Changed and missing native-side inputs remain unavailable; they must

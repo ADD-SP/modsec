@@ -500,3 +500,12 @@ The initial opt-in implementation added default keys to report observations with
 ### Retained Rust message bridge KAT
 
 `python3 -m unittest test_producer_conversion` includes an isolated integration KAT that runs the built `modsec-unit-replay --stage --retain-v1` executable on internally authored fruit-only phase-1 rules and two fresh transactions. Its actual transcript passes through `convert_rust` and `paired_report`; the fixture asserts actual stored message bytes, ordered repeated tags, a present empty tag vector distinct from omitted tags, transaction-local IDs, and a no-match empty observation. It does not invent the native side: the report's paired comparison remains unavailable. This is a local producer/decoder/report regression, not suite credit or an engine compatibility claim. §6.4 affected object: verification `modsec-unit-replay` stage producer; no unsafe was added or changed.
+
+### Native retained-fruit report receipts
+
+The fixed native retained-fruit conversion path carries measured load input bytes,
+load return, load-instance label, and transaction ID into each paired-report
+observation. These are raw producer observations, not inventory identity or proof
+of profile equivalence. Without independent binding evidence, the report keeps
+actual comparisons unavailable. The integration KAT asserts preservation through
+conversion and reporting.

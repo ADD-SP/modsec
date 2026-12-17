@@ -269,6 +269,15 @@ def paired_report(inventory: dict[str, Any], native: list[Any], rust: list[Any],
                                        "callback_observation": record.get("callback_observation"),
                                        "host_status": record.get("host_status"),
                                        "assertions": _assertions(stage.get("expectation"), record.get("actual_ordered_ids")) if status == "complete" and ready else []}
+                        # Preserve native producer receipts as first-class report
+                        # evidence. They are observations only: this reporter does
+                        # not infer inventory/profile identity from these values.
+                        for field in ("producer_load_input_hex", "producer_load_return",
+                                      "producer_load_instance", "producer_transaction_id"):
+                            if field in record:
+                                observation[field] = record[field]
+                        if record.get("producer") == "native" and "transaction_association" in record:
+                            observation["transaction_association"] = record["transaction_association"]
                         # Preserve the historical report schema unless this optional
                         # observation channel was explicitly supplied.
                         if retained_present:
