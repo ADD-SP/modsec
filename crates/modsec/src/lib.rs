@@ -5487,7 +5487,71 @@ impl<'s, 'r> Transaction<'s, 'r> {
             bytes.push(b' ');
             bytes.extend_from_slice(field);
         }
-        bytes.extend_from_slice(b"\n\n---");
+        bytes.extend_from_slice(b"\n\n");
+        // Preserve selected B/F ordering from the finalized view. The public
+        // text serializer above validates that each section has the facts
+        // required by its bounded implementation before we emit any bytes.
+        let facts = self
+            .finalized_audit_record()
+            .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::A))?;
+        for section in &facts.sections {
+            let marker = match section.part {
+                AuditLogPart::B => b"B".as_slice(),
+                AuditLogPart::F => b"F".as_slice(),
+                _ => continue,
+            };
+            bytes.extend_from_slice(b"---");
+            bytes.extend_from_slice(context.boundary.as_bytes());
+            bytes.extend_from_slice(b"---");
+            bytes.extend_from_slice(marker);
+            bytes.extend_from_slice(b"--\n");
+            match section.part {
+                AuditLogPart::B => {
+                    let (Some(method), Some(uri), Some(protocol), Some(headers)) = (
+                        section.request_method,
+                        section.request_uri,
+                        section.request_protocol,
+                        section.request_headers,
+                    ) else {
+                        return Err(AuditTextError::MissingSectionFacts(AuditLogPart::B));
+                    };
+                    bytes.extend_from_slice(method);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(uri);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(protocol);
+                    bytes.push(b'\n');
+                    for header in headers {
+                        bytes.extend_from_slice(&header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(&header.value);
+                        bytes.push(b'\n');
+                    }
+                }
+                AuditLogPart::F => {
+                    let (Some(protocol), Some(status), Some(headers)) = (
+                        section.response_protocol,
+                        section.response_status,
+                        section.response_headers,
+                    ) else {
+                        return Err(AuditTextError::MissingSectionFacts(AuditLogPart::F));
+                    };
+                    bytes.extend_from_slice(protocol);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(status.to_string().as_bytes());
+                    bytes.push(b'\n');
+                    for header in headers {
+                        bytes.extend_from_slice(&header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(&header.value);
+                        bytes.push(b'\n');
+                    }
+                }
+                _ => {}
+            }
+            bytes.extend_from_slice(b"\n");
+        }
+        bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
         bytes.extend_from_slice(b"---Z--\n\n");
         Ok(Some(bytes))

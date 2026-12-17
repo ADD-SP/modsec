@@ -217,6 +217,81 @@ fn selected_unsupported_parts_and_bad_context_are_explicit() {
 }
 
 #[test]
+fn serial_emits_selected_b_and_f_sections_in_finalized_order() {
+    use modsec::Header;
+    let req = [
+        Header {
+            name: b"X-Fruit",
+            value: b"apple",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
+    ];
+    let rsp = [Header {
+        name: b"X-Fruit",
+        value: b"plum",
+    }];
+    let rules = Engine
+        .load(
+            "SecAuditEngine On\nSecAuditLogParts BF\nSecAuditLogFormat Native\nSecRuleEngine On\n",
+        )
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_protocol(b"HTTP/1.1")
+            .with_headers(&req)
+            .with_response_headers(&rsp)
+            .with_response_status(207)
+            .with_response_protocol(b"HTTP/2")
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let bytes = tx
+        .serialize_audit_serial(AuditSerialContext {
+            time_provenance: AuditTimeProvenance::Synthetic,
+            ..serial_context()
+        })
+        .unwrap()
+        .unwrap();
+    let b_marker = b"---fruitbnd---B--\n";
+    let f_marker = b"---fruitbnd---F--\n";
+    assert!(bytes.windows(b_marker.len()).any(|w| w == b_marker));
+    assert!(bytes.windows(f_marker.len()).any(|w| w == f_marker));
+    assert!(
+        bytes
+            .windows(b"GET /fruit HTTP/1.1\n".len())
+            .any(|w| w == b"GET /fruit HTTP/1.1\n")
+    );
+    assert!(
+        bytes
+            .windows(b"HTTP/2 207\nX-Fruit: plum\n".len())
+            .any(|w| w == b"HTTP/2 207\nX-Fruit: plum\n")
+    );
+    assert!(
+        bytes
+            .windows(b"X-Fruit: apple\nX-Fruit: pear\n".len())
+            .any(|w| w == b"X-Fruit: apple\nX-Fruit: pear\n")
+    );
+    let a = bytes
+        .windows(b_marker.len())
+        .position(|w| w == b_marker)
+        .unwrap();
+    let b = bytes
+        .windows(f_marker.len())
+        .position(|w| w == f_marker)
+        .unwrap();
+    assert!(a < b);
+    assert_eq!(bytes.windows(9).filter(|w| *w == b"X-Fruit: ").count(), 3);
+}
+
+#[test]
 fn does_not_serialize_request_header_intervention() {
     let rules = Engine
         .load(concat!(
