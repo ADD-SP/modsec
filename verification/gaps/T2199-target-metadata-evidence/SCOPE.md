@@ -1,0 +1,13 @@
+# T-2199 evidence index and scope
+
+This directory preserves the participating Designer's source-only paired observation archive (artifact `86b40528-42f2-4095-8b32-b7a3edc296c3`, SHA-256 `5c7bb91cc930db764fdbea95cfc910399c33b12a167310d87f08433d017a4760`). `REPORT.md` states source endpoints, the exact checked-in regression, bounded controls and limitations in English and Chinese. `fixtures/`, `native.cpp`, `client/`, and `results/` retain inputs, source clients, raw ordered stdout/stderr, normalized projections and versions. No executable or compiled binary is included.
+
+The target test's actual loop covers `SecRuleUpdateTargetById`, `ByTag`, and `ByMsg`; its rule selects `ARGS_GET:original` and updates `ARGS:added`. The reported baseline mismatch occurred only when both original and added values matched for ById, while ByTag/ByMsg already returned the added candidate. The production fix tracks the appended selector indices for all supported update declarations; it does not add selector syntax or change pattern/count/capture semantics. The Designer's 18-config/126-transaction observation is bounded author's evidence, not an independent verification. The four BEFORE differences and zero AFTER differences are precisely the declared public message/phase projections only. Native BEFORE was not rerun AFTER.
+
+The public PR #938 was read through all 124 discussion entries (pagination ended at `next_offset: null`). Public comment **#7797428614** is the cited broad independent report; its ById gap and RESOURCE/scalar observations are separate from this exact regression. This work did not attempt those unrelated cases. No claims from that report are used as reproduction or as evidence for this fix.
+
+## §6.4 impact inventory
+
+The production diff from task base `7f4af0d951bcc483472c7a8b067d15ef70ee73d9` to source checkpoint `3b4eea96a265944281ee137bdb1d561dabaddc46` is one safe Rust change in `crates/modsec/src/compile.rs`: it records the range of newly appended selector indices in existing rule-condition state before extending the selector list. It adds, changes, or indirectly reaches no `unsafe` function/block/impl, FFI boundary, or native source. The downstream consumer is existing safe Rust evaluation of target candidates and message metadata. This is an impact inventory, not a Safety-agent report. Existing unrelated FFI objects are not claimed verified by this change or this evidence.
+
+No changes were made to unrelated test expectations to pass the failing assertion. See `REPORT.md` for the Designer's explicit caveat that `/tmp` was reset across turns: exact archived bytes were restored, but continuous original physical file/inode identity is not claimed.

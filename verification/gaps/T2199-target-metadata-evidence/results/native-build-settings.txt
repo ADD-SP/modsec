@@ -1,0 +1,4 @@
+/usr/local
+/usr/local/lib
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+#define MSC_WITH_CURL 1

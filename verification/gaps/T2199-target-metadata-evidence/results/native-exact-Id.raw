@@ -1,0 +1,13 @@
+LOAD	1	
+TX	both	1	1	1	1
+MSG	32020	fruit-message	ARGS:added=apple	fruit-tag
+TX	original-only	1	1	1	1
+MSG	32020	fruit-message	ARGS_GET:original=apple	fruit-tag
+TX	added-only	1	1	1	1
+MSG	32020	fruit-message	ARGS:added=apple	fruit-tag
+TX	neither	1	1	1	0
+TX	added-absent	1	1	1	1
+MSG	32020	fruit-message	ARGS_GET:original=apple	fruit-tag
+TX	original-absent	1	1	1	1
+MSG	32020	fruit-message	ARGS:added=apple	fruit-tag
+TX	fresh-empty	1	1	1	0

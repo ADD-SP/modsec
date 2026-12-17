@@ -1,0 +1,13 @@
+LOAD	OK
+TX	both	Ok(Continue)	Ok(Continue)	1
+MSG	32020	orchard-message	ARGS_GET:basket=quince	orchard-tag
+TX	original-only	Ok(Continue)	Ok(Continue)	1
+MSG	32020	orchard-message	ARGS_GET:basket=quince	orchard-tag
+TX	added-only	Ok(Continue)	Ok(Continue)	1
+MSG	32020	orchard-message	ARGS:addon=quince	orchard-tag
+TX	neither	Ok(Continue)	Ok(Continue)	0
+TX	added-absent	Ok(Continue)	Ok(Continue)	1
+MSG	32020	orchard-message	ARGS_GET:basket=quince	orchard-tag
+TX	original-absent	Ok(Continue)	Ok(Continue)	1
+MSG	32020	orchard-message	ARGS:addon=quince	orchard-tag
+TX	fresh-empty	Ok(Continue)	Ok(Continue)	0
