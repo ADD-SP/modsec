@@ -280,6 +280,43 @@ fn interleaved_repeated_pattern_name_retains_native_selected_candidate() {
     let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&no_hit), None));
     tx.process_request_headers().unwrap();
     assert!(tx.messages().is_empty());
+
+    let restricted_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET_NAMES:/^m/ \"@rx (?i)^melon$\" \"id:236107,phase:1,pass,log,msg:'restricted',setvar:TX.hits=+1,setvar:TX.name=%{MATCHED_VAR_NAME}\"\n",
+            "SecRule TX:hits \"@eq 2\" \"id:236108,phase:1,pass,log,msg:'restricted-later',logdata:'%{TX.hits};%{TX.name}'\n",
+        ))
+        .expect("restricted selector rules load");
+    let args = [
+        Argument {
+            name: b"melon",
+            value: b"GUAVA",
+        },
+        Argument {
+            name: b"mango",
+            value: b"PLUM",
+        },
+        Argument {
+            name: b"melon",
+            value: b"PEACH",
+        },
+    ];
+    let mut tx =
+        restricted_rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(
+        messages
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [236107, 236108]
+    );
+    assert_eq!(
+        messages[1].logdata.as_deref(),
+        Some("2;ARGS_GET_NAMES:melon")
+    );
 }
 
 const NAMED_EXCLUSION_RULES: &str =
