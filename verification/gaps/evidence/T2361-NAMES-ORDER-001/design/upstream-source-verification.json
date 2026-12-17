@@ -1,0 +1,47 @@
+[
+  {
+    "path": "headers/modsecurity/anchored_set_variable.h",
+    "sha256": "b14ab082b82d78d2e0212229564f40c216286a4b95e6eb5a0ac7faecd7029e39",
+    "matches_release": true
+  },
+  {
+    "path": "headers/modsecurity/anchored_set_variable_translation_proxy.h",
+    "sha256": "51c97a5e4537e2cf1cd5e29ded4fb5260c520eba1cd73bf168ce6254a1db6327",
+    "matches_release": true
+  },
+  {
+    "path": "headers/modsecurity/transaction.h",
+    "sha256": "a025c9e233e2fd2f7fefc7bcaaaff62e938095a3f34acdce2859f98323b71691",
+    "matches_release": true
+  },
+  {
+    "path": "src/anchored_set_variable.cc",
+    "sha256": "8829fabc99f09f8374b2e624802510ddf4f3ebafda1ba6622d0fe6fdc39ae520",
+    "matches_release": true
+  },
+  {
+    "path": "src/transaction.cc",
+    "sha256": "c67ae4dd9f4473a2d8c53a3750d850fc418085c1292464ffee4a73f0f765a60b",
+    "matches_release": true
+  },
+  {
+    "path": "src/rule_with_operator.cc",
+    "sha256": "ba22f78af3075e4dd4cabcb8c24d125b8b2a7b6ec9941d3763f56a1a82b072a4",
+    "matches_release": true
+  },
+  {
+    "path": "src/rule_with_actions.cc",
+    "sha256": "11470c9a9e68fa6ae35cd5586c15138313e67429c06ca2607abf487f12aae8ca",
+    "matches_release": true
+  },
+  {
+    "path": "src/actions/log_data.cc",
+    "sha256": "45a4216c51ff01ead7592a67fe963126b4c252dac96515e172e333922b79b1e9",
+    "matches_release": true
+  },
+  {
+    "path": "src/variables/args_get_names.h",
+    "sha256": "645f064832378d3b939129629d8a1f6f8ef682c248874ee1420972ed29f0bead",
+    "matches_release": true
+  }
+]

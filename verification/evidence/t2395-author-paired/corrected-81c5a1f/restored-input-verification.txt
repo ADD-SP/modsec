@@ -1,0 +1,15 @@
+/tmp/t2395-author-pair.Jq0wJH/inputs/absent.conf: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/both.conf: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/canonical.conf: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/cases.tsv: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/empty.conf: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/empty.txt: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/neither.conf: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/off.conf: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/partial.conf: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/reqoff.conf: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/request.conf: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/request.txt: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/response.conf: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/response.txt: OK
+/tmp/t2395-author-pair.Jq0wJH/inputs/rspoff.conf: OK

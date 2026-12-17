@@ -1,0 +1,4 @@
+added-hit	/orchard?hamper=damson
+added-miss	/orchard?hamper=plum
+added-hit-again	/orchard?hamper=damson
+wrong-key	/orchard?crate=damson

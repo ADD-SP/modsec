@@ -1,0 +1,214 @@
+[
+  {
+    "assertion": "native reconstructed POST exact public witness 937303",
+    "passed": true
+  },
+  {
+    "assertion": "native reconstructed POST phase2 field 937304",
+    "passed": true
+  },
+  {
+    "assertion": "native reconstructed next GET sees medlar",
+    "passed": true
+  },
+  {
+    "assertion": "fresh GET lacks fruit predicate",
+    "passed": true
+  },
+  {
+    "assertion": "missing native POST unnamed witness",
+    "passed": true
+  },
+  {
+    "assertion": "missing native next GET unnamed witness",
+    "passed": true
+  },
+  {
+    "assertion": "missing native next GET after PUT sees damson",
+    "passed": true
+  },
+  {
+    "assertion": "computedempty native POST unnamed witness",
+    "passed": true
+  },
+  {
+    "assertion": "computedempty native next GET unnamed witness",
+    "passed": true
+  },
+  {
+    "assertion": "computedempty native next GET after PUT sees damson",
+    "passed": true
+  },
+  {
+    "assertion": "unbound native POST unnamed witness",
+    "passed": true
+  },
+  {
+    "assertion": "unbound native next GET unnamed witness",
+    "passed": true
+  },
+  {
+    "assertion": "unbound native next GET after PUT sees damson",
+    "passed": true
+  },
+  {
+    "assertion": "bound-before native POST unnamed witness",
+    "passed": true
+  },
+  {
+    "assertion": "bound-before native next GET unnamed witness",
+    "passed": true
+  },
+  {
+    "assertion": "bound-before native next GET after PUT sees damson",
+    "passed": true
+  },
+  {
+    "assertion": "bound-after native POST unnamed witness",
+    "passed": true
+  },
+  {
+    "assertion": "bound-after native next GET unnamed witness",
+    "passed": true
+  },
+  {
+    "assertion": "bound-after native next GET after PUT sees damson",
+    "passed": true
+  },
+  {
+    "assertion": "bound-computed native POST unnamed witness",
+    "passed": true
+  },
+  {
+    "assertion": "bound-computed native next GET unnamed witness",
+    "passed": true
+  },
+  {
+    "assertion": "bound-computed native next GET after PUT sees damson",
+    "passed": true
+  },
+  {
+    "assertion": "named preempty data intact on next GET",
+    "passed": true
+  },
+  {
+    "assertion": "empty switch after named write selects different record",
+    "passed": true
+  },
+  {
+    "assertion": "empty selection later retains separate salak",
+    "passed": true
+  },
+  {
+    "assertion": "returning named selection restores medlar",
+    "passed": true
+  },
+  {
+    "assertion": "named exact spelling identity",
+    "passed": true
+  },
+  {
+    "assertion": "altered exact spelling identity",
+    "passed": true
+  },
+  {
+    "assertion": "native no missing/wrong positive predicates",
+    "passed": true
+  },
+  {
+    "assertion": "native request URI/method setup witness",
+    "passed": true
+  },
+  {
+    "assertion": "native no TX state leaks into fresh GET",
+    "passed": true
+  },
+  {
+    "assertion": "rust no missing/wrong positive predicates",
+    "passed": true
+  },
+  {
+    "assertion": "rust request URI/method setup witness",
+    "passed": true
+  },
+  {
+    "assertion": "rust no TX state leaks into fresh GET",
+    "passed": true
+  },
+  {
+    "assertion": "unbound paired equality",
+    "passed": true
+  },
+  {
+    "assertion": "named paired equality",
+    "passed": true
+  },
+  {
+    "assertion": "altered paired equality",
+    "passed": true
+  },
+  {
+    "assertion": "initcol paired equality",
+    "passed": true
+  },
+  {
+    "assertion": "named-reselect paired equality",
+    "passed": true
+  },
+  {
+    "assertion": "quoted-empty paired equality",
+    "passed": true
+  },
+  {
+    "assertion": "no-argument paired equality",
+    "passed": true
+  },
+  {
+    "assertion": "public-case-reduced paired equality",
+    "passed": true
+  },
+  {
+    "assertion": "missingtx-reduced after runtime result",
+    "passed": true
+  },
+  {
+    "assertion": "missing after runtime result",
+    "passed": true
+  },
+  {
+    "assertion": "computedempty after runtime result",
+    "passed": true
+  },
+  {
+    "assertion": "bound-before after runtime result",
+    "passed": true
+  },
+  {
+    "assertion": "bound-after-only after runtime result",
+    "passed": true
+  },
+  {
+    "assertion": "empty-reselect after runtime result",
+    "passed": true
+  },
+  {
+    "assertion": "bound-after after runtime result",
+    "passed": true
+  },
+  {
+    "assertion": "bound-computed after runtime result",
+    "passed": true
+  },
+  {
+    "assertion": "quoted-empty reject both",
+    "passed": true
+  },
+  {
+    "assertion": "no-argument reject both",
+    "passed": true
+  },
+  {
+    "assertion": "unquoted-colon known mismatch recorded",
+    "passed": true
+  }
+]

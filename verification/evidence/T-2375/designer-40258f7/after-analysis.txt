@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/t2375-pairs/analyze.py", line 38, in <module>
+    assert records[c][side]['load']=='rejected',(c,side)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('absent-label-double', 'rust')

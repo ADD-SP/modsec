@@ -1224,6 +1224,51 @@ pub(super) fn request_headers(
                             )
                         };
                         if let Some(mut values) = candidate_values {
+                            if selector.split_once(':').is_some_and(|(family, key)| {
+                                family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                    && key.starts_with('/')
+                                    && key.ends_with('/')
+                            }) {
+                                let raw_names = request
+                                    .query_arguments()
+                                    .unwrap_or(&[])
+                                    .iter()
+                                    .map(|argument| argument.name)
+                                    .collect::<Vec<_>>();
+                                if let Some(order) =
+                                    crate::variables::collection_indices(&raw_names)
+                                {
+                                    let candidate_count = values.len();
+                                    let mut by_name: Vec<(
+                                        Vec<u8>,
+                                        Vec<crate::variables::Value<'_>>,
+                                    )> = Vec::new();
+                                    for value in values.drain(..) {
+                                        let name = value.bytes.as_ref().to_vec();
+                                        if let Some((_, entries)) =
+                                            by_name.iter_mut().find(|(key, _)| *key == name)
+                                        {
+                                            entries.push(value);
+                                        } else {
+                                            by_name.push((name, vec![value]));
+                                        }
+                                    }
+                                    let mut ordered = Vec::with_capacity(candidate_count);
+                                    for index in order {
+                                        if let Some(name) = raw_names.get(index)
+                                            && let Some((_, entries)) = by_name
+                                                .iter_mut()
+                                                .find(|(key, _)| key.as_slice() == *name)
+                                            && !entries.is_empty()
+                                        {
+                                            ordered.push(entries.remove(0));
+                                        }
+                                    }
+                                    if ordered.len() == candidate_count {
+                                        values = ordered;
+                                    }
+                                }
+                            }
                             if selectors
                                 .iter()
                                 .any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS"))
@@ -1655,7 +1700,16 @@ pub(super) fn request_headers(
                         original_target_contexts.reverse();
                     }
                     let ordinary_keyed_query = same_keyed_query_contexts(&leaf_matched_contexts);
-                    if ordinary_keyed_query && !chain_member && !multi_match {
+                    let ordinary_name_pattern = matches!(condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.len() == 1 && selectors[0].split_once(':').is_some_and(
+                            |(family, key)| family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                && key.starts_with('/') && key.ends_with('/')));
+                    if ordinary_keyed_query
+                        && !chain_member
+                        && !multi_match
+                        && !ordinary_name_pattern
+                    {
                         leaf_matched_contexts.reverse();
                         leaf_query_captures.reverse();
                     } else if ordinary_query_effects
@@ -1708,6 +1762,9 @@ pub(super) fn request_headers(
                     } else {
                         any
                     };
+                    if ordinary_name_pattern && !chain_member && !multi_match {
+                        query_effects.reverse();
+                    }
                     (yes, if yes { matched_context } else { None })
                 }
                 RuleCondition::TxValue {
@@ -1728,10 +1785,20 @@ pub(super) fn request_headers(
                     let original_candidate_count = candidate_values.len();
                     has_target_updates = !updated_targets.is_empty();
                     for selector in updated_targets {
-                        if let Some(values) =
-                            crate::RequestVariables::try_resolve(request, selector.as_bytes())
-                                .map_err(TransactionError::VariableResolution)?
-                        {
+                        let resolved = selector
+                            .split_once(':')
+                            .filter(|(family, _)| family.eq_ignore_ascii_case("REQUEST_HEADERS"))
+                            .map(|(_, name)| -> Result<_, TransactionError> {
+                                Ok(Some(crate::RequestVariables::request_header_projected(
+                                    request,
+                                    name.as_bytes(),
+                                )))
+                            })
+                            .unwrap_or_else(|| {
+                                crate::RequestVariables::try_resolve(request, selector.as_bytes())
+                                    .map_err(TransactionError::VariableResolution)
+                            })?;
+                        if let Some(values) = resolved {
                             candidate_values.extend(values.into_iter().map(|value| {
                                 let key = value.key.map_or_else(
                                     || selector.as_bytes().to_vec(),
@@ -4168,11 +4235,11 @@ pub(super) fn request_headers(
                             Some(request.method()),
                             Some(request),
                         )?;
+                        // ModSecurity 3.0.17 treats an absent macro expansion
+                        // as selection of the empty RESOURCE key. Literal
+                        // empty arguments are rejected during rule loading.
                         let key = String::from_utf8(expanded)
                             .map_err(|_| StateError::InvalidCollectionKey)?;
-                        if key.is_empty() {
-                            return Err(StateError::InvalidCollectionKey.into());
-                        }
                         pending_resource_key = Some(key);
                     }
                     RuleAction::Deny { status } => {

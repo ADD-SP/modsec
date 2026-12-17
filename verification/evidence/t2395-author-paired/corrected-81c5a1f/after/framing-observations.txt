@@ -1,0 +1,36 @@
+both-0 equal=False
+NATIVE b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] both-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+RUST   b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] both-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n---fruitbnd---Z--\n\n'
+both-1 equal=True
+NATIVE b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] both-1 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---Z--\n\n'
+RUST   b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] both-1 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---Z--\n\n'
+empty-0 equal=True
+NATIVE b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] empty-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---Z--\n\n'
+RUST   b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] empty-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---Z--\n\n'
+absent-0 equal=True
+NATIVE b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] absent-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---Z--\n\n'
+RUST   b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] absent-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---Z--\n\n'
+request-0 equal=False
+NATIVE b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] request-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n\n---fruitbnd---Z--\n\n'
+RUST   b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] request-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---Z--\n\n'
+response-0 equal=False
+NATIVE b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] response-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+RUST   b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] response-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---E--\nmango plum\n\n---fruitbnd---Z--\n\n'
+neither-0 equal=True
+NATIVE b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] neither-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---Z--\n\n'
+RUST   b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] neither-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---Z--\n\n'
+off-0 equal=False
+NATIVE b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] off-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+RUST   b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] off-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n---fruitbnd---Z--\n\n'
+reqoff-0 equal=False
+NATIVE b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] reqoff-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+RUST   b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] reqoff-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n---fruitbnd---Z--\n\n'
+rspoff-0 equal=False
+NATIVE b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] rspoff-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+RUST   b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] rspoff-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n---fruitbnd---Z--\n\n'
+partial-0 equal=False
+NATIVE b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] partial-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple\n\n---fruitbnd---E--\nmango\n\n\n---fruitbnd---Z--\n\n'
+RUST   b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] partial-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n---fruitbnd---Z--\n\n'
+canonical-0 equal=False
+NATIVE b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] canonical-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+RUST   b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] canonical-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n---fruitbnd---Z--\n\n'

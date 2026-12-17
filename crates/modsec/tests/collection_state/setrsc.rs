@@ -19,10 +19,14 @@ fn setrsc_binds_literal_key_for_later_rules_not_earlier_rules() {
 
 #[test]
 fn setrsc_rejects_empty_argument_as_a_typed_load_error() {
-    let error = Engine
-        .load("SecRuleEngine On\nSecAction \"id:98105,phase:1,pass,setrsc\"\n")
-        .expect_err("empty setrsc key is unsupported");
-    assert_eq!(error.kind(), LoadErrorKind::Syntax);
+    for (id, action) in [(98105, "setrsc"), (98111, "setrsc:''")] {
+        let error = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecAction \"id:{id},phase:1,pass,{action}\"\n"
+            ))
+            .expect_err("literal empty setrsc key is unsupported");
+        assert_eq!(error.kind(), LoadErrorKind::Syntax);
+    }
 }
 
 #[test]
@@ -33,4 +37,30 @@ fn setrsc_accepts_equals_as_part_of_literal_key() {
     let mut tx = rules.transaction(Request::new("GET"));
     tx.process_request_headers().unwrap();
     assert_eq!(tx.resource_collection_key(), Some("apple=pear"));
+}
+
+#[test]
+fn absent_tx_macro_in_setrsc_selects_empty_resource_key_and_continues() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98107,phase:1,pass,nolog,setrsc:orchard\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98112,phase:1,pass,nolog,setvar:RESOURCE.rind=quince\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98110,phase:1,pass,nolog,setrsc:%{TX.unsetfruit}\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98108,phase:1,pass,nolog,setvar:RESOURCE.rind=medlar\"\n",
+            "SecRule RESOURCE:rind \"@streq medlar\" \"id:98109,phase:1,pass,nolog,setvar:TX.readback=yes,setvar:TX.empty=yes\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98113,phase:1,pass,nolog,setrsc:orchard\"\n",
+            "SecRule RESOURCE:rind \"@streq quince\" \"id:98114,phase:1,pass,nolog,setvar:TX.named=yes\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98115,phase:1,pass,nolog,setrsc:%{TX.unsetfruit}\"\n",
+        ))
+        .expect("missing TX macro is a valid computed setrsc argument");
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(tx.resource_collection_key(), Some(""));
+    assert_eq!(tx.tx_get("readback").unwrap(), Some(b"yes".as_slice()));
+    assert_eq!(tx.tx_get("empty").unwrap(), Some(b"yes".as_slice()));
+    assert_eq!(tx.tx_get("named").unwrap(), Some(b"yes".as_slice()));
 }
