@@ -1002,3 +1002,30 @@ fn json_audit_is_a_z_only_transaction_bound_and_escaped() {
         modsec::AuditTextError::UnsupportedSection(modsec::AuditLogPart::B)
     );
 }
+
+#[test]
+fn json_serializer_requires_json_format_selection() {
+    use modsec::{AuditLogFormat, AuditTextContext, Engine, Request};
+
+    for (configuration, format) in [
+        ("SecAuditEngine On\nSecAuditLogParts AZ\n", AuditLogFormat::Native),
+        (
+            "SecAuditEngine On\nSecAuditLogFormat Native\nSecAuditLogParts AZ\n",
+            AuditLogFormat::Native,
+        ),
+    ] {
+        let rules = Engine.load(configuration).unwrap();
+        assert_eq!(rules.audit_log_format(), format);
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        assert_eq!(
+            tx.serialize_audit_json(AuditTextContext {
+                transaction_id: "fruit",
+                boundary: "unused",
+                timestamp: "20261217-120000",
+            }),
+            Err(modsec::AuditTextError::UnsupportedFormatSelection(format))
+        );
+    }
+}

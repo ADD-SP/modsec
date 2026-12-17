@@ -5837,6 +5837,11 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditTextContext<'_>,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        if self.ruleset.audit_log_format != AuditLogFormat::Json {
+            return Err(AuditTextError::UnsupportedFormatSelection(
+                self.ruleset.audit_log_format,
+            ));
+        }
         if self.request_headers_intervened
             || self.processing_failed
             || self.finalized_audit_record().is_none()
