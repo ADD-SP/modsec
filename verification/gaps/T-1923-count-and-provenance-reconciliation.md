@@ -1,0 +1,18 @@
+# T-1923: response-header label and count evidence reconciliation
+
+## Provenance and scope
+
+This record reconciles public evidence for PR #962; it does not close a Gap or establish historical attribution. Public initiating report: ModSecurity PR #923 comment [#7780760202](https://github.com/ADD-SP/modsecurity/pull/923#issuecomment-7780760202). Its public synthetic-fixture observations report **36/36** label snapshots and **36/36** count observations, with additional controls. These are the report's counts, not a claim that its private original fixture archive was recovered. The separate T-1923 paired archive is `verification/gaps/evidence/T1923/paired.tar.gz` (SHA-256 `07aaa7821e426e02f7325ee56f3af8334d97679112aa48a306e6cfbfca1dcfb8`); its README records the actual commands, endpoints, same physical files, outputs, limitations, and reconstructed/new fixture status.
+
+The original report is historical and its observations must not be relabelled as a measured result on this PR's parent. T-1923's paired test used integrated parent `8b9b4ec8f10e32ef3632894ed027073204df4603` (task fork `e2ffdc5000108ad951f5d5de7d3b9c5760877522`) and candidate `4796d030d07de335d6ab880f95bb4c0a9969786c`, against installed unmodified ModSecurity v3.0.17 through public interfaces. The exact files/commands and raw output are in the archive and README. This was participating characterization, not independent verification.
+
+## Findings kept distinct
+
+* **Retained logdata association:** on the paired fixture, before the product change native retained `nectarine` while Rust retained `kumquat`; both TX observations were `nectarine`. Candidate observations corrected the retained associated value for the tested ordered duplicate and reversed-order control. The reconstructed matrix reported 46/66 to 61/66 full label-snapshot equality, correcting 15 logdata-only snapshots. This does not prove attribution for every historical 10/36 report observation: original private full fixture bytes were unavailable.
+* **Count behavior:** count controls were separately measured and unchanged by the candidate. The adjacent count discrepancy remains unresolved and is not evidence of the logdata root cause. In particular, distinguish numeric count results from count-name formatting and case-variant predicate behavior; the latter remains an unresolved predicate/count-name scope in the recorded observations. Do not infer blanket Gap closure or count compatibility from unchanged controls.
+
+Public PR #923 report #7780760202 is the source for its 36/36 label and 36/36 count statements; the paired T-1923 archive is the source for its bounded 66-snapshot reconstruction and control results. The sources answer different questions and must not be conflated. Preserve dates, endpoints, and the distinction between reported fixtures and reconstructed fixtures when extending this record.
+
+## Current PR status
+
+The published PR head `11168badae725bfb911ebd89e5ac1bbefddebf0b` contains a bilingual Git-backed reconciliation. Its net production effect relative to integrated parent `8b9b4ec8f10e32ef3632894ed027073204df4603` is the scoped evaluator/logdata selection change in `crates/modsec/src/evaluate.rs`; the current branch also inherits the typed CXX bridge from #1017. It is not a raw ABI rewrite. The count observations do not show a production change to count semantics. Existing incremental reviews #6384905572 and #6384899344 apply to the prior head, not this documentation update. Dedicated current-head §6.4 evidence and all other applicable gates remain required; this record is not a waiver or merge request.
