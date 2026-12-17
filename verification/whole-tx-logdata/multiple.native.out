@@ -1,0 +1,9 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/whole-tx-logdata/multiple.conf bytes=418 load=3 error=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=249602 message="two fruits" data="TX:fig|apricot"
+id=249603 message="echo fruit" data="TX:echo|apricot"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=249602 message="two fruits" data="TX:fig|apricot"
+id=249603 message="echo fruit" data="TX:echo|apricot"

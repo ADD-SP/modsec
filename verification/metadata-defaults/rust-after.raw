@@ -1,0 +1,408 @@
+actions=id:248701 later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701 later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701 later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701 later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701 later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701 later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701 later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701 later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,msg:'apple' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,msg:'apple' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,msg:'apple' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,tag:'pear' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,tag:'pear' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,tag:'pear' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: ["pear"], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,rev:'plum' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,rev:'plum' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,rev:'plum' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: Some("plum"), severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,severity:NOTICE later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,severity:NOTICE later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,severity:NOTICE later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: Some(Notice), accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,ver:'mango' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,ver:'mango' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,ver:'mango' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: Some("mango"), revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,logdata:'peach' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,logdata:'peach' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,logdata:'peach' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: None })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: Some("peach"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,maturity:1,accuracy:2 later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,maturity:1,accuracy:2 later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,maturity:1,accuracy:2 later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, effective_severity: None, severity_origin: Absent, accuracy: None, maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: None, logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(1), audit_logging: None }]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=false default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=true default=
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+actions=id:248701,msg:'apple',tag:'pear',rev:'plum',ver:'mango',logdata:'peach',severity:NOTICE,maturity:'1',accuracy:'2' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=accepted label=Rule(RuleLabel { phase: 1, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), effective_severity: Some(Notice), severity_origin: Explicit, accuracy: Some(2), maturity: Some(1) })
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+method=POST outcome=Continue messages=[]
+method=GET outcome=Continue messages=[RuleMessage { rule_id: 248701, message: Some("apple"), logdata: Some("peach"), tags: ["pear"], version: Some("mango"), revision: Some("plum"), severity: Some(Notice), accuracy: Some(2), maturity: Some(1), audit_logging: None }]
+actions=id:248701,fruit:apple later=false default=
+load=rejected line 3: unsupported action `fruit`
+actions=id:248701,fruit:apple later=true default=
+load=rejected line 3: unsupported action `fruit`
+actions=id:248701,fruit:apple later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=rejected line 4: unsupported action `fruit`
+actions=id:248701,fruit:apple later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=rejected line 3: unsupported action `fruit`
+actions=id:248701,fruit:apple later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=rejected line 4: unsupported action `fruit`
+actions=id:248701,fruit:apple later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=rejected line 3: unsupported action `fruit`
+actions=id:248701,fruit:apple later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=rejected line 4: unsupported action `fruit`
+actions=id:248701,fruit:apple later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=rejected line 3: unsupported action `fruit`
+actions=msg:'apple' later=false default=
+load=rejected line 3: missing id
+actions=msg:'apple' later=true default=
+load=rejected line 3: missing id
+actions=msg:'apple' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=rejected line 4: missing id
+actions=msg:'apple' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=rejected line 3: missing id
+actions=msg:'apple' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=rejected line 4: missing id
+actions=msg:'apple' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=rejected line 3: missing id
+actions=msg:'apple' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=rejected line 4: missing id
+actions=msg:'apple' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=rejected line 3: missing id
+actions=id:0,msg:'apple' later=false default=
+load=rejected line 3: id must be nonzero
+actions=id:0,msg:'apple' later=true default=
+load=rejected line 3: id must be nonzero
+actions=id:0,msg:'apple' later=false default=SecDefaultAction \"phase:1,pass,log\"\n
+load=rejected line 4: id must be nonzero
+actions=id:0,msg:'apple' later=true default=SecDefaultAction \"phase:1,pass,log\"\n
+load=rejected line 3: id must be nonzero
+actions=id:0,msg:'apple' later=false default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=rejected line 4: id must be nonzero
+actions=id:0,msg:'apple' later=true default=SecDefaultAction \"phase:1,pass,nolog\"\n
+load=rejected line 3: id must be nonzero
+actions=id:0,msg:'apple' later=false default=SecDefaultAction \"phase:2,pass,log\"\n
+load=rejected line 4: id must be nonzero
+actions=id:0,msg:'apple' later=true default=SecDefaultAction \"phase:2,pass,log\"\n
+load=rejected line 3: id must be nonzero

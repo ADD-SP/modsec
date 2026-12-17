@@ -1,0 +1,19 @@
+collision-whole PASS stages= True {'retained': True, 'host': True, 'tags': True}
+collision DIFF stages= True {'retained': False, 'host': False, 'tags': True}
+empty PASS stages= True {'retained': True, 'host': True, 'tags': True}
+filtered-whole PASS stages= True {'retained': True, 'host': True, 'tags': True}
+filtered PASS stages= True {'retained': True, 'host': True, 'tags': True}
+fruit-metadata DIFF stages= True {'retained': False, 'host': False, 'tags': True}
+fruit-whole-metadata DIFF stages= True {'retained': False, 'host': False, 'tags': False}
+fruit-whole PASS stages= True {'retained': True, 'host': True, 'tags': True}
+fruit DIFF stages= True {'retained': False, 'host': False, 'tags': True}
+legacy-control PASS stages= True {'retained': True, 'host': True, 'tags': True}
+min-selected DIFF stages= True {'retained': False, 'host': False, 'tags': True}
+recreate-whole PASS stages= True {'retained': True, 'host': True, 'tags': True}
+recreate DIFF stages= True {'retained': False, 'host': False, 'tags': True}
+reverse-whole PASS stages= True {'retained': True, 'host': True, 'tags': True}
+reverse DIFF stages= True {'retained': False, 'host': False, 'tags': True}
+single PASS stages= True {'retained': True, 'host': True, 'tags': True}
+update-whole PASS stages= True {'retained': True, 'host': True, 'tags': True}
+update DIFF stages= True {'retained': False, 'host': False, 'tags': True}
+fixtures= 18 different= 8

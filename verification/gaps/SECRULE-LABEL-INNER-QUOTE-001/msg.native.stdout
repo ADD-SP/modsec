@@ -1,0 +1,7 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/gaps/SECRULE-LABEL-INNER-QUOTE-001/msg.conf bytes=123 load=1 error=""
+method=PATCH uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=826431 message="lychee \"note\"" data="" severity=0 accuracy=0 maturity=0
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=PATCH uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=826431 message="lychee \"note\"" data="" severity=0 accuracy=0 maturity=0

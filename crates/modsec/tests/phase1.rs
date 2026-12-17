@@ -1,5 +1,32 @@
 use modsec::{Engine, Header, Outcome, Request};
 
+#[test]
+fn section_2_1_get_post_get_ruleset_is_transaction_local() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n",
+        ))
+        .unwrap();
+
+    let mut first = rules.transaction(Request::with_uri(b"GET", b"/example"));
+    assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
+
+    let mut second = rules.transaction(Request::with_uri(b"POST", b"/example"));
+    assert_eq!(
+        second.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 403,
+            rule_id: 1001,
+        }
+    );
+
+    let mut third = rules.transaction(Request::with_uri(b"GET", b"/example"));
+    assert_eq!(third.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[path = "phase1/html_entity_tests.rs"]
+mod html_entity_tests;
 #[path = "collection_state/setrsc.rs"]
 mod setrsc_tests;
 
@@ -2505,6 +2532,19 @@ fn tx_regex_negative_and_absent_values_are_distinct_and_invalid_selector_is_reta
 }
 
 #[test]
+fn negated_pattern_selected_tx_regex_does_not_match_an_empty_selection() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9921,phase:1,pass,nolog,setvar:TX.fruit=apple\"\n",
+            "SecRule TX:/^vegetable_[0-9]+$/ \"!@rx .\" \"id:9922,phase:1,deny,status:420\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+}
+
+#[test]
 fn ctl_rule_remove_by_tag_is_ordered_transaction_local_and_preserves_ruleset() {
     let rules = Engine
         .load(
@@ -3120,3 +3160,6 @@ fn rule_id_width_boundaries_keep_full_identity_and_reject_overflow() {
             .is_err()
     );
 }
+
+#[path = "grouped_sources/form_composition_trial.rs"]
+mod form_composition_trial;

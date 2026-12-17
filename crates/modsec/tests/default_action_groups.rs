@@ -11,3 +11,12 @@ mod default_transform_phase_selection;
 mod implicit_phase_default_transform;
 #[path = "default_action_groups/late_default.rs"]
 mod late_default;
+
+#[path = "default_action_groups/implicit_transform_action.rs"]
+mod implicit_transform_action;
+
+#[path = "default_action_groups/implicit_metadata.rs"]
+mod implicit_metadata;
+
+#[path = "default_action_groups/terminal_numeric_metadata.rs"]
+mod terminal_numeric_metadata;

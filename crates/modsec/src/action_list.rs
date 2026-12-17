@@ -33,6 +33,13 @@ impl std::error::Error for ParseError {}
 
 peg::parser! {
     grammar actions() for str {
+        // Match the released native free-text escape alternatives, rather than
+        // treating every RHS equals as an action delimiter. A non-backslash
+        // prefix belongs to each escape token; macro expansion is a separate
+        // token and cannot supply that prefix. Preserve all source bytes.
+        rule equals_escape() = !"\\" [_] ("\\\\")* "\\="
+        rule assignment_macro() = "%{" (!("}" / "=") [_])* "}"
+        pub rule assignment_equals() = (assignment_macro() / equals_escape() / !("=" / "%{") [_])* ![_]
         rule ws() = quiet!{[' ' | '\t' | '\r' | '\n']*}
         // Escape pairs must be recognized before ordinary characters; otherwise
         // the latter can consume the backslash and expose an escaped delimiter.
@@ -66,6 +73,37 @@ peg::parser! {
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()
         pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
 
+        // Released scanner FREE_TEXT_QUOTE excludes apostrophes, not commas
+        // or outer double quotes. A bare numeric metadata operand can therefore
+        // own the rest of the document. Recognize the apostrophe-free terminal
+        // path separately; the loader checks the physical document suffix.
+        rule numeric_metadata_name() =
+            ['a' | 'A'] ['c' | 'C'] ['c' | 'C'] ['u' | 'U'] ['r' | 'R'] ['a' | 'A'] ['c' | 'C'] ['y' | 'Y'] /
+            ['m' | 'M'] ['a' | 'A'] ['t' | 'T'] ['u' | 'U'] ['r' | 'R'] ['i' | 'I'] ['t' | 'T'] ['y' | 'Y']
+        rule bare_numeric_start() = ws() numeric_metadata_name() ":" !['\'' | '"']
+        pub rule terminal_numeric_end() -> usize =
+            (!bare_numeric_start() item() ",")* ws() numeric_metadata_name() ":"
+            !['\'' | '"'] (!['\'' | '"' | ','] [_])+ end:position!()
+            (!"'" [_])* ![_] { end }
+
+        // The same longest-match token can cross logical lines. Its first
+        // unescaped apostrophe is not a new action opening quote: scanning
+        // resumes there in the action state and ordinary quoted text rejects.
+        // Return the operand start so the loader can inspect the physical
+        // document rather than only this logical action list.
+        pub rule bare_numeric_operand() -> usize =
+            (!bare_numeric_start() item() ",")* ws() numeric_metadata_name() ":"
+            !['\'' | '"'] start:position!() [_]* { start }
+
+        rule numeric_free_text() = (!"\\" [_] "\\" "'" / !['\\' | '\''] [_])+
+        pub rule numeric_apostrophe_boundary() = numeric_free_text() "'" [_]*
+
+        // Diagnostic-only recovery: consume complete entries, then identify
+        // the name before a value separator at the first incomplete entry.
+        // This does not admit any additional action syntax.
+        pub rule incomplete_action() -> &'input str =
+            (item() ",")* ws() name:$(name()) ":" [_]* { name.trim() }
+
         // Match the bounded, observed unterminated terminal spelling. The
         // repeated prefix is deliberately greedy, so the separator is the
         // final comma exactly as in the former split-at-last-comma recognizer.
@@ -92,6 +130,31 @@ peg::parser! {
             ![_]
             { (label_start, label_start + label.len(), prefix.len()) }
     }
+}
+
+pub(crate) fn incomplete_action(source: &str) -> Option<&str> {
+    actions::incomplete_action(source).ok()
+}
+
+/// Whether RHS equals are admitted by native ordinary setvar free-text tokens.
+pub(crate) fn assignment_equals_are_escaped(value: &str) -> bool {
+    actions::assignment_equals(value).is_ok()
+}
+
+/// End of the first bare numeric operand when its remaining action bytes
+/// belong to the native apostrophe-free terminal token, not subsequent actions.
+pub(crate) fn terminal_numeric_end(source: &str) -> Option<usize> {
+    actions::terminal_numeric_end(source).ok()
+}
+
+/// Start of the first unquoted numeric operand after complete action entries.
+pub(crate) fn bare_numeric_operand(source: &str) -> Option<usize> {
+    actions::bare_numeric_operand(source).ok()
+}
+
+/// Whether the released free-text token stops at an apostrophe before EOF.
+pub(crate) fn numeric_apostrophe_boundary(source: &str) -> bool {
+    actions::numeric_apostrophe_boundary(source).is_ok()
 }
 
 /// Parse ordered, repeated actions. Commas delimit actions, including in setvar.
@@ -364,5 +427,68 @@ msg:'piña";
                 "{other:?}"
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod terminal_numeric_tests {
+    use super::terminal_numeric_end;
+
+    #[test]
+    fn terminal_numeric_path_retains_prefix_but_not_suffix_entries() {
+        for source in [
+            "id:3,accuracy:4,nolog",
+            "id:3,msg:'apple',mAtUrItY:6,accuracy:4",
+            "id:3,accuracy:'4',maturity:6,nolog",
+        ] {
+            let end = terminal_numeric_end(source).unwrap();
+            assert!(!source[..end].ends_with("nolog"));
+            assert!(source[end..].starts_with(','));
+        }
+    }
+
+    #[test]
+    fn quoted_and_apostrophe_boundaries_do_not_take_terminal_path() {
+        for source in [
+            "id:3,accuracy:'4',nolog",
+            "id:3,maturity:'6'",
+            "id:3,accuracy:4,maturity:'6'",
+            "id:3,msg:'accuracy:4',nolog",
+        ] {
+            assert_eq!(terminal_numeric_end(source), None, "{source}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod numeric_boundary_tests {
+    use super::{bare_numeric_operand, numeric_apostrophe_boundary};
+
+    #[test]
+    fn generated_prefix_selects_first_bare_operand_not_quoted_labels() {
+        for source in [
+            "id:2,accuracy:7",
+            "id:2,msg:'apple',maturity:3",
+            "id:2,accuracy:'7',maturity:3",
+        ] {
+            let start = bare_numeric_operand(source).unwrap();
+            assert!(matches!(&source[start..], "7" | "3"));
+        }
+        for source in [
+            "id:2,accuracy:'7'",
+            "id:2,msg:'accuracy:7'",
+            "id:2,maturity:'3',accuracy:'7'",
+        ] {
+            assert_eq!(bare_numeric_operand(source), None);
+        }
+    }
+
+    #[test]
+    fn numeric_boundary_is_the_physical_apostrophe_not_double_quote_or_comma() {
+        assert!(numeric_apostrophe_boundary(
+            "7\"\nSecRule REQUEST_METHOD \"@streq HEAD\" \"id:3,msg:'peach'\"\n"
+        ));
+        assert!(numeric_apostrophe_boundary("3,msg:'green pear'"));
+        assert!(!numeric_apostrophe_boundary("7,nolog\"\n"));
     }
 }

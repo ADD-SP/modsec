@@ -1,0 +1,21 @@
+{
+  "category": "semantic difference",
+  "discovered_sha": "89105382f5db0b13dce2ce136301d980001b1e5e",
+  "reproduced_baseline_sha": "f23f5629d24da2a282ec54f8665e2473288406a8",
+  "task": "T-2525",
+  "evidence": "../numeric-following-message/REPORT.md; raw observations archived with PR validation receipt",
+  "reproduce": "bash verification/numeric-following-message/reproduce.sh /tmp/t2525; python3 verification/numeric-following-message/summarize.py /tmp/t2525",
+  "independent_retest": "pending",
+  "id": "T2525-001",
+  "status": "ordinary conditional numeric apostrophe-boundary admission repaired; independent integrated verification pending",
+  "minimal": "SecRuleEngine On\nSecAuditEngine Off\nSecRule REQUEST_METHOD \"@streq HEAD\" \"id:252101,accuracy:7\"\nSecRule REQUEST_METHOD \"@streq HEAD\" \"id:252102,msg:'peach'\"\n",
+  "expected": "Native load -1, unexpected quoted fruit label; no transactions",
+  "actual": "Baseline Rust accepts both rules",
+  "root_cause": "Native longest bare numeric FREE_TEXT_QUOTE token spans subsequent physical records until an apostrophe; logical-line parsing previously reclassified suffix declarations",
+  "repair": "456108e6915f67327a9512172a4cfd58c3bb2b71",
+  "related": [
+    "T2487-002",
+    "T2525-002"
+  ],
+  "limits": "Ordinary conditional bare numeric and quoted text, single physical source. No full scanner or Include/composed origin claim."
+}

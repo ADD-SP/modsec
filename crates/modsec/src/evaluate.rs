@@ -7,6 +7,32 @@ use crate::{
     state::{StateError, TransactionState},
 };
 
+/// Group successful bare-name contexts by first-seen ASCII-insensitive member.
+/// Indices retain physical occurrence identity and spelling; no context is moved
+/// or deduplicated. Each group and its members retain their encounter order.
+/// BTreeMap lookup avoids a quadratic scan of distinct names: O(n log n) key
+/// comparisons, O(B + n) storage, where B is the total member-name byte length.
+fn bare_name_context_indices(contexts: &[(Vec<u8>, Vec<u8>)]) -> Vec<usize> {
+    let mut by_name = std::collections::BTreeMap::new();
+    let mut groups: Vec<Vec<usize>> = Vec::new();
+    for (index, (_, name)) in contexts.iter().enumerate() {
+        let member = name
+            .iter()
+            .position(|byte| *byte == b':')
+            .map_or(name.as_slice(), |colon| &name[colon + 1..]);
+        let next_group = groups.len();
+        let group = *by_name
+            .entry(member.to_ascii_lowercase())
+            .or_insert(next_group);
+        if group == next_group {
+            groups.push(Vec::new());
+        }
+        // Every stored group index was created above before its first use.
+        groups[group].push(index);
+    }
+    groups.into_iter().flatten().collect()
+}
+
 /// Route the evaluator's compiled built-in list through the same prepared
 /// sequence executor used by registered transformations. Rules still retain
 /// their established built-in representation at this stage.
@@ -287,7 +313,96 @@ fn header_streq_reason(
     })
 }
 
-fn ordinary_debug_rule(rule: &Rule) -> bool {
+fn argument_substring_eligible(rule: &Rule, request: &crate::Request<'_>, phase: u8) -> bool {
+    if phase != 1
+        || !request.uri().starts_with(b"/")
+        || rule.chain
+        || rule.continuation_member
+        || request
+            .uri()
+            .iter()
+            .any(|byte| matches!(byte, b'%' | b'+' | b'#'))
+    {
+        return false;
+    }
+    let mut leaves = conditions(&rule.condition);
+    let Some((
+        RuleCondition::RequestVariables {
+            selectors,
+            operator: MethodOperator::String(crate::operators::StringOperator::Contains),
+            parameter,
+            negated: false,
+            ..
+        },
+        transformations,
+        _,
+        _,
+    )) = leaves.next()
+    else {
+        return false;
+    };
+    leaves.next().is_none()
+        && transformations.unwrap_or(&rule.transformations).is_empty()
+        && !parameter.is_empty()
+        && !parameter.contains("%{")
+        && selectors.len() == 1
+        && (selectors[0].eq_ignore_ascii_case("ARGS")
+            || selectors[0].split_once(':').is_some_and(|(family, key)| {
+                (family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_GET"))
+                    && !key.is_empty()
+                    && !key.starts_with('/')
+                    && !key.ends_with('/')
+            }))
+}
+
+/// Diagnostic-only metadata; removed rules never enter the executable ruleset.
+#[derive(Debug, Clone)]
+pub(super) struct RemovedRuleDebug {
+    pub before_index: usize,
+    pub phase: u8,
+    pub rule_id: u64,
+    pub reason: &'static str,
+}
+
+pub(super) enum RuleDebugEvent {
+    Evaluated(u64, bool),
+    Skipped(u64, &'static str),
+}
+
+pub(super) struct RuleDebugTrace<'a> {
+    removed: &'a [RemovedRuleDebug],
+    next: usize,
+    pub events: Vec<RuleDebugEvent>,
+}
+
+impl<'a> RuleDebugTrace<'a> {
+    pub fn new(removed: &'a [RemovedRuleDebug]) -> Self {
+        Self {
+            removed,
+            next: 0,
+            events: Vec::new(),
+        }
+    }
+
+    fn before_rule(&mut self, index: usize, phase: u8) {
+        while let Some(rule) = self.removed.get(self.next) {
+            if rule.before_index > index {
+                break;
+            }
+            if rule.phase == phase {
+                self.events
+                    .push(RuleDebugEvent::Skipped(rule.rule_id, rule.reason));
+            }
+            self.next += 1;
+        }
+    }
+
+    fn push(&mut self, (id, matched): (u64, bool)) {
+        self.events.push(RuleDebugEvent::Evaluated(id, matched));
+    }
+}
+
+pub(super) fn ordinary_debug_rule(rule: &Rule) -> bool {
     !rule.chain
         && !rule.continuation_member
         && !rule.multi_match
@@ -482,7 +597,7 @@ pub(super) fn request_headers(
     message_tag_bytes: &mut Vec<Option<Vec<Vec<u8>>>>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
-    mut rule_outcomes: Option<&mut Vec<(u64, bool)>>,
+    mut rule_outcomes: Option<&mut RuleDebugTrace<'_>>,
 ) -> Result<Outcome, TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if *mode == RuleEngineMode::Off {
@@ -490,9 +605,12 @@ pub(super) fn request_headers(
     }
     let mut skip_remaining = state.skip_remaining();
     let mut skip_to_marker: Option<String> = None;
-    'rules: for rule in rules.iter().filter(|rule| {
+    'rules: for (index, rule) in rules.iter().enumerate().filter(|(_, rule)| {
         rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
     }) {
+        if let Some(trace) = rule_outcomes.as_deref_mut() {
+            trace.before_rule(index, phase);
+        }
         // Plural textual macro context is per top-level rule, unlike the
         // transaction's retained singular MATCHED_VAR state.
         state.set_plural_matched(None);
@@ -535,6 +653,8 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        let mut argument_substring_matches = Vec::new();
+        let argument_substring_eligible = argument_substring_eligible(rule, request, phase);
         // Successful original operands, identified by selector provenance,
         // before collection-effect reordering. Added operands cannot change
         // either this membership or its ordinary plural projection.
@@ -551,10 +671,32 @@ pub(super) fn request_headers(
                     && selectors.len() == 1 && selectors[0].split_once(':').is_some_and(|(family, key)|
                     family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                     && !key.starts_with('/') && !key.ends_with('/')));
+        // Scalar URI successes have the same early starter commit boundary as
+        // named-query rounds. Keep this separate from collection traversal order.
+        let early_uri_rounds = is_chain
+            && matches!(conditions(&rule.condition).next(),
+                Some((RuleCondition::RequestVariables { selectors, operator, negated: false, .. }, _, Some(true), Some(_)))
+                if !matches!(operator, MethodOperator::Regex { negated: true, .. })
+                    && selectors.len() == 1
+                    && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
+        // A standalone positive scalar URI rule commits each changed successful
+        // transformation round, including its own capture and retained record.
+        // Do not extend this scheduling boundary to interior chain members.
+        let standalone_uri_rounds = !is_chain
+            && rule.multi_match
+            && matches!(&rule.condition,
+                RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                if !matches!(operator, MethodOperator::Regex { negated: true, .. })
+                    && selectors.len() == 1
+                    && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
+        let member_count = conditions(&rule.condition).count();
         let mut members = conditions(&rule.condition).enumerate();
         let mut starter_committed = false;
         loop {
             let mut starter_commit = None;
+            let mut interior_commit = None;
+            let mut uri_member_commit = false;
+            let mut saved_chain_matches = None;
             for (
                 member_position,
                 (condition, member_transformations, member_multi_match, member_actions),
@@ -581,6 +723,31 @@ pub(super) fn request_headers(
                 }
                 let transformations = member_transformations.unwrap_or(&rule.transformations);
                 let multi_match = member_multi_match.unwrap_or(rule.multi_match);
+                // Native ordinary named-query interior multiMatch successes commit
+                // before the later gate, independently of whole-chain completion.
+                let interior_query_rounds = is_chain
+                    && member_position > 0
+                    && multi_match
+                    && member_position + 1 < member_count
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                        if selectors.len() == 1
+                            && matches!(operator, MethodOperator::String(_) | MethodOperator::Regex { negated: false, .. })
+                            && selectors[0].split_once(':').is_some_and(|(family, key)|
+                                family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                                    && !key.starts_with('/') && !key.ends_with('/')));
+                // Scalar URI members, including the terminal member, publish
+                // successful changed rounds before any remaining chain gate.
+                let interior_uri_rounds = is_chain
+                    && member_position > 0
+                    && multi_match
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                        if selectors.len() == 1
+                            && matches!(operator, MethodOperator::String(_) | MethodOperator::Regex { negated: false, .. })
+                            && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
+                let prior_match_count = matched_values.len();
+                let prior_round_count = query_round_captures.len();
                 // A collection selector can yield several independently successful
                 // candidates. Keep all of them as chain-link state; `matched` below
                 // intentionally remains the first context for MATCHED_VAR/captures.
@@ -699,7 +866,10 @@ pub(super) fn request_headers(
                                 // successful context; an independent rule starts with
                                 // no context even though macros retain transaction state.
                                 if let Some((value, name)) = prior_match_context.as_ref() {
-                                    let context_name = name.clone();
+                                    // Singular targets consume the preceding match's
+                                    // bytes, but publish their own scalar identity.
+                                    // Keep the source name as the NAME target's value.
+                                    let context_name = selector.to_ascii_uppercase().into_bytes();
                                     has_candidate = true;
                                     let target_value =
                                         if selector.eq_ignore_ascii_case("MATCHED_VAR_NAME") {
@@ -875,9 +1045,21 @@ pub(super) fn request_headers(
                                 };
                                     any |= crate::operators::negate(matched, *negated);
                                     if matched {
-                                        matched_context = Some((candidate.to_vec(), name.clone()));
+                                        // The selector addresses an entry in the plural
+                                        // collection. Its key remains the original name
+                                        // for selection, but the matched identity includes
+                                        // this collection's family for later macro readback.
+                                        let family = matched_plural.map_or_else(
+                                            || selector.as_str(),
+                                            |(family, _)| family,
+                                        );
+                                        let context_name =
+                                            [family.to_ascii_uppercase().as_bytes(), b":", name]
+                                                .concat();
+                                        matched_context =
+                                            Some((candidate.to_vec(), context_name.clone()));
                                         leaf_matched_contexts
-                                            .push((candidate.to_vec(), name.clone()));
+                                            .push((candidate.to_vec(), context_name));
                                     }
                                 }
                                 continue;
@@ -1406,11 +1588,14 @@ pub(super) fn request_headers(
                                 // The native named-query lookup traverses the selected
                                 // physical occurrences in reverse order. Keep this local
                                 // to one ordinary named ARGS_GET selector in non-chain
-                                // multiMatch rules; transformation rounds still run
+                                // multiMatch rules and the starter of an ordinary
+                                // named-query chain; transformation rounds still run
                                 // forward within each occurrence. In particular, don't
                                 // collapse equal-valued physical occurrences.
                                 let values = if multi_match
-                                    && !chain_member
+                                    && (!chain_member
+                                        || (early_query_rounds && member_position == 0)
+                                        || interior_query_rounds)
                                     && selectors.len() == 1
                                     && selector.split_once(':').is_some_and(|(family, key)| {
                                         family.eq_ignore_ascii_case("ARGS_GET")
@@ -1460,7 +1645,15 @@ pub(super) fn request_headers(
                                         {
                                             previous_method_round = Some(candidate);
                                         }
+                                        let mut substring_offset = None;
                                         let matched = match operator {
+                                        MethodOperator::String(crate::operators::StringOperator::Contains)
+                                            if argument_substring_eligible && !multi_match
+                                                && !has_target_updates && !operator_parameter.is_empty() => {
+                                            substring_offset = candidate.windows(operator_parameter.len())
+                                                .position(|window| window == operator_parameter);
+                                            substring_offset.is_some()
+                                        }
                                         MethodOperator::Custom(op) => op
                                             .try_evaluate(candidate, operator_parameter)
                                             .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
@@ -1507,6 +1700,7 @@ pub(super) fn request_headers(
                                                 && (ordinary_query_effects
                                                     || chain_member
                                                     || captures.is_none()
+                                                    || standalone_uri_rounds
                                                     || (multi_match
                                                         && selectors.iter().all(|selector| {
                                                             selector.eq_ignore_ascii_case("REQUEST_METHOD")
@@ -1735,6 +1929,22 @@ pub(super) fn request_headers(
                                         if selector.eq_ignore_ascii_case("MODSEC_BUILD") {
                                             matched_name = b"MODSEC_BUILD".to_vec();
                                         }
+                                        if effective_match
+                                            && let Some(match_offset) = substring_offset
+                                            && let Some(origin) =
+                                                request.query_value_origin(&value.bytes)
+                                        {
+                                            argument_substring_matches.push(
+                                                crate::ArgumentSubstringMatch {
+                                                    matched_name: matched_name.clone(),
+                                                    subject: candidate.clone(),
+                                                    match_offset,
+                                                    match_length: operator_parameter.len(),
+                                                    variable_offset: origin.offset,
+                                                    variable_length: origin.length,
+                                                },
+                                            );
+                                        }
                                         // For a bare header collection, the native
                                         // evaluator retains the final matching value
                                         // in its singular match context. This is
@@ -1833,7 +2043,12 @@ pub(super) fn request_headers(
                                                 ));
                                             }
                                             let retain_round = !multi_match
-                                                || !selector.eq_ignore_ascii_case("ARGS_GET")
+                                                || !(((early_uri_rounds && member_position == 0)
+                                                    || standalone_uri_rounds
+                                                    || interior_uri_rounds)
+                                                    && selector
+                                                        .eq_ignore_ascii_case("REQUEST_URI"))
+                                                    && !selector.eq_ignore_ascii_case("ARGS_GET")
                                                     && !selector.split_once(':').is_some_and(
                                                         |(family, key)| {
                                                             family.eq_ignore_ascii_case("ARGS_GET")
@@ -1928,6 +2143,25 @@ pub(super) fn request_headers(
                         } else {
                             any
                         };
+                        if !chain_member
+                            && !multi_match
+                            && selectors.len() == 1
+                            && selectors.iter().any(|selector| {
+                                matches!(
+                                    selector.to_ascii_uppercase().as_str(),
+                                    "ARGS_NAMES" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES"
+                                )
+                            })
+                        {
+                            // Derive the native per-name order only for singular
+                            // match-context selection. Keep the physical
+                            // occurrence vector in traversal order: it is also
+                            // the provenance for MATCHED_VARS(_NAMES) and plural
+                            // metadata projection below.
+                            matched_context = bare_name_context_indices(&leaf_matched_contexts)
+                                .last()
+                                .map(|&index| leaf_matched_contexts[index].clone());
+                        }
                         if ordinary_name_pattern && !chain_member && !multi_match {
                             query_effects.reverse();
                         }
@@ -2130,8 +2364,9 @@ pub(super) fn request_headers(
                             )
                         }
                     }
-                    RuleCondition::TxRegex {
+                    RuleCondition::TxSelected {
                         regex,
+                        exclusions,
                         operator,
                         parameter,
                         negated,
@@ -2149,15 +2384,35 @@ pub(super) fn request_headers(
                         let mut nonmatching_candidates = Vec::new();
                         let mut last_nonmatching_candidate = None;
                         // Snapshot candidates so setvar mutations cannot alter which names this pass visits.
-                        let candidates: Vec<_> = state
-                            .entries()
-                            .map(|(name, value)| (name.to_owned(), value.to_vec()))
-                            .collect();
+                        // Native whole and pattern-selected TX resolution both
+                        // reverse the same collection traversal. Positive selections
+                        // must replay actions in that order, not sorted key order.
+                        // Leave negated-selector semantics to its separate path.
+                        let candidates: Vec<_> = if regex.is_none() || !*negated {
+                            state.whole_tx_entries()
+                        } else {
+                            state.entries().collect()
+                        }
+                        .into_iter()
+                        .map(|(name, value)| (name.to_owned(), value.to_vec()))
+                        .collect();
                         for (name, value) in &candidates {
-                            let selector = regex.as_ref().map_err(|pattern| {
-                                TransactionError::InvalidTxSelector(pattern.clone())
-                            })?;
-                            if selector.is_match(name.as_bytes())? {
+                            if exclusions
+                                .iter()
+                                .any(|excluded| excluded.eq_ignore_ascii_case(name))
+                            {
+                                continue;
+                            }
+                            let selected = match regex {
+                                None => true,
+                                Some(selector) => selector
+                                    .as_ref()
+                                    .map_err(|pattern| {
+                                        TransactionError::InvalidTxSelector(pattern.clone())
+                                    })?
+                                    .is_match(name.as_bytes())?,
+                            };
+                            if selected {
                                 has_candidate = true;
                                 let transformed = apply_rule_transformations(
                                     value,
@@ -2226,6 +2481,14 @@ pub(super) fn request_headers(
                                     captures = regex_captures;
                                     capture_subject = Some(subject.to_vec());
                                 }
+                                // Whole collections aggregate the per-value predicate,
+                                // including negation. Keep existing regex-selector
+                                // behavior separate from the newly admitted target.
+                                let current = if regex.is_none() {
+                                    crate::operators::negate(current, *negated)
+                                } else {
+                                    current
+                                };
                                 matched |= current;
                                 has_nonmatching_candidate |= !current;
                                 if current {
@@ -2245,7 +2508,19 @@ pub(super) fn request_headers(
                                 }
                             }
                         }
-                        let yes = if *negated && matches!(operator, MethodOperator::String(_)) {
+                        // Whole-TX collection selection uses its per-candidate
+                        // aggregate. Pattern-selected string and regex negation also
+                        // needs an actual selected operand: an empty selection is not
+                        // a successful negative predicate. Preserve the established
+                        // empty-selection handling for other operators.
+                        let yes = if regex.is_none() {
+                            matched
+                        } else if *negated
+                            && matches!(
+                                operator,
+                                MethodOperator::String(_) | MethodOperator::Regex { .. }
+                            )
+                        {
                             // Pattern-selected TX conditions apply negation to each
                             // selected candidate before aggregating their truth: any
                             // available candidate may satisfy the negated predicate.
@@ -2260,7 +2535,14 @@ pub(super) fn request_headers(
                         } else {
                             crate::operators::negate(matched, *negated)
                         };
-                        if *negated && yes && matches!(operator, MethodOperator::String(_)) {
+                        if regex.is_some()
+                            && *negated
+                            && yes
+                            && matches!(
+                                operator,
+                                MethodOperator::String(_) | MethodOperator::Regex { .. }
+                            )
+                        {
                             // Actions and macro expansion consume the candidates
                             // satisfying the negated predicate, not candidates that
                             // satisfied its underlying positive operator.
@@ -2268,7 +2550,7 @@ pub(super) fn request_headers(
                         }
                         (
                             yes,
-                            if *negated && yes && has_nonmatching_candidate {
+                            if regex.is_some() && *negated && yes && has_nonmatching_candidate {
                                 last_nonmatching_candidate
                             } else {
                                 tx_regex_matches.first().cloned()
@@ -2762,7 +3044,7 @@ pub(super) fn request_headers(
                 if leaf_matched.is_some() {
                     matched = leaf_matched.clone();
                 }
-                if early_query_rounds && member_position == 0 {
+                if (early_query_rounds || early_uri_rounds) && member_position == 0 {
                     // Suspend only scheduling: resume the same predicate iterator after
                     // committing the already collected starter success contexts.
                     let mut starter = rule.clone();
@@ -2771,6 +3053,38 @@ pub(super) fn request_headers(
                         member_actions.map_or_else(Vec::new, |(actions, _)| actions.to_vec());
                     starter.chain = false;
                     starter_commit = Some(starter);
+                    break;
+                }
+                if interior_query_rounds || interior_uri_rounds {
+                    uri_member_commit = interior_uri_rounds;
+                    // Reuse round action dispatch without replaying earlier members.
+                    // These native records belong to the starter but contain no
+                    // completed-chain message/data. The final parent still commits
+                    // once, and only after all remaining predicates succeed.
+                    let mut member = rule.clone();
+                    member.condition = condition.clone();
+                    member.transformations = transformations.to_vec();
+                    member.multi_match = true;
+                    member.chain = false;
+                    member.log = true;
+                    // Query and URI interior rounds share the starter's ordered
+                    // host delivery gate, even when their message/data is empty.
+                    member.delivery_log = rule.delivery_log;
+                    member.message = None;
+                    member.action_update_message = None;
+                    member.logdata = None;
+                    member.action_update_logdata = None;
+                    member.actions = member_actions.map_or_else(Vec::new, |(actions, _)| {
+                        actions.iter().filter(|action| matches!(action,
+                            RuleAction::Capture) || matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression))).cloned().collect()
+                    });
+                    let member_matches = matched_values.split_off(prior_match_count);
+                    let member_captures = query_round_captures.split_off(prior_round_count);
+                    saved_chain_matches = Some((matched_values, query_round_captures));
+                    matched_values = member_matches;
+                    query_round_captures = member_captures;
+                    interior_commit = member_actions.map(|(_, id)| (member_position, id));
+                    starter_commit = Some(member);
                     break;
                 }
                 if let Some((actions, member_id)) = member_actions {
@@ -3257,7 +3571,11 @@ pub(super) fn request_headers(
                             family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                         })
                 })));
-            let execute_count_rounds = execute_count_rounds && !is_chain;
+            let execute_count_rounds = (execute_count_rounds
+                || (early_uri_rounds && starter_commit.is_some())
+                || standalone_uri_rounds
+                || uri_member_commit)
+                && !is_chain;
             let count_rounds: Vec<_> = if execute_count_rounds {
                 matched_values.iter().cloned().map(Some).collect()
             } else {
@@ -3319,7 +3637,16 @@ pub(super) fn request_headers(
             }
             _ => None,
         })
-        .flatten();
+        .flatten()
+        .or_else(|| {
+            // Ordinary positive TX metadata is retained after the final
+            // successful candidate; action replay still needs every candidate.
+            (!is_chain
+                && !rule.multi_match
+                && matches!(&rule.condition, RuleCondition::TxSelected { negated: false, .. }))
+            .then(|| tx_regex_matches.last().cloned())
+            .flatten()
+        });
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
                 let mut matched = count_round.clone().or_else(|| matched.clone());
                 let round_values;
@@ -3540,15 +3867,18 @@ pub(super) fn request_headers(
                 // Publish them at the action-scheduling boundary, before any action
                 // can expand a TX macro.
                 if execute_count_rounds
-                    && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
-                    if selectors.iter().all(|selector| {
-                        selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                            ||
-                        selector.eq_ignore_ascii_case("ARGS_GET")
-                            || selector.split_once(':').is_some_and(|(family, key)| {
-                                family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
-                            })
-                    }))
+                    && (early_uri_rounds && starter_commit.is_some()
+                        || standalone_uri_rounds
+                        || uri_member_commit
+                        || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.iter().all(|selector| {
+                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                                ||
+                            selector.eq_ignore_ascii_case("ARGS_GET")
+                                || selector.split_once(':').is_some_and(|(family, key)| {
+                                    family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                                })
+                        })))
                     && let Some((round_captures, round_subject)) =
                         query_round_captures.get(round_index)
                 {
@@ -3609,6 +3939,18 @@ pub(super) fn request_headers(
                             })
                         })
                 );
+                // Bare argument-name collections expose each physical field, but
+                // native collection iteration groups case-insensitively equal
+                // names while preserving occurrence order within each name.
+                // Keep this distinct from the reverse traversal of keyed names.
+                let bare_named_argument_effects = matches!(
+                    &rule.condition,
+                    RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.len() == 1 && selectors.iter().any(|selector| {
+                            matches!(selector.to_ascii_uppercase().as_str(),
+                                "ARGS_NAMES" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES")
+                        })
+                );
                 let replay_query = !is_chain
                     && matched_values.len() > 1
                     && (replay_count
@@ -3666,6 +4008,11 @@ pub(super) fn request_headers(
                             matched_values.iter().enumerate().collect();
                         if reverse_named_argument_effects {
                             candidate_contexts.reverse();
+                        } else if bare_named_argument_effects {
+                            candidate_contexts = bare_name_context_indices(matched_values)
+                                .into_iter()
+                                .map(|index| (index, &matched_values[index]))
+                                .collect();
                         }
                         for (candidate_index, context) in candidate_contexts {
                             for action in &rule.actions[action_index..end] {
@@ -4443,10 +4790,26 @@ pub(super) fn request_headers(
                                             name: &normalized,
                                             value,
                                         };
-                                        let _ =
-                                            std::panic::catch_unwind(std::panic::AssertUnwindSafe(
-                                                || observer.on_tx_assignment(event),
-                                            ));
+                                        let _ = std::panic::catch_unwind(
+                                            std::panic::AssertUnwindSafe(|| {
+                                                if let Some((member_position, member_id)) =
+                                                    interior_commit
+                                                {
+                                                    observer.on_chain_tx_assignment(
+                                                        crate::ChainTxAssignment {
+                                                            transaction_id,
+                                                            phase,
+                                                            rule_id: Some(member_id),
+                                                            member_position,
+                                                            name: event.name,
+                                                            value: event.value,
+                                                        },
+                                                    );
+                                                } else {
+                                                    observer.on_tx_assignment(event);
+                                                }
+                                            }),
+                                        );
                                     }
                                 }
                             }
@@ -4827,6 +5190,18 @@ pub(super) fn request_headers(
                                     // Native retained logdata and TX replay follow
                                     // the same patterned response-header order.
                                     native_ordered_values.last().or(matched.as_ref())
+                                } else if !rule.chain
+                                    && matches!(
+                                        &rule.condition,
+                                        RuleCondition::TxSelected { regex: None, .. }
+                                            | RuleCondition::TxSelected { negated: false, .. }
+                                    )
+                                {
+                                    // Positive TX selections replay each successful candidate,
+                                    // but the single retained log record observes the
+                                    // final candidate. Do not change the scalar match or
+                                    // the action replay list to select this metadata.
+                                    tx_regex_matches.last().or(matched.as_ref())
                                 } else {
                                     retained_metadata_match.as_ref().or(matched.as_ref())
                                 };
@@ -4870,9 +5245,15 @@ pub(super) fn request_headers(
                                 state
                                     .expand_message_with_request(
                                         template.as_bytes(),
-                                        matched.as_ref().map(|(value, name)| {
-                                            (value.as_slice(), name.as_slice())
-                                        }),
+                                        if matches!(
+                                            &rule.condition,
+                                            RuleCondition::TxSelected { negated: false, .. }
+                                        ) {
+                                            retained_metadata_match.as_ref().or(matched.as_ref())
+                                        } else {
+                                            matched.as_ref()
+                                        }
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                         Some(request.method()),
                                         request,
                                     )
@@ -4928,17 +5309,76 @@ pub(super) fn request_headers(
                         1
                     };
                     for _ in 0..repeat_count {
-                        if rule.delivery_log && !rule.chain && !rule.continuation_member {
+                        // Completed ordinary logged chains and early interior rounds
+                        // are saved in the same order as their host deliveries. Keep
+                        // the existing audit-only unchained gate independent of the
+                        // legacy messages view.
+                        if rule.delivery_log
+                            && (rule.log || (!rule.chain && !rule.continuation_member))
+                        {
                             state.ordinary_relevant |= message.audit_logging != Some(false);
                             state.ordinary_retained.push(message.clone());
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
                         }
                         if !rule.log {
+                            // Ordered auditlog can restore ordinary host delivery after
+                            // nolog without restoring the legacy message observation.
+                            // Use the retained stream's occurrence, not that legacy view.
+                            if rule.delivery_log
+                                && !rule.chain
+                                && !rule.continuation_member
+                                && let Some(observer) = observer
+                            {
+                                let event = crate::LogDeliveryObservation {
+                                    transaction_id,
+                                    phase,
+                                    rule_id: rule.id,
+                                    occurrence: state.ordinary_retained.len() - 1,
+                                    decision: crate::RuleMessageDecision::Ordinary,
+                                    status: None,
+                                    message: &message,
+                                };
+                                let metadata = crate::MessageByteMetadata {
+                                    message: retained_message_bytes.as_deref(),
+                                    logdata: retained_logdata_bytes.as_deref().map(|bytes| {
+                                        if bytes.is_empty() {
+                                            message.logdata.as_deref().unwrap_or("").as_bytes()
+                                        } else {
+                                            bytes
+                                        }
+                                    }),
+                                    tags: retained_tags_bytes.as_deref(),
+                                };
+                                let reason = if argument_substring_matches.len() == 1
+                                    && matched_values.len() == 1
+                                {
+                                    Some(crate::MatchReason::ArgumentSubstring(
+                                        argument_substring_matches[0].clone(),
+                                    ))
+                                } else {
+                                    method_streq_reason(rule, request.method())
+                                        .or_else(|| header_streq_reason(rule, matched_values))
+                                };
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        observer.on_log_delivery_with_match_reason(
+                                            event,
+                                            metadata,
+                                            reason.as_ref(),
+                                        )
+                                    }));
+                            }
                             continue;
                         }
                         message_match_reasons.push(
-                            method_streq_reason(rule, request.method())
-                                .or_else(|| header_streq_reason(rule, matched_values)),
+                            if argument_substring_matches.len() == 1 && matched_values.len() == 1 {
+                                Some(crate::MatchReason::ArgumentSubstring(
+                                    argument_substring_matches[0].clone(),
+                                ))
+                            } else {
+                                method_streq_reason(rule, request.method())
+                                    .or_else(|| header_streq_reason(rule, matched_values))
+                            },
                         );
                         messages.push(message.clone());
                         message_logdata_bytes.push(retained_logdata_bytes.clone());
@@ -4986,7 +5426,12 @@ pub(super) fn request_headers(
                                 };
                                 observer.on_message_with_metadata(event, metadata)
                             }));
-                            if rule.log {
+                            // Ordinary callback delivery follows the same final ordered
+                            // save gate as native-compatible retention, independently
+                            // of the legacy message view. Keep chain paths unchanged.
+                            if rule.log
+                                && (rule.delivery_log || rule.chain || rule.continuation_member)
+                            {
                                 let event = crate::LogDeliveryObservation {
                                     transaction_id,
                                     phase,
@@ -5020,7 +5465,13 @@ pub(super) fn request_headers(
                                 };
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                        observer.on_log_delivery_with_metadata(event, metadata)
+                                        observer.on_log_delivery_with_match_reason(
+                                            event,
+                                            metadata,
+                                            message_match_reasons
+                                                .get(occurrence)
+                                                .and_then(Option::as_ref),
+                                        )
                                     }));
                             }
                         }
@@ -5051,11 +5502,23 @@ pub(super) fn request_headers(
                 );
             }
             if starter_commit.is_some() {
-                starter_committed = true;
+                if interior_commit.is_some() {
+                    if let Some((mut prior_matches, mut prior_captures)) = saved_chain_matches {
+                        prior_matches.append(&mut matched_values);
+                        prior_captures.append(&mut query_round_captures);
+                        matched_values = prior_matches;
+                        query_round_captures = prior_captures;
+                    }
+                } else {
+                    starter_committed = true;
+                }
                 continue;
             }
             break;
         }
+    }
+    if let Some(trace) = rule_outcomes {
+        trace.before_rule(usize::MAX, phase);
     }
     Ok(Outcome::Continue)
 }
@@ -5708,5 +6171,27 @@ mod tests {
             Ok(Outcome::Continue)
         ));
         assert_eq!(state.get("x").unwrap(), Some(b"".as_slice()));
+    }
+}
+
+#[cfg(test)]
+mod bare_name_context_tests {
+    use super::bare_name_context_indices;
+
+    #[test]
+    fn grouping_preserves_every_physical_index_and_byte_spelling() {
+        assert!(bare_name_context_indices(&[]).is_empty());
+        let contexts = [
+            b"ARGS_NAMES:Nashi".as_slice(),
+            b"ARGS_NAMES:nectarine",
+            b"ARGS_NAMES:nAsHi",
+            b"ARGS_NAMES:\xff",
+            b"ARGS_NAMES:",
+            b"ARGS_NAMES:\xff",
+        ]
+        .map(|name| (b"fruit".to_vec(), name.to_vec()));
+        assert_eq!(bare_name_context_indices(&contexts[..1]), [0]);
+        assert_eq!(bare_name_context_indices(&contexts), [0, 2, 1, 3, 5, 4]);
+        assert_eq!(contexts[2].1, b"ARGS_NAMES:nAsHi");
     }
 }

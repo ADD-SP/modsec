@@ -1,0 +1,18 @@
+[
+  [
+    "single",
+    "--garden\r\nContent-Disposition: form-data; name=\"mint\"\r\nContent-Type: text/plain\r\n\r\ngreen\r\n--garden--\r\n"
+  ],
+  [
+    "several",
+    "--garden\r\nContent-Disposition: form-data; name=\"mint\"\r\nContent-Type: text/plain\r\n\r\ngreen\r\n--garden\r\nContent-Disposition: form-data; name=\"rose\"\r\nContent-Type: text/plain\r\n\r\npink\r\n--garden--\r\n"
+  ],
+  [
+    "empty",
+    "--garden\r\nContent-Disposition: form-data; name=\"mint\"\r\nContent-Type: text/plain\r\n\r\n\r\n--garden--\r\n"
+  ],
+  [
+    "repeated",
+    "--garden\r\nContent-Disposition: form-data; name=\"mint\"\r\nContent-Type: text/plain\r\n\r\ngreen\r\n--garden\r\nContent-Disposition: form-data; name=\"mint\"\r\nContent-Type: text/plain\r\n\r\nfresh\r\n--garden\r\nContent-Disposition: form-data; name=\"rose\"\r\nContent-Type: text/plain\r\n\r\npink\r\n--garden--\r\n"
+  ]
+]

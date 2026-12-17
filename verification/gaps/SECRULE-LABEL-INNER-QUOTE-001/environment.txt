@@ -1,0 +1,24 @@
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140  Cargo.lock
+CARGO_BUILD_JOBS=2
+CARGO_HOME=/usr/local/cargo
+CARGO_PROFILE_TEST_DEBUG=0
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUSTFLAGS=-D warnings
+CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS=-D warnings
+RUSTC_WRAPPER=sccache
+RUSTUP_AUTO_INSTALL=0
+RUSTUP_HOME=/usr/local/rustup
+RUST_TEST_THREADS=2
+RUST_VERSION=1.100.1
+Release archive source comparison: identical source files: 1455

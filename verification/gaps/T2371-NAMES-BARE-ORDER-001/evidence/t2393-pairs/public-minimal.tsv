@@ -1,0 +1,4 @@
+forward	GET	/grove?nectarine=pear&nashi=fig&nectarine=plum	
+mirror	GET	/grove?nashi=plum&nectarine=pear&nashi=fig	
+distinct	GET	/grove?nectarine=pear&nashi=plum	
+negative	GET	/grove?basket=nectarine	

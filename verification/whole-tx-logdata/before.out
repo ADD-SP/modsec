@@ -1,0 +1,22 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 4.85s
+     Running tests/label_semantics.rs (target/debug/build/modsec/5b7e3144e19b6a81/out/label_semantics-5b7e3144e19b6a81)
+
+running 1 test
+case=multiple method=POST messages=[RuleMessage { rule_id: 249602, message: Some("two fruits"), logdata: Some("TX:citrus|nectarine"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 249603, message: Some("echo fruit"), logdata: Some("TX:echo|apricot"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }] echo=Some([97, 112, 114, 105, 99, 111, 116])
+
+thread 'whole_tx::whole_tx_multiple_matches_retain_final_logdata_without_changing_action_replay' (1191) panicked at crates/modsec/tests/labels/whole_tx.rs:91:17:
+assertion `left == right` failed: multiple
+  left: Some("TX:citrus|nectarine")
+ right: Some("TX:fig|apricot")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test whole_tx::whole_tx_multiple_matches_retain_final_logdata_without_changing_action_replay ... FAILED
+
+failures:
+
+failures:
+    whole_tx::whole_tx_multiple_matches_retain_final_logdata_without_changing_action_replay
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 110 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `-p modsec --test label_semantics`

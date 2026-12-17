@@ -1,0 +1,6 @@
+Initial client development failures, corrected before comparison:
+1. C++ compilation required including public rule_message.h for retained messages.
+2. Native rejects %{&ARGS_POST} count macros; use SecRule &ARGS_POST @ge 0 and MATCHED_VAR instead.
+3. Empty @streq operand was not valid in the generated rule spelling; empty field is measured by count and scalar/readback bytes instead.
+4. Rust host readback does not support MULTIPART_NAME; test it through public rules rather than expanding host API scope.
+None of these initial adapter failures is counted as a paired engine comparison.

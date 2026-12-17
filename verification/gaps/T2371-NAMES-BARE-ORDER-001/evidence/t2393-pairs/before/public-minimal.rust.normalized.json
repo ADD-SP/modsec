@@ -1,0 +1,72 @@
+[
+  {
+    "tx": "forward",
+    "phase": "p2",
+    "rule": 237171,
+    "message": "fruit",
+    "data": "ARGS_NAMES:nectarine=nectarine"
+  },
+  {
+    "tx": "forward",
+    "phase": "final",
+    "rule": 237171,
+    "message": "fruit",
+    "data": "ARGS_NAMES:nectarine=nectarine"
+  },
+  {
+    "tx": "forward",
+    "phase": "final",
+    "rule": 237172,
+    "message": "later",
+    "data": "3|ARGS_NAMES:nectarine|seed/ARGS_NAMES:nectarine/ARGS_NAMES:nashi/ARGS_NAMES:nectarine"
+  },
+  {
+    "tx": "mirror",
+    "phase": "p2",
+    "rule": 237171,
+    "message": "fruit",
+    "data": "ARGS_NAMES:nashi=nashi"
+  },
+  {
+    "tx": "mirror",
+    "phase": "final",
+    "rule": 237171,
+    "message": "fruit",
+    "data": "ARGS_NAMES:nashi=nashi"
+  },
+  {
+    "tx": "mirror",
+    "phase": "final",
+    "rule": 237172,
+    "message": "later",
+    "data": "3|ARGS_NAMES:nashi|seed/ARGS_NAMES:nashi/ARGS_NAMES:nectarine/ARGS_NAMES:nashi"
+  },
+  {
+    "tx": "distinct",
+    "phase": "p2",
+    "rule": 237171,
+    "message": "fruit",
+    "data": "ARGS_NAMES:nashi=nashi"
+  },
+  {
+    "tx": "distinct",
+    "phase": "final",
+    "rule": 237171,
+    "message": "fruit",
+    "data": "ARGS_NAMES:nashi=nashi"
+  },
+  {
+    "tx": "distinct",
+    "phase": "final",
+    "rule": 237172,
+    "message": "later",
+    "data": "2|ARGS_NAMES:nashi|seed/ARGS_NAMES:nectarine/ARGS_NAMES:nashi"
+  },
+  {
+    "tx": "negative",
+    "phase": "final",
+    "rule": 237172,
+    "message": "later",
+    "data": "0|empty|seed"
+  }
+]

@@ -1,0 +1,7 @@
+ModSecurity v3.0.17 (Linux)
+load=1
+method=HEAD headers=log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `HEAD' ) [file "numeric-fruit"] [line "3"] [id "252101"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "3"] [accuracy "7"] [hostname ""] [uri "/fruit"] [unique_id "179753722458.600305"] [ref "v0,4"]
+1
+method=GET headers=1
+method=HEAD headers=log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `HEAD' ) [file "numeric-fruit"] [line "3"] [id "252101"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "3"] [accuracy "7"] [hostname ""] [uri "/fruit"] [unique_id "179753722462.890246"] [ref "v0,4"]
+1

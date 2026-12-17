@@ -1,0 +1,60 @@
+ModSecurity v3.0.17 (Linux)
+RULE=SecRuleEngine On
+SecRule ARGS_GET:fruit "@contains pear" "id:246701,phase:1,pass,log,t:none,msg:'fruit label'"
+LOAD=1 ERROR=
+URI=/basket?fruit=pear
+REF=o0,4v18,4
+MATCH=Matched "Operator `Contains' with parameter `pear' against variable `ARGS_GET:fruit' (Value: `pear' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `pear' against variable `ARGS_GET:fruit' (Value: `pear' ) [file "<<reference missing or not informed>>"] [line "2"] [id "246701"] [rev ""] [msg "fruit label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/basket"] [unique_id "179753014251.178501"] [ref "o0,4v18,4"] [hostname ""] [uri "/basket"] [unique_id "179753014251.178501"]
+RET=1,1
+ModSecurity v3.0.17 (Linux)
+RULE=SecRuleEngine On
+SecRule ARGS_GET:fruit "@contains pear" "id:246701,phase:1,pass,log,t:none,msg:'fruit label'"
+LOAD=1 ERROR=
+URI=/basket?fruit=ripepearpear
+REF=o4,4v18,12
+MATCH=Matched "Operator `Contains' with parameter `pear' against variable `ARGS_GET:fruit' (Value: `ripepearpear' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `pear' against variable `ARGS_GET:fruit' (Value: `ripepearpear' ) [file "<<reference missing or not informed>>"] [line "2"] [id "246701"] [rev ""] [msg "fruit label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/basket"] [unique_id "179753014245.799077"] [ref "o4,4v18,12"] [hostname ""] [uri "/basket"] [unique_id "179753014245.799077"]
+RET=1,1
+ModSecurity v3.0.17 (Linux)
+RULE=SecRuleEngine On
+SecRule ARGS_GET:fruit "@contains pear" "id:246701,phase:1,pass,log,t:none,msg:'fruit label'"
+LOAD=1 ERROR=
+URI=/basket?fruit=plum&fruit=ripepearpear
+REF=o4,4v29,12
+MATCH=Matched "Operator `Contains' with parameter `pear' against variable `ARGS_GET:fruit' (Value: `ripepearpear' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `pear' against variable `ARGS_GET:fruit' (Value: `ripepearpear' ) [file "<<reference missing or not informed>>"] [line "2"] [id "246701"] [rev ""] [msg "fruit label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/basket"] [unique_id "179753014232.819479"] [ref "o4,4v29,12"] [hostname ""] [uri "/basket"] [unique_id "179753014232.819479"]
+RET=1,1
+ModSecurity v3.0.17 (Linux)
+RULE=SecRuleEngine On
+SecRule ARGS_GET:fruit "@contains pear" "id:246701,phase:1,pass,log,t:none,msg:'fruit label'"
+LOAD=1 ERROR=
+URI=/basket?fruit=ripepearpear&fruit=plum
+REF=o4,4v18,12
+MATCH=Matched "Operator `Contains' with parameter `pear' against variable `ARGS_GET:fruit' (Value: `ripepearpear' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `pear' against variable `ARGS_GET:fruit' (Value: `ripepearpear' ) [file "<<reference missing or not informed>>"] [line "2"] [id "246701"] [rev ""] [msg "fruit label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/basket"] [unique_id "179753014247.356420"] [ref "o4,4v18,12"] [hostname ""] [uri "/basket"] [unique_id "179753014247.356420"]
+RET=1,1
+ModSecurity v3.0.17 (Linux)
+RULE=SecRuleEngine On
+SecRule ARGS_GET:fruit "@contains pear" "id:246701,phase:1,pass,log,t:none,msg:'fruit label'"
+LOAD=1 ERROR=
+URI=/basket?fruit=pear&fruit=pear
+REF=o0,4v29,4o0,4v18,4
+MATCH=Matched "Operator `Contains' with parameter `pear' against variable `ARGS_GET:fruit' (Value: `pear' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `pear' against variable `ARGS_GET:fruit' (Value: `pear' ) [file "<<reference missing or not informed>>"] [line "2"] [id "246701"] [rev ""] [msg "fruit label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/basket"] [unique_id "179753014256.564037"] [ref "o0,4v29,4o0,4v18,4"] [hostname ""] [uri "/basket"] [unique_id "179753014256.564037"]
+RET=1,1
+ModSecurity v3.0.17 (Linux)
+RULE=SecRuleEngine On
+SecRule ARGS_GET:fruit "@contains pear" "id:246701,phase:1,pass,log,t:none,msg:'fruit label'"
+LOAD=1 ERROR=
+URI=/basket?fruit=plum
+RET=1,1
+ModSecurity v3.0.17 (Linux)
+RULE=SecRuleEngine On
+SecRule ARGS "@contains pear" "id:246701,phase:1,pass,log,t:none,msg:'fruit label'"
+LOAD=1 ERROR=
+URI=/?a=&fruit=pearpear&b=
+REF=o0,4v17,8
+MATCH=Matched "Operator `Contains' with parameter `pear' against variable `ARGS:fruit' (Value: `pearpear' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `pear' against variable `ARGS:fruit' (Value: `pearpear' ) [file "<<reference missing or not informed>>"] [line "2"] [id "246701"] [rev ""] [msg "fruit label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/"] [unique_id "17975301434.819001"] [ref "o0,4v17,8"] [hostname ""] [uri "/"] [unique_id "17975301434.819001"]
+RET=1,1

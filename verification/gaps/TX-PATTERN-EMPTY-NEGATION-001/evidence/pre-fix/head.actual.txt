@@ -1,0 +1,10 @@
+connection=Ok(Continue)
+request_headers=Ok(Continue)
+request_body=Ok(Deny { status: 403, rule_id: 949110 })
+form=Some([OwnedArgument { name: Borrowed([116, 101, 115, 116]), value: Borrowed([118, 97, 108, 117, 101]) }]) processor=URLENCODED error=false
+logging=Ok(Continue)
+message id=920180 tx=1 phase=1 text=Some("POST without Content-Length and Transfer-Encoding headers")
+message id=922110 tx=1 phase=2 text=Some("Illegal MIME Multipart Header content-type: charset parameter")
+message id=949110 tx=1 phase=2 text=Some("Inbound Anomaly Score Exceeded (Total Score: 8)")
+expected_no_920420=true
+retained_ids=[920180, 922110]

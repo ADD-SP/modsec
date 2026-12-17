@@ -1,0 +1,7 @@
+original-16	10.0.0.0/100	10.10.10.11	initialized	0	observed	0	error	
+documentation-invalid	192.0.2.0/100	192.0.2.1	initialized	0	observed	0	error	
+documentation-match	192.0.2.0/24	192.0.2.1	initialized	1	observed	1	error	
+documentation-outside	192.0.2.0/24	198.51.100.1	initialized	1	observed	0	error	
+documentation-exact	192.0.2.1/32	192.0.2.1	initialized	1	observed	1	error	
+documentation-empty		192.0.2.1	initialized	1	observed	0	error	
+documentation-partial	192.0.2.0/24,198.51.100.0/100	192.0.2.1	initialized	0	observed	1	error	

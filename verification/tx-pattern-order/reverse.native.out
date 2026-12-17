@@ -1,0 +1,13 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/tx-pattern-order/reverse.conf bytes=476 load=3 error=""
+callback id=315202 message="selection" data="TX:melon|papaya"
+callback id=315203 message="later state" data="papaya|>[TX:guava|lychee]>[TX:melon|papaya]"
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=315202 message="selection" data="TX:melon|papaya"
+id=315203 message="later state" data="papaya|>[TX:guava|lychee]>[TX:melon|papaya]"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+callback id=315202 message="selection" data="TX:melon|papaya"
+callback id=315203 message="later state" data="papaya|>[TX:guava|lychee]>[TX:melon|papaya]"
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=315202 message="selection" data="TX:melon|papaya"
+id=315203 message="later state" data="papaya|>[TX:guava|lychee]>[TX:melon|papaya]"

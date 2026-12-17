@@ -1,0 +1,35 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 11.68s
+     Running tests/phase1.rs (target/debug/build/modsec/c1d6ae56ec86a8eb/out/phase1-c1d6ae56ec86a8eb)
+
+running 1 test
+plain	changed=false	width=10	hex=66727569743a70656172
+empty	changed=false	width=0	hex=
+named-period	changed=true	width=16	hex=66727569743a706561722e6170706c65
+named-period-open	changed=true	width=11	hex=66727569743a706561722e
+named-period-space	changed=true	width=17	hex=66727569743a706561722e206170706c65
+named-case	changed=true	width=16	hex=66727569743a706561722e6170706c65
+named-comma	changed=true	width=16	hex=66727569743a706561722c6170706c65
+named-plus	changed=true	width=16	hex=66727569743a706561722b6170706c65
+named-space	changed=true	width=16	hex=66727569743a70656172a06170706c65
+unknown	changed=false	width=22	hex=66727569743a706561722666727569743b6170706c65
+name-whole-token	changed=false	width=22	hex=66727569743a7065617226706572696f646170706c65
+decimal	changed=true	width=10	hex=66727569743a50656172
+hex	changed=true	width=10	hex=66727569743a50656172
+hex-open	changed=true	width=11	hex=66727569743a5070656172
+hex-uppercase	changed=true	width=11	hex=66727569743a5070656172
+decimal-open	changed=true	width=11	hex=66727569743a5070656172
+decimal-wide	changed=true	width=10	hex=66727569743a50656172
+hex-wide	changed=true	width=10	hex=66727569743a50656172
+decimal-leading-zero	changed=true	width=10	hex=66727569743a50656172
+multiple	changed=true	width=17	hex=66727569743a506561722c6170706c652e
+numeric-no-digits	changed=false	width=13	hex=66727569743a26233b70656172
+hex-no-digits	changed=false	width=14	hex=66727569743a2623783b70656172
+amp-tail	changed=false	width=11	hex=66727569743a7065617226
+numeric-tail	changed=false	width=12	hex=66727569743a706561722623
+hex-tail	changed=false	width=13	hex=66727569743a70656172262378
+cases=25 changed=16 mismatches=0
+test html_entity_tests::ordinary_fruit_character_reference_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 105 filtered out; finished in 0.00s
+
