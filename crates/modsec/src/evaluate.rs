@@ -3177,7 +3177,7 @@ pub(super) fn request_headers(
                                     .map_err(StateError::from)?;
                             } else if namespace.eq_ignore_ascii_case(b"global") {
                                 global_binding
-                                    .set_expiry_after(
+                                    .set_rule_expiry_after(
                                         global_collection_key.as_deref().unwrap_or(""),
                                         &member,
                                         now,
@@ -3191,7 +3191,7 @@ pub(super) fn request_headers(
                                 )
                                 .bind(key)
                                 .map_err(|_| invalid())?
-                                .set_expiry_after(&member, now, ttl)
+                                .set_rule_expiry_after(&member, now, ttl)
                                 .map_err(StateError::from)?;
                             }
                         }

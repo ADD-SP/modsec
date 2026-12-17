@@ -72,7 +72,7 @@ pub struct CollectionStore {
 /// and create a GlobalBinding per transaction after its GLOBAL binding
 /// succeeds. The binding itself is transaction-local and contains no lock.
 /// GLOBAL values are in-memory only; this component does not implement
-/// expiry or file persistence.
+/// file persistence. Expiry is host-controlled through the typed binding API.
 ///
 /// Scoped host operations use `*_for(scope, member, ...)`; an empty scope maps
 /// to the legacy unscoped member. Scoped and legacy names use distinct internal
@@ -158,7 +158,38 @@ pub struct ResourceBinding {
     key: String,
 }
 impl ResourceBinding {
-    pub(crate) fn set_expiry_after(
+    /// Set the member deadline; creates an unreadable empty entry if absent.
+    pub fn set_expiry_at(&self, member: &str, deadline: SystemTime) -> Result<(), CollectionError> {
+        self.store.set_scoped_expiry_at(
+            StorageKey::ScopedResource(self.key.clone(), member.to_owned()),
+            deadline,
+        )
+    }
+    /// Set a deadline relative to an explicit instant, rejecting clock overflow.
+    pub fn set_expiry_after(
+        &self,
+        member: &str,
+        now: SystemTime,
+        ttl: Duration,
+    ) -> Result<(), CollectionError> {
+        self.store.set_scoped_expiry_after(
+            StorageKey::ScopedResource(self.key.clone(), member.to_owned()),
+            now,
+            ttl,
+        )
+    }
+    /// Read at an explicit instant. Equality expires and removes the entry.
+    pub fn get_at(
+        &self,
+        member: &str,
+        now: SystemTime,
+    ) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store.get_scoped_at(
+            StorageKey::ScopedResource(self.key.clone(), member.to_owned()),
+            now,
+        )
+    }
+    pub(crate) fn set_rule_expiry_after(
         &self,
         member: &str,
         now: SystemTime,
@@ -229,6 +260,44 @@ mod resource_binding_tests {
             None
         );
     }
+
+    #[test]
+    fn resource_deadlines_are_typed_scoped_and_explicit_time() {
+        use std::time::{Duration, UNIX_EPOCH};
+        let state = ResourceCollection::new();
+        let binding = state.bind("fruit").unwrap();
+        let sibling = state.bind("fruit").unwrap();
+        let other = state.bind("other").unwrap();
+        let start = UNIX_EPOCH + Duration::from_secs(100);
+        binding.set("color", b"red".as_slice()).unwrap();
+        binding
+            .set_expiry_after("color", start, Duration::from_secs(5))
+            .unwrap();
+        assert_eq!(
+            sibling
+                .get_at("color", start + Duration::from_secs(4))
+                .unwrap(),
+            Some(b"red".to_vec())
+        );
+        assert_eq!(
+            sibling
+                .get_at("color", start + Duration::from_secs(5))
+                .unwrap(),
+            None
+        );
+        assert_eq!(other.get("color").unwrap(), None);
+        binding.set_expiry_at("absent", start).unwrap();
+        assert_eq!(
+            binding
+                .get_at("absent", start - Duration::from_secs(1))
+                .unwrap(),
+            None
+        );
+        assert_eq!(
+            binding.set_expiry_after("x", start, Duration::MAX),
+            Err(super::CollectionError::ExpiryOutOfRange)
+        );
+    }
 }
 
 /// Transaction-local view of a shared GLOBAL namespace.
@@ -246,7 +315,38 @@ fn global_storage_key(scope: &str, name: &str) -> StorageKey {
 }
 
 impl GlobalBinding {
-    pub(crate) fn set_expiry_after(
+    /// Set the member deadline in a literal scope; absent members become empty expiring entries.
+    pub fn set_expiry_at(
+        &self,
+        scope: &str,
+        name: &str,
+        deadline: SystemTime,
+    ) -> Result<(), CollectionError> {
+        self.store
+            .set_scoped_expiry_at(global_storage_key(scope, name), deadline)
+    }
+    /// Set expiry relative to an explicit instant, rejecting clock overflow.
+    pub fn set_expiry_after(
+        &self,
+        scope: &str,
+        name: &str,
+        now: SystemTime,
+        ttl: Duration,
+    ) -> Result<(), CollectionError> {
+        self.store
+            .set_scoped_expiry_after(global_storage_key(scope, name), now, ttl)
+    }
+    /// Read at an explicit instant. Equality expires and removes the entry.
+    pub fn get_at(
+        &self,
+        scope: &str,
+        name: &str,
+        now: SystemTime,
+    ) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store
+            .get_scoped_at(global_storage_key(scope, name), now)
+    }
+    pub(crate) fn set_rule_expiry_after(
         &self,
         scope: &str,
         name: &str,
@@ -368,6 +468,37 @@ mod global_binding_tests {
     }
 
     #[test]
+    fn global_deadlines_keep_scope_and_member_bytes_independent() {
+        use std::time::{Duration, UNIX_EPOCH};
+        let store = GlobalCollection::new();
+        let tx = store.bind();
+        let now = UNIX_EPOCH + Duration::from_secs(500);
+        tx.set_for("fruit\0a", "color\0x", b"red".as_slice())
+            .unwrap();
+        tx.set_for("fruit", "color\0x", b"blue".as_slice()).unwrap();
+        tx.set_expiry_after("fruit\0a", "color\0x", now, Duration::from_secs(2))
+            .unwrap();
+        assert_eq!(
+            tx.get_at("fruit\0a", "color\0x", now + Duration::from_secs(1))
+                .unwrap(),
+            Some(b"red".to_vec())
+        );
+        assert_eq!(
+            tx.get_for("fruit", "color\0x").unwrap(),
+            Some(b"blue".to_vec())
+        );
+        assert_eq!(
+            tx.get_at("fruit\0a", "color\0x", now + Duration::from_secs(2))
+                .unwrap(),
+            None
+        );
+        assert_eq!(
+            tx.set_expiry_after("s", "m", now, Duration::MAX),
+            Err(super::CollectionError::ExpiryOutOfRange)
+        );
+    }
+
+    #[test]
     fn scoped_crud_preserves_empty_values_and_legacy_namespace() {
         let global = GlobalCollection::new();
         let a = global.bind();
@@ -422,6 +553,42 @@ mod global_binding_tests {
 }
 
 impl CollectionStore {
+    fn set_scoped_expiry_at(
+        &self,
+        key: StorageKey,
+        deadline: SystemTime,
+    ) -> Result<(), CollectionError> {
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?;
+        values
+            .entry(key)
+            .or_insert(Entry {
+                value: None,
+                expires_at: None,
+            })
+            .expires_at = Some(deadline);
+        Ok(())
+    }
+    fn get_scoped_at(
+        &self,
+        key: StorageKey,
+        now: SystemTime,
+    ) -> Result<Option<Vec<u8>>, CollectionError> {
+        let mut values = self
+            .values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?;
+        if values
+            .get(&key)
+            .is_some_and(|e| e.expires_at.is_some_and(|d| now >= d))
+        {
+            values.remove(&key);
+            return Ok(None);
+        }
+        Ok(values.get(&key).and_then(|e| e.value.clone()))
+    }
     pub(crate) fn set_scoped_expiry_after(
         &self,
         key: StorageKey,
