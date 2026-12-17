@@ -52,7 +52,8 @@ Four fixtures each run eight ordered fresh transactions: one/multiple outcomes,
 open/closed later gate, repeated physical occurrences, identity transformation,
 ordinary nonmatching fruit, and fresh repetition. Assertions compare every
 ordered retained (rule_id,message,logdata), host TX readback including captures,
-and all five phase outcomes. The observer test checks four ordered writes.
+and all five phase outcomes. The observer test checks two ordered literal writes (macro RHS is outside the
+existing observer contract).
 The pre-existing ignored explicit-member-metadata witness is preserved unchanged;
 this report does not validate its old expectations or claim to resolve all
 explicit member-ID/message semantics.

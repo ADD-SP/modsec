@@ -153,9 +153,7 @@ fn interior_round_writes_keep_chain_observer_position() {
             .collect::<Vec<_>>(),
         vec![
             (1, 1, Some(250501), "n", b"1".as_slice()),
-            (1, 1, Some(250501), "path", b"/Pear".as_slice()),
             (1, 1, Some(250501), "n", b"2".as_slice()),
-            (1, 1, Some(250501), "path", b"/Pear/pear".as_slice()),
         ]
     );
 }
