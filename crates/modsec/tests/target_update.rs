@@ -596,7 +596,10 @@ fn scalar_message_update_adds_literal_header_without_replacing_tx_target() {
     assert_eq!(both.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(both.tx_get("hits").unwrap(), Some(&b"2"[..]));
     assert_eq!(
-        both.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        both.messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
         vec![31021]
     );
 
