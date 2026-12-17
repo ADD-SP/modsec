@@ -3474,10 +3474,17 @@ pub(super) fn compile(
                 "only one positive named argument or REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg",
             ));
         }
+        // ModSecurity stores a ByMsg argument target with a canonical family
+        // name and a lowercase selector. Keep this normalization local to
+        // this directive; ordinary rule and ByTag target spelling is separate.
         let addition = format!(
             "{}:{}",
-            parsed[0].variable,
-            parsed[0].selector.unwrap_or("")
+            parsed[0].variable.to_ascii_uppercase(),
+            parsed[0]
+                .selector
+                .unwrap_or("")
+                .trim_matches(['\'', '"'])
+                .to_ascii_lowercase()
         );
         for rule in &mut grouped {
             if rule.message.as_deref() != Some(message.as_str()) {

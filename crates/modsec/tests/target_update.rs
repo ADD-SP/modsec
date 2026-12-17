@@ -236,6 +236,37 @@ fn message_target_update_accepts_ascii_case_keyword_and_bare_named_target() {
 }
 
 #[test]
+fn message_target_update_normalizes_added_argument_identity_like_native() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:seed \"@streq pear\" \"id:31993,phase:1,pass,log,msg:'KiWi',setvar:TX.target=%{MATCHED_VAR_NAME}\"\n",
+            "SecRuleUpdateTargetByMsg KiWi args_get:TRAY\n",
+            "SecRule TX:target \"@streq ARGS_GET:tray\" \"id:31994,phase:1,pass,log,msg:'target readback',logdata:'%{TX.target}'\"\n",
+        ))
+        .expect("mixed-case family and selector on ByMsg target load");
+    let args = [
+        Argument {
+            name: b"seed",
+            value: b"plum",
+        },
+        Argument {
+            name: b"tray",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
+    assert_eq!(ids, [31993, 31994]);
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("ARGS_GET:tray"));
+}
+
+#[test]
 fn message_pattern_addition_coexists_with_id_target_update() {
     let rules = Engine
         .load(concat!(
