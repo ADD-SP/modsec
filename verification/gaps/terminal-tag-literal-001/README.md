@@ -68,8 +68,19 @@ list. The repaired PEG recovery now treats ordinary ASCII space as tag text,
 while retaining the literal outer double quote and the physical EOF/LF/CRLF
 ending. It remains restricted to the final unclosed ordinary `tag:`; it does
 not alter general action parsing or terminal message recovery. The allowed
-space evidence is ASCII U+0020; tabs, controls, percent, colon and backslash
-remain excluded from this recovery.
+space evidence is ASCII U+0020; tabs, controls, percent and backslash remain
+excluded. Follow-up T-2006 paired observation (public PR #985 comment
+7783054108) found native v3.0.17 accepts colon punctuation in terminal tags.
+The generated label rule therefore admits colon and ordinary punctuation after
+the opening quote; comma is label text there, while commas preceding complete
+adjacent tag actions remain separators. Percent/macro-like text, apostrophe,
+backslash, tabs and controls remain rejected. This bounded matrix is not a full
+grammar claim. New pre-fix replay is not claimed; see the full public comment
+for the raw measured difference and reproduction recipe.
+
+T-2006 regressions exercise compound punctuation, multiple separators, comma
+inside a label, complete preceding fields/adjacent tags and malformed controls.
+No unsafe objects changed or were indirectly affected.
 
 The regression also exercises preceding `msg:'Thursday'`, duplicate ordered
 `quince` tags, matched/fresh nonmatched transactions, and all three physical
@@ -79,6 +90,14 @@ Both accepted all six (the exact public minimized case plus a preceding-message/
 `quince`, `quince`, `tamarillo extra"` (with physical ending bytes retained).
 The pre-fix observation is the cited public #970 report; no new pre-fix
 execution is claimed. This is finite scoped evidence, not broad grammar parity.
+
+## T-2006 后续：标签内普通标点
+
+公开 PR #985 评论 7783054108 记录了原版 v3.0.17 接受末尾标签冒号、Rust 拒绝的
+实测差异。标签开引号后的 `:` 和普通标点现按标签文本处理；标签内逗号为文本，
+完整相邻标签动作之间逗号仍为分隔符。百分号、单引号、反斜杠、制表符和控制字符
+继续拒绝。回归覆盖复合分隔符、相邻完整动作及错误控制，范围有限，并非完整语法
+兼容性声明；本次未声称有新的修复前运行。§6.4：无受影响 unsafe 对象。
 
 ## T-1989 后续：末尾标签中的普通空格
 

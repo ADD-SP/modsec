@@ -297,13 +297,9 @@ mod terminal_tag_text_matrix {
             fresh.process_request_headers().unwrap();
             assert!(fresh.messages().is_empty());
         }
-        // Only ordinary internal ASCII spaces are admitted by this recovery;
-        // controls, macro-like percent, colon, and escapes stay rejected.
-        for suffix in [
-            "tag:'tamarillo%",
-            "tag:'tamarillo:extra",
-            "tag:'tamarillo\\textra",
-        ] {
+        // Ordinary ASCII punctuation is text after the opening tag quote;
+        // controls, macro-like percent and escapes stay outside recovery.
+        for suffix in ["tag:'tamarillo%", "tag:'tamarillo\\textra"] {
             let source = format!(
                 "SecRule REQUEST_METHOD \\\n \"@streq PUT\" \"id:98743,phase:1,pass,log,{suffix}\""
             );
@@ -324,6 +320,49 @@ mod terminal_tag_text_matrix {
                 .collect();
             expected.push("basket.note-68!\"".to_owned());
             assert_rule(&source, 97603, &expected);
+        }
+    }
+
+    #[test]
+    fn terminal_tag_punctuation_follows_literal_and_separator_boundaries() {
+        // These ordinary label bytes are internal text after the opening
+        // quote; comma is text there, but remains an action separator before
+        // a subsequent complete tag action.
+        for (id, label) in [
+            (97631, "cedar:grove"),
+            (97632, "cedar,grove"),
+            (97633, "cedar::grove--north/east"),
+            (97634, "cedar...grove__lot-7"),
+            (97635, "cedar:grove,orchard/row"),
+        ] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \\\n \"@streq PATCH\" \"id:{id},phase:1,pass,log,tag:'{label}\""
+            );
+            assert_rule(&source, id, &[format!("{label}\"")]);
+        }
+
+        // Only a complete action boundary splits tags. Multiple separators
+        // in the prefix and adjacent completed tags remain ordered.
+        let source = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97636,phase:1,pass,log,tag:'cedar:row',tag:'cedar,grove:row\"";
+        assert_rule(
+            source,
+            97636,
+            &["cedar:row".into(), "cedar,grove:row\"".into()],
+        );
+
+        for tail in [
+            "cedar%grove",
+            "cedar\\\\grove",
+            "cedar'grove",
+            "cedar\tgrove",
+        ] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \\\n \"@streq PATCH\" \"id:97637,phase:1,pass,log,tag:'{tail}\""
+            );
+            assert_eq!(
+                Engine.load(&source).unwrap_err().kind(),
+                modsec::LoadErrorKind::Syntax
+            );
         }
     }
 
