@@ -111,3 +111,53 @@ The fixture directory and gap ID remain stable to preserve existing evidence
 references. The preceding local-check section is historical author evidence,
 not evidence for the replacement head. Native ordinary positive results are
 reused; no excluded native error cases are imported or pursued.
+
+## Integrated A2 port (T-2478)
+
+Integrated actual main `1aecb789e298e4276db34a365a5c678b9045542d` using
+Swarm merge_base. The merge was conflict-free. Net feature production delta
+remains the same 23 safe Rust lines; no obsolete ordering bridge is restored.
+`variables::collection_indices` now delegates to `collection_order::indices`.
+Both candidate header projection and `evaluate::plural_metadata_match` consume
+that shared safe Rust policy. Physical candidate replay is not reordered again.
+The adjacent bare ARGS_NAMES replay/identity code remains unchanged.
+
+New grouped Rust-only overlap control
+`request_count::headers::ordinary_header_chain_does_not_leak_into_bare_argument_names`
+checks reversed repeated fruit values followed by bare argument-name assignment
+and phase-2 readback. It asserts the last successful physical header value and
+independent singular/plural argument identities. This is an ordinary regression,
+not newly measured native behavior. Its first draft omitted the SecAction message
+needed for a retained record; adding that message corrected the test fixture.
+Both chain tests then passed. Original native positive streams are reused as
+previously disclosed; no native rerun, error case or instrumentation was added.
+
+### Updated direct and indirect §6.4 inventory
+
+- Direct feature code: `modsec::evaluate::request_headers` assignment scheduling;
+  safe Rust only, no unsafe function, block, impl or foreign declaration changed.
+- Ordering consumers: `modsec::variables::{headers,header_names,header_indices,
+  collection_indices}`, `modsec::evaluate::plural_metadata_match`, and
+  `modsec::collection_order::indices`. The integrated ordering implementation is
+  safe Rust. Former `header_bridge::ffi::header_indices`, generated CXX route,
+  header_index_order.cpp/.h and CXX build dependencies are removed on actual
+  main and absent here. Historical insufficient CXX reports apply to historical
+  heads only, not to a reachable object on this head.
+- Conservative downstream input inventory: later rules can consume changed TX
+  singular readback. Consequently detector safe wrappers
+  `modsec::detector::{detect_sqli,detect_xss}` and their existing foreign boundary
+  may receive different ordinary bytes from later rules, despite no detector
+  code, contract or candidate order being changed. This is an applicability alert,
+  not a detector behavior or safety conclusion. No such QA was performed in this
+  assignment. Driver must arrange any applicable independent exact-head Safety;
+  neither author tests nor prior ordering evidence substitute for it.
+- No new unsafe impl or unsafe caller obligation is introduced. No blanket
+  disposition of unrelated project FFI is asserted. Independent Safety scope
+  assessment must resolve the conservative downstream inventory before merge.
+
+On integrated source before the added overlap control:
+`cargo test -p modsec --test request_count --test request_fields --lib --locked`
+passed (312 library, 164 request_count, 156 request_fields tests, zero filtered in
+each full target). Final exact-head checks are recorded separately in PR #1191.
+The gap remains open pending independent/integrated verification. The retained
+feature scope and all previously stated omissions remain unchanged.

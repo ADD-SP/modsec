@@ -215,6 +215,53 @@ fn ordinary_header_chain_tx_readback_preserves_candidate_pairs() {
     }
 }
 
+// Rust-only overlap control: the shared ordering backend must not leave the
+// chain's plural override active for a later bare argument-name assignment.
+#[test]
+fn ordinary_header_chain_does_not_leak_into_bare_argument_names() {
+    let source = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:/^X-Fruit$/ \"@rx .+\" \"id:947501,phase:1,pass,nolog,chain,setvar:'tx.fruit=%{MATCHED_VAR}'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"t:none\"\n",
+        "SecRule ARGS_NAMES \"@streq pear\" \"id:947502,phase:1,pass,nolog,setvar:'tx.name=%{MATCHED_VAR}|%{MATCHED_VAR_NAME}|%{MATCHED_VARS}|%{MATCHED_VARS_NAMES}'\"\n",
+        "SecAction \"id:947503,phase:2,pass,log,msg:'fruit readback',logdata:'%{tx.fruit};%{tx.name}'\"\n",
+    );
+    let rules = Engine.load(source).unwrap();
+    for values in [
+        [b"apple".as_slice(), b"lime".as_slice()],
+        [b"lime", b"apple"],
+    ] {
+        let headers = [
+            Header {
+                name: b"X-Fruit",
+                value: values[0],
+            },
+            Header {
+                name: b"X-Fruit",
+                value: values[1],
+            },
+        ];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"GET", b"/fruit?pear=plum")
+                .with_headers(&headers)
+                .with_request_body(b""),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        let message = tx.messages().iter().find(|m| m.rule_id == 947503).unwrap();
+        assert_eq!(
+            message.logdata.as_deref(),
+            Some(
+                format!(
+                    "{};pear|ARGS_NAMES:pear|pear|ARGS_NAMES:pear",
+                    std::str::from_utf8(values[1]).unwrap(),
+                )
+                .as_str()
+            )
+        );
+    }
+}
+
 fn run_trace(rules: &modsec::RuleSet, fields: &[(&[u8], &[u8])]) -> Vec<(u64, String)> {
     run_trace_method(rules, fields, b"GET")
 }
