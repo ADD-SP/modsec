@@ -179,14 +179,27 @@ def _declaration_match(declarations: dict[str, Any], identity: object,
     """Return declaration provenance without resolving duplicate claims by order."""
     if not isinstance(identity, dict):
         return "missing", None
-    key = (identity.get("path"), identity.get("sha256"), identity.get("ordinal"),
-           stage.get("ordinal"))
+    path, digest = identity.get("path"), identity.get("sha256")
+    ordinal, stage_ordinal = identity.get("ordinal"), stage.get("ordinal")
+    # Python tuple equality aliases bool with int (False == 0); declarations
+    # must use the same typed, nonnegative numeric identity as producer rows.
+    if (not isinstance(path, str) or not isinstance(digest, str) or
+            type(ordinal) is not int or ordinal < 0 or
+            type(stage_ordinal) is not int or stage_ordinal < 0):
+        return "malformed", None
+    key = (path, digest, ordinal, stage_ordinal)
     entries = declarations.get("entries")
     if not isinstance(entries, list):
         return "missing", None
-    matches = [entry for entry in entries if isinstance(entry, dict) and
-               (entry.get("path"), entry.get("sha256"), entry.get("ordinal"),
-                entry.get("stage_ordinal")) == key]
+    matches = []
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        entry_key = (entry.get("path"), entry.get("sha256"),
+                     entry.get("ordinal"), entry.get("stage_ordinal"))
+        if (isinstance(entry_key[0], str) and isinstance(entry_key[1], str) and
+                _nat(entry_key[2]) and _nat(entry_key[3]) and entry_key == key):
+            matches.append(entry)
     if not matches:
         return "missing", None
     if len(matches) != 1:

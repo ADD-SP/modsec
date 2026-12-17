@@ -160,6 +160,37 @@ class PairedReportTests(unittest.TestCase):
                          ["equal", "equal"])
         self.assertEqual(result["run_status"], "pass")
 
+    def test_boolean_stage_declaration_cannot_alias_numeric_identity(self):
+        inv = inventory()
+        entry = {"path": "fruit.yaml", "sha256": "source-digest",
+                 "ordinal": 0, "stage_ordinal": False, "producers": {
+                     "native": {"load_instance": "native:fruit:load-0",
+                                "profile_identity": {"logical_profile": "fruit",
+                                                     "sha256": "fruit-profile"}}}}
+        result = paired_report(inv, [observation("native", 0, [41])], [],
+                               {"entries": [entry]})
+        row = result["rows"][0]
+        self.assertEqual(row["native"][0]["load_binding_status"], "unavailable")
+        self.assertEqual(row["native"][0]["observation_status"],
+                         "load_evidence_unavailable")
+        self.assertEqual(row["native"][0]["assertions"], [])
+        self.assertEqual(row["native_vs_expected"], "unavailable")
+        self.assertEqual(result["run_status"], "incomplete")
+
+    def test_boolean_identity_ordinal_is_malformed_not_integer_zero(self):
+        inv = inventory()
+        inv["files"][0]["tests"][0]["identity"]["ordinal"] = False
+        entry = {"path": "fruit.yaml", "sha256": "source-digest",
+                 "ordinal": 0, "stage_ordinal": 0, "producers": {
+                     "native": {"load_instance": "native:fruit:load-0",
+                                "profile_identity": {"logical_profile": "fruit",
+                                                     "sha256": "fruit-profile"}}}}
+        result = paired_report(inv, [observation("native", 0, [41])], [],
+                               {"entries": [entry]})
+        self.assertEqual(result["rows"][0]["native"][0]["observation_status"],
+                         "load_declaration_malformed")
+        self.assertEqual(result["run_status"], "incomplete")
+
     def test_native_marker_integrity_and_process_logging_outcome_gate_assertions(self):
         # Producer-shaped records model mutations in the native runner stream;
         # adaptation must carry the exact outcome/status into the final pair.
