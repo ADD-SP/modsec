@@ -1,0 +1,24 @@
+callback	239310	1		
+callback	239310	1		
+callback	239310	1	interior	2|yes
+run=0 phase=1 continue=1
+239310			0	0
+239310			0	0
+239310	interior	2|yes	0	0
+run=0 phase=2 continue=1
+239310			0	0
+239310			0	0
+239310	interior	2|yes	0	0
+callback	239310	1		
+callback	239310	1		
+callback	239310	1	interior	2|yes
+run=1 phase=1 continue=1
+239310			0	0
+239310			0	0
+239310	interior	2|yes	0	0
+run=1 phase=2 continue=1
+239310			0	0
+239310			0	0
+239310	interior	2|yes	0	0
+run=2 phase=1 continue=1
+run=2 phase=2 continue=1
