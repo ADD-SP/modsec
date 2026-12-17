@@ -1334,6 +1334,15 @@ pub(super) fn request_headers(
                                                 name.extend_from_slice(candidate);
                                                 name
                                             }
+                                            _ if !selector.contains(':')
+                                                && (selector.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                                    || selector.eq_ignore_ascii_case("ARGS_POST_NAMES")) =>
+                                            {
+                                                let mut name = selector.as_bytes().to_vec();
+                                                name.push(b':');
+                                                name.extend_from_slice(candidate);
+                                                name
+                                            }
                                             Some(key)
                                                 if !selector.contains(':')
                                                     && selector.eq_ignore_ascii_case("ARGS") =>
