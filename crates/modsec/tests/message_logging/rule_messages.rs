@@ -1940,17 +1940,27 @@ fn accuracy_maturity_are_numeric_rule_message_metadata() {
 
 #[test]
 fn accuracy_maturity_first_action_wins_for_both_loader_paths() {
-    let rules = Engine.load(concat!(
+    // A bare numeric token owns following physical lines. Keep each numeric
+    // projection fixture independent; the original combined input is retained
+    // verbatim in verification/numeric-following-message and rejects natively.
+    let source = concat!(
         "SecRuleEngine On\n",
         "SecAction \"id:886,phase:1,pass,msg:'reversed action',maturity:5,accuracy:8\"\n",
         "SecAction \"id:887,phase:1,pass,msg:'repeated actions',accuracy:2,accuracy:4,maturity:3,maturity:6\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:888,phase:1,pass,msg:'reversed rule',maturity:5,accuracy:8\"\n",
         "SecRule REQUEST_METHOD \"@streq POST\" \"id:889,phase:1,pass,msg:'repeated rule',accuracy:2,accuracy:4,maturity:3,maturity:6\"\n",
-    )).unwrap();
-    let mut tx = rules.transaction(Request::new("POST"));
-    tx.process_request_headers().unwrap();
-    assert_eq!(tx.messages().len(), 4);
-    for (message, expected) in tx.messages().iter().zip([
+    );
+    let mut messages = Vec::new();
+    for declaration in source.lines().skip(1) {
+        let rules = Engine
+            .load(&format!("SecRuleEngine On\n{declaration}\n"))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("POST"));
+        tx.process_request_headers().unwrap();
+        messages.extend_from_slice(tx.messages());
+    }
+    assert_eq!(messages.len(), 4);
+    for (message, expected) in messages.iter().zip([
         (886, Some(0), Some(5)),
         (887, Some(2), Some(0)),
         (888, Some(0), Some(5)),
@@ -1963,7 +1973,7 @@ fn accuracy_maturity_first_action_wins_for_both_loader_paths() {
         );
     }
     assert_eq!(
-        tx.messages()
+        messages
             .iter()
             .map(|m| m.message.as_deref())
             .collect::<Vec<_>>(),
@@ -2569,12 +2579,14 @@ fn repeated_audit_log_type_directives_use_last_value_in_both_orders() {
 
 #[test]
 fn descriptive_metadata_names_accept_ascii_case_variants_on_rules_and_actions() {
+    // Quoted numeric operands delimit metadata before the later quoted message.
+    // The previous bare fixture is retained as native-rejection evidence.
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:891,phase:1,pass,ReV:'r Rule',AcCuRaCy:12,MsG:'Rule label'\"\n",
-        "SecAction \"id:892,phase:1,pass,REV:'r Action',MATURITY:78,MSG:'Action label'\"\n",
-        "SecRule REQUEST_METHOD \"@streq POST\" \"id:893,phase:1,pass,REV:'r Mixed',aCcUrAcY:90,MSG:'Mixed label'\"\n",
-        "SecAction \"id:894,phase:1,pass,REV:'r Mixed action',mAtUrItY:12,MSG:'Mixed action label'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:891,phase:1,pass,ReV:'r Rule',AcCuRaCy:'12',MsG:'Rule label'\"\n",
+        "SecAction \"id:892,phase:1,pass,REV:'r Action',MATURITY:'78',MSG:'Action label'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:893,phase:1,pass,REV:'r Mixed',aCcUrAcY:'90',MSG:'Mixed label'\"\n",
+        "SecAction \"id:894,phase:1,pass,REV:'r Mixed action',mAtUrItY:'12',MSG:'Mixed action label'\"\n",
     )).unwrap();
     let mut tx = rules.transaction(Request::new("POST"));
     tx.process_request_headers().unwrap();
