@@ -19,6 +19,30 @@ fn apply_rule_transformations<'a>(
         .map_err(crate::extension::TransformationFailure::into_transaction_error)
 }
 
+fn observe_variable_failure(
+    error: crate::VariableError,
+    observer: Option<&dyn crate::Observer>,
+    transaction_id: u64,
+    phase: u8,
+    rule_id: crate::RuleId,
+    selector: &[u8],
+) -> TransactionError {
+    let error = TransactionError::Variable(error);
+    if let Some(observer) = observer {
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            observer.on_extension_failure(crate::ExtensionFailureObservation {
+                transaction_id,
+                phase,
+                rule_id,
+                kind: crate::ExtensionFailureKind::Variable,
+                selector,
+                error: &error,
+            });
+        }));
+    }
+    error
+}
+
 fn is_rule_logdata_selector(selector: &str) -> bool {
     selector
         .split_once(':')
@@ -805,7 +829,16 @@ pub(super) fn request_headers(
                                         request,
                                         extension_context,
                                     )
-                                    .map_err(TransactionError::Variable)
+                                    .map_err(|error| {
+                                        observe_variable_failure(
+                                            error,
+                                            observer,
+                                            transaction_id,
+                                            phase,
+                                            member_actions.map_or(rule.id, |(_, id)| id),
+                                            selector.as_bytes(),
+                                        )
+                                    })
                             })
                             .transpose()?
                             .flatten()
@@ -1901,7 +1934,16 @@ pub(super) fn request_headers(
                                 request,
                                 extension_context,
                             )
-                            .map_err(TransactionError::Variable)?
+                            .map_err(|error| {
+                                observe_variable_failure(
+                                    error,
+                                    observer,
+                                    transaction_id,
+                                    phase,
+                                    member_actions.map_or(rule.id, |(_, id)| id),
+                                    selector.as_bytes(),
+                                )
+                            })?
                             .map_or(0, |values| values.len())
                     } else if selector.split_once(':').is_some_and(|(family, name)| {
                         (family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
