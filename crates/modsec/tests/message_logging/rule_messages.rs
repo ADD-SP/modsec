@@ -2817,10 +2817,10 @@ fn ordinary_phase_one_message_bytes_are_available_by_occurrence() {
 fn phase_one_tag_bytes_preserve_order_duplicates_empty_and_encoding_per_occurrence() {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/T-1265-native/rules.conf"
+            "../../../../verification/gaps/T-1265-native/rules.conf"
         ))
         .unwrap();
-    for row in include_str!("../../../verification/gaps/T-1265-native/inputs.tsv").lines() {
+    for row in include_str!("../../../../verification/gaps/T-1265-native/inputs.tsv").lines() {
         let [label, method, fruit_hex, missing]: [&str; 4] = row
             .split('\t')
             .collect::<Vec<_>>()
@@ -2945,48 +2945,56 @@ fn later_phase_tag_bytes_are_retained_per_message_and_transaction() {
 #[test]
 fn retained_message_bytes_match_shared_native_phase_one_fixtures() {
     let rules = Engine
-        .load(include_str!("../../../verification/gaps/T-1224/rules.conf"))
+        .load(include_str!(
+            "../../../../verification/gaps/T-1224/rules.conf"
+        ))
         .unwrap();
     let fixtures = [
         (
             "latin1",
-            include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice(),
-            Some(include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice()),
-            Some(include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice()),
+            include_bytes!("../../../../verification/gaps/T-1224/input/latin1.bin").as_slice(),
+            Some(
+                include_bytes!("../../../../verification/gaps/T-1224/input/latin1.bin").as_slice(),
+            ),
+            Some(
+                include_bytes!("../../../../verification/gaps/T-1224/input/latin1.bin").as_slice(),
+            ),
         ),
         (
             "utf8",
-            include_bytes!("../../../verification/gaps/T-1224/input/utf8.bin").as_slice(),
-            Some(include_bytes!("../../../verification/gaps/T-1224/input/utf8.bin").as_slice()),
-            Some(include_bytes!("../../../verification/gaps/T-1224/input/utf8.bin").as_slice()),
+            include_bytes!("../../../../verification/gaps/T-1224/input/utf8.bin").as_slice(),
+            Some(include_bytes!("../../../../verification/gaps/T-1224/input/utf8.bin").as_slice()),
+            Some(include_bytes!("../../../../verification/gaps/T-1224/input/utf8.bin").as_slice()),
         ),
         (
             "ascii",
-            include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
-            Some(include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice()),
-            Some(include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice()),
+            include_bytes!("../../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
+            Some(include_bytes!("../../../../verification/gaps/T-1224/input/ascii.bin").as_slice()),
+            Some(include_bytes!("../../../../verification/gaps/T-1224/input/ascii.bin").as_slice()),
         ),
         (
             "empty",
-            include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
-            Some(include_bytes!("../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
-            Some(include_bytes!("../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
+            include_bytes!("../../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
+            Some(include_bytes!("../../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
+            Some(include_bytes!("../../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
         ),
         (
             "absent",
-            include_bytes!("../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
+            include_bytes!("../../../../verification/gaps/T-1224/input/ascii.bin").as_slice(),
             None,
-            Some(include_bytes!("../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
+            Some(include_bytes!("../../../../verification/gaps/T-1224/input/empty.bin").as_slice()),
         ),
         (
             "nonmatch_latin1",
-            include_bytes!("../../../verification/gaps/T-1224/input/nonmatch.bin").as_slice(),
-            Some(include_bytes!("../../../verification/gaps/T-1224/input/latin1.bin").as_slice()),
+            include_bytes!("../../../../verification/gaps/T-1224/input/nonmatch.bin").as_slice(),
+            Some(
+                include_bytes!("../../../../verification/gaps/T-1224/input/latin1.bin").as_slice(),
+            ),
             None,
         ),
         (
             "nonmatch_absent",
-            include_bytes!("../../../verification/gaps/T-1224/input/nonmatch.bin").as_slice(),
+            include_bytes!("../../../../verification/gaps/T-1224/input/nonmatch.bin").as_slice(),
             None,
             None,
         ),

@@ -20,8 +20,8 @@ semantics. This does not broaden default-action metadata or other macro contexts
 Reproduce the positive, empty/missing, and adjacent-rule controls with:
 
 ```sh
-cargo test -p modsec --test current_rule_dynamic_logdata --locked
-cargo test -p modsec --test rule_messages --locked rule_severity_and_logdata_are_current_rule_members_only
+cargo test -p modsec --test message_logging --locked
+cargo test -p modsec --test message_logging --locked rule_severity_and_logdata_are_current_rule_members_only
 ```
 
 The regression uses synthetic fruit labels and transaction-memory state only.

@@ -51,7 +51,7 @@ fn earlier_phase_two_default_does_not_override_phase_one_and_explicit_phase_is_r
 #[test]
 fn late_phase_one_nolog_default_suppresses_explicit_phase_one_but_not_explicit_log() {
     let ids = phase_one_ids(include_str!(
-        "../../../verification/evidence/ordinary-log-phase-001/fixtures/late-phase1-nolog-explicit.conf"
+        "../../../../verification/evidence/ordinary-log-phase-001/fixtures/late-phase1-nolog-explicit.conf"
     ));
     assert_eq!(ids, [188723]);
 }
