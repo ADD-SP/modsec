@@ -1687,10 +1687,16 @@ pub(super) fn request_headers(
                             .iter()
                             .map(|(_, name)| name.as_slice())
                             .collect::<Vec<_>>();
-                        if let Some(index) = crate::variables::collection_indices(&names)
-                            .and_then(|order| order.last().copied())
-                            .filter(|index| *index < retained.len())
-                        {
+                        let equivalent_names = names.first().is_some_and(|first| {
+                            names.iter().all(|name| name.eq_ignore_ascii_case(first))
+                        });
+                        let native_index = if equivalent_names {
+                            retained.len().checked_sub(1)
+                        } else {
+                            crate::variables::collection_indices(&names)
+                                .and_then(|order| order.last().copied())
+                        };
+                        if let Some(index) = native_index.filter(|index| *index < retained.len()) {
                             matched_context = Some(retained[index].clone());
                             let selected_name = &retained[index].1;
                             leaf_matched_contexts
