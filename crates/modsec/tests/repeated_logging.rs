@@ -45,6 +45,9 @@ fn repeated_finalization_preserves_rule_miss() {
     assert!(tx.messages().is_empty());
     assert_eq!(tx.tx_get("counter").unwrap(), None);
     println!("tx3 call2=Continue messages=0 counter=None");
+    assert_eq!(tx.re_evaluate_logging().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+    assert_eq!(tx.tx_get("counter").unwrap(), None);
 }
 
 #[test]
