@@ -1523,10 +1523,8 @@ pub(super) fn request_headers(
                                     .push((subject.to_vec(), format!("TX:{name}").into_bytes()));
                             } else {
                                 if first_nonmatching_candidate.is_none() {
-                                    first_nonmatching_candidate = Some((
-                                        subject.to_vec(),
-                                        format!("TX:{name}").into_bytes(),
-                                    ));
+                                    first_nonmatching_candidate =
+                                        Some((subject.to_vec(), format!("TX:{name}").into_bytes()));
                                 }
                                 // A successful negated selector still has a concrete
                                 // selected variable to report. Preserve the last
