@@ -902,3 +902,83 @@ fn ordinary_query_method_replay_preserves_chain_starter_effects() {
         Some("chain=started;child=matched;n=2;cap=Plum")
     );
 }
+
+#[test]
+fn mixed_query_replay_composes_with_early_chain_and_whole_rule_rounds() {
+    // Exercise the scheduler on both sides of its suspend/resume boundary.
+    // Every property has its own assertion: equal final counts cannot hide
+    // duplicated messages, reordered captures, or lost chain effects.
+    let source = format!(
+        "{}\n{}",
+        include_str!("query_candidate_effects/starter_multimatch.conf"),
+        r#"SecAction "id:227980,phase:1,pass,nolog,setvar:TX.mixed=0,setvar:TX.trace=seed"
+SecRule ARGS_GET:fruit|REQUEST_METHOD|ARGS_GET:extra|ARGS_GET:absent "@rx ^(GET|Pear|Plum)$" "id:227981,phase:1,pass,log,capture,t:none,msg:'mixed=%{MATCHED_VAR_NAME}',logdata:'n=%{TX.mixed};trace=%{TX.trace};capture=%{TX.1}',setvar:TX.mixed=+1,setvar:'TX.trace=%{TX.trace}-%{TX.1}'"
+SecRule REQUEST_METHOD "@rx ^(GET|get)$" "id:227982,phase:1,pass,log,multiMatch,t:none,t:lowercase,t:uppercase,msg:round,logdata:'n=%{TX.rounds}',setvar:TX.rounds=+1"
+SecAction "id:227983,phase:2,pass,log,msg:readback,logdata:'chain=%{TX.n};child=%{TX.child};mixed=%{TX.mixed};trace=%{TX.trace};rounds=%{TX.rounds};capture=%{TX.1}'"
+"#
+    );
+    let rules = Engine.load(&source).unwrap();
+    for (gate, child_gate_matches) in [("open", true), ("closed", false)] {
+        let uri = format!("/basket?harvest=Guava&gate={gate}&fruit=Pear&fruit=Plum&extra=Pear");
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+        assert_eq!(tx.tx_get("TX.child").unwrap(), Some(b"1".as_slice()));
+        assert_eq!(tx.tx_get("TX.mixed").unwrap(), Some(b"4".as_slice()));
+        assert_eq!(
+            tx.tx_get("TX.trace").unwrap(),
+            Some(b"seed-Plum-Pear-GET-Pear".as_slice())
+        );
+        assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Pear".as_slice()));
+        assert_eq!(tx.tx_get("TX.rounds").unwrap(), Some(b"3".as_slice()));
+        let parents: Vec<_> = tx
+            .messages()
+            .iter()
+            .filter(|m| m.rule_id == 213501)
+            .collect();
+        assert_eq!(parents.len(), 2);
+        assert_eq!(
+            parents[0].logdata.as_deref(),
+            Some("n1;child0;capture=Guava;path=seed>Guava;pairs=start[seed/Guava]")
+        );
+        assert_eq!(
+            parents[1].logdata.as_deref(),
+            Some(
+                "n2;child0;capture=guava;path=seed>Guava>guava;pairs=start[seed/Guava][seed>Guava/guava]"
+            )
+        );
+        assert_eq!(
+            tx.messages().iter().any(|m| m.rule_id == 213516),
+            child_gate_matches
+        );
+        let mixed: Vec<_> = tx
+            .messages()
+            .iter()
+            .filter(|m| m.rule_id == 227981)
+            .collect();
+        assert_eq!(mixed.len(), 1);
+        assert_eq!(mixed[0].message.as_deref(), Some("mixed=ARGS_GET:extra"));
+        assert_eq!(
+            mixed[0].logdata.as_deref(),
+            Some("n=4;trace=seed-Plum-Pear-GET-Pear;capture=Pear")
+        );
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter(|m| m.rule_id == 227982)
+                .map(|m| m.logdata.as_deref())
+                .collect::<Vec<_>>(),
+            vec![Some("n=1"), Some("n=2"), Some("n=3")]
+        );
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .find(|m| m.rule_id == 227983)
+                .unwrap()
+                .logdata
+                .as_deref(),
+            Some("chain=2;child=1;mixed=4;trace=seed-Plum-Pear-GET-Pear;rounds=3;capture=Pear")
+        );
+    }
+}
