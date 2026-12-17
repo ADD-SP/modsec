@@ -111,7 +111,8 @@ def adapt_rust_batch_strict(record, manifest, source_case):
             parsed = None
         if (type(stdout) is not str or not stdout.startswith("observed\t")
                 or stdout.partition("\t")[2] != observation
-                or parsed is None or parsed != record.get("actual")):
+                or parsed is None or parsed.get("kind") == "diagnostic"
+                or parsed != record.get("actual")):
             view["raw_observation_state"] = "malformed" if "observation" in record else "missing"
             view["reliability"] = "unreliable"
             view["actual"] = {"stages": []}

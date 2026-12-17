@@ -56,6 +56,12 @@ class ProjectionTests(unittest.TestCase):
         self.assertEqual(adapt_rust_batch_strict(missing, manifest, case)["raw_observation_state"], "missing")
         empty = {**row, "observation": "", "stdout": "observed\t"}
         self.assertEqual(adapt_rust_batch_strict(empty, manifest, case)["reliability"], "unreliable")
+        from run_rust_batch import parse_observation
+        synchronized_diagnostic = {**empty, "actual": parse_observation("")}
+        rejected = adapt_rust_batch_strict(synchronized_diagnostic, manifest, case)
+        self.assertEqual(rejected["raw_observation_state"], "malformed")
+        self.assertEqual(rejected["reliability"], "unreliable")
+        self.assertEqual(rejected["actual"], {"stages": []})
 
     def test_malformed_list_items_rejected_symmetrically(self):
         from stage_projection import project_pair
