@@ -94,3 +94,19 @@ fn cr_boundary_does_not_recover_open_tag_or_swallow_a_malformed_next_rule() {
         );
     }
 }
+
+#[test]
+fn embedded_cr_in_terminal_tag_label_is_retained_and_rules_still_execute() {
+    for (separator, ending) in [("\n", ""), ("\n", "\n"), ("\r\n", ""), ("\r\n", "\r\n")] {
+        let label = "fruit\rlabel";
+        let source = format!(
+            "SecRuleEngine On{separator}SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:213010,phase:1,pass,log,tag:'{label}'\"{ending}SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:213011,phase:1,pass,log,msg:'next'\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        assert!(matches!(rules.rule_label(213010), RuleLabelLookup::Rule(row) if row.tags == [label]));
+        assert!(matches!(rules.rule_label(213011), RuleLabelLookup::Rule(_)));
+        let mut tx = rules.transaction(Request::with_uri(b"OPTIONS", b"/fruit"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [213010, 213011]);
+    }
+}
