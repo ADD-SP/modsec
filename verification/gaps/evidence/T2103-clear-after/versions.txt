@@ -1,0 +1,9 @@
+Rust checkout: 511c1a53225de9843a3626f69b692b2209887280
+Rust compiler: rustc 1.100.1 (20ddd0171 2026-11-25)
+Cargo: cargo 1.100.1 (3acc79c0c 2026-11-05)
+Native pkg-config modsecurity: 3.0.17
+Native API: ModSecurity v3.0.17 (Linux)
+Native release archive SHA-256: f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50
+C++ compiler: g++ (Debian 14.2.0-19) 14.2.0
+pkg-config flags: -I/usr/local/include -lmodsecurity
+Build settings: Rust locked build, RUSTFLAGS=-D warnings; native C++17.
