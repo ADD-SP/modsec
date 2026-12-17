@@ -1,0 +1,4 @@
+fixtures/counter.conf: OK
+fixtures/known.conf: OK
+fixtures/public.conf: OK
+inputs.tsv: OK

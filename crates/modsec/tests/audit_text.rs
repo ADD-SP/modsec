@@ -175,7 +175,7 @@ fn serializes_finalized_a_z_bytes_per_transaction() {
 #[test]
 fn selected_unsupported_parts_and_bad_context_are_explicit() {
     let rules = Engine
-        .load("SecAuditEngine On\nSecAuditLogParts B\nSecRuleEngine On\n")
+        .load("SecAuditEngine On\nSecAuditLogParts C\nSecRuleEngine On\n")
         .unwrap();
     let mut tx = rules.transaction(
         Request::with_uri(b"GET", b"/fruit")
@@ -194,7 +194,7 @@ fn selected_unsupported_parts_and_bad_context_are_explicit() {
     assert!(matches!(
         tx.serialize_audit_text(ctx),
         Err(modsec::AuditTextError::UnsupportedSection(
-            modsec::AuditLogPart::B
+            modsec::AuditLogPart::C
         ))
     ));
     let bad = AuditTextContext {
@@ -213,6 +213,357 @@ fn selected_unsupported_parts_and_bad_context_are_explicit() {
     assert_eq!(
         tx.serialize_audit_text(oversized),
         Err(modsec::AuditTextError::InvalidContext)
+    );
+}
+
+#[test]
+fn serial_emits_selected_b_and_f_sections_in_finalized_order() {
+    use modsec::Header;
+    let req = [
+        Header {
+            name: b"X-Fruit",
+            value: b"apple",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
+    ];
+    let rsp = [Header {
+        name: b"X-Fruit",
+        value: b"plum",
+    }];
+    let rules = Engine
+        .load(
+            "SecAuditEngine On\nSecAuditLogParts BF\nSecAuditLogFormat Native\nSecRuleEngine On\n",
+        )
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_protocol(b"HTTP/1.1")
+            .with_headers(&req)
+            .with_response_headers(&rsp)
+            .with_response_status(207)
+            .with_response_protocol(b"HTTP/2")
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let bytes = tx
+        .serialize_audit_serial(AuditSerialContext {
+            time_provenance: AuditTimeProvenance::Synthetic,
+            ..serial_context()
+        })
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        bytes,
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\n\n---fruitbnd---F--\nHTTP/2 207\nX-Fruit: plum\n\n---fruitbnd---Z--\n\n"
+    );
+    let b_marker = b"---fruitbnd---B--\n";
+    let f_marker = b"---fruitbnd---F--\n";
+    assert!(bytes.windows(b_marker.len()).any(|w| w == b_marker));
+    assert!(bytes.windows(f_marker.len()).any(|w| w == f_marker));
+    assert!(
+        bytes
+            .windows(b"GET /fruit HTTP/1.1\n".len())
+            .any(|w| w == b"GET /fruit HTTP/1.1\n")
+    );
+    assert!(
+        bytes
+            .windows(b"HTTP/2 207\nX-Fruit: plum\n".len())
+            .any(|w| w == b"HTTP/2 207\nX-Fruit: plum\n")
+    );
+    assert!(
+        bytes
+            .windows(b"X-Fruit: apple\nX-Fruit: pear\n".len())
+            .any(|w| w == b"X-Fruit: apple\nX-Fruit: pear\n")
+    );
+    let a = bytes
+        .windows(b_marker.len())
+        .position(|w| w == b_marker)
+        .unwrap();
+    let b = bytes
+        .windows(f_marker.len())
+        .position(|w| w == f_marker)
+        .unwrap();
+    assert!(a < b);
+    assert_eq!(bytes.windows(9).filter(|w| *w == b"X-Fruit: ").count(), 3);
+}
+
+#[test]
+fn serial_b_final_section_matches_native_framing_before_z() {
+    use modsec::Header;
+    let req = [Header {
+        name: b"X-Fruit",
+        value: b"apple",
+    }];
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts ABZ\nSecAuditLogFormat Native\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_protocol(b"HTTP/1.1")
+            .with_headers(&req)
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.serialize_audit_serial(serial_context()).unwrap().unwrap(),
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\n\n\n---fruitbnd---Z--\n\n"
+    );
+}
+
+#[test]
+fn serial_b_only_and_text_b_f_sections_have_exact_bytes_and_changed_facts() {
+    use modsec::Header;
+    let apple = [Header {
+        name: b"X-Fruit",
+        value: b"apple",
+    }];
+    let pear = [Header {
+        name: b"X-Fruit",
+        value: b"pear",
+    }];
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts ABZ\nSecAuditLogFormat Native\n")
+        .unwrap();
+    let render = |method: &'static [u8], uri: &'static [u8], header_value: &'static [u8]| {
+        let mut tx = rules.transaction(
+            Request::with_uri(method, uri)
+                .with_protocol(b"HTTP/1.1")
+                .with_headers(if header_value == b"apple" {
+                    &apple
+                } else {
+                    &pear
+                })
+                .with_unique_id(b"fruit-id")
+                .with_remote_addr(b"192.0.2.1")
+                .with_remote_port(b"1234")
+                .with_server_addr(b"192.0.2.2")
+                .with_server_port(b"80"),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        tx
+    };
+    let first = render(b"GET", b"/fruit", b"apple");
+    let expected_serial = b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\n\n\n---fruitbnd---Z--\n\n";
+    assert_eq!(
+        first
+            .serialize_audit_serial(serial_context())
+            .unwrap()
+            .unwrap(),
+        expected_serial
+    );
+    assert_eq!(
+        first.serialize_audit_text(AuditTextContext {
+            transaction_id: "fruit-id", boundary: "fruit", timestamp: "20261216-120000",
+        }).unwrap().unwrap(),
+        b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nGET /fruit HTTP/1.1\nX-Fruit: apple\n\n--fruit-Z--\n"
+    );
+    let empty: [Header<'_>; 0] = [];
+    let mut empty_headers = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_protocol(b"HTTP/1.1")
+            .with_headers(&empty)
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    empty_headers.process_request_headers().unwrap();
+    empty_headers.process_logging().unwrap();
+    assert_eq!(
+        empty_headers.serialize_audit_text(AuditTextContext {
+            transaction_id: "fruit-id", boundary: "fruit", timestamp: "20261216-120000",
+        }).unwrap().unwrap(),
+        b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nGET /fruit HTTP/1.1\n\n--fruit-Z--\n"
+    );
+    let mut missing_headers = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    missing_headers.process_request_headers().unwrap();
+    missing_headers.process_logging().unwrap();
+    assert_eq!(
+        missing_headers.serialize_audit_text(AuditTextContext {
+            transaction_id: "fruit-id",
+            boundary: "fruit",
+            timestamp: "20261216-120000",
+        }),
+        Err(modsec::AuditTextError::MissingSectionFacts(
+            modsec::AuditLogPart::B
+        ))
+    );
+    let changed = render(b"POST", b"/other", b"pear");
+    assert_eq!(
+        changed.serialize_audit_serial(serial_context()).unwrap().unwrap(),
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nPOST /other HTTP/1.1\nX-Fruit: pear\n\n\n---fruitbnd---Z--\n\n"
+    );
+    let changed_bytes = changed
+        .serialize_audit_text(AuditTextContext {
+            transaction_id: "fruit-id",
+            boundary: "fruit",
+            timestamp: "20261216-120000",
+        })
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        changed_bytes,
+        b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nPOST /other HTTP/1.1\nX-Fruit: pear\n\n--fruit-Z--\n"
+    );
+}
+
+#[test]
+fn serial_f_only_has_exact_framing_and_missing_response_headers_are_typed() {
+    use modsec::Header;
+    let response = [Header {
+        name: b"X-Fruit",
+        value: b"plum",
+    }];
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts AFZ\nSecAuditLogFormat Native\n")
+        .unwrap();
+    let make_tx = |attach| {
+        let request = Request::with_uri(b"GET", b"/fruit")
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_response_status(207)
+            .with_response_protocol(b"HTTP/2");
+        let request = if attach {
+            request.with_response_headers(&response)
+        } else {
+            request
+        };
+        let mut tx = rules.transaction(request);
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        tx
+    };
+    assert_eq!(
+        make_tx(true)
+            .serialize_audit_serial(serial_context())
+            .unwrap()
+            .unwrap(),
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---F--\nHTTP/2 207\nX-Fruit: plum\n\n---fruitbnd---Z--\n\n"
+    );
+    assert_eq!(
+        make_tx(true)
+            .serialize_audit_text(AuditTextContext {
+                transaction_id: "fruit-id",
+                boundary: "fruit",
+                timestamp: "20261216-120000",
+            })
+            .unwrap()
+            .unwrap(),
+        b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nHTTP/2 207\nX-Fruit: plum\n\n--fruit-Z--\n"
+    );
+    assert_eq!(
+        make_tx(false).serialize_audit_serial(serial_context()),
+        Err(modsec::AuditTextError::MissingSectionFacts(
+            modsec::AuditLogPart::F
+        ))
+    );
+    assert_eq!(
+        make_tx(false).serialize_audit_text(AuditTextContext {
+            transaction_id: "fruit-id",
+            boundary: "fruit",
+            timestamp: "20261216-120000",
+        }),
+        Err(modsec::AuditTextError::MissingSectionFacts(
+            modsec::AuditLogPart::F
+        ))
+    );
+    let empty: [Header<'_>; 0] = [];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_response_status(207)
+            .with_response_protocol(b"HTTP/2")
+            .with_response_headers(&empty),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.serialize_audit_serial(serial_context()).unwrap().unwrap(),
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---F--\nHTTP/2 207\n\n---fruitbnd---Z--\n\n"
+    );
+}
+
+#[test]
+fn text_bf_sections_have_exact_status_ordered_headers_and_framing() {
+    use modsec::Header;
+    let request_headers = [
+        Header {
+            name: b"X-Fruit",
+            value: b"apple",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
+    ];
+    let response_headers = [
+        Header {
+            name: b"X-Fruit",
+            value: b"plum",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"grape",
+        },
+    ];
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts ABFZ\nSecAuditLogFormat Native\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_protocol(b"HTTP/1.1")
+            .with_headers(&request_headers)
+            .with_response_headers(&response_headers)
+            .with_response_status(207)
+            .with_response_protocol(b"HTTP/2")
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.serialize_audit_text(AuditTextContext {
+            transaction_id: "fruit-id",
+            boundary: "fruit",
+            timestamp: "20261216-120000",
+        }).unwrap().unwrap(),
+        b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nGET /fruit HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\n\nHTTP/2 207\nX-Fruit: plum\nX-Fruit: grape\n\n--fruit-Z--\n"
+    );
+    assert_eq!(
+        tx.serialize_audit_serial(serial_context()).unwrap().unwrap(),
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\n\n---fruitbnd---F--\nHTTP/2 207\nX-Fruit: plum\nX-Fruit: grape\n\n---fruitbnd---Z--\n\n"
     );
 }
 

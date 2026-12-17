@@ -308,3 +308,84 @@ fn negated_query_chain_applies_effects_per_effectively_matching_candidate() {
         }
     }
 }
+
+#[test]
+fn positive_pattern_selected_query_chain_updates_later_tx_state() {
+    let source = r#"SecRuleEngine On
+SecAction "id:207920,phase:1,pass,nolog,setvar:TX.seen=seed"
+SecRule ARGS_GET:/^basket_/ "@streq MANGO" "id:207921,phase:1,pass,log,msg:'pattern-chain',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',chain"
+SecRule REQUEST_METHOD "@streq GET" "setvar:TX.seen=%{MATCHED_VAR}"
+SecRule TX:seen "@streq GET" "id:207922,phase:2,pass,log,msg:'later-tx',logdata:'%{TX.seen}'"
+SecRule ARGS_GET:/^fruit_/ "@streq PEAR" "id:207923,phase:1,pass,log,msg:'other-family',chain"
+SecRule REQUEST_METHOD "@streq GET" "setvar:TX.other=%{MATCHED_VAR}"
+SecRule ARGS_GET:/^basket_/ "@streq PLUM" "id:207924,phase:1,pass,nolog,setvar:TX.simple=%{MATCHED_VAR}"
+"#;
+    let rules = Engine.load(source).unwrap();
+    for (uri, chain, other) in [
+        ("/fruit?basket_02=MANGO&basket_11=PLUM", 1, 0),
+        ("/fruit?basket_02=LYCHEE&basket_11=PLUM", 0, 0),
+        ("/fruit?fruit_02=PEAR", 0, 1),
+        ("/fruit?crate=MANGO", 0, 0),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{uri}"
+        );
+        assert_eq!(
+            tx.messages().iter().filter(|m| m.rule_id == 207921).count(),
+            chain,
+            "{uri}"
+        );
+        assert_eq!(
+            tx.messages().iter().filter(|m| m.rule_id == 207923).count(),
+            other,
+            "{uri}"
+        );
+        let simple = if uri.contains("basket_11=PLUM") {
+            Some(b"PLUM".as_slice())
+        } else {
+            None
+        };
+        assert_eq!(tx.tx_get("simple").unwrap(), simple, "{uri}");
+        let expected = if chain == 1 {
+            Some(b"GET".as_slice())
+        } else {
+            Some(b"seed".as_slice())
+        };
+        assert_eq!(tx.tx_get("seen").unwrap(), expected, "{uri}");
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Continue,
+            "{uri}"
+        );
+        assert_eq!(
+            tx.messages().iter().filter(|m| m.rule_id == 207922).count(),
+            chain,
+            "{uri}"
+        );
+        if chain == 1 {
+            assert_eq!(
+                tx.messages()
+                    .iter()
+                    .find(|m| m.rule_id == 207921)
+                    .unwrap()
+                    .logdata
+                    .as_deref(),
+                Some("REQUEST_METHOD=GET"),
+                "{uri}"
+            );
+            assert_eq!(
+                tx.messages()
+                    .iter()
+                    .find(|m| m.rule_id == 207922)
+                    .unwrap()
+                    .logdata
+                    .as_deref(),
+                Some("GET"),
+                "{uri}"
+            );
+        }
+    }
+}

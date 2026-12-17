@@ -1,0 +1,160 @@
+[
+  {
+    "parts": "ABZ",
+    "id": "apple",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\nX-Fruit-Order: plum\n\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\nX-Fruit-Order: plum\n\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "ABZ",
+    "id": "pear",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] pear 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\n\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] pear 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\n\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "ABZ",
+    "id": "plum",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] plum 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\n\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] plum 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\n\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "ABZ",
+    "id": "peach",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] peach 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nPOST /fruit/peach HTTP/1.0\nX-Fruit: mango\n\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] peach 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nPOST /fruit/peach HTTP/1.0\nX-Fruit: mango\n\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "ABZ",
+    "id": "apple-fresh",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple-fresh 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\nX-Fruit-Order: plum\n\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple-fresh 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\nX-Fruit-Order: plum\n\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "AFZ",
+    "id": "apple",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---F--\nHTTP/1.1 200\nX-Fruit: peach\nX-Fruit: apricot\nX-Fruit-Order: cherry\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---F--\nHTTP/1.1 200\nX-Fruit: peach\nX-Fruit: apricot\nX-Fruit-Order: cherry\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "AFZ",
+    "id": "pear",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] pear 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---F--\nHTTP/1.1 200\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] pear 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---F--\nHTTP/1.1 200\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "AFZ",
+    "id": "plum",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] plum 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---F--\nHTTP/1.1 200\n\n---BOUNDARY---Z--\n\n",
+    "rust": "No bytes: see raw typed serializer error",
+    "equal": false
+  },
+  {
+    "parts": "AFZ",
+    "id": "peach",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] peach 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---F--\nHTTP/1.0 201\nX-Fruit: melon\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] peach 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---F--\nHTTP/1.0 201\nX-Fruit: melon\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "AFZ",
+    "id": "apple-fresh",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple-fresh 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---F--\nHTTP/1.1 200\nX-Fruit: peach\nX-Fruit: apricot\nX-Fruit-Order: cherry\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple-fresh 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---F--\nHTTP/1.1 200\nX-Fruit: peach\nX-Fruit: apricot\nX-Fruit-Order: cherry\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "ABFZ",
+    "id": "apple",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\nX-Fruit-Order: plum\n\n---BOUNDARY---F--\nHTTP/1.1 200\nX-Fruit: peach\nX-Fruit: apricot\nX-Fruit-Order: cherry\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\nX-Fruit-Order: plum\n\n---BOUNDARY---F--\nHTTP/1.1 200\nX-Fruit: peach\nX-Fruit: apricot\nX-Fruit-Order: cherry\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "ABFZ",
+    "id": "pear",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] pear 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\n\n---BOUNDARY---F--\nHTTP/1.1 200\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] pear 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\n\n---BOUNDARY---F--\nHTTP/1.1 200\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "ABFZ",
+    "id": "plum",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] plum 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\n\n---BOUNDARY---F--\nHTTP/1.1 200\n\n---BOUNDARY---Z--\n\n",
+    "rust": "No bytes: see raw typed serializer error",
+    "equal": false
+  },
+  {
+    "parts": "ABFZ",
+    "id": "peach",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] peach 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nPOST /fruit/peach HTTP/1.0\nX-Fruit: mango\n\n---BOUNDARY---F--\nHTTP/1.0 201\nX-Fruit: melon\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] peach 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nPOST /fruit/peach HTTP/1.0\nX-Fruit: mango\n\n---BOUNDARY---F--\nHTTP/1.0 201\nX-Fruit: melon\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "ABFZ",
+    "id": "apple-fresh",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple-fresh 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\nX-Fruit-Order: plum\n\n---BOUNDARY---F--\nHTTP/1.1 200\nX-Fruit: peach\nX-Fruit: apricot\nX-Fruit-Order: cherry\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple-fresh 192.0.2.1 1234 192.0.2.2 80\n---BOUNDARY---B--\nGET /fruit/apple?kind=pear HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\nX-Fruit-Order: plum\n\n---BOUNDARY---F--\nHTTP/1.1 200\nX-Fruit: peach\nX-Fruit: apricot\nX-Fruit-Order: cherry\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "AZ",
+    "id": "apple",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple 192.0.2.1 1234 192.0.2.2 80\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple 192.0.2.1 1234 192.0.2.2 80\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "AZ",
+    "id": "pear",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] pear 192.0.2.1 1234 192.0.2.2 80\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] pear 192.0.2.1 1234 192.0.2.2 80\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "AZ",
+    "id": "plum",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] plum 192.0.2.1 1234 192.0.2.2 80\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] plum 192.0.2.1 1234 192.0.2.2 80\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "AZ",
+    "id": "peach",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] peach 192.0.2.1 1234 192.0.2.2 80\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] peach 192.0.2.1 1234 192.0.2.2 80\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  },
+  {
+    "parts": "AZ",
+    "id": "apple-fresh",
+    "native": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple-fresh 192.0.2.1 1234 192.0.2.2 80\n\n---BOUNDARY---Z--\n\n",
+    "rust": "---BOUNDARY---A--\n[HOST-TIMESTAMP] apple-fresh 192.0.2.1 1234 192.0.2.2 80\n\n---BOUNDARY---Z--\n\n",
+    "equal": true,
+    "selected_payloads_equal": true
+  }
+]

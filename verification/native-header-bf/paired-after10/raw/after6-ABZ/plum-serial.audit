@@ -1,0 +1,8 @@
+---fruitbnd---A--
+[17/Dec/2026:12:00:00 +0000] plum 192.0.2.1 1234 192.0.2.2 80
+---fruitbnd---B--
+GET /fruit/apple?kind=pear HTTP/1.1
+
+
+---fruitbnd---Z--
+

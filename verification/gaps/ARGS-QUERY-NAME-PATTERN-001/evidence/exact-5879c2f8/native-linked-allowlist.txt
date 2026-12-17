@@ -1,0 +1,4 @@
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007d279ddaf000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007d279d63c000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007d279d549000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x00007d279d52d000)
