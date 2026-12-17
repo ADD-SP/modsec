@@ -144,7 +144,11 @@ fn setrsc_binding_is_shared_only_for_same_key_across_rule_generations() {
     let mut second = second_generation.transaction(Request::new("GET"));
     second.process_request_headers().unwrap();
     assert_eq!(
-        second.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        second
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
         [215104]
     );
 
