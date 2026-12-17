@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/t2250-pairs-5325/assert_controls.py", line 15, in <module>
+    assert get(tx,literal)==f'{coll}:{first}={lower}'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
