@@ -65,3 +65,22 @@ The original two-effect reduction and all 54 ordered matrix streams now agree
 (108 transactions); `after-rust.txt` retains fresh synthetic Rust output.
 Status: scoped correction implemented; independent verification pending; general
 compatibility and the parent's malformed-selector acceptance gap remain open.
+
+## Capture RHS extension
+
+A fresh same-root variant copies `%{TX.1}` into a second accumulating TX label
+alongside the matched-name copies. Native uses each selected name's capture,
+not the final singular capture for every write. The first correction replayed
+three increments correctly but copied the final capture three times.
+`capture-before-rust.txt` retains this failure at production checkpoint
+`4aaa1a32da6080964c70c60e10fb7dc7ef9f8bb0` with the new capture fixture.
+`capture-rules.conf` and `capture-native.txt` retain fresh unmodified reference
+results for the same 54 configurations. Reproduce only the added native scope
+with `reproduce.py --kind capture`.
+
+Reuse existing paired physical capture snapshots, publishing the corresponding
+capture immediately before each ordinary TX assignment. The grouped final
+candidate retains the previously measured singular capture. All three grouped
+tests now pass (original reduction, 54 ordinary and 54 capture configurations,
+216 matrix transactions total). Existing GET/literal/bare capture-RHS controls
+are included. No header implementation or capture-source construction changed.

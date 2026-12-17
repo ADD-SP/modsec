@@ -20,8 +20,7 @@ impl Observer for Messages {
     }
 }
 
-#[test]
-fn ordinary_name_pattern_tx_effects_match_native_order_and_retained_readback() {
+fn compare_effects(source: &str, native: &str) {
     let mut actual = Vec::new();
     for (index, line) in CASES.lines().enumerate() {
         let fields: Vec<_> = line.split('\t').collect();
@@ -50,7 +49,7 @@ fn ordinary_name_pattern_tx_effects_match_native_order_and_retained_readback() {
         };
         let delivered = Messages::default();
         let rules = Engine
-            .load(&RULES.replace("SELECTOR", selector))
+            .load(&source.replace("SELECTOR", selector))
             .unwrap()
             .with_phase_observer(delivered.clone());
         actual.push(format!("case={index}"));
@@ -106,7 +105,7 @@ fn ordinary_name_pattern_tx_effects_match_native_order_and_retained_readback() {
         assert_eq!(*delivered.0.lock().unwrap(), retained);
         actual.extend(retained);
     }
-    let expected: Vec<_> = NATIVE
+    let expected: Vec<_> = native
         .lines()
         .filter(|line| line.starts_with("case=") || line.starts_with("event="))
         .collect();
@@ -133,4 +132,17 @@ fn published_reduction_replays_two_name_effects() {
     );
     assert_eq!(tx.tx_get("seen").unwrap(), Some(b"2".as_slice()));
     assert_eq!(tx.messages().last().unwrap().logdata.as_deref(), Some("2"));
+}
+
+#[test]
+fn ordinary_name_pattern_tx_effects_match_native_order_and_retained_readback() {
+    compare_effects(RULES, NATIVE);
+}
+
+#[test]
+fn ordinary_name_pattern_capture_rhs_keeps_per_hit_pairs() {
+    compare_effects(
+        include_str!("../../../../verification/gaps/T2583-NAME-EFFECTS-001/capture-rules.conf"),
+        include_str!("../../../../verification/gaps/T2583-NAME-EFFECTS-001/capture-native.txt"),
+    );
 }

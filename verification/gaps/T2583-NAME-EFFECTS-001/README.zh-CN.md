@@ -45,3 +45,18 @@ Rust 命令：`cargo test --locked -p modsec --test request_count arguments::nam
 链、multiMatch 或其他动作。原始双重效果缩减及 54 条矩阵顺序流均已一致
 （108 个事务），after-rust.txt 保留新 Rust 合成输出。
 状态：范围内修正已实现，待独立复验；一般兼容性及父记录错误模式接受差异仍开放。
+
+## 捕获 RHS 扩展
+
+新增同根因变体在匹配名复制旁，将 `%{TX.1}` 追加到第二个 TX 标签。
+原版每次写入对应名称的捕获，不会对所有写入都用最终单数捕获。
+第一版修正虽正确累加三次，却三次复制最终捕获。
+capture-before-rust.txt 保留生产检查点
+`4aaa1a32da6080964c70c60e10fb7dc7ef9f8bb0` 加新夹具后的失败。
+capture-rules.conf 与 capture-native.txt 保存同样 54 配置的新原版结果。
+仅复现新增范围可用 `reproduce.py --kind capture`。
+
+复用既有物理候选与捕获配对快照，在每次普通 TX 赋值前发布对应捕获。
+最终分组候选保留既有单数捕获行为。三个分组测试全部通过：原缩减例、54 个普通
+配置和 54 个捕获配置（矩阵共 216 事务）。包含既有 GET/字面/裸集合捕获 RHS 对照。
+未改变请求头实现或捕获来源构建。

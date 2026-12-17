@@ -4248,7 +4248,12 @@ pub(super) fn request_headers(
                     // Match snapshots and contexts are reversed together, so duplicate
                     // values keep their own physical occurrence and capture subject.
                     // Publish immediately before RHS expansion, not before scheduling.
-                    if ordinary_query_capture_replay
+                    if (ordinary_query_capture_replay
+                        || (pattern_named_argument_effects
+                            && rule
+                                .actions
+                                .iter()
+                                .any(|action| matches!(action, RuleAction::Capture))))
                         && let Some(index) = candidate_index
                         && let Some((Some(ranges), Some(subject))) = query_round_captures.get(index)
                     {
