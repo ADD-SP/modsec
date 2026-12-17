@@ -78,3 +78,6 @@ mod rule_metadata_garden;
 
 #[path = "phase_diagnostics/debug_prelude_load.rs"]
 mod debug_prelude_load;
+
+#[path = "message_logging/ordinary_args_singular.rs"]
+mod ordinary_args_singular;

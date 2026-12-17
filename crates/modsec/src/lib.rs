@@ -5461,6 +5461,15 @@ pub enum MatchReason {
     /// native request-line coordinate space, respectively. No reconstructed
     /// source lookup is performed. See [`ArgumentSubstringMatch`].
     ArgumentSubstring(ArgumentSubstringMatch),
+    /// Multiple successful physical query occurrences in native reference order.
+    /// Equal-valued neighbors remain distinct. This metadata order does not
+    /// change evaluation, action replay, or the selected singular match context.
+    /// Concatenate each candidate's [`ArgumentSubstringMatch::reference`] to
+    /// render the native reference field.
+    ArgumentSubstringMultiple {
+        /// Authentic successful occurrences, including their individual origins.
+        candidates: Vec<ArgumentSubstringMatch>,
+    },
     /// `REQUEST_METHOD @streq` compared these method and operand bytes.
     RequestMethodEquals { method: Vec<u8>, expected: Vec<u8> },
     /// A successful ordinary literal `REQUEST_HEADERS:key @streq` match.
@@ -5495,8 +5504,10 @@ pub enum MatchReason {
 /// Authentic match and source facts for a single ordinary query-value match.
 ///
 /// Currently restricted to phase 1, bare ARGS or one literal ARGS/ARGS_GET key, one
-/// successful physical candidate, no chain, no multiMatch, no transformations,
-/// and unchanged origin-form URL components. Host-supplied arguments carry no provenance.
+/// or multiple physical query occurrences, no chain, no multiMatch, and either no
+/// transformations or one built-in `t:lowercase`. Offsets refer to the original
+/// variable and the actual transformed operator subject separately. URL components
+/// must remain unchanged in an origin-form URI. Host-supplied arguments carry no provenance.
 /// No error-log prefix, escaping, or full line rendering is implied.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ArgumentSubstringMatch {
@@ -5512,14 +5523,21 @@ pub struct ArgumentSubstringMatch {
     pub variable_offset: usize,
     /// Original variable byte length (native `v` length).
     pub variable_length: usize,
+    /// Executed transformation names in source order, even when bytes did not
+    /// change. Currently empty or a single `"t:lowercase"` entry.
+    pub transformations: Vec<String>,
 }
 
 impl ArgumentSubstringMatch {
     /// Render the native reference field value, not an entire log line.
     pub fn reference(&self) -> String {
         format!(
-            "o{},{}v{},{}",
-            self.match_offset, self.match_length, self.variable_offset, self.variable_length
+            "o{},{}v{},{}{}",
+            self.match_offset,
+            self.match_length,
+            self.variable_offset,
+            self.variable_length,
+            self.transformations.join(",")
         )
     }
 }

@@ -1,0 +1,175 @@
+TARGET ARGS
+ModSecurity v3.0.17 (Linux)
+URI /garden?fern=plum&oak=rose&fern=rosebud
+garden data=direct=ARGS:oak:rose reference=o0,4v36,7o0,4v26,4
+readback data=n=2;path=/ARGS:fern:rosebud/ARGS:oak:rose reference=
+intervention=0
+URI /garden?a=rose&b=rosemary
+garden data=direct=ARGS:b:rosemary reference=o0,4v14,4o0,4v21,8
+readback data=n=2;path=/ARGS:a:rose/ARGS:b:rosemary reference=
+intervention=0
+URI /garden?b=rosemary&a=rose
+garden data=direct=ARGS:a:rose reference=o0,4v14,8o0,4v25,4
+readback data=n=2;path=/ARGS:b:rosemary/ARGS:a:rose reference=
+intervention=0
+URI /garden?a=rose&a=rosemary
+garden data=direct=ARGS:a:rosemary reference=o0,4v14,4o0,4v21,8
+readback data=n=2;path=/ARGS:a:rose/ARGS:a:rosemary reference=
+intervention=0
+URI /garden?a=rosemary&a=rose
+garden data=direct=ARGS:a:rose reference=o0,4v14,8o0,4v25,4
+readback data=n=2;path=/ARGS:a:rosemary/ARGS:a:rose reference=
+intervention=0
+URI /garden?a=plum&b=rose&c=rosemary
+garden data=direct=ARGS:c:rosemary reference=o0,4v21,4o0,4v28,8
+readback data=n=2;path=/ARGS:b:rose/ARGS:c:rosemary reference=
+intervention=0
+URI /garden?a=rose&b=plum
+garden data=direct=ARGS:a:rose reference=o0,4v14,4
+readback data=n=1;path=/ARGS:a:rose reference=
+intervention=0
+URI /garden?a=plum&b=rose
+garden data=direct=ARGS:b:rose reference=o0,4v21,4
+readback data=n=1;path=/ARGS:b:rose reference=
+intervention=0
+URI /garden?a=rose&a=plum
+garden data=direct=ARGS:a:rose reference=o0,4v14,4
+readback data=n=1;path=/ARGS:a:rose reference=
+intervention=0
+URI /garden?a=plum&a=rose
+garden data=direct=ARGS:a:rose reference=o0,4v21,4
+readback data=n=1;path=/ARGS:a:rose reference=
+intervention=0
+URI /garden?a=rose&a=rose
+garden data=direct=ARGS:a:rose reference=o0,4v14,4o0,4v21,4
+readback data=n=2;path=/ARGS:a:rose/ARGS:a:rose reference=
+intervention=0
+URI /garden?a=plum
+readback data=n=;path= reference=
+intervention=0
+URI /garden
+readback data=n=;path= reference=
+intervention=0
+URI /garden?a=&b=rose
+garden data=direct=ARGS:b:rose reference=o0,4v17,4
+readback data=n=1;path=/ARGS:b:rose reference=
+intervention=0
+URI /garden?fern=rose&oak=rosemary&fern=rosebud
+garden data=direct=ARGS:oak:rosemary reference=o0,4v17,4o0,4v40,7o0,4v26,8
+readback data=n=3;path=/ARGS:fern:rose/ARGS:fern:rosebud/ARGS:oak:rosemary reference=
+intervention=0
+TARGET ARGS:a
+ModSecurity v3.0.17 (Linux)
+URI /garden?fern=plum&oak=rose&fern=rosebud
+readback data=n=;path= reference=
+intervention=0
+URI /garden?a=rose&b=rosemary
+garden data=direct=ARGS:a:rose reference=o0,4v14,4
+readback data=n=1;path=/ARGS:a:rose reference=
+intervention=0
+URI /garden?b=rosemary&a=rose
+garden data=direct=ARGS:a:rose reference=o0,4v25,4
+readback data=n=1;path=/ARGS:a:rose reference=
+intervention=0
+URI /garden?a=rose&a=rosemary
+garden data=direct=ARGS:a:rose reference=o0,4v21,8o0,4v14,4
+readback data=n=2;path=/ARGS:a:rosemary/ARGS:a:rose reference=
+intervention=0
+URI /garden?a=rosemary&a=rose
+garden data=direct=ARGS:a:rosemary reference=o0,4v25,4o0,4v14,8
+readback data=n=2;path=/ARGS:a:rose/ARGS:a:rosemary reference=
+intervention=0
+URI /garden?a=plum&b=rose&c=rosemary
+readback data=n=;path= reference=
+intervention=0
+URI /garden?a=rose&b=plum
+garden data=direct=ARGS:a:rose reference=o0,4v14,4
+readback data=n=1;path=/ARGS:a:rose reference=
+intervention=0
+URI /garden?a=plum&b=rose
+readback data=n=;path= reference=
+intervention=0
+URI /garden?a=rose&a=plum
+garden data=direct=ARGS:a:rose reference=o0,4v14,4
+readback data=n=1;path=/ARGS:a:rose reference=
+intervention=0
+URI /garden?a=plum&a=rose
+garden data=direct=ARGS:a:rose reference=o0,4v21,4
+readback data=n=1;path=/ARGS:a:rose reference=
+intervention=0
+URI /garden?a=rose&a=rose
+garden data=direct=ARGS:a:rose reference=o0,4v21,4o0,4v14,4
+readback data=n=2;path=/ARGS:a:rose/ARGS:a:rose reference=
+intervention=0
+URI /garden?a=plum
+readback data=n=;path= reference=
+intervention=0
+URI /garden
+readback data=n=;path= reference=
+intervention=0
+URI /garden?a=&b=rose
+readback data=n=;path= reference=
+intervention=0
+URI /garden?fern=rose&oak=rosemary&fern=rosebud
+readback data=n=;path= reference=
+intervention=0
+TARGET ARGS_GET
+ModSecurity v3.0.17 (Linux)
+URI /garden?fern=plum&oak=rose&fern=rosebud
+garden data=direct=ARGS_GET:oak:rose reference=o0,4v36,7o0,4v26,4
+readback data=n=2;path=/ARGS_GET:fern:rosebud/ARGS_GET:oak:rose reference=
+intervention=0
+URI /garden?a=rose&b=rosemary
+garden data=direct=ARGS_GET:b:rosemary reference=o0,4v14,4o0,4v21,8
+readback data=n=2;path=/ARGS_GET:a:rose/ARGS_GET:b:rosemary reference=
+intervention=0
+URI /garden?b=rosemary&a=rose
+garden data=direct=ARGS_GET:a:rose reference=o0,4v14,8o0,4v25,4
+readback data=n=2;path=/ARGS_GET:b:rosemary/ARGS_GET:a:rose reference=
+intervention=0
+URI /garden?a=rose&a=rosemary
+garden data=direct=ARGS_GET:a:rosemary reference=o0,4v14,4o0,4v21,8
+readback data=n=2;path=/ARGS_GET:a:rose/ARGS_GET:a:rosemary reference=
+intervention=0
+URI /garden?a=rosemary&a=rose
+garden data=direct=ARGS_GET:a:rose reference=o0,4v14,8o0,4v25,4
+readback data=n=2;path=/ARGS_GET:a:rosemary/ARGS_GET:a:rose reference=
+intervention=0
+URI /garden?a=plum&b=rose&c=rosemary
+garden data=direct=ARGS_GET:c:rosemary reference=o0,4v21,4o0,4v28,8
+readback data=n=2;path=/ARGS_GET:b:rose/ARGS_GET:c:rosemary reference=
+intervention=0
+URI /garden?a=rose&b=plum
+garden data=direct=ARGS_GET:a:rose reference=o0,4v14,4
+readback data=n=1;path=/ARGS_GET:a:rose reference=
+intervention=0
+URI /garden?a=plum&b=rose
+garden data=direct=ARGS_GET:b:rose reference=o0,4v21,4
+readback data=n=1;path=/ARGS_GET:b:rose reference=
+intervention=0
+URI /garden?a=rose&a=plum
+garden data=direct=ARGS_GET:a:rose reference=o0,4v14,4
+readback data=n=1;path=/ARGS_GET:a:rose reference=
+intervention=0
+URI /garden?a=plum&a=rose
+garden data=direct=ARGS_GET:a:rose reference=o0,4v21,4
+readback data=n=1;path=/ARGS_GET:a:rose reference=
+intervention=0
+URI /garden?a=rose&a=rose
+garden data=direct=ARGS_GET:a:rose reference=o0,4v14,4o0,4v21,4
+readback data=n=2;path=/ARGS_GET:a:rose/ARGS_GET:a:rose reference=
+intervention=0
+URI /garden?a=plum
+readback data=n=;path= reference=
+intervention=0
+URI /garden
+readback data=n=;path= reference=
+intervention=0
+URI /garden?a=&b=rose
+garden data=direct=ARGS_GET:b:rose reference=o0,4v17,4
+readback data=n=1;path=/ARGS_GET:b:rose reference=
+intervention=0
+URI /garden?fern=rose&oak=rosemary&fern=rosebud
+garden data=direct=ARGS_GET:oak:rosemary reference=o0,4v17,4o0,4v40,7o0,4v26,8
+readback data=n=3;path=/ARGS_GET:fern:rose/ARGS_GET:fern:rosebud/ARGS_GET:oak:rosemary reference=
+intervention=0
