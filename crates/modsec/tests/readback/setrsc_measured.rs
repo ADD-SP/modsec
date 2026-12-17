@@ -116,3 +116,58 @@ fn unbound_fresh_transaction_does_not_inherit_post_binding() {
         &[unbound, bound, unbound],
     );
 }
+
+#[test]
+fn setrsc_binding_is_shared_only_for_same_key_across_rule_generations() {
+    use modsec::collections::ResourceCollection;
+
+    let shared = ResourceCollection::new();
+    let first_generation = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:215101,phase:1,pass,nolog,setrsc:apple\"\n",
+            "SecAction \"id:215102,phase:1,pass,nolog,setvar:RESOURCE.color=red\"\n",
+        ))
+        .unwrap()
+        .with_resource_state(&shared);
+    let mut first = first_generation.transaction(Request::new("GET"));
+    first.process_request_headers().unwrap();
+
+    let second_generation = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:215103,phase:1,pass,nolog,setrsc:apple\"\n",
+            "SecRule RESOURCE:color \"@streq red\" \"id:215104,phase:1,pass,log,msg:'shared-generation'\"\n",
+        ))
+        .unwrap()
+        .with_resource_state(&shared);
+    let mut second = second_generation.transaction(Request::new("GET"));
+    second.process_request_headers().unwrap();
+    assert_eq!(
+        second.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [215104]
+    );
+
+    let isolated_generation = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:215105,phase:1,pass,nolog,setrsc:apple\"\n",
+            "SecRule RESOURCE:color \"@streq red\" \"id:215106,phase:1,pass,log,msg:'must-not-leak'\"\n",
+        ))
+        .unwrap();
+    let mut isolated = isolated_generation.transaction(Request::new("GET"));
+    isolated.process_request_headers().unwrap();
+    assert!(isolated.messages().is_empty());
+
+    let different_key_generation = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:215107,phase:1,pass,nolog,setrsc:pear\"\n",
+            "SecRule RESOURCE:color \"@streq red\" \"id:215108,phase:1,pass,log,msg:'must-not-cross-key'\"\n",
+        ))
+        .unwrap()
+        .with_resource_state(&shared);
+    let mut different_key = different_key_generation.transaction(Request::new("GET"));
+    different_key.process_request_headers().unwrap();
+    assert!(different_key.messages().is_empty());
+}
