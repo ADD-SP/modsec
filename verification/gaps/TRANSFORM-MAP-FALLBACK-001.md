@@ -111,3 +111,32 @@ not change pointer validity, lengths as represented by slices, ownership,
 lifetimes, concurrency guarantees or any downstream unsafe precondition.
 Downstream byte consumers can observe different valid contents; no downstream
 safety invariant is changed. No detector or unsafe-path testing is claimed.
+
+## Current-main reconciliation (Merger HOLD #7816608599)
+
+The author imported main `66e0bd29b49ccdf6f1d64056be65e6b2067560b7`
+using Swarm `merge_base`; the merge was clean, producing
+`95b7b1defddea8ae999ab55c05ede9ac7abeaa2f`. The latest-main tree does
+indeed retain literal text for a configured miss, contradicting the fixed tree
+and the released conversion behavior documented above. This is the original
+unfixed behavior, not an intervening edit that deliberately reversed this fix.
+With the imported Git objects, the directional evidence is:
+
+```text
+$ git merge-base cb453a594838737ccf7abe8225102ae6283a9178 66e0bd29b49ccdf6f1d64056be65e6b2067560b7
+6fb0fd28dc78ca1c6f2b098913a84cd269dc5297
+$ git log --oneline 6fb0fd28..66e0bd29 -- crates/modsec/src/transformations.rs
+(no output)
+$ git diff 6fb0fd28 66e0bd29 -- crates/modsec/src/transformations.rs
+(no output)
+```
+
+Thus main has neither removed the new regression nor changed this function
+since the actual fork. The apparent removal was a comparison of the unfixed
+main tree against the unmerged feature tree, not a mainline change. We retain
+the generic fallback fix and every regression, including the explained
+assertion correction; the installed unmodified native release remains the
+behavioral authority. Fresh exact-head checks after importing main are recorded
+separately on the PR. This reconciliation does not broaden the compatibility
+claim or close the gap, and introduces no new production, dependency or §6.4
+impact beyond the already documented empty inventory.
