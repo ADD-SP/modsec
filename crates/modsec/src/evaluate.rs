@@ -3063,7 +3063,8 @@ pub(super) fn request_headers(
                             let Some(key) = resource_collection_key.as_deref() else {
                                 continue;
                             };
-                            resources.bind_rule_key(key)
+                            resources
+                                .bind_rule_key(key)
                                 .unset(&name.to_ascii_lowercase())
                                 .map_err(StateError::from)?;
                             continue;

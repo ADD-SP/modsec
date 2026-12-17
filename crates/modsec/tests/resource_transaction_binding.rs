@@ -183,10 +183,7 @@ SecAction "id:81922,phase:1,pass,nolog,setvar:RESOURCE.label=plum"
         assert_eq!(first.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(first.messages().len(), 0);
         // The rule engine may select the empty expansion; the host literal API stays strict.
-        assert_eq!(
-            host.bind("").unwrap_err(),
-            ResourceBindingError::EmptyKey
-        );
+        assert_eq!(host.bind("").unwrap_err(), ResourceBindingError::EmptyKey);
 
         let reader = Engine
             .load(
@@ -200,7 +197,11 @@ SecRule RESOURCE:label "@streq plum" "id:81924,phase:1,pass,log,msg:'empty-key l
         let mut second = reader.transaction(Request::new("GET"));
         assert_eq!(second.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(
-            second.messages().iter().map(|message| message.rule_id.to_string()).collect::<Vec<_>>(),
+            second
+                .messages()
+                .iter()
+                .map(|message| message.rule_id.to_string())
+                .collect::<Vec<_>>(),
             ["81924"]
         );
     }
