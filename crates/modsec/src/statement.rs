@@ -19,6 +19,8 @@ pub struct SecRule<'a> {
     pub actions_closed: bool,
     /// Exact source extent of the action field in the logical statement.
     pub actions_span: Range<usize>,
+    /// Exact horizontal framing bytes after the action field.
+    pub actions_padding: Range<usize>,
     /// Byte range of the statement in the logical line.
     pub span: Range<usize>,
 }
@@ -135,7 +137,7 @@ peg::parser! {
         rule bare_streq() = "@streq" ws() (![' ' | '\t' | '\r' | '\n' | '"' | '#'] [_])+
         pub rule legacy_operands() =
             ws0() legacy_operand() (ws() legacy_operand())* ws0() ("#" (!['\n'] [_])*)? ws0() ![_]
-        pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize, bool) =
+        pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize, bool, usize) =
             start:position!() ws0() "SecRule" ws() t0:position!()
             target_field() t1:position!() ws() o0:position!() (quoted() / bare_streq()) o1:position!()
             // The native v3.0.17 SecRule grammar accepts an unterminated
@@ -143,8 +145,8 @@ peg::parser! {
             // recovery local to this final field; it must not consume a later
             // statement or relax other quoted operands.
             actions:(ws() a0:position!() closed:("\"" (!"\"" "\\" [_] / !"\"" [_])* "\"" { true } / "\"" [_]* { false }) a1:position!() { (a0, a1, closed) })?
-            ws0:position!() ![_]
-            { let (a0, a1, closed) = actions.unwrap_or((start, start, false)); (t0, t1, o0, o1, a0, a1, closed) }
+            padding_start:position!() ws0() ![_]
+            { let (a0, a1, closed) = actions.unwrap_or((start, start, false)); (t0, t1, o0, o1, a0, a1, closed, padding_start) }
         pub rule sec_action() -> (usize, usize) =
             ws0() "SecAction" ws() a0:position!() quoted() a1:position!() ws0() ![_]
             { (a0, a1) }
@@ -474,7 +476,7 @@ pub fn parse_action(source: &str) -> Result<SecAction<'_>, ParseError> {
 
 /// Parse one generated-lexer logical line as a `SecRule` statement.
 pub fn parse(source: &str) -> Result<SecRule<'_>, ParseError> {
-    let (ts, te, os, oe, as_, ae, actions_closed) =
+    let (ts, te, os, oe, as_, ae, actions_closed, padding_start) =
         statement::sec_rule(source).map_err(|e| ParseError {
             offset: e.location.offset.min(source.len()),
         })?;
@@ -484,6 +486,7 @@ pub fn parse(source: &str) -> Result<SecRule<'_>, ParseError> {
         actions: &source[as_..ae],
         actions_closed,
         actions_span: as_..ae,
+        actions_padding: ae..padding_start,
         span: 0..source.len(),
     })
 }

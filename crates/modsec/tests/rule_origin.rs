@@ -214,7 +214,7 @@ mod terminal_tag_text_matrix {
         let rules = Engine
             .load(source)
             .unwrap_or_else(|error| panic!("{error}: {source:?}"));
-        assert!(matches!(rules.rule_label(id), RuleLabelLookup::Rule(label) if label.tags == tags));
+        assert!(matches!(rules.rule_label(id), RuleLabelLookup::Rule(label) if label.tags == tags), "actual={:?} expected={tags:?} source={source:?}", rules.rule_label(id));
         for method in ["PATCH", "POST", "PATCH"] {
             let mut tx = rules.transaction(Request::new(method));
             assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
@@ -241,6 +241,29 @@ mod terminal_tag_text_matrix {
                 let expected = format!("basket.note-68!\"{final_ending}");
                 assert_rule(&source, 97603, &[expected]);
             }
+        }
+    }
+
+    #[test]
+    fn after_quote_padding_is_preserved_only_for_terminal_tag_recovery() {
+        for (id, padding, ending) in [
+            (97701, "\t", ""),
+            (97702, "  ", "\n"),
+            (97703, " \t ", "\r\n"),
+        ] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:{id},phase:1,pass,log,tag:'hazel\"{padding}{ending}"
+            );
+            assert_rule(&source, id, &[format!("hazel\"{padding}{ending}")]);
+        }
+
+        let closed = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97704,phase:1,pass,log,tag:'apple'\" \t\n";
+        assert_rule(closed, 97704, &["apple".into()]);
+        let nonterminal = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97705,phase:1,pass,log,tag:'hazel\"\t\nSecRule REQUEST_METHOD \"@streq POST\" \"id:97706,phase:1,pass,log\"";
+        assert!(Engine.load(nonterminal).is_err());
+        for malformed in ["tag:'hazel'roll\"\t", "tag:'hazel%roll\"\t"] {
+            let source = format!("SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97707,phase:1,pass,log,{malformed}\"");
+            assert_eq!(Engine.load(&source).unwrap_err().kind(), modsec::LoadErrorKind::Syntax);
         }
     }
 
