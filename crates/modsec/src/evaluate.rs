@@ -2760,24 +2760,7 @@ pub(super) fn request_headers(
             _ => None,
         }).flatten();
         let retained_metadata_match = if ordinary_mixed_effects {
-            let has_post = matches!(
-                &rule.condition,
-                RuleCondition::RequestVariables { selectors, .. }
-                    if selectors.iter().any(|selector| selector.split_once(':').is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_POST") && !key.is_empty()))
-            );
-            if has_post {
-                matched_values
-                    .iter()
-                    .rev()
-                    .find(|(_, name)| {
-                        name.split(|byte| *byte == b':')
-                            .next()
-                            .is_some_and(|family| family.eq_ignore_ascii_case(b"ARGS_POST"))
-                    })
-                    .cloned()
-            } else {
-                matched_values.last().cloned()
-            }
+            matched_values.last().cloned()
         } else {
             legacy_retained_metadata_match
         };

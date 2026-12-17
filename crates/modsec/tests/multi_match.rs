@@ -274,6 +274,13 @@ fn ordinary_post_and_method_replay_effects_in_phase_two() {
             "ARGS_POST:basket",
             "Guava",
         ),
+        (
+            "Guava",
+            b"basket=Guava&basket=Lychee".as_slice(),
+            "3",
+            "REQUEST_METHOD",
+            "Guava",
+        ),
         ("POST", b"basket=Stone".as_slice(), "0", "", ""),
         (
             "POST",
