@@ -56,3 +56,4 @@ engine behavior from verification-adapter faults.
 - [TX-ASSIGNMENT-EXTRA-EQUALS-001](TX-ASSIGNMENT-EXTRA-EQUALS-001.md) — public v3.0.17 rejects an extra unquoted equals in ordinary TX literal RHS; Rust typed load rejection and colon controls recorded.
 - [T-1716-count-multimatch](T-1716-count-multimatch.md) — ordered multiMatch effects for plain named ARGS_GET/ARGS_POST counts; bounded paired evidence, independent verification pending.
 - [T-1716-count-multimatch.zh-CN](T-1716-count-multimatch.zh-CN.md) — 命名参数计数的有序 multiMatch 轮次；有界配对证据，待独立验证。
+- [TX-ASSIGNMENT-ESCAPED-EQUALS-001](TX-ASSIGNMENT-ESCAPED-EQUALS-001.md) — native admits and preserves a backslash-escaped RHS equals in ordinary TX fruit assignments; Rust rejects. Open, separately evidenced from unescaped-equals rejection. / 原生接受并保留普通 TX 水果赋值中的反斜杠转义等号，Rust 拒绝；开放，区别于未转义等号拒绝。
