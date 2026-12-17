@@ -1,6 +1,6 @@
 # ORDINARY-EXPLICIT-CALLBACK-2519
 
-- Category: semantic difference; status: reproduced, correction pending.
+- Category: semantic difference; status: corrected in author scope; independent integrated confirmation pending.
 - Discovery: public PR #1205 comment #7817786614, second residual on
   `664990acaf88887cc9ebf93dfe6aa3e7e1025bff`.
 - Reproduced baseline: `0d5f20a27244565e12512e84fd579a746e9b4f8e`.
@@ -21,3 +21,12 @@
   instrumentation, security cases, official inputs or external traffic.
 - Correction must preserve legacy messages, existing assertions and all audit paths.
   Independent integrated confirmation remains required before closure.
+
+- Correction: `902bb5892cf3fea901ab4edf7339f77bd59c5ad8`; ordinary unchained
+  delivery now additionally checks the existing ordered gate. Legacy messages,
+  native-compatible retained messages and all audit paths remain unchanged.
+- AFTER: all 36 fixed phase snapshots agree for callback/native retention counts;
+  structured literal fields agree. Native default callback independently agrees
+  with structured callback counts. See evidence/comparison.json and bilingual report.
+- Permanent regression: message_logging::ordinary_host_observation::explicit_post.
+- Unmeasured adjacent nolog,auditlog callback delivery is not claimed corrected.
