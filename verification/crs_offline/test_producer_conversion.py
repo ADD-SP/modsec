@@ -3,7 +3,7 @@ import unittest
 import json
 
 from paired_report import paired_report
-from producer_conversion import bind_load_observations, bind_rust_receipt_bundle, convert_native, convert_native_retained_fixture, convert_rust, discover_source
+from producer_conversion import bind_load_observations, bind_rust_receipt_bundle, bind_measured_rust_receipts, convert_native, convert_native_retained_fixture, convert_rust, discover_source
 from test_paired_report import inventory
 
 
@@ -66,6 +66,23 @@ def native_current(ids):
 
 
 class ProducerConversionTests(unittest.TestCase):
+    def test_measured_receipts_require_observed_ids_and_exact_load_bytes(self):
+        transcript = ("MODE\tretained-v1\nLOAD\tok\t1\nTX\t0\trust.observer_transaction_id\t1\t2f\n"
+            "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t\n")
+        rows = convert_rust(transcript, SOURCE)
+        bundle = {"format": "modsec-rust-load-receipts-v1", "source_identity": SOURCE.copy(),
+            "load_inputs": [{"ordinal": 0, "input_hex": "6162"}],
+            "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "load"}],
+            "transactions": [{"stage_ordinal": 0, "load_instance_id": "load", "transaction_id": "1"}]}
+        self.assertEqual(bind_measured_rust_receipts(rows, bundle, b"ab")[0]["rust_receipt"]["association"], "measured-observer-and-load-bytes")
+        with self.assertRaisesRegex(ValueError, "load bytes"):
+            bind_measured_rust_receipts(rows, bundle, b"ac")
+        altered = {**bundle, "transactions": [{**bundle["transactions"][0], "transaction_id": "other"}]}
+        with self.assertRaisesRegex(ValueError, "observed stage"):
+            bind_measured_rust_receipts(rows, altered, b"ab")
+        with self.assertRaisesRegex(ValueError, "observed stage"):
+            bind_measured_rust_receipts(convert_rust(rust([[41]]), SOURCE), bundle, b"ab")
+
     def test_supplied_versioned_rust_receipts_bind_exact_load_and_transactions(self):
         rows = convert_rust(rust([[41], []]), SOURCE)
         bundle = {"format": "modsec-rust-load-receipts-v1",
