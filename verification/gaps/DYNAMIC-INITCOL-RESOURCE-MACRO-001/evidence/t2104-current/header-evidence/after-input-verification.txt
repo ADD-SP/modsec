@@ -1,0 +1,12 @@
+/tmp/t2104-evidence/bare.conf: OK
+/tmp/t2104-evidence/literal.conf: OK
+/tmp/t2104-evidence/mixed.conf: OK
+/tmp/t2104-evidence/prefix.conf: OK
+/tmp/t2104-evidence/tx.conf: OK
+/tmp/t2104-evidence/inputs.tsv: OK
+/tmp/t2104-evidence/bare.conf: OK
+/tmp/t2104-evidence/literal.conf: OK
+/tmp/t2104-evidence/mixed.conf: OK
+/tmp/t2104-evidence/prefix.conf: OK
+/tmp/t2104-evidence/tx.conf: OK
+/tmp/t2104-evidence/inputs.tsv: OK

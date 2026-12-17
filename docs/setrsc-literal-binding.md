@@ -1,0 +1,7 @@
+# Ordinary `setrsc` literal binding
+
+The ordinary action `setrsc:<key>` selects the local RESOURCE record used by later rule statements in the transaction. The argument is a literal key: `=` is retained as an ordinary key byte. An empty argument is rejected with a typed load error. This action is not an alias for `initcol` and does not expose dynamic key expansion.
+
+Binding takes effect after the current rule's action list. Consequently, writes and `logdata` in that same list still use the previous binding (or fail as an unbound write); later statements observe the new key. The transaction exposes its selected key through `resource_collection_key()`. RESOURCE values remain in the engine's existing safe shared store, keyed independently, while a fresh transaction begins with no selected key. A later transaction may select a prior literal key and read its stored values.
+
+Measured scope is ordinary phase-1 pass/log rules with literal keys and the documented deferred ordering, including transaction-selected values and fresh transactions. Dynamic selectors, arbitrary action-order permutations, and behavior beyond the recorded examples are not claimed. Paired public-interface source, physical rules and transaction inputs, raw ordered outputs, normalization, commands and limitations are retained in [`verification/evidence/t2151`](../verification/evidence/t2151/AFTER-UPDATED.md). These are participating-author measurements, not independent verification.

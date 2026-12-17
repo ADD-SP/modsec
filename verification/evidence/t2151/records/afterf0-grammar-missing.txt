@@ -1,0 +1,2 @@
+LOAD REJECT
+ERROR LoadError { line: 3, message: "setrsc requires a nonempty resource key", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }

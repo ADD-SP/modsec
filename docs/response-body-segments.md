@@ -4,4 +4,4 @@
 
 The fragment list keeps non-`'static` host slices borrowed. One fragment is borrowed directly without copying; multiple fragments coalesce once into caller-owned storage. An empty fragment list submits an empty body without using storage. The transaction therefore retains the same lifetime and contiguous API contract as existing submissions. A failed ordering/duplicate submission is typed as `ResponseSegmentError::Attachment(ResponseAttachmentError::...)`; allocation/length failures are `ResponseSegmentError::Buffer`. A failed operation does not attach a body; a caller may retry with fresh storage. Do not mutate/clear storage while the transaction is alive.
 
-Run the isolated regression with `RUSTFLAGS='-D warnings' cargo test --locked -p modsec --test response_body_submission`.
+Run the isolated regression with `RUSTFLAGS='-D warnings' cargo test --locked -p modsec --test response_body_contracts response_body_submission`.

@@ -1,0 +1,9 @@
+[package]
+name = "t2151-public-pair"
+version = "0.0.0"
+edition = "2024"
+[dependencies]
+modsec = { path = "../before/crates/modsec" }
+[[bin]]
+name = "t2151-public-pair"
+path = "main.rs"

@@ -1,0 +1,5 @@
+bare
+prefix
+mixed
+literal
+tx

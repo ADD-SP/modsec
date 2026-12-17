@@ -1,0 +1,6 @@
+repeat	POST	/grove?kumquat=gold&pear=green&kumquat=yellow	kumquat=ripe&fig=purple&kumquat=sweet
+miss	POST	/grove?pear=kumquat	fig=kumquat
+fresh	POST	/grove?kumquat=one&apricot=two	kumquat=three&date=four
+empty	GET	/grove?	
+absent	GET	/grove	
+repeat_again	POST	/grove?kumquat=gold&pear=green&kumquat=yellow	kumquat=ripe&fig=purple&kumquat=sweet

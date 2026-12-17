@@ -82,3 +82,16 @@ association data; expected IDs are never substituted. Ordered repeats remain
 significant. A complete message record without an observed `rule_id` has
 unavailable association and is not counted as equal even when its other labels
 match. Coverage counts only measured equal/different fields.
+
+### Rust client self-tests
+
+The permanent unit tests exercise the ordered GET/POST/GET/GET observations,
+byte-valued URI and repeated headers, malformed rules and unsupported options.
+They assert that load and file errors are errors, whereas a valid no-match is a
+successful `Continue` with no messages. Run the scoped checks from the workspace
+root with `cargo test --locked -p ordinary-labels-rust`,
+`cargo clippy --locked -p ordinary-labels-rust --all-targets -- -D warnings`,
+`cargo +nightly fmt --all -- --check`, and
+`cargo llvm-cov -p ordinary-labels-rust --locked --json`. Coverage is scoped to
+this package; no files are excluded. This is synthetic client self-test
+coverage, not suite coverage or an engine compatibility claim.
