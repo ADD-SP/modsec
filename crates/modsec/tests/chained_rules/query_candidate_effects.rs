@@ -19,20 +19,59 @@ fn chained_multi_match_parent_retains_each_success_even_when_late_gate_fails() {
         ("/fruit?fruit=plum&gate=open", true),
     ] {
         let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
-        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue, "{uri}");
-        let parents: Vec<_> = tx.messages().iter().filter(|m| m.rule_id == 207921).collect();
-        let expected_parent_rounds = if uri.contains("fruit=Guava&fruit=guava") { 2 } else if uri.contains("fruit=Guava") { 1 } else { 0 };
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{uri}"
+        );
+        let parents: Vec<_> = tx
+            .messages()
+            .iter()
+            .filter(|m| m.rule_id == 207921)
+            .collect();
+        let expected_parent_rounds = if uri.contains("fruit=Guava&fruit=guava") {
+            2
+        } else if uri.contains("fruit=Guava") {
+            1
+        } else {
+            0
+        };
         assert_eq!(parents.len(), expected_parent_rounds, "{uri}");
-        assert_eq!(parents.iter().map(|m| m.logdata.as_deref().unwrap()).collect::<Vec<_>>(), match expected_parent_rounds {
-            0 => vec![],
-            1 => vec!["n=1;capture=Guava"],
-            _ => vec!["n=1;capture=Guava", "n=2;capture=guava"],
-        }, "{uri}");
-        assert_eq!(tx.messages().iter().filter(|m| m.rule_id == 207922).count(), usize::from(gate_opens), "{uri}");
+        assert_eq!(
+            parents
+                .iter()
+                .map(|m| m.logdata.as_deref().unwrap())
+                .collect::<Vec<_>>(),
+            match expected_parent_rounds {
+                0 => vec![],
+                1 => vec!["n=1;capture=Guava"],
+                _ => vec!["n=1;capture=Guava", "n=2;capture=guava"],
+            },
+            "{uri}"
+        );
+        assert_eq!(
+            tx.messages().iter().filter(|m| m.rule_id == 207922).count(),
+            usize::from(gate_opens),
+            "{uri}"
+        );
         let witness = tx.messages().iter().find(|m| m.rule_id == 207923).unwrap();
-        let final_n = if expected_parent_rounds == 0 { "0" } else { "2" };
-        let final_capture = if expected_parent_rounds == 2 { "guava" } else if expected_parent_rounds == 1 { "Guava" } else { "" };
-        assert_eq!(witness.logdata.as_deref(), Some(format!("n={final_n};capture={final_capture}").as_str()), "{uri}");
+        let final_n = if expected_parent_rounds == 0 {
+            "0"
+        } else {
+            "2"
+        };
+        let final_capture = if expected_parent_rounds == 2 {
+            "guava"
+        } else if expected_parent_rounds == 1 {
+            "Guava"
+        } else {
+            ""
+        };
+        assert_eq!(
+            witness.logdata.as_deref(),
+            Some(format!("n={final_n};capture={final_capture}").as_str()),
+            "{uri}"
+        );
     }
 }
 
