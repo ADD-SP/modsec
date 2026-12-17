@@ -1,0 +1,11 @@
+Debug projection: 9 ordered associated records equal; 6 skip reasons newly present.
+Log and retained channels: separately checked, 2 fern records each, before/after/native.
+(1, 1, 254201, 'skipped', 'SecRuleRemoveByTag')
+(1, 1, 254202, 'evaluated', True)
+(1, 1, 254203, 'skipped', 'SecRuleRemoveByTag')
+(2, 1, 254201, 'skipped', 'SecRuleRemoveByTag')
+(2, 1, 254202, 'evaluated', False)
+(2, 1, 254203, 'skipped', 'SecRuleRemoveByTag')
+(3, 1, 254201, 'skipped', 'SecRuleRemoveByTag')
+(3, 1, 254202, 'evaluated', True)
+(3, 1, 254203, 'skipped', 'SecRuleRemoveByTag')

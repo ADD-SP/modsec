@@ -227,3 +227,208 @@ fn empty_request_body_entry_needs_no_rules_or_recipient_and_contains_unwind() {
         Outcome::Continue
     );
 }
+
+mod configured_inapplicability {
+    use super::*;
+    use modsec::LogDeliveryObservation;
+
+    #[derive(Debug, Default, Clone)]
+    struct Host {
+        debug: Trace,
+        logs: Arc<Mutex<Vec<u64>>>,
+    }
+    impl Observer for Host {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_debug(&self, event: DebugObservation<'_>) {
+            self.debug.on_debug(event);
+        }
+        fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
+            self.logs.lock().unwrap().push(event.rule_id);
+        }
+    }
+
+    #[test]
+    fn garden_reasons_order_association_and_separate_delivery() {
+        for phase in [1, 2, 3, 5] {
+            for (directive, reason) in [
+                (
+                    "SecRuleRemoveById 254201\nSecRuleRemoveById 254203",
+                    "SecRuleRemoveById",
+                ),
+                ("SecRuleRemoveByTag garden", "SecRuleRemoveByTag"),
+                ("SecRuleRemoveByMsg iris", "SecRuleRemoveByMsg"),
+            ] {
+                let source = format!(
+                    "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:254201,phase:{phase},pass,log,msg:'iris',tag:'garden'\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:254202,phase:{phase},pass,log,msg:'fern'\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:254203,phase:{phase},pass,log,msg:'iris',tag:'garden'\"\n{directive}\n"
+                );
+                let host = Host::default();
+                let rules = Engine
+                    .load(&source)
+                    .unwrap()
+                    .with_phase_observer(host.clone())
+                    .with_debug_observation_level(DebugObservationLevel::RuleProcessing);
+                let mut previous = None;
+                for method in ["GET", "POST", "GET"] {
+                    host.debug.0.lock().unwrap().clear();
+                    host.logs.lock().unwrap().clear();
+                    let mut tx = rules.transaction(Request::new(method));
+                    let id = tx.observer_transaction_id();
+                    assert_ne!(previous, Some(id));
+                    previous = Some(id);
+                    let outcome = match phase {
+                        1 => tx.process_request_headers(),
+                        2 => tx.process_request_body(),
+                        3 => tx.process_response_headers(),
+                        _ => tx.process_logging(),
+                    };
+                    assert_eq!(outcome.unwrap(), Outcome::Continue);
+                    let matched = method == "GET";
+                    let events = host.debug.0.lock().unwrap();
+                    let processing = events
+                        .iter()
+                        .filter(|e| e.2.starts_with("rule_"))
+                        .collect::<Vec<_>>();
+                    assert_eq!(processing.len(), 3);
+                    assert_eq!(
+                        (processing[0].0, processing[0].1, processing[0].2.as_str()),
+                        (
+                            id,
+                            9,
+                            format!("rule_skipped:phase:{phase}:rule:254201:reason:{reason}")
+                                .as_str()
+                        )
+                    );
+                    assert_eq!(
+                        (processing[1].0, processing[1].1, processing[1].2.as_str()),
+                        (
+                            id,
+                            4,
+                            format!("rule_evaluated:phase:{phase}:rule:254202:matched:{matched}")
+                                .as_str()
+                        )
+                    );
+                    assert_eq!(
+                        (processing[2].0, processing[2].1, processing[2].2.as_str()),
+                        (
+                            id,
+                            9,
+                            format!("rule_skipped:phase:{phase}:rule:254203:reason:{reason}")
+                                .as_str()
+                        )
+                    );
+                    assert_eq!(
+                        host.logs.lock().unwrap().as_slice(),
+                        if matched { &[254202][..] } else { &[] }
+                    );
+                    assert_eq!(tx.messages().len(), usize::from(matched));
+                    if matched {
+                        assert_eq!(tx.messages()[0].rule_id, 254202);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn thresholds_empty_phases_repeated_calls_and_engine_off() {
+        let source = include_str!("../../../../verification/ordinary-rule-processing/garden.conf");
+        for level in [
+            DebugObservationLevel::Off,
+            DebugObservationLevel::Execution,
+            DebugObservationLevel::Audit,
+            DebugObservationLevel::RuleProcessing,
+        ] {
+            for off in [false, true] {
+                let trace = Trace::default();
+                let rules = Engine
+                    .load(&source.replace(
+                        "SecRuleEngine On",
+                        if off {
+                            "SecRuleEngine Off"
+                        } else {
+                            "SecRuleEngine On"
+                        },
+                    ))
+                    .unwrap()
+                    .with_phase_observer(trace.clone())
+                    .with_debug_observation_level(level);
+                let mut tx = rules.transaction(Request::new("GET"));
+                tx.process_request_headers().unwrap();
+                tx.process_request_headers().unwrap();
+                tx.process_request_body().unwrap();
+                let events = trace.0.lock().unwrap();
+                assert_eq!(
+                    events
+                        .iter()
+                        .filter(|e| e.2.starts_with("rule_skipped:"))
+                        .count(),
+                    if !off && level == DebugObservationLevel::RuleProcessing {
+                        2
+                    } else {
+                        0
+                    }
+                );
+                assert_eq!(tx.messages().len(), usize::from(!off));
+            }
+        }
+        let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:254204,phase:1,pass,msg:'iris'\"\nSecRuleRemoveById 254204").unwrap()
+            .with_phase_observer(PanicTrace).with_debug_observation_level(DebugObservationLevel::RuleProcessing);
+        assert_eq!(
+            rules
+                .transaction(Request::new("GET"))
+                .process_request_headers()
+                .unwrap(),
+            Outcome::Continue
+        );
+        let trace = Trace::default();
+        let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:254204,phase:1,pass,msg:'iris'\"\nSecRuleRemoveById 254204").unwrap()
+            .with_phase_observer(trace.clone()).with_debug_observation_level(DebugObservationLevel::RuleProcessing);
+        rules
+            .transaction(Request::new("GET"))
+            .process_request_headers()
+            .unwrap();
+        assert_eq!(
+            trace
+                .0
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|e| e.2.starts_with("rule_skipped:"))
+                .count(),
+            1
+        );
+    }
+
+    #[test]
+    fn invalid_configuration_and_out_of_order_host_calls_do_not_invent_skips() {
+        assert!(Engine.load("SecRuleRemoveById garden").is_err());
+        let trace = Trace::default();
+        let rules = Engine
+            .load(include_str!(
+                "../../../../verification/ordinary-rule-processing/garden.conf"
+            ))
+            .unwrap()
+            .with_phase_observer(trace.clone())
+            .with_debug_observation_level(DebugObservationLevel::RuleProcessing);
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        trace.0.lock().unwrap().clear();
+        assert!(matches!(
+            tx.process_connection(),
+            Err(modsec::TransactionError::State(
+                modsec::state::StateError::ConnectionPhaseOutOfOrder
+            ))
+        ));
+        assert!(
+            trace
+                .0
+                .lock()
+                .unwrap()
+                .iter()
+                .all(|e| !e.2.starts_with("rule_skipped:"))
+        );
+        let mut fresh = rules.transaction(Request::new("GET"));
+        assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(fresh.messages().len(), 1);
+    }
+}

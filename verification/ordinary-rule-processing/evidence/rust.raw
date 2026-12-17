@@ -1,0 +1,27 @@
+transaction tx=1 method=GET
+debug tx=1 level=4 phase_started:1
+log tx=1 phase=1 rule=254202 msg=Some("fern")
+debug tx=1 level=9 rule_skipped:phase:1:rule:254201:reason:SecRuleRemoveByTag
+debug tx=1 level=4 rule_evaluated:phase:1:rule:254202:matched:true
+debug tx=1 level=9 rule_skipped:phase:1:rule:254203:reason:SecRuleRemoveByTag
+debug tx=1 level=4 message_retained:phase:1:rule:254202:occurrence:0
+debug tx=1 level=4 phase_finished:1
+result=Continue
+retained rule=254202 msg=Some("fern")
+transaction tx=2 method=POST
+debug tx=2 level=4 phase_started:1
+debug tx=2 level=9 rule_skipped:phase:1:rule:254201:reason:SecRuleRemoveByTag
+debug tx=2 level=4 rule_evaluated:phase:1:rule:254202:matched:false
+debug tx=2 level=9 rule_skipped:phase:1:rule:254203:reason:SecRuleRemoveByTag
+debug tx=2 level=4 phase_finished:1
+result=Continue
+transaction tx=3 method=GET
+debug tx=3 level=4 phase_started:1
+log tx=3 phase=1 rule=254202 msg=Some("fern")
+debug tx=3 level=9 rule_skipped:phase:1:rule:254201:reason:SecRuleRemoveByTag
+debug tx=3 level=4 rule_evaluated:phase:1:rule:254202:matched:true
+debug tx=3 level=9 rule_skipped:phase:1:rule:254203:reason:SecRuleRemoveByTag
+debug tx=3 level=4 message_retained:phase:1:rule:254202:occurrence:0
+debug tx=3 level=4 phase_finished:1
+result=Continue
+retained rule=254202 msg=Some("fern")
