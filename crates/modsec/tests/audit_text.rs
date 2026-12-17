@@ -638,9 +638,10 @@ fn native_f_protocol_tracks_request_protocol_without_erasing_empty_or_missing_fa
         .serialize_audit_text_native(context)
         .unwrap()
         .unwrap();
-    assert!(native.windows(12).any(|bytes| bytes == b"HTTP/1.0 202"));
-    assert!(native.windows(13).any(|bytes| bytes == b"X-Fruit: plum"));
-    assert!(native.windows(13).any(|bytes| bytes == b"X-Fruit: pear"));
+    assert_eq!(
+        native,
+        b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nHTTP/1.0 202\nX-Fruit: plum\nX-Fruit: pear\n\n--fruit-Z--\n"
+    );
     // Legacy and Serial APIs continue to use response protocol bytes.
     let legacy = swapped.serialize_audit_text(context).unwrap().unwrap();
     assert!(legacy.windows(12).any(|bytes| bytes == b"HTTP/1.1 202"));
@@ -665,12 +666,10 @@ fn native_f_protocol_tracks_request_protocol_without_erasing_empty_or_missing_fa
     );
     let empty = render("FZ", Some(b"HTTP/1.1"), b"", false);
     let empty_native = empty.serialize_audit_text_native(context).unwrap().unwrap();
-    assert!(
-        empty_native
-            .windows(12)
-            .any(|bytes| bytes == b"HTTP/1.1 202")
+    assert_eq!(
+        empty_native,
+        b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nHTTP/1.1 202\n\n--fruit-Z--\n"
     );
-    assert!(empty_native.ends_with(b"\n\n--fruit-Z--\n"));
     assert!(
         empty
             .serialize_audit_text(context)
