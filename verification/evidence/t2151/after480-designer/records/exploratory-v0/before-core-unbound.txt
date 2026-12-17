@@ -1,0 +1,7 @@
+LOAD ACCEPT
+TX 0 GET /apple HEADERS Err(State(InvalidSetVar("setvar:RESOURCE.fruit=pear")))
+MSG earlier DATA 
+TX 1 POST /pear HEADERS Err(State(InvalidSetVar("setvar:RESOURCE.fruit=pear")))
+MSG earlier DATA 
+TX 2 GET /apple HEADERS Err(State(InvalidSetVar("setvar:RESOURCE.fruit=pear")))
+MSG earlier DATA 

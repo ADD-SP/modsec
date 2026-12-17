@@ -1,0 +1,62 @@
+[
+  {
+    "assertion": "positive control equal",
+    "pass": true
+  },
+  {
+    "assertion": "reference missing argument rejects",
+    "pass": true
+  },
+  {
+    "assertion": "reference quoted empty rejects",
+    "pass": true
+  },
+  {
+    "assertion": "before setrsc unsupported",
+    "pass": true
+  },
+  {
+    "assertion": "reference next statement reads pear",
+    "pass": true
+  },
+  {
+    "assertion": "reference first bind initially empty",
+    "pass": true
+  },
+  {
+    "assertion": "reference rebound fresh transaction persists pear",
+    "pass": true
+  },
+  {
+    "assertion": "reference quince separate key initially empty",
+    "pass": true
+  },
+  {
+    "assertion": "reference apple restored pear",
+    "pass": true
+  },
+  {
+    "assertion": "reference quince restored plum",
+    "pass": true
+  },
+  {
+    "assertion": "reference TX label chooses separate binding",
+    "pass": true
+  },
+  {
+    "assertion": "reference same-rule logdata precedes rebind",
+    "pass": true
+  },
+  {
+    "assertion": "reference same-rule write hits old binding",
+    "pass": true
+  },
+  {
+    "assertion": "reference conditional action sees earlier binding",
+    "pass": true
+  },
+  {
+    "assertion": "reference fresh unbound does not inherit previous binding",
+    "pass": true
+  }
+]
