@@ -6462,9 +6462,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
             values.get_or_insert_with(Vec::new).extend(selected);
         }
         if is_args && host_form_is_authoritative {
-            let host_values = RequestVariables::resolve(&self.request, selector);
-            if let Some(host_values) = host_values {
-                values.get_or_insert_with(Vec::new).extend(host_values);
+            // `values` above already resolves the effective host aggregate when
+            // both sources are explicit. Only synthesize a missing aggregate
+            // for a form-only request; re-resolving ARGS would append query and
+            // form together a second time.
+            if self.request.query_arguments().is_none()
+                && !self.request.has_legacy_arguments()
+                && let Some(host_values) = RequestVariables::resolve(&self.request, selector)
+            {
+                values = Some(host_values);
             }
         }
         Ok(values)
