@@ -72,6 +72,7 @@ fn is_plain_string_count_family(selector: &str) -> bool {
         "RESPONSE_HEADERS_NAMES",
         "RESPONSE_CONTENT_TYPE",
         "REQUEST_METHOD",
+        "MODSEC_BUILD",
         "REQUEST_PROTOCOL",
         "REQUEST_URI",
         "REQUEST_URI_RAW",
@@ -170,6 +171,7 @@ fn validate_global_assignment_rhs(
                 "MATCHED_VAR",
                 "MATCHED_VAR_NAME",
                 "REQUEST_METHOD",
+                "MODSEC_BUILD",
                 "UNIQUE_ID",
                 "WEBAPPID",
                 "HIGHEST_SEVERITY",
@@ -251,6 +253,7 @@ fn validate_retained_text(
                 "RESPONSE_BODY",
                 "REQUEST_LINE",
                 "REQUEST_METHOD",
+                "MODSEC_BUILD",
                 "REQUEST_PROTOCOL",
                 "REQUEST_URI",
                 "REQUEST_URI_RAW",
@@ -786,6 +789,7 @@ pub(super) fn compile(
                             | "MATCHED_VARS_NAMES"
                             | "MATCHED_VAR_NAME"
                             | "REQUEST_METHOD"
+                            | "MODSEC_BUILD"
                             | "HIGHEST_SEVERITY"
                             | "REQUEST_PROTOCOL"
                             | "REQUEST_LINE"
@@ -1807,6 +1811,7 @@ pub(super) fn compile(
                         "GLOBAL",
                         "RESOURCE",
                         "REQUEST_METHOD",
+                        "MODSEC_BUILD",
                         "REQUEST_PROTOCOL",
                         "REQUEST_URI",
                         "REQUEST_URI_RAW",
@@ -1822,6 +1827,7 @@ pub(super) fn compile(
                 if let Some(selector) = variable.strip_prefix('&')
                     && [
                         "REQUEST_METHOD",
+                        "MODSEC_BUILD",
                         "REQUEST_PROTOCOL",
                         "REQUEST_URI",
                         "REQUEST_URI_RAW",
@@ -2803,6 +2809,7 @@ pub(super) fn compile(
                                     | "MATCHED_VARS"
                                     | "MATCHED_VARS_NAMES"
                                     | "REQUEST_METHOD"
+                                    | "MODSEC_BUILD"
                                     | "HIGHEST_SEVERITY"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"
