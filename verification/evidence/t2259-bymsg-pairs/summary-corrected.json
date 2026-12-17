@@ -1,0 +1,11 @@
+{
+  "configurations": 24,
+  "native_accepted": 18,
+  "rust_accepted": 18,
+  "common_accepted": 18,
+  "load_disagreements": [],
+  "message_disagreements": [
+    "collection-lower"
+  ],
+  "expected_assertions_pass": false
+}

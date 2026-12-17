@@ -1,0 +1,6 @@
+added	GET	/orchard?seed=fig&basket=apricot
+miss	GET	/orchard?seed=fig&basket=melon
+both	GET	/orchard?seed=apricot&basket=apricot
+reverse	GET	/orchard?basket=apricot&seed=apricot
+original	GET	/orchard?seed=apricot&basket=fig
+fresh	GET	/orchard?seed=fig&basket=fig
