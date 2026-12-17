@@ -324,6 +324,68 @@ fn serial_b_final_section_has_native_extra_lf_before_z() {
 }
 
 #[test]
+fn serial_f_only_has_exact_framing_and_missing_response_headers_are_typed() {
+    use modsec::Header;
+    let response = [Header {
+        name: b"X-Fruit",
+        value: b"plum",
+    }];
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts AFZ\nSecAuditLogFormat Native\n")
+        .unwrap();
+    let make_tx = |attach| {
+        let request = Request::with_uri(b"GET", b"/fruit")
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_response_status(207)
+            .with_response_protocol(b"HTTP/2");
+        let request = if attach {
+            request.with_response_headers(&response)
+        } else {
+            request
+        };
+        let mut tx = rules.transaction(request);
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        tx
+    };
+    assert_eq!(
+        make_tx(true)
+            .serialize_audit_serial(serial_context())
+            .unwrap()
+            .unwrap(),
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---F--\nHTTP/2 207\nX-Fruit: plum\n\n---fruitbnd---Z--\n\n"
+    );
+    assert_eq!(
+        make_tx(false).serialize_audit_serial(serial_context()),
+        Err(modsec::AuditTextError::MissingSectionFacts(
+            modsec::AuditLogPart::F
+        ))
+    );
+    let empty: [Header<'_>; 0] = [];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_response_status(207)
+            .with_response_protocol(b"HTTP/2")
+            .with_response_headers(&empty),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.serialize_audit_serial(serial_context()).unwrap().unwrap(),
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---F--\nHTTP/2 207\n\n---fruitbnd---Z--\n\n"
+    );
+}
+
+#[test]
 fn does_not_serialize_request_header_intervention() {
     let rules = Engine
         .load(concat!(
