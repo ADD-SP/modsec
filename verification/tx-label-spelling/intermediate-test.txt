@@ -1,0 +1,3 @@
+Intermediate storage-only implementation: 1 targeted test failed, before adding native-default caseless pattern selection.
+garden [(256302, Some("TX:mint=leaf")), (256304, Some("TX:mint=leaf")), (256306, Some("TX:ROSE=bloom")), (256307, Some("bloom|bloom|leaf"))]
+Expected additionally: (256305, Some("TX:Rose=bloom")).

@@ -53,3 +53,6 @@ mod tx_pattern_order;
 
 #[path = "labels/tx_pattern_exclusion.rs"]
 mod tx_pattern_exclusion;
+
+#[path = "labels/tx_label_spelling.rs"]
+mod tx_label_spelling;

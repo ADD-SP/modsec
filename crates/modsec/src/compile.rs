@@ -2692,8 +2692,13 @@ pub(super) fn compile(
                     RuleCondition::TxSelected {
                         exclusions: tx_exclusions,
                         regex: tx_regex.map(|pattern| {
-                            crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
-                                .map_err(|error| error.to_string())
+                            // Native TX pattern selection is case-insensitive, while
+                            // the selected metadata keeps the stored label spelling.
+                            crate::regex::Regex::new_with_match_limit(
+                                &format!("(?i){pattern}"),
+                                pcre_match_limit,
+                            )
+                            .map_err(|error| error.to_string())
                         }),
                         operator,
                         parameter: parameter.to_owned(),
