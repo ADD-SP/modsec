@@ -2,6 +2,55 @@
 use modsec::{Engine, Header, MatchReason, Outcome, Request, Severity};
 
 #[test]
+fn message_severity_projection_defaults_to_native_zero_without_action_metadata() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:52789,phase:1,pass,log,msg:'action fruit'\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:52788,phase:1,pass,log,msg:'rule fruit'\"\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:52787,phase:1,pass,log,msg:'unmatched'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 2);
+    for message in tx.messages() {
+        assert_eq!(message.severity, None);
+        assert_eq!(message.message_severity(), Severity::Numeric(0));
+    }
+    let mut fresh = rules.transaction(Request::new("PUT"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.messages().len(), 1);
+    assert_eq!(fresh.messages()[0].message_severity(), Severity::Numeric(0));
+}
+
+#[test]
+fn public_patch_omitted_message_severity_is_zero_without_explicit_zero_execution() {
+    let omitted = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:231201,phase:1,pass,log,msg:quince,logdata:'pear=%{RULE.severity};plum=%{HIGHEST_SEVERITY}'\"\n",
+    )).unwrap();
+    let mut tx = omitted.transaction(Request::new("PATCH"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    let message = &tx.messages()[0];
+    assert_eq!(message.rule_id, 231201);
+    assert_eq!(message.message.as_deref(), Some("quince"));
+    assert_eq!(message.logdata.as_deref(), Some("pear=;plum=255"));
+    assert_eq!(message.severity, None);
+    assert_eq!(message.message_severity(), Severity::Numeric(0));
+
+    let explicit = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:231201,phase:1,pass,log,msg:quince,logdata:'pear=%{RULE.severity};plum=%{HIGHEST_SEVERITY}',severity:0\"\n",
+    )).unwrap();
+    let mut tx = explicit.transaction(Request::new("PATCH"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].severity, Some(Severity::Numeric(0)));
+    assert_eq!(tx.messages()[0].message_severity(), Severity::Numeric(0));
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("pear=;plum=0"));
+}
+
+#[test]
 fn default_severity_affects_retained_message_and_highest_severity_not_rule_metadata() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -17,6 +66,10 @@ fn default_severity_affects_retained_message_and_highest_severity_not_rule_metad
         Outcome::Continue
     );
     assert_eq!(matched.messages()[0].severity, Some(Severity::Numeric(4)));
+    assert_eq!(
+        matched.messages()[0].message_severity(),
+        Severity::Numeric(4)
+    );
     let texts = matched
         .messages()
         .iter()
@@ -29,6 +82,8 @@ fn default_severity_affects_retained_message_and_highest_severity_not_rule_metad
     let mut fresh = rules.transaction(Request::new("POST"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(fresh.messages()[0].message.as_deref(), Some("fresh=4"));
+    assert_eq!(fresh.messages()[0].severity, Some(Severity::Numeric(4)));
+    assert_eq!(fresh.messages()[0].message_severity(), Severity::Numeric(4));
 }
 
 #[test]
@@ -78,6 +133,7 @@ fn default_severity_applies_to_secaction_execution_and_retained_message() {
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
     let action = tx.messages().iter().find(|m| m.rule_id == 52794).unwrap();
     assert_eq!(action.severity, Some(Severity::Numeric(4)));
+    assert_eq!(action.message_severity(), Severity::Numeric(4));
     let readback = tx.messages().iter().find(|m| m.rule_id == 52795).unwrap();
     assert_eq!(readback.logdata.as_deref(), Some("high=4"));
 }
