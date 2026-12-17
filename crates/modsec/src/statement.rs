@@ -572,6 +572,21 @@ mod tests {
     }
 
     #[test]
+    fn nested_logdata_quote_retains_payload_and_malformed_other_quote_still_rejects() {
+        let source =
+            r#"SecRule REQUEST_METHOD "@streq GET" "id:8,phase:1,pass,logdata:\"fruit label\"""#;
+        let parsed = parse(source).unwrap();
+        assert_eq!(
+            parsed.actions,
+            r#""id:8,phase:1,pass,logdata:\"fruit label\"""#
+        );
+        assert!(
+            parse(r#"SecRule REQUEST_METHOD "@streq GET" "id:8,phase:1,pass,msg:"fruit label"""#)
+                .is_err()
+        );
+    }
+
+    #[test]
     fn parses_real_crs_startup_statement_shapes() {
         for input in [
             r#"SecRule REQUEST_URI "@streq /" "id:900990,phase:1,pass,nolog""#,
