@@ -620,6 +620,7 @@ pub(super) struct CompiledRules {
     pub(super) mode: RuleEngineMode,
     pub(super) mode_was_configured: bool,
     pub(super) rules: Vec<Rule>,
+    pub(super) debug_removed_rules: Vec<crate::evaluate::RemovedRuleDebug>,
     /// Combined-source declaration lines aligned with retained rules (None for markers).
     pub(super) rule_lines: Vec<Option<usize>>,
     pub(super) component_signatures: Vec<String>,
@@ -3422,16 +3423,40 @@ pub(super) fn compile(
         // are kept immediately after it and retain their declaration order.
         // (Only moved while a later child links the open chain.)
     }
+    // Preserve only diagnostic metadata for ordinarily configured inapplicability.
+    // The eligibility predicate and physical removal below remain unchanged.
+    let mut debug_removed_rules = Vec::new();
+    let mut retained_index = 0;
     grouped.retain(|(rule, _)| {
-        !metadata_removals.iter().any(|(selector, by_tag)| {
+        let metadata_removal = metadata_removals.iter().find(|(selector, by_tag)| {
             if *by_tag {
                 rule.tags.iter().any(|tag| tag == selector)
             } else {
                 rule.message.as_deref() == Some(selector.as_str())
             }
-        }) && !startup_removals
+        });
+        let id_removed = startup_removals
             .iter()
-            .any(|(a, b)| (u64::from(*a)..=u64::from(*b)).contains(&rule.id))
+            .any(|(a, b)| (u64::from(*a)..=u64::from(*b)).contains(&rule.id));
+        let removed = metadata_removal.is_some() || id_removed;
+        if removed && crate::evaluate::ordinary_debug_rule(rule) {
+            debug_removed_rules.push(crate::evaluate::RemovedRuleDebug {
+                before_index: retained_index,
+                phase: rule.phase,
+                rule_id: rule.id,
+                reason: if id_removed {
+                    "SecRuleRemoveById"
+                } else if metadata_removal.is_some_and(|(_, by_tag)| *by_tag) {
+                    "SecRuleRemoveByTag"
+                } else {
+                    "SecRuleRemoveByMsg"
+                },
+            });
+        }
+        if !removed {
+            retained_index += 1;
+        }
+        !removed
     });
     let (mut grouped, retained_rule_lines): (Vec<_>, Vec<_>) = grouped.into_iter().unzip();
     declaration_lines.retain(|id, _| grouped.iter().any(|rule| rule.id == *id));
@@ -3783,6 +3808,7 @@ pub(super) fn compile(
         mode: mode.unwrap_or(RuleEngineMode::DetectionOnly),
         mode_was_configured: mode.is_some(),
         rules: grouped,
+        debug_removed_rules,
         rule_lines: retained_rule_lines,
         component_signatures,
         declaration_lines,

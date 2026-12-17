@@ -329,7 +329,54 @@ fn argument_substring_eligible(rule: &Rule, request: &crate::Request<'_>, phase:
             }))
 }
 
-fn ordinary_debug_rule(rule: &Rule) -> bool {
+/// Diagnostic-only metadata; removed rules never enter the executable ruleset.
+#[derive(Debug, Clone)]
+pub(super) struct RemovedRuleDebug {
+    pub before_index: usize,
+    pub phase: u8,
+    pub rule_id: u64,
+    pub reason: &'static str,
+}
+
+pub(super) enum RuleDebugEvent {
+    Evaluated(u64, bool),
+    Skipped(u64, &'static str),
+}
+
+pub(super) struct RuleDebugTrace<'a> {
+    removed: &'a [RemovedRuleDebug],
+    next: usize,
+    pub events: Vec<RuleDebugEvent>,
+}
+
+impl<'a> RuleDebugTrace<'a> {
+    pub fn new(removed: &'a [RemovedRuleDebug]) -> Self {
+        Self {
+            removed,
+            next: 0,
+            events: Vec::new(),
+        }
+    }
+
+    fn before_rule(&mut self, index: usize, phase: u8) {
+        while let Some(rule) = self.removed.get(self.next) {
+            if rule.before_index > index {
+                break;
+            }
+            if rule.phase == phase {
+                self.events
+                    .push(RuleDebugEvent::Skipped(rule.rule_id, rule.reason));
+            }
+            self.next += 1;
+        }
+    }
+
+    fn push(&mut self, (id, matched): (u64, bool)) {
+        self.events.push(RuleDebugEvent::Evaluated(id, matched));
+    }
+}
+
+pub(super) fn ordinary_debug_rule(rule: &Rule) -> bool {
     !rule.chain
         && !rule.continuation_member
         && !rule.multi_match
@@ -524,7 +571,7 @@ pub(super) fn request_headers(
     message_tag_bytes: &mut Vec<Option<Vec<Vec<u8>>>>,
     message_match_reasons: &mut Vec<Option<crate::MatchReason>>,
     process_cpu_start: Result<f64, nix::errno::Errno>,
-    mut rule_outcomes: Option<&mut Vec<(u64, bool)>>,
+    mut rule_outcomes: Option<&mut RuleDebugTrace<'_>>,
 ) -> Result<Outcome, TransactionError> {
     let EvaluationStage { phase, mode } = stage;
     if *mode == RuleEngineMode::Off {
@@ -532,9 +579,12 @@ pub(super) fn request_headers(
     }
     let mut skip_remaining = state.skip_remaining();
     let mut skip_to_marker: Option<String> = None;
-    'rules: for rule in rules.iter().filter(|rule| {
+    'rules: for (index, rule) in rules.iter().enumerate().filter(|(_, rule)| {
         rule.phase == phase || matches!(rule.condition, RuleCondition::Marker { .. })
     }) {
+        if let Some(trace) = rule_outcomes.as_deref_mut() {
+            trace.before_rule(index, phase);
+        }
         // Plural textual macro context is per top-level rule, unlike the
         // transaction's retained singular MATCHED_VAR state.
         state.set_plural_matched(None);
@@ -5366,6 +5416,9 @@ pub(super) fn request_headers(
             }
             break;
         }
+    }
+    if let Some(trace) = rule_outcomes {
+        trace.before_rule(usize::MAX, phase);
     }
     Ok(Outcome::Continue)
 }
