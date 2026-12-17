@@ -321,16 +321,24 @@ fn slash_query_name_plural_metadata_match(
     matched_values: &[(Vec<u8>, Vec<u8>)],
     request: &Request<'_>,
 ) -> Option<(Vec<u8>, Vec<u8>)> {
-    request.query_arguments()?.iter().find_map(|argument| {
-        matched_values
-            .iter()
-            .find(|(_, name)| {
-                name.split(|byte| *byte == b':')
-                    .nth(1)
-                    .is_some_and(|key| key.eq_ignore_ascii_case(argument.name))
+    // MATCHED_VARS follows the physical query-name collection's first
+    // selected occurrence, independently of which candidate supplied
+    // MATCHED_VAR. Candidate order can be adjusted for scalar selection.
+    request
+        .query_arguments()?
+        .iter()
+        .filter_map(|argument| {
+            matched_values.iter().find(|(_, name)| {
+                name.iter()
+                    .position(|byte| *byte == b':')
+                    .is_some_and(|separator| {
+                        name[..separator].eq_ignore_ascii_case(b"ARGS_GET_NAMES")
+                            && name[separator + 1..].eq_ignore_ascii_case(argument.name)
+                    })
             })
-            .cloned()
-    })
+        })
+        .next()
+        .cloned()
 }
 
 fn is_slash_query_name_selector(rule: &Rule) -> bool {
