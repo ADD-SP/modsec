@@ -1,0 +1,1 @@
+10 paired fixtures: load and ordered delivery/retention agree after fix; five baseline list rejections preserved.
