@@ -5,7 +5,7 @@
 在已完成的规则链中，普通子规则也能选择仅由起始规则声明并继承的元数据。子规则显式声明时仍优先选择自己的元数据；保留消息仍遵循现有归属语义。本支持不扩展默认动作元数据或其他宏上下文。
 
 可运行以下回归：
-cargo test -p modsec --test current_rule_dynamic_logdata --locked
-cargo test -p modsec --test rule_messages --locked rule_severity_and_logdata_are_current_rule_members_only
+cargo test -p modsec --test message_logging --locked
+cargo test -p modsec --test message_logging --locked rule_severity_and_logdata_are_current_rule_members_only
 
 回归仅使用合成水果值及事务内存状态。

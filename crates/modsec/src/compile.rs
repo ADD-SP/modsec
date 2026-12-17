@@ -2520,6 +2520,7 @@ pub(super) fn compile(
                     let count_operator = match operator {
                         MethodOperator::UnconditionalMatch if global_count => operator,
                         MethodOperator::Numeric(_) => operator,
+                        MethodOperator::Custom(_) => operator,
                         MethodOperator::String(
                             crate::StringOperator::ContainsWord
                             | crate::StringOperator::Strmatch
@@ -3450,8 +3451,12 @@ pub(super) fn compile(
             || parsed[0].selector.is_none()
             || !matches!(
                 parsed[0].variable.to_ascii_uppercase().as_str(),
-                "REQUEST_HEADERS" | "ARGS" | "ARGS_GET" | "ARGS_POST"
+                "REQUEST_HEADERS" | "ARGS" | "ARGS_GET" | "ARGS_POST" | "RESOURCE"
             )
+            || (parsed[0].variable.eq_ignore_ascii_case("RESOURCE")
+                && !parsed[0].selector.is_some_and(|name| {
+                    !name.is_empty() && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                }))
         {
             return Err(LoadError::unsupported(
                 line,
@@ -3461,15 +3466,16 @@ pub(super) fn compile(
         // ModSecurity stores a ByMsg argument target with a canonical family
         // name and a lowercase selector. Keep this normalization local to
         // this directive; ordinary rule and ByTag target spelling is separate.
-        let addition = format!(
-            "{}:{}",
-            parsed[0].variable.to_ascii_uppercase(),
-            parsed[0]
-                .selector
-                .unwrap_or("")
-                .trim_matches(['\'', '"'])
-                .to_ascii_lowercase()
-        );
+        let selector = parsed[0].selector.unwrap_or("").trim_matches(['\'', '"']);
+        let addition = if parsed[0].variable.eq_ignore_ascii_case("RESOURCE") {
+            format!("RESOURCE:{selector}")
+        } else {
+            format!(
+                "{}:{}",
+                parsed[0].variable.to_ascii_uppercase(),
+                selector.to_ascii_lowercase()
+            )
+        };
         for rule in &mut grouped {
             if rule.message.as_deref() != Some(message.as_str()) {
                 continue;
@@ -3487,7 +3493,9 @@ pub(super) fn compile(
                     compiled_targets,
                     ..
                 } => {
-                    if let Some(compiled) = compiled_targets {
+                    if !addition.starts_with("RESOURCE:")
+                        && let Some(compiled) = compiled_targets
+                    {
                         let position = selectors.len();
                         compiled
                             .append_positioned(&addition, &[position])

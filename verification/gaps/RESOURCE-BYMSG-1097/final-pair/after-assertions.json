@@ -1,0 +1,794 @@
+{
+  "altered-label.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": false,
+    "message_counts": [
+      24,
+      24
+    ],
+    "phase_rows": [
+      8,
+      8
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "different_message_rows": [
+      {
+        "native": [
+          "addition-only",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pear-basket::::peel|pear"
+        ],
+        "rust": [
+          "addition-only",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:peel|pear"
+        ]
+      },
+      {
+        "native": [
+          "addition-only",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pear-basket::::peel|pear"
+        ],
+        "rust": [
+          "addition-only",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:peel|pear"
+        ]
+      },
+      {
+        "native": [
+          "both",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:plum-basket::::peel|pear"
+        ],
+        "rust": [
+          "both",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:peel|pear"
+        ]
+      },
+      {
+        "native": [
+          "both",
+          "93105",
+          "1",
+          "later-fruit",
+          "2|RESOURCE:plum-basket::::peel|pear"
+        ],
+        "rust": [
+          "both",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:peel|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-write",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:::::peel|pear"
+        ],
+        "rust": [
+          "unbound-write",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:peel|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-write",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:::::peel|pear"
+        ],
+        "rust": [
+          "unbound-write",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:peel|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-read",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:::::peel|pear"
+        ],
+        "rust": [
+          "unbound-read",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:peel|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-read",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:::::peel|pear"
+        ],
+        "rust": [
+          "unbound-read",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:peel|pear"
+        ]
+      },
+      {
+        "native": [
+          "selected-read",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pear-basket::::peel|pear"
+        ],
+        "rust": [
+          "selected-read",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:peel|pear"
+        ]
+      },
+      {
+        "native": [
+          "selected-read",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pear-basket::::peel|pear"
+        ],
+        "rust": [
+          "selected-read",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:peel|pear"
+        ]
+      }
+    ]
+  },
+  "bare.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": false,
+    "message_counts": [
+      24,
+      24
+    ],
+    "phase_rows": [
+      8,
+      8
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "different_message_rows": [
+      {
+        "native": [
+          "addition-only",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pear-basket::::pulp|pear"
+        ],
+        "rust": [
+          "addition-only",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "addition-only",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pear-basket::::pulp|pear"
+        ],
+        "rust": [
+          "addition-only",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "both",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:plum-basket::::pulp|pear"
+        ],
+        "rust": [
+          "both",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "both",
+          "93105",
+          "1",
+          "later-fruit",
+          "2|RESOURCE:plum-basket::::pulp|pear"
+        ],
+        "rust": [
+          "both",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-write",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:::::pulp|pear"
+        ],
+        "rust": [
+          "unbound-write",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-write",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:::::pulp|pear"
+        ],
+        "rust": [
+          "unbound-write",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-read",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:::::pulp|pear"
+        ],
+        "rust": [
+          "unbound-read",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-read",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:::::pulp|pear"
+        ],
+        "rust": [
+          "unbound-read",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "selected-read",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pear-basket::::pulp|pear"
+        ],
+        "rust": [
+          "selected-read",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "selected-read",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pear-basket::::pulp|pear"
+        ],
+        "rust": [
+          "selected-read",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      }
+    ]
+  },
+  "base.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": true,
+    "message_counts": [
+      20,
+      20
+    ],
+    "phase_rows": [
+      8,
+      8
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "different_message_rows": []
+  },
+  "case-miss.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": true,
+    "message_counts": [
+      20,
+      20
+    ],
+    "phase_rows": [
+      8,
+      8
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "different_message_rows": []
+  },
+  "missing-label.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": true,
+    "message_counts": [
+      20,
+      20
+    ],
+    "phase_rows": [
+      8,
+      8
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "different_message_rows": []
+  },
+  "phase2.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": false,
+    "message_counts": [
+      24,
+      24
+    ],
+    "phase_rows": [
+      8,
+      8
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "different_message_rows": [
+      {
+        "native": [
+          "addition-only",
+          "93104",
+          "2",
+          "fruit-label",
+          "RESOURCE:pear-basket::::pulp|pear"
+        ],
+        "rust": [
+          "addition-only",
+          "93104",
+          "2",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "addition-only",
+          "93105",
+          "2",
+          "later-fruit",
+          "1|RESOURCE:pear-basket::::pulp|pear"
+        ],
+        "rust": [
+          "addition-only",
+          "93105",
+          "2",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "both",
+          "93104",
+          "2",
+          "fruit-label",
+          "RESOURCE:plum-basket::::pulp|pear"
+        ],
+        "rust": [
+          "both",
+          "93104",
+          "2",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "both",
+          "93105",
+          "2",
+          "later-fruit",
+          "2|RESOURCE:plum-basket::::pulp|pear"
+        ],
+        "rust": [
+          "both",
+          "93105",
+          "2",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-write",
+          "93104",
+          "2",
+          "fruit-label",
+          "RESOURCE:::::pulp|pear"
+        ],
+        "rust": [
+          "unbound-write",
+          "93104",
+          "2",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-write",
+          "93105",
+          "2",
+          "later-fruit",
+          "1|RESOURCE:::::pulp|pear"
+        ],
+        "rust": [
+          "unbound-write",
+          "93105",
+          "2",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-read",
+          "93104",
+          "2",
+          "fruit-label",
+          "RESOURCE:::::pulp|pear"
+        ],
+        "rust": [
+          "unbound-read",
+          "93104",
+          "2",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-read",
+          "93105",
+          "2",
+          "later-fruit",
+          "1|RESOURCE:::::pulp|pear"
+        ],
+        "rust": [
+          "unbound-read",
+          "93105",
+          "2",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "selected-read",
+          "93104",
+          "2",
+          "fruit-label",
+          "RESOURCE:pear-basket::::pulp|pear"
+        ],
+        "rust": [
+          "selected-read",
+          "93104",
+          "2",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "selected-read",
+          "93105",
+          "2",
+          "later-fruit",
+          "1|RESOURCE:pear-basket::::pulp|pear"
+        ],
+        "rust": [
+          "selected-read",
+          "93105",
+          "2",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      }
+    ]
+  },
+  "quoted.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": false,
+    "message_counts": [
+      24,
+      24
+    ],
+    "phase_rows": [
+      8,
+      8
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "different_message_rows": [
+      {
+        "native": [
+          "addition-only",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pear-basket::::pulp|pear"
+        ],
+        "rust": [
+          "addition-only",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "addition-only",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pear-basket::::pulp|pear"
+        ],
+        "rust": [
+          "addition-only",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "both",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:plum-basket::::pulp|pear"
+        ],
+        "rust": [
+          "both",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "both",
+          "93105",
+          "1",
+          "later-fruit",
+          "2|RESOURCE:plum-basket::::pulp|pear"
+        ],
+        "rust": [
+          "both",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-write",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:::::pulp|pear"
+        ],
+        "rust": [
+          "unbound-write",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-write",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:::::pulp|pear"
+        ],
+        "rust": [
+          "unbound-write",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-read",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:::::pulp|pear"
+        ],
+        "rust": [
+          "unbound-read",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "unbound-read",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:::::pulp|pear"
+        ],
+        "rust": [
+          "unbound-read",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "selected-read",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pear-basket::::pulp|pear"
+        ],
+        "rust": [
+          "selected-read",
+          "93104",
+          "1",
+          "fruit-label",
+          "RESOURCE:pulp|pear"
+        ]
+      },
+      {
+        "native": [
+          "selected-read",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pear-basket::::pulp|pear"
+        ],
+        "rust": [
+          "selected-read",
+          "93105",
+          "1",
+          "later-fruit",
+          "1|RESOURCE:pulp|pear"
+        ]
+      }
+    ]
+  },
+  "quoted-rust-witness": {
+    "original_1": true,
+    "addition_1_qualified_name": false,
+    "both_2_last_qualified_resource": false,
+    "changed_fruit_0": true,
+    "missing_member_0": true,
+    "unbound_read_qualified_name": false,
+    "selected_read_qualified_name": false
+  },
+  "bare-rust-witness": {
+    "original_1": true,
+    "addition_1_qualified_name": false,
+    "both_2_last_qualified_resource": false,
+    "changed_fruit_0": true,
+    "missing_member_0": true,
+    "unbound_read_qualified_name": false,
+    "selected_read_qualified_name": false
+  },
+  "phase2-rust-witness": {
+    "original_1": true,
+    "addition_1_qualified_name": false,
+    "both_2_last_qualified_resource": false,
+    "changed_fruit_0": true,
+    "missing_member_0": true,
+    "unbound_read_qualified_name": false,
+    "selected_read_qualified_name": false
+  },
+  "altered-label-rust-witness": {
+    "original_1": true,
+    "addition_1_qualified_name": false,
+    "both_2_last_qualified_resource": false,
+    "changed_fruit_0": true,
+    "missing_member_0": true,
+    "unbound_read_qualified_name": false,
+    "selected_read_qualified_name": false
+  }
+}
