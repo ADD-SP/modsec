@@ -1415,7 +1415,7 @@ pub(super) fn request_headers(
                                     // ordinary unkeyed REQUEST_HEADERS selector gets its
                                     // field name from the real request candidate; other
                                     // built-in families retain their existing projection.
-                                    let matched_name = match value.key {
+                                    let mut matched_name = match value.key {
                                         Some(_)
                                             if selector.get(..9).is_some_and(|family| {
                                                 family.eq_ignore_ascii_case("RESOURCE:")
@@ -1569,6 +1569,9 @@ pub(super) fn request_headers(
                                         }
                                         _ => selector.as_bytes().to_vec(),
                                     };
+                                    if selector.eq_ignore_ascii_case("MODSEC_BUILD") {
+                                        matched_name = b"MODSEC_BUILD".to_vec();
+                                    }
                                     // For a bare header collection, the native
                                     // evaluator retains the final matching value
                                     // in its singular match context. This is

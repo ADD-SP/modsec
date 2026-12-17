@@ -1564,6 +1564,9 @@ fn modsec_build_is_a_case_insensitive_read_only_scalar() {
         .load("SecRule MODSEC_BUILD_COUNT \"@eq 1\" \"id:241302,phase:1,pass\"\n")
         .unwrap_err();
     assert_eq!(err.kind(), modsec::LoadErrorKind::Unsupported);
+    assert!(Engine
+        .load("SecRule MODSEC_BUILD \"@streq x\" \"id:241306,phase:1,pass,msg:'%{MODSEC_BUILD.pear}'\"\n")
+        .is_err());
 }
 
 #[test]
@@ -1571,9 +1574,15 @@ fn modsec_build_value_is_available_to_runtime_logdata_macro() {
     let rules = Engine.load(
         "SecRuleEngine On\nSecAction \"id:241303,phase:1,pass,log,msg:'build',logdata:'%{MODSEC_BUILD}'\"\n"
     ).unwrap();
-    let outcome = rules
-        .transaction(Request::new("GET"))
-        .process_request_headers()
-        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    let outcome = tx.process_request_headers().unwrap();
     assert_eq!(outcome, Outcome::Continue);
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("030017100"));
+
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule modsec_build \"@streq 030017100\" \"id:241307,phase:1,pass,logdata:'%{MATCHED_VAR_NAME}'\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("MODSEC_BUILD"));
 }

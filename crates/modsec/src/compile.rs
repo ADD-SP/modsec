@@ -332,6 +332,19 @@ fn validate_retained_text(
                 "DURATION is a scalar and does not accept a key",
             ));
         }
+        if variable
+            .get(..12)
+            .is_some_and(|family| family.eq_ignore_ascii_case("MODSEC_BUILD"))
+            && variable
+                .as_bytes()
+                .get(12)
+                .is_some_and(|b| matches!(b, b'.' | b':'))
+        {
+            return Err(LoadError::new(
+                line,
+                "MODSEC_BUILD is a scalar and does not accept a key",
+            ));
+        }
         rest = &after_open[end + 1..];
     }
     Ok(())
