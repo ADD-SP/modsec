@@ -139,9 +139,11 @@ fn unknown_retained_logdata_macro_family_remains_a_typed_load_error() {
             "SecRuleEngine On\nSecAction \"id:78116,phase:1,pass,log,logdata:'%{OTHER.label}'\"\n",
         )
         .unwrap_err();
-    assert!(error
-        .to_string()
-        .contains("unknown retained-text macro family"));
+    assert!(
+        error
+            .to_string()
+            .contains("unknown retained-text macro family")
+    );
 }
 
 #[test]
@@ -198,18 +200,21 @@ fn later_action_assignment_remains_visible_in_two_transactions() {
     for _ in 0..2 {
         let mut tx = rules.transaction(Request::new("GET"));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-        assert!(tx
-            .messages()
-            .iter()
-            .any(|m| m.rule_id.to_string() == "79204"));
-        assert!(!tx
-            .messages()
-            .iter()
-            .any(|m| m.rule_id.to_string() == "79205"));
-        assert!(!tx
-            .messages()
-            .iter()
-            .any(|m| m.rule_id.to_string() == "79206"));
+        assert!(
+            tx.messages()
+                .iter()
+                .any(|m| m.rule_id.to_string() == "79204")
+        );
+        assert!(
+            !tx.messages()
+                .iter()
+                .any(|m| m.rule_id.to_string() == "79205")
+        );
+        assert!(
+            !tx.messages()
+                .iter()
+                .any(|m| m.rule_id.to_string() == "79206")
+        );
     }
 }
 
