@@ -1,0 +1,3 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+UNIT	0	/tmp/occurrence-before/invalid.conf	-1
+LOAD	0	ERR	Rules error. File: /tmp/occurrence-before/invalid.conf. Line: 2. Column: 58. Expecting an action, got:  phase:berry,pass,log,msg:'bilberry'"

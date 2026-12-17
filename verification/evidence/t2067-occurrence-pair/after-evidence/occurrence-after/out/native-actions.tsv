@@ -1,0 +1,191 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+UNIT	0	/tmp/after-evidence/occurrence-after/actions-a.conf	1
+UNIT	0	/tmp/after-evidence/occurrence-after/actions-b.conf	3
+LOAD	0	OK
+UNIT	1	/tmp/after-evidence/occurrence-after/actions-a.conf	1
+UNIT	1	/tmp/after-evidence/occurrence-after/actions-b.conf	3
+LOAD	1	OK
+INPUT	0	0	PUT	/orchard
+CONNECTION	1
+URI	1
+PHASE	0	0	1	1
+PHASE	0	0	2	1
+PHASE	0	0	3	1
+PHASE	0	0	4	1
+PHASE	0	0	5	1
+MSG	0	0	0	886501	grapefruit		1	/tmp/after-evidence/occurrence-after/actions-a.conf:4
+TAGS	0	0	0	grapefruit
+DISRUPTIVE	0	0	0	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-a.conf"] [line "4"] [id "886501"] [rev ""] [msg "grapefruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "grapefruit"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082234.791684"] [ref ""]
+MSG	0	0	1	886501	nectarine	nectarine	1	/tmp/after-evidence/occurrence-after/actions-b.conf:3
+TAGS	0	0	1	nectarine
+DISRUPTIVE	0	0	1	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "3"] [id "886501"] [rev ""] [msg "nectarine"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "nectarine"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082234.791684"] [ref ""]
+MSG	0	0	2	886503	kumquat		1	/tmp/after-evidence/occurrence-after/actions-b.conf:5
+TAGS	0	0	2	
+DISRUPTIVE	0	0	2	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "5"] [id "886503"] [rev ""] [msg "kumquat"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082234.791684"] [ref "v0,3"]
+MSG	0	0	3	886502	quince	nectarine	2	/tmp/after-evidence/occurrence-after/actions-b.conf:4
+TAGS	0	0	3	
+DISRUPTIVE	0	0	3	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `nectarine' against variable `TX:fruit' (Value: `nectarine' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "4"] [id "886502"] [rev ""] [msg "quince"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082234.791684"] [ref ""]
+INPUT	0	1	GET	/orchard
+CONNECTION	1
+URI	1
+PHASE	0	1	1	1
+PHASE	0	1	2	1
+PHASE	0	1	3	1
+PHASE	0	1	4	1
+PHASE	0	1	5	1
+MSG	0	1	0	886501	grapefruit		1	/tmp/after-evidence/occurrence-after/actions-a.conf:4
+TAGS	0	1	0	grapefruit
+DISRUPTIVE	0	1	0	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-a.conf"] [line "4"] [id "886501"] [rev ""] [msg "grapefruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "grapefruit"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082227.334497"] [ref ""]
+MSG	0	1	1	886501	nectarine	nectarine	1	/tmp/after-evidence/occurrence-after/actions-b.conf:3
+TAGS	0	1	1	nectarine
+DISRUPTIVE	0	1	1	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "3"] [id "886501"] [rev ""] [msg "nectarine"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "nectarine"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082227.334497"] [ref ""]
+MSG	0	1	2	886502	quince	nectarine	2	/tmp/after-evidence/occurrence-after/actions-b.conf:4
+TAGS	0	1	2	
+DISRUPTIVE	0	1	2	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `nectarine' against variable `TX:fruit' (Value: `nectarine' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "4"] [id "886502"] [rev ""] [msg "quince"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082227.334497"] [ref ""]
+INPUT	0	2	PUT	/basket
+CONNECTION	1
+URI	1
+PHASE	0	2	1	1
+PHASE	0	2	2	1
+PHASE	0	2	3	1
+PHASE	0	2	4	1
+PHASE	0	2	5	1
+MSG	0	2	0	886501	grapefruit		1	/tmp/after-evidence/occurrence-after/actions-a.conf:4
+TAGS	0	2	0	grapefruit
+DISRUPTIVE	0	2	0	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-a.conf"] [line "4"] [id "886501"] [rev ""] [msg "grapefruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "grapefruit"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747082244.809987"] [ref ""]
+MSG	0	2	1	886501	nectarine	nectarine	1	/tmp/after-evidence/occurrence-after/actions-b.conf:3
+TAGS	0	2	1	nectarine
+DISRUPTIVE	0	2	1	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "3"] [id "886501"] [rev ""] [msg "nectarine"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "nectarine"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747082244.809987"] [ref ""]
+MSG	0	2	2	886503	kumquat		1	/tmp/after-evidence/occurrence-after/actions-b.conf:5
+TAGS	0	2	2	
+DISRUPTIVE	0	2	2	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "5"] [id "886503"] [rev ""] [msg "kumquat"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747082244.809987"] [ref "v0,3"]
+MSG	0	2	3	886502	quince	nectarine	2	/tmp/after-evidence/occurrence-after/actions-b.conf:4
+TAGS	0	2	3	
+DISRUPTIVE	0	2	3	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `nectarine' against variable `TX:fruit' (Value: `nectarine' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "4"] [id "886502"] [rev ""] [msg "quince"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747082244.809987"] [ref ""]
+INPUT	0	3	PUT	/orchard
+CONNECTION	1
+URI	1
+PHASE	0	3	1	1
+PHASE	0	3	2	1
+PHASE	0	3	3	1
+PHASE	0	3	4	1
+PHASE	0	3	5	1
+MSG	0	3	0	886501	grapefruit		1	/tmp/after-evidence/occurrence-after/actions-a.conf:4
+TAGS	0	3	0	grapefruit
+DISRUPTIVE	0	3	0	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-a.conf"] [line "4"] [id "886501"] [rev ""] [msg "grapefruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "grapefruit"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082285.781028"] [ref ""]
+MSG	0	3	1	886501	nectarine	nectarine	1	/tmp/after-evidence/occurrence-after/actions-b.conf:3
+TAGS	0	3	1	nectarine
+DISRUPTIVE	0	3	1	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "3"] [id "886501"] [rev ""] [msg "nectarine"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "nectarine"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082285.781028"] [ref ""]
+MSG	0	3	2	886503	kumquat		1	/tmp/after-evidence/occurrence-after/actions-b.conf:5
+TAGS	0	3	2	
+DISRUPTIVE	0	3	2	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "5"] [id "886503"] [rev ""] [msg "kumquat"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082285.781028"] [ref "v0,3"]
+MSG	0	3	3	886502	quince	nectarine	2	/tmp/after-evidence/occurrence-after/actions-b.conf:4
+TAGS	0	3	3	
+DISRUPTIVE	0	3	3	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `nectarine' against variable `TX:fruit' (Value: `nectarine' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "4"] [id "886502"] [rev ""] [msg "quince"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082285.781028"] [ref ""]
+INPUT	1	0	PUT	/orchard
+CONNECTION	1
+URI	1
+PHASE	1	0	1	1
+PHASE	1	0	2	1
+PHASE	1	0	3	1
+PHASE	1	0	4	1
+PHASE	1	0	5	1
+MSG	1	0	0	886501	grapefruit		1	/tmp/after-evidence/occurrence-after/actions-a.conf:4
+TAGS	1	0	0	grapefruit
+DISRUPTIVE	1	0	0	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-a.conf"] [line "4"] [id "886501"] [rev ""] [msg "grapefruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "grapefruit"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082262.924914"] [ref ""]
+MSG	1	0	1	886501	nectarine	nectarine	1	/tmp/after-evidence/occurrence-after/actions-b.conf:3
+TAGS	1	0	1	nectarine
+DISRUPTIVE	1	0	1	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "3"] [id "886501"] [rev ""] [msg "nectarine"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "nectarine"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082262.924914"] [ref ""]
+MSG	1	0	2	886503	kumquat		1	/tmp/after-evidence/occurrence-after/actions-b.conf:5
+TAGS	1	0	2	
+DISRUPTIVE	1	0	2	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "5"] [id "886503"] [rev ""] [msg "kumquat"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082262.924914"] [ref "v0,3"]
+MSG	1	0	3	886502	quince	nectarine	2	/tmp/after-evidence/occurrence-after/actions-b.conf:4
+TAGS	1	0	3	
+DISRUPTIVE	1	0	3	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `nectarine' against variable `TX:fruit' (Value: `nectarine' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "4"] [id "886502"] [rev ""] [msg "quince"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082262.924914"] [ref ""]
+INPUT	1	1	GET	/orchard
+CONNECTION	1
+URI	1
+PHASE	1	1	1	1
+PHASE	1	1	2	1
+PHASE	1	1	3	1
+PHASE	1	1	4	1
+PHASE	1	1	5	1
+MSG	1	1	0	886501	grapefruit		1	/tmp/after-evidence/occurrence-after/actions-a.conf:4
+TAGS	1	1	0	grapefruit
+DISRUPTIVE	1	1	0	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-a.conf"] [line "4"] [id "886501"] [rev ""] [msg "grapefruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "grapefruit"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082260.095293"] [ref ""]
+MSG	1	1	1	886501	nectarine	nectarine	1	/tmp/after-evidence/occurrence-after/actions-b.conf:3
+TAGS	1	1	1	nectarine
+DISRUPTIVE	1	1	1	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "3"] [id "886501"] [rev ""] [msg "nectarine"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "nectarine"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082260.095293"] [ref ""]
+MSG	1	1	2	886502	quince	nectarine	2	/tmp/after-evidence/occurrence-after/actions-b.conf:4
+TAGS	1	1	2	
+DISRUPTIVE	1	1	2	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `nectarine' against variable `TX:fruit' (Value: `nectarine' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "4"] [id "886502"] [rev ""] [msg "quince"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082260.095293"] [ref ""]
+INPUT	1	2	PUT	/basket
+CONNECTION	1
+URI	1
+PHASE	1	2	1	1
+PHASE	1	2	2	1
+PHASE	1	2	3	1
+PHASE	1	2	4	1
+PHASE	1	2	5	1
+MSG	1	2	0	886501	grapefruit		1	/tmp/after-evidence/occurrence-after/actions-a.conf:4
+TAGS	1	2	0	grapefruit
+DISRUPTIVE	1	2	0	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-a.conf"] [line "4"] [id "886501"] [rev ""] [msg "grapefruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "grapefruit"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747082229.032130"] [ref ""]
+MSG	1	2	1	886501	nectarine	nectarine	1	/tmp/after-evidence/occurrence-after/actions-b.conf:3
+TAGS	1	2	1	nectarine
+DISRUPTIVE	1	2	1	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "3"] [id "886501"] [rev ""] [msg "nectarine"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "nectarine"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747082229.032130"] [ref ""]
+MSG	1	2	2	886503	kumquat		1	/tmp/after-evidence/occurrence-after/actions-b.conf:5
+TAGS	1	2	2	
+DISRUPTIVE	1	2	2	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "5"] [id "886503"] [rev ""] [msg "kumquat"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747082229.032130"] [ref "v0,3"]
+MSG	1	2	3	886502	quince	nectarine	2	/tmp/after-evidence/occurrence-after/actions-b.conf:4
+TAGS	1	2	3	
+DISRUPTIVE	1	2	3	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `nectarine' against variable `TX:fruit' (Value: `nectarine' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "4"] [id "886502"] [rev ""] [msg "quince"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/basket"] [unique_id "179747082229.032130"] [ref ""]
+INPUT	1	3	PUT	/orchard
+CONNECTION	1
+URI	1
+PHASE	1	3	1	1
+PHASE	1	3	2	1
+PHASE	1	3	3	1
+PHASE	1	3	4	1
+PHASE	1	3	5	1
+MSG	1	3	0	886501	grapefruit		1	/tmp/after-evidence/occurrence-after/actions-a.conf:4
+TAGS	1	3	0	grapefruit
+DISRUPTIVE	1	3	0	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-a.conf"] [line "4"] [id "886501"] [rev ""] [msg "grapefruit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "grapefruit"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082222.147308"] [ref ""]
+MSG	1	3	1	886501	nectarine	nectarine	1	/tmp/after-evidence/occurrence-after/actions-b.conf:3
+TAGS	1	3	1	nectarine
+DISRUPTIVE	1	3	1	0
+RAWLOG	ModSecurity: Warning.  [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "3"] [id "886501"] [rev ""] [msg "nectarine"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [tag "nectarine"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082222.147308"] [ref ""]
+MSG	1	3	2	886503	kumquat		1	/tmp/after-evidence/occurrence-after/actions-b.conf:5
+TAGS	1	3	2	
+DISRUPTIVE	1	3	2	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "5"] [id "886503"] [rev ""] [msg "kumquat"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082222.147308"] [ref "v0,3"]
+MSG	1	3	3	886502	quince	nectarine	2	/tmp/after-evidence/occurrence-after/actions-b.conf:4
+TAGS	1	3	3	
+DISRUPTIVE	1	3	3	0
+RAWLOG	ModSecurity: Warning. Matched "Operator `StrEq' with parameter `nectarine' against variable `TX:fruit' (Value: `nectarine' ) [file "/tmp/after-evidence/occurrence-after/actions-b.conf"] [line "4"] [id "886502"] [rev ""] [msg "quince"] [data "nectarine"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179747082222.147308"] [ref ""]

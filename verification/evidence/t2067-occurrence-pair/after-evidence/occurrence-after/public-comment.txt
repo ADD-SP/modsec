@@ -1,0 +1,311 @@
+# Independent post-merge comparison: PR #1005
+
+## Subject/method
+Actual product checkout: b6fd5e198b105d75fc18d0b9f2e39df6ba31be9c, verified with git rev-parse HEAD in scratch.
+Merged PR head: 6b1b69d3b638a072bb291c14abe666dc29dd0042.
+Previous endpoint independently rebuilt: 3d52f397159ef4b4c80cb34e5803ef9fbb5b903a.
+
+New Phase 1 local conformance study, not acceptance or a merge decision. No engine changes, traffic, policy scenarios, interventions or instrumentation. Located new rule_origin integration cases and checked-in ordinary-tx-transform-control.cpp first; both clients here independently written and compiled from source, not archived executables.
+
+Both read the SAME physical files under /tmp/probe1005 in the same order. Rust load_sources; native RulesSet::load per supplied unit. Two ruleset generations constructed before using the first. On each: independent PUT /orchard, GET /orchard, PUT /basket, PUT /orchard. Headers Host: fruit.invalid, Content-Length: 0. Empty request/response bodies. Response headers Content-Type: text/plain, Content-Length: 0; supplied status 200; HTTP/1.1. Connection 127.0.0.1:14567 to 127.0.0.1:80. Native processURI URI,method,version order. Both phases 1,2,3,4,5 in order. No persistent collections/default labels.
+
+## Observations
+Four valid configurations accepted by both; two generations: 32 paired transactions and 92 retained messages per side. Fifth phase:berry configuration rejected by both before transactions. IDs, message labels, data, ordered tags, message order and message phases agree. Native phase calls return 1; Rust Ok(Continue). Those integers alone are NOT the outcome evidence.
+
+Generation-zero label sequences (generation one repeats):
+- Same-ID SecActions across units: PUT orchard / PUT basket / repeated PUT orchard => grapefruit, nectarine, kumquat, quince. GET orchard => grapefruit, nectarine, quince. Both ID 886501 declarations execute. Nectarine and phase-2 quince data are nectarine on both engines.
+- Same-ID chain starter plus independent SecAction across units: positive PUT orchard and repeat => persimmon, tangerine, quince. Negative GET orchard and PUT basket => tangerine only. Tangerine data persimmon on positives, empty on negatives, both engines.
+- Ordinary distinct-ID chain and absent-msg action: positives => kumquat, elderberry, mulberry, damson. Negatives => elderberry, damson. Phase-2 damson witnesses actual absent-msg action execution.
+- Anonymous actions: PUT orchard / PUT basket / repeat => gooseberry, kumquat, currant. GET orchard => gooseberry, currant. Gooseberry logs actual ID 0 on both. Phase-2 currant witnesses the no-msg anonymous action.
+
+## Static API vs runtime attribution
+New enrolled_declarations correctly joins all 16 retained top-level declarations across the configurations to independently expected own label, source file, physical line, tag and chain size, for both generations. Duplicate actions: actions-a.conf:4/grapefruit and actions-b.conf:3/nectarine. Chain: chain-a.conf:4/persimmon/two members separately from chain-b.conf:2/tangerine/one member. Anonymous and absent-msg positions retained. Engine.load on the same concatenated bytes yields absent origins as documented. Old enrolled_rules projections equal new entry enrollment projections. Snapshots unchanged after later-generation creation and transactions.
+
+Actual runtime origin attribution is NOT equivalent: 20 of 92 records differ:
+- Grapefruit, 886501: native actions-a.conf:4; Rust message_contexts actions-b.conf:3 (8 occurrences).
+- Persimmon, 886501 successful chain: native chain-a.conf:4; Rust message_contexts chain-b.conf:2 (4).
+- Gooseberry, actual ID 0: native anonymous.conf:4; Rust message_contexts None (8).
+
+Native values are observed public RuleMessage::m_rule.getFileName/getLineNumber and log(), not inferred IDs/origins. Static joins are correct, but do not repair transaction contexts. Labels/data/order remain distinct and correct. Follow-up: declaration-specific runtime message origins rather than numeric-ID lookup, including anonymous declarations, with permanent regressions.
+
+Previous endpoint consumer omits the unavailable new API. All old enrolled_rules, rule_label, rule_origin, phase results, message/context records and tags are byte-identical between old/current Rust in these cases. The first-label/last-origin legacy duplicate lookup and runtime differences already occur there; NOT established as #1005 regressions.
+
+## Separate checks/provenance
+- RUSTFLAGS='-D warnings' cargo build -p modsec --locked --lib: passed fixed main.
+- cargo test -p modsec --test rule_origin --locked: 16 passed.
+- cargo test -p modsec --test enrolled_rules --locked: 4 passed.
+- cargo test -p modsec --test phase1 --locked three_independent_transactions: 1 passed, 97 filtered; actual named section-2.1 test.
+- cargo run --locked -p modsec --example probe1005: compiled source, all five configurations executed. Previous consumer compiled --locked and executed all five.
+- c++ -std=c++17 with pkg-config modsecurity flags: compiled and executed all five.
+- Fresh normalize.py asserts expected associations, positive/negative sequences, retained semantics, old/new stability, and retains origin mismatches instead of counting them passes.
+- Clippy, formatting, workspace tests, coverage, official native suites, CRS and randomized verification NOT run; no claims for these. No product/dependency changes.
+
+rustc/cargo 1.100.1, GNU C++ 14.2.0. pkg-config/runtime both native 3.0.17. Supplied tar SHA256 f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50 verified; Apache-2.0 native license/source recorded. Configure summary: libInjection 4.0.0, GeoIP 1.6.12, CURL 8.14.1, YAJL 2.1.0, libxml2 2.9.14, PCRE2 10.46, SSDEEP version unknown, LMDB disabled. Cargo.lock SHA256 3521f3af5b8ee1bcf8b876ca85f2c63171c11e569a3f95b89534dbced5e43124. Normal locked Cargo, not offline resolution. Routine scratch reused compatible build artifacts, not a cold-cache build.
+
+## Normalization/limits
+Preserve generation, transaction/message indices, IDs, text, data, message phase, ordered tags. Only common /tmp/probe1005 prefix removed from compared origins. Random unique IDs in native raw logs not compared; raw retained. Rust status None and native m_isDisruptive=false recorded SEPARATELY, not equated to native HTTP/intervention status. Supplied response 200 is INPUT, not observed intervention. No intervention query under assignment constraints.
+
+Native file/line readback covers logged matches, including successful chain starter/anonymous action; not an independently queried all-declaration inventory. No-msg action execution confirmed by later state witnesses, not invented native messages. Rust-only borrowed enrollment and originless-input semantics have no assumed native API equivalent. Not covered: read receipts, chain continuation inventories, Include expansion, backslash-continuation start/end-line conventions, removals, repeated same path receipt identity, arbitrary extensions, thread/lifetime stress. Unavailable observations not called passes.
+
+Source-only evidence contains final clients, previous consumer, ALL shared configurations, commands, versions/build/test logs, raw outputs, normalized.json and summary.json. PR report publishes executable sources/shared fixtures for reproduction.
+
+Evidence bundle (local durable artifact): `2aa5b788-0dc4-4f05-bab9-21344367654e`, SHA256 `e968f7924e101eb63d95a2d1d68ab06c275d0d014355f1c5ba3b2f07540e61fd`. No executables included. Primary checkout remained untouched; only uncommitted scratch examples were used.
+
+<details><summary>Complete executable sources and reproduction commands</summary>
+
+Save sources under `/tmp/probe1005/` as named, use a separate product checkout at the fixed main SHA, and install the Rust example as in the commands. Reference v3.0.17 is the supplied unmodified installed library.
+
+### client.rs
+```rust
+use modsec::{ConfigSource,Engine,Header,Request};
+use std::{fs,error::Error};
+fn main()->Result<(),Box<dyn Error>>{
+ let args:Vec<String>=std::env::args().skip(1).collect();
+ let texts:Vec<_>=args.iter().map(fs::read_to_string).collect::<Result<_,_>>()?;
+ let units:Vec<_>=args.iter().zip(&texts).map(|(p,t)|ConfigSource::new(p,t)).collect();
+ let mut generations=Vec::new();
+ let mut snapshots=Vec::new();
+ for g in 0..2 {
+  match Engine.load_sources(&units) { Ok(r)=>{
+   println!("LOAD\t{g}\tOK");
+   let old:Vec<_>=r.enrolled_rules().collect();
+   println!("ENROLL\t{g}\t{old:?}");
+   let new:Vec<_>=r.enrolled_declarations().collect();
+   assert_eq!(old,new.iter().map(|d|d.enrollment).collect::<Vec<_>>());
+   for (i,d) in new.iter().enumerate(){
+    println!("DECL\t{g}\t{i}\t{:?}\t{:?}\t{}\t{:?}\t{:?}",d.enrollment.declared_id,d.label.message,d.enrollment.member_count,d.origin,d.label.tags);
+   }
+   for id in [886501,886502,886503,886504,886505,886506,886508,886509,999999]{
+    println!("LEGACY\t{g}\t{id}\t{:?}\t{:?}",r.rule_label(id),r.rule_origin(id));
+   }
+   snapshots.push(format!("{:?}",r.enrolled_declarations().collect::<Vec<_>>()));
+   generations.push(r);
+  },Err(e)=>{println!("LOAD\t{g}\tERR\t{e}");return Ok(())}}
+ }
+ for(g,r)in generations.iter().enumerate(){
+  for(t,(method,uri))in [("PUT","/orchard"),("GET","/orchard"),("PUT","/basket"),("PUT","/orchard")].iter().enumerate(){
+   let h=[Header{name:b"Host",value:b"fruit.invalid"},Header{name:b"Content-Length",value:b"0"}];
+   let rh=[Header{name:b"Content-Type",value:b"text/plain"},Header{name:b"Content-Length",value:b"0"}];
+   let req=Request::with_uri(method.as_bytes(),uri.as_bytes()).with_protocol(b"HTTP/1.1").with_headers(&h).with_request_body(b"")
+    .with_response_headers(&rh).with_response_status(200).with_response_protocol(b"HTTP/1.1").with_response_body(b"")
+    .with_remote_addr(b"127.0.0.1").with_remote_port(b"14567").with_server_addr(b"127.0.0.1").with_server_port(b"80");
+   let mut tx=r.transaction(req);
+   println!("INPUT\t{g}\t{t}\t{method}\t{uri}");
+   println!("PHASE\t{g}\t{t}\t1\t{:?}",tx.process_request_headers());
+   println!("PHASE\t{g}\t{t}\t2\t{:?}",tx.process_request_body());
+   println!("PHASE\t{g}\t{t}\t3\t{:?}",tx.process_response_headers());
+   println!("PHASE\t{g}\t{t}\t4\t{:?}",tx.process_response_body());
+   println!("PHASE\t{g}\t{t}\t5\t{:?}",tx.process_logging());
+   for(i,(m,c))in tx.messages().iter().zip(tx.message_contexts()).enumerate(){
+    println!("MSG\t{g}\t{t}\t{i}\t{}\t{}\t{}\t{}\t{:?}\t{:?}",m.rule_id,m.message.as_deref().unwrap_or(""),m.logdata.as_deref().unwrap_or(""),c.phase,c.status,c.origin);
+    println!("TAGS\t{g}\t{t}\t{i}\t{:?}",m.tags);
+   }
+  }
+ }
+ for (g,r) in generations.iter().enumerate(){assert_eq!(snapshots[g],format!("{:?}",r.enrolled_declarations().collect::<Vec<_>>()));println!("STABLE\t{g}\tOK");}
+ // Same bytes, deliberately no source map: extension-only absence control.
+ let joined=texts.concat();
+ if let Ok(r)=Engine.load(&joined){assert!(r.enrolled_declarations().all(|d|d.origin.is_none()));println!("MEMORY\tOK\t{}",r.enrolled_declarations().count());}
+ Ok(())
+}
+```
+### client.cpp
+```cpp
+#include <modsecurity/modsecurity.h>
+#include <modsecurity/rules_set.h>
+#include <modsecurity/transaction.h>
+#include <modsecurity/rule_message.h>
+#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <memory>
+#include <vector>
+int main(int argc,char **argv){
+ modsecurity::ModSecurity engine;
+ std::cout<<"VERSION\t"<<engine.whoAmI()<<"\n";
+ std::vector<std::unique_ptr<modsecurity::RulesSet>> generations;
+ for(int g=0;g<2;++g){
+  auto r=std::make_unique<modsecurity::RulesSet>();
+  bool ok=true;
+  for(int a=1;a<argc;++a){
+   std::ifstream in(argv[a]);std::stringstream s;s<<in.rdbuf();
+   if(!in){std::cerr<<"read failure\n";return 2;}
+   int n=r->load(s.str().c_str(),argv[a]);
+   std::cout<<"UNIT\t"<<g<<"\t"<<argv[a]<<"\t"<<n<<"\n";
+   if(n<0){std::cout<<"LOAD\t"<<g<<"\tERR\t"<<r->getParserError()<<"\n";ok=false;break;}
+  }
+  if(!ok)return 0;
+  std::cout<<"LOAD\t"<<g<<"\tOK\n";generations.push_back(std::move(r));
+ }
+ const char *methods[]={"PUT","GET","PUT","PUT"};
+ const char *uris[]={"/orchard","/orchard","/basket","/orchard"};
+ for(int g=0;g<2;++g) for(int t=0;t<4;++t){
+  modsecurity::Transaction tx(&engine,generations[g].get(),nullptr);
+  std::cout<<"INPUT\t"<<g<<"\t"<<t<<"\t"<<methods[t]<<"\t"<<uris[t]<<"\n";
+  std::cout<<"CONNECTION\t"<<tx.processConnection("127.0.0.1",14567,"127.0.0.1",80)<<"\n";
+  std::cout<<"URI\t"<<tx.processURI(uris[t],methods[t],"1.1")<<"\n";
+  tx.addRequestHeader("Host","fruit.invalid");tx.addRequestHeader("Content-Length","0");
+  std::cout<<"PHASE\t"<<g<<"\t"<<t<<"\t1\t"<<tx.processRequestHeaders()<<"\n";
+  tx.appendRequestBody((const unsigned char*)"",0);
+  std::cout<<"PHASE\t"<<g<<"\t"<<t<<"\t2\t"<<tx.processRequestBody()<<"\n";
+  tx.addResponseHeader("Content-Type","text/plain");tx.addResponseHeader("Content-Length","0");
+  std::cout<<"PHASE\t"<<g<<"\t"<<t<<"\t3\t"<<tx.processResponseHeaders(200,"HTTP/1.1")<<"\n";
+  tx.appendResponseBody((const unsigned char*)"",0);
+  std::cout<<"PHASE\t"<<g<<"\t"<<t<<"\t4\t"<<tx.processResponseBody()<<"\n";
+  std::cout<<"PHASE\t"<<g<<"\t"<<t<<"\t5\t"<<tx.processLogging()<<"\n";
+  int i=0;for(const auto&m:tx.m_rulesMessages){
+   std::cout<<"MSG\t"<<g<<"\t"<<t<<"\t"<<i++<<"\t"<<m.m_rule.m_ruleId<<"\t"<<m.m_message<<"\t"<<m.m_data<<"\t"<<m.m_rule.getPhase()-1<<"\t"<<m.m_isDisruptive<<"\t"<<m.m_rule.getFileName()<<":"<<m.m_rule.getLineNumber()<<"\n";
+   std::cout<<"TAGS\t"<<g<<"\t"<<t<<"\t"<<i-1;for(const auto &tag:m.m_tags)std::cout<<"\t"<<tag;std::cout<<"\n";
+   std::cout<<"RAWLOG\t"<<m.log()<<"\n";
+  }
+ }
+}
+```
+### client_previous.rs (previous endpoint only)
+```rust
+use modsec::{ConfigSource,Engine,Header,Request};
+use std::{fs,error::Error};
+fn main()->Result<(),Box<dyn Error>>{
+ let args:Vec<String>=std::env::args().skip(1).collect();
+ let texts:Vec<_>=args.iter().map(fs::read_to_string).collect::<Result<_,_>>()?;
+ let units:Vec<_>=args.iter().zip(&texts).map(|(p,t)|ConfigSource::new(p,t)).collect();
+ let mut generations=Vec::new();
+ let mut snapshots=Vec::new();
+ for g in 0..2 {
+  match Engine.load_sources(&units) { Ok(r)=>{
+   println!("LOAD\t{g}\tOK");
+   let old:Vec<_>=r.enrolled_rules().collect();
+   println!("ENROLL\t{g}\t{old:?}");
+   for id in [886501,886502,886503,886504,886505,886506,886508,886509,999999]{
+    println!("LEGACY\t{g}\t{id}\t{:?}\t{:?}",r.rule_label(id),r.rule_origin(id));
+   }
+   snapshots.push(format!("{:?}",r.enrolled_rules().collect::<Vec<_>>()));
+   generations.push(r);
+  },Err(e)=>{println!("LOAD\t{g}\tERR\t{e}");return Ok(())}}
+ }
+ for(g,r)in generations.iter().enumerate(){
+  for(t,(method,uri))in [("PUT","/orchard"),("GET","/orchard"),("PUT","/basket"),("PUT","/orchard")].iter().enumerate(){
+   let h=[Header{name:b"Host",value:b"fruit.invalid"},Header{name:b"Content-Length",value:b"0"}];
+   let rh=[Header{name:b"Content-Type",value:b"text/plain"},Header{name:b"Content-Length",value:b"0"}];
+   let req=Request::with_uri(method.as_bytes(),uri.as_bytes()).with_protocol(b"HTTP/1.1").with_headers(&h).with_request_body(b"")
+    .with_response_headers(&rh).with_response_status(200).with_response_protocol(b"HTTP/1.1").with_response_body(b"")
+    .with_remote_addr(b"127.0.0.1").with_remote_port(b"14567").with_server_addr(b"127.0.0.1").with_server_port(b"80");
+   let mut tx=r.transaction(req);
+   println!("INPUT\t{g}\t{t}\t{method}\t{uri}");
+   println!("PHASE\t{g}\t{t}\t1\t{:?}",tx.process_request_headers());
+   println!("PHASE\t{g}\t{t}\t2\t{:?}",tx.process_request_body());
+   println!("PHASE\t{g}\t{t}\t3\t{:?}",tx.process_response_headers());
+   println!("PHASE\t{g}\t{t}\t4\t{:?}",tx.process_response_body());
+   println!("PHASE\t{g}\t{t}\t5\t{:?}",tx.process_logging());
+   for(i,(m,c))in tx.messages().iter().zip(tx.message_contexts()).enumerate(){
+    println!("MSG\t{g}\t{t}\t{i}\t{}\t{}\t{}\t{}\t{:?}\t{:?}",m.rule_id,m.message.as_deref().unwrap_or(""),m.logdata.as_deref().unwrap_or(""),c.phase,c.status,c.origin);
+    println!("TAGS\t{g}\t{t}\t{i}\t{:?}",m.tags);
+   }
+  }
+ }
+ for (g,r) in generations.iter().enumerate(){assert_eq!(snapshots[g],format!("{:?}",r.enrolled_rules().collect::<Vec<_>>()));println!("STABLE\t{g}\tOK");}
+ // Same bytes, deliberately no source map: extension-only absence control.
+ let joined=texts.concat();
+ if let Ok(r)=Engine.load(&joined){println!("MEMORY\tOK\t{}",r.enrolled_rules().count());}
+ Ok(())
+}
+```
+### Commands
+```bash
+#!/bin/bash
+# Reproduce in isolated local reference image; compile source anew.
+set -eu
+PRODUCT=${PRODUCT:-/workspace}
+F=/tmp/probe1005
+test "$(git -C "$PRODUCT" rev-parse HEAD)" = b6fd5e198b105d75fc18d0b9f2e39df6ba31be9c
+cp "$F/client.rs" "$PRODUCT/crates/modsec/examples/probe1005.rs"
+c++ -std=c++17 "$F/client.cpp" $(pkg-config --cflags --libs modsecurity) -o "$F/native"
+for kind in actions chain distinct anonymous invalid; do
+ case $kind in actions|chain) files="$F/$kind-a.conf $F/$kind-b.conf";; *) files="$F/$kind.conf";; esac
+ cargo run --locked --manifest-path "$PRODUCT/Cargo.toml" -p modsec --example probe1005 -- $files > "$F/rust-$kind.out" 2>"$F/rust-$kind.log"
+ "$F/native" $files > "$F/native-$kind.out" 2>"$F/native-$kind.log"
+done
+# Previous endpoint: use separate worktree, required for normalize.py previous-output assertions.
+git -C "$PRODUCT" worktree add --detach /tmp/probe1005-parent 3d52f397159ef4b4c80cb34e5803ef9fbb5b903a
+cp "$F/client_previous.rs" /tmp/probe1005-parent/crates/modsec/examples/probe1005_previous.rs
+for kind in actions chain distinct anonymous invalid; do
+ case $kind in actions|chain) files="$F/$kind-a.conf $F/$kind-b.conf";; *) files="$F/$kind.conf";; esac
+ cargo run --locked --manifest-path /tmp/probe1005-parent/Cargo.toml -p modsec --example probe1005_previous -- $files > "$F/previous-$kind.out" 2>"$F/previous-$kind.log"
+done
+python3 "$F/normalize.py"
+
+```
+</details>
+
+<details><summary>All shared physical fixture files (both programs read these exact files)</summary>
+
+### actions-a.conf
+```apache
+SecRuleEngine On
+SecAuditEngine Off
+# grapefruit
+SecAction "id:886501,phase:1,pass,log,msg:'grapefruit',tag:'grapefruit',setvar:TX.fruit=grapefruit"
+```
+### actions-b.conf
+```apache
+# nectarine
+
+SecAction "id:886501,phase:1,pass,log,msg:'nectarine',tag:'nectarine',logdata:'%{TX.fruit}',setvar:TX.fruit=nectarine"
+SecRule TX:fruit "@streq nectarine" "id:886502,phase:2,pass,log,msg:'quince',logdata:'%{TX.fruit}'"
+SecRule REQUEST_METHOD "@streq PUT" "id:886503,phase:1,pass,log,msg:'kumquat'"
+```
+### chain-a.conf
+```apache
+SecRuleEngine On
+SecAuditEngine Off
+# persimmon
+SecRule REQUEST_METHOD "@streq PUT" "id:886501,phase:1,pass,log,msg:'persimmon',tag:'persimmon',chain"
+SecRule REQUEST_URI "@streq /orchard" "setvar:TX.fruit=persimmon"
+```
+### chain-b.conf
+```apache
+# tangerine
+SecAction "id:886501,phase:1,pass,log,msg:'tangerine',logdata:'%{TX.fruit}'"
+SecRule TX:fruit "@streq persimmon" "id:886502,phase:2,pass,log,msg:'quince'"
+```
+### distinct.conf
+```apache
+SecRuleEngine On
+SecAuditEngine Off
+SecRule REQUEST_METHOD "@streq PUT" "id:886503,phase:1,pass,log,msg:'kumquat',chain"
+SecRule REQUEST_URI "@streq /orchard" "setvar:TX.fruit=kumquat"
+SecRule TX:fruit "@streq kumquat" "id:886504,phase:2,pass,log,msg:'mulberry'"
+SecAction "id:886505,phase:1,pass,log,msg:'elderberry'"
+SecAction "id:886506,phase:1,pass,log,setvar:TX.unlabeled=damson"
+SecRule TX:unlabeled "@streq damson" "id:886508,phase:2,pass,log,msg:'damson'"
+```
+### anonymous.conf
+```apache
+SecRuleEngine On
+SecAuditEngine Off
+# no declared id
+SecAction "phase:1,pass,log,msg:'gooseberry'"
+SecAction "phase:1,pass,log,setvar:TX.unlabeled=currant"
+SecRule REQUEST_METHOD "@streq PUT" "id:886503,phase:1,pass,log,msg:'kumquat'"
+SecRule TX:unlabeled "@streq currant" "id:886509,phase:2,pass,log,msg:'currant'"
+```
+### invalid.conf
+```apache
+SecRuleEngine On
+SecAction "id:886507,phase:berry,pass,log,msg:'bilberry'"
+```
+</details>
+
+Selected raw origin observations (generation 0, transaction 0, message 0):
+```text
+Native: MSG 0 0 0 886501 grapefruit [empty data] 1 0 /tmp/probe1005/actions-a.conf:4
+Rust: MSG 0 0 0 886501 grapefruit [empty data] 1 None Some(RuleMessageOrigin { path: "/tmp/probe1005/actions-b.conf", line: 3 })
+Native: MSG 0 0 0 886501 persimmon [empty data] 1 0 /tmp/probe1005/chain-a.conf:4
+Rust: MSG 0 0 0 886501 persimmon [empty data] 1 None Some(RuleMessageOrigin { path: "/tmp/probe1005/chain-b.conf", line: 2 })
+Native: MSG 0 0 0 0 gooseberry [empty data] 1 0 /tmp/probe1005/anonymous.conf:4
+Rust: MSG 0 0 0 0 gooseberry [empty data] 1 None None
+```
+The displayed empty-data annotation is for readability; actual TSV/raw native log() outcomes are retained without that annotation. Native `0` is m_isDisruptive, not an HTTP status.
+
+
+<!-- kon-swarm:e4d33b02d77e8ef6c328a000ef4bb41c0a5ba56e6139d22f53773876a71c5f77 -->

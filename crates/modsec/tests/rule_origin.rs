@@ -617,3 +617,83 @@ mod terminal_tag_text_matrix {
         fs::remove_dir_all(dir).unwrap();
     }
 }
+
+mod execution_occurrence {
+    use super::Fixture;
+    use modsec::{ConfigSource, Engine, Request};
+
+    #[test]
+    fn retained_origins_follow_executed_groups_not_ids_or_labels() {
+        let fixture = Fixture::new();
+        let a = fixture.0.join("apple.conf");
+        let b = fixture.0.join("pear.conf");
+        let first = concat!(
+            "SecRuleEngine On\n",
+            "SecAuditEngine Off\n",
+            "SecRule REQUEST_METHOD \"@streq PUT\" \"id:741,phase:1,pass,log,msg:'fruit',chain\"\n",
+            "SecRule REQUEST_URI \"@streq /orchard\" \"setvar:TX.fruit=pear\"\n",
+        );
+        let second = concat!(
+            "SecAction \"id:741,phase:1,pass,log,msg:'fruit'\"\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:742,phase:1,pass,log,msg:'fruit'\"\n",
+            "SecAction \"phase:1,pass,log,msg:'fruit'\"\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:743,phase:2,pass,log,msg:'fruit'\"\n",
+        );
+        std::fs::write(&a, first).unwrap();
+        std::fs::write(&b, second).unwrap();
+        let units = [ConfigSource::new(&a, first), ConfigSource::new(&b, second)];
+        // Retain two live immutable generations and test them in the same order.
+        let generations = [
+            Engine.load_sources(&units).unwrap(),
+            Engine.load_sources(&units).unwrap(),
+        ];
+        for rules in &generations {
+            let legacy = rules.rule_origin(741).cloned();
+            for (method, uri, expected) in [
+                (
+                    "PUT",
+                    "/orchard",
+                    vec![(&a, 3, 1), (&b, 1, 1), (&b, 3, 1), (&b, 4, 2)],
+                ),
+                ("GET", "/orchard", vec![(&b, 1, 1), (&b, 2, 1), (&b, 3, 1)]),
+                ("PUT", "/basket", vec![(&b, 1, 1), (&b, 3, 1)]),
+                (
+                    "PUT",
+                    "/orchard",
+                    vec![(&a, 3, 1), (&b, 1, 1), (&b, 3, 1), (&b, 4, 2)],
+                ),
+            ] {
+                let mut tx =
+                    rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
+                tx.process_request_headers().unwrap();
+                tx.process_request_body().unwrap();
+                assert_eq!(tx.messages().len(), expected.len());
+                assert_eq!(tx.message_contexts().len(), expected.len());
+                for (context, (path, line, phase)) in tx.message_contexts().iter().zip(expected) {
+                    let origin = context.origin.as_ref().unwrap();
+                    assert_eq!(
+                        (&origin.path, origin.line, context.phase),
+                        (path, line, phase)
+                    );
+                }
+                assert!(
+                    tx.messages()
+                        .iter()
+                        .all(|m| m.message.as_deref() == Some("fruit"))
+                );
+                assert_eq!(rules.rule_origin(741), legacy.as_ref());
+            }
+        }
+        let memory = Engine.load(&format!("{first}{second}")).unwrap();
+        let mut tx = memory.transaction(Request::with_uri(b"PUT", b"/orchard"));
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        assert_eq!(tx.messages().len(), 4);
+        assert!(tx.message_contexts().iter().all(|c| c.origin.is_none()));
+        assert!(
+            Engine
+                .load("SecAction \"phase:9,pass,log,msg:'fruit'\"")
+                .is_err()
+        );
+    }
+}
