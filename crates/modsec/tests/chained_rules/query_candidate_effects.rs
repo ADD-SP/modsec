@@ -2,7 +2,7 @@ use modsec::{Engine, Outcome, Request};
 
 #[test]
 #[ignore = "Open gap: interior query-member multiMatch propagation is measured to differ from native v3.0.17; retained as a regression witness, not a claimed pass."]
-fn chained_multi_match_parent_retains_each_success_even_when_late_gate_fails() {
+fn interior_query_chain_multi_match_remains_an_open_native_difference() {
     let source = "SecRuleEngine On\n\
         SecAction \"id:207920,phase:1,pass,nolog,setvar:tx.n=0\"\n\
         SecRule REQUEST_METHOD \"@streq GET\" \"id:2079201,phase:1,pass,nolog,chain\"\n\
@@ -70,6 +70,111 @@ fn chained_multi_match_parent_retains_each_success_even_when_late_gate_fails() {
         assert_eq!(
             witness.logdata.as_deref(),
             Some(format!("n={final_n};capture={final_capture}").as_str()),
+            "{uri}"
+        );
+    }
+}
+
+#[test]
+fn query_chain_starter_commits_each_success_before_late_gate() {
+    let rules = Engine
+        .load(include_str!(
+            "query_candidate_effects/starter_multimatch.conf"
+        ))
+        .unwrap();
+    let cases = [
+        (
+            "/basket?harvest=Guava&gate=open",
+            2,
+            Some(
+                "n2;child1;capture=guava;path=seed>Guava>guava;pairs=start[seed/Guava][seed>Guava/guava]",
+            ),
+        ),
+        (
+            "/basket?harvest=Guava&gate=closed",
+            2,
+            Some(
+                "n2;child1;capture=guava;path=seed>Guava>guava;pairs=start[seed/Guava][seed>Guava/guava]",
+            ),
+        ),
+        (
+            "/basket?harvest=plum&gate=open",
+            0,
+            Some("n0;child0;capture=seed;path=seed;pairs=start"),
+        ),
+    ];
+
+    for (uri, expected_parent_count, expected_late) in cases {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            Outcome::Continue,
+            "{uri}"
+        );
+        let parent_messages: Vec<_> = tx
+            .messages()
+            .iter()
+            .filter(|message| message.rule_id == 213501)
+            .collect();
+        assert_eq!(parent_messages.len(), expected_parent_count, "{uri}");
+        assert_eq!(
+            parent_messages
+                .iter()
+                .map(|message| message.logdata.as_deref().unwrap())
+                .collect::<Vec<_>>(),
+            if expected_parent_count == 0 {
+                vec![]
+            } else {
+                vec![
+                    "n1;child0;capture=Guava;path=seed>Guava;pairs=start[seed/Guava]",
+                    "n2;child0;capture=guava;path=seed>Guava>guava;pairs=start[seed/Guava][seed>Guava/guava]",
+                ]
+            },
+            "{uri}"
+        );
+        let late = tx
+            .messages()
+            .iter()
+            .find(|message| message.rule_id == 213511);
+        assert_eq!(
+            late.map(|message| message.logdata.as_deref().unwrap()),
+            expected_late,
+            "{uri}"
+        );
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .any(|message| message.rule_id == 213516),
+            uri.contains("gate=open"),
+            "{uri}"
+        );
+        assert_eq!(
+            tx.tx_get("n").unwrap().unwrap_or_default(),
+            if expected_parent_count == 0 {
+                &b"0"[..]
+            } else {
+                &b"2"[..]
+            },
+            "{uri}"
+        );
+        assert_eq!(
+            tx.tx_get("pairs").unwrap().unwrap_or_default(),
+            if expected_parent_count == 0 {
+                &b"start"[..]
+            } else {
+                &b"start[seed/Guava][seed>Guava/guava]"[..]
+            },
+            "{uri}"
+        );
+        let before_body = tx.messages().to_vec();
+        assert_eq!(
+            tx.process_request_body().unwrap(),
+            Outcome::Continue,
+            "{uri}"
+        );
+        assert_eq!(
+            &tx.messages()[..before_body.len()],
+            before_body.as_slice(),
             "{uri}"
         );
     }
