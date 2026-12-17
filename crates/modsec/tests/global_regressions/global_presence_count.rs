@@ -2,11 +2,12 @@
 use modsec::{Engine, Outcome, Request};
 
 const RULES: &str =
-    include_str!("../../../verification/gaps/evidence/global-presence-count/native/rules.conf");
+    include_str!("../../../../verification/gaps/evidence/global-presence-count/native/rules.conf");
 const URIS: &str =
-    include_str!("../../../verification/gaps/evidence/global-presence-count/native/uris.txt");
-const NEGATIVE: &str =
-    include_str!("../../../verification/gaps/evidence/global-presence-count/native/negative.conf");
+    include_str!("../../../../verification/gaps/evidence/global-presence-count/native/uris.txt");
+const NEGATIVE: &str = include_str!(
+    "../../../../verification/gaps/evidence/global-presence-count/native/negative.conf"
+);
 
 #[test]
 fn paired_literal_global_member_counts_and_controls() {

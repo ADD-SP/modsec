@@ -2,12 +2,12 @@ use modsec::collections::GlobalCollection;
 use modsec::{Engine, Outcome, Request};
 
 const PAIRED_CONFIG: &str =
-    include_str!("../../../verification/gaps/evidence/global-unconditional-count/minimal.conf");
+    include_str!("../../../../verification/gaps/evidence/global-unconditional-count/minimal.conf");
 const PAIRED_URIS: &str = include_str!(
-    "../../../verification/gaps/evidence/global-unconditional-count/minimal-inputs.txt"
+    "../../../../verification/gaps/evidence/global-unconditional-count/minimal-inputs.txt"
 );
 const REBIND_CONFIG: &str =
-    include_str!("../../../verification/gaps/evidence/global-unconditional-count/rebind.conf");
+    include_str!("../../../../verification/gaps/evidence/global-unconditional-count/rebind.conf");
 
 #[test]
 fn unconditional_operator_on_literal_global_counts_checks_presence_and_keeps_effects() {
