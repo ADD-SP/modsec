@@ -115,6 +115,30 @@ fn message_target_pattern_addition_preserves_metadata_order_and_later_tx_effects
 }
 
 #[test]
+fn message_pattern_addition_coexists_with_id_target_update() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:/^fruit_/ \"@streq PEAR\" \"id:31983,phase:1,pass,log,msg:'fruit-label',setvar:TX.hits=+1\"\n",
+            "SecRuleUpdateTargetById 31983 \"ARGS_GET:by_id\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-label' \"ARGS_GET:by_msg\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/orchard?fruit_7=PEAR&by_id=PEAR&by_msg=PEAR",
+    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 31983);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit-label"));
+    assert_eq!(
+        tx.readback(b"TX:hits").unwrap().unwrap()[0].bytes.as_ref(),
+        b"3"
+    );
+}
+
+#[test]
 fn response_header_count_alias_is_not_a_rule_target_or_update_target() {
     assert!(Engine
         .load("SecRuleEngine On\nSecRule RESPONSE_HEADERS_COUNT \"@eq 0\" \"id:31990,phase:3,pass\"\n")
