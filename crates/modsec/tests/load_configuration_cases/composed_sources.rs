@@ -397,10 +397,10 @@ fn one_unit_composes_distinct_phase_defaults_in_either_order_and_isolates_phases
 
 #[test]
 fn native_t1985_physical_fixtures_match_across_composed_unit_boundaries() {
-    const CONTINUED: &str = include_str!("fixtures/t1985-defaults-continued.conf");
-    const RULE: &str = include_str!("fixtures/t1985-rule.conf");
-    const FRESH: &str = include_str!("fixtures/t1985-fresh.conf");
-    const EXPLICIT: &str = include_str!("fixtures/t1985-rule-explicit.conf");
+    const CONTINUED: &str = include_str!("../fixtures/t1985-defaults-continued.conf");
+    const RULE: &str = include_str!("../fixtures/t1985-rule.conf");
+    const FRESH: &str = include_str!("../fixtures/t1985-fresh.conf");
+    const EXPLICIT: &str = include_str!("../fixtures/t1985-rule-explicit.conf");
 
     let composed = Engine
         .load_sources_composed(&[
