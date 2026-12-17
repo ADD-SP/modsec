@@ -710,3 +710,23 @@ fn keyed_response_header_value_regex_and_count_selectors_are_case_insensitive() 
     );
     assert!(absent.messages().is_empty());
 }
+
+#[test]
+fn request_header_name_regex_selector_matches_case_insensitive_name_and_keeps_effect_context() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:/^X-(Salak)$/ \"@streq ripe\" \"id:63870,phase:1,pass,log,msg:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:TX.selected=%{MATCHED_VAR}\"\n",
+    )).unwrap();
+    let headers = [
+        Header { name: b"x-Salak", value: b"ripe" },
+        Header { name: b"X-Other", value: b"ripe" },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().iter().filter(|m| m.rule_id == 63870).count(), 1);
+    assert_eq!(tx.messages()[0].message.as_deref(), Some("REQUEST_HEADERS:x-Salak=ripe"));
+    assert_eq!(tx.tx_get("selected").unwrap(), Some(b"ripe".as_slice()));
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(fresh.messages().is_empty());
+}

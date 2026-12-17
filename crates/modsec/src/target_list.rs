@@ -228,6 +228,8 @@ impl Compiled {
                 }
                 let response_header_name =
                     family == "RESPONSE_HEADERS_NAMES" || family == "RESPONSE_HEADERS";
+                let request_header_name =
+                    family == "REQUEST_HEADERS_NAMES" || family == "REQUEST_HEADERS";
                 // v3.0.17 performs ordinary named query-argument lookups with
                 // caseless name patterns. This is independent of literal
                 // metadata matching and applies only to the query families.
@@ -237,7 +239,7 @@ impl Compiled {
                     family,
                     name: NameMatch::compile(
                         target.selector,
-                        response_header_name || query_argument_name,
+                        response_header_name || request_header_name || query_argument_name,
                     )?,
                     excluded: target.excluded,
                 })
