@@ -70,3 +70,13 @@ ordered duplicates and observed rule IDs participate in comparison. Summary
 counts use only `equal`/`different`, independent of assertion verdicts or receipt
 admission. The synthetic stage reports do not claim full runtime admission,
 compatibility, suite coverage or engine/native execution.
+
+The ordinary typed-label report keeps the fresh GET's measured `messages=0`,
+outcome and host effect, while selected-message labels and ID are unavailable
+for that transaction. This is not an empty-message-ledger observation: the
+legacy client protocol supplies no complete ledger. A synthetic full-report
+KAT separately demonstrates that an explicitly measured `messages: []` is
+comparable, while missing, null, malformed, or marked-unavailable channels are
+not. Rule IDs in complete synthetic message records are compared as observed
+association data; expected IDs are never substituted. Ordered repeats remain
+significant. Coverage counts only measured equal/different fields.
