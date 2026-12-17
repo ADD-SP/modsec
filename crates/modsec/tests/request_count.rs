@@ -3,18 +3,18 @@ use modsec::{Argument, Engine, Header, LoadErrorKind, Outcome, Request};
 // Related argument projection, variable and count suites share this process.
 #[path = "request_count/arguments.rs"]
 mod arguments;
-#[path = "request_count/variables.rs"]
-mod variables;
-#[path = "request_count/scalar_inputs.rs"]
-mod scalar_inputs;
-#[path = "request_count/request_variable_rules.rs"]
-mod request_variable_rules;
-#[path = "request_count/readback.rs"]
-mod readback;
-#[path = "request_count/host_selectors.rs"]
-mod host_selectors;
 #[path = "request_count/count_addition_prototype.rs"]
 mod count_addition_prototype;
+#[path = "request_count/host_selectors.rs"]
+mod host_selectors;
+#[path = "request_count/readback.rs"]
+mod readback;
+#[path = "request_count/request_variable_rules.rs"]
+mod request_variable_rules;
+#[path = "request_count/scalar_inputs.rs"]
+mod scalar_inputs;
+#[path = "request_count/variables.rs"]
+mod variables;
 
 #[test]
 fn positive_argument_name_pattern_count_tracks_selected_members() {
