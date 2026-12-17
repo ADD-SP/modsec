@@ -112,3 +112,45 @@ last-success metadata and phase-2 reads. Targeted locked execution passed one
 selected test. An initial test-only offset expectation used a three-byte GET
 prefix; corrected references account for the actual four-byte method pear.
 This is Rust functional QA, not a new native comparison or Safety evidence.
+
+## Current integration: header capture and TX labels
+
+Swarm `merge_base` imported verified main
+`690175e649c6e29bf286462353db68391682f857`, including #1236
+(`eb3595b7540694d2b0dfe75a3db3ae6770f50438`) and #1235. The only
+textual conflict was the add/add gap record; both histories are preserved.
+No evaluator resolution or new production behavior was needed in this increment.
+Main's header capture, header pattern/name handling, stored TX label spelling,
+and terminal query rounds remain intact. The net PR production change is still
+ordinary mixed named GET/POST plus method processing in `evaluate.rs`.
+
+The original `header_name_capture_retains_last_native_candidate_known_gap`
+entry point is now **active**, not ignored. It retains the original input and
+Basket assertion and additionally checks header count (three physical successful
+candidates), the single retained header message, later POST/body readback, and
+stable capture/messages through logging. The first added count expectation was
+incorrectly two (distinct names); corrected to three physical candidates, without
+changing production code or the original capture assertion. Its targeted locked
+run passed. The historical failure records above are not current-head results.
+No independent gap closure is claimed here.
+
+Existing grouped `safe_collection_order_composes_with_mixed_replay_and_later_tx_reads`
+and substring-origin/mixed-replay controls are retained unchanged, including
+#7816349809. Incoming header-garden and TX-label grouped regressions are preserved.
+Current checks and fresh native observations are reported separately on the PR;
+no earlier raw artifact or withdrawn work is used as new evidence.
+
+### Updated §6.4 scope (not clearance)
+
+Directly added/modified project unsafe functions, blocks or impls: **none**.
+The safe A2 implementation and absence of the obsolete CXX bridge are unchanged.
+However, the broader indirect inventory must include the existing
+`modsec::detector::detect_sqli` and `modsec::detector::detect_xss` safe wrappers
+with internal unsafe calls, and their respective unsafe extern declarations
+`modsec::detector::modsec_detect_sqli` and `modsec::detector::modsec_detect_xss`:
+changed mixed producers can supply retained TX/capture bytes to later consumers.
+This corrects the earlier zero-indirect-object assessment. No detector logic,
+classification, security behavior or private Safety material was tested or
+inspected by the author. Independent Safety assessment of the exact published
+head remains required via Driver; previous reports are not transferred clearance.
+No new dependency or FFI contract change relative to integrated main is claimed.

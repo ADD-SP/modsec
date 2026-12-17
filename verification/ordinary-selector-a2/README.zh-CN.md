@@ -72,3 +72,36 @@ fields 无 unsafe 对象。正则仍经既有 pcre2 安全接口，重放不增�
 回读。定向锁定执行一个测试通过。最初测试预期误用了三字节 GET 前缀，已按
 实际四字节 pear 方法修正偏移；不是生产修复。本项仅 Rust 功能 QA，不是新增
 原版对照或 Safety 证据。
+
+## 当前集成：请求头捕获与 TX 标签
+
+Swarm `merge_base` 导入已核实主线
+`690175e649c6e29bf286462353db68391682f857`，包含 #1236
+（`eb3595b7540694d2b0dfe75a3db3ae6770f50438`）和 #1235。
+唯一文本冲突为双方新增的 Gap 记录，现保留两侧历史；本次没有生产代码
+冲突修正或新增行为。主线请求头捕获、名称/模式处理、TX 存储标签拼写及
+终结查询轮次均保留。PR 净生产改动仍仅为 evaluate.rs 的普通命名
+GET/POST 与 method 混合处理。
+
+原 `header_name_capture_retains_last_native_candidate_known_gap` 测试入口已启用，
+不再忽略；原输入和 Basket 断言保留，新增三个物理成功候选计数、单条保留
+请求头消息、POST/body 后续读回、直到 logging 的捕获与消息稳定性断言。
+新增计数首次误用了两个不同名称，已改为三个物理候选；未改变生产代码或
+原捕获断言。定向 locked 测试通过。上文历史失败不是当前提交的结果，亦不
+宣称独立关闭 Gap。
+
+既有 A2/混合重放/后续 TX 读回及子串来源组合控制原样保留，包含 #7816349809；
+导入的 header-garden 与 TX-label 分组回归也保留。当前检查和全新原生观测
+在 PR 单独记录；不把旧存档或撤回工作当作新证据。
+
+### 更新 §6.4 清单（不是放行结论）
+
+直接新增/修改的项目 unsafe 函数、块或 impl：无。安全 Rust A2 和旧 CXX
+桥已移除的事实不变。间接清单必须包含现有安全包装函数
+`modsec::detector::detect_sqli`、`modsec::detector::detect_xss` 及对应 unsafe
+extern 声明 `modsec::detector::modsec_detect_sqli`、
+`modsec::detector::modsec_detect_xss`：混合生产者可把保留 TX/捕获字节交给
+后续消费者。这修正此前“无间接受影响对象”的判断。作者不测试或检查
+检测器逻辑、分类、安全行为或私有 Safety 材料。仍须由 Driver 安排当前完整
+已发布提交的独立 Safety，不转移旧报告放行；相对集成主线无新增依赖或
+FFI 契约改动。
