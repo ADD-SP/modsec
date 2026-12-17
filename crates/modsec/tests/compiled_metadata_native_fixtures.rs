@@ -227,6 +227,15 @@ fn ordinary_severity_labels_are_retained_and_projected_from_secaction_and_secrul
             assert_eq!(message.message.as_deref(), Some(text));
             assert_eq!(message.severity, Some(expected));
         }
+        let mut nonmatching = rules.transaction(Request::with_uri(b"POST", b"/"));
+        nonmatching.process_request_headers().unwrap();
+        assert!(
+            !nonmatching
+                .messages()
+                .iter()
+                .any(|message| message.rule_id == rule_id + 100),
+            "severity metadata does not make the ordinary rule match"
+        );
     }
     let mixed_case = Engine
         .load(concat!(
