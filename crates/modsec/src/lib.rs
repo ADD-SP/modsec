@@ -1104,6 +1104,86 @@ impl<'a> MessageByteMetadata<'a> {
     pub fn tag_bytes(self) -> Option<&'a [Vec<u8>]> {
         self.tags
     }
+
+    /// Render the measured native ordinary error-log `[msg "…"]` field from
+    /// the original expanded message bytes. Returns `None` when the message
+    /// was unavailable; an explicitly empty message renders as `[msg ""]`.
+    /// Controls and non-ASCII bytes use native `\\xNN` escaping; printable
+    /// quotes and backslashes remain literal in this field. This allocates
+    /// only when explicitly requested.
+    pub fn rendered_message_field(self) -> Option<Vec<u8>> {
+        self.message
+            .map(|bytes| render_native_log_field(b"msg", bytes, false))
+    }
+
+    /// Render the measured native ordinary error-log `[data "…"]` field.
+    /// Native output limits the data value to 200 bytes and appends its
+    /// omitted-byte count; unavailable and empty data remain distinct. This
+    /// renders only the field and does not claim whole-line parity.
+    pub fn rendered_data_field(self) -> Option<Vec<u8>> {
+        self.logdata.map(|bytes| {
+            let mut value = Vec::new();
+            let visible = bytes.len().min(200);
+            value.extend_from_slice(&bytes[..visible]);
+            if bytes.len() > visible {
+                value.extend_from_slice(
+                    format!(" ({} characters omitted)", bytes.len() - visible).as_bytes(),
+                );
+            }
+            render_native_log_field(b"data", &value, true)
+        })
+    }
+}
+
+fn render_native_log_field(name: &[u8], value: &[u8], escape_special: bool) -> Vec<u8> {
+    let mut output = Vec::with_capacity(name.len() + value.len() + 4);
+    output.push(b'[');
+    output.extend_from_slice(name);
+    output.extend_from_slice(b" \"");
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    for &byte in value {
+        if !(32..=126).contains(&byte) || (escape_special && (byte == b'"' || byte == b'\\')) {
+            output.extend_from_slice(b"\\x");
+            output.push(HEX[(byte >> 4) as usize]);
+            output.push(HEX[(byte & 0x0f) as usize]);
+        } else {
+            output.push(byte);
+        }
+    }
+    output.extend_from_slice(b"\"]");
+    output
+}
+
+#[cfg(test)]
+mod native_log_field_tests {
+    use super::render_native_log_field;
+
+    #[test]
+    fn escapes_quotes_backslashes_controls_and_non_ascii_bytes() {
+        assert_eq!(
+            render_native_log_field(b"msg", b"a\"\\\n\xff", false),
+            br#"[msg "a"\\x0a\xff"]"#
+        );
+        assert_eq!(
+            render_native_log_field(b"data", b"a\"\\\n\xff", true),
+            br#"[data "a\x22\x5c\x0a\xff"]"#
+        );
+    }
+
+    #[test]
+    fn truncates_data_by_native_byte_limit_before_escaping() {
+        let mut value = vec![b'a'; 201];
+        value[199] = b'"';
+        let metadata = super::MessageByteMetadata {
+            message: None,
+            logdata: Some(&value),
+            tags: None,
+        };
+        let rendered = metadata.rendered_data_field().unwrap();
+        assert!(rendered.starts_with(b"[data \""));
+        assert!(rendered.ends_with(br#"\x22 (1 characters omitted)"]"#));
+        assert!(rendered[7..206].iter().all(|&byte| byte == b'a'));
+    }
 }
 
 /// A measured host-facing warning delivery for an effective non-disruptive rule
