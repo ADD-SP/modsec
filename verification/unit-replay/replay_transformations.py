@@ -52,6 +52,41 @@ def decode_expected(case):
         return "indeterminate_expected_output", None
     return "assertable", byte_string(value)
 
+def _same_json_value(left, right):
+    """JSON structural equality without Python's bool/int equivalence."""
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return (left.keys() == right.keys() and
+                all(_same_json_value(left[key], right[key]) for key in left))
+    if isinstance(left, list):
+        return len(left) == len(right) and all(_same_json_value(a, b) for a, b in zip(left, right))
+    return left == right
+
+def replay_bound_entry(source_bytes, source_identity, ordinal, declared_case, run_adapter):
+    """Replay only a case structurally bound to its exact source occurrence.
+
+    This is caller-side association, not source authenticity: callers supply the
+    bytes and identity. Duplicate cases remain distinct because ordinal is exact.
+    """
+    if not isinstance(source_bytes, bytes):
+        raise TypeError("source_bytes must be bytes")
+    if not isinstance(source_identity, str) or not source_identity:
+        raise ValueError("source_identity must be non-empty text")
+    if type(ordinal) is not int or ordinal < 0:
+        raise ValueError("ordinal must be a non-negative integer")
+    try:
+        cases = json.loads(source_bytes)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError("source bytes are not valid JSON") from error
+    if not isinstance(cases, list) or ordinal >= len(cases):
+        raise ValueError("ordinal is not a source case position")
+    if not _same_json_value(cases[ordinal], declared_case):
+        raise ValueError("declared case does not match source occurrence")
+    return replay_entry({"source": source_identity, "ordinal": ordinal,
+                         "case": declared_case}, run_adapter,
+                        trusted_source_bytes=source_bytes)
+
 def replay_entry(row, run_adapter, *, trusted_source_bytes=None):
     """Return one terminal ledger row, even when dispatch or transport fails.
 
