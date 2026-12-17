@@ -1,0 +1,13 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/gaps/SECRULE-LABEL-INNER-QUOTE-001/combined.conf bytes=317 load=2 error=""
+method=PATCH uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=826441 message="quince, \"note\"" data="plum, \"crate\"" severity=5 accuracy=7 maturity=3
+tag="pear, \"stamp\""
+id=826442 message="a" data="apricot" severity=0 accuracy=0 maturity=0
+tag="b"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=PATCH uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=826441 message="quince, \"note\"" data="plum, \"crate\"" severity=5 accuracy=7 maturity=3
+tag="pear, \"stamp\""
+id=826442 message="a" data="apricot" severity=0 accuracy=0 maturity=0
+tag="b"

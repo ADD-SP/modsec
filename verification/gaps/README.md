@@ -64,3 +64,5 @@ engine behavior from verification-adapter faults.
 - [T2525-002](T2525-002.json) — mixed numeric metadata projection repaired in T-2531; independent integrated verification pending.
 
 - [T2531-001](T2531-001.json) — SecAction bare numeric source framing: consumed suffix/admission controls differ; open.
+
+- [SECRULE-LABEL-INNER-QUOTE-001](SECRULE-LABEL-INNER-QUOTE-001/README.md) — single-quoted msg/tag retain literal double quotes and nested commas; corrected, independent verification pending.
