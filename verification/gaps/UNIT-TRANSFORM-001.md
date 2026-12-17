@@ -63,3 +63,12 @@ The 20 current differing byte comparisons are indexed below. For every indexed r
 | `transformations:transformations/urlDecode.json#5` |
 | `transformations:transformations/urlDecodeUni.json#6` |
 | `transformations:transformations/urlDecodeUni.json#8` |
+
+## Scoped update: ordinary `t:urlDecode` plus handling (T-2448)
+
+- Rust implementation checkpoint: `9a6a35e5dfa60a241fa9f6b8f928bd4732f34ea3`.
+- Change: the shared engine transformation `Transformation::UrlDecode` now maps literal `+` to ASCII space, while retaining one-pass `%HH` decoding. `urlDecodeUni` is untouched. No transaction URI parser or form parser change is included: those input-construction paths are distinct from an explicitly requested rule transformation. This change does not claim their plus semantics are identical.
+- Local synthetic observations (byte lengths): `peach+apple` (11) -> `peach apple` (11); `peach%20apple` (13) -> `peach apple` (11); `peach apple` (11) -> `peach apple` (11); `%2520` (5) -> `%20` (3), confirming single-pass decoding. These are Rust unit assertions, not upstream measurements.
+- Regression command/result previously run at this checkpoint: `cargo test -p modsec --test phase1 --locked` (103 passed); the focused library unit test and nightly format check passed. The `phase1` binary is a shared grouped integration target. The existing §2.1 GET /example, POST /example, GET /example transaction regression is in that target and passed; no official upstream test suite was invoked.
+- Applicability: historical fixture rows `urlDecode.json#4/#5` record expected space conversion versus literal-plus output, but this fixture replay alone did not establish live v3.0.17 behavior. Author-side native/Rust live comparison is separately assigned; pending its result, these fixture observations must not be represented as confirmed upstream behavior or used to alter official expectations.
+- Limits: benign fixed fruit labels only; no service, form submission, network activity, production libmodsecurity linkage, malformed/adversarial input, or `urlDecodeUni` conclusion. This scoped fix does not resolve other rows in this discrepancy index.
