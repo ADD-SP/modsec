@@ -1,0 +1,9 @@
+load=1
+method=GET headers=1
+copy=fruit-007
+record=259010 msg=garden-id-rev-severity data=orchard-8-7 severity=0
+method=POST headers=1
+copy=<absent>
+method=GET headers=1
+copy=fruit-007
+record=259010 msg=garden-id-rev-severity data=orchard-8-7 severity=0

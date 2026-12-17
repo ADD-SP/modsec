@@ -19,3 +19,6 @@ mod name_patterns;
 
 #[path = "../arguments/name_pattern_integration.rs"]
 mod name_pattern_integration;
+
+#[path = "../arguments/name_pattern_effects.rs"]
+mod name_pattern_effects;

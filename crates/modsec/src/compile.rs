@@ -1916,47 +1916,55 @@ pub(super) fn compile(
                 let resource_value = variable.strip_prefix("RESOURCE:");
                 // Reuse the generated target grammar so alternation inside a
                 // slash selector is not mistaken for a target separator. Lower
-                // one positive whole/pattern TX projection, literal TX exclusions and literal query
-                // projections through the established ordered TX candidate path.
+                // ordered whole/pattern/literal TX and literal query projections,
+                // keeping standalone scalar TX lowering unchanged.
                 let tx_targets = crate::target_list::parse(&variable).ok();
                 let tx_pattern_targets = tx_targets.as_ref().filter(|targets| {
-                    targets.iter().all(|target| {
-                        if target.variable.eq_ignore_ascii_case("TX") {
-                            if target.selector.is_none() {
-                                !target.excluded
-                            } else {
-                                target.selector.is_some_and(|selector| {
-                                    if target.excluded {
+                    (targets.len() > 1
+                        || targets.iter().any(|target| {
+                            target.variable.eq_ignore_ascii_case("TX")
+                                && target.selector.is_none()
+                                && !target.excluded
+                        })
+                        || targets.iter().any(|target| {
+                            target
+                                .selector
+                                .is_some_and(|selector| selector.starts_with('/'))
+                        }))
+                        && targets.iter().all(|target| {
+                            if target.variable.eq_ignore_ascii_case("TX") {
+                                match target.selector {
+                                    None => !target.excluded,
+                                    Some(selector)
+                                        if target.excluded || !selector.starts_with('/') =>
+                                    {
                                         crate::state::TxReference::parse_rule(&format!(
                                             "TX:{}",
                                             selector.trim_matches(['\'', '"'])
                                         ))
                                         .is_ok()
-                                    } else {
-                                        selector.starts_with('/')
-                                        && selector.ends_with('/')
-                                        // Native compound syntax does not own interior pipes.
-                                        && (targets.len() == 1 || !selector.contains('|'))
                                     }
+                                    Some(selector) => {
+                                        // Opening and closing delimiters must be distinct.
+                                        selector.len() >= 2
+                                            && selector.ends_with('/')
+                                            // Native compound syntax does not own interior pipes.
+                                            && (targets.len() == 1 || !selector.contains('|'))
+                                    }
+                                }
+                            } else if target.variable.eq_ignore_ascii_case("ARGS_GET") {
+                                target.selector.is_some_and(|key| {
+                                    !key.is_empty()
+                                        && key
+                                            .bytes()
+                                            .all(|b| b.is_ascii_alphanumeric() || b == b'_')
                                 })
+                            } else {
+                                target.excluded
+                                    && target.variable.eq_ignore_ascii_case("REQUEST_METHOD")
+                                    && target.selector.is_none()
                             }
-                        } else if target.variable.eq_ignore_ascii_case("ARGS_GET") {
-                            target.selector.is_some_and(|key| {
-                                !key.is_empty()
-                                    && key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-                            })
-                        } else {
-                            target.excluded
-                                && target.variable.eq_ignore_ascii_case("REQUEST_METHOD")
-                                && target.selector.is_none()
-                        }
-                    }) && targets
-                        .iter()
-                        .filter(|target| {
-                            !target.excluded && target.variable.eq_ignore_ascii_case("TX")
                         })
-                        .count()
-                        <= 1
                         && targets.iter().any(|target| !target.excluded)
                         && targets
                             .iter()
@@ -1966,7 +1974,11 @@ pub(super) fn compile(
                     targets
                         .iter()
                         .find(|target| {
-                            !target.excluded && target.variable.eq_ignore_ascii_case("TX")
+                            !target.excluded
+                                && target.variable.eq_ignore_ascii_case("TX")
+                                && target
+                                    .selector
+                                    .is_some_and(|selector| selector.starts_with('/'))
                         })
                         .and_then(|target| target.selector)
                         .and_then(|selector| selector.strip_prefix('/')?.strip_suffix('/'))
@@ -2739,7 +2751,27 @@ pub(super) fn compile(
                                 .filter(|target| !target.excluded)
                                 .filter_map(|target| {
                                     if target.variable.eq_ignore_ascii_case("TX") {
-                                        Some(None)
+                                        let Some(selector) = target.selector else {
+                                            return Some(crate::TxProjection::Whole);
+                                        };
+                                        Some(
+                                            if let Some(pattern) = selector
+                                                .strip_prefix('/')
+                                                .and_then(|p| p.strip_suffix('/'))
+                                            {
+                                                crate::TxProjection::Pattern(
+                                                    crate::regex::Regex::new_with_match_limit(
+                                                        &format!("(?i){pattern}"),
+                                                        pcre_match_limit,
+                                                    )
+                                                    .map_err(|error| error.to_string()),
+                                                )
+                                            } else {
+                                                crate::TxProjection::Literal(
+                                                    selector.trim_matches(['\'', '"']).to_owned(),
+                                                )
+                                            },
+                                        )
                                     } else {
                                         let key = target.selector?;
                                         (!targets.iter().any(|excluded| {
@@ -2751,7 +2783,9 @@ pub(super) fn compile(
                                                     name.eq_ignore_ascii_case(key)
                                                 })
                                         }))
-                                        .then(|| Some(format!("ARGS_GET:{key}")))
+                                        .then(|| {
+                                            crate::TxProjection::Query(format!("ARGS_GET:{key}"))
+                                        })
                                     }
                                 })
                                 .collect()

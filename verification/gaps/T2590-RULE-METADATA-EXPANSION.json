@@ -1,0 +1,26 @@
+{
+  "id": "T2590-RULE-METADATA-EXPANSION",
+  "category": "semantic difference",
+  "status": "implemented; independent integrated verification pending",
+  "found_sha": "909f30d3b541e0ade1c6ac41c38f527e7cbb3146",
+  "scope": "Ordinary garden SecRule metadata macros, retained message/logdata and TX assignment/readback",
+  "cases": [
+    {
+      "root": "Retained message interpolation lacked recognition of ordinary RULE metadata selectors",
+      "native": "All 42 matrix references interpolate empty in retained message/logdata; declarations remain populated",
+      "rust_before": "Header evaluation fails State(InvalidMacro(\"RULE:id\")) on explicit.conf",
+      "fix": "Recognize the measured ordinary named metadata members as empty in message-format interpolation"
+    },
+    {
+      "root": "Assignment context omitted severity and used incomplete ID/revision family aliases",
+      "native": "Family case-insensitive, member case-sensitive; colon/dot aliases read ID/revision/explicit severity; inherited severity and accuracy/maturity/ver/version empty",
+      "rust_before": "Only exact RULE:id and selected revision spellings returned values; severity returned empty",
+      "fix": "Borrow explicit severity into call-scoped context and resolve ordinary ID/revision/severity by family and exact member"
+    }
+  ],
+  "evidence": "verification/rule-metadata-expansion/REPORT.md and sibling source/config/raw output files",
+  "reproduce": "bash verification/rule-metadata-expansion/reproduce.sh",
+  "regressions": "message_logging::rule_metadata_garden (select each full test name individually with --exact)",
+  "related": ["RULE-REV-SETVAR-001", "T908-current-rule-revision-logdata", "COMPILED-RULE-METADATA-001"],
+  "limits": "Seven accepted synthetic configurations, one invalid severity, fresh GET/POST/GET; no general compatibility or internal storage equivalence claim"
+}

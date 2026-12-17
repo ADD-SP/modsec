@@ -72,3 +72,6 @@ mod diagnostic_chronology;
 
 #[path = "message_logging/static_id_list.rs"]
 mod static_id_list;
+
+#[path = "message_logging/rule_metadata_garden.rs"]
+mod rule_metadata_garden;

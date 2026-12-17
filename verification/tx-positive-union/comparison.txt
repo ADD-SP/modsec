@@ -1,0 +1,9 @@
+literal-pattern: accepted; 3 transactions; ordered retained messages/data agree; native callbacks agree with retained records
+pattern-literal: accepted; 3 transactions; ordered retained messages/data agree; native callbacks agree with retained records
+duplicate: accepted; 3 transactions; ordered retained messages/data agree; native callbacks agree with retained records
+patterns: accepted; 3 transactions; ordered retained messages/data agree; native callbacks agree with retained records
+literals: accepted; 3 transactions; ordered retained messages/data agree; native callbacks agree with retained records
+reverse: accepted; 3 transactions; ordered retained messages/data agree; native callbacks agree with retained records
+missing: accepted; 3 transactions; ordered retained messages/data agree; native callbacks agree with retained records
+mixed-case: accepted; 3 transactions; ordered retained messages/data agree; native callbacks agree with retained records
+8 configurations / 24 transactions per side; finite ordinary compatibility scope only

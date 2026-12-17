@@ -64,3 +64,5 @@ mod tx_dot_exclusion;
 
 #[path = "labels/tx_bare_query_exclusion.rs"]
 mod tx_bare_query_exclusion;
+#[path = "labels/tx_positive_union.rs"]
+mod tx_positive_union;

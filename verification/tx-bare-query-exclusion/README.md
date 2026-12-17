@@ -56,6 +56,13 @@ Extend the respective predicates independently; use explicit whole-TX projection
 An empty projection after query exclusions means nothing, never fallback whole TX.
 No public API/FFI/unsafe/dependency edits. Four indirectly reachable detector
 objects were notified to Driver; functional results are not §6.4 evidence.
-#1241 positive unions overlap and must be reconciled before merge, with scoped
-combined checks and independent incremental review; no positive-union regression
-is silently claimed from this original-base implementation.
+#1241 merged at d2d5e8b7f6d48d39554e160c28b7046f833666dc. Reconciliation
+keeps its ordered Pattern/Literal/Query enum and adds an explicit Whole variant.
+The combined eligibility predicate keeps standalone scalar TX lowering and the
+distinct slash-delimiter check, admits bare positive TX and query-only positives
+with named TX exclusions, and does not reintroduce the single-positive-TX limit.
+Empty explicit projections still select nothing. Both grouped regression modules
+remain individually selectable. Existing original-pin/native receipts remain
+applicable; exact reconciled-head checks and incremental independent review are
+separate from those earlier receipts. Other imported main changes are not claimed
+as authored or independently verified by this increment.

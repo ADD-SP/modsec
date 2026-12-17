@@ -1,0 +1,30 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/tx-positive-union/pattern-literal.conf bytes=689 load=5 error=""
+callback id=981202 message="TX:pOmElO|plum" data="TX:pOmElO|plum"
+callback id=981203 message="later" data=">[TX:Pomelo|plum]>[TX:pOmElO|plum]"
+callback id=981204 message="body" data=">[TX:Pomelo|plum]>[TX:pOmElO|plum]"
+callback id=981205 message="logging" data=">[TX:Pomelo|plum]>[TX:pOmElO|plum]"
+body=1 logging=1
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=4
+id=981202 message="TX:pOmElO|plum" data="TX:pOmElO|plum"
+id=981203 message="later" data=">[TX:Pomelo|plum]>[TX:pOmElO|plum]"
+id=981204 message="body" data=">[TX:Pomelo|plum]>[TX:pOmElO|plum]"
+id=981205 message="logging" data=">[TX:Pomelo|plum]>[TX:pOmElO|plum]"
+callback id=981203 message="later" data=""
+callback id=981204 message="body" data=""
+callback id=981205 message="logging" data=""
+body=1 logging=1
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=3
+id=981203 message="later" data=""
+id=981204 message="body" data=""
+id=981205 message="logging" data=""
+callback id=981202 message="TX:pOmElO|plum" data="TX:pOmElO|plum"
+callback id=981203 message="later" data=">[TX:Pomelo|plum]>[TX:pOmElO|plum]"
+callback id=981204 message="body" data=">[TX:Pomelo|plum]>[TX:pOmElO|plum]"
+callback id=981205 message="logging" data=">[TX:Pomelo|plum]>[TX:pOmElO|plum]"
+body=1 logging=1
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=4
+id=981202 message="TX:pOmElO|plum" data="TX:pOmElO|plum"
+id=981203 message="later" data=">[TX:Pomelo|plum]>[TX:pOmElO|plum]"
+id=981204 message="body" data=">[TX:Pomelo|plum]>[TX:pOmElO|plum]"
+id=981205 message="logging" data=">[TX:Pomelo|plum]>[TX:pOmElO|plum]"

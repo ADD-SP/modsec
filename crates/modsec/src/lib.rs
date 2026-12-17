@@ -1598,14 +1598,23 @@ enum RuleCondition {
         regex: Option<Result<regex::Regex, String>>,
         /// Literal names removed before operator evaluation and action replay.
         exclusions: Vec<String>,
-        /// Ordered projections: None is the TX pattern; Some is a literal query selector.
-        /// Empty retains the standalone whole-TX path.
-        targets: Vec<Option<String>>,
+        /// Explicit ordered whole, literal, pattern, or query projections.
+        /// Duplicates are retained; an empty list selects nothing.
+        targets: Vec<TxProjection>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
     },
 }
+/// Ordered TX or query projection, preserving literal query spelling.
+#[derive(Debug, Clone)]
+enum TxProjection {
+    Whole,
+    Pattern(Result<regex::Regex, String>),
+    Literal(String),
+    Query(String),
+}
+
 #[derive(Debug, Clone)]
 enum MethodOperator {
     /// A prepared operator and its shared compiled parameter-independent state.

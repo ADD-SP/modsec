@@ -1,0 +1,6 @@
+/garden?Clover=seed&Dahlia=leaf&Clover=stem	Clover=bud	Clover:seed	Dahlia:leaf	Clover:stem
+/garden?Dahlia=leaf&Clover=seed&Clover=stem	Dahlia=bloom	Dahlia:leaf	Clover:stem	Clover:seed
+/garden?Clover=seed	Clover=bud	Clover:seed
+/garden?Dahlia=leaf	Dahlia=bloom	Dahlia:leaf
+/garden		
+/garden?Rose=seed	Rose=bud	Rose:seed
