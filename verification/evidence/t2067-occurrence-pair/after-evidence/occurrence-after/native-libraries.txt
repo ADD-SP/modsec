@@ -1,0 +1,7 @@
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007544d17a6000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x00007544d1229000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x00007544d11eb000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x00007544d1033000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x00007544d0f40000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x00007544d0f30000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x00007544d0f24000)

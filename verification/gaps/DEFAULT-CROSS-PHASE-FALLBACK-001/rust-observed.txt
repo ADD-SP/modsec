@@ -1,0 +1,2 @@
+Rust: cargo test -p modsec --test default_transform_phase_selection --locked
+PASS; assertion: phase 1 emitted no message at headers; phase 2 emitted exactly rule 188202 (local lowercase); rule 188201 did not match.

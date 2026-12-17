@@ -213,3 +213,215 @@ fn malformed_expanded_regex_is_a_runtime_error() {
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert!(tx.process_request_headers().is_err());
 }
+
+#[test]
+fn regex_selected_tx_text_operand_reads_live_request_and_tx_values() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:9261,phase:1,pass,nolog,setvar:TX.fruit_apple=GET,setvar:TX.fruit_pear=PEAR,setvar:TX.expected=%{REQUEST_METHOD}\"\n",
+        "SecRule TX:/^fruit_/ \"@streq %{REQUEST_METHOD}\" \"id:9262,phase:1,pass,nolog,setvar:TX.selected=%{MATCHED_VAR_NAME}\"\n",
+        "SecRule TX:selected \"@streq TX:fruit_apple\" \"id:9263,phase:1,pass,nolog\"\n",
+        "SecRule TX:/^fruit_/ \"@streq %{TX.expected}\" \"id:9264,phase:1,deny,status:426\"\n",
+    )).unwrap();
+
+    let mut get = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        get.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 426,
+            rule_id: 9264
+        }
+    );
+    assert_eq!(
+        get.tx_get("selected").unwrap(),
+        Some(b"TX:fruit_apple".as_slice())
+    );
+    assert_eq!(get.tx_get("expected").unwrap(), Some(b"GET".as_slice()));
+
+    let mut post = rules.transaction(Request::with_uri(b"POST", b"/"));
+    assert_eq!(post.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(post.tx_get("selected").unwrap(), None);
+    assert_eq!(post.tx_get("fruit_apple").unwrap(), Some(b"GET".as_slice()));
+}
+
+#[test]
+fn regex_selected_tx_bad_operand_macro_is_an_error() {
+    let rules = Engine.load("SecRuleEngine On\nSecAction \"id:9265,phase:1,pass,nolog,setvar:TX.fruit_apple=GET\"\nSecRule TX:/^fruit_/ \"@streq %{NOT_A_SUPPORTED_MACRO}\" \"id:9266,phase:1,pass\"\n").unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert!(tx.process_request_headers().is_err());
+}
+
+#[test]
+fn negated_regex_selected_tx_retains_the_last_candidate_match_context() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9270,phase:1,pass,nolog,setvar:TX.fruit_apple=APPLE,setvar:TX.fruit_pear=PEAR\"\n",
+            "SecRule TX:/^fruit_/ \"!@streq MANGOSTEEN\" \"id:9271,phase:1,pass,log,msg:'selected',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.witness=%{MATCHED_VAR_NAME}\"\n",
+            "SecRule TX:witness \"@streq TX:fruit_pear\" \"id:9272,phase:1,pass,log,msg:'later witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("TX:fruit_pear|PEAR")
+    );
+    assert_eq!(
+        tx.tx_get("witness").unwrap(),
+        Some(b"TX:fruit_pear".as_slice())
+    );
+    assert_eq!(
+        tx.messages()[1].logdata.as_deref(),
+        Some("TX:witness|TX:fruit_pear")
+    );
+}
+
+#[test]
+fn negated_selected_and_literal_tx_metadata_controls_and_fresh_transactions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9273,phase:1,pass,nolog,setvar:TX.fruit_apple=APPLE\"\n",
+            "SecRule TX:/^fruit_apple$/ \"!@streq PEAR\" \"id:9274,phase:1,pass,log,msg:'selected-single',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+            "SecRule TX:fruit_apple \"!@streq PEAR\" \"id:9275,phase:1,pass,log,msg:'literal-single',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+            "SecRule TX:/^fruit_absent$/ \"@streq PEAR\" \"id:9276,phase:1,pass,log,msg:'selected-no-hit'\"\n",
+        ))
+        .unwrap();
+
+    for _ in 0..2 {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 2, "no-hit selector must not log");
+        assert_eq!(tx.messages()[0].rule_id, 9274);
+        assert_eq!(
+            tx.messages()[0].logdata.as_deref(),
+            Some("TX:fruit_apple|APPLE")
+        );
+        assert_eq!(tx.messages()[1].rule_id, 9275);
+        assert_eq!(
+            tx.messages()[1].logdata.as_deref(),
+            Some("TX:fruit_apple|APPLE")
+        );
+    }
+}
+
+#[test]
+fn negated_pattern_selected_string_predicate_is_evaluated_per_candidate() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9280,phase:1,pass,nolog,setvar:TX.fruit_apple=POMELO,setvar:TX.fruit_pear=PEAR\"\n",
+            "SecRule TX:/^fruit_/ \"!@streq POMELO\" \"id:9281,phase:1,pass,log,msg:'mixed',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+            "SecRule TX:/^fruit_absent$/ \"!@streq POMELO\" \"id:9282,phase:1,pass,log,msg:'absent'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 9281);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("TX:fruit_pear|PEAR")
+    );
+}
+
+#[test]
+fn mixed_negated_selection_uses_last_qualifying_candidate_for_messages_and_actions() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9283,phase:1,pass,nolog,setvar:TX.label_a=UGLI,setvar:TX.label_m=CITRON,setvar:TX.label_z=TANGELO\"\n",
+            "SecRule TX:/^label_/ \"!@streq CITRON\" \"id:9284,phase:1,pass,log,msg:'static',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.n=%{MATCHED_VAR_NAME},setvar:TX.v=%{MATCHED_VAR}\"\n",
+            "SecRule TX:/^label_/ \"!@streq %{REQUEST_METHOD}\" \"id:9285,phase:1,pass,log,msg:'dynamic',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.n=%{MATCHED_VAR_NAME},setvar:TX.v=%{MATCHED_VAR}\"\n",
+            "SecRule TX:n \"@streq TX:label_z\" \"id:9286,phase:1,pass,log,msg:'name witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+            "SecRule TX:v \"@streq TANGELO\" \"id:9287,phase:1,pass,log,msg:'value witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(b"UGLI", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [9284, 9285, 9286, 9287]
+    );
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("TX:label_z|TANGELO")
+    );
+    assert_eq!(
+        tx.messages()[1].logdata.as_deref(),
+        Some("TX:label_z|TANGELO")
+    );
+    assert_eq!(tx.messages()[2].logdata.as_deref(), Some("TX:n|TX:label_z"));
+    assert_eq!(tx.messages()[3].logdata.as_deref(), Some("TX:v|TANGELO"));
+}
+
+#[test]
+fn negated_selected_candidate_predicate_and_actions_run_in_request_body_phase() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9288,phase:1,pass,nolog,setvar:TX.label_a=POMELO,setvar:TX.label_m=CITRON,setvar:TX.label_z=TANGELO\"\n",
+            "SecRule TX:/^label_/ \"!@streq CITRON\" \"id:9289,phase:2,pass,log,msg:'phase two',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.n=%{MATCHED_VAR_NAME},setvar:TX.v=%{MATCHED_VAR}\"\n",
+            "SecRule TX:n \"@streq TX:label_z\" \"id:9290,phase:2,pass,log,msg:'phase two name witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+            "SecRule TX:v \"@streq TANGELO\" \"id:9291,phase:2,pass,log,msg:'phase two value witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+            "SecRule TX:/^missing_/ \"!@streq CITRON\" \"id:9292,phase:2,pass,log,msg:'absent control'\"\n",
+            "SecRule TX:/^label_/ \"@streq DRAGONFRUIT\" \"id:9293,phase:2,pass,log,msg:'positive wrong control'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(b"UGLI", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(
+        tx.messages().is_empty(),
+        "phase-two rules must not run early"
+    );
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [9289, 9290, 9291]
+    );
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("TX:label_z|TANGELO")
+    );
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("TX:n|TX:label_z"));
+    assert_eq!(tx.messages()[2].logdata.as_deref(), Some("TX:v|TANGELO"));
+}
+
+#[test]
+fn pattern_selected_empty_tx_member_is_distinct_from_absent_selector() {
+    let empty = Engine
+        .load("SecRuleEngine On\nSecRule TX:/^fruit_empty$/ \"@streq %{TX.not_present}\" \"id:9268,phase:1,deny,status:427\"\n")
+        .unwrap();
+    let mut present = empty.transaction(Request::with_uri(b"GET", b"/"));
+    present.tx_set("fruit_empty", b"").unwrap();
+    assert_eq!(
+        present.process_request_headers().unwrap(),
+        Outcome::Deny {
+            status: 427,
+            rule_id: 9268
+        }
+    );
+    assert_eq!(present.tx_get("fruit_empty").unwrap(), Some(b"".as_slice()));
+    assert_eq!(present.tx_get("not_present").unwrap(), None);
+
+    let absent = Engine
+        .load("SecRuleEngine On\nSecRule TX:/^fruit_missing$/ \"@streq %{TX.not_present}\" \"id:9269,phase:1,deny,status:428\"\n")
+        .unwrap();
+    let mut missing = absent.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(
+        missing.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+}

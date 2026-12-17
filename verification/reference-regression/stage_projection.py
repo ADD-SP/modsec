@@ -10,10 +10,12 @@ ACTUAL_SCHEMA = {"status": frozenset(("apple", "banana", "orange")),
                  "message_count": None,
                  "outcome": None, "host_effect": None,
                  "rust_result": None,
-                 "native_phase_return": frozenset((1,))}
+                 "native_phase_return": frozenset((1,)),
+                 "message": None, "logdata": None, "tags": None, "messages": None}
 ACTUAL_TYPES = {"status": (str, int), "intervention": (bool,), "message_count": (int,),
                 "outcome": (str,), "host_effect": (str,), "rust_result": (str,),
-                "native_phase_return": (int,)}
+                "native_phase_return": (int,), "message": (str,), "logdata": (str,),
+                "tags": (list,), "messages": (list,)}
 
 NATIVE_BATCH_SCHEMA = "modsec-reference-run-batch/v1"
 RUST_BATCH_SCHEMA = "modsec-rust-reference-run-batch/v1"
@@ -60,6 +62,13 @@ def adapt_rust_batch(record, manifest):
                     item["status"] = int(match.group(1))
             if "intervention" in found:
                 item["intervention"] = found["intervention"]
+            # These are supplied observations, not inferred equivalents. Keep
+            # their exact shape (including absence) for downstream typed
+            # projection; never derive messages or tags from assertions.
+            for field in ("outcome", "host_effect", "message_count", "message",
+                          "logdata", "tags", "messages"):
+                if field in found:
+                    item[field] = found[field]
         projected.append(item)
     disposition = record.get("disposition")
     # Only complete, successful transaction runs are usable observations.
@@ -194,8 +203,18 @@ def _indexed_stage(record, section, identity, binding):
     if (type(index) is not int or not isinstance(stages, list) or index >= len(stages)):
         return None
     item = stages[index]
-    return item if (isinstance(item, dict) and item.get("stage") == identity.get("stage")
-                    and item.get("transaction") == identity.get("transaction")) else None
+    if not (isinstance(item, dict) and item.get("stage") == identity.get("stage")
+            and item.get("transaction") == identity.get("transaction")):
+        return None
+    # A byte-for-byte duplicate producer row is a competing claim to the same
+    # occurrence, unlike distinct positional invocations of the same labels.
+    if any(position != index and candidate == item
+           for position, candidate in enumerate(stages)):
+        return None
+    # An explicit source index distinguishes repeated invocations of the same
+    # stage in one transaction.  Label-only selection remains fail-closed in
+    # _stage; do not collapse distinct positional observations here.
+    return item
 
 
 def project_pair(native, rust, declaration, fields):
@@ -286,6 +305,17 @@ def project_pair(native, rust, declaration, fields):
         elif field not in ACTUAL_SCHEMA:
             result = "invalid_or_missing"
         elif (type(a) is not type(b) or type(a) not in ACTUAL_TYPES[field] or
+              (field == "tags" and not all(
+                  all(type(tag) is str for tag in side) for side in (a, b))) or
+              (field == "messages" and not all(
+                  all(isinstance(item, dict) and
+                      all(key in ("message", "logdata", "tags") for key in item) and
+                      all((key in ("message", "logdata") and type(value) is str) or
+                          (key == "tags" and isinstance(value, list) and
+                           all(type(tag) is str for tag in value))
+                          for key, value in item.items())
+                      for item in side)
+                  for side in (a, b))) or
               (type(a) is str and ACTUAL_SCHEMA[field] is not None and (a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field])) or
               (field == "status" and type(a) is int and (not 100 <= a <= 999 or not 100 <= b <= 999)) or
               (field == "message_count" and type(a) is int and (a < 0 or b < 0))):

@@ -1,0 +1,11 @@
+positive	0	X-Label=kiwi
+negative	0	X-Label=plum
+case	0	x-LaBeL=kiwi
+empty	0	X-Label=
+repeated_unique	0	X-Label=plum	X-Label=kiwi
+empty_then_match	0	X-Label=	X-Label=kiwi
+ambiguous	0	X-Label=kiwi	X-Label=kiwi
+absent	0
+repeat5	1	X-Label=kiwi
+fresh_miss	0	X-Label=plum
+fresh_positive	0	X-Label=kiwi

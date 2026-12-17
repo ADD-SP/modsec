@@ -1,0 +1,15 @@
+# Run from the checked-out project root; Appendix A local source/tool installation required.
+g++ -std=c++17 verification/gaps/terminal-tag-literal-001/space-replay/source/native.cpp $(pkg-config --cflags --libs modsecurity) -Wl,-rpath,/usr/local/lib -o /tmp/t1943-space-native
+/tmp/t1943-space-native verification/gaps/terminal-tag-literal-001/space-replay/raw/manifest.txt > /tmp/space.native.out 2> /tmp/space.native.err
+cp verification/gaps/terminal-tag-literal-001/space-replay/source/client.rs crates/modsec/examples/t1943_space.rs
+RUSTFLAGS='-D warnings' cargo run --locked -p modsec --example t1943_space -- verification/gaps/terminal-tag-literal-001/space-replay/raw/manifest.txt > /tmp/space.rust.out 2> /tmp/space.rust.err
+rm crates/modsec/examples/t1943_space.rs
+python3 - <<'PY'
+from pathlib import Path
+native=Path('/tmp/space.native.out').read_text().splitlines()
+rust=Path('/tmp/space.rust.out').read_text().splitlines()
+def records(lines):
+    return [line for line in lines if line.startswith(('LOAD\t','MSG\t','TAG\t'))]
+assert records(native) == records(rust)
+print(f'{len(records(native))} ordered LOAD/MSG/TAG records agree')
+PY

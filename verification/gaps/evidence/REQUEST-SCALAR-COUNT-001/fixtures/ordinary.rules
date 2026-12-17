@@ -1,0 +1,13 @@
+SecRuleEngine On
+SecRule REQUEST_METHOD "@rx ^.*$" "id:230001,phase:1,pass,log,t:none,msg:'REQUEST_METHOD-ordinary-p1',logdata:'%{REQUEST_METHOD}'"
+SecRule REQUEST_METHOD "@rx ^.*$" "id:230002,phase:2,pass,log,t:none,msg:'REQUEST_METHOD-ordinary-p2',logdata:'%{REQUEST_METHOD}'"
+SecRule REQUEST_METHOD "@rx ^.*$" "id:230005,phase:5,pass,log,t:none,msg:'REQUEST_METHOD-ordinary-p5',logdata:'%{REQUEST_METHOD}'"
+SecRule REQUEST_URI "@rx ^.*$" "id:231001,phase:1,pass,log,t:none,msg:'REQUEST_URI-ordinary-p1',logdata:'%{REQUEST_URI}'"
+SecRule REQUEST_URI "@rx ^.*$" "id:231002,phase:2,pass,log,t:none,msg:'REQUEST_URI-ordinary-p2',logdata:'%{REQUEST_URI}'"
+SecRule REQUEST_URI "@rx ^.*$" "id:231005,phase:5,pass,log,t:none,msg:'REQUEST_URI-ordinary-p5',logdata:'%{REQUEST_URI}'"
+SecRule REQUEST_URI_RAW "@rx ^.*$" "id:232001,phase:1,pass,log,t:none,msg:'REQUEST_URI_RAW-ordinary-p1',logdata:'%{REQUEST_URI_RAW}'"
+SecRule REQUEST_URI_RAW "@rx ^.*$" "id:232002,phase:2,pass,log,t:none,msg:'REQUEST_URI_RAW-ordinary-p2',logdata:'%{REQUEST_URI_RAW}'"
+SecRule REQUEST_URI_RAW "@rx ^.*$" "id:232005,phase:5,pass,log,t:none,msg:'REQUEST_URI_RAW-ordinary-p5',logdata:'%{REQUEST_URI_RAW}'"
+SecRule QUERY_STRING "@rx ^.*$" "id:233001,phase:1,pass,log,t:none,msg:'QUERY_STRING-ordinary-p1',logdata:'%{QUERY_STRING}'"
+SecRule QUERY_STRING "@rx ^.*$" "id:233002,phase:2,pass,log,t:none,msg:'QUERY_STRING-ordinary-p2',logdata:'%{QUERY_STRING}'"
+SecRule QUERY_STRING "@rx ^.*$" "id:233005,phase:5,pass,log,t:none,msg:'QUERY_STRING-ordinary-p5',logdata:'%{QUERY_STRING}'"

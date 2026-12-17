@@ -1,0 +1,12 @@
+original
+request_method
+request_uri
+request_uri_raw
+query_string
+ordinary
+protocol-control
+key-request_method
+key-request_uri
+key-request_uri_raw
+key-query_string
+dotted-error

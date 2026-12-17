@@ -53,6 +53,18 @@ def identity(row):
     return category, path, ordinal
 
 
+def _typed_json_equal(left, right):
+    """JSON structural equality without Python's bool/int equivalence."""
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return (left.keys() == right.keys() and
+                all(_typed_json_equal(left[key], right[key]) for key in left))
+    if isinstance(left, list):
+        return len(left) == len(right) and all(_typed_json_equal(a, b) for a, b in zip(left, right))
+    return left == right
+
+
 def project(discovery, outcomes, bindings=None):
     """Rows retain originals; a pass requires typed, hash-bound operator evidence.
 
@@ -176,18 +188,20 @@ def project(discovery, outcomes, bindings=None):
                                and side.get("id") == f"transformations:{key[1]}#{key[2]}")
                 raw_present = "output" in source_case
                 if not raw_present:
-                    expectation_valid = expected_state == "missing" and expected_bytes is None and expected_raw is None
+                    # Replay schema calls an absent assertion `not_asserted`;
+                    # older prepared outcomes called the same condition `missing`.
+                    expectation_valid = expected_state in ("not_asserted", "missing") and expected_bytes is None and expected_raw is None
                     expected_verdict = "not_asserted"
                 elif not isinstance(source_case.get("output"), str):
                     expectation_valid = (expected_state == "invalid_expected_output" and
-                                         expected_raw == source_case.get("output") and expected_bytes is None)
+                                         _typed_json_equal(expected_raw, source_case.get("output")) and expected_bytes is None)
                     expected_verdict = "invalid_expectation"
                 elif source_expected_bytes is None:
                     expectation_valid = (expected_state == "indeterminate_expected_output" and
-                                         expected_raw == source_case.get("output") and expected_bytes is None)
+                                         _typed_json_equal(expected_raw, source_case.get("output")) and expected_bytes is None)
                     expected_verdict = "indeterminate_expectation"
                 else:
-                    expectation_valid = (expected_state == "assertable" and expected_raw == source_case.get("output")
+                    expectation_valid = (expected_state == "assertable" and _typed_json_equal(expected_raw, source_case.get("output"))
                                          and expected_bytes is not None and expected_bytes == source_expected_bytes)
                     expected_verdict = None
                 measured_valid = (isinstance(source_digest, str) and side_digest == source_digest
@@ -199,7 +213,11 @@ def project(discovery, outcomes, bindings=None):
                 # Keep assertion validity as its own fact while comparability
                 # reflects whether the producer actually measured valid bytes.
                 target["measurement_valid"] = measured_valid
-                target["expected_assertion_valid"] = expectation_valid
+                # This field is the fixture's intrinsic assertionability, not
+                # whether echoed producer metadata agrees with that fixture.
+                # Observation metadata must never promote a missing/malformed
+                # source expectation into the declaration denominator.
+                target["expected_assertion_valid"] = source_expected_bytes is not None
                 producer_assertion_valid = expectation_valid
                 if measured_valid and expectation_valid and expected_bytes is not None:
                     producer_assertion_valid = (side.get("actual_equals_expected") is (actual_bytes == expected_bytes)
@@ -216,8 +234,9 @@ def project(discovery, outcomes, bindings=None):
                 valid = False
                 expected_bytes = actual_bytes = None
             target["actual_output_hex"] = actual_bytes.hex() if measured_valid else None
-            comparison_expected = source_expected_bytes if source_expected_bytes is not None else expected_bytes
-            target["actual_equality"] = (actual_bytes == comparison_expected) if measured_valid and comparison_expected is not None else None
+            # Pair observation equality is separate; never manufacture fixture
+            # equality from a producer's echo when the immutable source has no bytes.
+            target["actual_equality"] = (actual_bytes == source_expected_bytes) if measured_valid and source_expected_bytes is not None else None
             target["assertion"] = side.get("assertion")
             # The producer's assertion channel is independently attested. A
             # disagreement cannot invalidate captured output bytes, but must

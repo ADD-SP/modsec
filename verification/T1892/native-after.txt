@@ -1,0 +1,311 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+CASE	noid_0
+LOAD	28
+TX	0
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	apple	
+MSG	banana	
+MSG	cherry	
+MSG	readback	cherry
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+TX	1
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	apple	
+MSG	banana	
+MSG	cherry	
+MSG	readback	cherry
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+CASE	noid_1
+LOAD	28
+TX	0
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	banana	
+MSG	cherry	
+MSG	readback	cherry
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+TX	1
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	banana	
+MSG	cherry	
+MSG	readback	cherry
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+CASE	noid_2
+LOAD	28
+TX	0
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	cherry	
+MSG	readback	cherry
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+TX	1
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	cherry	
+MSG	readback	cherry
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+CASE	noid_8
+LOAD	28
+TX	0
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+TX	1
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+CASE	noid_pear
+LOAD	-1
+ERROR	Rules error. File: verification/T1892/noid_pear.conf. Line: 4. Column: 51. Expecting an action, got:  skip:pear"
+CASE	id_0
+LOAD	28
+TX	0
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	apple	
+MSG	banana	
+MSG	cherry	
+MSG	readback	cherry
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+TX	1
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	apple	
+MSG	banana	
+MSG	cherry	
+MSG	readback	cherry
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+CASE	id_1
+LOAD	28
+TX	0
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	banana	
+MSG	cherry	
+MSG	readback	cherry
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+TX	1
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	banana	
+MSG	cherry	
+MSG	readback	cherry
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+CASE	id_2
+LOAD	28
+TX	0
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	cherry	
+MSG	readback	cherry
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+TX	1
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	cherry	
+MSG	readback	cherry
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+CASE	id_8
+LOAD	28
+TX	0
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+TX	1
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+CASE	id_pear
+LOAD	-1
+ERROR	Rules error. File: verification/T1892/id_pear.conf. Line: 4. Column: 61. Expecting an action, got:  skip:pear"
+CASE	noid_end
+LOAD	12
+TX	0
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+TX	1
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+CASE	id_end
+LOAD	12
+TX	0
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+TX	1
+MSG	initial	
+MSG	seed	
+MSG	count	
+MSG	apricot	
+MSG	berry	
+MSG	grape	
+MSG	lime	
+MSG	mango	
+MSG	kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+CASE	conditional_control
+LOAD	19
+TX	0
+MSG		
+MSG	fruit-pear	
+MSG	fruit-kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+TX	1
+MSG		
+MSG	fruit-pear	
+MSG	fruit-kiwi	
+MSG	final-readback	kiwi
+RETURN	1	1	1	1
+CASE	conditional_zero
+LOAD	3
+TX	0
+MSG	fruit-longan	
+MSG	fruit-readback	longan
+RETURN	1	1	1	1
+TX	1
+MSG	fruit-longan	
+MSG	fruit-readback	longan
+RETURN	1	1	1	1

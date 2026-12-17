@@ -1,0 +1,104 @@
+BEFORE 68004842b952cd1e899bf5acdd670fe30ef3293b
+AFTER e5d5f7646585fd05264f712f79c1e8055876fc10
+AFTER_SOURCE_SHA256 9ff6adf6b10809c35759356b17b7cc8c170ff6b39aa0caba0b7a00154de8eb11
+Wed Dec 16 16:10:59 UTC 2026
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+	linux-vdso.so.1 (0x00007ffd3d772000)
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000079b8d07ae000)
+	libstdc++.so.6 => /lib/x86_64-linux-gnu/libstdc++.so.6 (0x000079b8d0544000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x000079b8d0517000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x000079b8d0323000)
+	libcurl.so.4 => /lib/x86_64-linux-gnu/libcurl.so.4 (0x000079b8d0231000)
+	libGeoIP.so.1 => /lib/x86_64-linux-gnu/libGeoIP.so.1 (0x000079b8d01f3000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000079b8d003b000)
+	liblua5.4.so.0 => /lib/x86_64-linux-gnu/liblua5.4.so.0 (0x000079b8cfff7000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000079b8cff48000)
+	libmaxminddb.so.0 => /lib/x86_64-linux-gnu/libmaxminddb.so.0 (0x000079b8cff41000)
+	libfuzzy.so.2 => /lib/x86_64-linux-gnu/libfuzzy.so.2 (0x000079b8cff38000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000079b8cff2c000)
+	/lib64/ld-linux-x86-64.so.2 (0x000079b8d0a2f000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x000079b8cfe3c000)
+	libnghttp3.so.9 => /lib/x86_64-linux-gnu/libnghttp3.so.9 (0x000079b8cfe12000)
+	libnghttp2.so.14 => /lib/x86_64-linux-gnu/libnghttp2.so.14 (0x000079b8cfde0000)
+	libidn2.so.0 => /lib/x86_64-linux-gnu/libidn2.so.0 (0x000079b8cfdab000)
+	librtmp.so.1 => /lib/x86_64-linux-gnu/librtmp.so.1 (0x000079b8cfd8d000)
+	libssh2.so.1 => /lib/x86_64-linux-gnu/libssh2.so.1 (0x000079b8cfd44000)
+	libpsl.so.5 => /lib/x86_64-linux-gnu/libpsl.so.5 (0x000079b8cfd30000)
+	libssl.so.3 => /lib/x86_64-linux-gnu/libssl.so.3 (0x000079b8cfc20000)
+	libcrypto.so.3 => /lib/x86_64-linux-gnu/libcrypto.so.3 (0x000079b8cf5e2000)
+	libgssapi_krb5.so.2 => /lib/x86_64-linux-gnu/libgssapi_krb5.so.2 (0x000079b8cf58a000)
+	libldap.so.2 => /lib/x86_64-linux-gnu/libldap.so.2 (0x000079b8cf526000)
+	liblber.so.2 => /lib/x86_64-linux-gnu/liblber.so.2 (0x000079b8cf515000)
+	libzstd.so.1 => /lib/x86_64-linux-gnu/libzstd.so.1 (0x000079b8cf44b000)
+	libbrotlidec.so.1 => /lib/x86_64-linux-gnu/libbrotlidec.so.1 (0x000079b8cf43d000)
+	libz.so.1 => /lib/x86_64-linux-gnu/libz.so.1 (0x000079b8cf41d000)
+	liblzma.so.5 => /lib/x86_64-linux-gnu/liblzma.so.5 (0x000079b8cf3ea000)
+	libunistring.so.5 => /lib/x86_64-linux-gnu/libunistring.so.5 (0x000079b8cf202000)
+	libgnutls.so.30 => /lib/x86_64-linux-gnu/libgnutls.so.30 (0x000079b8cefd9000)
+	libhogweed.so.6 => /lib/x86_64-linux-gnu/libhogweed.so.6 (0x000079b8cef8e000)
+	libnettle.so.8 => /lib/x86_64-linux-gnu/libnettle.so.8 (0x000079b8cef38000)
+	libgmp.so.10 => /lib/x86_64-linux-gnu/libgmp.so.10 (0x000079b8ceeac000)
+	libkrb5.so.3 => /lib/x86_64-linux-gnu/libkrb5.so.3 (0x000079b8cedd4000)
+	libk5crypto.so.3 => /lib/x86_64-linux-gnu/libk5crypto.so.3 (0x000079b8ceda6000)
+	libcom_err.so.2 => /lib/x86_64-linux-gnu/libcom_err.so.2 (0x000079b8ceda0000)
+	libkrb5support.so.0 => /lib/x86_64-linux-gnu/libkrb5support.so.0 (0x000079b8ced92000)
+	libsasl2.so.2 => /lib/x86_64-linux-gnu/libsasl2.so.2 (0x000079b8ced74000)
+	libbrotlicommon.so.1 => /lib/x86_64-linux-gnu/libbrotlicommon.so.1 (0x000079b8ced51000)
+	libp11-kit.so.0 => /lib/x86_64-linux-gnu/libp11-kit.so.0 (0x000079b8cebb0000)
+	libtasn1.so.6 => /lib/x86_64-linux-gnu/libtasn1.so.6 (0x000079b8ceb9a000)
+	libkeyutils.so.1 => /lib/x86_64-linux-gnu/libkeyutils.so.1 (0x000079b8ceb93000)
+	libresolv.so.2 => /lib/x86_64-linux-gnu/libresolv.so.2 (0x000079b8ceb80000)
+	libffi.so.8 => /lib/x86_64-linux-gnu/libffi.so.8 (0x000079b8ceb73000)
+S["PCRE2_FOUND"]="1"
+S["PCRE2_DISPLAY"]="-lpcre2-8 , "
+S["PCRE2_CFLAGS"]=" "
+S["PCRE2_LDFLAGS"]=""
+S["PCRE2_LDADD"]="-lpcre2-8 "
+S["PCRE2_VERSION"]="10.46"
+S["PCRE_LD_PATH"]=""
+S["PCRE_CPPFLAGS"]=""
+S["PCRE_CONFIG"]=""
+S["PCRE_FOUND"]=""
+S["PCRE_DISPLAY"]=""
+S["PCRE_CFLAGS"]=""
+S["PCRE_LDFLAGS"]=""
+S["PCRE_LDADD"]=""
+S["PCRE_VERSION"]=""
+S["CURL_FOUND"]="1"
+S["CURL_DISPLAY"]="-lcurl , -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1 "
+S["CURL_CFLAGS"]="-DWITH_CURL -I/usr/include/x86_64-linux-gnu -isystem /usr/include/mit-krb5 -I/usr/include/p11-kit-1  -DWITH_CURL_SSLVERSION_TLSv1_2"
+S["CURL_LDFLAGS"]=""
+S["CURL_LDADD"]="-lcurl "
+S["CURL_VERSION"]="8.14.1"
+S["LUA_FOUND"]="1"
+S["LUA_DISPLAY"]="-llua5.4  , -DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 "
+S["LUA_CFLAGS"]="-DWITH_LUA_5_4 -DWITH_LUA -I/usr/include/lua5.4 "
+S["LUA_LDFLAGS"]=""
+S["LUA_LDADD"]="-llua5.4 "
+S["LUA_VERSION"]="5.4.7"
+S["LMDB_FOUND"]="2"
+S["LMDB_DISPLAY"]=""
+S["LMDB_CFLAGS"]=""
+S["LMDB_LDFLAGS"]=""
+S["LMDB_LDADD"]=""
+S["LMDB_VERSION"]="0.9.31"
+S["YAJL_VERSION_FALSE"]="#"
+S["YAJL_VERSION_TRUE"]=""
+S["YAJL_FOUND"]="1"
+S["YAJL_DISPLAY"]="-lyajl ,  -DWITH_YAJL -I/usr/include"
+S["YAJL_CFLAGS"]=" -DWITH_YAJL -I/usr/include"
+S["YAJL_LDFLAGS"]=""
+S["YAJL_LDADD"]="-lyajl "
+S["YAJL_VERSION"]="2.1.0"
+S["LIBINJECTION_VERSION"]=""

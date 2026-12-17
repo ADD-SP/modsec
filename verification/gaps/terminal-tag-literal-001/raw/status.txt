@@ -1,0 +1,10 @@
+native build exit=0
+native run exit=0
+head build exit=0
+head run exit=0
+base build exit=0
+base run exit=0
+input hash check exit=0
+native supplement run exit=0
+head supplement run exit=0
+base supplement run exit=0

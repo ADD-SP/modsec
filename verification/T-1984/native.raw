@@ -1,0 +1,5 @@
+runtime=ModSecurity v3.0.17 (Linux) load=3
+Server log callback is not set -- [client ] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `' against variable `TX:fruit_request' (Value: `GET' ) [file "<<reference missing or not informed>>"] [line "3"] [id "198402"] [rev ""] [msg "fruit-method-hit"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/fruit"] [unique_id "179744806323.767007"] [ref ""] [hostname ""] [uri "/fruit"] [unique_id "179744806323.767007"]
+method=GET headers=1 intervention=0 msgs=1
+id=198402 msg=fruit-method-hit data=
+method=POST headers=1 intervention=0 msgs=0

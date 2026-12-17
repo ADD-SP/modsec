@@ -1,0 +1,22 @@
+LOAD ok bytes=634
+PHASE 0 connection Continue
+PHASE 0 request_headers Continue
+RAW 0 [RuleMessage { rule_id: 204331, message: Some("wrong"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204333, message: Some("equal-positive"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204334, message: Some("later"), logdata: Some("TX:w|TX:citrus_a"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 0 204331 wrong TX:citrus_a|POMELO
+OBS 0 204333 equal-positive TX:citrus_a|POMELO
+OBS 0 204334 later TX:w|TX:citrus_a
+PHASE 0 request_body Continue
+PHASE 1 connection Continue
+PHASE 1 request_headers Continue
+RAW 1 [RuleMessage { rule_id: 204331, message: Some("wrong"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204333, message: Some("equal-positive"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204334, message: Some("later"), logdata: Some("TX:w|TX:citrus_a"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 1 204331 wrong TX:citrus_a|POMELO
+OBS 1 204333 equal-positive TX:citrus_a|POMELO
+OBS 1 204334 later TX:w|TX:citrus_a
+PHASE 1 request_body Continue
+PHASE 2 connection Continue
+PHASE 2 request_headers Continue
+RAW 2 [RuleMessage { rule_id: 204331, message: Some("wrong"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204333, message: Some("equal-positive"), logdata: Some("TX:citrus_a|POMELO"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 204334, message: Some("later"), logdata: Some("TX:w|TX:citrus_a"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }]
+OBS 2 204331 wrong TX:citrus_a|POMELO
+OBS 2 204333 equal-positive TX:citrus_a|POMELO
+OBS 2 204334 later TX:w|TX:citrus_a
+PHASE 2 request_body Continue

@@ -1,0 +1,6 @@
+8aa728076643c2794aef601276181ff41c0720b16e464d3495baf74374053f47  verification/gaps/terminal-tag-literal-001/inputs/public-space-crlf/root.conf
+47eab05119cc3a7be5feb3c68fb43e2e270c4d188267a667193d3583126bf9be  verification/gaps/terminal-tag-literal-001/inputs/public-space-eof/root.conf
+1f0258d9c92c18d8d557f8bca7a2eacd5087d42fbbfea856b7c872b7924a990a  verification/gaps/terminal-tag-literal-001/inputs/public-space-lf/root.conf
+50c9da33f819e681b1ae618547b335e0fc5565d568cb5ecef50529076959afe0  verification/gaps/terminal-tag-literal-001/inputs/space-terminal-crlf/root.conf
+53a46ac8ae7658bbac7bbc153452f041e561d42e2205c2971e89f056153c199b  verification/gaps/terminal-tag-literal-001/inputs/space-terminal-eof/root.conf
+93531e7b1cb7c2fc4f66dac672ef3f45f1d740f764ca8dd932307dc1681ee58c  verification/gaps/terminal-tag-literal-001/inputs/space-terminal-lf/root.conf

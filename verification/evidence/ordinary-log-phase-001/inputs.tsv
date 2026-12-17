@@ -1,0 +1,4 @@
+transaction	method	uri	version	response_status	response_version	request_body	response_body
+1	PUT	/fruit/jabuticaba	1.1	200	HTTP/1.1	empty	empty
+2	PATCH	/fruit/jabuticaba	1.1	200	HTTP/1.1	empty	empty
+3	PUT	/fruit/jabuticaba	1.1	200	HTTP/1.1	empty	empty

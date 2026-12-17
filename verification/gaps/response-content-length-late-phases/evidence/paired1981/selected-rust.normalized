@@ -1,0 +1,65 @@
+CASE absent
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987504 empty DATA body=[]
+MSG 987505 zero4 DATA 0
+MSG 987509 zero5 DATA 0
+MSG 987510 finish len=[0] DATA label=[empty] body=[] len=[0]
+CASE empty
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987504 empty DATA body=[]
+MSG 987505 zero4 DATA 0
+MSG 987509 zero5 DATA 0
+MSG 987510 finish len=[0] DATA label=[empty] body=[] len=[0]
+CASE positive
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987503 apricot DATA body=[apricot]
+MSG 987506 seven4 DATA 7
+MSG 987508 label-apricot DATA apricot
+MSG 987510 finish len=[7] DATA label=[apricot] body=[apricot] len=[7]
+CASE negative
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987507 nine4 DATA 9
+MSG 987510 finish len=[9] DATA label=[] body=[nectarine] len=[9]
+CASE fresh-absent
+STATUS 204
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987504 empty DATA body=[]
+MSG 987505 zero4 DATA 0
+MSG 987509 zero5 DATA 0
+MSG 987510 finish len=[0] DATA label=[empty] body=[] len=[0]
+CASE unselected-absent
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-empty
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-positive
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE missing-mime
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE fresh-empty
+STATUS 204
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987504 empty DATA body=[]
+MSG 987505 zero4 DATA 0
+MSG 987509 zero5 DATA 0
+MSG 987510 finish len=[0] DATA label=[empty] body=[] len=[0]

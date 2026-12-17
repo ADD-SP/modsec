@@ -1,0 +1,24 @@
+MODE	retained-v1
+LOAD	ok	1
+TX	0	rust.observer_transaction_id	1	2f6672756974
+BIND	0	initial	rust.rule_engine_mode_setting	1	Explicit(On)
+BIND	0	initial	rust.rule_engine_mode	1	On
+ENGINE_STATE	0	initial	rust.rule_engine_mode_setting	Explicit(On)
+ENGINE_STATE	0	initial	rust.rule_engine_mode	On
+BOUND	0	HEADERS	rust.observer_transaction_id	1	Ok(Continue)	73021,73022
+STAGE	0	HEADERS	Continue	73021,73022
+BOUND	0	LOGGING	rust.observer_transaction_id	1	Ok(Continue)	audit=false	73021,73022
+STAGE	0	LOGGING	Continue	audit=false	73021,73022
+RETAIN	0	LOGGING	rust.message_contexts.transaction_id	1	73021	1	6170706c652d6c6162656c
+RETAIN	0	LOGGING	rust.message_contexts.transaction_id	1	73022	1	
+RETAINV1	0	0	1	73021	1	6170706c652d6c6162656c	-	6672756974,6672756974
+RETAINV1	0	1	1	73022	1	-	-	~
+TX	1	rust.observer_transaction_id	2	2f766567657461626c65
+BIND	1	initial	rust.rule_engine_mode_setting	2	Explicit(On)
+BIND	1	initial	rust.rule_engine_mode	2	On
+ENGINE_STATE	1	initial	rust.rule_engine_mode_setting	Explicit(On)
+ENGINE_STATE	1	initial	rust.rule_engine_mode	On
+BOUND	1	HEADERS	rust.observer_transaction_id	2	Ok(Continue)	
+STAGE	1	HEADERS	Continue	
+BOUND	1	LOGGING	rust.observer_transaction_id	2	Ok(Continue)	audit=false	
+STAGE	1	LOGGING	Continue	audit=false	

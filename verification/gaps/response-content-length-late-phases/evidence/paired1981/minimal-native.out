@@ -1,0 +1,35 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2 
+CASE absent
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+STATUS 200
+MSG 984321 direct zero DATA 0
+MSG 984322 macro DATA len=[0]
+CASE empty
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+APPEND 1
+P4 1
+P5 1
+STATUS 200
+MSG 984321 direct zero DATA 0
+MSG 984322 macro DATA len=[0]
+CASE unselected-absent
+CONNECTION 1
+URI 1
+P1 1
+P2 1
+P3 1
+P4 1
+P5 1
+STATUS 200
+MSG 984322 macro DATA len=[]

@@ -1,0 +1,116 @@
+[
+  {
+    "case": "original-after",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "minimal-after",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "minimal-no-after",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "original-internal",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "original-before",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "after-space",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "after-mixed",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "after-lf",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "after-crlf",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "after-indent",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "closed-tab",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "closed-lf",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "closed-internal",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  },
+  {
+    "case": "open-no-outer",
+    "rust": "ERR",
+    "native": "OK",
+    "projection_equal": false
+  },
+  {
+    "case": "bad-apostrophe",
+    "rust": "ERR",
+    "native": "ERR",
+    "projection_equal": true
+  },
+  {
+    "case": "bad-percent",
+    "rust": "ERR",
+    "native": "ERR",
+    "projection_equal": true
+  },
+  {
+    "case": "bad-after-text",
+    "rust": "ERR",
+    "native": "OK",
+    "projection_equal": false
+  },
+  {
+    "case": "nonterminal",
+    "rust": "ERR",
+    "native": "ERR",
+    "projection_equal": true
+  },
+  {
+    "case": "closed-next",
+    "rust": "OK",
+    "native": "OK",
+    "projection_equal": true
+  }
+]

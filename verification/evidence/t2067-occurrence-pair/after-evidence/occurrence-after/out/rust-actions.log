@@ -1,0 +1,2 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running `/tmp/occurrence-after-product/target/debug/examples/occurrence_pair /tmp/after-evidence/occurrence-after/actions-a.conf /tmp/after-evidence/occurrence-after/actions-b.conf`

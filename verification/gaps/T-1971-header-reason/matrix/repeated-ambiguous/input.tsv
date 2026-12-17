@@ -1,0 +1,7 @@
+duplicate-repeat	X-Tone=saffron	x-tone=saffron
+duplicate-reverse	x-tone=saffron	X-Tone=saffron
+duplicate-identical	X-Tone=saffron	X-Tone=saffron
+unique-among-duplicates	X-Tone=saffron	x-tone=plum
+no-match	X-Tone=plum	x-tone=plum
+absent
+fresh-positive	X-Tone=saffron

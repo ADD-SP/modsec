@@ -234,3 +234,13 @@ that treated invalid expectations as adapter errors. It does not invalidate
 measured adapter bytes or prove engine compatibility.
 No producer process, corpus, or real engine was run; this
 verification-only KAT earns no suite or acceptance credit.
+### Versioned retained-message observations (T-1938)
+
+`--stage --retain-v1` adds `RETAINV1` records sourced from indexed safe Rust message-byte getters. The default stage output is unchanged. Fields encode transaction ordinal, occurrence position, observer transaction ID, stored rule ID/phase, and optional message/logdata/tag bytes (`-` means unavailable; empty hex means present-empty). For tags, `~` means a present empty vector, distinct from `-`; comma-separated hex entries preserve order, duplicates, and empty tag bytes. `convert_rust` validates occurrence/ID and transaction association and reports bytes separately from display text. It rejects malformed shapes and conflicting IDs; absent rows are never inferred. Targeted synthetic checks: `PYTHONPATH=verification/crs_offline python3 -m unittest verification/crs_offline/test_producer_conversion.py`. Hand-authored converter fixtures are contract tests, not engine evidence or suite credit; the producer stream remains a separate executable KAT.
+
+### 版本化保留消息观测（T-1938）
+
+`--stage --retain-v1` 增加由安全 Rust 消息字节 getter 索引读取的 `RETAINV1` 记录；默认 stage 输出保持不变。字段记录事务序号、出现位置、observer 事务 ID、已存储规则 ID/阶段及可选 message/logdata/tag 字节（`-` 表示不可用，空十六进制表示存在但为空）。标签字段中 `~` 表示存在但为空的向量，与 `-` 不可用不同；逗号分隔的十六进制条目保留顺序、重复项和空标签字节。`convert_rust` 校验出现位置、ID 与事务关联，并将字节与显示文本分开报告；畸形形状和冲突 ID 会被拒绝，缺失记录绝不推断。定向合成检查命令见上文。手写转换器夹具仅验证契约，不是引擎证据或套件成绩；producer 流另由可执行 KAT 验证。
+# Fixed retained-fruit measured receipts
+
+The additive opt-in `--stage --retain-v1 --load-receipts-v1` accepts only the fixed retained-fruit `RULES` bytes and its two GET transactions (`/fruit`, `/vegetable`). At the actual `Engine.load` call it checks the supplied bytes against the embedded fixture bytes; it records success only after that call succeeds. Each transaction receipt uses the public observer transaction ID captured from that actual transaction and references the one successful load instance. The `RUST_RECEIPTS_V1` JSON line is emitted on stderr; stdout and the default stream/schema are unchanged. Its source identity names the fixed fixture and SHA-256 of those consumed bytes; it does not claim a runtime filesystem read or establish inventory/profile/startup provenance. This narrow local KAT is not suite credit.

@@ -228,6 +228,12 @@ producer consumer 会将验证过的阶段/值收据交给 `paired_report.py`；
 
 #### 保留实测字段与 T1050 修正
 
+#### 双生产者水果标签 KAT
+
+合成公共 native 夹具现经由常规 `convert_native` 入口转换，再与仓库内 Rust 阶段生产者结果一起进入现有配对报告。适配器先校验实际返回记录、引擎状态、事务 ID、消息位置及快照/消息数量，再设置可用性字段。复现固定夹具测试：
+`PYTHONPATH=verification/crs_offline python3 -m unittest test_producer_conversion.ProducerConversionTests.test_two_measured_fruit_producers_join_without_invented_load_receipts`。
+相关回归为 `PYTHONPATH=verification/crs_offline python3 -m unittest test_producer_conversion test_paired_report`。证据和限制见 `verification/gaps/CRS-RETAINED-FRUIT-PAIR-001.md`；合成观察缺少加载/关联回执，比较结果仍不可用。不声称兼容性、真实性或覆盖率。
+
 此前 #768 实现关联了进程/加载身份，却只保留了每个客户端汇总数据的子集，因而无法审查完整阶段计数、ID 摘要、链总数及有效设置。`actual_same_load.fields()` 现在要求每项必需字段恰好出现一次且格式有效，并将完整观测保留在其原始加载实例上：完整阶段数组（包含 Rust/native 两种空格形式）、SHA-256 键、链计数及五项 Rust 有效设置。重复矛盾、格式错误或设置不完整均拒绝；不会从声明填补测量值。Native 读取回执及来源信息仍明确不可用，不会从汇总计数推断来源或一致性。
 
 运行精确格式合成 KAT：`python3 -m unittest discover -s verification/crs_offline -p 'test_actual_same_load.py'`；关联回归：`python3 -m unittest discover -s verification/crs_offline -p 'test_same_load.py'`。KAT 覆盖完整 Rust/native 客户端记录，以及缺失、格式错误、重复和矛盾字段的反例。§5.5 记录为 `verification/gaps/T1050-startup-aggregate-retention.md`。真实关联结果仅使用经审查的固定配置启动、仅加载客户端；不读取场景内容，也不执行事务。
@@ -303,3 +309,21 @@ native/Rust 行封套。目前没有经过核验的转换器到准入桥接，�
 ### 旧报告结构兼容性修正
 
 最初的可选通道实现即使未显式提供保留消息观测，也会给报告观测添加默认键。修正后该路径精确保留原有观测键集合；只有 Rust 转换器收到显式观测参数时才输出保留消息键。独立静态计数确认两个指定模块共有 **11 + 20 = 31** 个测试方法；此前的 11 + 21 说法有误。23 个独立旧格式差分观测中，11 个出现了不应新增的键（并非行为/判断变化），12 个字节级相同。本修正会在通道不可用时移除这些键。历史 discovery 失败原因仍未知且未分类；未重跑，也不计套件成绩。
+
+### Rust 保留消息桥接 KAT
+
+`python3 -m unittest test_producer_conversion` 包含隔离集成 KAT：使用内部编写的仅水果标签 phase-1 规则和两个全新事务，运行已构建的 `modsec-unit-replay --stage --retain-v1` 可执行文件。其真实转录依次经过 `convert_rust` 和 `paired_report`；夹具断言实际存储消息字节、有序重复标签、存在但为空的标签向量与不可用标签的区别、事务内 ID 及未匹配时的空观测。测试不伪造 native 侧数据，报告中的配对比较仍为不可用。这是本地 producer/decoder/report 回归，不代表套件成绩或引擎兼容性结论。§6.4 受影响对象：验证工具 `modsec-unit-replay` stage producer；未新增或修改 unsafe。
+
+### Native 保留水果报告收据
+
+固定 native retained-fruit 转换路径会将实测加载输入字节、加载返回值、load-instance 标签及事务 ID 保留在每条配对报告观测中。这些只是生产器原始观测，不是清单身份或配置等价性证明。缺少独立绑定证据时，报告仍将实际比较标为不可用。集成 KAT 会断言这些字段经过转换和报告后仍被保留。
+
+### 调用方提供的 Rust 加载与事务回执（合成数据消费者）
+
+`bind_rust_receipt_bundle(rows, bundle)` 将调用方提供的
+`modsec-rust-load-receipts-v1` 对象绑定到转换行：与每条 Rust 行完全匹配的 `source_identity`（路径、SHA-256 和源序号），一个精确加载输入（十六进制，`""`
+表示明确为空；缺少字段则无效）、一个成功的加载实例，以及每个阶段序号对应且关联该实例的事务回执。
+这些惰性提供值会保留在 Rust 转换行及 `paired_report` 中。这不是生产器输出，也不声称是测量结果。
+除非独立清单声明、配置、启动观察及事务关联均通过验证，报告仍将比较标记为不可用。
+旧格式行保持原有结构，绝不伪造回执。合成 KAT：在本目录运行
+`python3 -m unittest test_producer_conversion test_paired_report`。

@@ -1,0 +1,23 @@
+# Execute in supplied kon-modsec:swarm-v2 image. No archived executable is used.
+# Restore evidence/ under /tmp/p2048 (paths in manifest are intentional).
+# Starting from an authorized repository containing the exact commit:
+mkdir -p /tmp/p2048/product
+# A disposable source snapshot; do not edit the primary checkout.
+git archive bb71ba6346c4a7f243e289f1ec73b334f26a935a | tar -x -C /tmp/p2048/product
+git rev-parse bb71ba6346c4a7f243e289f1ec73b334f26a935a > /tmp/p2048/evidence/product-sha.txt
+python3 /tmp/p2048/evidence/generate.py
+cp /tmp/p2048/evidence/client.rs /tmp/p2048/product/crates/modsec/examples/p2048.rs
+cd /tmp/p2048/product
+RUSTFLAGS='-D warnings' cargo build --locked -p modsec --example p2048 > /tmp/p2048/evidence/rust-build.log 2>&1
+# Observed Rust build exit 0; source snapshot plus only consumer example addition.
+/tmp/p2048/product/target/debug/examples/p2048 /tmp/p2048/evidence/manifest.txt > /tmp/p2048/evidence/rust.raw 2> /tmp/p2048/evidence/rust.err
+# Observed Rust run exit 0.
+g++ -std=c++17 /tmp/p2048/evidence/native.cpp $(pkg-config --cflags --libs modsecurity) -Wl,-rpath,/usr/local/lib -o /tmp/p2048/native > /tmp/p2048/evidence/native-build.log 2>&1
+# Observed native build exit 0. Adapter based on checked-in source, not executable.
+/tmp/p2048/native /tmp/p2048/evidence/manifest.txt > /tmp/p2048/evidence/native.raw 2> /tmp/p2048/evidence/native.err
+# Observed native run exit 0. Unchanged installed v3.0.17.
+python3 /tmp/p2048/evidence/compare.py > /tmp/p2048/evidence/comparison.txt
+# Observed comparator exit 0; includes assertions and retained differences.
+cd /tmp/p2048/evidence
+sha256sum -c fixtures.sha256
+# All 19 inputs unchanged. No fixture transformation by either client.

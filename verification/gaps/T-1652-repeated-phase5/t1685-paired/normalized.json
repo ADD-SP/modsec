@@ -1,0 +1,290 @@
+[
+  {
+    "fixture": "original",
+    "transaction": "hit",
+    "invocation": 1,
+    "native": " counter=1 selected=<none> messages=1 [fruit apple|]",
+    "rust_opt": " counter=1 selected=<none> messages=1 [fruit apple|]",
+    "equal": true
+  },
+  {
+    "fixture": "original",
+    "transaction": "hit",
+    "invocation": 2,
+    "native": " counter=2 selected=<none> messages=2 [fruit apple|] [fruit apple|]",
+    "rust_opt": " counter=2 selected=<none> messages=2 [fruit apple|] [fruit apple|]",
+    "equal": true
+  },
+  {
+    "fixture": "original",
+    "transaction": "hit",
+    "invocation": 3,
+    "native": " counter=3 selected=<none> messages=3 [fruit apple|] [fruit apple|] [fruit apple|]",
+    "rust_opt": " counter=3 selected=<none> messages=3 [fruit apple|] [fruit apple|] [fruit apple|]",
+    "equal": true
+  },
+  {
+    "fixture": "original",
+    "transaction": "fresh-miss",
+    "invocation": 1,
+    "native": " counter=<none> selected=<none> messages=0",
+    "rust_opt": " counter=<none> selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "original",
+    "transaction": "fresh-miss",
+    "invocation": 2,
+    "native": " counter=<none> selected=<none> messages=0",
+    "rust_opt": " counter=<none> selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "original",
+    "transaction": "fresh-miss",
+    "invocation": 3,
+    "native": " counter=<none> selected=<none> messages=0",
+    "rust_opt": " counter=<none> selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "original",
+    "transaction": "fresh-hit",
+    "invocation": 1,
+    "native": " counter=1 selected=<none> messages=1 [fruit apple|]",
+    "rust_opt": " counter=1 selected=<none> messages=1 [fruit apple|]",
+    "equal": true
+  },
+  {
+    "fixture": "original",
+    "transaction": "fresh-hit",
+    "invocation": 2,
+    "native": " counter=2 selected=<none> messages=2 [fruit apple|] [fruit apple|]",
+    "rust_opt": " counter=2 selected=<none> messages=2 [fruit apple|] [fruit apple|]",
+    "equal": true
+  },
+  {
+    "fixture": "original",
+    "transaction": "fresh-hit",
+    "invocation": 3,
+    "native": " counter=3 selected=<none> messages=3 [fruit apple|] [fruit apple|] [fruit apple|]",
+    "rust_opt": " counter=3 selected=<none> messages=3 [fruit apple|] [fruit apple|] [fruit apple|]",
+    "equal": true
+  },
+  {
+    "fixture": "progress",
+    "transaction": "hit",
+    "invocation": 1,
+    "native": " counter=1 selected=<none> messages=2 [fruit apple|] [fruit pear|counter=1]",
+    "rust_opt": " counter=1 selected=<none> messages=2 [fruit apple|] [fruit pear|counter=1]",
+    "equal": true
+  },
+  {
+    "fixture": "progress",
+    "transaction": "hit",
+    "invocation": 2,
+    "native": " counter=2 selected=<none> messages=4 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2]",
+    "rust_opt": " counter=2 selected=<none> messages=4 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2]",
+    "equal": true
+  },
+  {
+    "fixture": "progress",
+    "transaction": "hit",
+    "invocation": 3,
+    "native": " counter=3 selected=<none> messages=6 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2] [fruit apple|] [fruit pear|counter=3]",
+    "rust_opt": " counter=3 selected=<none> messages=6 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2] [fruit apple|] [fruit pear|counter=3]",
+    "equal": true
+  },
+  {
+    "fixture": "progress",
+    "transaction": "fresh-miss",
+    "invocation": 1,
+    "native": " counter=<none> selected=<none> messages=0",
+    "rust_opt": " counter=<none> selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "progress",
+    "transaction": "fresh-miss",
+    "invocation": 2,
+    "native": " counter=<none> selected=<none> messages=0",
+    "rust_opt": " counter=<none> selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "progress",
+    "transaction": "fresh-miss",
+    "invocation": 3,
+    "native": " counter=<none> selected=<none> messages=0",
+    "rust_opt": " counter=<none> selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "progress",
+    "transaction": "fresh-hit",
+    "invocation": 1,
+    "native": " counter=1 selected=<none> messages=2 [fruit apple|] [fruit pear|counter=1]",
+    "rust_opt": " counter=1 selected=<none> messages=2 [fruit apple|] [fruit pear|counter=1]",
+    "equal": true
+  },
+  {
+    "fixture": "progress",
+    "transaction": "fresh-hit",
+    "invocation": 2,
+    "native": " counter=2 selected=<none> messages=4 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2]",
+    "rust_opt": " counter=2 selected=<none> messages=4 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2]",
+    "equal": true
+  },
+  {
+    "fixture": "progress",
+    "transaction": "fresh-hit",
+    "invocation": 3,
+    "native": " counter=3 selected=<none> messages=6 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2] [fruit apple|] [fruit pear|counter=3]",
+    "rust_opt": " counter=3 selected=<none> messages=6 [fruit apple|] [fruit pear|counter=1] [fruit apple|] [fruit pear|counter=2] [fruit apple|] [fruit pear|counter=3]",
+    "equal": true
+  },
+  {
+    "fixture": "state",
+    "transaction": "hit",
+    "invocation": 1,
+    "native": " counter=1 selected=<none> messages=0",
+    "rust_opt": " counter=1 selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "state",
+    "transaction": "hit",
+    "invocation": 2,
+    "native": " counter=2 selected=<none> messages=0",
+    "rust_opt": " counter=2 selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "state",
+    "transaction": "hit",
+    "invocation": 3,
+    "native": " counter=3 selected=<none> messages=0",
+    "rust_opt": " counter=3 selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "state",
+    "transaction": "fresh-miss",
+    "invocation": 1,
+    "native": " counter=<none> selected=<none> messages=0",
+    "rust_opt": " counter=<none> selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "state",
+    "transaction": "fresh-miss",
+    "invocation": 2,
+    "native": " counter=<none> selected=<none> messages=0",
+    "rust_opt": " counter=<none> selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "state",
+    "transaction": "fresh-miss",
+    "invocation": 3,
+    "native": " counter=<none> selected=<none> messages=0",
+    "rust_opt": " counter=<none> selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "state",
+    "transaction": "fresh-hit",
+    "invocation": 1,
+    "native": " counter=1 selected=<none> messages=0",
+    "rust_opt": " counter=1 selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "state",
+    "transaction": "fresh-hit",
+    "invocation": 2,
+    "native": " counter=2 selected=<none> messages=0",
+    "rust_opt": " counter=2 selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "state",
+    "transaction": "fresh-hit",
+    "invocation": 3,
+    "native": " counter=3 selected=<none> messages=0",
+    "rust_opt": " counter=3 selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "body",
+    "transaction": "hit",
+    "invocation": 1,
+    "native": " counter=1 selected=apple messages=2 [fruit peach|] [fruit plum|selected=apple;body=apple]",
+    "rust_opt": " counter=1 selected=apple messages=2 [fruit peach|] [fruit plum|selected=apple;body=apple]",
+    "equal": true
+  },
+  {
+    "fixture": "body",
+    "transaction": "hit",
+    "invocation": 2,
+    "native": " counter=2 selected=apple messages=3 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]",
+    "rust_opt": " counter=2 selected=apple messages=3 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]",
+    "equal": true
+  },
+  {
+    "fixture": "body",
+    "transaction": "hit",
+    "invocation": 3,
+    "native": " counter=3 selected=apple messages=4 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]",
+    "rust_opt": " counter=3 selected=apple messages=4 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]",
+    "equal": true
+  },
+  {
+    "fixture": "body",
+    "transaction": "fresh-miss",
+    "invocation": 1,
+    "native": " counter=<none> selected=<none> messages=0",
+    "rust_opt": " counter=<none> selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "body",
+    "transaction": "fresh-miss",
+    "invocation": 2,
+    "native": " counter=<none> selected=<none> messages=0",
+    "rust_opt": " counter=<none> selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "body",
+    "transaction": "fresh-miss",
+    "invocation": 3,
+    "native": " counter=<none> selected=<none> messages=0",
+    "rust_opt": " counter=<none> selected=<none> messages=0",
+    "equal": true
+  },
+  {
+    "fixture": "body",
+    "transaction": "fresh-hit",
+    "invocation": 1,
+    "native": " counter=1 selected=apple messages=2 [fruit peach|] [fruit plum|selected=apple;body=apple]",
+    "rust_opt": " counter=1 selected=apple messages=2 [fruit peach|] [fruit plum|selected=apple;body=apple]",
+    "equal": true
+  },
+  {
+    "fixture": "body",
+    "transaction": "fresh-hit",
+    "invocation": 2,
+    "native": " counter=2 selected=apple messages=3 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]",
+    "rust_opt": " counter=2 selected=apple messages=3 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]",
+    "equal": true
+  },
+  {
+    "fixture": "body",
+    "transaction": "fresh-hit",
+    "invocation": 3,
+    "native": " counter=3 selected=apple messages=4 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]",
+    "rust_opt": " counter=3 selected=apple messages=4 [fruit peach|] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple] [fruit plum|selected=apple;body=apple]",
+    "equal": true
+  }
+]

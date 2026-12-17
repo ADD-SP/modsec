@@ -4,7 +4,17 @@
 
 **ID:** LOAD-ORDINARY-LOG-FLAG-OPERAND-001  
 **类别 / Category:** 加载语义差异 / load semantic difference  
-**状态 / Status:** 修复待独立对照 / fix pending independent comparison  
+**状态 / Status:** 修复待独立对照 / fix pending independent comparison
+
+## 按有效阶段选择普通规则日志 / Ordinary rule log selection by effective phase
+
+普通 `SecRule` 的继承 `log`/`nolog` 选择遵循规则实际阶段：隐式阶段规则使用阶段 1，显式阶段规则及链规则使用其阶段。它不随配置中最近声明的其他阶段默认值变化。显式规则 `log`/`nolog` 仍优先，默认动作中的变量副作用仍执行，即使其消息未保留。
+
+Inherited `log`/`nolog` selection for ordinary `SecRule` follows the rule's effective phase: implicit-phase rules use phase 1, while explicitly phased rules and chain rules use their phase. It does not follow the most recently declared default for another phase. Explicit rule `log`/`nolog` remains authoritative, and default-action variable effects execute even when the rule's message is not retained.
+
+回归与有限的原版测量、范围及未决事项见 `verification/gaps/ORDINARY-LOG-PHASE-DEFAULT-001.md`。此记录仍待独立确认；不涵盖 `SecAction`、阶段准入或转换作用域。
+
+See `verification/gaps/ORDINARY-LOG-PHASE-DEFAULT-001.md` for regressions, scoped native measurements, and limitations. Independent confirmation remains pending; `SecAction`, phase admission, and transformation scope are outside this record.
 **发现版本 / Found on:** `f43926d137cc85782bb01aafac6f14892c96fc0b`  
 **范围 / Scope:** `SecRule`, `SecAction`, `SecDefaultAction`, `SecRuleUpdateActionById` action operands.
 

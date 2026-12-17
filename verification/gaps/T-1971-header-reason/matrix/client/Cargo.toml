@@ -1,0 +1,6 @@
+[package]
+name="matrix1971"
+version="0.0.0"
+edition="2024"
+[dependencies]
+modsec={path="/workspace/crates/modsec"}

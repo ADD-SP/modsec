@@ -1,0 +1,28 @@
+Measured source tree IDs
+8ca45a58a34a27f930c88463e9013f871a77508c
+4b308be11f1c79224da0c52a1f363e2fb72d455a
+100644 blob 39a16d2d0034d38fe110a52fea2298c2d79a974e	Cargo.lock
+100644 blob 2049ea75f8f87bdb7dc18a41ce18d91dd65737a7	crates/modsec/src/compile.rs
+100644 blob b26c90bd95f98a435f3276123e3bbf4a842bee10	crates/modsec/src/variables.rs
+100644 blob 39a16d2d0034d38fe110a52fea2298c2d79a974e	Cargo.lock
+100644 blob cdc3d98ecb15b9cce0887decac6fa553b0b123ae	crates/modsec/src/compile.rs
+100644 blob b26c90bd95f98a435f3276123e3bbf4a842bee10	crates/modsec/src/variables.rs
+RUSTFLAGS=<unset>
+CARGO_BUILD_TARGET=<unset>
+CARGO_TARGET_DIR=<unset>
+
+Shared fixture hashes used by BOTH clients and revisions
+52bcf0cb3a2a1e2861d2ee60010a4370a02485d287c533179a79706fc4b67b52  /tmp/scalar992/evidence/fixtures/cases.tsv
+a24a62765515985682791c674af6439776a2d821e760ff671d95d656a1e11cee  /tmp/scalar992/evidence/fixtures/dotted-error.rules
+8c3b8547b39f2b5586956a4cd047b2d32334f7710d60abf52f3367a81cda9ad7  /tmp/scalar992/evidence/fixtures/key-query_string.rules
+7a7f5aa0e87534564fda2d4507779de9f6a1c14a3a5c681d38a87bc56f688dc6  /tmp/scalar992/evidence/fixtures/key-request_method.rules
+cb80e83ad73695cc993d1b7e61b22fcd865287f14db315f7ffc11f3c29220fcb  /tmp/scalar992/evidence/fixtures/key-request_uri.rules
+666e48f58f39a6b821a18f1131717fa45ca97444e633bd607f035628c6840668  /tmp/scalar992/evidence/fixtures/key-request_uri_raw.rules
+afcea360f925b5a4fefa51c1428030c0cd034188c8bd2bd2036e83dfe4f35a4d  /tmp/scalar992/evidence/fixtures/manifest.txt
+031dc74d0799207f1d9755837d8911870868b0ee05691b748611703999338bb4  /tmp/scalar992/evidence/fixtures/ordinary.rules
+d62fe7182166956dc85771d838e3f448e699513e5bd3b942ef0894b4c66be3d2  /tmp/scalar992/evidence/fixtures/original.rules
+6bc8700349bcb131419f1cc9c6d5f88e2baae1bd1cfa4590f68f1771ef70f30b  /tmp/scalar992/evidence/fixtures/protocol-control.rules
+9c7ca22da1d4cc4a4e3ea526cd5ef7c3e8b210560b1735d5f9dd5a2f1bb9bf63  /tmp/scalar992/evidence/fixtures/query_string.rules
+e5fa682de2d19c837b403ed8986d959a565d84b5f67c2a5b8ac48cb990861dd9  /tmp/scalar992/evidence/fixtures/request_method.rules
+08fb98e8856fa5b9000cbfd73983cf9383515e8345a23e4e20a18bb5dc2f389f  /tmp/scalar992/evidence/fixtures/request_uri.rules
+74a5864ba0ceaa6b78849fc06979076b2f7c9530a2676fc15fc91dd0b1b627e1  /tmp/scalar992/evidence/fixtures/request_uri_raw.rules

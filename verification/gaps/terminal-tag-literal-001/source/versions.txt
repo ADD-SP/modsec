@@ -1,0 +1,14 @@
+head 6b512c948d355bd25a258a48ea057a4b70988f99
+base 80dbd44d69ce917f379a0a4b1d8695a44581f63b
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+g++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3.0.17
+1f8f8331849b603d38ef6d2882f1a1e5708823d63c0c8161441c495c005a19db  /usr/local/include/modsecurity/modsecurity.h
+9d70c15a11a27bdb91d36a2484b99c214b198ab41348ed108e14d87f41e3cf8d  /usr/local/include/modsecurity/rules_set.h
+a025c9e233e2fd2f7fefc7bcaaaff62e938095a3f34acdce2859f98323b71691  /usr/local/include/modsecurity/transaction.h
+440bf1dc9fb85f525764d95f3948423349f65213d59d7df2374c2b32b1e878c7  /usr/local/include/modsecurity/rule_message.h
+build settings: clean scratch; RUSTFLAGS=-D warnings; CARGO_TARGET_DIR unique; locked; LD_LIBRARY_PATH=/usr/local/lib; no native modifications

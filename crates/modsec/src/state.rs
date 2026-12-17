@@ -29,6 +29,8 @@ pub struct TransactionState {
     request_body_processor_error: Option<bool>,
     inbound_data_error: Option<bool>,
     request_body_error: Option<bool>,
+    // SecLang skip counts span phase boundaries within this transaction.
+    skip_remaining: usize,
 }
 
 impl Default for TransactionState {
@@ -43,11 +45,20 @@ impl Default for TransactionState {
             request_body_processor_error: None,
             inbound_data_error: None,
             request_body_error: None,
+            skip_remaining: 0,
         }
     }
 }
 
 impl TransactionState {
+    pub(crate) fn skip_remaining(&self) -> usize {
+        self.skip_remaining
+    }
+
+    pub(crate) fn set_skip_remaining(&mut self, count: usize) {
+        self.skip_remaining = count;
+    }
+
     /// Records the body processor outcome independently from REQBODY_ERROR.
     pub(crate) fn set_request_body_processor_error(&mut self, value: bool) {
         self.request_body_processor_error = Some(value);
@@ -217,6 +228,13 @@ pub enum TxValue<'a> {
 pub enum StateError {
     InvalidName(String),
     InvalidMacro(String),
+    /// A request variable failed while resolving a textual macro.
+    VariableResolution {
+        /// The macro reference being expanded.
+        reference: String,
+        /// The structured resolver failure.
+        source: std::sync::Arc<crate::VariableResolutionError>,
+    },
     MissingVariable(String),
     InvalidSetVar(String),
     PreviousExecutionFailed,
@@ -244,6 +262,12 @@ impl std::fmt::Display for StateError {
         match self {
             Self::InvalidName(name) => write!(f, "invalid TX variable name `{name}`"),
             Self::InvalidMacro(macro_text) => write!(f, "invalid macro `{macro_text}`"),
+            Self::VariableResolution { reference, source } => {
+                write!(
+                    f,
+                    "macro `{reference}` variable resolution failed: {source}"
+                )
+            }
             Self::MissingVariable(name) => write!(f, "missing TX variable `{name}`"),
             Self::InvalidSetVar(action) => write!(f, "invalid setvar action `{action}`"),
             Self::PreviousExecutionFailed => {
@@ -264,6 +288,7 @@ impl std::error::Error for StateError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::ProcessClock(error) => Some(error),
+            Self::VariableResolution { source, .. } => Some(source.as_ref()),
             _ => None,
         }
     }
@@ -308,6 +333,20 @@ impl TransactionState {
     pub fn set_bytes(&mut self, name: &str, value: impl Into<Vec<u8>>) -> Result<(), StateError> {
         let key = normalize_name(name)?;
         self.values.insert(key, value.into());
+        Ok(())
+    }
+
+    /// Store an already resolved ordinary RHS without interpreting its data.
+    pub(crate) fn set_resolved_rule_bytes(
+        &mut self,
+        name: &str,
+        value: Vec<u8>,
+    ) -> Result<(), StateError> {
+        if name.eq_ignore_ascii_case("TX.") {
+            return Ok(());
+        }
+        let key = normalize_assignment_name(name, true)?;
+        self.values.insert(key, value);
         Ok(())
     }
 
@@ -580,7 +619,10 @@ impl TransactionState {
                 }
             } else if let Some(member) = selector
                 .get(..9)
-                .filter(|prefix| prefix.eq_ignore_ascii_case(b"RESOURCE:"))
+                .filter(|prefix| {
+                    prefix.eq_ignore_ascii_case(b"RESOURCE:")
+                        || prefix.eq_ignore_ascii_case(b"RESOURCE.")
+                })
                 .map(|_| &selector[9..])
             {
                 if member.is_empty()
@@ -956,6 +998,19 @@ impl TransactionState {
                 remaining = &after[end + 1..];
                 continue;
             }
+            // Native message/logdata interpolation expands an unavailable
+            // response content length to empty; ordinary rule-target lookup
+            // retains its unavailable (no values) semantics.
+            if reference.eq_ignore_ascii_case("RESPONSE_CONTENT_LENGTH") {
+                if let Some(length) = request
+                    .and_then(crate::Request::response_body_for_content_length)
+                    .map(|body| body.len())
+                {
+                    output.extend_from_slice(length.to_string().as_bytes());
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
             // In message/logdata interpolation, an unavailable response-body
             // view is an empty value. This is distinct from rule-target
             // resolution, where an unavailable body has no values to match.
@@ -1078,7 +1133,10 @@ impl TransactionState {
                     return Err(StateError::MissingVariable(reference.to_owned()));
                 };
                 let values = crate::RequestVariables::try_resolve(request, reference.as_bytes())
-                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                    .map_err(|source| StateError::VariableResolution {
+                        reference: reference.to_owned(),
+                        source: std::sync::Arc::new(source),
+                    })?
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 let value = values
                     .first()
@@ -1114,7 +1172,10 @@ impl TransactionState {
                 let mut selector = b"REQUEST_COOKIES:".to_vec();
                 selector.extend_from_slice(key);
                 let values = crate::RequestVariables::try_resolve(request, &selector)
-                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                    .map_err(|source| StateError::VariableResolution {
+                        reference: reference.to_owned(),
+                        source: std::sync::Arc::new(source),
+                    })?
                     .ok_or_else(|| StateError::MissingVariable(reference.to_owned()))?;
                 if let Some(value) = values.first() {
                     output.extend_from_slice(&value.bytes);
@@ -1129,7 +1190,10 @@ impl TransactionState {
                 if let Some(request) = request
                     && let Some(values) =
                         crate::RequestVariables::try_resolve(request, b"ARGS_NAMES").map_err(
-                            |error| StateError::InvalidMacro(format!("{reference}: {error}")),
+                            |source| StateError::VariableResolution {
+                                reference: reference.to_owned(),
+                                source: std::sync::Arc::new(source),
+                            },
                         )?
                     && let Some(value) = values.first()
                 {
@@ -1145,7 +1209,10 @@ impl TransactionState {
                 && !reference_bytes.contains(&b'.')
                 && let Some(request) = request
                 && let Some(values) = crate::RequestVariables::try_resolve(request, reference_bytes)
-                    .map_err(|error| StateError::InvalidMacro(format!("{reference}: {error}")))?
+                    .map_err(|source| StateError::VariableResolution {
+                        reference: reference.to_owned(),
+                        source: std::sync::Arc::new(source),
+                    })?
                 && values.len() == 1
             {
                 // In v3.0.17's message/logdata scalar formatter, an empty
@@ -1717,6 +1784,28 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn macro_variable_resolution_error_retains_typed_source_and_context() {
+        use std::error::Error as _;
+
+        let error = StateError::VariableResolution {
+            reference: "TIME_EPOCH".to_owned(),
+            source: std::sync::Arc::new(crate::VariableResolutionError::ClockBeforeUnixEpoch),
+        };
+        assert!(matches!(
+            &error,
+            StateError::VariableResolution { reference, source }
+                if reference == "TIME_EPOCH"
+                    && matches!(source.as_ref(), crate::VariableResolutionError::ClockBeforeUnixEpoch)
+        ));
+        assert!(error.to_string().contains("TIME_EPOCH"));
+        assert!(matches!(
+            error.source(),
+            Some(source) if matches!(source.downcast_ref::<crate::VariableResolutionError>(),
+                Some(crate::VariableResolutionError::ClockBeforeUnixEpoch))
+        ));
+    }
 
     #[test]
     fn duration_assignment_preserves_typed_clock_error_without_mutation() {

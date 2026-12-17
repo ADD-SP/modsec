@@ -40,3 +40,21 @@ The fixed operation set is `lowercase`, `none`, `trim`, and `length`, over
 synthetic fruit text only. `paired_report()` returns the in-memory report;
 `write_report(PATH)` writes it only to an explicitly selected path. No report
 is written by default. This remains a narrow producer KAT, not corpus coverage.
+
+The replay-to-report composition KAT also supplies its locally authored inert
+fixture as `trusted_source_bytes` to `replay_entry`; that narrowly scoped option
+hashes those exact in-memory bytes without opening a path. The fixture digest is
+independently declared in discovery and the stream, while source, ordinal, and
+case identity are separately matched by the report. The adapter is an in-memory
+lowercase feeder, not a child process. The positive case contains an authenticated Rust replay measurement; the native
+sibling is absent and the paired comparison remains unavailable. The detached-digest
+negative case retains Rust producer attribution while its per-case observations are
+unavailable; no native measurement is supplied or inferred. This is a synthetic tool KAT,
+not a compatibility or suite claim.
+# Source-occurrence binding
+
+`replay_bound_entry(source_bytes, source_identity, ordinal, declared_case, feeder)` checks the supplied JSON bytes at the exact zero-based position using JSON type-preserving structural equality before calling the existing replay path. Repeated equal cases remain distinct positions. This establishes caller association only; bytes and identity are caller supplied, not authenticated. The older `replay_entry` and digest-only behavior remain available and do not themselves bind a declared case to an ordinal.
+
+## Source-bound Rust producer integration (T-2081)
+
+The synthetic paired path now passes its hand-authored, in-memory JSON bytes and each exact occurrence through `replay_bound_entry` before invoking the existing Rust unit-replay adapter. The report therefore uses the Rust producer's byte observation at the bound ordinal, rather than an in-memory transform mock or detached filesystem snapshot. This establishes caller-side association only: it does not authenticate source provenance or establish native/ModSecurity parity. Existing fixed fruit inputs and adapter limitations remain; unsupported and unavailable observations are not promoted to passes.

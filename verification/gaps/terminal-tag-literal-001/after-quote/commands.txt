@@ -1,0 +1,4 @@
+Native source build and run (from repository root; installed unmodified v3.0.17):
+g++ -std=c++17 verification/gaps/terminal-tag-literal-001/after-quote/native.cpp $(pkg-config --cflags --libs modsecurity) -Wl,-rpath,/usr/local/lib -o /tmp/t2048-check/native
+/tmp/t2048-check/native /tmp/t2048-check/manifest.txt
+The source files are identical physical files listed in manifest.txt. No archived executable was run.

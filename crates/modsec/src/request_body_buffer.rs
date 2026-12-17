@@ -107,6 +107,11 @@ impl<'a> RequestBodySegments<'a> {
     pub fn is_empty(&self) -> bool {
         self.len == 0
     }
+
+    /// Return the sole input segment when completion can avoid coalescing.
+    pub(crate) fn single_segment(&self) -> Option<&'a [u8]> {
+        (self.parts.len() == 1).then(|| self.parts[0])
+    }
 }
 
 impl RequestBodyBuffer {

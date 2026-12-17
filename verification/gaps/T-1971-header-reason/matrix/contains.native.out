@@ -1,0 +1,183 @@
+version=ModSecurity v3.0.17 (Linux)
+load=1 error=
+case=positive input="positive	0	X-Label=kiwi"
+snapshot=positive:0 messages=0
+connection=1 uri=1
+p1=1
+snapshot=positive:1 messages=1
+record=positive:1:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p2=1
+snapshot=positive:2 messages=1
+record=positive:2:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p3=1
+snapshot=positive:3 messages=1
+record=positive:3:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p4=1
+snapshot=positive:4 messages=1
+record=positive:4:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p5=1
+snapshot=positive:5 messages=1
+record=positive:5:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+case=negative input="negative	0	X-Label=plum"
+snapshot=negative:0 messages=0
+connection=1 uri=1
+p1=1
+snapshot=negative:1 messages=0
+p2=1
+snapshot=negative:2 messages=0
+p3=1
+snapshot=negative:3 messages=0
+p4=1
+snapshot=negative:4 messages=0
+p5=1
+snapshot=negative:5 messages=0
+case=case input="case	0	x-LaBeL=kiwi"
+snapshot=case:0 messages=0
+connection=1 uri=1
+p1=1
+snapshot=case:1 messages=1
+record=case:1:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:x-LaBeL' (Value: `kiwi' )" reference="o0,4v29,4"
+p2=1
+snapshot=case:2 messages=1
+record=case:2:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:x-LaBeL' (Value: `kiwi' )" reference="o0,4v29,4"
+p3=1
+snapshot=case:3 messages=1
+record=case:3:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:x-LaBeL' (Value: `kiwi' )" reference="o0,4v29,4"
+p4=1
+snapshot=case:4 messages=1
+record=case:4:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:x-LaBeL' (Value: `kiwi' )" reference="o0,4v29,4"
+p5=1
+snapshot=case:5 messages=1
+record=case:5:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:x-LaBeL' (Value: `kiwi' )" reference="o0,4v29,4"
+case=empty input="empty	0	X-Label="
+snapshot=empty:0 messages=0
+connection=1 uri=1
+p1=1
+snapshot=empty:1 messages=0
+p2=1
+snapshot=empty:2 messages=0
+p3=1
+snapshot=empty:3 messages=0
+p4=1
+snapshot=empty:4 messages=0
+p5=1
+snapshot=empty:5 messages=0
+case=repeated_unique input="repeated_unique	0	X-Label=plum	X-Label=kiwi"
+snapshot=repeated_unique:0 messages=0
+connection=1 uri=1
+p1=1
+snapshot=repeated_unique:1 messages=1
+record=repeated_unique:1:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v43,4"
+p2=1
+snapshot=repeated_unique:2 messages=1
+record=repeated_unique:2:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v43,4"
+p3=1
+snapshot=repeated_unique:3 messages=1
+record=repeated_unique:3:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v43,4"
+p4=1
+snapshot=repeated_unique:4 messages=1
+record=repeated_unique:4:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v43,4"
+p5=1
+snapshot=repeated_unique:5 messages=1
+record=repeated_unique:5:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v43,4"
+case=empty_then_match input="empty_then_match	0	X-Label=	X-Label=kiwi"
+snapshot=empty_then_match:0 messages=0
+connection=1 uri=1
+p1=1
+snapshot=empty_then_match:1 messages=1
+record=empty_then_match:1:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v39,4"
+p2=1
+snapshot=empty_then_match:2 messages=1
+record=empty_then_match:2:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v39,4"
+p3=1
+snapshot=empty_then_match:3 messages=1
+record=empty_then_match:3:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v39,4"
+p4=1
+snapshot=empty_then_match:4 messages=1
+record=empty_then_match:4:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v39,4"
+p5=1
+snapshot=empty_then_match:5 messages=1
+record=empty_then_match:5:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v39,4"
+case=ambiguous input="ambiguous	0	X-Label=kiwi	X-Label=kiwi"
+snapshot=ambiguous:0 messages=0
+connection=1 uri=1
+p1=1
+snapshot=ambiguous:1 messages=1
+record=ambiguous:1:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v43,4o0,4v29,4"
+p2=1
+snapshot=ambiguous:2 messages=1
+record=ambiguous:2:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v43,4o0,4v29,4"
+p3=1
+snapshot=ambiguous:3 messages=1
+record=ambiguous:3:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v43,4o0,4v29,4"
+p4=1
+snapshot=ambiguous:4 messages=1
+record=ambiguous:4:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v43,4o0,4v29,4"
+p5=1
+snapshot=ambiguous:5 messages=1
+record=ambiguous:5:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v43,4o0,4v29,4"
+case=absent input="absent	0"
+snapshot=absent:0 messages=0
+connection=1 uri=1
+p1=1
+snapshot=absent:1 messages=0
+p2=1
+snapshot=absent:2 messages=0
+p3=1
+snapshot=absent:3 messages=0
+p4=1
+snapshot=absent:4 messages=0
+p5=1
+snapshot=absent:5 messages=0
+case=repeat5 input="repeat5	1	X-Label=kiwi"
+snapshot=repeat5:0 messages=0
+connection=1 uri=1
+p1=1
+snapshot=repeat5:1 messages=1
+record=repeat5:1:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p2=1
+snapshot=repeat5:2 messages=1
+record=repeat5:2:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p3=1
+snapshot=repeat5:3 messages=1
+record=repeat5:3:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p4=1
+snapshot=repeat5:4 messages=1
+record=repeat5:4:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p5=1
+snapshot=repeat5:5 messages=1
+record=repeat5:5:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p5=1
+snapshot=repeat5:6 messages=1
+record=repeat5:6:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+case=fresh_miss input="fresh_miss	0	X-Label=plum"
+snapshot=fresh_miss:0 messages=0
+connection=1 uri=1
+p1=1
+snapshot=fresh_miss:1 messages=0
+p2=1
+snapshot=fresh_miss:2 messages=0
+p3=1
+snapshot=fresh_miss:3 messages=0
+p4=1
+snapshot=fresh_miss:4 messages=0
+p5=1
+snapshot=fresh_miss:5 messages=0
+case=fresh_positive input="fresh_positive	0	X-Label=kiwi"
+snapshot=fresh_positive:0 messages=0
+connection=1 uri=1
+p1=1
+snapshot=fresh_positive:1 messages=1
+record=fresh_positive:1:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p2=1
+snapshot=fresh_positive:2 messages=1
+record=fresh_positive:2:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p3=1
+snapshot=fresh_positive:3 messages=1
+record=fresh_positive:3:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p4=1
+snapshot=fresh_positive:4 messages=1
+record=fresh_positive:4:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"
+p5=1
+snapshot=fresh_positive:5 messages=1
+record=fresh_positive:5:0 associated=1 phase=1 id=197115 path="/tmp/matrix1971/contains.conf" line=3 msg="kiwi note" match="Matched \"Operator `Contains' with parameter `kiwi' against variable `REQUEST_HEADERS:X-Label' (Value: `kiwi' )" reference="o0,4v29,4"

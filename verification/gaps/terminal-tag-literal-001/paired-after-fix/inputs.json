@@ -1,0 +1,21 @@
+{
+  "original-after": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:202001,phase:1,pass,log,msg:'Index',tag:'linen'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:202002,phase:1,pass,log,msg:'Labels',tag:'birch',tag:'birch',tag:'hazel\"\t",
+  "minimal-after": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\"\t",
+  "minimal-no-after": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\"",
+  "original-internal": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:202001,phase:1,pass,log,msg:'Index',tag:'linen'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:202002,phase:1,pass,log,msg:'Labels',tag:'birch',tag:'birch',tag:'olive\tbranch\"",
+  "original-before": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:202001,phase:1,pass,log,msg:'Index',tag:'linen'\"\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:202002,phase:1,pass,log,msg:'Labels',tag:'birch',tag:'birch',tag:'willow\t\"",
+  "after-space": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\" ",
+  "after-mixed": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\" \t  ",
+  "after-lf": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\"\t\n",
+  "after-crlf": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\"\t\r\n",
+  "after-indent": "SecRuleEngine On\n  SecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\"\t",
+  "closed-tab": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel'\"\t",
+  "closed-lf": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel'\" \t\n",
+  "closed-internal": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'olive\tbranch'\"\t",
+  "open-no-outer": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel",
+  "bad-apostrophe": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel'roll\"\t",
+  "bad-percent": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel%roll\"\t",
+  "bad-after-text": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\"\tfruit",
+  "nonterminal": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel\"\t\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204104,phase:1,pass,log,msg:'Apple'\"\n",
+  "closed-next": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204103,phase:1,pass,log,tag:'hazel'\"\t\nSecRule REQUEST_METHOD \"@streq OPTIONS\" \"id:204104,phase:1,pass,log,msg:'Apple'\"\n"
+}

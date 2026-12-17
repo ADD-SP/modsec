@@ -1,0 +1,49 @@
+CASE absent
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE empty
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE positive
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE negative
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE fresh-absent
+STATUS 204
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-absent
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-empty
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE unselected-positive
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE missing-mime
+STATUS 200
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]
+CASE fresh-empty
+STATUS 204
+MSG 987501 method DATA GET
+MSG 987502 route DATA /produce/apricot
+MSG 987510 finish len=[] DATA label=[] body=[] len=[]

@@ -140,6 +140,299 @@ fn retained_logdata_projects_selected_cookie_bytes() {
 }
 
 #[test]
+fn request_header_equality_reason_tracks_the_successful_literal_candidate() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Label \"@streq kiwi\" \"id:52901,phase:1,pass,log,msg:'label'\"\n",
+        "SecRule REQUEST_HEADERS:x-label \"@streq kiwi\" \"id:52902,phase:1,pass,log,msg:'repeat'\"\n",
+        "SecRule REQUEST_HEADERS:X-Label \"@streq kiwi\" \"id:52904,phase:5,pass,log,msg:'phase five'\"\n",
+    )).unwrap();
+    let fields = [
+        Header {
+            name: b"X-Label",
+            value: b"",
+        },
+        Header {
+            name: b"x-label",
+            value: b"plum",
+        },
+        Header {
+            name: b"X-Label",
+            value: b"kiwi",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&fields));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [52901, 52902]
+    );
+    for index in 0..2 {
+        assert_eq!(
+            tx.message_match_reason(index),
+            Some(&MatchReason::RequestHeaderEquals {
+                matched_name: b"REQUEST_HEADERS:X-Label".to_vec(),
+                matched: b"kiwi".to_vec(),
+                expected: b"kiwi".to_vec(),
+            })
+        );
+    }
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[2].rule_id, 52904);
+    assert_eq!(tx.message_contexts()[2].phase, 5);
+    assert!(
+        matches!(tx.message_match_reason(2), Some(MatchReason::RequestHeaderEquals { matched, .. }) if matched == b"kiwi")
+    );
+    let duplicate_matches = [
+        Header {
+            name: b"X-Label",
+            value: b"kiwi",
+        },
+        Header {
+            name: b"x-label",
+            value: b"kiwi",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&duplicate_matches));
+    tx.process_request_headers().unwrap();
+    assert!(
+        matches!(tx.message_match_reason(0), Some(MatchReason::RequestHeaderEqualsMultiple { candidates, expected }) if candidates.len() == 2 && candidates.iter().all(|candidate| candidate.matched == b"kiwi") && expected == b"kiwi"),
+        "retain ambiguity facts without guessing occurrence identity"
+    );
+    let miss = [Header {
+        name: b"X-Label",
+        value: b"plum",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&miss));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().is_empty());
+    assert_eq!(tx.message_match_reason(0), None);
+}
+
+#[test]
+fn request_header_reason_covers_absent_nolog_and_repeated_phase_five_transactions() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Label \"@streq kiwi\" \"id:52911,phase:1,pass,nolog\"\n",
+        "SecRule REQUEST_HEADERS:X-Label \"@streq kiwi\" \"id:52912,phase:5,pass,log,msg:'late label'\"\n",
+    )).unwrap();
+
+    // A successful no-log rule is not retained as a message and therefore has
+    // no public message index at which a reason can be read back.
+    let matching = [Header {
+        name: b"X-Label",
+        value: b"kiwi",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&matching));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    tx.process_response_body().unwrap();
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 52912);
+    assert!(
+        matches!(tx.message_match_reason(0), Some(MatchReason::RequestHeaderEquals { matched, expected, .. }) if matched == b"kiwi" && expected == b"kiwi")
+    );
+
+    let mut absent = rules.transaction(Request::new("GET"));
+    assert_eq!(absent.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(absent.messages().is_empty());
+    absent.process_request_body().unwrap();
+    absent.process_response_headers().unwrap();
+    absent.process_response_body().unwrap();
+    absent.process_logging().unwrap();
+    assert!(absent.messages().is_empty());
+    assert_eq!(absent.message_match_reason(0), None);
+
+    // Repeat phase five in fresh transactions and reverse the input order to
+    // guard against stale indices or retained explanations crossing requests.
+    for value in [b"plum".as_slice(), b"kiwi".as_slice(), b"kiwi".as_slice()] {
+        let fields = [Header {
+            name: b"X-Label",
+            value,
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&fields));
+        tx.process_request_headers().unwrap();
+        tx.process_request_body().unwrap();
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        tx.process_logging().unwrap();
+        if value == b"kiwi" {
+            assert_eq!(tx.messages().len(), 1);
+            assert_eq!(tx.messages()[0].rule_id, 52912);
+            assert!(
+                matches!(tx.message_match_reason(0), Some(MatchReason::RequestHeaderEquals { matched, .. }) if matched == b"kiwi")
+            );
+        } else {
+            assert!(tx.messages().is_empty());
+            assert_eq!(tx.message_match_reason(0), None);
+        }
+    }
+}
+
+#[test]
+fn request_header_reason_never_assigns_an_ambiguous_repeated_occurrence() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Tone \"@streq saffron\" \"id:52921,phase:1,pass,log,msg:'tone one',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        "SecRule REQUEST_HEADERS:x-tone \"@streq saffron\" \"id:52922,phase:5,pass,log,msg:'tone two',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+    )).unwrap();
+
+    // Both physical occurrences are successful candidates even when their
+    // field-name spelling differs. Neither order identifies a unique source.
+    for fields in [
+        [
+            Header {
+                name: b"X-Tone",
+                value: b"saffron",
+            },
+            Header {
+                name: b"x-tone",
+                value: b"saffron",
+            },
+        ],
+        [
+            Header {
+                name: b"x-tone",
+                value: b"saffron",
+            },
+            Header {
+                name: b"X-Tone",
+                value: b"saffron",
+            },
+        ],
+    ] {
+        let expected_names = fields
+            .iter()
+            .map(|field| {
+                let mut name = b"REQUEST_HEADERS:".to_vec();
+                name.extend_from_slice(field.name);
+                name
+            })
+            .collect::<Vec<_>>();
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&fields));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            [52921]
+        );
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("tone one"));
+        assert!(matches!(
+            tx.messages()[0].logdata.as_deref(),
+            Some("REQUEST_HEADERS:X-Tone=saffron" | "REQUEST_HEADERS:x-tone=saffron")
+        ));
+        assert_eq!(tx.message_contexts()[0].phase, 1);
+        let Some(MatchReason::RequestHeaderEqualsMultiple {
+            candidates,
+            expected,
+        }) = tx.message_match_reason(0)
+        else {
+            panic!("ambiguous equality must retain typed observed candidates");
+        };
+        assert_eq!(expected, b"saffron");
+        assert_eq!(
+            candidates
+                .iter()
+                .map(|candidate| candidate.matched_name.clone())
+                .collect::<Vec<_>>(),
+            expected_names
+        );
+        assert!(
+            candidates
+                .iter()
+                .all(|candidate| candidate.matched == b"saffron")
+        );
+        tx.process_request_body().unwrap();
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            [52921, 52922]
+        );
+        assert_eq!(tx.messages()[1].message.as_deref(), Some("tone two"));
+        assert!(matches!(
+            tx.messages()[1].logdata.as_deref(),
+            Some("REQUEST_HEADERS:X-Tone=saffron" | "REQUEST_HEADERS:x-tone=saffron")
+        ));
+        assert_eq!(tx.message_contexts()[1].phase, 5);
+        let Some(MatchReason::RequestHeaderEqualsMultiple {
+            candidates,
+            expected,
+        }) = tx.message_match_reason(1)
+        else {
+            panic!("phase-five ambiguous equality must retain typed candidates");
+        };
+        assert_eq!(expected, b"saffron");
+        assert_eq!(
+            candidates
+                .iter()
+                .map(|candidate| candidate.matched_name.clone())
+                .collect::<Vec<_>>(),
+            expected_names
+        );
+        assert!(
+            candidates
+                .iter()
+                .all(|candidate| candidate.matched == b"saffron")
+        );
+    }
+
+    // Repeated keys with only one matching value retain the exact selected
+    // field identity, independent of the nonmatching duplicate's position.
+    for fields in [
+        [
+            Header {
+                name: b"X-Tone",
+                value: b"saffron",
+            },
+            Header {
+                name: b"x-tone",
+                value: b"plum",
+            },
+        ],
+        [
+            Header {
+                name: b"x-tone",
+                value: b"plum",
+            },
+            Header {
+                name: b"X-Tone",
+                value: b"saffron",
+            },
+        ],
+    ] {
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&fields));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.message_match_reason(0),
+            Some(&MatchReason::RequestHeaderEquals {
+                matched_name: b"REQUEST_HEADERS:X-Tone".to_vec(),
+                matched: b"saffron".to_vec(),
+                expected: b"saffron".to_vec(),
+            })
+        );
+        tx.process_request_body().unwrap();
+        tx.process_response_headers().unwrap();
+        tx.process_response_body().unwrap();
+        tx.process_logging().unwrap();
+        assert_eq!(
+            tx.message_match_reason(1),
+            Some(&MatchReason::RequestHeaderEquals {
+                matched_name: b"REQUEST_HEADERS:X-Tone".to_vec(),
+                matched: b"saffron".to_vec(),
+                expected: b"saffron".to_vec(),
+            })
+        );
+    }
+}
+
+#[test]
 
 fn retained_phase_one_logdata_exposes_original_expanded_bytes() {
     let rules = Engine.load(concat!(

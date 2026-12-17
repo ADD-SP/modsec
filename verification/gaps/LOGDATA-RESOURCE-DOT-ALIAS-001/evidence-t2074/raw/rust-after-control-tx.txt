@@ -1,0 +1,82 @@
+LOAD OK
+TX 0
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+PHASE 2 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+PHASE 3 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+PHASE 4 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+PHASE 5 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+TX 1
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+PHASE 2 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+PHASE 3 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+PHASE 4 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+PHASE 5 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+TX 2
+CONNECTION Ok(Continue)
+PHASE 1 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+PHASE 2 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+PHASE 3 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+PHASE 4 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard
+PHASE 5 RETURN Ok(Continue)
+MSG 907001|orchard-907001||orchard
+MSG 907002|orchard-907002||orchard
+MSG 907020|orchard-907020||orchard
+MSG 907021|orchard-907021|value=fig|orchard

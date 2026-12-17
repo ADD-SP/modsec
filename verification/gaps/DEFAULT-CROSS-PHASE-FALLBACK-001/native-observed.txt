@@ -1,0 +1,5 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 2
+HEADERS
+BODY
+MATCH 188202

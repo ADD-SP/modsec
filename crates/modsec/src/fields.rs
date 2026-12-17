@@ -101,6 +101,7 @@ pub struct Request<'a> {
     response_headers: Option<&'a [Header<'a>]>,
     response_content_type: Option<&'a [u8]>,
     response_body: Option<&'a [u8]>,
+    response_body_length_unavailable: bool,
     response_status: Option<u16>,
     response_protocol: Option<&'a [u8]>,
     remote_addr: Option<&'a [u8]>,
@@ -135,6 +136,7 @@ impl<'a> Request<'a> {
             response_headers: None,
             response_content_type: None,
             response_body: None,
+            response_body_length_unavailable: false,
             response_status: None,
             response_protocol: None,
             remote_addr: None,
@@ -347,6 +349,23 @@ impl<'a> Request<'a> {
     /// Attach response-body bytes by borrow. No text decoding or copy is performed.
     pub fn with_response_body(mut self, body: &'a [u8]) -> Self {
         self.response_body = Some(body);
+        self.response_body_length_unavailable = false;
+        self
+    }
+
+    /// Give phase four the native empty-body view without changing the
+    /// ordinary scalar length projection (which is zero for this view).
+    pub(crate) fn with_phase4_empty_response_body(mut self) -> Self {
+        self.response_body = Some(&[]);
+        self.response_body_length_unavailable = false;
+        self
+    }
+
+    /// Give a late-phase evaluator an empty rule-facing body while keeping its
+    /// scalar content-length projection unavailable.
+    pub(crate) fn with_unavailable_response_body(mut self) -> Self {
+        self.response_body = Some(&[]);
+        self.response_body_length_unavailable = true;
         self
     }
 
@@ -477,6 +496,14 @@ impl<'a> Request<'a> {
         self.response_content_type
     }
 
+    pub(crate) fn response_body_for_content_length(&self) -> Option<&'a [u8]> {
+        if self.response_body_length_unavailable {
+            None
+        } else {
+            self.response_body
+        }
+    }
+
     /// Response body bytes, or `None` when not supplied.
     pub fn response_body(&self) -> Option<&'a [u8]> {
         self.response_body
@@ -499,12 +526,14 @@ impl<'a> Request<'a> {
         self.response_status = None;
         self.response_protocol = None;
         self.response_body = None;
+        self.response_body_length_unavailable = false;
         self
     }
 
     /// Hide host-staged response bytes until the response-body phase.
     pub(crate) fn without_response_body(mut self) -> Self {
         self.response_body = None;
+        self.response_body_length_unavailable = false;
         self
     }
 

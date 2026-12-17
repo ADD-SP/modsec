@@ -1,0 +1,249 @@
+load=accepted
+case=positive input="positive\t0\tX-Label=kiwi"
+snapshot=positive:0 tx=1 messages=0
+out_of_range_reason=None
+connection=Ok(Continue)
+p1=Ok(Continue)
+snapshot=positive:1 tx=1 messages=1
+record=positive:1:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p2=Ok(Continue)
+snapshot=positive:2 tx=1 messages=1
+record=positive:2:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p3=Ok(Continue)
+snapshot=positive:3 tx=1 messages=1
+record=positive:3:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p4=Ok(Continue)
+snapshot=positive:4 tx=1 messages=1
+record=positive:4:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=positive:5 tx=1 messages=1
+record=positive:5:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 1, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+case=negative input="negative\t0\tX-Label=plum"
+snapshot=negative:0 tx=2 messages=0
+out_of_range_reason=None
+connection=Ok(Continue)
+p1=Ok(Continue)
+snapshot=negative:1 tx=2 messages=0
+out_of_range_reason=None
+p2=Ok(Continue)
+snapshot=negative:2 tx=2 messages=0
+out_of_range_reason=None
+p3=Ok(Continue)
+snapshot=negative:3 tx=2 messages=0
+out_of_range_reason=None
+p4=Ok(Continue)
+snapshot=negative:4 tx=2 messages=0
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=negative:5 tx=2 messages=0
+out_of_range_reason=None
+case=case input="case\t0\tx-LaBeL=kiwi"
+snapshot=case:0 tx=3 messages=0
+out_of_range_reason=None
+connection=Ok(Continue)
+p1=Ok(Continue)
+snapshot=case:1 tx=3 messages=1
+record=case:1:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p2=Ok(Continue)
+snapshot=case:2 tx=3 messages=1
+record=case:2:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p3=Ok(Continue)
+snapshot=case:3 tx=3 messages=1
+record=case:3:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p4=Ok(Continue)
+snapshot=case:4 tx=3 messages=1
+record=case:4:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=case:5 tx=3 messages=1
+record=case:5:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 3, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+case=empty input="empty\t0\tX-Label="
+snapshot=empty:0 tx=4 messages=0
+out_of_range_reason=None
+connection=Ok(Continue)
+p1=Ok(Continue)
+snapshot=empty:1 tx=4 messages=0
+out_of_range_reason=None
+p2=Ok(Continue)
+snapshot=empty:2 tx=4 messages=0
+out_of_range_reason=None
+p3=Ok(Continue)
+snapshot=empty:3 tx=4 messages=0
+out_of_range_reason=None
+p4=Ok(Continue)
+snapshot=empty:4 tx=4 messages=0
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=empty:5 tx=4 messages=0
+out_of_range_reason=None
+case=repeated_unique input="repeated_unique\t0\tX-Label=plum\tX-Label=kiwi"
+snapshot=repeated_unique:0 tx=5 messages=0
+out_of_range_reason=None
+connection=Ok(Continue)
+p1=Ok(Continue)
+snapshot=repeated_unique:1 tx=5 messages=1
+record=repeated_unique:1:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 5, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p2=Ok(Continue)
+snapshot=repeated_unique:2 tx=5 messages=1
+record=repeated_unique:2:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 5, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p3=Ok(Continue)
+snapshot=repeated_unique:3 tx=5 messages=1
+record=repeated_unique:3:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 5, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p4=Ok(Continue)
+snapshot=repeated_unique:4 tx=5 messages=1
+record=repeated_unique:4:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 5, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=repeated_unique:5 tx=5 messages=1
+record=repeated_unique:5:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 5, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+case=empty_then_match input="empty_then_match\t0\tX-Label=\tX-Label=kiwi"
+snapshot=empty_then_match:0 tx=6 messages=0
+out_of_range_reason=None
+connection=Ok(Continue)
+p1=Ok(Continue)
+snapshot=empty_then_match:1 tx=6 messages=1
+record=empty_then_match:1:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 6, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p2=Ok(Continue)
+snapshot=empty_then_match:2 tx=6 messages=1
+record=empty_then_match:2:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 6, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p3=Ok(Continue)
+snapshot=empty_then_match:3 tx=6 messages=1
+record=empty_then_match:3:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 6, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p4=Ok(Continue)
+snapshot=empty_then_match:4 tx=6 messages=1
+record=empty_then_match:4:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 6, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=empty_then_match:5 tx=6 messages=1
+record=empty_then_match:5:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 6, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+case=ambiguous input="ambiguous\t0\tX-Label=kiwi\tX-Label=kiwi"
+snapshot=ambiguous:0 tx=7 messages=0
+out_of_range_reason=None
+connection=Ok(Continue)
+p1=Ok(Continue)
+snapshot=ambiguous:1 tx=7 messages=1
+record=ambiguous:1:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p2=Ok(Continue)
+snapshot=ambiguous:2 tx=7 messages=1
+record=ambiguous:2:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p3=Ok(Continue)
+snapshot=ambiguous:3 tx=7 messages=1
+record=ambiguous:3:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p4=Ok(Continue)
+snapshot=ambiguous:4 tx=7 messages=1
+record=ambiguous:4:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=ambiguous:5 tx=7 messages=1
+record=ambiguous:5:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 7, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+case=absent input="absent\t0"
+snapshot=absent:0 tx=8 messages=0
+out_of_range_reason=None
+connection=Ok(Continue)
+p1=Ok(Continue)
+snapshot=absent:1 tx=8 messages=0
+out_of_range_reason=None
+p2=Ok(Continue)
+snapshot=absent:2 tx=8 messages=0
+out_of_range_reason=None
+p3=Ok(Continue)
+snapshot=absent:3 tx=8 messages=0
+out_of_range_reason=None
+p4=Ok(Continue)
+snapshot=absent:4 tx=8 messages=0
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=absent:5 tx=8 messages=0
+out_of_range_reason=None
+case=repeat5 input="repeat5\t1\tX-Label=kiwi"
+snapshot=repeat5:0 tx=9 messages=0
+out_of_range_reason=None
+connection=Ok(Continue)
+p1=Ok(Continue)
+snapshot=repeat5:1 tx=9 messages=1
+record=repeat5:1:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 9, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p2=Ok(Continue)
+snapshot=repeat5:2 tx=9 messages=1
+record=repeat5:2:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 9, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p3=Ok(Continue)
+snapshot=repeat5:3 tx=9 messages=1
+record=repeat5:3:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 9, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p4=Ok(Continue)
+snapshot=repeat5:4 tx=9 messages=1
+record=repeat5:4:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 9, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=repeat5:5 tx=9 messages=1
+record=repeat5:5:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 9, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=repeat5:6 tx=9 messages=1
+record=repeat5:6:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 9, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+case=fresh_miss input="fresh_miss\t0\tX-Label=plum"
+snapshot=fresh_miss:0 tx=10 messages=0
+out_of_range_reason=None
+connection=Ok(Continue)
+p1=Ok(Continue)
+snapshot=fresh_miss:1 tx=10 messages=0
+out_of_range_reason=None
+p2=Ok(Continue)
+snapshot=fresh_miss:2 tx=10 messages=0
+out_of_range_reason=None
+p3=Ok(Continue)
+snapshot=fresh_miss:3 tx=10 messages=0
+out_of_range_reason=None
+p4=Ok(Continue)
+snapshot=fresh_miss:4 tx=10 messages=0
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=fresh_miss:5 tx=10 messages=0
+out_of_range_reason=None
+case=fresh_positive input="fresh_positive\t0\tX-Label=kiwi"
+snapshot=fresh_positive:0 tx=11 messages=0
+out_of_range_reason=None
+connection=Ok(Continue)
+p1=Ok(Continue)
+snapshot=fresh_positive:1 tx=11 messages=1
+record=fresh_positive:1:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 11, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p2=Ok(Continue)
+snapshot=fresh_positive:2 tx=11 messages=1
+record=fresh_positive:2:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 11, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p3=Ok(Continue)
+snapshot=fresh_positive:3 tx=11 messages=1
+record=fresh_positive:3:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 11, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p4=Ok(Continue)
+snapshot=fresh_positive:4 tx=11 messages=1
+record=fresh_positive:4:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 11, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None
+p5=Ok(Continue)
+snapshot=fresh_positive:5 tx=11 messages=1
+record=fresh_positive:5:0 associated=true phase=1 id=197115 message=RuleMessage { rule_id: 197115, message: Some("kiwi note"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None } context=RuleMessageContext { transaction_id: 11, phase: 1, decision: Ordinary, status: None, origin: Some(RuleMessageOrigin { path: "/tmp/matrix1971/contains.conf", line: 3 }) } reason=None
+out_of_range_reason=None

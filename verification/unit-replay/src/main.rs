@@ -143,22 +143,26 @@ fn process_line(line: &str) -> String {
 fn main() {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     if args.first().is_some_and(|arg| arg == "--stage") {
-        let (profile, evidence) = match args.as_slice() {
-            [_] => (None, false),
+        let (profile, evidence, retained_v1, load_receipts_v1) = match args.as_slice() {
+            [_] => (None, false, false, false),
+            [_, flag] if flag == "--retain-v1" => (None, false, true, false),
+            [_, flag, receipts] if flag == "--retain-v1" && receipts == "--load-receipts-v1" => {
+                (None, false, true, true)
+            }
             [_, flag, root] if flag == "--file-profile" => {
-                (Some(std::path::PathBuf::from(root)), false)
+                (Some(std::path::PathBuf::from(root)), false, false, false)
             }
             [_, flag, root] if flag == "--file-evidence" => {
-                (Some(std::path::PathBuf::from(root)), true)
+                (Some(std::path::PathBuf::from(root)), true, false, false)
             }
             _ => {
                 eprintln!(
-                    "usage: modsec-unit-replay --stage [--file-profile LOCAL_ROOT | --file-evidence LOCAL_ROOT]"
+                    "usage: modsec-unit-replay --stage [--retain-v1 [--load-receipts-v1] | --file-profile LOCAL_ROOT | --file-evidence LOCAL_ROOT]"
                 );
                 std::process::exit(2);
             }
         };
-        if !run_stage_stream(profile, evidence) {
+        if !run_stage_stream(profile, evidence, retained_v1, load_receipts_v1) {
             std::process::exit(2);
         }
         return;
@@ -195,12 +199,22 @@ struct StageFrame {
     response_body: Option<Vec<u8>>,
 }
 
-fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool {
+fn run_stage_stream(
+    profile: Option<std::path::PathBuf>,
+    evidence: bool,
+    retained_v1: bool,
+    load_receipts_v1: bool,
+) -> bool {
     use modsec::{Engine, Header, Request};
+    if retained_v1 {
+        println!("MODE\tretained-v1");
+    }
     let stdin = io::stdin();
     let mut rules = None;
     let mut stages: Vec<StageFrame> = Vec::new();
     let mut framing_failed = false;
+    let mut measured_load = false;
+    let mut measured_transactions: Vec<(usize, String)> = Vec::new();
     let mut rules_seen = profile.is_some();
     if let Some(root) = profile.as_ref() {
         eprintln!("file_profile\t{}", root.display());
@@ -274,9 +288,21 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
             rules_seen = true;
             rules = match decode(fields[1]) {
                 Ok(bytes) => match std::str::from_utf8(&bytes) {
+                    Ok(_source)
+                        if load_receipts_v1
+                            && bytes.as_slice()
+                                != include_bytes!(
+                                    "../../crs_offline/fixtures/retained-fruit/fruit.conf"
+                                ) =>
+                    {
+                        println!("LOAD\terror\tmeasured_source_mismatch");
+                        framing_failed = true;
+                        None
+                    }
                     Ok(source) => match Engine.load(source) {
                         Ok(set) => {
                             println!("LOAD\tok\t1");
+                            measured_load = load_receipts_v1;
                             Some(set)
                         }
                         Err(error) => {
@@ -402,6 +428,10 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
     if framing_failed {
         return false;
     }
+    if load_receipts_v1 && stages.len() != 2 {
+        println!("FRAME\terror\tmeasured_pair_requires_two_transactions");
+        return false;
+    }
     for stage in &stages {
         if (stage.response_body.is_some() || !stage.response_headers.is_empty())
             && stage.response_status.is_none()
@@ -414,7 +444,7 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
         return false;
     }
     let mut stage_failed = false;
-    for stage in stages {
+    for (stage_ordinal, stage) in stages.into_iter().enumerate() {
         let StageFrame {
             id,
             method,
@@ -456,6 +486,27 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
             request = request.with_response_body(body);
         }
         let mut tx = set.transaction(request);
+        if load_receipts_v1 {
+            let expected_uri: &[u8] = match stage_ordinal {
+                0 => b"/fruit",
+                1 => b"/vegetable",
+                _ => b"",
+            };
+            if !measured_load
+                || method != b"GET"
+                || uri != expected_uri
+                || !version.is_empty() && version != b"HTTP/1.1"
+                || !raw_headers.is_empty()
+                || body.is_some()
+                || response_status.is_some()
+                || !raw_response_headers.is_empty()
+                || response_body.is_some()
+            {
+                println!("FRAME\terror\tmeasured_pair_mismatch");
+                return false;
+            }
+            measured_transactions.push((stage_ordinal, tx.observer_transaction_id().to_string()));
+        }
         let uri_hex = uri.iter().map(|b| format!("{b:02x}")).collect::<String>();
         println!(
             "TX\t{id}\trust.observer_transaction_id\t{}\t{uri_hex}",
@@ -614,6 +665,55 @@ fn run_stage_stream(profile: Option<std::path::PathBuf>, evidence: bool) -> bool
                 context.transaction_id, m.rule_id, context.phase
             );
         }
+        if retained_v1 {
+            // Versioned opt-in: `-` is absent; empty hex is present-empty.
+            // Values come from the indexed public byte getters, never Debug/display.
+            let hex = |bytes: &[u8]| bytes.iter().map(|b| format!("{b:02x}")).collect::<String>();
+            for (position, message) in tx.messages().iter().enumerate() {
+                let context = &tx.message_contexts()[position];
+                let optional =
+                    |value: Option<&[u8]>| value.map(hex).unwrap_or_else(|| "-".to_owned());
+                let tags = tx
+                    .message_tag_bytes(position)
+                    .map(|items| {
+                        let encoded = items
+                            .iter()
+                            .map(|tag| hex(tag))
+                            .collect::<Vec<_>>()
+                            .join(",");
+                        if items.is_empty() {
+                            "~".to_owned()
+                        } else {
+                            encoded
+                        }
+                    })
+                    .unwrap_or_else(|| "-".to_owned());
+                println!(
+                    "RETAINV1\t{id}\t{position}\t{}\t{}\t{}\t{}\t{}\t{}",
+                    context.transaction_id,
+                    message.rule_id,
+                    context.phase,
+                    optional(tx.message_text_bytes(position)),
+                    optional(tx.message_logdata_bytes(position)),
+                    tags
+                );
+            }
+        }
+    }
+    if load_receipts_v1 && !stage_failed && measured_transactions.len() == 2 {
+        // These identifiers describe the embedded fixture bytes consumed by Engine.load,
+        // not filesystem path provenance. The digest is the checked-in fixture SHA-256.
+        eprintln!(
+            "RUST_RECEIPTS_V1\t{{\"format\":\"modsec-rust-load-receipts-v1\",\"source_identity\":{{\"path\":\"fruit.conf\",\"sha256\":\"d39bc2389435ee5067e863266cdd395b2662c5cad4759dd27ac7619fa84373c8\",\"ordinal\":0}},\"load_inputs\":[{{\"ordinal\":0,\"input_hex\":\"{}\"}}],\"load_instances\":[{{\"ordinal\":0,\"result\":\"success\",\"instance_id\":\"0\"}}],\"transactions\":[{{\"stage_ordinal\":{},\"load_instance_id\":\"0\",\"transaction_id\":\"{}\"}},{{\"stage_ordinal\":{},\"load_instance_id\":\"0\",\"transaction_id\":\"{}\"}}]}}",
+            include_bytes!("../../crs_offline/fixtures/retained-fruit/fruit.conf")
+                .iter()
+                .map(|b| format!("{b:02x}"))
+                .collect::<String>(),
+            measured_transactions[0].0,
+            measured_transactions[0].1,
+            measured_transactions[1].0,
+            measured_transactions[1].1
+        );
     }
     !stage_failed
 }

@@ -125,3 +125,6 @@ operator `param`。原生 KAT 使用无害合成水果字符串证明：字面�
 （不可用，不等于 `false`）。已有转换 KAT 另行确保空输出字节与缺失输出不同。此前把
 无效预期当作适配器错误的配对统计应视为失效。本测试不使测得的适配器字节失效，也不
 证明引擎兼容性；未运行 producer、语料或真实引擎。此验证工具 KAT 不计入测试套件或验收。
+# 固定 retained-fruit 实测收据
+
+新增显式模式 `--stage --retain-v1 --load-receipts-v1` 仅接受固定 retained-fruit 的 `RULES` 字节及其两个 GET 事务（`/fruit`、`/vegetable`）。在实际 `Engine.load` 调用处将输入字节与嵌入夹具逐字节核对；仅在该调用成功后记录加载成功。每个事务收据使用实际事务公开 observer ID，并关联同一成功加载实例。stderr 输出 `RUST_RECEIPTS_V1` JSON 行；stdout 及默认流/schema 不变。来源身份描述被消费的固定夹具字节及 SHA-256，不声称运行时文件读取，也不建立 inventory/profile/startup 来源证明。此窄范围本地 KAT 不构成套件成绩。
