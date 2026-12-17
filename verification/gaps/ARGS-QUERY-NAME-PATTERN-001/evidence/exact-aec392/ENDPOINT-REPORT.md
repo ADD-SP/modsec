@@ -33,3 +33,8 @@ Restore the source archive under /tmp so /tmp/t2122-evidence exists. Use a repos
 The script compiles clients from source and uses shared physical fixtures without regeneration. endpoint-verify.py uses preserved historical records to assert exact BEFORE replay and native stability as well as physical identity. endpoint-input-start.json records this measured run's physical identities; the reproduction script refreshes that snapshot before new execution on another filesystem (never compare historical inodes across filesystems). Build/execute paths and commands are retained in the script and comparison argv records. All endpoint assertions and comparisons refer to exact printed SHA values, not moving main or PR base metadata.
 
 Prior manifest files refer to historical measurements and are not current endpoint integrity receipts. CURRENT-MANIFEST.sha256 covers all files in this new archive other than itself. Both endpoint Rust and native clients were freshly source-built; no archived executable was used. Build steps succeeded independently; no regression-test, Clippy or formatting results are claimed.
+
+
+## Integrity-manifest correction
+
+The prior `CURRENT-MANIFEST.sha256` incorrectly referenced a larger staging/archive tree, including paths absent from this committed evidence directory. It did not verify this checkout. It has been replaced with a manifest of files actually present beneath this directory at this commit; verify from this directory using `sha256sum -c CURRENT-MANIFEST.sha256`. This establishes integrity only for listed committed files and does not claim the absent staging files are retained.
