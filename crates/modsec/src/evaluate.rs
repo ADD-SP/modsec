@@ -461,7 +461,7 @@ pub(super) fn request_headers(
                         && (!*negated || matches!(operator, MethodOperator::String(_)))
                         && !matches!(operator, MethodOperator::Regex { negated: true, .. })
                         && selectors.iter().all(|selector| selector.split_once(':')
-                            .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                            .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
             // Ordinary keyed query rules execute capture-dependent TX writes
             // once per successful physical argument, in native candidate order.
@@ -474,7 +474,7 @@ pub(super) fn request_headers(
                     if selectors.len() == 1
                         && (!*negated || matches!(operator, MethodOperator::String(_)))
                         && selectors.iter().all(|selector| selector.split_once(':')
-                            .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                            .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
             ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
             let query_candidate_effects = query_chain_effects || ordinary_query_effects;
@@ -1217,7 +1217,7 @@ pub(super) fn request_headers(
                                                                 || selector
                                                                     .split_once(':')
                                                                     .is_some_and(|(family, key)| {
-                                                                        family.eq_ignore_ascii_case("ARGS_GET")
+                                                                        (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                                                             && !key.is_empty()
                                                                     })
                                                         })))

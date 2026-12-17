@@ -876,3 +876,35 @@ fn whole_tx_readback_projects_all_assigned_labels_as_normalized_keyed_bytes() {
     let fresh = rules.transaction(Request::new("GET"));
     assert_eq!(fresh.readback(b"TX").unwrap(), Some(vec![]));
 }
+
+#[test]
+fn named_form_candidate_capture_drives_ordered_tx_effects_once_per_match() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule ARGS_POST:fruit \"@rx ^(.*)$\" \"id:224501,phase:2,pass,log,capture,setvar:TX.last=%{TX.1},setvar:TX.count=+1\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=GUAVA&fruit=APRICOT"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.tx_get("TX.count").unwrap(), Some(b"2".as_slice()));
+    assert!(matches!(
+        tx.tx_get("TX.last").unwrap(),
+        Some(b"GUAVA" | b"APRICOT")
+    ));
+    assert_eq!(tx.messages().len(), 1);
+
+    let mut absent = rules.transaction(Request::new("POST"));
+    absent.process_request_headers().unwrap();
+    absent.process_request_body().unwrap();
+    assert_eq!(absent.tx_get("TX.count").unwrap(), None);
+    assert!(absent.messages().is_empty());
+}
