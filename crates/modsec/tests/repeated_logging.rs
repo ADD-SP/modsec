@@ -63,7 +63,7 @@ fn retained_message_exposes_independent_server_and_audit_policy() {
     let (message, visibility) = tx.message_visibility().next().unwrap();
     assert_eq!(message.rule_id, 991652);
     assert!(visibility.server_log);
-    assert!(!visibility.audit_retained);
+    assert!(!visibility.audit_logging_enabled);
     assert_eq!(tx.messages().len(), 1);
 }
 

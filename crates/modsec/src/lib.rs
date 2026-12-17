@@ -4630,15 +4630,15 @@ pub struct RuleMessage {
     pub audit_logging: Option<bool>,
 }
 
-/// Native-compatible destinations associated with an emitted rule message.
-/// This describes visibility policy, not bytes written to a host sink.
+/// Channel flags and rule-level audit policy associated with a retained message.
+/// This does not predict native save-message ordering or emitted bytes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RuleMessageVisibility {
     /// The rule's ordinary server-log channel is enabled (`log`, not `nolog`).
     pub server_log: bool,
-    /// The rule is eligible for retention in the audit H section.
-    /// `noauditlog` suppresses retention independently of server logging.
-    pub audit_retained: bool,
+    /// Whether the rule's audit annotation allows audit logging. This is not
+    /// a promise about retention in native save-message ordering.
+    pub audit_logging_enabled: bool,
 }
 
 /// Effective action attribution for a retained rule message.
@@ -5112,7 +5112,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self.messages
     }
 
-    /// Return the typed native-compatible channel policy for each retained
+    /// Return the typed server-log and audit-annotation view for each retained
     /// message, in exactly the same order as [`Self::messages`]. This is a
     /// host-semantics projection only; the engine does not emit log bytes.
     /// `messages()` remains the broader server-message inspection API. Records
@@ -5128,7 +5128,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// tx.process_request_headers().unwrap();
     /// let (_, channels) = tx.message_visibility().next().unwrap();
     /// assert!(channels.server_log);
-    /// assert!(!channels.audit_retained);
+    /// assert!(!channels.audit_logging_enabled);
     /// ```
     pub fn message_visibility(
         &self,
@@ -5138,7 +5138,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 message,
                 RuleMessageVisibility {
                     server_log: true,
-                    audit_retained: message.audit_logging != Some(false),
+                    audit_logging_enabled: message.audit_logging != Some(false),
                 },
             )
         })
