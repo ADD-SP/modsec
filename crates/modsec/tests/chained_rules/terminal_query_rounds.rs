@@ -54,6 +54,12 @@ fn observe(source: &str, observe: bool) -> String {
             assert_eq!(tx.message_contexts()[occurrence].phase, 1);
             output.push_str(&row("delivery", &message));
         }
+        let echo = tx.retained_messages().last().unwrap();
+        assert_eq!(echo.rule_id, 255620);
+        assert_eq!(
+            tx.tx_get("rounds").unwrap().unwrap_or_default(),
+            echo.logdata.as_deref().unwrap_or_default().as_bytes()
+        );
         previous_id = tx
             .message_contexts()
             .first()
