@@ -91,7 +91,7 @@ def convert_native(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
     lines = _framed(raw)
     # The fixed public-API retained-message producer has its own strict wire
     # shape, but shares this public conversion entry point and downstream rows.
-    if lines and lines[0].startswith("VERSION\tModSecurity v3.0.17"):
+    if lines and (lines[0].startswith("VERSION\tModSecurity v3.0.17") or lines[0].startswith("LOAD_INPUT\t")):
         return convert_native_retained_fixture(raw, source)
     if not lines or lines[0] != "log_callback\tregistered" or len(lines) < 2:
         raise ValueError("missing native callback registration framing")
@@ -180,21 +180,29 @@ def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[di
     does not treat stderr or synthesized values as native observations.
     """
     lines = _framed(raw)
-    if len(lines) < 2 or not lines[0].startswith("VERSION\tModSecurity v3.0.17"):
+    if len(lines) < 4 or not lines[0].startswith("LOAD_INPUT\t0\t") or not lines[1].startswith("VERSION\tModSecurity v3.0.17"):
         raise ValueError("missing native version receipt")
-    load = lines[1].split("\t")
+    input_fields = lines[0].split("\t")
+    if len(input_fields) != 3 or not input_fields[2] or len(input_fields[2]) % 2 or any(c not in "0123456789abcdef" for c in input_fields[2]):
+        raise ValueError("invalid native load input")
+    load = lines[2].split("\t")
     if len(load) != 3 or load[0] != "LOAD" or int(load[1]) < 0:
         raise ValueError("invalid native load receipt")
+    if bytes.fromhex(input_fields[2]).decode("utf-8") == "" or len(lines[3].split("\t")) != 3 or lines[3].split("\t")[0] != "LOAD_INSTANCE":
+        raise ValueError("missing native load instance")
+    instance = lines[3].split("\t")
+    if instance[1] != "0" or instance[2] != "return=" + load[1]:
+        raise ValueError("native load instance disagrees with load result")
     stages: dict[int, dict[str, Any]] = {}
     transactions: dict[int, str] = {}
     returns: dict[int, dict[str, int]] = {}
-    for line in lines[2:]:
+    for line in lines[4:]:
         f = line.split("\t")
         try:
-            if f[0] == "TX" and len(f) == 6:
-                n = int(f[1]); txid = f[2]
-                if n != len(transactions) or n in transactions or not txid or len(txid) % 2 or any(c not in "0123456789abcdef" for c in txid): raise ValueError()
-                for value in f[3:]:
+            if f[0] == "TX" and len(f) == 7:
+                n = int(f[1]); txid = f[3]
+                if n != len(transactions) or n in transactions or f[2] != "0" or not txid or len(txid) % 2 or any(c not in "0123456789abcdef" for c in txid): raise ValueError()
+                for value in (f[4], f[5], f[6]):
                     if len(value) % 2 or any(c not in "0123456789abcdef" for c in value): raise ValueError()
                 transactions[n] = txid
                 stages[n] = {"messages": [], "snapshots": {}, "logging": False}
