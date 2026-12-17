@@ -427,7 +427,6 @@ pub(super) fn request_headers(
             // Snapshot capture ranges together with their owned transformed subject.
             let query_chain_effects = is_chain
                 && chain_member
-                && !multi_match
                 && matches!(condition,
                     RuleCondition::RequestVariables { selectors, operator, negated, .. }
                     if selectors.len() == 1
