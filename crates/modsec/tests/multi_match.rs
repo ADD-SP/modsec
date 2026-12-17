@@ -254,6 +254,39 @@ fn ordinary_query_multi_match_preserves_success_multiplicity_and_controls() {
 }
 
 #[test]
+fn named_query_pattern_selection_combines_with_multi_match_effects() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule ARGS_GET:/^fruit_/ \"@rx ^pear$\" \"id:16,phase:1,pass,log,msg:hit,logdata:%{TX.n},multiMatch,setvar:TX.n=+1\"\n",
+        )
+        .unwrap();
+
+    let mut matched = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?fruit_red=pear&fruit_green=pear&other=pear",
+    ));
+    assert_eq!(matched.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(matched.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(matched.messages().len(), 2);
+    assert_eq!(
+        matched
+            .messages()
+            .iter()
+            .map(|message| message.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("1"), Some("2")]
+    );
+
+    let mut miss = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/fruit?fruit_red=apple&fruit_green=plum&other=pear",
+    ));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(miss.tx_get("TX.n").unwrap(), None);
+    assert!(miss.messages().is_empty());
+}
+
+#[test]
 fn mixed_selector_multi_match_does_not_replay_query_capture_overwrites() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
