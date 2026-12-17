@@ -1,0 +1,9 @@
+X-Herb:dill	X-Leaf:mint	x-herb:sage
+X-Leaf:mint	X-Herb:dill	x-herb:sage
+x-herb:sage	X-Leaf:mint	X-Herb:dill
+X-Herb:dill	X-Leaf:mint	X-Herb:sage	X-Leaf:thyme
+X-Herb:	X-Leaf:stone
+X-Other:stone
+
+Orchard:dill	Basket:mint
+Basket:mint	Orchard:dill
