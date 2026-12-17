@@ -3056,7 +3056,7 @@ pub(super) fn request_headers(
                                 binding
                                     .set(name.to_ascii_lowercase(), value)
                                     .map_err(StateError::from)?;
-                        }
+                            }
                             continue;
                         }
                         if !tx_regex_matches.is_empty() {
