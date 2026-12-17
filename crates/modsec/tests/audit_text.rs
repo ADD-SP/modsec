@@ -29,9 +29,9 @@ fn native_shaped_serial_binds_effective_identity_and_reuses_it() {
         .serialize_audit_serial(serial_context())
         .unwrap()
         .unwrap();
-    assert!(a.starts_with(b"--fruitbnd--A--\n17/Dec/2026:12:00:00 +0545 apple "));
+    assert!(a.starts_with(b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] apple "));
     assert!(a.windows(2).any(|bytes| bytes == b"\n\n"));
-    assert!(a.ends_with(b"--fruitbnd--Z--\n\n"));
+    assert!(a.ends_with(b"---fruitbnd---Z--\n\n"));
     assert_eq!(
         first
             .serialize_audit_serial(serial_context())
@@ -76,7 +76,7 @@ fn absent_identity_requires_opt_in_generated_correlation_and_validation_is_typed
         .serialize_audit_serial(serial_context())
         .unwrap()
         .unwrap();
-    assert!(record.starts_with(b"--fruitbnd--A--\n17/Dec/2026:12:00:00 +0545 "));
+    assert!(record.starts_with(b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] "));
     let invalid = AuditSerialContext {
         utc_offset_minutes: 901,
         ..serial_context()
