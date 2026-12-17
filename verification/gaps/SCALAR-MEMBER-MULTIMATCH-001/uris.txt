@@ -1,0 +1,7 @@
+/DAMSON?gate=open
+/DAMSON?gate=closed
+/damson?gate=open
+/Damson?gate=open
+/plum?gate=open
+/DAMSON?gate=open
+/ORCHARD/damson?gate=open

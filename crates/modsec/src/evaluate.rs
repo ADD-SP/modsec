@@ -619,6 +619,7 @@ pub(super) fn request_headers(
         loop {
             let mut starter_commit = None;
             let mut interior_commit = None;
+            let mut uri_member_commit = false;
             let mut saved_chain_matches = None;
             for (
                 member_position,
@@ -659,6 +660,16 @@ pub(super) fn request_headers(
                             && selectors[0].split_once(':').is_some_and(|(family, key)|
                                 family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                                     && !key.starts_with('/') && !key.ends_with('/')));
+                // Scalar URI members, including the terminal member, publish
+                // successful changed rounds before any remaining chain gate.
+                let interior_uri_rounds = is_chain
+                    && member_position > 0
+                    && multi_match
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                        if selectors.len() == 1
+                            && matches!(operator, MethodOperator::String(_) | MethodOperator::Regex { negated: false, .. })
+                            && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
                 let prior_match_count = matched_values.len();
                 let prior_round_count = query_round_captures.len();
                 // A collection selector can yield several independently successful
@@ -1942,7 +1953,8 @@ pub(super) fn request_headers(
                                             }
                                             let retain_round = !multi_match
                                                 || !(((early_uri_rounds && member_position == 0)
-                                                    || standalone_uri_rounds)
+                                                    || standalone_uri_rounds
+                                                    || interior_uri_rounds)
                                                     && selector
                                                         .eq_ignore_ascii_case("REQUEST_URI"))
                                                     && !selector.eq_ignore_ascii_case("ARGS_GET")
@@ -2909,7 +2921,8 @@ pub(super) fn request_headers(
                     starter_commit = Some(starter);
                     break;
                 }
-                if interior_query_rounds {
+                if interior_query_rounds || interior_uri_rounds {
+                    uri_member_commit = interior_uri_rounds;
                     // Reuse round action dispatch without replaying earlier members.
                     // These native records belong to the starter but contain no
                     // completed-chain message/data. The final parent still commits
@@ -2920,7 +2933,7 @@ pub(super) fn request_headers(
                     member.multi_match = true;
                     member.chain = false;
                     member.log = true;
-                    member.delivery_log = false;
+                    member.delivery_log = interior_uri_rounds && rule.delivery_log;
                     member.message = None;
                     member.action_update_message = None;
                     member.logdata = None;
@@ -3401,7 +3414,8 @@ pub(super) fn request_headers(
                 })));
             let execute_count_rounds = (execute_count_rounds
                 || (early_uri_rounds && starter_commit.is_some())
-                || standalone_uri_rounds)
+                || standalone_uri_rounds
+                || uri_member_commit)
                 && !is_chain;
             let count_rounds: Vec<_> = if execute_count_rounds {
                 matched_values.iter().cloned().map(Some).collect()
@@ -3687,6 +3701,7 @@ pub(super) fn request_headers(
                 if execute_count_rounds
                     && (early_uri_rounds && starter_commit.is_some()
                         || standalone_uri_rounds
+                        || uri_member_commit
                         || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
                         if selectors.iter().all(|selector| {
                             selector.eq_ignore_ascii_case("REQUEST_METHOD")
