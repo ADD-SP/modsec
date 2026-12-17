@@ -25,3 +25,19 @@ Previously, composed loading accumulated supported transformations only as the p
 ## Safety scope
 
 No project-authored `unsafe` code or FFI was added or modified by this change; §6.4 object evidence is not applicable.
+
+## T-2028 follow-up measurement (PR #1000)
+
+This separate paired measurement must not be confused with the historical #989 measurement above. The historical evidence used `3ef2a0e814bbc7619d233ab61e79304bdee655d3` / `30d63fa2eccfb95a8e576fe80efe22a5e3b7c84d`, and found 8/18 discrepancies before and 18/18 matches after. T-2028 measured its own task base `401a399a6069bf2bb5ab6fd2c2c13371e1845f3c` against the first #1000 implementation `46364a2ff1deec27a8ad97b3de9facaec89c0e73` (not the later integrated `f5f5d5c95486e94f5cf01b630a28adda5ee3c1a1`). The new paired fixtures use PaPaYa/GuAvA and new identifiers, independently of the historical record.
+
+The public #989 discussion was read through `next_offset=null`; the full item body for comment 7790278362 was used as source evidence and is retained in `T2028-paired-public-client-evidence.tar.gz`. Both source-built consumers are derived from its public client examples. They load the same physical files and identical inputs against the unmodified installed public v3.0.17, before and after. The archive records versions, exact commands, source and fixture hashes, raw ordered output/error, normalizations and limitations. It reports 5/14 configurations matching before and 14/14 after; nine before mismatches are distinct-phase defaults in one unit. Same-phase duplicate controls continue to reject. The comparison includes ordered transaction/phase observations, reversed/interleaved/five-phase defaults, isolation, local resets, fresh transactions and repeated loads. These are finite fruit-label pass/log examples only, not random or suite results.
+
+Reproduction materials and all raw results: [`T2028-paired-public-client-evidence.tar.gz`](T2028-paired-public-client-evidence.tar.gz), SHA-256 `a4fb04dfb787605698d9cfa3d5e832d24494f0a25652b9d97127dfee1414dad7`. Its report distinguishes the checked-out `46364a2f` after measurement from integrated `f5f5d5c9`; the latter was not measured by this paired run. This evidence is participating author-support measurement, not independent review or acceptance.
+
+### 中文：T-2028 后续测量（PR #1000）
+
+此配对测量与上方历史 #989 测量相互独立，不应混为一谈。历史数据使用 `3ef2a0e814bbc7619d233ab61e79304bdee655d3` / `30d63fa2eccfb95a8e576fe80efe22a5e3b7c84d`，修复前 18 项中 8 项不一致，修复后 18 项匹配。T-2028 单独测量任务基线 `401a399a6069bf2bb5ab6fd2c2c13371e1845f3c` 与 #1000 首个实现 `46364a2ff1deec27a8ad97b3de9facaec89c0e73`；并未测量后续集成版本 `f5f5d5c95486e94f5cf01b630a28adda5ee3c1a1`。本次使用 PaPaYa/GuAvA 和新规则编号，与历史夹具独立。
+
+已读取 #989 公开讨论至 `next_offset=null`，并以评论 7790278362 的完整正文作为来源证据，保存在 `T2028-paired-public-client-evidence.tar.gz`。两端客户端均从公开示例源码编译；使用完全相同的物理规则文件和输入，对照未经修改的已安装 v3.0.17。归档包含版本、命令、源码/夹具哈希、原始有序输出与错误、规范化规则及局限。结果为修复前 14 项中 5 项匹配、修复后 14 项匹配；修复前九项差异均为一个单元内不同阶段默认动作。相同阶段重复声明仍拒绝。覆盖顺序观测、逆序/交错/五阶段、隔离、局部重置、新事务及重复加载。仅为有限合成水果标签 pass/log 示例，不代表随机验证或测试套件结果。
+
+完整复现材料与原始结果见 [`T2028-paired-public-client-evidence.tar.gz`](T2028-paired-public-client-evidence.tar.gz)，SHA-256 `a4fb04dfb787605698d9cfa3d5e832d24494f0a25652b9d97127dfee1414dad7`。报告明确区分测量时检出 `46364a2f` 与集成版本 `f5f5d5c9`；本次未测量后者。此为实现团队支持测量，非独立审查或验收。
