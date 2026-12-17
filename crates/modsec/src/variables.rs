@@ -1016,6 +1016,21 @@ mod tests {
     use crate::ArgumentView;
 
     #[test]
+    fn header_index_projection_handles_empty_and_repeated_names() {
+        assert_eq!(collection_indices(&[]), Some(Vec::new()));
+        assert_eq!(collection_indices(&[b"".as_slice()]), Some(vec![0]));
+
+        let names = [b"Fruit".as_slice(), b"pear", b"fruit", b"Pear"];
+        let indices = collection_indices(&names).expect("valid borrowed name slices");
+        assert_eq!(indices.len(), names.len());
+        let mut sorted = indices.clone();
+        sorted.sort_unstable();
+        assert_eq!(sorted, [0, 1, 2, 3]);
+        assert!(indices.iter().any(|index| *index == 0));
+        assert!(indices.iter().any(|index| *index == 2));
+    }
+
+    #[test]
     fn headers_preserve_multiplicity_case_and_non_utf8_borrow() {
         let headers = [
             Header {
