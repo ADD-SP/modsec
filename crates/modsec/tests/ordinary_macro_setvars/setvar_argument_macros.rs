@@ -363,7 +363,7 @@ fn combined_size_rhs_is_observed_across_ordered_request_phases() {
 fn combined_size_matched_macro_text_reaches_phase_two_consumers() {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/ARGS-COMBINED-SIZE-MATCHED-001.conf"
+            "../../../../verification/gaps/ARGS-COMBINED-SIZE-MATCHED-001.conf"
         ))
         .unwrap();
     for (uri, body) in [

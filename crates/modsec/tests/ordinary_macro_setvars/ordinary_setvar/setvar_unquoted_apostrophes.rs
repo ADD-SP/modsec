@@ -62,8 +62,8 @@ fn preserves_apostrophes_in_sec_rule_setvar_and_rejects_true_empty_values() {
 #[test]
 fn replays_identical_native_pair_and_minimum_configurations() {
     let fixtures = [
-        include_str!("../../../../verification/gaps/T1603-setvar-literal/tx-action-pair.conf"),
-        include_str!("../../../../verification/gaps/T1603-setvar-literal/tx-rule-pair.conf"),
+        include_str!("../../../../../verification/gaps/T1603-setvar-literal/tx-action-pair.conf"),
+        include_str!("../../../../../verification/gaps/T1603-setvar-literal/tx-rule-pair.conf"),
     ];
     for (index, source) in fixtures.into_iter().enumerate() {
         let rules = Engine.load(source).unwrap();
@@ -96,14 +96,14 @@ fn replays_identical_native_pair_and_minimum_configurations() {
     }
 
     let minimum = include_str!(
-        "../../../../verification/gaps/T1603-setvar-literal/tx-action-minimum_pair.conf"
+        "../../../../../verification/gaps/T1603-setvar-literal/tx-action-minimum_pair.conf"
     );
     let rules = Engine.load(minimum).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/hit"));
     tx.process_request_headers().unwrap();
     assert_eq!(tx.tx_get("label").unwrap(), Some(b"''".as_slice()));
     let empty = include_str!(
-        "../../../../verification/gaps/T1603-setvar-literal/tx-action-minimum_empty.conf"
+        "../../../../../verification/gaps/T1603-setvar-literal/tx-action-minimum_empty.conf"
     );
     assert_eq!(
         Engine.load(empty).unwrap_err().kind(),
@@ -115,8 +115,9 @@ fn replays_identical_native_pair_and_minimum_configurations() {
 fn replays_original_global_trigger_on_identical_native_configuration() {
     use modsec::collections::GlobalCollection;
 
-    let source =
-        include_str!("../../../../verification/gaps/T1603-setvar-literal/global-action-pair.conf");
+    let source = include_str!(
+        "../../../../../verification/gaps/T1603-setvar-literal/global-action-pair.conf"
+    );
     let global_state = GlobalCollection::new();
     let rules = Engine
         .load(source)

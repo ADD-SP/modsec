@@ -1,6 +1,6 @@
 use modsec::{Engine, Header, Outcome, Request, RuleSet};
 
-const RULES: &str = include_str!("../../../verification/gaps/t1318/inbound-error-common.conf");
+const RULES: &str = include_str!("../../../../verification/gaps/t1318/inbound-error-common.conf");
 
 fn transaction<'s, 'r>(
     engine: &'s RuleSet,
@@ -20,25 +20,25 @@ fn inbound_data_error_distinguishes_absent_empty_from_measured_literal_zero_and_
     let cases = [
         (
             b"application/json".as_slice(),
-            include_bytes!("../../../verification/gaps/t1318/below.json").as_slice(),
+            include_bytes!("../../../../verification/gaps/t1318/below.json").as_slice(),
             false,
             "fig",
         ),
         (
             b"application/json",
-            include_bytes!("../../../verification/gaps/t1318/equal.json"),
+            include_bytes!("../../../../verification/gaps/t1318/equal.json"),
             false,
             "pear",
         ),
         (
             b"application/json",
-            include_bytes!("../../../verification/gaps/t1318/inbound-error-over.json"),
+            include_bytes!("../../../../verification/gaps/t1318/inbound-error-over.json"),
             true,
             "",
         ),
         (
             b"text/plain",
-            include_bytes!("../../../verification/gaps/t1318/inbound-error-over.json"),
+            include_bytes!("../../../../verification/gaps/t1318/inbound-error-over.json"),
             false,
             "",
         ),
@@ -95,7 +95,7 @@ fn fresh_transaction_resets_macro_and_explicit_rule_intervention_is_separate() {
     let mut oversized = transaction(
         &engine,
         &oversized_headers,
-        include_bytes!("../../../verification/gaps/t1318/inbound-error-over.json"),
+        include_bytes!("../../../../verification/gaps/t1318/inbound-error-over.json"),
     );
     oversized.process_request_headers().unwrap();
     assert_eq!(oversized.process_request_body().unwrap(), Outcome::Continue);
@@ -106,7 +106,7 @@ fn fresh_transaction_resets_macro_and_explicit_rule_intervention_is_separate() {
     let mut fresh = transaction(
         &engine,
         &fresh_headers,
-        include_bytes!("../../../verification/gaps/t1318/equal.json"),
+        include_bytes!("../../../../verification/gaps/t1318/equal.json"),
     );
     fresh.process_request_headers().unwrap();
     assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
@@ -134,7 +134,7 @@ fn fresh_transaction_resets_macro_and_explicit_rule_intervention_is_separate() {
     let mut blocked = transaction(
         &blocking,
         &blocked_headers,
-        include_bytes!("../../../verification/gaps/t1318/inbound-error-over.json"),
+        include_bytes!("../../../../verification/gaps/t1318/inbound-error-over.json"),
     );
     blocked.process_request_headers().unwrap();
     assert_eq!(
