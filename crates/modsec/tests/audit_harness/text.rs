@@ -947,3 +947,58 @@ fn delivery_without_destination_or_finalized_record_never_calls_sink() {
     assert_eq!(tx.deliver_audit_text(ctx, &mut sink), Ok(None));
     assert_eq!(sink.0, 0);
 }
+#[test]
+fn json_audit_is_a_z_only_transaction_bound_and_escaped() {
+    use modsec::{AuditLogFormat, AuditTextContext, Engine, Request};
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts AZ\n")
+        .unwrap();
+    assert_eq!(rules.audit_log_format(), AuditLogFormat::Json);
+    let request = Request::new("GET")
+        .with_remote_addr(b"192.0.2.1")
+        .with_remote_port(b"1234")
+        .with_server_addr(b"192.0.2.2")
+        .with_server_port(b"80");
+    let mut tx = rules.transaction(request);
+    assert_eq!(
+        tx.serialize_audit_json(AuditTextContext {
+            transaction_id: "x",
+            boundary: "unused",
+            timestamp: "20261217-120000"
+        })
+        .unwrap(),
+        None
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let bytes = tx
+        .serialize_audit_json(AuditTextContext {
+            transaction_id: "id\"fruit",
+            boundary: "unused",
+            timestamp: "20261217-120000",
+        })
+        .unwrap()
+        .unwrap();
+    assert_eq!(bytes, b"{\"timestamp\":\"20261217-120000\",\"transaction_id\":\"id\\\"fruit\",\"remote_addr\":\"192.0.2.1\",\"remote_port\":\"1234\",\"server_addr\":\"192.0.2.2\",\"server_port\":\"80\"}\n");
+    let unsupported = Engine
+        .load("SecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts ABZ\n")
+        .unwrap();
+    let mut tx = unsupported.transaction(
+        Request::new("GET")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.serialize_audit_json(AuditTextContext {
+            transaction_id: "x",
+            boundary: "unused",
+            timestamp: "20261217-120000"
+        })
+        .unwrap_err(),
+        modsec::AuditTextError::UnsupportedSection(modsec::AuditLogPart::B)
+    );
+}

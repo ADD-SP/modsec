@@ -1241,10 +1241,10 @@ pub enum AuditLogType {
 }
 
 /// Audit record representation selected by `SecAuditLogFormat`.
-/// Only Native is currently implemented; other recognized formats fail loading.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditLogFormat {
     Native,
+    Json,
 }
 
 /// Immutable configured audit destination metadata. Paths are never opened by the engine.
@@ -1707,7 +1707,7 @@ pub struct AuditSerialContext<'a> {
     pub time_provenance: AuditTimeProvenance,
 }
 
-/// Failure to serialize the intentionally narrow A/Z-only audit format.
+/// Failure to serialize a deliberately bounded in-memory audit format.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AuditTextError {
     InvalidContext,
@@ -1715,6 +1715,7 @@ pub enum AuditTextError {
     IncompleteConnectionFacts,
     MissingTransactionIdentity,
     MissingSectionFacts(AuditLogPart),
+    UnsupportedFormatSelection(AuditLogFormat),
 }
 impl fmt::Display for AuditTextError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -3816,10 +3817,11 @@ impl Engine {
                     name if name.eq_ignore_ascii_case("SecAuditLogFormat") => {
                         match directive.body.trim().to_ascii_lowercase().as_str() {
                             "native" => audit_log_format = AuditLogFormat::Native,
-                            "json" | "http" | "xml" => {
+                            "json" => audit_log_format = AuditLogFormat::Json,
+                            "http" | "xml" => {
                                 return Err(LoadError::unsupported(
                                     line,
-                                    "SecAuditLogFormat is recognized but only Native serialization is supported",
+                                    "SecAuditLogFormat HTTP/XML serialization is not supported",
                                 ));
                             }
                             _ => {
@@ -5807,6 +5809,115 @@ impl<'s, 'r> Transaction<'s, 'r> {
             response_headers_processed: self.response_headers_processed,
             logging_processed: self.logging_processed,
         })
+    }
+
+    /// Serialize a finalized ordinary transaction as a compact JSON object in memory.
+    /// This explicitly bounded API currently supports only selected A and Z parts;
+    /// any additional selected part returns `UnsupportedSection`. No destination
+    /// is opened and no sink is called. `transaction_id` and `timestamp` are
+    /// caller-provided correlation metadata; connection fields come from this
+    /// transaction. JSON strings use standard escaping, including arbitrary UTF-8.
+    ///
+    /// ```
+    /// use modsec::{AuditTextContext, Engine, Request};
+    /// let rules = Engine.load("SecAuditEngine On\nSecAuditLogParts AZ\n")?;
+    /// let request = Request::new("GET").with_remote_addr(b"192.0.2.1")
+    ///     .with_remote_port(b"1234").with_server_addr(b"192.0.2.2")
+    ///     .with_server_port(b"80");
+    /// let mut tx = rules.transaction(request);
+    /// tx.process_request_headers()?;
+    /// tx.process_logging()?;
+    /// let json = tx.serialize_audit_json(AuditTextContext {
+    ///     transaction_id: "fruit-1", boundary: "unused", timestamp: "20261217-120000",
+    /// })?.unwrap();
+    /// assert!(json.starts_with(b"{\"timestamp\":\"20261217-120000\""));
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn serialize_audit_json(
+        &self,
+        context: AuditTextContext<'_>,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        if self.request_headers_intervened
+            || self.processing_failed
+            || self.finalized_audit_record().is_none()
+        {
+            return Ok(None);
+        }
+        let Some(facts) = self.finalized_audit_record() else {
+            return Ok(None);
+        };
+        if let Some(part) = facts
+            .sections
+            .iter()
+            .map(|s| s.part)
+            .find(|p| !matches!(p, AuditLogPart::A | AuditLogPart::Z))
+        {
+            return Err(AuditTextError::UnsupportedSection(part));
+        }
+        let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
+            self.remote_addr(),
+            self.remote_port(),
+            self.server_addr(),
+            self.server_port(),
+        ) else {
+            return Err(AuditTextError::IncompleteConnectionFacts);
+        };
+        if context.transaction_id.is_empty()
+            || context.timestamp.len() != 15
+            || !context.timestamp.bytes().enumerate().all(|(i, b)| {
+                if i == 8 {
+                    b == b'-'
+                } else {
+                    b.is_ascii_digit()
+                }
+            })
+            || [remote_addr, remote_port, server_addr, server_port]
+                .iter()
+                .any(|v| std::str::from_utf8(v).is_err())
+        {
+            return Err(AuditTextError::InvalidContext);
+        }
+        fn quoted(out: &mut String, value: &str) {
+            out.push('"');
+            for c in value.chars() {
+                match c {
+                    '"' => out.push_str("\\\""),
+                    '\\' => out.push_str("\\\\"),
+                    '\n' => out.push_str("\\n"),
+                    '\r' => out.push_str("\\r"),
+                    '\t' => out.push_str("\\t"),
+                    c if c.is_control() => {
+                        use std::fmt::Write;
+                        let _ = write!(out, "\\u{:04x}", c as u32);
+                    }
+                    c => out.push(c),
+                }
+            }
+            out.push('"');
+        }
+        let values = [
+            std::str::from_utf8(remote_addr).map_err(|_| AuditTextError::InvalidContext)?,
+            std::str::from_utf8(remote_port).map_err(|_| AuditTextError::InvalidContext)?,
+            std::str::from_utf8(server_addr).map_err(|_| AuditTextError::InvalidContext)?,
+            std::str::from_utf8(server_port).map_err(|_| AuditTextError::InvalidContext)?,
+        ];
+        let mut out = String::from("{\"timestamp\":");
+        quoted(&mut out, context.timestamp);
+        out.push_str(",\"transaction_id\":");
+        quoted(&mut out, context.transaction_id);
+        for (key, value) in [
+            ("remote_addr", values[0]),
+            ("remote_port", values[1]),
+            ("server_addr", values[2]),
+            ("server_port", values[3]),
+        ] {
+            out.push(',');
+            quoted(&mut out, key);
+            out.push(':');
+            quoted(&mut out, value);
+        }
+        out.push_str("}\n");
+        Ok(Some(out.into_bytes()))
     }
 
     /// Return finalized per-occurrence message evidence without extending
