@@ -8,4 +8,4 @@ For example, with ordered headers `apple: pear` and `Content-Type: text/plain`, 
 apple: pear\nContent-Type: text/plain\n\n\nfig
 ```
 
-Its byte length is 42. The executable regression is `cargo test -p modsec --test full_request --locked`.
+Its byte length is 42. The executable regression is `cargo test -p modsec --test request_body_contracts full_request --locked`.

@@ -1,0 +1,17 @@
+#[path = "ordinary_macro_setvars/inbound_data_error_macro.rs"]
+mod inbound_data_error_macro;
+#[path = "ordinary_macro_setvars/ordinary_setvar.rs"]
+mod ordinary_setvar;
+#[allow(clippy::duplicate_mod)] // Keep the original suite and the T1205 nested registration selectable.
+#[path = "ordinary_macro_setvars/repeated_capture_effects.rs"]
+mod repeated_capture_effects;
+#[path = "ordinary_macro_setvars/setvar_argument_macros.rs"]
+mod setvar_argument_macros;
+#[path = "ordinary_macro_setvars/setvar_macros.rs"]
+mod setvar_macros;
+#[path = "ordinary_macro_setvars/setvar_unique_id.rs"]
+mod setvar_unique_id;
+#[path = "ordinary_macro_setvars/standalone_argument_candidate_setvar.rs"]
+mod standalone_argument_candidate_setvar;
+#[path = "ordinary_macro_setvars/t1205_keyed_args_get.rs"]
+mod t1205_keyed_args_get;

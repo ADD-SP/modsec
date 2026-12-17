@@ -1,0 +1,10 @@
+after b535c3a855090f3fe774de0619a44bc4251c9553
+source extraction: git archive exact endpoint from /workspace, disposable /tmp/t2317-pairs/after
+build: CARGO_TARGET_DIR=/tmp/t2317-pairs/target cargo build --locked -p modsec --example t2317_pair
+configuration: default dev, locked dependencies; no uncached-build claim
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity
+Linux x86_64

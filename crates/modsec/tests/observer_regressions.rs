@@ -14,3 +14,11 @@ mod phase_call_observer;
 mod phase_observer_context;
 #[path = "grouped_sources/rule_observer_context.rs"]
 mod rule_observer_context;
+
+// Host action callbacks and transaction lifecycle API contracts share this binary.
+#[path = "grouped_sources/host_lifecycle/action_api.rs"]
+mod action_api;
+#[path = "grouped_sources/host_lifecycle/late_action_request_view.rs"]
+mod late_action_request_view;
+#[path = "grouped_sources/host_lifecycle/transaction_api_contracts.rs"]
+mod transaction_api_contracts;

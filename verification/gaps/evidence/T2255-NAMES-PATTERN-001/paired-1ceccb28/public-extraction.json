@@ -1,0 +1,22 @@
+{
+  "shared.conf": {
+    "sha256": "099e2c341916ddfa10465c48cfcc1bd8bce3ba6cd8038fc0ea31a6ec06a6e1c5",
+    "bytes": 904,
+    "matches_public_fence": true
+  },
+  "inputs.uris": {
+    "sha256": "e23b9fee3453f61e0e3b13e832192ac5c18712fe6a8d58b4459c046085d3f1c8",
+    "bytes": 333,
+    "matches_public_fence": true
+  },
+  "client.rs": {
+    "sha256": "baaa62809ccccc0df0925ea423a328f007dd664b61694c009b1b3350f4080407",
+    "bytes": 1173,
+    "matches_public_fence": true
+  },
+  "native.cpp": {
+    "sha256": "31e98e1b066d60a5a70ea53462f882620192e8a2484a70982ea269475f3547a6",
+    "bytes": 1579,
+    "matches_public_fence": true
+  }
+}
