@@ -1508,7 +1508,9 @@ pub(super) fn request_headers(
                                     .transpose()?
                                     .map(|value| vec![value])
                             } else if selector.split_once(':').is_some_and(|(family, name)| {
-                                family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                (family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                    || family.eq_ignore_ascii_case("ARGS_NAMES")
+                                    || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
                                     && name.starts_with('/')
                                     && name.ends_with('/')
                             }) {
@@ -2169,10 +2171,16 @@ pub(super) fn request_headers(
                                 matches!(
                                     selector.to_ascii_uppercase().as_str(),
                                     "ARGS_NAMES" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES"
-                                )
+                                ) || selector.split_once(':').is_some_and(|(family, key)| {
+                                    (family.eq_ignore_ascii_case("ARGS_NAMES")
+                                        || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
+                                        && key.starts_with('/')
+                                        && key.ends_with('/')
+                                })
                             })
                         {
-                            // Derive the native per-name order only for singular
+                            // Derive the native per-name order for bare collections
+                            // and combined/form name patterns only for singular
                             // match-context selection. Keep the physical
                             // occurrence vector in traversal order: it is also
                             // the provenance for MATCHED_VARS(_NAMES) and plural
@@ -2697,6 +2705,8 @@ pub(super) fn request_headers(
                             (family.eq_ignore_ascii_case("ARGS_GET")
                                 || family.eq_ignore_ascii_case("ARGS_POST")
                                 || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                || family.eq_ignore_ascii_case("ARGS_NAMES")
+                                || family.eq_ignore_ascii_case("ARGS_POST_NAMES")
                                 || family.eq_ignore_ascii_case("REQUEST_HEADERS")
                                 || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
                                 && name.starts_with('/')

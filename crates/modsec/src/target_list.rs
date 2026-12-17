@@ -243,16 +243,19 @@ impl Compiled {
                     family == "RESPONSE_HEADERS_NAMES" || family == "RESPONSE_HEADERS";
                 let request_header_name =
                     family == "REQUEST_HEADERS_NAMES" || family == "REQUEST_HEADERS";
-                // v3.0.17 performs ordinary named query-argument lookups with
-                // caseless name patterns. This is independent of literal
-                // metadata matching and applies only to the query families.
-                let query_argument_name = matches!(family.as_str(), "ARGS_GET" | "ARGS_GET_NAMES");
+                // Ordinary query member and argument-name collection patterns
+                // are caseless in v3.0.17. Literal matching and inline PCRE
+                // case overrides remain independent.
+                let caseless_argument_name = matches!(
+                    family.as_str(),
+                    "ARGS_GET" | "ARGS_GET_NAMES" | "ARGS_NAMES" | "ARGS_POST_NAMES"
+                );
                 Ok(Rule {
                     position,
                     family,
                     name: NameMatch::compile(
                         target.selector,
-                        response_header_name || request_header_name || query_argument_name,
+                        response_header_name || request_header_name || caseless_argument_name,
                         request_header_name,
                         target.excluded,
                     )?,
