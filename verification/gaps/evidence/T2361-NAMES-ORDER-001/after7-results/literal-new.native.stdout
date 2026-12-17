@@ -1,0 +1,210 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 7 bytes=879 errors=
+INPUT 0 GET /orchard?MeLoN=GUAVA
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112242.333672"] [ref "v0,3"]
+OBS	0	headers	236100	method	
+RAW 0 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?MeLoN=GUAVA' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112242.333672"] [ref "o0,9v4,20"]
+OBS	0	headers	236101	uri	
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112242.333672"] [ref ""]
+OBS	0	headers	236103	count	1|ARGS_GET_NAMES:MeLoN
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^(melon|mango)$' against variable `ARGS_GET_NAMES:MeLoN' (Value: `MeLoN' ) [file "/tmp/t2373-pair/literal.conf"] [line "7"] [id "236105"] [rev ""] [msg "fruit"] [data "MeLoN|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112242.333672"] [ref "o0,5o0,5v13,5"]
+OBS	0	headers	236105	fruit	MeLoN|ARGS_GET_NAMES:MeLoN
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "1|1|MeLoN|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112242.333672"] [ref ""]
+OBS	0	body	236106	later	1|1|MeLoN|ARGS_GET_NAMES:MeLoN
+INPUT 1 GET /orchard?melon=GUAVA
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112223.207732"] [ref "v0,3"]
+OBS	1	headers	236100	method	
+RAW 1 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?melon=GUAVA' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112223.207732"] [ref "o0,9v4,20"]
+OBS	1	headers	236101	uri	
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112223.207732"] [ref ""]
+OBS	1	headers	236103	count	1|ARGS_GET_NAMES:MeLoN
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^(melon|mango)$' against variable `ARGS_GET_NAMES:melon' (Value: `melon' ) [file "/tmp/t2373-pair/literal.conf"] [line "7"] [id "236105"] [rev ""] [msg "fruit"] [data "melon|ARGS_GET_NAMES:melon"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112223.207732"] [ref "o0,5o0,5v13,5"]
+OBS	1	headers	236105	fruit	melon|ARGS_GET_NAMES:melon
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "1|1|melon|ARGS_GET_NAMES:melon"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112223.207732"] [ref ""]
+OBS	1	body	236106	later	1|1|melon|ARGS_GET_NAMES:melon
+INPUT 2 GET /orchard?MELON=GUAVA
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112252.983263"] [ref "v0,3"]
+OBS	2	headers	236100	method	
+RAW 2 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?MELON=GUAVA' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112252.983263"] [ref "o0,9v4,20"]
+OBS	2	headers	236101	uri	
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112252.983263"] [ref ""]
+OBS	2	headers	236103	count	1|ARGS_GET_NAMES:MeLoN
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^(melon|mango)$' against variable `ARGS_GET_NAMES:MELON' (Value: `MELON' ) [file "/tmp/t2373-pair/literal.conf"] [line "7"] [id "236105"] [rev ""] [msg "fruit"] [data "MELON|ARGS_GET_NAMES:MELON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112252.983263"] [ref "o0,5o0,5v13,5"]
+OBS	2	headers	236105	fruit	MELON|ARGS_GET_NAMES:MELON
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "1|1|MELON|ARGS_GET_NAMES:MELON"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112252.983263"] [ref ""]
+OBS	2	body	236106	later	1|1|MELON|ARGS_GET_NAMES:MELON
+INPUT 3 GET /orchard?mango=GUAVA
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112259.040760"] [ref "v0,3"]
+OBS	3	headers	236100	method	
+RAW 3 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?mango=GUAVA' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112259.040760"] [ref "o0,9v4,20"]
+OBS	3	headers	236101	uri	
+RAW 3 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `0' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "0|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112259.040760"] [ref ""]
+OBS	3	headers	236103	count	0|ARGS_GET_NAMES:MeLoN
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `0' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "0|0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112259.040760"] [ref ""]
+OBS	3	body	236106	later	0|0|empty|empty
+INPUT 4 GET /orchard?basket=GUAVA
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RAW 4 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112251.782664"] [ref "v0,3"]
+OBS	4	headers	236100	method	
+RAW 4 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?basket=GUAVA' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112251.782664"] [ref "o0,9v4,21"]
+OBS	4	headers	236101	uri	
+RAW 4 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `0' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "0|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112251.782664"] [ref ""]
+OBS	4	headers	236103	count	0|ARGS_GET_NAMES:MeLoN
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `0' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "0|0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112251.782664"] [ref ""]
+OBS	4	body	236106	later	0|0|empty|empty
+INPUT 5 GET /orchard?MeLoN=PLUM
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RAW 5 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112287.855109"] [ref "v0,3"]
+OBS	5	headers	236100	method	
+RAW 5 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?MeLoN=PLUM' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112287.855109"] [ref "o0,9v4,19"]
+OBS	5	headers	236101	uri	
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112287.855109"] [ref ""]
+OBS	5	headers	236103	count	1|ARGS_GET_NAMES:MeLoN
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^(melon|mango)$' against variable `ARGS_GET_NAMES:MeLoN' (Value: `MeLoN' ) [file "/tmp/t2373-pair/literal.conf"] [line "7"] [id "236105"] [rev ""] [msg "fruit"] [data "MeLoN|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112287.855109"] [ref "o0,5o0,5v13,5"]
+OBS	5	headers	236105	fruit	MeLoN|ARGS_GET_NAMES:MeLoN
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "1|1|MeLoN|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112287.855109"] [ref ""]
+OBS	5	body	236106	later	1|1|MeLoN|ARGS_GET_NAMES:MeLoN
+INPUT 6 GET /orchard?MeLoN=GUAVA&MeLoN=PLUM
+RETURN 6 connection 1
+RETURN 6 uri 1
+RETURN 6 headers 1
+RAW 6 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112279.314786"] [ref "v0,3"]
+OBS	6	headers	236100	method	
+RAW 6 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?MeLoN=GUAVA&MeLoN=PLUM' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112279.314786"] [ref "o0,9v4,31"]
+OBS	6	headers	236101	uri	
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `2' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "2|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112279.314786"] [ref ""]
+OBS	6	headers	236103	count	2|ARGS_GET_NAMES:MeLoN
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET_NAMES:MeLoN' (Value: `2' ) [file "/tmp/t2373-pair/literal.conf"] [line "6"] [id "236104"] [rev ""] [msg "two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112279.314786"] [ref ""]
+OBS	6	headers	236104	two	
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^(melon|mango)$' against variable `ARGS_GET_NAMES:MeLoN' (Value: `MeLoN' ) [file "/tmp/t2373-pair/literal.conf"] [line "7"] [id "236105"] [rev ""] [msg "fruit"] [data "MeLoN|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112279.314786"] [ref "o0,5o0,5v25,5o0,5o0,5v13,5"]
+OBS	6	headers	236105	fruit	MeLoN|ARGS_GET_NAMES:MeLoN
+RETURN 6 body 1
+RAW 6 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "2|2|MeLoN|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112279.314786"] [ref ""]
+OBS	6	body	236106	later	2|2|MeLoN|ARGS_GET_NAMES:MeLoN
+INPUT 7 GET /orchard?melon=GUAVA&MANGO=PLUM
+RETURN 7 connection 1
+RETURN 7 uri 1
+RETURN 7 headers 1
+RAW 7 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17975111222.293408"] [ref "v0,3"]
+OBS	7	headers	236100	method	
+RAW 7 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?melon=GUAVA&MANGO=PLUM' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17975111222.293408"] [ref "o0,9v4,31"]
+OBS	7	headers	236101	uri	
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17975111222.293408"] [ref ""]
+OBS	7	headers	236103	count	1|ARGS_GET_NAMES:MeLoN
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^(melon|mango)$' against variable `ARGS_GET_NAMES:melon' (Value: `melon' ) [file "/tmp/t2373-pair/literal.conf"] [line "7"] [id "236105"] [rev ""] [msg "fruit"] [data "melon|ARGS_GET_NAMES:melon"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17975111222.293408"] [ref "o0,5o0,5v13,5"]
+OBS	7	headers	236105	fruit	melon|ARGS_GET_NAMES:melon
+RETURN 7 body 1
+RAW 7 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "1|1|melon|ARGS_GET_NAMES:melon"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17975111222.293408"] [ref ""]
+OBS	7	body	236106	later	1|1|melon|ARGS_GET_NAMES:melon
+INPUT 8 GET /orchard?MANGO=PLUM&melon=GUAVA
+RETURN 8 connection 1
+RETURN 8 uri 1
+RETURN 8 headers 1
+RAW 8 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112237.544416"] [ref "v0,3"]
+OBS	8	headers	236100	method	
+RAW 8 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?MANGO=PLUM&melon=GUAVA' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112237.544416"] [ref "o0,9v4,31"]
+OBS	8	headers	236101	uri	
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112237.544416"] [ref ""]
+OBS	8	headers	236103	count	1|ARGS_GET_NAMES:MeLoN
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^(melon|mango)$' against variable `ARGS_GET_NAMES:melon' (Value: `melon' ) [file "/tmp/t2373-pair/literal.conf"] [line "7"] [id "236105"] [rev ""] [msg "fruit"] [data "melon|ARGS_GET_NAMES:melon"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112237.544416"] [ref "o0,5o0,5v24,5"]
+OBS	8	headers	236105	fruit	melon|ARGS_GET_NAMES:melon
+RETURN 8 body 1
+RAW 8 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "1|1|melon|ARGS_GET_NAMES:melon"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112237.544416"] [ref ""]
+OBS	8	body	236106	later	1|1|melon|ARGS_GET_NAMES:melon
+INPUT 9 GET /orchard?MeLoN=GUAVA&melon=PLUM&MELON=PEACH
+RETURN 9 connection 1
+RETURN 9 uri 1
+RETURN 9 headers 1
+RAW 9 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112278.070884"] [ref "v0,3"]
+OBS	9	headers	236100	method	
+RAW 9 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?MeLoN=GUAVA&melon=PLUM&MELON=PEACH' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112278.070884"] [ref "o0,9v4,43"]
+OBS	9	headers	236101	uri	
+RAW 9 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `3' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "3|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112278.070884"] [ref ""]
+OBS	9	headers	236103	count	3|ARGS_GET_NAMES:MeLoN
+RAW 9 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^(melon|mango)$' against variable `ARGS_GET_NAMES:MeLoN' (Value: `MeLoN' ) [file "/tmp/t2373-pair/literal.conf"] [line "7"] [id "236105"] [rev ""] [msg "fruit"] [data "MeLoN|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112278.070884"] [ref "o0,5o0,5v36,5o0,5o0,5v25,5o0,5o0,5v13,5"]
+OBS	9	headers	236105	fruit	MeLoN|ARGS_GET_NAMES:MeLoN
+RETURN 9 body 1
+RAW 9 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `3' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "3|3|MeLoN|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112278.070884"] [ref ""]
+OBS	9	body	236106	later	3|3|MeLoN|ARGS_GET_NAMES:MeLoN
+INPUT 10 GET /orchard?melon=GUAVA&mango=PLUM&melon=PEACH
+RETURN 10 connection 1
+RETURN 10 uri 1
+RETURN 10 headers 1
+RAW 10 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112266.036027"] [ref "v0,3"]
+OBS	10	headers	236100	method	
+RAW 10 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?melon=GUAVA&mango=PLUM&melon=PEACH' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112266.036027"] [ref "o0,9v4,43"]
+OBS	10	headers	236101	uri	
+RAW 10 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `2' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "2|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112266.036027"] [ref ""]
+OBS	10	headers	236103	count	2|ARGS_GET_NAMES:MeLoN
+RAW 10 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET_NAMES:MeLoN' (Value: `2' ) [file "/tmp/t2373-pair/literal.conf"] [line "6"] [id "236104"] [rev ""] [msg "two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112266.036027"] [ref ""]
+OBS	10	headers	236104	two	
+RAW 10 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^(melon|mango)$' against variable `ARGS_GET_NAMES:melon' (Value: `melon' ) [file "/tmp/t2373-pair/literal.conf"] [line "7"] [id "236105"] [rev ""] [msg "fruit"] [data "melon|ARGS_GET_NAMES:melon"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112266.036027"] [ref "o0,5o0,5v36,5o0,5o0,5v13,5"]
+OBS	10	headers	236105	fruit	melon|ARGS_GET_NAMES:melon
+RETURN 10 body 1
+RAW 10 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "2|2|melon|ARGS_GET_NAMES:melon"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112266.036027"] [ref ""]
+OBS	10	body	236106	later	2|2|melon|ARGS_GET_NAMES:melon
+INPUT 11 GET /orchard?basket=PLUM&basket=GUAVA
+RETURN 11 connection 1
+RETURN 11 uri 1
+RETURN 11 headers 1
+RAW 11 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112255.842663"] [ref "v0,3"]
+OBS	11	headers	236100	method	
+RAW 11 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?basket=PLUM&basket=GUAVA' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112255.842663"] [ref "o0,9v4,33"]
+OBS	11	headers	236101	uri	
+RAW 11 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `0' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "0|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112255.842663"] [ref ""]
+OBS	11	headers	236103	count	0|ARGS_GET_NAMES:MeLoN
+RETURN 11 body 1
+RAW 11 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `0' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "0|0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112255.842663"] [ref ""]
+OBS	11	body	236106	later	0|0|empty|empty
+INPUT 12 GET /orchard?MeLoN=GUAVA&basket=PLUM
+RETURN 12 connection 1
+RETURN 12 uri 1
+RETURN 12 headers 1
+RAW 12 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112259.751930"] [ref "v0,3"]
+OBS	12	headers	236100	method	
+RAW 12 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?MeLoN=GUAVA&basket=PLUM' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112259.751930"] [ref "o0,9v4,32"]
+OBS	12	headers	236101	uri	
+RAW 12 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112259.751930"] [ref ""]
+OBS	12	headers	236103	count	1|ARGS_GET_NAMES:MeLoN
+RAW 12 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^(melon|mango)$' against variable `ARGS_GET_NAMES:MeLoN' (Value: `MeLoN' ) [file "/tmp/t2373-pair/literal.conf"] [line "7"] [id "236105"] [rev ""] [msg "fruit"] [data "MeLoN|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112259.751930"] [ref "o0,5o0,5v13,5"]
+OBS	12	headers	236105	fruit	MeLoN|ARGS_GET_NAMES:MeLoN
+RETURN 12 body 1
+RAW 12 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "1|1|MeLoN|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179751112259.751930"] [ref ""]
+OBS	12	body	236106	later	1|1|MeLoN|ARGS_GET_NAMES:MeLoN
+INPUT 13 GET /orchard?MeLoN=GUAVA
+RETURN 13 connection 1
+RETURN 13 uri 1
+RETURN 13 headers 1
+RAW 13 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2373-pair/literal.conf"] [line "2"] [id "236100"] [rev ""] [msg "method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17975111220.448818"] [ref "v0,3"]
+OBS	13	headers	236100	method	
+RAW 13 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/orchard?' against variable `REQUEST_URI' (Value: `/orchard?MeLoN=GUAVA' ) [file "/tmp/t2373-pair/literal.conf"] [line "3"] [id "236101"] [rev ""] [msg "uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17975111220.448818"] [ref "o0,9v4,20"]
+OBS	13	headers	236101	uri	
+RAW 13 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:MeLoN' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "5"] [id "236103"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17975111220.448818"] [ref ""]
+OBS	13	headers	236103	count	1|ARGS_GET_NAMES:MeLoN
+RAW 13 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^(melon|mango)$' against variable `ARGS_GET_NAMES:MeLoN' (Value: `MeLoN' ) [file "/tmp/t2373-pair/literal.conf"] [line "7"] [id "236105"] [rev ""] [msg "fruit"] [data "MeLoN|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17975111220.448818"] [ref "o0,5o0,5v13,5"]
+OBS	13	headers	236105	fruit	MeLoN|ARGS_GET_NAMES:MeLoN
+RETURN 13 body 1
+RAW 13 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2373-pair/literal.conf"] [line "8"] [id "236106"] [rev ""] [msg "later"] [data "1|1|MeLoN|ARGS_GET_NAMES:MeLoN"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17975111220.448818"] [ref ""]
+OBS	13	body	236106	later	1|1|MeLoN|ARGS_GET_NAMES:MeLoN

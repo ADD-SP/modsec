@@ -1,0 +1,6 @@
+[package]
+name = "fruit-audit-author-pair"
+version = "0.0.0"
+edition = "2024"
+[dependencies]
+modsec = { path = "/tmp/t2395-author-pair.Jq0wJH/after-source/crates/modsec" }

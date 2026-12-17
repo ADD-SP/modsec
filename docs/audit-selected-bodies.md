@@ -27,3 +27,9 @@ Evidence: T-867 native measurement artifact `0924f4b4-77d4-49af-809c-e9bf211bc4d
 contains fixture generator, exact synthetic cases, raw outputs and bilingual
 report. Scope is AuditEngine On and accepted `text/plain`; no MIME exclusions,
 binary data, other body processors or sink behavior are claimed.
+
+The ordinary in-memory Native Serial serializer also emits selected, attached,
+nonempty C/E bytes in canonical section order with native section framing.
+Empty and unattached body sections are omitted; unselected body bytes are never
+serialized. This does not change the legacy text adapter's typed unsupported
+contract, or introduce body processing, implicit I/O, or policy decisions.

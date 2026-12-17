@@ -1,0 +1,3412 @@
+[
+  {
+    "config": "both.conf",
+    "case": "upper-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "both.conf",
+    "case": "upper-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "both.conf",
+    "case": "lower-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "both.conf",
+    "case": "lower-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "both.conf",
+    "case": "fresh-upper-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "both.conf",
+    "case": "fresh-upper-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "both.conf",
+    "case": "three-case-hits",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "4|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "4|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "both.conf",
+    "case": "three-case-hits",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "4|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "4|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "4|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "4|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "both.conf",
+    "case": "three-case-middle-miss",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "both.conf",
+    "case": "three-case-middle-miss",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/TX:kernel/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "header-order-minimal.conf",
+    "case": "upper-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "header-order-minimal.conf",
+    "case": "upper-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "header-order-minimal.conf",
+    "case": "lower-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "header-order-minimal.conf",
+    "case": "lower-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "header-order-minimal.conf",
+    "case": "fresh-upper-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "header-order-minimal.conf",
+    "case": "fresh-upper-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "header-order-minimal.conf",
+    "case": "three-case-hits",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "header-order-minimal.conf",
+    "case": "three-case-hits",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "header-order-minimal.conf",
+    "case": "three-case-middle-miss",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "header-order-minimal.conf",
+    "case": "three-case-middle-miss",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "peach.conf",
+    "case": "upper-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "peach.conf",
+    "case": "upper-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "peach.conf",
+    "case": "lower-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "peach.conf",
+    "case": "lower-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "peach.conf",
+    "case": "fresh-upper-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "peach.conf",
+    "case": "fresh-upper-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "peach.conf",
+    "case": "three-case-hits",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "3|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-pEACH/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "3|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-pEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "peach.conf",
+    "case": "three-case-hits",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "3|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-pEACH/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-pEACH/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "3|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-pEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-pEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "peach.conf",
+    "case": "three-case-middle-miss",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "peach.conf",
+    "case": "three-case-middle-miss",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Peach/REQUEST_HEADERS:X-PEACH",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PeAcH",
+        "data": "2|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-PEACH/REQUEST_HEADERS:X-Peach",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "plum-quoted.conf",
+    "case": "upper-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "plum-quoted.conf",
+    "case": "upper-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "plum-quoted.conf",
+    "case": "lower-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "plum-quoted.conf",
+    "case": "lower-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "plum-quoted.conf",
+    "case": "fresh-upper-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "plum-quoted.conf",
+    "case": "fresh-upper-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "plum-quoted.conf",
+    "case": "three-case-hits",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "3|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-pLUM/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "3|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-pLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "plum-quoted.conf",
+    "case": "three-case-hits",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "3|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-pLUM/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-pLUM/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "3|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-pLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-pLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "plum-quoted.conf",
+    "case": "three-case-middle-miss",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "plum-quoted.conf",
+    "case": "three-case-middle-miss",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Plum/REQUEST_HEADERS:X-PLUM",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "PlUm",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-PLUM/REQUEST_HEADERS:X-Plum",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince-quoted.conf",
+    "case": "upper-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince-quoted.conf",
+    "case": "upper-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince-quoted.conf",
+    "case": "lower-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince-quoted.conf",
+    "case": "lower-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince-quoted.conf",
+    "case": "fresh-upper-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince-quoted.conf",
+    "case": "fresh-upper-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince-quoted.conf",
+    "case": "three-case-hits",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince-quoted.conf",
+    "case": "three-case-hits",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince-quoted.conf",
+    "case": "three-case-middle-miss",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince-quoted.conf",
+    "case": "three-case-middle-miss",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince.conf",
+    "case": "upper-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince.conf",
+    "case": "upper-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince.conf",
+    "case": "lower-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince.conf",
+    "case": "lower-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince.conf",
+    "case": "fresh-upper-first",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince.conf",
+    "case": "fresh-upper-first",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince.conf",
+    "case": "three-case-hits",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince.conf",
+    "case": "three-case-hits",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "3|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954005,
+        "message": "count-path",
+        "data": "3|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-qUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince.conf",
+    "case": "three-case-middle-miss",
+    "phase": 1,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      }
+    ]
+  },
+  {
+    "config": "quince.conf",
+    "case": "three-case-middle-miss",
+    "phase": 2,
+    "native": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954003,
+        "message": "lower-then-upper",
+        "data": "start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE",
+        "severity": 0
+      }
+    ],
+    "rust": [
+      {
+        "index": 0,
+        "id": 954002,
+        "message": "QuInCe",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 1,
+        "id": 954006,
+        "message": "method-post",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 2,
+        "id": 954007,
+        "message": "uri-grove",
+        "data": "",
+        "severity": 0
+      },
+      {
+        "index": 3,
+        "id": 954004,
+        "message": "upper-then-lower",
+        "data": "start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      },
+      {
+        "index": 4,
+        "id": 954005,
+        "message": "count-path",
+        "data": "2|start/REQUEST_HEADERS:X-QUINCE/REQUEST_HEADERS:X-Quince",
+        "severity": 0
+      }
+    ]
+  }
+]

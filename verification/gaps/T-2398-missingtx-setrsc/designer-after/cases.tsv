@@ -1,0 +1,7 @@
+get0	GET	/orchard-box?rind=stone
+post1	POST	/orchard-box?RIND=stone&rind=peel
+get2	GET	/orchard-box?rind=stone
+put3	PUT	/orchard-box?RIND=stone&rind=peel
+get4	GET	/orchard-box?rind=stone
+head5	HEAD	/orchard-box?rind=stone
+post6	POST	/orchard-box?rind=stone

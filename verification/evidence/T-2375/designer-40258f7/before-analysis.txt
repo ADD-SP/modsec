@@ -1,0 +1,18 @@
+{
+  "endpoint": "before",
+  "configurations": 31,
+  "rust_accepted": 17,
+  "native_accepted": 18,
+  "admission_differences": [
+    "absent-label-single",
+    "absent-original-single",
+    "altered-multi-single",
+    "empty-selector-near-empty",
+    "public-empty",
+    "public-multi-single",
+    "single-tab"
+  ],
+  "common_accepted": 14,
+  "paired_phase_snapshots": 280,
+  "assertions": "passed"
+}

@@ -1,0 +1,3 @@
+LOAD	rejected
+LOAD_RETURN	-1
+ERROR	Rules error. File: /tmp/t2375-pairs/fixtures/public-multi-single.conf. Line: 7. Column: 57. Expecting a variable, got:  :  damson' ARGS_GET:hamper

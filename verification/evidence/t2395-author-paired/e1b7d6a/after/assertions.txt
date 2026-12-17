@@ -1,0 +1,3 @@
+before source/client registry dependency set equal: 63
+after source/client registry dependency set equal: 63
+PASS: AFTER 12/12 byte-identical normalized Serial records and ordered rule messages; all configurations accepted; 60 Rust lifecycle receipts per endpoint. No independent review claim.

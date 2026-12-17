@@ -1,0 +1,219 @@
+[
+  {
+    "case": "absent-label-double",
+    "rust_load": "accepted",
+    "native_load": "rejected",
+    "same_load": false,
+    "same_public_messages": null
+  },
+  {
+    "case": "absent-label-no-update",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "absent-label-single",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "absent-original-no-update",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "absent-original-single",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "altered-multi-double",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "altered-multi-single",
+    "rust_load": "accepted",
+    "native_load": "rejected",
+    "same_load": false,
+    "same_public_messages": null
+  },
+  {
+    "case": "altered-single",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "empty-label-double",
+    "rust_load": "rejected",
+    "native_load": "rejected",
+    "same_load": true,
+    "same_public_messages": null
+  },
+  {
+    "case": "empty-label-no-update",
+    "rust_load": "rejected",
+    "native_load": "rejected",
+    "same_load": true,
+    "same_public_messages": null
+  },
+  {
+    "case": "empty-label-single",
+    "rust_load": "rejected",
+    "native_load": "rejected",
+    "same_load": true,
+    "same_public_messages": null
+  },
+  {
+    "case": "empty-selector-near-empty",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "extra-operand",
+    "rust_load": "rejected",
+    "native_load": "rejected",
+    "same_load": true,
+    "same_public_messages": null
+  },
+  {
+    "case": "include-invalid",
+    "rust_load": "rejected",
+    "native_load": "rejected",
+    "same_load": true,
+    "same_public_messages": null
+  },
+  {
+    "case": "literal-hit",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "literal-near-miss",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "missing-target",
+    "rust_load": "rejected",
+    "native_load": "rejected",
+    "same_load": true,
+    "same_public_messages": null
+  },
+  {
+    "case": "padding",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "public-bare",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "public-double-target",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "public-empty",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "public-multi-double",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "public-multi-single",
+    "rust_load": "accepted",
+    "native_load": "rejected",
+    "same_load": false,
+    "same_public_messages": null
+  },
+  {
+    "case": "public-no-update",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "public-original-hit",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "public-single-target",
+    "rust_load": "rejected",
+    "native_load": "rejected",
+    "same_load": true,
+    "same_public_messages": null
+  },
+  {
+    "case": "public-single-token",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "selector-case-miss",
+    "rust_load": "accepted",
+    "native_load": "accepted",
+    "same_load": true,
+    "same_public_messages": true
+  },
+  {
+    "case": "single-tab",
+    "rust_load": "accepted",
+    "native_load": "rejected",
+    "same_load": false,
+    "same_public_messages": null
+  },
+  {
+    "case": "unsupported-target",
+    "rust_load": "rejected",
+    "native_load": "rejected",
+    "same_load": true,
+    "same_public_messages": null
+  },
+  {
+    "case": "unterminated-double",
+    "rust_load": "rejected",
+    "native_load": "rejected",
+    "same_load": true,
+    "same_public_messages": null
+  }
+]

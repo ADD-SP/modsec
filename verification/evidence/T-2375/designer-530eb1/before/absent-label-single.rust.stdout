@@ -1,0 +1,2 @@
+LOAD	rejected
+ERROR	RuleAt { path: "/tmp/t2375-pairs/fixtures/absent-label-single.conf", source: LoadError { line: 7, message: "invalid SecRuleUpdateTargetByMsg syntax", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }	/tmp/t2375-pairs/fixtures/absent-label-single.conf: line 7: invalid SecRuleUpdateTargetByMsg syntax

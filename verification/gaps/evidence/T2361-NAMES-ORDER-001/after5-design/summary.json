@@ -1,0 +1,12 @@
+[
+  {
+    "config": "trace",
+    "transactions": 8,
+    "equal": 6
+  },
+  {
+    "config": "labels",
+    "transactions": 8,
+    "equal": 7
+  }
+]

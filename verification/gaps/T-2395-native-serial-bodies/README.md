@@ -1,0 +1,8 @@
+# T-2395 Native Serial selected bodies
+
+- Category: semantic difference; status: open pending independent review and permanent regression.
+- Scope: ordinary in-memory Native Serial, selected request/response body parts C/E, fixed synthetic fruit bodies only.
+- Observed at: `88d23a5134215f288b9c9aa248f8bad2f9872be7` (pre-correction checkpoint): 4/12 complete records equal; seven differ by one missing LF before Z; `partial-0` also differs in ProcessPartial payload (`apple pear`/`mango plum` versus `apple`/`mango`). Earlier extra LF before C/E had been corrected. Prior author evidence remains under `verification/evidence/t2395-author-paired/`.
+- Rechecked by participating Designer at `e1b7d6a99b0a1c90ce39854a7f11bf353fbe634e`: 12/12 exact normalized full Serial byte records equal and ordered public messages equal 12/12 over the same 11 configurations/12 transactions. This supersedes the prior observation only for those rows. Assertions passed; no independent review/closure claim. Evidence/replay is retained in [`e1b7d6a/`](../../evidence/t2395-author-paired/e1b7d6a/), source artifact SHA-256 `6b50f73cdfeef8a706662caebf43fd591933c3ab6e8ee4a79401ebe7b4aa9b9a`.
+- Scope includes selected nonempty C/E, empty/absent omission, selected/unselected, access-off variants, canonical order, freshness, and five-byte ProcessPartial fruit prefixes. No claim for B/F/header order, H, JSON, concurrent sink, other body processors, or unmeasured configurations.
+- Reproduce with `e1b7d6a/REPRODUCE-CURRENT.sh` in the recorded disposable setup. Details, exact commands, endpoint receipts, raw and normalized records, and limitations are in `e1b7d6a/CURRENT-REPORT.md`.
