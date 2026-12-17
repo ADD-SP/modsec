@@ -1169,19 +1169,21 @@ fn url_encode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 }
 
 fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
-    // Support the HTML entities commonly present in CRS normalization vectors.
-    // Unknown or malformed references remain byte-for-byte unchanged.
+    // The reference consumes whole alphanumeric names and numeric digit runs;
+    // a trailing semicolon is optional. Unknown names remain unchanged.
     let bytes = value.as_ref();
     let mut out = Vec::with_capacity(bytes.len());
     let mut i = 0;
     while i < bytes.len() {
         if bytes[i] == b'&' {
             let rest = &bytes[i..];
-            if let Some(end) = rest.iter().position(|byte| *byte == b';')
-                && let Some(decoded) = decode_named_entity(&rest[1..end])
-            {
+            let name_end = 1 + rest[1..]
+                .iter()
+                .take_while(|byte| byte.is_ascii_alphanumeric())
+                .count();
+            if let Some(decoded) = decode_named_entity(&rest[1..name_end]) {
                 out.push(decoded);
-                i += end + 1;
+                i += name_end + usize::from(rest.get(name_end) == Some(&b';'));
                 continue;
             }
             if rest.starts_with(b"&#") {
@@ -1199,20 +1201,26 @@ fn html_entity_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
                     }
                     end += 1;
                 }
-                if end > start && (!hex_mode || rest.get(end) == Some(&b';')) {
-                    let digits = &rest[start..end];
-                    let parsed = if hex_mode {
-                        u32::from_str_radix(std::str::from_utf8(digits).unwrap_or(""), 16).ok()
-                    } else {
-                        std::str::from_utf8(digits)
-                            .ok()
-                            .and_then(|s| s.parse().ok())
-                    };
-                    if let Some(cp) = parsed.filter(|cp| *cp <= 0xff) {
-                        out.push(cp as u8);
-                        i += end + usize::from(rest.get(end) == Some(&b';'));
-                        continue;
-                    }
+                if end > start {
+                    // Match positive strtol conversion followed by unsigned-char
+                    // narrowing, including saturation at the platform's LONG_MAX.
+                    // Digits were validated above; no text/UTF-8 conversion is needed.
+                    let radix = if hex_mode { 16 } else { 10 };
+                    let parsed = rest[start..end].iter().fold(0_u64, |number, byte| {
+                        let digit = if hex_mode {
+                            // The scan above accepts only hexadecimal digits.
+                            u64::from(hex(*byte).unwrap_or(0))
+                        } else {
+                            u64::from(*byte - b'0')
+                        };
+                        number
+                            .saturating_mul(radix)
+                            .saturating_add(digit)
+                            .min(std::ffi::c_long::MAX as u64)
+                    });
+                    out.push(parsed as u8);
+                    i += end + usize::from(rest.get(end) == Some(&b';'));
+                    continue;
                 }
             }
         }
