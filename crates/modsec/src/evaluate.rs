@@ -484,6 +484,8 @@ impl<'a> RuleDebugTrace<'a> {
 }
 
 pub(super) fn ordinary_debug_rule(rule: &Rule) -> bool {
+    // Native memory debug reports rule results even when an ordinary rule
+    // mutates a collection; actions are not a reason to hide its outcome.
     !rule.chain
         && !rule.continuation_member
         && !rule.multi_match
@@ -497,7 +499,7 @@ pub(super) fn ordinary_debug_rule(rule: &Rule) -> bool {
         && rule
             .actions
             .iter()
-            .all(|action| matches!(action, RuleAction::Pass))
+            .all(|action| matches!(action, RuleAction::Pass | RuleAction::SetVar { .. }))
 }
 
 /// Return the name/value pair exposed by the plural collection projection
