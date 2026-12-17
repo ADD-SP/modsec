@@ -36,11 +36,12 @@ fn setrsc_accepts_equals_as_part_of_literal_key() {
 }
 
 #[test]
-fn absent_tx_macro_in_setrsc_leaves_resource_unbound_and_transaction_continues() {
+fn absent_tx_macro_in_setrsc_selects_empty_resource_key_and_continues() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98107,phase:1,pass,nolog,setrsc:%{TX.unsetfruit}\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98107,phase:1,pass,nolog,setrsc:orchard\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98110,phase:1,pass,nolog,setrsc:%{TX.unsetfruit}\"\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:98108,phase:1,pass,nolog,setvar:RESOURCE.rind=medlar\"\n",
             "SecRule RESOURCE:rind \"@streq medlar\" \"id:98109,phase:1,pass,nolog,setvar:TX.readback=yes\"\n",
         ))
@@ -50,6 +51,6 @@ fn absent_tx_macro_in_setrsc_leaves_resource_unbound_and_transaction_continues()
         tx.process_request_headers().unwrap(),
         modsec::Outcome::Continue
     );
-    assert_eq!(tx.resource_collection_key(), None);
+    assert_eq!(tx.resource_collection_key(), Some(""));
     assert_eq!(tx.tx_get("readback").unwrap(), Some(b"yes".as_slice()));
 }

@@ -4175,13 +4175,8 @@ pub(super) fn request_headers(
                             Some(request),
                         )?;
                         // ModSecurity 3.0.17 treats an absent macro expansion
-                        // as an unset setrsc argument: leave the current
-                        // RESOURCE binding alone rather than rejecting the
-                        // transaction. Literal empty arguments are rejected
-                        // during rule loading and are not affected here.
-                        if expanded.is_empty() {
-                            continue;
-                        }
+                        // as selection of the empty RESOURCE key. Literal
+                        // empty arguments are rejected during rule loading.
                         let key = String::from_utf8(expanded)
                             .map_err(|_| StateError::InvalidCollectionKey)?;
                         pending_resource_key = Some(key);
