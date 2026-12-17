@@ -39,4 +39,4 @@ effective override. It is borrowed and byte-preserving, and does not change raw
 `Request::unique_id()` (the supplied value). `EffectiveUniqueId::prepare()`
 can produce an owned label for that manual API; the transaction-owned opt-in
 path avoids requiring callers to prepare or retain such a buffer. See
-regression `transaction_api_contracts transaction_correlation::` (Gap follow-up under §5.5).
+regression `observer_regressions transaction_api_contracts::transaction_correlation::` (Gap follow-up under §5.5).
