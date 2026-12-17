@@ -26,14 +26,14 @@ fn bare_query_identity_preserves_source_key_values_order_and_captures() {
             "/garden?Dill=pear&Basil=lime&Dill=plum",
             "ARGS_GET:Basil",
             "lime",
-            "pear",
+            "lime",
             "|ARGS_GET:Dill:pear|ARGS_GET:Dill:plum|ARGS_GET:Basil:lime",
         ),
         (
             "/garden?Basil=lime&Dill=plum&Dill=pear",
             "ARGS_GET:Dill",
             "pear",
-            "lime",
+            "pear",
             "|ARGS_GET:Basil:lime|ARGS_GET:Dill:plum|ARGS_GET:Dill:pear",
         ),
         (
@@ -51,8 +51,8 @@ fn bare_query_identity_preserves_source_key_values_order_and_captures() {
             "|ARGS_GET:Dill:pear",
         ),
     ];
-    // Capture retention is deliberately unchanged: the existing first-capture
-    // behavior differs from native for distinct matching values (documented).
+    // T-2613 retains the final grouped candidate capture, matching native.
+    // Identity, value, traversal and TX effect assertions remain unchanged.
     for (uri, name, value, capture, trace) in cases {
         let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);

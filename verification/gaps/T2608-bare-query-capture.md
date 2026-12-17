@@ -7,3 +7,9 @@
 - Root-cause boundary: current Rust retained capture is first matching capture; native final capture follows final applicable traversal for these inputs. No capture/replay repair attempted or implied.
 - Evidence: `native.out`, `before.out`, `after.out`, full rules and ordered input list in `verification/query-singular-name/`. `compare.py` asserts exactly four unchanged capture-field residual message records in these two transactions, while requiring all remaining fields to agree after the name fix. Single-value, duplicate-equal and no-hit controls included.
 - Reproduction: see the bilingual evidence README. Participating-author observations only, independent confirmation pending. No broad compatibility conclusion.
+
+- T-2613 integration follow-up: #1258 reconciles merged #1256 and updates only
+  the two superseded current-capture expectations in `query_singular_name.rs`.
+  Historical T-2608 raw outputs and comparator remain unchanged as discovery
+  evidence. Candidate repair, scope and independent confirmation tracking continue
+  in `T2613-bare-query-capture.md`; this record is not independently closed.

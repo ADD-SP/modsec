@@ -1,0 +1,13 @@
+/garden?leaf=pear&leaf=plum&stem=apple&stem=guava
+/garden?stem=apple&stem=guava&leaf=pear&leaf=plum
+/garden?leaf=pear&stem=apple&leaf=plum&stem=guava
+/garden?leaf=plum&leaf=pear&stem=guava&stem=apple
+/garden?leaf=pear&leaf=plum
+/garden?leaf=pear&stem=apple
+/garden?leaf=pear&stem=pear
+/garden?leaf=fern&stem=moss
+/garden
+/garden?leaf=pear&stem=guava&leaf=plum
+/garden?leaf=fern&leaf=pear&stem=apple&stem=moss
+/garden?leaf=pear&leaf=pear&stem=pear&stem=pear
+/garden?leaf=&stem=
