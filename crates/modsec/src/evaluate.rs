@@ -325,14 +325,29 @@ fn same_keyed_query_contexts(contexts: &[(Vec<u8>, Vec<u8>)]) -> bool {
             return false;
         };
         matched_name.split_once(':').is_some_and(|(family, key)| {
-            family.eq_ignore_ascii_case("ARGS_GET")
+            ((family.eq_ignore_ascii_case("ARGS_GET")
                 && !key.is_empty()
                 && !key.starts_with('/')
-                && !key.ends_with('/')
+                && !key.ends_with('/'))
+                || (family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                    && key.starts_with('/')
+                    && key.ends_with('/')))
                 && contexts
                     .iter()
                     .all(|(_, name)| name.eq_ignore_ascii_case(matched_name.as_bytes()))
         })
+    })
+}
+
+fn ordinary_query_effect_selector(selector: &str) -> bool {
+    selector.split_once(':').is_some_and(|(family, key)| {
+        (family.eq_ignore_ascii_case("ARGS_GET")
+            && !key.is_empty()
+            && !key.starts_with('/')
+            && !key.ends_with('/'))
+            || (family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                && key.starts_with('/')
+                && key.ends_with('/'))
     })
 }
 
@@ -496,14 +511,10 @@ pub(super) fn request_headers(
                 && matches!(condition,
                     RuleCondition::RequestVariables { selectors, operator, negated, .. }
                     if (selectors.len() == 1
-                        && selectors.iter().all(|selector| selector.split_once(':')
-                            .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
-                                && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
+                        && selectors.iter().all(|selector| ordinary_query_effect_selector(selector))
                         || (selectors.len() == 2
                             && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
-                            && selectors.iter().any(|selector| selector.split_once(':')
-                                .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
-                                    && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))))
+                            && selectors.iter().any(|selector| ordinary_query_effect_selector(selector)))
                         && (!*negated || matches!(operator, MethodOperator::String(_))))
                 );
             ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
@@ -1507,7 +1518,19 @@ pub(super) fn request_headers(
                         original_target_contexts.reverse();
                     }
                     let ordinary_keyed_query = same_keyed_query_contexts(&leaf_matched_contexts);
-                    if ordinary_keyed_query && !chain_member && !multi_match {
+                    let regex_query_names = ordinary_query_effects
+                        && matches!(condition, RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.iter().any(|selector| {
+                            selector.split_once(':').is_some_and(|(family, key)| {
+                                family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                    && key.starts_with('/')
+                                    && key.ends_with('/')
+                            })
+                        }));
+                    if regex_query_names && !chain_member && !multi_match {
+                        leaf_matched_contexts.reverse();
+                        leaf_query_captures.reverse();
+                    } else if ordinary_keyed_query && !chain_member && !multi_match {
                         leaf_matched_contexts.reverse();
                         leaf_query_captures.reverse();
                     } else if ordinary_query_effects
@@ -1525,7 +1548,10 @@ pub(super) fn request_headers(
                             .filter_map(|(index, (_, name))| {
                                 name.split(|byte| *byte == b':')
                                     .next()
-                                    .is_some_and(|family| family.eq_ignore_ascii_case(b"ARGS_GET"))
+                                    .is_some_and(|family| {
+                                        family.eq_ignore_ascii_case(b"ARGS_GET")
+                                            || family.eq_ignore_ascii_case(b"ARGS_GET_NAMES")
+                                    })
                                     .then_some(index)
                             })
                             .collect::<Vec<_>>();
@@ -2978,11 +3004,12 @@ pub(super) fn request_headers(
                     || matches!(rule.condition,
                         RuleCondition::RequestVariables { ref selectors, .. }
                             if selectors.iter().all(|selector| {
-                                (if phase == 1 && request.form_arguments().is_none() { &["ARGS", "ARGS_GET"][..] } else { &["ARGS_GET"][..] }).iter().any(|family| {
+                                (if phase == 1 && request.form_arguments().is_none() { &["ARGS", "ARGS_GET", "ARGS_GET_NAMES"][..] } else { &["ARGS_GET", "ARGS_GET_NAMES"][..] }).iter().any(|family| {
                                     selector.eq_ignore_ascii_case(family)
                                         || selector.as_bytes().get(..family.len() + 1).is_some_and(|prefix| {
                                             prefix[..family.len()].eq_ignore_ascii_case(family.as_bytes())
                                                 && prefix.get(family.len()) == Some(&b':')
+                                                && (*family != "ARGS_GET_NAMES" || ordinary_query_effect_selector(selector))
                                         })
                                 })
                             })

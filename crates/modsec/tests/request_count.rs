@@ -84,9 +84,10 @@ fn get_name_pattern_count_and_values_follow_original_name_candidates() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule &ARGS_GET_NAMES:/^hamper$/ \"@eq 2\" \"id:220121,phase:1,pass,log,msg:'name-count',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.count=%{MATCHED_VAR}\"\n",
-            "SecRule ARGS_GET_NAMES:/^hamper$/ \"@streq HaMpEr\" \"id:220122,phase:1,pass,log,msg:'name-value',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.name=%{MATCHED_VAR}\"\n",
+            "SecRule ARGS_GET_NAMES:/^hamper$/ \"@rx (?i)^hamper$\" \"id:220122,phase:1,pass,log,msg:'name-value',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.hits=+1,setvar:TX.name=%{MATCHED_VAR}\"\n",
             "SecRule TX:count \"@streq 2\" \"id:220123,phase:1,pass,log,msg:'later-count'\"\n",
             "SecRule TX:name \"@streq HaMpEr\" \"id:220124,phase:1,pass,log,msg:'later-name'\"\n",
+            "SecRule TX:hits \"@ge 0\" \"id:220126,phase:1,pass,log,msg:'later-effects',logdata:'%{TX.hits}'\"\n",
             "SecRule &ARGS_GET_NAMES:/^(?-i)hamper$/ \"@eq 1\" \"id:220125,phase:1,pass,log,msg:'inline-reset'\"\n",
         ))
         .expect("ARGS_GET_NAMES pattern rules load");
@@ -112,7 +113,7 @@ fn get_name_pattern_count_and_values_follow_original_name_candidates() {
             .iter()
             .map(|message| message.rule_id)
             .collect::<Vec<_>>(),
-        [220121, 220122, 220123, 220124, 220125]
+        [220121, 220122, 220123, 220124, 220126, 220125]
     );
     assert_eq!(
         messages[0].logdata.as_deref(),
@@ -122,6 +123,7 @@ fn get_name_pattern_count_and_values_follow_original_name_candidates() {
         messages[1].logdata.as_deref(),
         Some("HaMpEr;ARGS_GET_NAMES:HaMpEr")
     );
+    assert_eq!(messages[4].logdata.as_deref(), Some("2"));
 }
 
 const NAMED_EXCLUSION_RULES: &str =
