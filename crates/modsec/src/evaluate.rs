@@ -3171,8 +3171,11 @@ pub(super) fn request_headers(
             // context (notably multi-match TX assignments).
             let ordinary_header_projection = matches!(
                 &rule.condition,
-                RuleCondition::RequestVariables { selectors, .. }
-                    if selectors.len() == 1 && selectors.iter().any(|selector| {
+                RuleCondition::RequestVariables {
+                    selectors,
+                    negated: false,
+                    ..
+                } if !rule.multi_match && selectors.len() == 1 && selectors.iter().any(|selector| {
                         selector.split_once(':').is_some_and(|(family, key)| {
                             (family.eq_ignore_ascii_case("REQUEST_HEADERS")
                                 || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
