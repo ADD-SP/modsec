@@ -1,0 +1,8 @@
+original-only	/fruit?seed=quince&addon=plain
+added-only	/fruit?seed=plain&addon=quince
+both	/fruit?seed=quince&addon=quince
+neither	/fruit?seed=plain&addon=plain
+multi-hit	/fruit?seed=quince&addon=quince&addon=quince
+changed-key	/fruit?seed=plain&basket=quince
+absent	/fruit
+added-duplicate	/fruit?seed=plain&addon=plain&addon=quince

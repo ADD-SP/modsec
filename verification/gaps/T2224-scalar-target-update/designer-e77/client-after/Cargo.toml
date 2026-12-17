@@ -1,0 +1,6 @@
+[package]
+name="t2224-pairs"
+version="0.0.0"
+edition="2024"
+[dependencies]
+modsec={path="../after/crates/modsec"}
