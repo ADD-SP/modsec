@@ -28,23 +28,35 @@ fn parse_severity(value: &str, line: usize) -> Result<crate::Severity, LoadError
     Ok(severity)
 }
 
-/// The native action lexer treats a second equals sign in an ordinary TX
-/// assignment as an action delimiter, including when the value is quoted.
-/// Keep this check scoped to ordinary TX values; equals signs in macros do not
-/// make the surrounding assignment syntax valid.
-fn ordinary_tx_literal_has_extra_equals(expression: &[u8]) -> bool {
+/// Reject extra ordinary TX equals unless the native free-text grammar admits
+/// their escaped spelling. Escape bytes remain literal runtime value bytes.
+fn ordinary_tx_literal_has_extra_equals(expression: &str) -> bool {
     let Some(tail) = expression
         .get(..10)
-        .filter(|prefix| prefix.eq_ignore_ascii_case(b"setvar:TX."))
+        .filter(|prefix| prefix.eq_ignore_ascii_case("setvar:TX."))
         .map(|_| &expression[10..])
     else {
         return false;
     };
-    let Some(separator) = tail.iter().position(|byte| *byte == b'=') else {
+    let Some((_, value)) = tail.split_once('=') else {
         return false;
     };
-    let value = &tail[separator + 1..];
-    value.contains(&b'=')
+    value.contains('=') && !crate::action_list::assignment_equals_are_escaped(value)
+}
+
+/// A terminal escaped equals is literal text, not an empty TX assignment.
+/// Preserve existing empty-value admission for other namespaces.
+fn setvar_has_empty_rhs(expression: &str) -> bool {
+    if expression
+        .get(..10)
+        .is_some_and(|prefix| prefix.eq_ignore_ascii_case("setvar:TX."))
+    {
+        expression
+            .split_once('=')
+            .is_some_and(|(_, value)| value.is_empty())
+    } else {
+        expression.ends_with('=')
+    }
 }
 
 /// Remove only a matching pair of action-level delimiters. Apostrophes in an
@@ -1172,8 +1184,8 @@ pub(super) fn compile(
                             .get(..10)
                             .is_some_and(|p| p.eq_ignore_ascii_case("setvar:TX."))
                             || !raw.contains('=')
-                            || raw.ends_with('=')
-                            || ordinary_tx_literal_has_extra_equals(normalized.as_bytes())
+                            || setvar_has_empty_rhs(&normalized)
+                            || ordinary_tx_literal_has_extra_equals(&normalized)
                         {
                             return Err(LoadError::new(
                                 line,
@@ -1456,10 +1468,10 @@ pub(super) fn compile(
                         let normalized = format!("setvar:{raw}");
                         validate_global_assignment_rhs(raw, line, variables)?;
                         validate_assignment_macro_families(raw, line, variables)?;
-                        if normalized.ends_with('=') {
+                        if setvar_has_empty_rhs(&normalized) {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
-                        if ordinary_tx_literal_has_extra_equals(normalized.as_bytes()) {
+                        if ordinary_tx_literal_has_extra_equals(&normalized) {
                             return Err(LoadError::new(
                                 line,
                                 "unquoted equals in ordinary TX setvar literal value",
@@ -1726,12 +1738,6 @@ pub(super) fn compile(
                         Err(cause) => return Err(LoadError::action_list(line, &actions, cause)),
                     }
                 };
-                // Transformation actions are executable rule work even when
-                // `t:none` clears the resulting plan. An explicit phase or
-                // disruptive action is not required for that ordinary form.
-                let has_transform_action = parsed_actions
-                    .iter()
-                    .any(|action| action.name.eq_ignore_ascii_case("t"));
                 let requested_phase = parsed_actions
                     .iter()
                     .find(|a| a.name == "phase")
@@ -2317,13 +2323,13 @@ pub(super) fn compile(
                         } else {
                             raw
                         };
-                        if expression.ends_with('=') {
+                        if setvar_has_empty_rhs(&format!("setvar:{expression}")) {
                             return Err(LoadError::new(line, "empty setvar assignment value"));
                         }
                         let normalized = format!("setvar:{expression}");
                         validate_global_assignment_rhs(expression, line, variables)?;
                         validate_assignment_macro_families(expression, line, variables)?;
-                        if ordinary_tx_literal_has_extra_equals(normalized.as_bytes()) {
+                        if ordinary_tx_literal_has_extra_equals(&normalized) {
                             return Err(LoadError::new(
                                 line,
                                 "unquoted equals in ordinary TX setvar literal value",
@@ -2471,30 +2477,16 @@ pub(super) fn compile(
                         && inherited.as_ref().is_some_and(|d| {
                             d.disruptive == crate::defaults::DisruptiveAction::Deny
                         }));
-                let effective_pass = pass
-                    || (block
-                        && inherited.as_ref().is_some_and(|d| {
-                            d.disruptive == crate::defaults::DisruptiveAction::Pass
-                        }));
                 if parent.is_some() && (deny || pass || block) {
                     return Err(LoadError::new(
                         line,
                         "disruptive action is not allowed on a chain continuation",
                     ));
                 }
-                if !(1..=5).contains(&phase)
-                    || (parent.is_none() && actionless && !explicit_id)
-                    || (parent.is_none()
-                        && !effective_deny
-                        && !effective_pass
-                        && !block
-                        && compiled_actions.is_empty()
-                        && !has_transform_action
-                        && inherited.is_none()
-                        && requested_phase.is_none()
-                        && skip.is_none()
-                        && skip_after.is_none())
-                {
+                // Native ordinary rules need a valid identifier, not an explicit
+                // processing action. Metadata-only (including id-only) rules
+                // use the same implicit phase and logging defaults as other rules.
+                if !(1..=5).contains(&phase) || (parent.is_none() && actionless && !explicit_id) {
                     return Err(LoadError::new(
                         line,
                         "rule requires phase:1 and pass or deny",

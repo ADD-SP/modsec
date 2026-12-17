@@ -65,15 +65,23 @@ fn late_default_controls_preserve_matching_and_local_transform_precedence() {
 }
 
 #[test]
-fn an_omitted_rule_action_still_requires_an_effective_default() {
-    let error = Engine
+fn an_omitted_rule_action_uses_native_builtin_defaults() {
+    // The earlier rejection assertion was disproved by unmodified v3.0.17.
+    let rules = Engine
         .load("SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"@streq kiwi\" \"id:986402,msg:'late'\"\n")
-        .unwrap_err();
-    assert!(
-        error
-            .to_string()
-            .contains("requires phase:1 and pass or deny")
-    );
+        .unwrap();
+    for fruit in [b"kiwi".as_slice(), b"plum", b"kiwi"] {
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: fruit,
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), usize::from(fruit == b"kiwi"));
+        if let Some(message) = tx.messages().first() {
+            assert_eq!(message.message.as_deref(), Some("late"));
+        }
+    }
 }
 
 #[test]

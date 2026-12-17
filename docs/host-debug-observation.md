@@ -26,7 +26,10 @@ observed.transaction(Request::new(&method)).process_request_headers()?;
 
 `Off` (default) disables debug callbacks. `Execution` selects the existing
 ordinary level-4 subset: request-header phase boundaries, evaluated rule
-outcomes in supported phases, and request-header message-retention metadata.
+outcomes in supported phases, request-body phase entry, and request-header
+message-retention metadata. `phase_started:2` is emitted before processing on
+every `process_request_body()` call, including an empty body or repeat call;
+repeat calls still do not re-evaluate phase-two rules.
 `Audit` additionally selects the level-5 disabled-audit-engine notice on the
 first logging call when the effective audit engine is Off. Repeated logging
 does not duplicate that notice. There is no arbitrary numeric level setter.
