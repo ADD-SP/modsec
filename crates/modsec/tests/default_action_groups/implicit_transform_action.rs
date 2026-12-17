@@ -5,8 +5,11 @@ use modsec::{Engine, Header, Outcome, Request};
 fn implicit_transform_action_loads_the_retained_ordinary_record() {
     let record = include_str!("../../../../verification/ordinary-directive/record-rules.conf");
     // Preserve the complete original separately from the minimal counterexample.
-    // Whole TX collection matching remains explicitly unsupported.
-    let error = Engine.load(record).unwrap_err();
+    // Whole TX is now admitted; retain the earlier unsupported-variable
+    // assertions with an independently unsupported collection control.
+    Engine.load(record).unwrap();
+    let unsupported = record.replace("secrule TX ", "secrule FRUIT_COLLECTION ");
+    let error = Engine.load(&unsupported).unwrap_err();
     assert_eq!(error.line(), 3);
     assert_eq!(error.kind(), modsec::LoadErrorKind::Unsupported);
     let minimal = record.lines().take(2).collect::<Vec<_>>().join("\n");
