@@ -10,4 +10,3 @@ the supplied status and ordered response headers. The native-compatible path
 returns `MissingSectionFacts(F)` if the request protocol is unavailable; it
 does not guess from response metadata. Both methods are in-memory and leave
 host response facts untouched.
-

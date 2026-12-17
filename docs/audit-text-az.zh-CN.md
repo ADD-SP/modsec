@@ -4,4 +4,3 @@
 # Native F 协议兼容
 
 `serialize_audit_text` 保留旧版响应协议投影。需要匹配 Native v3 响应起始行协议选择时，调用 `serialize_audit_text_native`：F 段使用已提供的请求协议，同时保留已提供的状态码和有序响应头。若请求协议缺失，兼容路径返回 `MissingSectionFacts(F)`，不会从响应元数据猜测。两个方法均仅在内存中运行，不修改宿主响应事实。
-
