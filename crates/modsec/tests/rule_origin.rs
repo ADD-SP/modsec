@@ -389,11 +389,13 @@ mod terminal_tag_text_matrix {
                 let source = format!(
                     "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:{id},phase:1,pass,log,tag:'pear\"\t{ending}"
                 );
-                let rules = Engine.load(&source).unwrap_or_else(|error| {
-                    panic!("terminal physical ending {ending:?}: {error}")
-                });
+                let rules = Engine
+                    .load(&source)
+                    .unwrap_or_else(|error| panic!("terminal physical ending {ending:?}: {error}"));
                 let expected = format!("pear\"\t{ending}");
-                assert!(matches!(rules.rule_label(id), RuleLabelLookup::Rule(label) if label.tags == [expected.as_str()]));
+                assert!(
+                    matches!(rules.rule_label(id), RuleLabelLookup::Rule(label) if label.tags == [expected.as_str()])
+                );
                 id += 1;
             }
         }
