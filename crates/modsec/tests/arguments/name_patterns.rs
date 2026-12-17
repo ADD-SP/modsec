@@ -49,6 +49,10 @@ fn check(uri: &[u8], content_type: &[u8], body: &[u8], expected: &str, post_name
             uri.windows(11)
                 .filter(|name| name.eq_ignore_ascii_case(b"garden_pear"))
                 .count()
+                + post_names
+                    .iter()
+                    .filter(|name| name.eq_ignore_ascii_case(b"garden_pear"))
+                    .count()
         } else {
             0
         };
