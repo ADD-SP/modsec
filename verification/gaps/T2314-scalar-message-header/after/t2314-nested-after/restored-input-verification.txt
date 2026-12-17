@@ -1,9 +1,0 @@
-/tmp/t2314-pair/fixtures/inputs.tsv: OK
-/tmp/t2314-pair/fixtures/pear-bare.conf: OK
-/tmp/t2314-pair/fixtures/pear-control.conf: OK
-/tmp/t2314-pair/fixtures/pear-mismatch.conf: OK
-/tmp/t2314-pair/fixtures/pear-quoted.conf: OK
-/tmp/t2314-pair/fixtures/plum-bare.conf: OK
-/tmp/t2314-pair/fixtures/plum-control.conf: OK
-/tmp/t2314-pair/fixtures/plum-mismatch.conf: OK
-/tmp/t2314-pair/fixtures/plum-quoted.conf: OK

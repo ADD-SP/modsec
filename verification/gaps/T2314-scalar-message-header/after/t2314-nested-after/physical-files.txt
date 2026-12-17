@@ -1,9 +1,0 @@
-53:1857877 /tmp/t2314-pair/fixtures/inputs.tsv
-53:1857875 /tmp/t2314-pair/fixtures/pear-bare.conf
-53:1857870 /tmp/t2314-pair/fixtures/pear-control.conf
-53:1857872 /tmp/t2314-pair/fixtures/pear-mismatch.conf
-53:1857878 /tmp/t2314-pair/fixtures/pear-quoted.conf
-53:1857876 /tmp/t2314-pair/fixtures/plum-bare.conf
-53:1857873 /tmp/t2314-pair/fixtures/plum-control.conf
-53:1857871 /tmp/t2314-pair/fixtures/plum-mismatch.conf
-53:1857874 /tmp/t2314-pair/fixtures/plum-quoted.conf
