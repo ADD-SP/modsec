@@ -1,0 +1,14 @@
+# Run from repository root on exact Rust checkpoint 0fe845ddfb7328837dc3d76e6b172b89d0e7f003.
+D=verification/gaps/evidence/T2103-clear-after
+mkdir -p /tmp/paired/evidence/fixtures
+cp "$D/inputs/"* /tmp/paired/evidence/fixtures/
+cp "$D/sources/paired-rust.rs" crates/modsec/examples/t2103-paired.rs
+CARGO_TARGET_DIR=/tmp/t2103-target RUSTFLAGS='-D warnings' cargo build --locked -p modsec --example t2103-paired
+rm crates/modsec/examples/t2103-paired.rs
+g++ -std=c++17 "$D/sources/paired-native.cpp" $(pkg-config --cflags --libs modsecurity) -o /tmp/t2103-native
+for f in clear-direct clear-count; do
+  /tmp/t2103-native /tmp/paired/evidence/fixtures/$f.conf > "$D/raw/$f.native.stdout" 2> "$D/raw/$f.native.stderr"
+  /tmp/t2103-target/debug/examples/t2103-paired /tmp/paired/evidence/fixtures/$f.conf > "$D/raw/$f.rust.stdout" 2> "$D/raw/$f.rust.stderr"
+  /tmp/t2103-native /tmp/paired/evidence/fixtures/$f.conf > "$D/raw/$f.native.repeat.stdout" 2> "$D/raw/$f.native.repeat.stderr"
+  /tmp/t2103-target/debug/examples/t2103-paired /tmp/paired/evidence/fixtures/$f.conf > "$D/raw/$f.rust.repeat.stdout" 2> "$D/raw/$f.rust.repeat.stderr"
+ done
