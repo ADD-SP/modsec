@@ -1493,9 +1493,14 @@ pub(super) fn compile(
                     } else if action == "setrsc" {
                         let key = argument.unwrap_or("").trim_matches(['\'', '"']);
                         if key.is_empty() || key.contains('=') {
-                            return Err(LoadError::new(line, "setrsc requires a nonempty resource key"));
+                            return Err(LoadError::new(
+                                line,
+                                "setrsc requires a nonempty resource key",
+                            ));
                         }
-                        compiled.push(RuleAction::SetResourceKey { key: key.as_bytes().to_vec() });
+                        compiled.push(RuleAction::SetResourceKey {
+                            key: key.as_bytes().to_vec(),
+                        });
                     } else {
                         if let Some(custom) = action_registry.get(entry.name) {
                             if let Some(value) = argument {
@@ -2353,9 +2358,14 @@ pub(super) fn compile(
                     } else if action == "setrsc" {
                         let key = value.unwrap_or("").trim_matches(['\'', '"']);
                         if key.is_empty() || key.contains('=') {
-                            return Err(LoadError::new(line, "setrsc requires a nonempty resource key"));
+                            return Err(LoadError::new(
+                                line,
+                                "setrsc requires a nonempty resource key",
+                            ));
                         }
-                        compiled_actions.push(RuleAction::SetResourceKey { key: key.as_bytes().to_vec() });
+                        compiled_actions.push(RuleAction::SetResourceKey {
+                            key: key.as_bytes().to_vec(),
+                        });
                     } else {
                         if let Some(custom) = action_registry.get(entry.name) {
                             if let Some(value) = raw_value {

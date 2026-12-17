@@ -1,5 +1,8 @@
 use modsec::{Engine, Header, Outcome, Request};
 
+#[path = "setrsc.rs"]
+mod setrsc_tests;
+
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
 
 #[test]
