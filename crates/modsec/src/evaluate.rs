@@ -2700,7 +2700,7 @@ pub(super) fn request_headers(
                 let query_selector = selectors.iter().find_map(|selector| {
                     selector.split_once(':').and_then(|(family, key)| {
                         (family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty())
-                            .then(|| (family.as_bytes(), key.as_bytes()))
+                            .then_some((family.as_bytes(), key.as_bytes()))
                     })
                 });
                 query_selector.and_then(|(family, key)| {
