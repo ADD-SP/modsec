@@ -2244,12 +2244,15 @@ impl RuleSet {
 
     /// Returns the accepted effective `SecDebugLogLevel` (default `0`).
     ///
-    /// This implementation currently accepts levels `0`, `4`, and `5` only.
+    /// This implementation accepts the ordinary levels `0..=9`. A destination
+    /// is optional: without `SecDebugLog`, the level is retained in memory and
+    /// no debug file is opened.
     /// Level zero suppresses ordinary debug records; level four records the
     /// supported phase and rule/message-retention events; level five adds the
     /// transaction's disabled-audit-engine diagnostic when its effective audit
-    /// engine mode is `Off`. Other values are rejected rather than silently
-    /// treated as supported. This is immutable load-time metadata; reading it
+    /// engine mode is `Off`. Levels six through nine retain those supported
+    /// events, not the complete native diagnostic stream. Values outside
+    /// `0..=9` are currently unsupported. This is immutable load-time metadata; reading it
     /// performs no I/O.
     ///
     /// ```
@@ -4007,7 +4010,10 @@ impl Engine {
                         continue;
                     }
                     "SecDebugLogLevel" => {
-                        if !matches!(directive.body.trim(), "0" | "4" | "5") {
+                        if !matches!(
+                            directive.body.trim(),
+                            "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
+                        ) {
                             return Err(LoadError::new(line, "unsupported SecDebugLogLevel value"));
                         }
                         debug_log_level =
@@ -4776,16 +4782,10 @@ impl Engine {
         });
         let collections = collections::CollectionStore::default();
         let resource_collection = collections::ResourceCollection::from_store(collections.clone());
-        if debug_log_level >= 4 && debug_log_path.is_none() {
-            return Err(LoadError::configuration(
-                0,
-                "SecDebugLogLevel 4 requires SecDebugLog destination",
-            ));
-        }
         Ok(RuleSet {
             debug_log_level,
             debug_log_path: debug_log_path.clone(),
-            debug_log: if debug_log_level >= 4 {
+            debug_log: if debug_log_level > 0 {
                 debug_log_path
                     .map(|path| {
                         std::fs::OpenOptions::new()
