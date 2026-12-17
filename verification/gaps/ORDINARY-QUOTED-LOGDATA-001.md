@@ -1,0 +1,10 @@
+# ORDINARY-QUOTED-LOGDATA-001
+
+- Category/status: parser compatibility regression; fixed on the T-2445 branch, independently reviewable.
+- First affected revision: supplied originals reported in the T-2429 author evidence archive (SHA-256 `bf3600a6f70ebf02d3d63d3073ec7e38a5df580dc7a967348953a9d8067ced0b`); branch under test starts at `88a6042fe69c2098a26ba3b8d2810babcd653547`.
+- Scope: ordinary directive grammar parsing of double-quoted `logdata` action values. This is distinct from truncation of already-accepted values (RULE-MSG-RETAINED-LOGDATA-001 / #1171).
+- Originals: only the two supplied inert GET/pass/log label declarations exercised in `crates/modsec/tests/message_logging/quoted_logdata.rs` (IDs 10004 and 10006). Historical Rust b89299c and post-#1170 were reported to reject both at directive grammar. The native v3.0.17 sources/results are in the supplied author evidence archive; no corpus or unrelated originals were used.
+- Branch regression: `ordinary_nested_quoted_logdata_loads_runs_and_retains_value` asserts an ordinary nested-quoted label loads, matches GET, and retains `pear label`. `unrelated_nested_message_quote_remains_rejected` is a rejection control. `supplied_original_quoted_logdata_records_load_and_match_locally` retains the two supplied originals as pass/log labels.
+- Commands: `cargo test -p modsec --test grouped message_logging::quoted_logdata` (targeted test selection); full checks are recorded on the PR head/checks. For behavior reproduction, run `cargo test -p modsec --test grouped`.
+- Native comparison: ModSecurity 3.0.17 is installed locally (`pkg-config --modversion modsecurity` => `3.0.17`). The two supplied evidence fixtures and original native outputs are preserved in the grant archive; this change does not claim broader differential coverage.
+- Limits/open: evidence covers only the two supplied benign originals and synthetic benign label plus rejection control. It does not establish general quoting compatibility, other action values, or retained-byte correctness; the latter is separately tracked under RULE-MSG-RETAINED-LOGDATA-001.
