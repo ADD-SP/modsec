@@ -902,4 +902,17 @@ mod terminal_tag_suffix_cases {
         assert!(Engine.load(&source(" guava", "")).is_ok());
         assert!(Engine.load(&source("\r\n", "")).is_ok());
     }
+
+    #[test]
+    fn open_tag_word_with_final_newline_and_embedded_cr_are_literal() {
+        for (suffix, expected) in [
+            ("\nrambutan\n", "\nrambutan\n"),
+            (" ram\rbutan", " ram\rbutan"),
+        ] {
+            let input = source(suffix, "");
+            let rules = Engine.load(&input).unwrap();
+            assert!(matches!(rules.rule_label(61722), RuleLabelLookup::Rule(label)
+                if label.tags.last().map(String::as_str) == Some(format!("nectarine\"{expected}").as_str())));
+        }
+    }
 }
