@@ -2992,8 +2992,10 @@ pub(super) fn request_headers(
                             .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))
                             .map(|_| &expression[7..])
                             .filter(|rest| {
-                                rest.get(..9)
-                                    .is_some_and(|p| p.eq_ignore_ascii_case(b"RESOURCE."))
+                                rest.get(..9).is_some_and(|p| {
+                                    p.eq_ignore_ascii_case(b"RESOURCE.")
+                                        || p.eq_ignore_ascii_case(b"RESOURCE:")
+                                })
                             });
                         if let Some(rest) = resource_setvar {
                             let tail = &rest[9..];
@@ -3028,12 +3030,21 @@ pub(super) fn request_headers(
                                     String::from_utf8_lossy(expression).into_owned(),
                                 )
                             })?;
-                            let value = match state.expand_bytes_with_context(
+                            let value = match state.expand_logdata_for_rule(
                                 operand,
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 Some(request.method()),
+                                request,
+                                (
+                                    global_binding,
+                                    global_collection_key.as_deref().unwrap_or(""),
+                                    rule.revision.as_deref(),
+                                    collections,
+                                    ip_collection_key.as_deref(),
+                                    resource_collection_key.as_deref(),
+                                ),
                             ) {
                                 Ok(value) => value,
                                 // ModSecurity expands an absent TX macro to empty text in an

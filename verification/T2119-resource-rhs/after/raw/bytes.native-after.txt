@@ -1,0 +1,356 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=11
+tx=0 method=POST uri=/fruit/t2119 version=HTTP/1.1 connection=1 processURI=1
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/fruit/t2119' against variable `REQUEST_URI' (Value: `/fruit/t2119' ) [file "cases/bytes.conf"] [line "2"] [id "948001"] [rev ""] [msg "uri witness"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610660.825545"] [ref "v5,12"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610660.825545"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `POST' ) [file "cases/bytes.conf"] [line "4"] [id "948003"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610660.825545"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610660.825545"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "cases/bytes.conf"] [line "5"] [id "948004"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610660.825545"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610660.825545"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "8"] [id "948007"] [rev ""] [msg "before"] [data "pulp=ripe_guava/\xc3\xa9:seed;juice=;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610660.825545"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610660.825545"]
+tx=0 phase=1 result=1
+record tx=0 phase=1 id=948001 msg=uri witness data=
+record tx=0 phase=1 id=948003 msg= data=
+record tx=0 phase=1 id=948004 msg= data=
+record tx=0 phase=1 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "10"] [id "948010"] [rev ""] [msg "after"] [data "pulp=ripe_guava/\xc3\xa9:seed;juice=ripe_guava/\xc3\xa9:seed;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610660.825545"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610660.825545"]
+tx=0 phase=2 result=1
+record tx=0 phase=2 id=948001 msg=uri witness data=
+record tx=0 phase=2 id=948003 msg= data=
+record tx=0 phase=2 id=948004 msg= data=
+record tx=0 phase=2 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=;peel=
+record tx=0 phase=2 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "12"] [id "948012"] [rev ""] [msg "later"] [data "pulp=ripe_guava/\xc3\xa9:seed;juice=ripe_guava/\xc3\xa9:seed"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610660.825545"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610660.825545"]
+tx=0 phase=3 result=1
+record tx=0 phase=3 id=948001 msg=uri witness data=
+record tx=0 phase=3 id=948003 msg= data=
+record tx=0 phase=3 id=948004 msg= data=
+record tx=0 phase=3 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=;peel=
+record tx=0 phase=3 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=0 phase=3 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed
+tx=0 phase=4 result=1
+record tx=0 phase=4 id=948001 msg=uri witness data=
+record tx=0 phase=4 id=948003 msg= data=
+record tx=0 phase=4 id=948004 msg= data=
+record tx=0 phase=4 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=;peel=
+record tx=0 phase=4 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=0 phase=4 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed
+tx=0 phase=5 result=1
+record tx=0 phase=5 id=948001 msg=uri witness data=
+record tx=0 phase=5 id=948003 msg= data=
+record tx=0 phase=5 id=948004 msg= data=
+record tx=0 phase=5 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=;peel=
+record tx=0 phase=5 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=0 phase=5 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed
+tx=1 method=GET uri=/fruit/t2119 version=HTTP/1.1 connection=1 processURI=1
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/fruit/t2119' against variable `REQUEST_URI' (Value: `/fruit/t2119' ) [file "cases/bytes.conf"] [line "2"] [id "948001"] [rev ""] [msg "uri witness"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "17974761062.190900"] [ref "v4,12"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "17974761062.190900"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `GET' ) [file "cases/bytes.conf"] [line "4"] [id "948003"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "17974761062.190900"] [ref "v0,3"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "17974761062.190900"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "8"] [id "948007"] [rev ""] [msg "before"] [data "pulp=ripe_guava/\xc3\xa9:seed;juice=ripe_guava/\xc3\xa9:seed;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "17974761062.190900"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "17974761062.190900"]
+tx=1 phase=1 result=1
+record tx=1 phase=1 id=948001 msg=uri witness data=
+record tx=1 phase=1 id=948003 msg= data=
+record tx=1 phase=1 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "10"] [id "948010"] [rev ""] [msg "after"] [data "pulp=ripe_guava/\xc3\xa9:seed;juice=ripe_guava/\xc3\xa9:seed;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "17974761062.190900"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "17974761062.190900"]
+tx=1 phase=2 result=1
+record tx=1 phase=2 id=948001 msg=uri witness data=
+record tx=1 phase=2 id=948003 msg= data=
+record tx=1 phase=2 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=1 phase=2 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "12"] [id "948012"] [rev ""] [msg "later"] [data "pulp=ripe_guava/\xc3\xa9:seed;juice=ripe_guava/\xc3\xa9:seed"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "17974761062.190900"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "17974761062.190900"]
+tx=1 phase=3 result=1
+record tx=1 phase=3 id=948001 msg=uri witness data=
+record tx=1 phase=3 id=948003 msg= data=
+record tx=1 phase=3 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=1 phase=3 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=1 phase=3 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed
+tx=1 phase=4 result=1
+record tx=1 phase=4 id=948001 msg=uri witness data=
+record tx=1 phase=4 id=948003 msg= data=
+record tx=1 phase=4 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=1 phase=4 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=1 phase=4 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed
+tx=1 phase=5 result=1
+record tx=1 phase=5 id=948001 msg=uri witness data=
+record tx=1 phase=5 id=948003 msg= data=
+record tx=1 phase=5 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=1 phase=5 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=1 phase=5 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed
+tx=2 method=PUT uri=/fruit/t2119 version=HTTP/1.1 connection=1 processURI=1
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/fruit/t2119' against variable `REQUEST_URI' (Value: `/fruit/t2119' ) [file "cases/bytes.conf"] [line "2"] [id "948001"] [rev ""] [msg "uri witness"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610611.956820"] [ref "v4,12"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610611.956820"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "cases/bytes.conf"] [line "4"] [id "948003"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610611.956820"] [ref "v0,3"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610611.956820"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PUT' against variable `REQUEST_METHOD' (Value: `PUT' ) [file "cases/bytes.conf"] [line "6"] [id "948005"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610611.956820"] [ref "v0,3"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610611.956820"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "8"] [id "948007"] [rev ""] [msg "before"] [data "pulp=17;juice=ripe_guava/\xc3\xa9:seed;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610611.956820"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610611.956820"]
+tx=2 phase=1 result=1
+record tx=2 phase=1 id=948001 msg=uri witness data=
+record tx=2 phase=1 id=948003 msg= data=
+record tx=2 phase=1 id=948005 msg= data=
+record tx=2 phase=1 id=948007 msg=before data=pulp=17;juice=ripe_guava/é:seed;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "10"] [id "948010"] [rev ""] [msg "after"] [data "pulp=17;juice=17;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610611.956820"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610611.956820"]
+tx=2 phase=2 result=1
+record tx=2 phase=2 id=948001 msg=uri witness data=
+record tx=2 phase=2 id=948003 msg= data=
+record tx=2 phase=2 id=948005 msg= data=
+record tx=2 phase=2 id=948007 msg=before data=pulp=17;juice=ripe_guava/é:seed;peel=
+record tx=2 phase=2 id=948010 msg=after data=pulp=17;juice=17;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "12"] [id "948012"] [rev ""] [msg "later"] [data "pulp=17;juice=17"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610611.956820"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610611.956820"]
+tx=2 phase=3 result=1
+record tx=2 phase=3 id=948001 msg=uri witness data=
+record tx=2 phase=3 id=948003 msg= data=
+record tx=2 phase=3 id=948005 msg= data=
+record tx=2 phase=3 id=948007 msg=before data=pulp=17;juice=ripe_guava/é:seed;peel=
+record tx=2 phase=3 id=948010 msg=after data=pulp=17;juice=17;peel=
+record tx=2 phase=3 id=948012 msg=later data=pulp=17;juice=17
+tx=2 phase=4 result=1
+record tx=2 phase=4 id=948001 msg=uri witness data=
+record tx=2 phase=4 id=948003 msg= data=
+record tx=2 phase=4 id=948005 msg= data=
+record tx=2 phase=4 id=948007 msg=before data=pulp=17;juice=ripe_guava/é:seed;peel=
+record tx=2 phase=4 id=948010 msg=after data=pulp=17;juice=17;peel=
+record tx=2 phase=4 id=948012 msg=later data=pulp=17;juice=17
+tx=2 phase=5 result=1
+record tx=2 phase=5 id=948001 msg=uri witness data=
+record tx=2 phase=5 id=948003 msg= data=
+record tx=2 phase=5 id=948005 msg= data=
+record tx=2 phase=5 id=948007 msg=before data=pulp=17;juice=ripe_guava/é:seed;peel=
+record tx=2 phase=5 id=948010 msg=after data=pulp=17;juice=17;peel=
+record tx=2 phase=5 id=948012 msg=later data=pulp=17;juice=17
+tx=3 method=GET uri=/fruit/t2119 version=HTTP/1.1 connection=1 processURI=1
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/fruit/t2119' against variable `REQUEST_URI' (Value: `/fruit/t2119' ) [file "cases/bytes.conf"] [line "2"] [id "948001"] [rev ""] [msg "uri witness"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610661.870350"] [ref "v4,12"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610661.870350"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `GET' ) [file "cases/bytes.conf"] [line "4"] [id "948003"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610661.870350"] [ref "v0,3"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610661.870350"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "8"] [id "948007"] [rev ""] [msg "before"] [data "pulp=17;juice=17;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610661.870350"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610661.870350"]
+tx=3 phase=1 result=1
+record tx=3 phase=1 id=948001 msg=uri witness data=
+record tx=3 phase=1 id=948003 msg= data=
+record tx=3 phase=1 id=948007 msg=before data=pulp=17;juice=17;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "10"] [id "948010"] [rev ""] [msg "after"] [data "pulp=17;juice=17;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610661.870350"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610661.870350"]
+tx=3 phase=2 result=1
+record tx=3 phase=2 id=948001 msg=uri witness data=
+record tx=3 phase=2 id=948003 msg= data=
+record tx=3 phase=2 id=948007 msg=before data=pulp=17;juice=17;peel=
+record tx=3 phase=2 id=948010 msg=after data=pulp=17;juice=17;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "12"] [id "948012"] [rev ""] [msg "later"] [data "pulp=17;juice=17"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610661.870350"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610661.870350"]
+tx=3 phase=3 result=1
+record tx=3 phase=3 id=948001 msg=uri witness data=
+record tx=3 phase=3 id=948003 msg= data=
+record tx=3 phase=3 id=948007 msg=before data=pulp=17;juice=17;peel=
+record tx=3 phase=3 id=948010 msg=after data=pulp=17;juice=17;peel=
+record tx=3 phase=3 id=948012 msg=later data=pulp=17;juice=17
+tx=3 phase=4 result=1
+record tx=3 phase=4 id=948001 msg=uri witness data=
+record tx=3 phase=4 id=948003 msg= data=
+record tx=3 phase=4 id=948007 msg=before data=pulp=17;juice=17;peel=
+record tx=3 phase=4 id=948010 msg=after data=pulp=17;juice=17;peel=
+record tx=3 phase=4 id=948012 msg=later data=pulp=17;juice=17
+tx=3 phase=5 result=1
+record tx=3 phase=5 id=948001 msg=uri witness data=
+record tx=3 phase=5 id=948003 msg= data=
+record tx=3 phase=5 id=948007 msg=before data=pulp=17;juice=17;peel=
+record tx=3 phase=5 id=948010 msg=after data=pulp=17;juice=17;peel=
+record tx=3 phase=5 id=948012 msg=later data=pulp=17;juice=17
+tx=4 method=PATCH uri=/fruit/t2119 version=HTTP/1.1 connection=1 processURI=1
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/fruit/t2119' against variable `REQUEST_URI' (Value: `/fruit/t2119' ) [file "cases/bytes.conf"] [line "2"] [id "948001"] [rev ""] [msg "uri witness"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610637.876319"] [ref "v6,12"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610637.876319"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `PATCH' ) [file "cases/bytes.conf"] [line "4"] [id "948003"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610637.876319"] [ref "v0,5"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610637.876319"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `PATCH' against variable `REQUEST_METHOD' (Value: `PATCH' ) [file "cases/bytes.conf"] [line "7"] [id "948006"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610637.876319"] [ref "v0,5"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610637.876319"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "8"] [id "948007"] [rev ""] [msg "before"] [data "pulp=23;juice=17;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610637.876319"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610637.876319"]
+tx=4 phase=1 result=1
+record tx=4 phase=1 id=948001 msg=uri witness data=
+record tx=4 phase=1 id=948003 msg= data=
+record tx=4 phase=1 id=948006 msg= data=
+record tx=4 phase=1 id=948007 msg=before data=pulp=23;juice=17;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "10"] [id "948010"] [rev ""] [msg "after"] [data "pulp=23;juice=23;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610637.876319"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610637.876319"]
+tx=4 phase=2 result=1
+record tx=4 phase=2 id=948001 msg=uri witness data=
+record tx=4 phase=2 id=948003 msg= data=
+record tx=4 phase=2 id=948006 msg= data=
+record tx=4 phase=2 id=948007 msg=before data=pulp=23;juice=17;peel=
+record tx=4 phase=2 id=948010 msg=after data=pulp=23;juice=23;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "12"] [id "948012"] [rev ""] [msg "later"] [data "pulp=23;juice=23"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610637.876319"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610637.876319"]
+tx=4 phase=3 result=1
+record tx=4 phase=3 id=948001 msg=uri witness data=
+record tx=4 phase=3 id=948003 msg= data=
+record tx=4 phase=3 id=948006 msg= data=
+record tx=4 phase=3 id=948007 msg=before data=pulp=23;juice=17;peel=
+record tx=4 phase=3 id=948010 msg=after data=pulp=23;juice=23;peel=
+record tx=4 phase=3 id=948012 msg=later data=pulp=23;juice=23
+tx=4 phase=4 result=1
+record tx=4 phase=4 id=948001 msg=uri witness data=
+record tx=4 phase=4 id=948003 msg= data=
+record tx=4 phase=4 id=948006 msg= data=
+record tx=4 phase=4 id=948007 msg=before data=pulp=23;juice=17;peel=
+record tx=4 phase=4 id=948010 msg=after data=pulp=23;juice=23;peel=
+record tx=4 phase=4 id=948012 msg=later data=pulp=23;juice=23
+tx=4 phase=5 result=1
+record tx=4 phase=5 id=948001 msg=uri witness data=
+record tx=4 phase=5 id=948003 msg= data=
+record tx=4 phase=5 id=948006 msg= data=
+record tx=4 phase=5 id=948007 msg=before data=pulp=23;juice=17;peel=
+record tx=4 phase=5 id=948010 msg=after data=pulp=23;juice=23;peel=
+record tx=4 phase=5 id=948012 msg=later data=pulp=23;juice=23
+tx=5 method=GET uri=/fruit/t2119 version=HTTP/1.1 connection=1 processURI=1
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/fruit/t2119' against variable `REQUEST_URI' (Value: `/fruit/t2119' ) [file "cases/bytes.conf"] [line "2"] [id "948001"] [rev ""] [msg "uri witness"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610626.639622"] [ref "v4,12"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610626.639622"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `GET' ) [file "cases/bytes.conf"] [line "4"] [id "948003"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610626.639622"] [ref "v0,3"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610626.639622"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "8"] [id "948007"] [rev ""] [msg "before"] [data "pulp=23;juice=23;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610626.639622"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610626.639622"]
+tx=5 phase=1 result=1
+record tx=5 phase=1 id=948001 msg=uri witness data=
+record tx=5 phase=1 id=948003 msg= data=
+record tx=5 phase=1 id=948007 msg=before data=pulp=23;juice=23;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "10"] [id "948010"] [rev ""] [msg "after"] [data "pulp=23;juice=23;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610626.639622"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610626.639622"]
+tx=5 phase=2 result=1
+record tx=5 phase=2 id=948001 msg=uri witness data=
+record tx=5 phase=2 id=948003 msg= data=
+record tx=5 phase=2 id=948007 msg=before data=pulp=23;juice=23;peel=
+record tx=5 phase=2 id=948010 msg=after data=pulp=23;juice=23;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "12"] [id "948012"] [rev ""] [msg "later"] [data "pulp=23;juice=23"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610626.639622"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610626.639622"]
+tx=5 phase=3 result=1
+record tx=5 phase=3 id=948001 msg=uri witness data=
+record tx=5 phase=3 id=948003 msg= data=
+record tx=5 phase=3 id=948007 msg=before data=pulp=23;juice=23;peel=
+record tx=5 phase=3 id=948010 msg=after data=pulp=23;juice=23;peel=
+record tx=5 phase=3 id=948012 msg=later data=pulp=23;juice=23
+tx=5 phase=4 result=1
+record tx=5 phase=4 id=948001 msg=uri witness data=
+record tx=5 phase=4 id=948003 msg= data=
+record tx=5 phase=4 id=948007 msg=before data=pulp=23;juice=23;peel=
+record tx=5 phase=4 id=948010 msg=after data=pulp=23;juice=23;peel=
+record tx=5 phase=4 id=948012 msg=later data=pulp=23;juice=23
+tx=5 phase=5 result=1
+record tx=5 phase=5 id=948001 msg=uri witness data=
+record tx=5 phase=5 id=948003 msg= data=
+record tx=5 phase=5 id=948007 msg=before data=pulp=23;juice=23;peel=
+record tx=5 phase=5 id=948010 msg=after data=pulp=23;juice=23;peel=
+record tx=5 phase=5 id=948012 msg=later data=pulp=23;juice=23
+tx=6 method=HEAD uri=/fruit/t2119 version=HTTP/1.1 connection=1 processURI=1
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/fruit/t2119' against variable `REQUEST_URI' (Value: `/fruit/t2119' ) [file "cases/bytes.conf"] [line "2"] [id "948001"] [rev ""] [msg "uri witness"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610640.138188"] [ref "v5,12"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610640.138188"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `HEAD' ) [file "cases/bytes.conf"] [line "3"] [id "948002"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610640.138188"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610640.138188"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "8"] [id "948007"] [rev ""] [msg "before"] [data "pulp=;juice=;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610640.138188"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610640.138188"]
+tx=6 phase=1 result=1
+record tx=6 phase=1 id=948001 msg=uri witness data=
+record tx=6 phase=1 id=948002 msg= data=
+record tx=6 phase=1 id=948007 msg=before data=pulp=;juice=;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "10"] [id "948010"] [rev ""] [msg "after"] [data "pulp=;juice=;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610640.138188"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610640.138188"]
+tx=6 phase=2 result=1
+record tx=6 phase=2 id=948001 msg=uri witness data=
+record tx=6 phase=2 id=948002 msg= data=
+record tx=6 phase=2 id=948007 msg=before data=pulp=;juice=;peel=
+record tx=6 phase=2 id=948010 msg=after data=pulp=;juice=;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "12"] [id "948012"] [rev ""] [msg "later"] [data "pulp=;juice="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610640.138188"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610640.138188"]
+tx=6 phase=3 result=1
+record tx=6 phase=3 id=948001 msg=uri witness data=
+record tx=6 phase=3 id=948002 msg= data=
+record tx=6 phase=3 id=948007 msg=before data=pulp=;juice=;peel=
+record tx=6 phase=3 id=948010 msg=after data=pulp=;juice=;peel=
+record tx=6 phase=3 id=948012 msg=later data=pulp=;juice=
+tx=6 phase=4 result=1
+record tx=6 phase=4 id=948001 msg=uri witness data=
+record tx=6 phase=4 id=948002 msg= data=
+record tx=6 phase=4 id=948007 msg=before data=pulp=;juice=;peel=
+record tx=6 phase=4 id=948010 msg=after data=pulp=;juice=;peel=
+record tx=6 phase=4 id=948012 msg=later data=pulp=;juice=
+tx=6 phase=5 result=1
+record tx=6 phase=5 id=948001 msg=uri witness data=
+record tx=6 phase=5 id=948002 msg= data=
+record tx=6 phase=5 id=948007 msg=before data=pulp=;juice=;peel=
+record tx=6 phase=5 id=948010 msg=after data=pulp=;juice=;peel=
+record tx=6 phase=5 id=948012 msg=later data=pulp=;juice=
+tx=7 method=GET uri=/fruit/t2119 version=HTTP/1.1 connection=1 processURI=1
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/fruit/t2119' against variable `REQUEST_URI' (Value: `/fruit/t2119' ) [file "cases/bytes.conf"] [line "2"] [id "948001"] [rev ""] [msg "uri witness"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.223948"] [ref "v4,12"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.223948"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `GET' ) [file "cases/bytes.conf"] [line "4"] [id "948003"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.223948"] [ref "v0,3"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.223948"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "8"] [id "948007"] [rev ""] [msg "before"] [data "pulp=23;juice=23;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.223948"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.223948"]
+tx=7 phase=1 result=1
+record tx=7 phase=1 id=948001 msg=uri witness data=
+record tx=7 phase=1 id=948003 msg= data=
+record tx=7 phase=1 id=948007 msg=before data=pulp=23;juice=23;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "10"] [id "948010"] [rev ""] [msg "after"] [data "pulp=23;juice=23;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.223948"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.223948"]
+tx=7 phase=2 result=1
+record tx=7 phase=2 id=948001 msg=uri witness data=
+record tx=7 phase=2 id=948003 msg= data=
+record tx=7 phase=2 id=948007 msg=before data=pulp=23;juice=23;peel=
+record tx=7 phase=2 id=948010 msg=after data=pulp=23;juice=23;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "12"] [id "948012"] [rev ""] [msg "later"] [data "pulp=23;juice=23"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.223948"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.223948"]
+tx=7 phase=3 result=1
+record tx=7 phase=3 id=948001 msg=uri witness data=
+record tx=7 phase=3 id=948003 msg= data=
+record tx=7 phase=3 id=948007 msg=before data=pulp=23;juice=23;peel=
+record tx=7 phase=3 id=948010 msg=after data=pulp=23;juice=23;peel=
+record tx=7 phase=3 id=948012 msg=later data=pulp=23;juice=23
+tx=7 phase=4 result=1
+record tx=7 phase=4 id=948001 msg=uri witness data=
+record tx=7 phase=4 id=948003 msg= data=
+record tx=7 phase=4 id=948007 msg=before data=pulp=23;juice=23;peel=
+record tx=7 phase=4 id=948010 msg=after data=pulp=23;juice=23;peel=
+record tx=7 phase=4 id=948012 msg=later data=pulp=23;juice=23
+tx=7 phase=5 result=1
+record tx=7 phase=5 id=948001 msg=uri witness data=
+record tx=7 phase=5 id=948003 msg= data=
+record tx=7 phase=5 id=948007 msg=before data=pulp=23;juice=23;peel=
+record tx=7 phase=5 id=948010 msg=after data=pulp=23;juice=23;peel=
+record tx=7 phase=5 id=948012 msg=later data=pulp=23;juice=23
+tx=8 method=POST uri=/fruit/t2119 version=HTTP/1.1 connection=1 processURI=1
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/fruit/t2119' against variable `REQUEST_URI' (Value: `/fruit/t2119' ) [file "cases/bytes.conf"] [line "2"] [id "948001"] [rev ""] [msg "uri witness"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.177855"] [ref "v5,12"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.177855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `POST' ) [file "cases/bytes.conf"] [line "4"] [id "948003"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.177855"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.177855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "cases/bytes.conf"] [line "5"] [id "948004"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.177855"] [ref "v0,4"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.177855"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "8"] [id "948007"] [rev ""] [msg "before"] [data "pulp=ripe_guava/\xc3\xa9:seed;juice=23;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.177855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.177855"]
+tx=8 phase=1 result=1
+record tx=8 phase=1 id=948001 msg=uri witness data=
+record tx=8 phase=1 id=948003 msg= data=
+record tx=8 phase=1 id=948004 msg= data=
+record tx=8 phase=1 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=23;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "10"] [id "948010"] [rev ""] [msg "after"] [data "pulp=ripe_guava/\xc3\xa9:seed;juice=ripe_guava/\xc3\xa9:seed;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.177855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.177855"]
+tx=8 phase=2 result=1
+record tx=8 phase=2 id=948001 msg=uri witness data=
+record tx=8 phase=2 id=948003 msg= data=
+record tx=8 phase=2 id=948004 msg= data=
+record tx=8 phase=2 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=23;peel=
+record tx=8 phase=2 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "12"] [id "948012"] [rev ""] [msg "later"] [data "pulp=ripe_guava/\xc3\xa9:seed;juice=ripe_guava/\xc3\xa9:seed"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.177855"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610665.177855"]
+tx=8 phase=3 result=1
+record tx=8 phase=3 id=948001 msg=uri witness data=
+record tx=8 phase=3 id=948003 msg= data=
+record tx=8 phase=3 id=948004 msg= data=
+record tx=8 phase=3 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=23;peel=
+record tx=8 phase=3 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=8 phase=3 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed
+tx=8 phase=4 result=1
+record tx=8 phase=4 id=948001 msg=uri witness data=
+record tx=8 phase=4 id=948003 msg= data=
+record tx=8 phase=4 id=948004 msg= data=
+record tx=8 phase=4 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=23;peel=
+record tx=8 phase=4 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=8 phase=4 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed
+tx=8 phase=5 result=1
+record tx=8 phase=5 id=948001 msg=uri witness data=
+record tx=8 phase=5 id=948003 msg= data=
+record tx=8 phase=5 id=948004 msg= data=
+record tx=8 phase=5 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=23;peel=
+record tx=8 phase=5 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=8 phase=5 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed
+tx=9 method=GET uri=/fruit/t2119 version=HTTP/1.1 connection=1 processURI=1
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `/fruit/t2119' against variable `REQUEST_URI' (Value: `/fruit/t2119' ) [file "cases/bytes.conf"] [line "2"] [id "948001"] [rev ""] [msg "uri witness"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610639.150080"] [ref "v4,12"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610639.150080"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched "Operator `StrEq' with parameter `HEAD' against variable `REQUEST_METHOD' (Value: `GET' ) [file "cases/bytes.conf"] [line "4"] [id "948003"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610639.150080"] [ref "v0,3"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610639.150080"]
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "8"] [id "948007"] [rev ""] [msg "before"] [data "pulp=ripe_guava/\xc3\xa9:seed;juice=ripe_guava/\xc3\xa9:seed;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610639.150080"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610639.150080"]
+tx=9 phase=1 result=1
+record tx=9 phase=1 id=948001 msg=uri witness data=
+record tx=9 phase=1 id=948003 msg= data=
+record tx=9 phase=1 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "10"] [id "948010"] [rev ""] [msg "after"] [data "pulp=ripe_guava/\xc3\xa9:seed;juice=ripe_guava/\xc3\xa9:seed;peel="] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610639.150080"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610639.150080"]
+tx=9 phase=2 result=1
+record tx=9 phase=2 id=948001 msg=uri witness data=
+record tx=9 phase=2 id=948003 msg= data=
+record tx=9 phase=2 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=9 phase=2 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning.  [file "cases/bytes.conf"] [line "12"] [id "948012"] [rev ""] [msg "later"] [data "pulp=ripe_guava/\xc3\xa9:seed;juice=ripe_guava/\xc3\xa9:seed"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610639.150080"] [ref ""] [hostname "127.0.0.1"] [uri "/fruit/t2119"] [unique_id "179747610639.150080"]
+tx=9 phase=3 result=1
+record tx=9 phase=3 id=948001 msg=uri witness data=
+record tx=9 phase=3 id=948003 msg= data=
+record tx=9 phase=3 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=9 phase=3 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=9 phase=3 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed
+tx=9 phase=4 result=1
+record tx=9 phase=4 id=948001 msg=uri witness data=
+record tx=9 phase=4 id=948003 msg= data=
+record tx=9 phase=4 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=9 phase=4 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=9 phase=4 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed
+tx=9 phase=5 result=1
+record tx=9 phase=5 id=948001 msg=uri witness data=
+record tx=9 phase=5 id=948003 msg= data=
+record tx=9 phase=5 id=948007 msg=before data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=9 phase=5 id=948010 msg=after data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed;peel=
+record tx=9 phase=5 id=948012 msg=later data=pulp=ripe_guava/é:seed;juice=ripe_guava/é:seed

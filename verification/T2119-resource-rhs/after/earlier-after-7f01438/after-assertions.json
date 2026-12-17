@@ -1,0 +1,122 @@
+[
+  {
+    "case": "absent",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 240,
+    "after_record_count": 240,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "arithmetic",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 270,
+    "after_record_count": 270,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "bytes",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 240,
+    "after_record_count": 240,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "case",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 252,
+    "after_record_count": 252,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "changed",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 240,
+    "after_record_count": 240,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "colon",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 252,
+    "after_record_count": 252,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "computed_key",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 252,
+    "after_record_count": 252,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "dot",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 252,
+    "after_record_count": 252,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "key_case",
+    "native_repeat_equal": true,
+    "ordered_records_equal": false,
+    "native_record_count": 252,
+    "after_record_count": 252,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "literal",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 270,
+    "after_record_count": 270,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "missing_dot",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 240,
+    "after_record_count": 240,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "mixed",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 240,
+    "after_record_count": 240,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "same_phase",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 252,
+    "after_record_count": 252,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "tx",
+    "native_repeat_equal": true,
+    "ordered_records_equal": true,
+    "native_record_count": 270,
+    "after_record_count": 270,
+    "assertion_matches_recorded_expectation": true
+  },
+  {
+    "case": "unbound",
+    "native_repeat_equal": true,
+    "ordered_records_equal": false,
+    "native_record_count": 170,
+    "after_record_count": 100,
+    "assertion_matches_recorded_expectation": true
+  }
+]
