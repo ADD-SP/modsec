@@ -324,6 +324,113 @@ fn serial_b_final_section_has_native_extra_lf_before_z() {
 }
 
 #[test]
+fn serial_b_only_and_text_b_f_sections_have_exact_bytes_and_changed_facts() {
+    use modsec::Header;
+    let apple = [Header {
+        name: b"X-Fruit",
+        value: b"apple",
+    }];
+    let pear = [Header {
+        name: b"X-Fruit",
+        value: b"pear",
+    }];
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts ABZ\nSecAuditLogFormat Native\n")
+        .unwrap();
+    let render = |method: &'static [u8], uri: &'static [u8], header_value: &'static [u8]| {
+        let mut tx = rules.transaction(
+            Request::with_uri(method, uri)
+                .with_protocol(b"HTTP/1.1")
+                .with_headers(if header_value == b"apple" {
+                    &apple
+                } else {
+                    &pear
+                })
+                .with_unique_id(b"fruit-id")
+                .with_remote_addr(b"192.0.2.1")
+                .with_remote_port(b"1234")
+                .with_server_addr(b"192.0.2.2")
+                .with_server_port(b"80"),
+        );
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        tx
+    };
+    let first = render(b"GET", b"/fruit", b"apple");
+    let expected_serial = b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\n\n\n---fruitbnd---Z--\n\n";
+    assert_eq!(
+        first
+            .serialize_audit_serial(serial_context())
+            .unwrap()
+            .unwrap(),
+        expected_serial
+    );
+    assert_eq!(
+        first.serialize_audit_text(AuditTextContext {
+            transaction_id: "fruit-id", boundary: "fruit", timestamp: "20261216-120000",
+        }).unwrap().unwrap(),
+        b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nGET /fruit HTTP/1.1\nX-Fruit: apple\n\n--fruit-Z--\n"
+    );
+    let empty: [Header<'_>; 0] = [];
+    let mut empty_headers = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_protocol(b"HTTP/1.1")
+            .with_headers(&empty)
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    empty_headers.process_request_headers().unwrap();
+    empty_headers.process_logging().unwrap();
+    assert_eq!(
+        empty_headers.serialize_audit_text(AuditTextContext {
+            transaction_id: "fruit-id", boundary: "fruit", timestamp: "20261216-120000",
+        }).unwrap().unwrap(),
+        b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nGET /fruit HTTP/1.1\n\n--fruit-Z--\n"
+    );
+    let mut missing_headers = rules.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    missing_headers.process_request_headers().unwrap();
+    missing_headers.process_logging().unwrap();
+    assert_eq!(
+        missing_headers.serialize_audit_text(AuditTextContext {
+            transaction_id: "fruit-id",
+            boundary: "fruit",
+            timestamp: "20261216-120000",
+        }),
+        Err(modsec::AuditTextError::MissingSectionFacts(
+            modsec::AuditLogPart::B
+        ))
+    );
+    let changed = render(b"POST", b"/other", b"pear");
+    assert_eq!(
+        changed.serialize_audit_serial(serial_context()).unwrap().unwrap(),
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nPOST /other HTTP/1.1\nX-Fruit: pear\n\n\n---fruitbnd---Z--\n\n"
+    );
+    let changed_bytes = changed
+        .serialize_audit_text(AuditTextContext {
+            transaction_id: "fruit-id",
+            boundary: "fruit",
+            timestamp: "20261216-120000",
+        })
+        .unwrap()
+        .unwrap();
+    assert!(
+        changed_bytes
+            .windows(b"POST /other HTTP/1.1\nX-Fruit: pear\n".len())
+            .any(|w| w == b"POST /other HTTP/1.1\nX-Fruit: pear\n")
+    );
+}
+
+#[test]
 fn serial_f_only_has_exact_framing_and_missing_response_headers_are_typed() {
     use modsec::Header;
     let response = [Header {
