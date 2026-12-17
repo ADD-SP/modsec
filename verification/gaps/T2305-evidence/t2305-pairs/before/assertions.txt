@@ -1,0 +1,30 @@
+native lower exact public case
+native nonmatch public case
+native fresh public case
+nativebare method control
+nativebare fresh TX
+nativebare original retained
+nativebare duplicates run twice
+nativebare order unaffected
+nativequoted method control
+nativequoted fresh TX
+nativequoted original retained
+nativequoted duplicates run twice
+nativequoted order unaffected
+rust lower exact public case
+rust nonmatch public case
+rust fresh public case
+rustbare method control
+rustbare fresh TX
+rustbare original retained
+rustbare duplicates run twice
+rustbare order unaffected
+rustquoted method control
+rustquoted fresh TX
+rustquoted original retained
+rustquoted duplicates run twice
+rustquoted order unaffected
+native public uppercase later rule
+BEFORE Rust public uppercase later rule absent
+BEFORE Rust canonical spelling
+native mixed later rule

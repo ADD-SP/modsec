@@ -1,0 +1,15 @@
+/market?HaMpEr=APRICOT
+/market?hamper=APRICOT
+/market?HAMPER=APRICOT
+/market?HaMpEr=PLUM
+/market?other=APRICOT
+/market?HaMpEr=APRICOT&HaMpEr=APRICOT
+/market?HaMpEr=PLUM&HaMpEr=APRICOT
+/market?HaMpEr=APRICOT&HaMpEr=PLUM
+/market?hamper=APRICOT&HAMPER=APRICOT
+/market?HaMpEr=APRICOT&other=PLUM
+/market?other=PLUM
+/market?HaMpEr=APRICOT
+/market?HAMPER=PLUM&hamper=PEACH&HaMpEr=APRICOT
+/market?HaMpEr=APRICOT&hamper=PLUM&HaMpEr=PEACH
+/market?other=PLUM&other=PEACH

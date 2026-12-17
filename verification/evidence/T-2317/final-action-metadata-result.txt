@@ -1,0 +1,1 @@
+233 optional action severity fields unchanged; final raw stdout identical to prior AFTER for all 50 fixtures

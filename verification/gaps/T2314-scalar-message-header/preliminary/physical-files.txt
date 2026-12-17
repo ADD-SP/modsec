@@ -1,0 +1,9 @@
+145:819283 /tmp/t2314-pair/fixtures/inputs.tsv
+145:819269 /tmp/t2314-pair/fixtures/pear-bare.conf
+145:819275 /tmp/t2314-pair/fixtures/pear-control.conf
+145:819273 /tmp/t2314-pair/fixtures/pear-mismatch.conf
+145:819271 /tmp/t2314-pair/fixtures/pear-quoted.conf
+145:819276 /tmp/t2314-pair/fixtures/plum-bare.conf
+145:819281 /tmp/t2314-pair/fixtures/plum-control.conf
+145:819280 /tmp/t2314-pair/fixtures/plum-mismatch.conf
+145:819279 /tmp/t2314-pair/fixtures/plum-quoted.conf

@@ -6,6 +6,14 @@ On the public PR #1061 counterexample, six cumulative match observations were co
 
 The scoped production change associates matched field-name identity on the existing effective candidate path. It does not alter source ordering, counts, bytes, selector families, scheduling, headers, or bridge ordering. The change introduces no new FFI or `unsafe`; no §6.4 objects are affected by the patch. The paired verification compiles clients against public APIs and the installed, unmodified v3.0.17 source/library; no production libmodsecurity dependency is added.
 
+## Regex-selected query names (T2255)
+
+Slash-delimited `ARGS_GET_NAMES` selectors use compiled query-name selection. A count target such as `&ARGS_GET_NAMES:/^hamper$/` counts selected physical query-name members; a value target such as `ARGS_GET_NAMES:/^hamper$/` exposes each selected original field-name byte string as the candidate value and preserves its physical name for match metadata and later TX actions. The count selector's regex diagnostic metadata is not the value of a selected-name candidate. See the scoped open/closed evidence record and exclusions in [T2255-NAMES-PATTERN-001](../verification/gaps/T2255-NAMES-PATTERN-001.md); it explicitly does not claim all selector metadata or duplicate-effect compatibility.
+
+## 正则选择的查询参数名称（T2255）
+
+斜杠分隔的 `ARGS_GET_NAMES` 选择器使用已编译的查询名称匹配器。计数目标（如 `&ARGS_GET_NAMES:/^hamper$/`）统计实际选中的查询名称成员；值目标（如 `ARGS_GET_NAMES:/^hamper$/`）将每个选中字段的原始名称字节作为候选值，并在匹配元数据及后续 TX 动作中保留其物理名称。计数选择器的正则诊断元数据不是选中名称候选值。范围、排除项及证据状态见 [T2255-NAMES-PATTERN-001](../verification/gaps/T2255-NAMES-PATTERN-001.md)；该记录不声称所有选择器元数据或重复动作次数均兼容。
+
 ## 中文说明
 
 回归测试及配对测量见 [`verification/argument-name-field-identity/t2191-pairs/README.md`](../verification/argument-name-field-identity/t2191-pairs/README.md)，其中保存了源代码客户端、双方共用的物理规则和输入文件、原始有序观测、规范化记录、环境/版本、校验和及复现命令。参与设计的成员测量了初始基线 `9a624f131735533602e60ee528c828c48e6fbc0a` 和修复后的精确检查点 `a15928e75d5b7f06b2380602e0db68aa63f142c0`。这是作者辅助证据，不是独立验证。
