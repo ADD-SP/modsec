@@ -8,4 +8,4 @@
 
 原生消息观测包括：匹配的 POST 规则设置 `TX.seed=pear` 后，后续消息读到 `copy=[pear]`；GET 时 copy 为空。计算目标默认动作在规则设置 seed 为 pear 后写入 `TX.pear=plum`。独立夹具覆盖普通 SecRule 与 SecAction 顺序、声明前后位置、缺失与显式空值的区别，以及 phase-2 隔离。证据不涉及规则链、持久化集合或任意表达式。保留裸空值赋值拒绝作为错误路径控制。
 
-Rust 回归命令：`cargo test --locked -p modsec --test default_action_setvar`。测试断言后续普通消息展开及 TX 读取、匹配和不匹配请求、计算 TX 目标以及新事务隔离。原生消息记录不构成超出实测记录的日志一致性结论。
+Rust 回归命令：`cargo test --locked -p modsec --test default_action_groups default_action_setvar::`。测试断言后续普通消息展开及 TX 读取、匹配和不匹配请求、计算 TX 目标以及新事务隔离。原生消息记录不构成超出实测记录的日志一致性结论。
