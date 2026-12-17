@@ -88,9 +88,19 @@ fn ordinary_mixed_query_method_reversed_order_and_misses_are_isolated() {
 
 #[test]
 fn ordinary_mixed_query_retained_metadata_uses_last_success_not_capture_context() {
-    for (rule_id, selector, expected) in [
-        (225301, "ARGS_GET:basket|REQUEST_METHOD", "Salak"),
-        (225311, "REQUEST_METHOD|ARGS_GET:basket", "Salak"),
+    for (rule_id, selector, expected, expected_name) in [
+        (
+            225301,
+            "ARGS_GET:basket|REQUEST_METHOD",
+            "Salak",
+            "REQUEST_METHOD",
+        ),
+        (
+            225311,
+            "REQUEST_METHOD|ARGS_GET:basket",
+            "Medlar",
+            "ARGS_GET:basket",
+        ),
     ] {
         let rules = Engine
             .load(&format!(
@@ -100,14 +110,10 @@ fn ordinary_mixed_query_retained_metadata_uses_last_success_not_capture_context(
         let mut tx = rules.transaction(Request::with_uri(b"Salak", b"/fruit?basket=Medlar"));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
-        let message = tx
-            .messages()
-            .iter()
-            .find(|m| m.rule_id == rule_id)
-            .unwrap();
+        let message = tx.messages().iter().find(|m| m.rule_id == rule_id).unwrap();
         assert_eq!(
             message.logdata.as_deref(),
-            Some(format!("n=2;mv={expected};name=REQUEST_METHOD").as_str())
+            Some(format!("n=2;mv={expected};name={expected_name}").as_str())
         );
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
         assert_eq!(

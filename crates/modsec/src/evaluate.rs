@@ -2680,12 +2680,43 @@ pub(super) fn request_headers(
                     && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
                     && selectors.iter().any(|selector| selector.split_once(':').is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()))
         )
-        .then(|| {
-            matched_values
+        .then(|| match &rule.condition {
+            RuleCondition::RequestVariables { selectors, .. }
+                if selectors
+                    .iter()
+                    .position(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
+                    .zip(selectors.iter().position(|selector| {
+                        selector
+                            .split_once(':')
+                            .is_some_and(|(family, key)| {
+                                family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                            })
+                    }))
+                    .is_some_and(|(method, query)| query < method) => matched_values
                 .iter()
                 .find(|(_, name)| name.eq_ignore_ascii_case(b"REQUEST_METHOD"))
-                .cloned()
-                .or_else(|| matched_values.last().cloned())
+                .cloned(),
+            RuleCondition::RequestVariables { selectors, .. } => {
+                let query_selector = selectors.iter().find_map(|selector| {
+                    selector.split_once(':').and_then(|(family, key)| {
+                        (family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty())
+                            .then(|| (family.as_bytes(), key.as_bytes()))
+                    })
+                });
+                query_selector.and_then(|(family, key)| {
+                    matched_values
+                        .iter()
+                        .find(|(_, name)| {
+                            name.iter().position(|byte| *byte == b':').is_some_and(|at| {
+                                let (candidate_family, remainder) = name.split_at(at);
+                                candidate_family.eq_ignore_ascii_case(family)
+                                    && remainder[1..].eq_ignore_ascii_case(key)
+                            })
+                        })
+                        .cloned()
+                })
+            }
+            _ => None,
         })
         .flatten();
         for (round_index, count_round) in count_rounds.into_iter().enumerate() {
