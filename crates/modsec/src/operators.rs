@@ -10,7 +10,8 @@ use std::{error::Error, fmt, net::IpAddr, str::FromStr};
 ///
 /// Entries are separated by commas; comma tokenization skips empty entries,
 /// while whitespace within a nonempty entry is significant. `#` starts a
-/// comment to end of line. Compile failures are
+/// comment to end of line. Like v3.0.17, explicit IPv6 prefix length 128
+/// is rejected, although a plain IPv6 literal is accepted. Compile failures are
 /// reported instead of silently dropping malformed entries. File-backed
 /// sources are deliberately not loaded here; callers can read their source
 /// using a host-controlled file API and pass the contents to [`IpMatch::parse`].
@@ -76,7 +77,10 @@ impl IpMatch {
                             let prefix = prefix
                                 .parse::<u8>()
                                 .ok()
-                                .filter(|p| *p <= bits)
+                                // v3.0.17 leaves the slash suffix on IPv6 text
+                                // when the parsed length is 128, so inet_pton
+                                // rejects it. Plain literals take the other arm.
+                                .filter(|p| *p <= bits && !(address.is_ipv6() && *p == 128))
                                 .ok_or_else(|| IpMatchError { entry: item.into() })?;
                             (address, prefix)
                         }
