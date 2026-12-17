@@ -68,3 +68,42 @@ fn fresh_loads_are_independent_and_errors_remain_errors() {
     }
     assert!(Engine.load("SecDebugLogLevel 9SecRuleEngine On\n").is_err());
 }
+
+#[test]
+fn decimal_grammar_has_no_conventional_verbosity_cutoff() {
+    // Ordinary representatives span both the former 12 cap and the former u8
+    // storage domain. They are not a new whitelist or a measured upper bound.
+    for (spelling, expected) in [
+        ("13", 13),
+        ("17", 17),
+        ("42", 42),
+        ("99", 99),
+        ("256", 256),
+        ("300", 300),
+        ("00013", 13),
+        ("00256", 256),
+    ] {
+        for ending in ["", "\n", "\r\n"] {
+            let source = format!("SecDebugLogLevel {spelling}{ending}");
+            let rules = Engine.load(&source).unwrap();
+            let effective: i32 = rules.debug_log_level();
+            assert_eq!(effective, expected);
+            assert!(rules.debug_log_path().is_none());
+            let sources = [
+                ConfigSource::new("numeric-prelude.conf", &source),
+                ConfigSource::new("garden-rule.conf", RULE),
+            ];
+            let rules = Engine.load_sources(&sources).unwrap();
+            assert_eq!(rules.debug_log_level(), expected);
+            assert_eq!(rules.enrolled_rules().count(), 1);
+            assert!(rules.debug_log_path().is_none());
+        }
+    }
+    // These harmless grammar errors must remain typed load failures.
+    for spelling in ["+3", "3.0", "\"3\"", "apple", "-1", ""] {
+        let error = Engine
+            .load(&format!("SecDebugLogLevel {spelling}\n"))
+            .unwrap_err();
+        assert_eq!(error.kind(), LoadErrorKind::Syntax, "{spelling}");
+    }
+}
