@@ -1781,7 +1781,7 @@ pub(super) fn request_headers(
                                 "invalid RESOURCE selector: {selector}"
                             )));
                         }
-let present = match resource_collection_key.as_deref() {
+                        let present = match resource_collection_key.as_deref() {
                             Some(key) => resources.get_resource(key, member),
                             None => collections.get_unbound_resource(member),
                         }
@@ -3131,9 +3131,7 @@ let present = match resource_collection_key.as_deref() {
                                 operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
                             let member = name.to_ascii_lowercase();
                             if let Some(key) = resource_collection_key.as_deref() {
-                                let binding = resources.clone()
-                                .bind(key)
-                                .map_err(|_| {
+                                let binding = resources.clone().bind(key).map_err(|_| {
                                     StateError::InvalidSetVar(
                                         String::from_utf8_lossy(expression).into_owned(),
                                     )
