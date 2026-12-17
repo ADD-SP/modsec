@@ -4,7 +4,19 @@
 
 This is a supporting Phase 1 integration, not a real-suite report or compatibility claim. It reads only inputs explicitly supplied to the report; this change runs no suite and adds no fixture. Strict invocation requires producer records carrying `original_record`; legacy rows remain legacy and are not relabelled. Missing native evidence remains missing. See §5.5: a confirmed discrepancy must retain its source occurrence, observed outputs, reproduction command and status in the verification gap record.
 
-Suggested local check: `python3 -m unittest verification/reference-regression/test_inventory_report.py verification/reference-regression/test_stage_projection.py`.
+From a clean checkout, build the measured Rust producer before running the
+caller tests (the KATs inspect and bind the resulting executable):
+
+```sh
+cargo build --locked -p modsec-reference-regression-replay
+python3 -m unittest verification/reference-regression/test_inventory_report.py verification/reference-regression/test_stage_projection.py
+```
+
+The Python command alone is not a clean-checkout recipe: it does not build the
+producer binary. Tests also require the local native runtime inputs used by
+the existing reference-regression harness; this document does not install or
+fetch them. These commands execute only fixed synthetic fruit KATs and do not
+run suite fixtures.
 
 ## Observable strict-mode disposition
 
