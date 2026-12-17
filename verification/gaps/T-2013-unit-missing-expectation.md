@@ -1,0 +1,11 @@
+# T-2013 — replay assertion state for absent transformation expectation
+
+- **Category/status:** verification accounting/schema defect; repaired with scoped synthetic KAT; independent review pending.
+- **Found at:** integrated `6d098bdd1498e3591f38793a442737795377df62` (#975), public finding #975 comment `7783151347`.
+- **Scope:** transformation projection in `verification/unit-inventory/project_outcomes.py`, when consuming the actual `replay_entry` record from `verification/unit-replay/replay_transformations.py`.
+- **Finding:** replay encodes an absent expected output as `expected_output_state: not_asserted`; projection accepted only `missing`. Thus the producer assertion-validity bit was false despite a source-bound, valid actual measurement.
+- **Resolution:** projection recognizes `not_asserted` as the current replay schema representation of an absent expectation, while retaining legacy `missing` prepared rows. Intrinsic expectation assertionability stays false; producer assertion consistency stays separately true when the producer correctly reports `assertion: not_asserted`. Valid measured bytes and paired actual comparison remain independent of pass/fail. Invalid expectations and inconsistent assertion metadata remain visible and fail closed where source expectation is assertable.
+- **Regression/KAT:** `test_authenticated_replay_entry_composes_with_report_and_missing_sibling` uses inert synthetic lowercase input, explicitly trusted in-memory source bytes, the real replay_entry and paired report; verifies typed actual, `not_asserted`, projection validity, and missing-native unavailability. Existing KATs cover invalid expectation, wrong expectation, missing actual, and mismatched producer metadata.
+- **Separate precondition:** operation-to-source binding remains required; this change does not broaden binding. The KAT constructs a trusted source explicitly and does not load fixtures or execute producers.
+- **Reproduction:** `python3 -m unittest verification.unit-inventory.test_paired_transforms verification.unit-inventory.test_paired_report -q`.
+- **Limits:** synthetic in-memory only. No official data/scenarios, native execution, engine behavior, compatibility credit, suite/stage credit, or claim of general validity.
