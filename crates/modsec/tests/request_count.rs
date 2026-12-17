@@ -278,6 +278,60 @@ fn interleaved_repeated_pattern_name_retains_native_selected_candidate() {
             Some(format!("3;ARGS_GET_NAMES:{retained_name}").as_str())
         );
     }
+    for (args, expected_name) in [
+        (
+            [
+                Argument {
+                    name: b"MeLoN",
+                    value: b"GUAVA",
+                },
+                Argument {
+                    name: b"melon",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"MeLoN",
+                    value: b"PEACH",
+                },
+                Argument {
+                    name: b"melon",
+                    value: b"KIWI",
+                },
+            ],
+            "melon",
+        ),
+        (
+            [
+                Argument {
+                    name: b"melon",
+                    value: b"GUAVA",
+                },
+                Argument {
+                    name: b"MeLoN",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"melon",
+                    value: b"PEACH",
+                },
+                Argument {
+                    name: b"MeLoN",
+                    value: b"KIWI",
+                },
+            ],
+            "MeLoN",
+        ),
+    ] {
+        let mut tx =
+            rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()[0].logdata.as_deref(),
+            Some(format!("{expected_name};ARGS_GET_NAMES:{expected_name}").as_str())
+        );
+        assert_eq!(tx.messages()[0].rule_id, 236103);
+    }
+
     let no_hit = [Argument {
         name: b"basket",
         value: b"GUAVA",

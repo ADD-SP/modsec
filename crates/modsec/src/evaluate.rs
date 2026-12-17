@@ -1616,7 +1616,16 @@ pub(super) fn request_headers(
                         original_target_contexts.reverse();
                     }
                     let ordinary_keyed_query = same_keyed_query_contexts(&leaf_matched_contexts);
-                    if ordinary_keyed_query && !chain_member && !multi_match {
+                    let ordinary_name_pattern = matches!(condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.len() == 1 && selectors[0].split_once(':').is_some_and(
+                            |(family, key)| family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                && key.starts_with('/') && key.ends_with('/')));
+                    if ordinary_keyed_query
+                        && !chain_member
+                        && !multi_match
+                        && !ordinary_name_pattern
+                    {
                         leaf_matched_contexts.reverse();
                         leaf_query_captures.reverse();
                     } else if ordinary_query_effects
@@ -1659,61 +1668,82 @@ pub(super) fn request_headers(
                     } else {
                         any
                     };
-                    // For slash-selected query-name collections, the native
-                    // singular context follows the collection's retained
-                    // iteration order (not the source traversal's last hit).
-                    // Keep per-hit actions and numeric counts on their existing
-                    // candidate path; this only selects the retained scalar
-                    // name/value used by MATCHED_VAR and later TX expansions.
-                    if yes
-                        && !chain_member
-                        && !multi_match
-                        && matches!(condition, RuleCondition::RequestVariables { selectors, .. }
-                            if selectors.len() == 1
-                                && selectors[0].split_once(':').is_some_and(|(family, key)|
-                                    family.eq_ignore_ascii_case("ARGS_GET_NAMES")
-                                        && key.starts_with('/') && key.ends_with('/')))
-                    {
-                        let mut retained = Vec::new();
-                        for context in &leaf_matched_contexts {
-                            if !retained
-                                .iter()
-                                .any(|(_, name): &(Vec<u8>, Vec<u8>)| name == &context.1)
-                            {
-                                retained.push(context.clone());
-                            }
-                        }
-                        let names = retained
+                    // The native name map is ordered from all original physical
+                    // query occurrences before selector/operator filtering. Retain
+                    // those occurrence identities while ordering successful hits.
+                    if yes && !chain_member && !multi_match && ordinary_name_pattern {
+                        let all_names = request.query_arguments().unwrap_or(&[]);
+                        let raw_names = all_names
                             .iter()
-                            .map(|(_, name)| name.as_slice())
+                            .map(|argument| argument.name)
                             .collect::<Vec<_>>();
-                        let equivalent_names = names.first().is_some_and(|first| {
-                            names.iter().all(|name| name.eq_ignore_ascii_case(first))
-                        });
-                        let repeated_equivalent_name = leaf_matched_contexts
-                            .iter()
-                            .enumerate()
-                            .any(|(index, (_, name))| {
-                                leaf_matched_contexts[..index]
+                        if let Some(order) = crate::variables::collection_indices(&raw_names) {
+                            let mut rank_by_index = vec![usize::MAX; raw_names.len()];
+                            for (rank, index) in order.into_iter().enumerate() {
+                                if let Some(slot) = rank_by_index.get_mut(index) {
+                                    *slot = rank;
+                                }
+                            }
+                            let mut occurrences: Vec<(Vec<u8>, Vec<usize>)> = Vec::new();
+                            for (index, name) in raw_names.iter().enumerate() {
+                                if let Some((_, indices)) =
+                                    occurrences.iter_mut().find(|(key, _)| key == name)
+                                {
+                                    indices.push(index);
+                                } else {
+                                    occurrences.push((name.to_vec(), vec![index]));
+                                }
+                            }
+                            let context_rank = |name: &[u8], used: &mut Vec<(Vec<u8>, usize)>| {
+                                let Some(separator) = name.iter().position(|byte| *byte == b':')
+                                else {
+                                    return usize::MAX;
+                                };
+                                let key = &name[separator + 1..];
+                                let count = if let Some((_, count)) =
+                                    used.iter_mut().find(|(prior, _)| prior == key)
+                                {
+                                    let current = *count;
+                                    *count += 1;
+                                    current
+                                } else {
+                                    used.push((key.to_vec(), 1));
+                                    0
+                                };
+                                occurrences
                                     .iter()
-                                    .any(|(_, prior)| prior == name)
-                            });
-                        let native_index = if equivalent_names && repeated_equivalent_name {
-                            Some(0)
-                        } else if equivalent_names {
-                            retained.len().checked_sub(1)
-                        } else {
-                            crate::variables::collection_indices(&names)
-                                .and_then(|order| order.last().copied())
-                        };
-                        if let Some(index) = native_index.filter(|index| *index < retained.len()) {
-                            matched_context = Some(retained[index].clone());
-                            let selected_name = &retained[index].1;
-                            leaf_matched_contexts
-                                .sort_by_key(|(_, name)| name.eq_ignore_ascii_case(selected_name));
-                            query_effects.sort_by_key(|(_, name, _, _)| {
-                                !name.eq_ignore_ascii_case(selected_name)
-                            });
+                                    .find(|(candidate, _)| candidate == key)
+                                    .and_then(|(_, indices)| indices.get(count))
+                                    .and_then(|index| rank_by_index.get(*index))
+                                    .copied()
+                                    .unwrap_or(usize::MAX)
+                            };
+                            let mut context_used = Vec::new();
+                            let mut ranked_contexts = leaf_matched_contexts
+                                .iter()
+                                .cloned()
+                                .map(|context| {
+                                    (context_rank(&context.1, &mut context_used), context)
+                                })
+                                .collect::<Vec<_>>();
+                            ranked_contexts.sort_by_key(|(rank, _)| *rank);
+                            if let Some((_, selected)) = ranked_contexts.last() {
+                                matched_context = Some(selected.clone());
+                            }
+                            leaf_matched_contexts = ranked_contexts
+                                .into_iter()
+                                .map(|(_, context)| context)
+                                .collect();
+                            let mut effect_used = Vec::new();
+                            let mut ranked_effects = query_effects
+                                .into_iter()
+                                .map(|effect| (context_rank(&effect.1, &mut effect_used), effect))
+                                .collect::<Vec<_>>();
+                            ranked_effects.sort_by_key(|(rank, _)| *rank);
+                            query_effects = ranked_effects
+                                .into_iter()
+                                .map(|(_, effect)| effect)
+                                .collect();
                         }
                     }
                     (yes, if yes { matched_context } else { None })
