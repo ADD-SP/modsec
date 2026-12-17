@@ -1034,10 +1034,15 @@ pub(super) fn request_headers(
                                     .get_unbound_resource(member)
                                     .map_err(StateError::from)?,
                             };
-                            Some(value.into_iter().map(|bytes| crate::variables::Value {
-                                key: Some(selector.as_bytes()),
-                                bytes: std::borrow::Cow::Owned(bytes),
-                            }).collect())
+                            Some(
+                                value
+                                    .into_iter()
+                                    .map(|bytes| crate::variables::Value {
+                                        key: Some(selector.as_bytes()),
+                                        bytes: std::borrow::Cow::Owned(bytes),
+                                    })
+                                    .collect(),
+                            )
                         } else if selector
                             .split(':')
                             .next()

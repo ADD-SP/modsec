@@ -20,7 +20,11 @@ fn message_target_update_adds_one_named_resource_member_to_header_rule() {
                 id + 101
             ));
         }
-        let msg = if id == 31905 { "Fruit-label" } else { "fruit-label" };
+        let msg = if id == 31905 {
+            "Fruit-label"
+        } else {
+            "fruit-label"
+        };
         rules.push_str(&format!(
             "SecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:{id},phase:1,pass,log,msg:'{msg}',setvar:TX.matched=%{{MATCHED_VAR_NAME}}\"\n"
         ));
@@ -34,15 +38,24 @@ fn message_target_update_adds_one_named_resource_member_to_header_rule() {
         let rules = Engine.load(&rules).unwrap_or_else(|error| {
             panic!("scoped RESOURCE update failed to load for {id}: {error}")
         });
-        let headers = [Header { name: b"X-Fruit", value: header.as_bytes() }];
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: header.as_bytes(),
+        }];
         let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         let first = tx.messages().iter().filter(|m| m.rule_id == id).count();
         assert_eq!(first, usize::from(expected > 0), "rule id {id}");
         if expected > 0 {
             assert_eq!(
-                tx.readback(b"TX:matched").unwrap().unwrap()[0].bytes.as_ref(),
-                if id == 31901 || id == 31902 { b"RESOURCE:label".as_slice() } else { b"REQUEST_HEADERS:X-Fruit".as_slice() },
+                tx.readback(b"TX:matched").unwrap().unwrap()[0]
+                    .bytes
+                    .as_ref(),
+                if id == 31901 || id == 31902 {
+                    b"RESOURCE:label".as_slice()
+                } else {
+                    b"REQUEST_HEADERS:X-Fruit".as_slice()
+                },
                 "rule id {id} retains target metadata"
             );
         } else {
@@ -55,6 +68,29 @@ fn message_target_update_adds_one_named_resource_member_to_header_rule() {
             "later phase observes selected label for {id}"
         );
     }
+}
+
+#[test]
+fn message_target_update_rejects_resource_patterns_and_empty_members() {
+    for target in ["RESOURCE:", "RESOURCE:/fruit.*/", "!RESOURCE:label"] {
+        let err = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:31906,phase:1,pass,log,msg:'fruit-label'\"\nSecRuleUpdateTargetByMsg 'fruit-label' '{target}'\n"
+            ))
+            .unwrap_err();
+        assert!(!err.to_string().is_empty(), "{target}");
+    }
+
+    // This increment does not broaden the separately constrained scalar-TX
+    // target-update form.
+    let err = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:31907,phase:1,pass,log,msg:'fruit-label'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-label' 'RESOURCE:label'\n",
+        ))
+        .unwrap_err();
+    assert!(!err.to_string().is_empty(), "{err}");
 }
 
 #[test]
