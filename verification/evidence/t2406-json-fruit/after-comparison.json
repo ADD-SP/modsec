@@ -1,0 +1,203 @@
+{
+  "stage": "after",
+  "sha": "02a403ccc1ffdc8eef145bcfbdc5e789549aa40f",
+  "fixture_cases": 6,
+  "native_records": 6,
+  "rust_records": 2,
+  "differences": [
+    {
+      "id": "apple",
+      "parts": "AZ",
+      "native": {
+        "transaction": {
+          "client_ip": "192.0.2.31",
+          "time_stamp": "<time-0>",
+          "server_id": "<server-0>",
+          "client_port": 6131,
+          "host_ip": "192.0.2.32",
+          "host_port": 8081,
+          "unique_id": "apple",
+          "is_interrupted": false,
+          "request": {
+            "method": "POST",
+            "http_version": "1.1",
+            "hostname": "basket.invalid",
+            "uri": "/fruit/apple"
+          },
+          "response": {
+            "http_code": 202
+          }
+        }
+      },
+      "rust": {
+        "timestamp": "20261217-120000",
+        "transaction_id": "apple",
+        "remote_addr": "192.0.2.31",
+        "remote_port": "6131",
+        "server_addr": "192.0.2.32",
+        "server_port": "8081"
+      },
+      "status": []
+    },
+    {
+      "id": "pear",
+      "parts": "ACEZ",
+      "native": {
+        "transaction": {
+          "client_ip": "192.0.2.31",
+          "time_stamp": "<time-0>",
+          "server_id": "<server-0>",
+          "client_port": 6131,
+          "host_ip": "192.0.2.32",
+          "host_port": 8081,
+          "unique_id": "pear",
+          "is_interrupted": false,
+          "request": {
+            "method": "POST",
+            "http_version": "1.1",
+            "hostname": "basket.invalid",
+            "uri": "/fruit/pear",
+            "body": "pear \"ripe\" \\ branch"
+          },
+          "response": {
+            "body": "pear \\ basket \"green\"",
+            "http_code": 202
+          }
+        }
+      },
+      "rust": null,
+      "status": [
+        "tx=pear serialize=Err(UnsupportedSection(C))"
+      ]
+    },
+    {
+      "id": "plum",
+      "parts": "ACEZ",
+      "native": {
+        "transaction": {
+          "client_ip": "192.0.2.31",
+          "time_stamp": "<time-0>",
+          "server_id": "<server-0>",
+          "client_port": 6131,
+          "host_ip": "192.0.2.32",
+          "host_port": 8081,
+          "unique_id": "plum",
+          "is_interrupted": false,
+          "request": {
+            "method": "POST",
+            "http_version": "1.1",
+            "hostname": "basket.invalid",
+            "uri": "/fruit/plum",
+            "body": ""
+          },
+          "response": {
+            "body": "",
+            "http_code": 202
+          }
+        }
+      },
+      "rust": null,
+      "status": [
+        "tx=plum serialize=Err(UnsupportedSection(C))"
+      ]
+    },
+    {
+      "id": "lime",
+      "parts": "ACEZ",
+      "native": {
+        "transaction": {
+          "client_ip": "192.0.2.31",
+          "time_stamp": "<time-0>",
+          "server_id": "<server-0>",
+          "client_port": 6131,
+          "host_ip": "192.0.2.32",
+          "host_port": 8081,
+          "unique_id": "lime",
+          "is_interrupted": false,
+          "request": {
+            "method": "POST",
+            "http_version": "1.1",
+            "hostname": "basket.invalid",
+            "uri": "/fruit/lime",
+            "body": ""
+          },
+          "response": {
+            "body": "",
+            "http_code": 202
+          }
+        }
+      },
+      "rust": null,
+      "status": [
+        "tx=lime serialize=Err(UnsupportedSection(C))"
+      ]
+    },
+    {
+      "id": "mango",
+      "parts": "AZ",
+      "native": {
+        "transaction": {
+          "client_ip": "192.0.2.31",
+          "time_stamp": "<time-0>",
+          "server_id": "<server-0>",
+          "client_port": 6131,
+          "host_ip": "192.0.2.32",
+          "host_port": 8081,
+          "unique_id": "mango",
+          "is_interrupted": false,
+          "request": {
+            "method": "POST",
+            "http_version": "1.1",
+            "hostname": "basket.invalid",
+            "uri": "/fruit/mango"
+          },
+          "response": {
+            "http_code": 202
+          }
+        }
+      },
+      "rust": {
+        "timestamp": "20261217-120000",
+        "transaction_id": "mango",
+        "remote_addr": "192.0.2.31",
+        "remote_port": "6131",
+        "server_addr": "192.0.2.32",
+        "server_port": "8081"
+      },
+      "status": []
+    },
+    {
+      "id": "kiwi",
+      "parts": "ACEZ",
+      "native": {
+        "transaction": {
+          "client_ip": "192.0.2.31",
+          "time_stamp": "<time-0>",
+          "server_id": "<server-0>",
+          "client_port": 6131,
+          "host_ip": "192.0.2.32",
+          "host_port": 8081,
+          "unique_id": "kiwi",
+          "is_interrupted": false,
+          "request": {
+            "method": "POST",
+            "http_version": "1.1",
+            "hostname": "basket.invalid",
+            "uri": "/fruit/kiwi",
+            "body": "kiwi-request"
+          },
+          "response": {
+            "body": "kiwi-response",
+            "http_code": 202
+          }
+        }
+      },
+      "rust": null,
+      "status": [
+        "tx=kiwi serialize=Err(UnsupportedSection(C))"
+      ]
+    }
+  ],
+  "compatible_after_normalization": false,
+  "normalization": "Native existing equality-preserving time_stamp/server_id tokens retained. Rust matching native keys only receive equality-preserving tokens. No field renames, scalar coercions, invented fields or dropped differences."
+}
