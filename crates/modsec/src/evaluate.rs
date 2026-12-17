@@ -2569,7 +2569,7 @@ pub(super) fn request_headers(
                             candidates = tx_candidates;
                         } else {
                             for target in targets {
-                                if let Some(selector) = target {
+                                if let crate::TxProjection::Query(selector) = target {
                                     if let Some(values) = crate::RequestVariables::try_resolve(
                                         request,
                                         selector.as_bytes(),
@@ -2588,7 +2588,37 @@ pub(super) fn request_headers(
                                         }));
                                     }
                                 } else {
-                                    candidates.extend(tx_candidates.iter().cloned());
+                                    for (name, value, is_tx) in &tx_candidates {
+                                        match target {
+                                            crate::TxProjection::Pattern(pattern) => {
+                                                if pattern
+                                                    .as_ref()
+                                                    .map_err(|error| {
+                                                        TransactionError::InvalidTxSelector(
+                                                            error.clone(),
+                                                        )
+                                                    })?
+                                                    .is_match(name)?
+                                                {
+                                                    candidates.push((
+                                                        name.clone(),
+                                                        value.clone(),
+                                                        *is_tx,
+                                                    ));
+                                                }
+                                            }
+                                            crate::TxProjection::Literal(key) => {
+                                                if name.eq_ignore_ascii_case(key.as_bytes()) {
+                                                    candidates.push((
+                                                        key.as_bytes().to_vec(),
+                                                        value.clone(),
+                                                        *is_tx,
+                                                    ));
+                                                }
+                                            }
+                                            crate::TxProjection::Query(_) => {}
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -2606,7 +2636,7 @@ pub(super) fn request_headers(
                                 name.clone()
                             };
                             let selected = match regex {
-                                _ if !*is_tx => true,
+                                _ if !*is_tx || !targets.is_empty() => true,
                                 None => true,
                                 Some(selector) => selector
                                     .as_ref()

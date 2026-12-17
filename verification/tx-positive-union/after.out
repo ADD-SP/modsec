@@ -1,0 +1,108 @@
+
+running 1 test
+file=literal-pattern
+load=accepted
+id=981202 message=Some("TX:Pomelo|plum") data=Some("TX:Pomelo|plum")
+id=981203 message=Some("later") data=Some(">[TX:pOmElO|plum]>[TX:Pomelo|plum]")
+id=981204 message=Some("body") data=Some(">[TX:pOmElO|plum]>[TX:Pomelo|plum]")
+id=981205 message=Some("logging") data=Some(">[TX:pOmElO|plum]>[TX:Pomelo|plum]")
+id=981203 message=Some("later") data=Some("")
+id=981204 message=Some("body") data=Some("")
+id=981205 message=Some("logging") data=Some("")
+id=981202 message=Some("TX:Pomelo|plum") data=Some("TX:Pomelo|plum")
+id=981203 message=Some("later") data=Some(">[TX:pOmElO|plum]>[TX:Pomelo|plum]")
+id=981204 message=Some("body") data=Some(">[TX:pOmElO|plum]>[TX:Pomelo|plum]")
+id=981205 message=Some("logging") data=Some(">[TX:pOmElO|plum]>[TX:Pomelo|plum]")
+file=pattern-literal
+load=accepted
+id=981202 message=Some("TX:pOmElO|plum") data=Some("TX:pOmElO|plum")
+id=981203 message=Some("later") data=Some(">[TX:Pomelo|plum]>[TX:pOmElO|plum]")
+id=981204 message=Some("body") data=Some(">[TX:Pomelo|plum]>[TX:pOmElO|plum]")
+id=981205 message=Some("logging") data=Some(">[TX:Pomelo|plum]>[TX:pOmElO|plum]")
+id=981203 message=Some("later") data=Some("")
+id=981204 message=Some("body") data=Some("")
+id=981205 message=Some("logging") data=Some("")
+id=981202 message=Some("TX:pOmElO|plum") data=Some("TX:pOmElO|plum")
+id=981203 message=Some("later") data=Some(">[TX:Pomelo|plum]>[TX:pOmElO|plum]")
+id=981204 message=Some("body") data=Some(">[TX:Pomelo|plum]>[TX:pOmElO|plum]")
+id=981205 message=Some("logging") data=Some(">[TX:Pomelo|plum]>[TX:pOmElO|plum]")
+file=duplicate
+load=accepted
+id=981202 message=Some("TX:pOmElO|plum") data=Some("TX:pOmElO|plum")
+id=981203 message=Some("later") data=Some(">[TX:pOmElO|plum]>[TX:pOmElO|plum]")
+id=981204 message=Some("body") data=Some(">[TX:pOmElO|plum]>[TX:pOmElO|plum]")
+id=981205 message=Some("logging") data=Some(">[TX:pOmElO|plum]>[TX:pOmElO|plum]")
+id=981203 message=Some("later") data=Some("")
+id=981204 message=Some("body") data=Some("")
+id=981205 message=Some("logging") data=Some("")
+id=981202 message=Some("TX:pOmElO|plum") data=Some("TX:pOmElO|plum")
+id=981203 message=Some("later") data=Some(">[TX:pOmElO|plum]>[TX:pOmElO|plum]")
+id=981204 message=Some("body") data=Some(">[TX:pOmElO|plum]>[TX:pOmElO|plum]")
+id=981205 message=Some("logging") data=Some(">[TX:pOmElO|plum]>[TX:pOmElO|plum]")
+file=patterns
+load=accepted
+id=981202 message=Some("TX:Pomelo|plum") data=Some("TX:Pomelo|plum")
+id=981203 message=Some("later") data=Some(">[TX:Pomelo|plum]>[TX:Guava|pear]>[TX:Pomelo|plum]")
+id=981204 message=Some("body") data=Some(">[TX:Pomelo|plum]>[TX:Guava|pear]>[TX:Pomelo|plum]")
+id=981205 message=Some("logging") data=Some(">[TX:Pomelo|plum]>[TX:Guava|pear]>[TX:Pomelo|plum]")
+id=981203 message=Some("later") data=Some("")
+id=981204 message=Some("body") data=Some("")
+id=981205 message=Some("logging") data=Some("")
+id=981202 message=Some("TX:Pomelo|plum") data=Some("TX:Pomelo|plum")
+id=981203 message=Some("later") data=Some(">[TX:Pomelo|plum]>[TX:Guava|pear]>[TX:Pomelo|plum]")
+id=981204 message=Some("body") data=Some(">[TX:Pomelo|plum]>[TX:Guava|pear]>[TX:Pomelo|plum]")
+id=981205 message=Some("logging") data=Some(">[TX:Pomelo|plum]>[TX:Guava|pear]>[TX:Pomelo|plum]")
+file=literals
+load=accepted
+id=981202 message=Some("TX:GuAvA|pear") data=Some("TX:GuAvA|pear")
+id=981203 message=Some("later") data=Some(">[TX:pOmElO|plum]>[TX:GuAvA|pear]")
+id=981204 message=Some("body") data=Some(">[TX:pOmElO|plum]>[TX:GuAvA|pear]")
+id=981205 message=Some("logging") data=Some(">[TX:pOmElO|plum]>[TX:GuAvA|pear]")
+id=981203 message=Some("later") data=Some("")
+id=981204 message=Some("body") data=Some("")
+id=981205 message=Some("logging") data=Some("")
+id=981202 message=Some("TX:GuAvA|pear") data=Some("TX:GuAvA|pear")
+id=981203 message=Some("later") data=Some(">[TX:pOmElO|plum]>[TX:GuAvA|pear]")
+id=981204 message=Some("body") data=Some(">[TX:pOmElO|plum]>[TX:GuAvA|pear]")
+id=981205 message=Some("logging") data=Some(">[TX:pOmElO|plum]>[TX:GuAvA|pear]")
+file=reverse
+load=accepted
+id=981202 message=Some("TX:pOmElO|plum") data=Some("TX:pOmElO|plum")
+id=981203 message=Some("later") data=Some(">[TX:GuAvA|pear]>[TX:pOmElO|plum]")
+id=981204 message=Some("body") data=Some(">[TX:GuAvA|pear]>[TX:pOmElO|plum]")
+id=981205 message=Some("logging") data=Some(">[TX:GuAvA|pear]>[TX:pOmElO|plum]")
+id=981203 message=Some("later") data=Some("")
+id=981204 message=Some("body") data=Some("")
+id=981205 message=Some("logging") data=Some("")
+id=981202 message=Some("TX:pOmElO|plum") data=Some("TX:pOmElO|plum")
+id=981203 message=Some("later") data=Some(">[TX:GuAvA|pear]>[TX:pOmElO|plum]")
+id=981204 message=Some("body") data=Some(">[TX:GuAvA|pear]>[TX:pOmElO|plum]")
+id=981205 message=Some("logging") data=Some(">[TX:GuAvA|pear]>[TX:pOmElO|plum]")
+file=missing
+load=accepted
+id=981203 message=Some("later") data=Some("")
+id=981204 message=Some("body") data=Some("")
+id=981205 message=Some("logging") data=Some("")
+id=981203 message=Some("later") data=Some("")
+id=981204 message=Some("body") data=Some("")
+id=981205 message=Some("logging") data=Some("")
+id=981203 message=Some("later") data=Some("")
+id=981204 message=Some("body") data=Some("")
+id=981205 message=Some("logging") data=Some("")
+file=mixed-case
+load=accepted
+id=981202 message=Some("TX:Pomelo|plum") data=Some("TX:Pomelo|plum")
+id=981203 message=Some("later") data=Some(">[TX:PoMeLo|plum]>[TX:Pomelo|plum]")
+id=981204 message=Some("body") data=Some(">[TX:PoMeLo|plum]>[TX:Pomelo|plum]")
+id=981205 message=Some("logging") data=Some(">[TX:PoMeLo|plum]>[TX:Pomelo|plum]")
+id=981203 message=Some("later") data=Some("")
+id=981204 message=Some("body") data=Some("")
+id=981205 message=Some("logging") data=Some("")
+id=981202 message=Some("TX:Pomelo|plum") data=Some("TX:Pomelo|plum")
+id=981203 message=Some("later") data=Some(">[TX:PoMeLo|plum]>[TX:Pomelo|plum]")
+id=981204 message=Some("body") data=Some(">[TX:PoMeLo|plum]>[TX:Pomelo|plum]")
+id=981205 message=Some("logging") data=Some(">[TX:PoMeLo|plum]>[TX:Pomelo|plum]")
+test tx_positive_union::ordinary_positive_union_order_effects_and_readback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 126 filtered out; finished in 0.01s
+
