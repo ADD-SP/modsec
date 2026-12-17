@@ -1,5 +1,8 @@
 use modsec::{Engine, Outcome, Request};
 
+#[path = "multi_match_method_return.rs"]
+mod method_return;
+
 #[test]
 fn multi_match_exposes_successive_transforms_once_to_later_rules() {
     let rules = Engine.load(concat!(
@@ -283,15 +286,19 @@ fn scalar_method_multi_match_replays_distinct_successful_transformations() {
     )).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
-    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"get".as_slice()));
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"3".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"GET".as_slice()));
     assert_eq!(
         tx.messages()
             .iter()
             .filter(|m| m.rule_id == 20)
             .map(|m| m.logdata.as_deref())
             .collect::<Vec<_>>(),
-        vec![Some("n=1;capture=GET"), Some("n=2;capture=get")]
+        vec![
+            Some("n=1;capture=GET"),
+            Some("n=2;capture=get"),
+            Some("n=3;capture=GET"),
+        ]
     );
 }
 
