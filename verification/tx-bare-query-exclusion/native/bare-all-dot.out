@@ -1,0 +1,13 @@
+accepted
+transaction POST
+callback 861403 "later" ";;papaya;lychee"
+861403 "later" ";;papaya;lychee"
+transaction GET
+callback 861403 "later" ";;;"
+861403 "later" ";;;"
+transaction POST
+callback 861403 "later" ";;papaya;lychee"
+861403 "later" ";;papaya;lychee"
+transaction GET
+callback 861403 "later" ";;;"
+861403 "later" ";;;"

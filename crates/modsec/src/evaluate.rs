@@ -2565,9 +2565,9 @@ pub(super) fn request_headers(
                         .map(|(name, value)| (name.as_bytes().to_vec(), value.to_vec(), true))
                         .collect();
                         let mut candidates = Vec::new();
-                        if targets.is_empty() {
-                            candidates = tx_candidates;
-                        } else {
+                        // Every positive projection is explicit, including whole TX.
+                        // An empty list after exclusions selects nothing, not all TX.
+                        {
                             for target in targets {
                                 if let crate::TxProjection::Query(selector) = target {
                                     if let Some(values) = crate::RequestVariables::try_resolve(
@@ -2590,6 +2590,13 @@ pub(super) fn request_headers(
                                 } else {
                                     for (name, value, is_tx) in &tx_candidates {
                                         match target {
+                                            crate::TxProjection::Whole => {
+                                                candidates.push((
+                                                    name.clone(),
+                                                    value.clone(),
+                                                    *is_tx,
+                                                ));
+                                            }
                                             crate::TxProjection::Pattern(pattern) => {
                                                 if pattern
                                                     .as_ref()
