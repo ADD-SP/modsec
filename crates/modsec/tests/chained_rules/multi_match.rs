@@ -178,6 +178,281 @@ fn ordinary_mixed_query_retained_match_fix_preserves_capture_value() {
     );
 }
 
+#[test]
+fn ordinary_mixed_multiple_query_selectors_follow_each_selector_order() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:227940,phase:1,pass,nolog,setvar:tx.n=0\"\n",
+        "SecRule ARGS_GET:basket|REQUEST_METHOD|ARGS_GET:extra \"@rx ^(Guava|Lychee)$\" \"id:227941,phase:1,pass,log,capture,t:none,setvar:tx.n=+1,msg:'fruit=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n};cap=%{tx.1}'\"\n",
+        "SecAction \"id:227942,phase:2,pass,log,msg:later,logdata:'n=%{tx.n}'\"\n",
+    )).unwrap();
+
+    for (uri, expected_n, expected_name, expected_value, expected_capture) in [
+        (
+            "/orchard?basket=Lychee",
+            "2",
+            "REQUEST_METHOD",
+            "Guava",
+            "Guava",
+        ),
+        (
+            "/orchard?basket=Lychee&extra=Guava",
+            "3",
+            "ARGS_GET:extra",
+            "Guava",
+            "Guava",
+        ),
+        (
+            "/orchard?extra=Guava&basket=Lychee",
+            "3",
+            "ARGS_GET:extra",
+            "Guava",
+            "Guava",
+        ),
+        (
+            "/orchard?basket=Stone&extra=Guava",
+            "2",
+            "ARGS_GET:extra",
+            "Guava",
+            "Guava",
+        ),
+        (
+            "/orchard?basket=Stone",
+            "1",
+            "REQUEST_METHOD",
+            "Guava",
+            "Guava",
+        ),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"Guava", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("tx.n").unwrap(), Some(expected_n.as_bytes()));
+        assert_eq!(
+            tx.tx_get("TX.1").unwrap(),
+            Some(expected_capture.as_bytes())
+        );
+        let messages = tx.messages();
+        let fruit = messages
+            .iter()
+            .filter(|m| m.rule_id == 227941)
+            .collect::<Vec<_>>();
+        assert_eq!(fruit.len(), 1);
+        assert_eq!(
+            fruit[0].message.as_deref(),
+            Some(format!("fruit={expected_value};name={expected_name}").as_str())
+        );
+        assert_eq!(
+            fruit[0].logdata.as_deref(),
+            Some(format!("n={expected_n};cap={expected_capture}").as_str())
+        );
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().filter(|m| m.rule_id == 227941).count(),
+            1
+        );
+        assert_eq!(
+            tx.messages().last().and_then(|m| m.logdata.as_deref()),
+            Some(format!("n={expected_n}").as_str())
+        );
+    }
+}
+
+#[test]
+fn ordinary_query_method_replay_coexists_with_get_name_patterns() {
+    // Keep the integrated mainline name-pattern candidate path and the PR's
+    // multi-selector method/query replay live in one ruleset. Neither rule may
+    // consume, reorder, or retain the other's candidate context.
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:227960,phase:1,pass,nolog,setvar:tx.n=0,setvar:tx.names=0\"\n",
+        "SecRule ARGS_GET:basket|REQUEST_METHOD|ARGS_GET:extra \"@rx ^(Guava|Lychee)$\" \"id:227961,phase:1,pass,log,capture,t:none,setvar:tx.n=+1,msg:'fruit=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n};cap=%{tx.1}'\"\n",
+        "SecRule ARGS_GET_NAMES:/^basket$/ \"@streq basket\" \"id:227962,phase:1,pass,log,setvar:tx.names=+1,msg:'name=%{MATCHED_VAR};selector=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n};names=%{tx.names}'\"\n",
+        "SecAction \"id:227963,phase:2,pass,log,msg:later,logdata:'n=%{tx.n};names=%{tx.names}'\"\n",
+    )).unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(
+        b"Guava",
+        b"/orchard?basket=Lychee&extra=Guava&basket=Stone",
+    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"3".as_slice()));
+    assert_eq!(tx.tx_get("TX.names").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Guava".as_slice()));
+    let messages = tx.messages();
+    let mixed = messages.iter().find(|m| m.rule_id == 227961).unwrap();
+    assert_eq!(
+        mixed.message.as_deref(),
+        Some("fruit=Guava;name=ARGS_GET:extra")
+    );
+    assert_eq!(mixed.logdata.as_deref(), Some("n=3;cap=Guava"));
+    let names = messages.iter().find(|m| m.rule_id == 227962).unwrap();
+    assert_eq!(
+        names.message.as_deref(),
+        Some("name=basket;selector=ARGS_GET_NAMES:basket")
+    );
+    assert_eq!(names.logdata.as_deref(), Some("n=3;names=2"));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().last().and_then(|m| m.logdata.as_deref()),
+        Some("n=3;names=2")
+    );
+}
+
+#[test]
+fn ordinary_post_and_method_replay_effects_in_phase_two() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\nSecRequestBodyAccess On\n",
+        "SecAction \"id:227950,phase:1,pass,nolog,setvar:tx.n=0\"\n",
+        "SecRule ARGS_POST:basket|REQUEST_METHOD \"@rx ^(Guava|Lychee)$\" \"id:227951,phase:2,pass,log,setvar:tx.n=+1,msg:'fruit=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n}'\"\n",
+        "SecAction \"id:227952,phase:2,pass,log,msg:later,logdata:'n=%{tx.n}'\"\n",
+    )).unwrap();
+
+    for (method, body, expected_n, expected_name, expected_value) in [
+        (
+            "POST",
+            b"basket=Guava&basket=Lychee".as_slice(),
+            "2",
+            "ARGS_POST:basket",
+            "Guava",
+        ),
+        (
+            "Guava",
+            b"basket=Guava&basket=Lychee".as_slice(),
+            "3",
+            "REQUEST_METHOD",
+            "Guava",
+        ),
+        ("POST", b"basket=Stone".as_slice(), "0", "", ""),
+        (
+            "POST",
+            b"basket=Guava&basket=Lychee".as_slice(),
+            "2",
+            "ARGS_POST:basket",
+            "Guava",
+        ),
+        (
+            "Guava",
+            b"basket=Stone".as_slice(),
+            "1",
+            "REQUEST_METHOD",
+            "Guava",
+        ),
+    ] {
+        let request = Request::with_uri(method.as_bytes(), b"/orchard")
+            .with_request_body(body)
+            .with_headers(&[modsec::Header {
+                name: b"Content-Type",
+                value: b"application/x-www-form-urlencoded",
+            }]);
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.tx_get("tx.n").unwrap().unwrap_or_default(),
+            expected_n.as_bytes()
+        );
+        let fruit = tx
+            .messages()
+            .iter()
+            .filter(|m| m.rule_id == 227951)
+            .collect::<Vec<_>>();
+        assert_eq!(fruit.len(), usize::from(expected_n != "0"));
+        if let Some(message) = fruit.first() {
+            assert_eq!(
+                message.message.as_deref(),
+                Some(format!("fruit={expected_value};name={expected_name}").as_str())
+            );
+            assert_eq!(
+                message.logdata.as_deref(),
+                Some(format!("n={expected_n}").as_str())
+            );
+        }
+        assert_eq!(
+            tx.messages().last().and_then(|m| m.logdata.as_deref()),
+            Some(format!("n={expected_n}").as_str())
+        );
+    }
+}
+
+mod public_1090_multiple_selector_examples {
+    use modsec::{Engine, Header, Outcome, Request};
+
+    #[test]
+    fn exact_public_get_missing_and_present_third_key() {
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecAction \"id:227940,phase:1,pass,nolog,setvar:tx.n=0\"\n",
+                "SecRule ARGS_GET:basket|REQUEST_METHOD|ARGS_GET:extra \"@rx ^(Guava|Lychee)$\" \"id:227941,phase:1,pass,log,setvar:tx.n=+1,msg:'fruit=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n}'\"\n",
+            ))
+            .unwrap();
+
+        for (uri, expected_n, expected_message) in [
+            (
+                b"/orchard?basket=Lychee".as_slice(),
+                "2",
+                "fruit=Guava;name=REQUEST_METHOD",
+            ),
+            (
+                b"/orchard?basket=Lychee&extra=Guava".as_slice(),
+                "3",
+                "fruit=Guava;name=ARGS_GET:extra",
+            ),
+            (
+                b"/orchard?basket=Stone".as_slice(),
+                "1",
+                "fruit=Guava;name=REQUEST_METHOD",
+            ),
+        ] {
+            let mut tx = rules.transaction(Request::with_uri(b"Guava", uri));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.tx_get("TX.n").unwrap(), Some(expected_n.as_bytes()));
+            assert_eq!(tx.messages().len(), 1);
+            assert_eq!(tx.messages()[0].message.as_deref(), Some(expected_message));
+            assert_eq!(
+                tx.messages()[0].logdata.as_deref(),
+                Some(format!("n={expected_n}").as_str())
+            );
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages().len(), 1);
+            assert_eq!(tx.tx_get("TX.n").unwrap(), Some(expected_n.as_bytes()));
+        }
+    }
+
+    #[test]
+    fn exact_public_post_multiple_occurrence_effects_and_later_readback() {
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\nSecRequestBodyAccess On\n",
+                "SecAction \"id:227940,phase:1,pass,nolog,setvar:tx.n=0\"\n",
+                "SecRule ARGS_POST:basket|REQUEST_METHOD \"@rx ^(Guava|Lychee)$\" \"id:227941,phase:2,pass,log,setvar:tx.n=+1,msg:'fruit=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n}'\"\n",
+                "SecAction \"id:227942,phase:3,pass,log,msg:later,logdata:'n=%{tx.n}'\"\n",
+            ))
+            .unwrap();
+        let headers = [Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        }];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/orchard")
+                .with_headers(&headers)
+                .with_request_body(b"basket=Guava&basket=Lychee"),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("TX.n").unwrap(), Some(&b"2"[..]));
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(
+            tx.messages()[0].message.as_deref(),
+            Some("fruit=Guava;name=ARGS_POST:basket")
+        );
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("n=2"));
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 2);
+        assert_eq!(tx.messages()[1].logdata.as_deref(), Some("n=2"));
+    }
+}
+
 #[path = "multi_match_method_return.rs"]
 mod method_return;
 
@@ -576,6 +851,156 @@ fn scalar_method_identity_multi_match_does_not_duplicate_success_effects() {
 }
 
 #[test]
+fn ordinary_query_method_replay_coexists_with_slash_query_name_selector() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET_NAMES:/^fruit$/ \"@rx ^fruit$\" \"id:322,phase:1,pass,log,msg:name,logdata:'name=%{MATCHED_VAR};selector=%{MATCHED_VAR_NAME}',setvar:TX.names=+1\"\n",
+        "SecRule ARGS_GET:fruit|REQUEST_METHOD \"@streq Pear\" \"id:323,phase:1,pass,log,msg:value,logdata:'value=%{MATCHED_VAR};selector=%{MATCHED_VAR_NAME}',setvar:TX.values=+1\"\n",
+    ))
+    .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"Pear", b"/fruit?fruit=Pear&fruit=Pear"));
+
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.names").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.values").unwrap(), Some(b"3".as_slice()));
+    let messages = tx.messages();
+    assert_eq!(
+        messages
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        vec![322, 323]
+    );
+    assert_eq!(
+        messages[0].logdata.as_deref(),
+        Some("name=fruit;selector=ARGS_GET_NAMES:fruit")
+    );
+    assert_eq!(
+        messages[1].logdata.as_deref(),
+        Some("value=Pear;selector=REQUEST_METHOD")
+    );
+}
+
+#[test]
+fn ordinary_query_method_replay_preserves_chain_starter_effects() {
+    // Compose the integrated chain-starter path with the ordinary mixed
+    // keyed-query/method replay path in the same transaction and ruleset.
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@streq POST\" \"id:227970,phase:1,pass,chain,setvar:tx.chain=started\"\n",
+        "SecRule ARGS_GET:gate \"@streq ripe\" \"setvar:tx.child=matched\"\n",
+        "SecRule ARGS_GET:fruit|REQUEST_METHOD|ARGS_GET:extra \"@rx ^(Pear|Plum)$\" \"id:227971,phase:1,pass,log,capture,t:none,msg:'fruit=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n};cap=%{tx.1}',setvar:tx.n=+1\"\n",
+        "SecAction \"id:227972,phase:2,pass,log,msg:later,logdata:'chain=%{tx.chain};child=%{tx.child};n=%{tx.n};cap=%{tx.1}'\"\n",
+    )).unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(
+        b"POST",
+        b"/orchard?gate=ripe&fruit=Pear&extra=Plum",
+    ));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.chain").unwrap(), Some(b"started".as_slice()));
+    assert_eq!(tx.tx_get("TX.child").unwrap(), Some(b"matched".as_slice()));
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Plum".as_slice()));
+    let messages: Vec<_> = tx
+        .messages()
+        .iter()
+        .filter(|m| m.rule_id == 227971)
+        .collect();
+    assert_eq!(messages.len(), 1);
+    assert_eq!(
+        messages[0].message.as_deref(),
+        Some("fruit=Plum;name=ARGS_GET:extra")
+    );
+    assert_eq!(messages[0].logdata.as_deref(), Some("n=2;cap=Plum"));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages().last().and_then(|m| m.logdata.as_deref()),
+        Some("chain=started;child=matched;n=2;cap=Plum")
+    );
+}
+
+#[test]
+fn mixed_query_replay_composes_with_early_chain_and_whole_rule_rounds() {
+    // Exercise the scheduler on both sides of its suspend/resume boundary.
+    // Every property has its own assertion: equal final counts cannot hide
+    // duplicated messages, reordered captures, or lost chain effects.
+    let source = format!(
+        "{}\n{}",
+        include_str!("query_candidate_effects/starter_multimatch.conf"),
+        r#"SecAction "id:227980,phase:1,pass,nolog,setvar:TX.mixed=0,setvar:TX.trace=seed"
+SecRule ARGS_GET:fruit|REQUEST_METHOD|ARGS_GET:extra|ARGS_GET:absent "@rx ^(GET|Pear|Plum)$" "id:227981,phase:1,pass,log,capture,t:none,msg:'mixed=%{MATCHED_VAR_NAME}',logdata:'n=%{TX.mixed};trace=%{TX.trace};capture=%{TX.1}',setvar:TX.mixed=+1,setvar:'TX.trace=%{TX.trace}-%{TX.1}'"
+SecRule REQUEST_METHOD "@rx ^(GET|get)$" "id:227982,phase:1,pass,log,multiMatch,t:none,t:lowercase,t:uppercase,msg:round,logdata:'n=%{TX.rounds}',setvar:TX.rounds=+1"
+SecAction "id:227983,phase:2,pass,log,msg:readback,logdata:'chain=%{TX.n};child=%{TX.child};mixed=%{TX.mixed};trace=%{TX.trace};rounds=%{TX.rounds};capture=%{TX.1}'"
+"#
+    );
+    let rules = Engine.load(&source).unwrap();
+    for (gate, child_gate_matches) in [("open", true), ("closed", false)] {
+        let uri = format!("/basket?harvest=Guava&gate={gate}&fruit=Pear&fruit=Plum&extra=Pear");
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+        assert_eq!(tx.tx_get("TX.child").unwrap(), Some(b"1".as_slice()));
+        assert_eq!(tx.tx_get("TX.mixed").unwrap(), Some(b"4".as_slice()));
+        assert_eq!(
+            tx.tx_get("TX.trace").unwrap(),
+            Some(b"seed-Plum-Pear-GET-Pear".as_slice())
+        );
+        assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Pear".as_slice()));
+        assert_eq!(tx.tx_get("TX.rounds").unwrap(), Some(b"3".as_slice()));
+        let parents: Vec<_> = tx
+            .messages()
+            .iter()
+            .filter(|m| m.rule_id == 213501)
+            .collect();
+        assert_eq!(parents.len(), 2);
+        assert_eq!(
+            parents[0].logdata.as_deref(),
+            Some("n1;child0;capture=Guava;path=seed>Guava;pairs=start[seed/Guava]")
+        );
+        assert_eq!(
+            parents[1].logdata.as_deref(),
+            Some(
+                "n2;child0;capture=guava;path=seed>Guava>guava;pairs=start[seed/Guava][seed>Guava/guava]"
+            )
+        );
+        assert_eq!(
+            tx.messages().iter().any(|m| m.rule_id == 213516),
+            child_gate_matches
+        );
+        let mixed: Vec<_> = tx
+            .messages()
+            .iter()
+            .filter(|m| m.rule_id == 227981)
+            .collect();
+        assert_eq!(mixed.len(), 1);
+        assert_eq!(mixed[0].message.as_deref(), Some("mixed=ARGS_GET:extra"));
+        assert_eq!(
+            mixed[0].logdata.as_deref(),
+            Some("n=4;trace=seed-Plum-Pear-GET-Pear;capture=Pear")
+        );
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .filter(|m| m.rule_id == 227982)
+                .map(|m| m.logdata.as_deref())
+                .collect::<Vec<_>>(),
+            vec![Some("n=1"), Some("n=2"), Some("n=3")]
+        );
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages()
+                .iter()
+                .find(|m| m.rule_id == 227983)
+                .unwrap()
+                .logdata
+                .as_deref(),
+            Some("chain=2;child=1;mixed=4;trace=seed-Plum-Pear-GET-Pear;rounds=3;capture=Pear")
+        );
+    }
+}
+
+#[test]
 fn scalar_uri_multi_match_starter_commits_before_open_or_closed_gate() {
     let rules = Engine
         .load(include_str!(
@@ -629,5 +1054,254 @@ fn scalar_uri_multi_match_starter_commits_before_open_or_closed_gate() {
         assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
         assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
         assert_eq!(tx.tx_get("path").unwrap(), Some(path.as_bytes()));
+    }
+}
+
+#[test]
+fn safe_collection_order_composes_with_mixed_replay_and_later_tx_reads() {
+    // Shared physical rules with the fresh unmodified-v3.0.17 public client.
+    // This is finite ordinary pass/log QA, not a native safety test.
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/ordinary-selector-a2/rules.conf"
+        ))
+        .unwrap();
+    let headers = [
+        modsec::Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        },
+        modsec::Header {
+            name: b"Orchard",
+            value: b"Pear",
+        },
+        modsec::Header {
+            name: b"Basket",
+            value: b"Plum",
+        },
+        modsec::Header {
+            name: b"Orchard",
+            value: b"Plum",
+        },
+    ];
+    for (index, method, uri, body, header_count, expected) in [
+        (
+            0,
+            b"Pear".as_slice(),
+            b"/basket?fruit=Pear&fruit=Plum&extra=Plum".as_slice(),
+            b"fruit=Pear&fruit=Plum".as_slice(),
+            4,
+            vec![
+                (
+                    228301,
+                    "headers",
+                    "value=Basket;name=REQUEST_HEADERS_NAMES:Basket;capture=",
+                ),
+                (
+                    228302,
+                    "mixed",
+                    "n=4;path=/Plum/Pear/Pear/Plum;name=ARGS_GET:extra;cap=Plum",
+                ),
+                (
+                    228303,
+                    "whole",
+                    "value=/Plum/Pear/Pear/Plum;name=TX:path;n=4",
+                ),
+                (228304, "form", "n=3;name=REQUEST_METHOD;cap=Pear"),
+                (
+                    228305,
+                    "later",
+                    "headers=3;n=4;path=/Plum/Pear/Pear/Plum;form=3;cap=Pear",
+                ),
+            ],
+        ),
+        (
+            1,
+            b"POST".as_slice(),
+            b"/basket?fruit=Stone&extra=".as_slice(),
+            b"fruit=Stone".as_slice(),
+            4,
+            vec![
+                (
+                    228301,
+                    "headers",
+                    "value=Basket;name=REQUEST_HEADERS_NAMES:Basket;capture=",
+                ),
+                (228305, "later", "headers=3;n=;path=;form=;cap="),
+            ],
+        ),
+        (
+            2,
+            b"POST".as_slice(),
+            b"/basket".as_slice(),
+            b"".as_slice(),
+            1,
+            vec![(228305, "later", "headers=;n=;path=;form=;cap=")],
+        ),
+    ] {
+        let request = Request::with_uri(method, uri)
+            .with_headers(&headers[..header_count])
+            .with_request_body(body);
+        let mut tx = rules.transaction(request);
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let actual: Vec<_> = tx
+            .messages()
+            .iter()
+            .map(|m| {
+                (
+                    m.rule_id,
+                    m.message.as_deref().unwrap_or_default(),
+                    m.logdata.as_deref().unwrap_or_default(),
+                )
+            })
+            .collect();
+        for (id, message, data) in &actual {
+            println!("SEM {index}|{id}|{message}|{data}");
+        }
+        assert_eq!(actual, expected, "case {index}");
+        assert_eq!(
+            tx.tx_get("TX.n").unwrap(),
+            (index == 0).then_some(b"4".as_slice())
+        );
+        assert_eq!(
+            tx.tx_get("TX.path").unwrap(),
+            (index == 0).then_some(b"/Plum/Pear/Pear/Plum".as_slice())
+        );
+        assert_eq!(
+            tx.tx_get("TX.form").unwrap(),
+            (index == 0).then_some(b"3".as_slice())
+        );
+        assert_eq!(
+            tx.tx_get("TX.1").unwrap(),
+            match index {
+                0 => Some(b"Pear".as_slice()),
+                1 => None,
+                _ => None,
+            }
+        );
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), expected.len());
+    }
+}
+
+#[test]
+fn header_name_capture_retains_last_native_candidate_known_gap() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/ordinary-selector-a2/header-capture.conf"
+        ))
+        .unwrap();
+    let headers = [
+        modsec::Header {
+            name: b"Content-Type",
+            value: b"application/x-www-form-urlencoded",
+        },
+        modsec::Header {
+            name: b"Orchard",
+            value: b"Pear",
+        },
+        modsec::Header {
+            name: b"Basket",
+            value: b"Plum",
+        },
+        modsec::Header {
+            name: b"Orchard",
+            value: b"Plum",
+        },
+    ];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/basket?fruit=Stone&extra=")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=Stone"),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Basket".as_slice()));
+    assert_eq!(tx.tx_get("TX.headers").unwrap(), Some(b"3".as_slice()));
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 228301);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("value=Basket;name=REQUEST_HEADERS_NAMES:Basket;capture=Basket")
+    );
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Basket".as_slice()));
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.messages()[1].rule_id, 228305);
+    assert_eq!(
+        tx.messages()[1].logdata.as_deref(),
+        Some("headers=3;n=;path=;form=;cap=Basket")
+    );
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Basket".as_slice()));
+    assert_eq!(tx.messages().len(), 2);
+}
+
+#[test]
+fn static_id_list_composes_with_mixed_replay_without_leaking_removed_effects() {
+    let source = include_str!("../../../../verification/ordinary-selector-a2/rules.conf");
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    for (suffix, removed) in [
+        ("", false),
+        ("SecRuleRemoveById 228302 228304\n", true),
+        ("SecRuleRemoveById 228302\nSecRuleRemoveById 228304\n", true),
+    ] {
+        let rules = Engine.load(&format!("{source}{suffix}")).unwrap();
+        for _ in 0..2 {
+            let mut tx = rules.transaction(
+                Request::with_uri(b"Pear", b"/basket?fruit=Pear&fruit=Plum&extra=Plum")
+                    .with_headers(&headers)
+                    .with_request_body(b"fruit=Pear&fruit=Plum"),
+            );
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.tx_get("TX.n").unwrap(),
+                (!removed).then_some(b"4".as_slice())
+            );
+            assert_eq!(
+                tx.tx_get("TX.form").unwrap(),
+                (!removed).then_some(b"3".as_slice())
+            );
+            assert_eq!(
+                tx.tx_get("TX.path").unwrap(),
+                (!removed).then_some(b"/Plum/Pear/Pear/Plum".as_slice())
+            );
+            assert_eq!(
+                tx.tx_get("TX.1").unwrap(),
+                (!removed).then_some(b"Pear".as_slice())
+            );
+            let expected_ids = if removed {
+                vec![228305]
+            } else {
+                vec![228302, 228303, 228304, 228305]
+            };
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                expected_ids
+            );
+            assert_eq!(
+                tx.messages().last().unwrap().logdata.as_deref(),
+                Some(if removed {
+                    "headers=;n=;path=;form=;cap="
+                } else {
+                    "headers=;n=4;path=/Plum/Pear/Pear/Plum;form=3;cap=Pear"
+                })
+            );
+            assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                expected_ids
+            );
+        }
     }
 }

@@ -1,0 +1,57 @@
+case=minimal
+load=rejected
+line 2: invalid SecRuleRemoveById operand
+case=single
+load=accepted
+method=HEAD
+delivery=73114:mint
+delivery=73117:fern
+continue=1
+retained=73114:mint
+retained=73117:fern
+method=PUT
+continue=1
+method=HEAD
+delivery=73114:mint
+delivery=73117:fern
+continue=1
+retained=73114:mint
+retained=73117:fern
+case=tabs
+load=rejected
+line 4: invalid SecRuleRemoveById operand
+case=spaces
+load=accepted
+method=HEAD
+continue=1
+method=PUT
+continue=1
+method=HEAD
+continue=1
+case=tab-space
+load=rejected
+line 4: invalid SecRuleRemoveById operand
+case=space-tab
+load=rejected
+line 4: invalid SecRuleRemoveById operand
+case=range
+load=accepted
+method=HEAD
+delivery=73117:fern
+continue=1
+retained=73117:fern
+method=PUT
+continue=1
+method=HEAD
+delivery=73117:fern
+continue=1
+retained=73117:fern
+case=range-tab
+load=rejected
+line 4: invalid SecRuleRemoveById range
+case=repeated
+load=rejected
+line 4: invalid SecRuleRemoveById operand
+case=invalid
+load=rejected
+line 4: invalid SecRuleRemoveById operand

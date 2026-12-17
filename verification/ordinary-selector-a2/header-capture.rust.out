@@ -1,0 +1,16 @@
+
+running 1 test
+SEM 0|228301|headers|value=Basket;name=REQUEST_HEADERS_NAMES:Basket;capture=Orchard
+SEM 0|228302|mixed|n=4;path=/Plum/Pear/Pear/Plum;name=ARGS_GET:extra;cap=Plum
+SEM 0|228303|whole|value=/Plum/Pear/Pear/Plum;name=TX:path;n=4
+SEM 0|228304|form|n=3;name=REQUEST_METHOD;cap=Pear
+SEM 0|228305|later|headers=3;n=4;path=/Plum/Pear/Pear/Plum;form=3;cap=Pear
+test multi_match::safe_collection_order_composes_with_mixed_replay_and_later_tx_reads ... FAILED
+
+failures:
+
+failures:
+    multi_match::safe_collection_order_composes_with_mixed_replay_and_later_tx_reads
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 103 filtered out; finished in 0.00s
+

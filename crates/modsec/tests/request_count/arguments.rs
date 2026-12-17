@@ -13,3 +13,9 @@ mod keyword_case;
 
 #[path = "../arguments/method_units.rs"]
 mod method_units;
+
+#[path = "../arguments/name_patterns.rs"]
+mod name_patterns;
+
+#[path = "../arguments/name_pattern_integration.rs"]
+mod name_pattern_integration;

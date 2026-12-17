@@ -1005,10 +1005,12 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// from retaining a record in `Transaction::messages()` and from `on_message`:
     /// it is called for the measured effective non-disruptive logged matches that
     /// deliver host warnings and have a retained record. For ordinary unchained
-    /// matches, a final ordered action disabling delivery also disables this callback,
+    /// matches without multiMatch, a final ordered action disabling delivery also disables this callback,
     /// without removing the legacy `messages()` record. Conversely, ordered
     /// `nolog,auditlog` delivers an ordinary warning while leaving that legacy view
     /// empty; the delivered record remains available through `retained_messages()`.
+    /// Supported standalone positive multiMatch request rounds deliver before the
+    /// final log actions and likewise need not populate the legacy view.
     /// A retained record alone does
     /// not imply delivery: disruptive matches are reported by `on_message` (when
     /// retained) and the transaction outcome, not this warning channel. The delivery
@@ -1307,8 +1309,9 @@ pub struct LogDeliveryObservation<'a> {
     /// Matched rule identifier, when present.
     pub rule_id: RuleId,
     /// Position in the legacy `messages()` view when it contains this record.
-    /// For ordinary delivery restored by `auditlog` after `nolog`, which does not
-    /// populate that legacy view, the position is in `retained_messages()` instead.
+    /// When ordinary delivery does not populate that legacy view (including
+    /// standalone positive multiMatch rounds before final log actions), the
+    /// position is in `retained_messages()` instead.
     pub occurrence: usize,
     /// Effective outcome of this logged rule.
     pub decision: RuleMessageDecision,
@@ -1595,6 +1598,9 @@ enum RuleCondition {
         regex: Option<Result<regex::Regex, String>>,
         /// Literal names removed before operator evaluation and action replay.
         exclusions: Vec<String>,
+        /// Ordered projections: None is the TX pattern; Some is a literal query selector.
+        /// Empty retains the standalone whole-TX path.
+        targets: Vec<Option<String>>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
@@ -5911,12 +5917,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Return ordinary records saved for the native-compatible host channels.
-    /// Both native retained-message and callback channels use the ordered delivery
-    /// gate. Audit relevance is a separate policy flag. This trial covers only
+    /// Both native retained-message and callback channels use the delivery gate
+    /// at the record commit boundary. Standalone positive multiMatch request
+    /// rounds commit before the final ordered log actions. Audit relevance is a separate policy flag. This trial covers only
     /// ordinary unchained records and logged chain completions/interior rounds,
     /// not disruptive messages or audit-only chain behavior.
     /// Legacy [`Self::messages`] remains a separate view. Its ordinary log-delivery
-    /// callback additionally honors the final ordered delivery gate.
+    /// callback honors the same commit-time delivery gate.
     ///
     /// ```
     /// use modsec::{Engine, Request};
@@ -5948,7 +5955,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Ordered ordinary records saved for the native-compatible host channels.
     /// Unlike `messages()`, these include audit-only records and exclude records
-    /// whose final ordered delivery action disables saving.
+    /// whose commit-time delivery gate disables saving. Positive standalone
+    /// multiMatch request rounds may be saved before final log actions run.
     pub fn retained_messages(&self) -> &[RuleMessage] {
         &self.state.ordinary_retained
     }

@@ -1,0 +1,23 @@
+LOAD OK
+TX 0 connection Continue
+TX 0 phase 1 return Continue
+TX 0 phase 1 message RuleMessage { rule_id: 228390, message: Some("method-GET"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 1 message RuleMessage { rule_id: 228391, message: Some("query-Persimmon"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 2 return Continue
+TX 0 phase 2 message RuleMessage { rule_id: 228390, message: Some("method-GET"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 2 message RuleMessage { rule_id: 228391, message: Some("query-Persimmon"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 3 return Continue
+TX 0 phase 3 message RuleMessage { rule_id: 228390, message: Some("method-GET"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 3 message RuleMessage { rule_id: 228391, message: Some("query-Persimmon"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 4 return Continue
+TX 0 phase 4 message RuleMessage { rule_id: 228390, message: Some("method-GET"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 4 message RuleMessage { rule_id: 228391, message: Some("query-Persimmon"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 5 return Continue
+TX 0 phase 5 message RuleMessage { rule_id: 228390, message: Some("method-GET"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 5 message RuleMessage { rule_id: 228391, message: Some("query-Persimmon"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 1 connection Continue
+TX 1 phase 1 return Continue
+TX 1 phase 2 return Continue
+TX 1 phase 3 return Continue
+TX 1 phase 4 return Continue
+TX 1 phase 5 return Continue

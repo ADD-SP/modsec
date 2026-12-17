@@ -732,6 +732,7 @@ pub(super) fn request_headers(
         let mut query_round_captures = Vec::new();
         let mut ordinary_query_capture_replay = false;
         let mut ordinary_post_capture_replay = false;
+        let mut ordinary_mixed_effects = false;
         let early_query_rounds = is_chain
             && matches!(conditions(&rule.condition).next(),
                 Some((RuleCondition::RequestVariables { selectors, operator, negated: false, .. }, _, Some(true), Some(_)))
@@ -757,6 +758,16 @@ pub(super) fn request_headers(
                 if !matches!(operator, MethodOperator::Regex { negated: true, .. })
                     && selectors.len() == 1
                     && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
+        // Native saves standalone multiMatch records at successful-round time,
+        // before the final ordered log actions run. Keep chain commits and the
+        // legacy message view independent from this early host-delivery gate.
+        let standalone_round_delivery = !is_chain
+            && !rule.continuation_member
+            && rule.multi_match
+            && matches!(&rule.condition,
+                RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                if selectors.len() == 1
+                    && !matches!(operator, MethodOperator::Regex { negated: true, .. }));
         let member_count = conditions(&rule.condition).count();
         let mut members = conditions(&rule.condition).enumerate();
         let mut starter_committed = false;
@@ -852,17 +863,25 @@ pub(super) fn request_headers(
                         RuleCondition::RequestVariables { selectors, operator, negated, .. }
                         if (selectors.len() == 1
                             && selectors.iter().all(|selector| {
-                                ordinary_query_effect_selector( selector)
-                                    || selector.eq_ignore_ascii_case("ARGS_NAMES") || selector.eq_ignore_ascii_case("ARGS_GET_NAMES")|| selector.eq_ignore_ascii_case("ARGS_POST_NAMES" )
+                                ordinary_query_effect_selector(selector)
+                                    || selector.eq_ignore_ascii_case("ARGS_NAMES")
+                                    || selector.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                    || selector.eq_ignore_ascii_case("ARGS_POST_NAMES")
                             })
-                            || (selectors.len() == 2
+                            || (selectors.len() >= 2
                                 && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
-                                && selectors.iter().any(|selector| selector.split_once(':')
-                                    .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
-                                        && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))))
+                                && selectors.iter().filter(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD"))
+                                    .all(|selector| selector.split_once(':')
+                                        .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
+                                            && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
+                                && selectors.iter().any(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD")))
                             && (!*negated || matches!(operator, MethodOperator::String(_))))
                     );
                 ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
+                ordinary_mixed_effects |= ordinary_query_effects
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                            if selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD")));
                 ordinary_post_capture_replay |= ordinary_query_effects
                     && member_capture
                     && matches!(condition,
@@ -870,6 +889,16 @@ pub(super) fn request_headers(
                     if selectors.iter().any(|selector| selector.split_once(':')
                         .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_POST") && !key.is_empty())));
                 let query_candidate_effects = query_chain_effects || ordinary_query_effects;
+                // Combined/form name patterns keep their capture paired with
+                // the same dictionary-group candidate as singular match context.
+                let standalone_argument_name_pattern = !chain_member
+                    && !multi_match
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.len() == 1 && selectors[0].split_once(':').is_some_and(
+                            |(family, key)| (family.eq_ignore_ascii_case("ARGS_NAMES")
+                                || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
+                                && key.starts_with('/') && key.ends_with('/')));
                 let mut query_effects = Vec::new();
                 let (leaf_matches, leaf_matched) = match condition {
                     // `conditions` recursively flattens groups, so reaching this arm
@@ -1565,7 +1594,9 @@ pub(super) fn request_headers(
                                     .transpose()?
                                     .map(|value| vec![value])
                             } else if selector.split_once(':').is_some_and(|(family, name)| {
-                                family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                (family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                    || family.eq_ignore_ascii_case("ARGS_NAMES")
+                                    || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
                                     && name.starts_with('/')
                                     && name.ends_with('/')
                             }) {
@@ -1780,6 +1811,7 @@ pub(super) fn request_headers(
                                             if member_capture
                                                 && matched
                                                 && (ordinary_query_effects
+                                                    || standalone_argument_name_pattern
                                                     || chain_member
                                                     || captures.is_none()
                                                     || header_projection.is_some_and(|header| !header.keyed || header.pattern)
@@ -2212,31 +2244,40 @@ pub(super) fn request_headers(
                             leaf_query_captures.reverse();
                         } else if ordinary_query_effects
                             && matches!(condition, RuleCondition::RequestVariables { selectors, .. }
-                            if selectors.len() == 2
-                                && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD")))
+                                if selectors.len() >= 2
+                                    && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD")))
                         {
                             // Mixed selector effects retain selector declaration
                             // order, while each keyed query selector contributes
                             // its native reverse traversal order. Keep captures
                             // paired with the same physical query occurrence.
-                            let query_indices = leaf_matched_contexts
-                                .iter()
-                                .enumerate()
-                                .filter_map(|(index, (_, name))| {
-                                    name.split(|byte| *byte == b':')
-                                        .next()
-                                        .is_some_and(|family| {
+                            let mut reversed_names = Vec::<Vec<u8>>::new();
+                            for (_, name) in leaf_matched_contexts.clone() {
+                                if reversed_names.contains(&name)
+                                    || !name.split(|byte| *byte == b':').next().is_some_and(
+                                        |family| {
                                             family.eq_ignore_ascii_case(b"ARGS_GET")
+                                                || family.eq_ignore_ascii_case(b"ARGS_POST")
                                                 || family.eq_ignore_ascii_case(b"ARGS_GET_NAMES")
-                                        })
-                                        .then_some(index)
-                                })
-                                .collect::<Vec<_>>();
-                            for pair in 0..query_indices.len() / 2 {
-                                let left = query_indices[pair];
-                                let right = query_indices[query_indices.len() - 1 - pair];
-                                leaf_matched_contexts.swap(left, right);
-                                leaf_query_captures.swap(left, right);
+                                        },
+                                    )
+                                {
+                                    continue;
+                                }
+                                reversed_names.push(name.clone());
+                                let query_indices = leaf_matched_contexts
+                                    .iter()
+                                    .enumerate()
+                                    .filter_map(|(index, (_, candidate_name))| {
+                                        (candidate_name == &name).then_some(index)
+                                    })
+                                    .collect::<Vec<_>>();
+                                for pair in 0..query_indices.len() / 2 {
+                                    let left = query_indices[pair];
+                                    let right = query_indices[query_indices.len() - 1 - pair];
+                                    leaf_matched_contexts.swap(left, right);
+                                    leaf_query_captures.swap(left, right);
+                                }
                             }
                         }
                         let yes = if matches!(operator, MethodOperator::Phrase(_)) {
@@ -2260,19 +2301,33 @@ pub(super) fn request_headers(
                                         | "ARGS_GET_NAMES"
                                         | "ARGS_POST_NAMES"
                                         | "MULTIPART_NAME"
-                                )
+                                ) || selector.split_once(':').is_some_and(|(family, key)| {
+                                    (family.eq_ignore_ascii_case("ARGS_NAMES")
+                                        || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
+                                        && key.starts_with('/')
+                                        && key.ends_with('/')
+                                })
                             })
                         {
-                            // Multipart field labels use the same dictionary-group
-                            // projection as ordinary argument-name collections.
-                            // Derive the native per-name order only for singular
+                            // Bare name collections and combined/form name patterns
+                            // share the native dictionary-group projection.
+                            // Derive that order only for singular
                             // match-context selection. Keep the physical
                             // occurrence vector in traversal order: it is also
                             // the provenance for MATCHED_VARS(_NAMES) and plural
                             // metadata projection below.
-                            matched_context = bare_name_context_indices(&leaf_matched_contexts)
+                            if let Some(index) = bare_name_context_indices(&leaf_matched_contexts)
                                 .last()
-                                .map(|&index| leaf_matched_contexts[index].clone());
+                                .copied()
+                            {
+                                matched_context = Some(leaf_matched_contexts[index].clone());
+                                if standalone_argument_name_pattern
+                                    && let Some((ranges, subject)) = leaf_query_captures.get(index)
+                                {
+                                    captures = ranges.clone();
+                                    capture_subject = subject.clone();
+                                }
+                            }
                         }
                         if ordinary_name_pattern && !chain_member && !multi_match {
                             query_effects.reverse();
@@ -2479,6 +2534,7 @@ pub(super) fn request_headers(
                     RuleCondition::TxSelected {
                         regex,
                         exclusions,
+                        targets,
                         operator,
                         parameter,
                         negated,
@@ -2500,29 +2556,64 @@ pub(super) fn request_headers(
                         // reverse the same collection traversal. Positive selections
                         // must replay actions in that order, not sorted key order.
                         // Leave negated-selector semantics to its separate path.
-                        let candidates: Vec<_> = if regex.is_none() || !*negated {
+                        let tx_candidates: Vec<_> = if regex.is_none() || !*negated {
                             state.whole_tx_entries()
                         } else {
                             state.entries().collect()
                         }
                         .into_iter()
-                        .map(|(name, value)| (name.to_owned(), value.to_vec()))
+                        .map(|(name, value)| (name.as_bytes().to_vec(), value.to_vec(), true))
                         .collect();
-                        for (name, value) in &candidates {
-                            if exclusions
-                                .iter()
-                                .any(|excluded| excluded.eq_ignore_ascii_case(name))
+                        let mut candidates = Vec::new();
+                        if targets.is_empty() {
+                            candidates = tx_candidates;
+                        } else {
+                            for target in targets {
+                                if let Some(selector) = target {
+                                    if let Some(values) = crate::RequestVariables::try_resolve(
+                                        request,
+                                        selector.as_bytes(),
+                                    )
+                                    .map_err(TransactionError::VariableResolution)?
+                                    {
+                                        // Native literal query projection visits duplicate values
+                                        // in reverse input order, then retains the last success.
+                                        candidates.extend(values.into_iter().rev().map(|value| {
+                                            (
+                                                [b"ARGS_GET:", value.key.unwrap_or_default()]
+                                                    .concat(),
+                                                value.bytes.into_owned(),
+                                                false,
+                                            )
+                                        }));
+                                    }
+                                } else {
+                                    candidates.extend(tx_candidates.iter().cloned());
+                                }
+                            }
+                        }
+                        for (name, value, is_tx) in &candidates {
+                            if *is_tx
+                                && exclusions
+                                    .iter()
+                                    .any(|excluded| excluded.as_bytes().eq_ignore_ascii_case(name))
                             {
                                 continue;
                             }
+                            let context_name = if *is_tx {
+                                [b"TX:", name.as_slice()].concat()
+                            } else {
+                                name.clone()
+                            };
                             let selected = match regex {
+                                _ if !*is_tx => true,
                                 None => true,
                                 Some(selector) => selector
                                     .as_ref()
                                     .map_err(|pattern| {
                                         TransactionError::InvalidTxSelector(pattern.clone())
                                     })?
-                                    .is_match(name.as_bytes())?,
+                                    .is_match(name)?,
                             };
                             if selected {
                                 has_candidate = true;
@@ -2604,13 +2695,9 @@ pub(super) fn request_headers(
                                 matched |= current;
                                 has_nonmatching_candidate |= !current;
                                 if current {
-                                    tx_regex_matches.push((
-                                        subject.to_vec(),
-                                        format!("TX:{name}").into_bytes(),
-                                    ));
+                                    tx_regex_matches.push((subject.to_vec(), context_name.clone()));
                                 } else {
-                                    let context =
-                                        (subject.to_vec(), format!("TX:{name}").into_bytes());
+                                    let context = (subject.to_vec(), context_name.clone());
                                     nonmatching_candidates.push(context.clone());
                                     // A successful negated selector still has a concrete
                                     // selected variable to report. Preserve the last
@@ -2790,6 +2877,8 @@ pub(super) fn request_headers(
                             (family.eq_ignore_ascii_case("ARGS_GET")
                                 || family.eq_ignore_ascii_case("ARGS_POST")
                                 || family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                || family.eq_ignore_ascii_case("ARGS_NAMES")
+                                || family.eq_ignore_ascii_case("ARGS_POST_NAMES")
                                 || family.eq_ignore_ascii_case("REQUEST_HEADERS")
                                 || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
                                 && name.starts_with('/')
@@ -3395,6 +3484,20 @@ pub(super) fn request_headers(
                         if !is_ordinary_tx_setvar(expression) {
                             continue;
                         }
+                        // Ordinary positive header-pattern chain members run TX writes
+                        // per successful physical candidate, before the next member.
+                        // Keep this distinct from the final chain log context and from
+                        // multiMatch/keyed/union selector scheduling.
+                        let ordinary_header_chain = is_chain
+                            && member_position == 0
+                            && !multi_match
+                            && matches!(condition,
+                            RuleCondition::RequestVariables { selectors, negated: false, .. }
+                                if selectors.len() == 1
+                                    && selectors[0].split_once(':').is_some_and(|(family, key)| {
+                                        family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                            && key.starts_with('/') && key.ends_with('/')
+                                    }));
                         // Standalone collection selectors retain one rule match, but
                         // apply scalar TX effects in successful candidate order, retaining the rule's
                         // first-match truth and singular MATCHED_VAR context.
@@ -3411,6 +3514,7 @@ pub(super) fn request_headers(
                                     })
                                 })
                         ) && (!is_chain
+                            || ordinary_header_chain
                             || matches!(condition,
                                 RuleCondition::RequestVariables { selectors, .. }
                                     if selectors.iter().all(|selector| {
@@ -3525,6 +3629,11 @@ pub(super) fn request_headers(
                                 },
                             )?;
                         } else {
+                            if ordinary_header_chain {
+                                // Plural macros retain the collection projection; only
+                                // singular macros advance with each TX effect candidate.
+                                state.set_plural_matched(plural_metadata_match(&matched_values));
+                            }
                             for effect_context in header_effects {
                                 apply_assignment(
                                     state,
@@ -3551,6 +3660,9 @@ pub(super) fn request_headers(
                                         duration_start: Some(process_cpu_start),
                                     },
                                 )?;
+                            }
+                            if ordinary_header_chain {
+                                state.set_plural_matched(None);
                             }
                         }
                         if let Some(observer) = observer
@@ -3671,6 +3783,8 @@ pub(super) fn request_headers(
                 || standalone_uri_rounds
                 || uri_member_commit)
                 && !is_chain;
+            let ordinary_delivery_log =
+                rule.delivery_log || (standalone_round_delivery && execute_count_rounds);
             let count_rounds: Vec<_> = if execute_count_rounds {
                 matched_values.iter().cloned().map(Some).collect()
             } else {
@@ -3684,7 +3798,7 @@ pub(super) fn request_headers(
             // metadata reflects the final successful selector candidate in native
             // selector evaluation order. Keep this separate from the singular
             // condition context used by captures, state writes, and rule effects.
-            let retained_metadata_match = matches!(
+            let legacy_retained_metadata_match = matches!(
             &rule.condition,
             RuleCondition::RequestVariables { selectors, .. }
                 if !rule.multi_match
@@ -3732,7 +3846,7 @@ pub(super) fn request_headers(
             }
             _ => None,
         })
-        .flatten()
+.flatten()
         .or_else(|| {
             // Ordinary positive TX metadata is retained after the final
             // successful candidate; action replay still needs every candidate.
@@ -3742,6 +3856,11 @@ pub(super) fn request_headers(
             .then(|| tx_regex_matches.last().cloned())
             .flatten()
         });
+            let retained_metadata_match = if ordinary_mixed_effects {
+                matched_values.last().cloned()
+            } else {
+                legacy_retained_metadata_match
+            };
             for (round_index, count_round) in count_rounds.into_iter().enumerate() {
                 let mut matched = count_round.clone().or_else(|| matched.clone());
                 let round_values;
@@ -3795,7 +3914,7 @@ pub(super) fn request_headers(
                 // A runtime message update supplies SecAction's otherwise absent
                 // message metadata, just as it does for an ordinary rule.
                 let mut message_record = if (rule.log
-                    || (rule.delivery_log && !rule.chain && !rule.continuation_member))
+                    || (ordinary_delivery_log && !rule.chain && !rule.continuation_member))
                     && (rule.message.is_some()
                         || rule.action_update_message.is_some()
                         || !matches!(rule.condition, RuleCondition::Always))
@@ -4056,6 +4175,7 @@ pub(super) fn request_headers(
                             if selectors.iter().any(|selector| selector
                                 .get(..9)
                                 .is_some_and(|family| family.eq_ignore_ascii_case("RESOURCE:")))))
+                        || ordinary_mixed_effects
                         || ordinary_post_capture_replay
                         || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. } if selectors.iter().any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS")))
                         || matches!(rule.condition,
@@ -5427,7 +5547,7 @@ pub(super) fn request_headers(
                         // are saved in the same order as their host deliveries. Keep
                         // the existing audit-only unchained gate independent of the
                         // legacy messages view.
-                        if rule.delivery_log
+                        if ordinary_delivery_log
                             && (rule.log || (!rule.chain && !rule.continuation_member))
                         {
                             state.ordinary_relevant |= message.audit_logging != Some(false);
@@ -5435,10 +5555,10 @@ pub(super) fn request_headers(
                             state.ordinary_logdata.push(retained_logdata_bytes.clone());
                         }
                         if !rule.log {
-                            // Ordered auditlog can restore ordinary host delivery after
-                            // nolog without restoring the legacy message observation.
+                            // Host delivery can precede final log actions for standalone
+                            // rounds, without restoring the legacy message observation.
                             // Use the retained stream's occurrence, not that legacy view.
-                            if rule.delivery_log
+                            if ordinary_delivery_log
                                 && !rule.chain
                                 && !rule.continuation_member
                                 && let Some(observer) = observer
@@ -5540,11 +5660,11 @@ pub(super) fn request_headers(
                                 };
                                 observer.on_message_with_metadata(event, metadata)
                             }));
-                            // Ordinary callback delivery follows the same final ordered
-                            // save gate as native-compatible retention, independently
+                            // Ordinary callback delivery follows the same round-time or
+                            // final save gate as native-compatible retention, independently
                             // of the legacy message view. Keep chain paths unchanged.
                             if rule.log
-                                && (rule.delivery_log || rule.chain || rule.continuation_member)
+                                && (ordinary_delivery_log || rule.chain || rule.continuation_member)
                             {
                                 let event = crate::LogDeliveryObservation {
                                     transaction_id,

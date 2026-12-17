@@ -279,6 +279,11 @@ peg::parser! {
         // grammar recognizes each comma-delimited group's borrowed operands.
         pub rule static_id_operands() -> Vec<&'input str> =
             values:($((![' '] [_])+) ++ ([' ']+)) ![_] { values }
+        // Release ASCII-space groups use the first decimal before a tab tail,
+        // not every tab-delimited decimal as a separate selection. Keep this
+        // deliberately narrower than general std::stoi prefix acceptance.
+        pub rule static_id_tab_decimal() -> &'input str =
+            ['\t']* first:$(['0'..='9']+) (['\t']+ ['0'..='9']+)* ['\t']* ![_] { first }
         pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
         pub rule remove_by_msg_selector() -> (usize, usize) =
             ws0() "SecRuleRemoveByMsg" ws()
@@ -437,6 +442,14 @@ pub(crate) fn canonical_directive(keyword: &str) -> Option<&'static str> {
 /// Numeric and range validation remains in the compiler.
 pub(crate) fn parse_static_id_operands(source: &str) -> Result<Vec<&str>, ParseError> {
     statement::static_id_operands(source).map_err(|e| ParseError {
+        offset: parser_byte_offset(source, e.location.column),
+    })
+}
+
+/// Recognize the ordinary decimal prefix of a static endpoint with tab tails.
+/// Other numeric-prefix forms are deliberately not generalized here.
+pub(crate) fn parse_static_id_tab_decimal(source: &str) -> Result<&str, ParseError> {
+    statement::static_id_tab_decimal(source).map_err(|e| ParseError {
         offset: parser_byte_offset(source, e.location.column),
     })
 }
