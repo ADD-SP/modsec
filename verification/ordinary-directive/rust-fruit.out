@@ -1,0 +1,25 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.19s
+     Running `target/debug/examples/t2474_fruit verification/ordinary-directive/lowercase.conf verification/ordinary-directive/reset.conf verification/ordinary-directive/none.conf verification/ordinary-directive/pass-log.conf`
+fixture=verification/ordinary-directive/lowercase.conf load=accepted
+fruit=MANGO outcome=Continue
+log=247401 Some("fruit-mango")
+fruit=plum outcome=Continue
+fruit=mango outcome=Continue
+log=247401 Some("fruit-mango")
+fixture=verification/ordinary-directive/reset.conf load=accepted
+fruit=MANGO outcome=Continue
+fruit=plum outcome=Continue
+fruit=mango outcome=Continue
+log=247401 Some("fruit-mango")
+fixture=verification/ordinary-directive/none.conf load=accepted
+fruit=MANGO outcome=Continue
+fruit=plum outcome=Continue
+fruit=mango outcome=Continue
+log=247401 Some("fruit-mango")
+fixture=verification/ordinary-directive/pass-log.conf load=accepted
+fruit=MANGO outcome=Continue
+log=247401 Some("fruit-mango")
+fruit=plum outcome=Continue
+fruit=mango outcome=Continue
+log=247401 Some("fruit-mango")

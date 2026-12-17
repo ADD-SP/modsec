@@ -10,8 +10,9 @@ SecUnicodeMapFile unicode.mapping 20127
 该指令的配置文件所在目录为基准（包括被包含的配置文件）；绝对路径保持
 原样。文件缺失、条目格式错误或文件中没有所选代码页时，加载失败。映射
 属于对应规则集，因此并行使用的独立规则集可以安全地采用不同映射。映射
-用于 `t:urlDecodeUni`，包括 `multiMatch` 各轮。未显式提供映射的独立转换
-API 保留原有默认行为。
+用于 `t:urlDecodeUni`，包括 `multiMatch` 各轮。未显式提供映射时，`%uHHHH`
+按 ModSecurity 默认字节语义转换为低字节；U+FF01..U+FF5E 则映射为 ASCII `!`..`~`。
+若显式映射包含该标量，则优先使用显式映射。
 
 `RuleSet::unicode_map_code_page()` 在选择映射时返回 `Some(page)`，未配置指令时返回
 `None`。它仅报告已存储元数据中的有效十进制代码页，不会公开路径或映射表。例如，

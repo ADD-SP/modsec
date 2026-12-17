@@ -1,0 +1,9 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.57s
+     Running `target/debug/examples/t2474_load verification/ordinary-directive/record-rules.conf verification/ordinary-directive/minimal.conf verification/ordinary-directive/lowercase.conf verification/ordinary-directive/reset.conf verification/ordinary-directive/none.conf verification/ordinary-directive/pass-log.conf`
+verification/ordinary-directive/record-rules.conf rejected: line 3: unsupported variable
+verification/ordinary-directive/minimal.conf accepted
+verification/ordinary-directive/lowercase.conf accepted
+verification/ordinary-directive/reset.conf accepted
+verification/ordinary-directive/none.conf accepted
+verification/ordinary-directive/pass-log.conf accepted

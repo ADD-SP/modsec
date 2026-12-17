@@ -287,6 +287,48 @@ fn header_streq_reason(
     })
 }
 
+fn argument_substring_eligible(rule: &Rule, request: &crate::Request<'_>, phase: u8) -> bool {
+    if phase != 1
+        || !request.uri().starts_with(b"/")
+        || rule.chain
+        || rule.continuation_member
+        || request
+            .uri()
+            .iter()
+            .any(|byte| matches!(byte, b'%' | b'+' | b'#'))
+    {
+        return false;
+    }
+    let mut leaves = conditions(&rule.condition);
+    let Some((
+        RuleCondition::RequestVariables {
+            selectors,
+            operator: MethodOperator::String(crate::operators::StringOperator::Contains),
+            parameter,
+            negated: false,
+            ..
+        },
+        transformations,
+        _,
+        _,
+    )) = leaves.next()
+    else {
+        return false;
+    };
+    leaves.next().is_none()
+        && transformations.unwrap_or(&rule.transformations).is_empty()
+        && !parameter.is_empty()
+        && !parameter.contains("%{")
+        && selectors.len() == 1
+        && (selectors[0].eq_ignore_ascii_case("ARGS")
+            || selectors[0].split_once(':').is_some_and(|(family, key)| {
+                (family.eq_ignore_ascii_case("ARGS") || family.eq_ignore_ascii_case("ARGS_GET"))
+                    && !key.is_empty()
+                    && !key.starts_with('/')
+                    && !key.ends_with('/')
+            }))
+}
+
 fn ordinary_debug_rule(rule: &Rule) -> bool {
     !rule.chain
         && !rule.continuation_member
@@ -535,6 +577,8 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
+        let mut argument_substring_matches = Vec::new();
+        let argument_substring_eligible = argument_substring_eligible(rule, request, phase);
         // Successful original operands, identified by selector provenance,
         // before collection-effect reordering. Added operands cannot change
         // either this membership or its ordinary plural projection.
@@ -777,10 +821,36 @@ pub(super) fn request_headers(
                                 // Plural values accumulate across successful links
                                 // in this chain; the singular target above continues
                                 // to use only its existing preceding-link context.
-                                let keyed_name = matched_plural.map(|(_, name)| name.as_bytes());
+                                let keyed_name = matched_plural
+                                    .map(|(_, name)| {
+                                        let selector = name.trim_matches(['\'', '"']);
+                                        if selector.len() >= 2
+                                            && selector.starts_with('/')
+                                            && selector.ends_with('/')
+                                        {
+                                            // ModSecurity's plural matched-variable name
+                                            // selectors use caseless regex matching by default;
+                                            // PCRE inline modifiers can still override this.
+                                            let pattern =
+                                                format!("(?i){}", &selector[1..selector.len() - 1]);
+                                            crate::regex::Regex::new(&pattern)
+                                                .map(|regex| (None, Some(regex)))
+                                        } else {
+                                            Ok((Some(selector.as_bytes()), None))
+                                        }
+                                    })
+                                    .transpose()
+                                    .map_err(TransactionError::Regex)?;
                                 for (value, name) in &matched_values {
-                                    if keyed_name.is_some_and(|key| !name.eq_ignore_ascii_case(key))
-                                    {
+                                    let name_selected = match keyed_name.as_ref() {
+                                        None => true,
+                                        Some((Some(key), _)) => name.eq_ignore_ascii_case(key),
+                                        Some((None, Some(regex))) => {
+                                            regex.is_match(name).map_err(TransactionError::Regex)?
+                                        }
+                                        Some((None, None)) => false,
+                                    };
+                                    if !name_selected {
                                         continue;
                                     }
                                     let candidate_source = if selector
@@ -1434,7 +1504,15 @@ pub(super) fn request_headers(
                                         {
                                             previous_method_round = Some(candidate);
                                         }
+                                        let mut substring_offset = None;
                                         let matched = match operator {
+                                        MethodOperator::String(crate::operators::StringOperator::Contains)
+                                            if argument_substring_eligible && !multi_match
+                                                && !has_target_updates && !operator_parameter.is_empty() => {
+                                            substring_offset = candidate.windows(operator_parameter.len())
+                                                .position(|window| window == operator_parameter);
+                                            substring_offset.is_some()
+                                        }
                                         MethodOperator::Custom(op) => op
                                             .try_evaluate(candidate, operator_parameter)
                                             .map_err(crate::extension::OperatorFailure::into_transaction_error)?,
@@ -1708,6 +1786,22 @@ pub(super) fn request_headers(
                                         };
                                         if selector.eq_ignore_ascii_case("MODSEC_BUILD") {
                                             matched_name = b"MODSEC_BUILD".to_vec();
+                                        }
+                                        if effective_match
+                                            && let Some(match_offset) = substring_offset
+                                            && let Some(origin) =
+                                                request.query_value_origin(&value.bytes)
+                                        {
+                                            argument_substring_matches.push(
+                                                crate::ArgumentSubstringMatch {
+                                                    matched_name: matched_name.clone(),
+                                                    subject: candidate.clone(),
+                                                    match_offset,
+                                                    match_length: operator_parameter.len(),
+                                                    variable_offset: origin.offset,
+                                                    variable_length: origin.length,
+                                                },
+                                            );
                                         }
                                         // For a bare header collection, the native
                                         // evaluator retains the final matching value
@@ -3460,10 +3554,27 @@ pub(super) fn request_headers(
                 } else {
                     None
                 };
-                // Keep collection projection during action expansion for explicit
-                // unions; other selectors retain their existing replay-specific macro
-                // context (notably multi-match TX assignments).
-                if !has_explicit_target_union(rule) && !is_slash_query_name_selector(rule) {
+                // Keep the selected collection projection available while ordinary
+                // slash-selected request-header actions copy plural macros into TX.
+                // Other selector routes retain their existing replay-specific context.
+                let ordinary_header_projection = matches!(
+                    &rule.condition,
+                    RuleCondition::RequestVariables {
+                        selectors,
+                        negated: false,
+                        ..
+                    } if !rule.multi_match && selectors.len() == 1 && selectors.iter().any(|selector| {
+                        selector.split_once(':').is_some_and(|(family, key)| {
+                            (family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                || family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES"))
+                                && key.starts_with('/') && key.ends_with('/')
+                        })
+                    })
+                );
+                if !has_explicit_target_union(rule)
+                    && !ordinary_header_projection
+                    && !is_slash_query_name_selector(rule)
+                {
                     state.set_plural_matched(None);
                 }
                 // Keep initcol deferred until the matched rule's action list finishes.
@@ -4871,8 +4982,14 @@ pub(super) fn request_headers(
                             continue;
                         }
                         message_match_reasons.push(
-                            method_streq_reason(rule, request.method())
-                                .or_else(|| header_streq_reason(rule, matched_values)),
+                            if argument_substring_matches.len() == 1 && matched_values.len() == 1 {
+                                Some(crate::MatchReason::ArgumentSubstring(
+                                    argument_substring_matches[0].clone(),
+                                ))
+                            } else {
+                                method_streq_reason(rule, request.method())
+                                    .or_else(|| header_streq_reason(rule, matched_values))
+                            },
                         );
                         messages.push(message.clone());
                         message_logdata_bytes.push(retained_logdata_bytes.clone());
@@ -4954,7 +5071,13 @@ pub(super) fn request_headers(
                                 };
                                 let _ =
                                     std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                                        observer.on_log_delivery_with_metadata(event, metadata)
+                                        observer.on_log_delivery_with_match_reason(
+                                            event,
+                                            metadata,
+                                            message_match_reasons
+                                                .get(occurrence)
+                                                .and_then(Option::as_ref),
+                                        )
                                     }));
                             }
                         }

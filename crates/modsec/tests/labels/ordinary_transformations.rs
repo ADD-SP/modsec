@@ -367,3 +367,45 @@ fn phase_default_transformations_execute_and_rule_none_resets_them() {
         .expect_err("unknown default transformations must be rejected");
     assert!(error.to_string().contains("notARealTransform"));
 }
+
+#[test]
+fn hex_decode_fruit_pairs_add_digits_before_byte_truncation() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"@rx ^.*$\" \"id:247601,phase:1,pass,log,msg:'fruit pair',t:none,t:hexDecode,t:hexEncode,logdata:'%{MATCHED_VAR}'\"\n").unwrap();
+    let cases = [
+        ("apple", "b9a5"),
+        ("pear", "9ebb"),
+        ("plum", "a5f6"),
+        ("guava", "1ebf"),
+        ("APPLE", "b9a5"),
+        ("PEAR", "9ebb"),
+        ("PLUM", "a5f6"),
+        ("GUAVA", "1ebf"),
+        ("6170706c65", "6170706c65"),
+        ("6170706C65", "6170706c65"),
+        ("6170706c65f", "6170706c65"),
+        ("4x", "61"),
+        ("", ""),
+        ("a", ""),
+    ];
+    let mut observed = Vec::new();
+    for (label, _) in cases {
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: label.as_bytes(),
+        }];
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 1);
+        let message = &tx.messages()[0];
+        assert_eq!(message.rule_id, 247601);
+        assert_eq!(message.message.as_deref(), Some("fruit pair"));
+        let actual = message.logdata.as_deref().unwrap();
+        println!("CASE\t{label}\tContinue\t1\t247601\tfruit pair\t{actual}");
+        observed.push(actual.to_owned());
+    }
+    for ((label, expected), actual) in cases.iter().zip(observed) {
+        assert_eq!(actual, *expected, "fruit label: {label}");
+    }
+    // The transform change must not relax rule-loading errors.
+    assert!(Engine.load("SecRule REQUEST_HEADERS:X-Fruit \"@rx .*\" \"id:247602,phase:1,pass,t:hexDecodeMissing\"\n").is_err());
+}

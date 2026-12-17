@@ -1,0 +1,15 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.75s
+     Running tests/message_logging.rs (target/debug/build/modsec/4db08a0fe4960cdd/out/message_logging-4db08a0fe4960cdd)
+
+running 3 tests
+URI=/basket?fruit=pear REF=o0,4v18,4 SUBJECT=pear MESSAGES=1
+URI=/basket?fruit=ripepearpear REF=o4,4v18,12 SUBJECT=ripepearpear MESSAGES=1
+URI=/basket?fruit=plum&fruit=ripepearpear REF=o4,4v29,12 SUBJECT=ripepearpear MESSAGES=1
+URI=/basket?fruit=ripepearpear&fruit=plum REF=o4,4v18,12 SUBJECT=ripepearpear MESSAGES=1
+test argument_substring::query_substring_provenance_reaches_retention_and_host_delivery ... ok
+test argument_substring::query_provenance_boundaries_and_parser_failure ... ok
+test argument_substring::unsupported_provenance_never_fabricates_offsets_or_changes_matches ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 189 filtered out; finished in 0.01s
+
