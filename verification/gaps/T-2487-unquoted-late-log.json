@@ -1,0 +1,14 @@
+{
+  "id": "T2487-002",
+  "category": "pending investigation",
+  "status": "open; outside metadata admission fix",
+  "discovered_sha": "63b1e3678b3f7fd4d1f9995f4a6f01494908e547",
+  "minimal": "SecRuleEngine On\nSecAuditEngine Off\nSecRule REQUEST_METHOD \"@streq GET\" \"id:248701,maturity:1,accuracy:2\"\nSecDefaultAction \"phase:1,pass,nolog\"\n",
+  "expected": "Unmodified native 3.0.17 loads and logs matching GET with maturity 1 and accuracy 0",
+  "actual": "Rust loads and does not log matching GET with the late nolog default",
+  "root_cause": "Not established; appears specific to unquoted numeric metadata and later default. All other log-presence cases in this matrix agree. No lexical or quoting changes made.",
+  "evidence": "../metadata-defaults/native.raw; ../metadata-defaults/rust-after.raw; ../metadata-defaults/summary.txt",
+  "reproduce": "bash verification/metadata-defaults/reproduce.sh",
+  "related": ["T2487-001"],
+  "independent_retest": "pending"
+}
