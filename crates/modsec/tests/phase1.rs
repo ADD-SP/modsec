@@ -19,9 +19,11 @@ fn explicit_late_request_header_reentry_reuses_transaction_state() {
     assert_eq!(tx.tx_get("count").unwrap(), Some(&b"1"[..]));
     tx.re_evaluate_request_headers_after_logging().unwrap();
     assert_eq!(tx.tx_get("count").unwrap(), Some(&b"2"[..]));
+    tx.re_evaluate_request_headers_after_logging().unwrap();
+    assert_eq!(tx.tx_get("count").unwrap(), Some(&b"3"[..]));
     assert_eq!(
         tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
-        [96431, 96431]
+        [96431, 96431, 96431]
     );
 
     let mut fresh = rules.transaction(Request::new("GET"));
