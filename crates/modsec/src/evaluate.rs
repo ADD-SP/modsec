@@ -317,6 +317,44 @@ fn plural_metadata_match(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Option<(Vec<u
         .cloned()
 }
 
+fn slash_query_name_plural_metadata_match(
+    matched_values: &[(Vec<u8>, Vec<u8>)],
+    request: &Request<'_>,
+) -> Option<(Vec<u8>, Vec<u8>)> {
+    // MATCHED_VARS for this selector follows the physical query-name
+    // collection's first selected occurrence, independently of which
+    // candidate supplied MATCHED_VAR. Candidate order may be adjusted for
+    // scalar selection, so recover the plural association from the request.
+    request
+        .query_arguments()?
+        .iter()
+        .filter_map(|argument| {
+            matched_values.iter().find(|(_, name)| {
+                name.iter()
+                    .position(|byte| *byte == b':')
+                    .is_some_and(|separator| {
+                        name[..separator].eq_ignore_ascii_case(b"ARGS_GET_NAMES")
+                            && name[separator + 1..].eq_ignore_ascii_case(argument.name)
+                    })
+            })
+        })
+        .next()
+        .cloned()
+}
+
+fn is_slash_query_name_selector(rule: &Rule) -> bool {
+    !rule.chain
+        && !rule.multi_match
+        && matches!(&rule.condition,
+        RuleCondition::RequestVariables { selectors, .. }
+            if selectors.len() == 1
+                && selectors[0].split_once(':').is_some_and(|(family, key)| {
+                    family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                        && key.starts_with('/')
+                        && key.ends_with('/')
+                }))
+}
+
 fn response_header_pattern_selector(rule: &Rule) -> bool {
     conditions(&rule.condition).any(|(condition, _, _, _)| {
         let RuleCondition::RequestVariables { selectors, .. } = condition else {
@@ -3071,6 +3109,9 @@ pub(super) fn request_headers(
                     plural_metadata_match(&original_target_contexts)
                         .or_else(|| plural_metadata_match(matched_values))
                         .or_else(|| updated_target_context.clone())
+                } else if is_slash_query_name_selector(rule) {
+                    slash_query_name_plural_metadata_match(matched_values, request)
+                        .or_else(|| plural_metadata_match(matched_values))
                 } else {
                     plural_metadata_match(matched_values)
                 };
@@ -3226,7 +3267,7 @@ pub(super) fn request_headers(
             // Keep collection projection during action expansion for explicit
             // unions; other selectors retain their existing replay-specific macro
             // context (notably multi-match TX assignments).
-            if !has_explicit_target_union(rule) {
+            if !has_explicit_target_union(rule) && !is_slash_query_name_selector(rule) {
                 state.set_plural_matched(None);
             }
             // Keep initcol deferred until the matched rule's action list finishes.
