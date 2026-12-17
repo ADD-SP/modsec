@@ -84,3 +84,44 @@ project-written unsafe boundary identified on this selection path. Ordinary
 functional checks are not Safety evidence or a security/classification claim.
 #1154's bare ARGS_NAMES changes do not overlap this TX compile/filter path;
 interaction with that unmerged PR is not claimed tested.
+
+## Mainline reconciliation after initial publication
+
+The initial published head was `b5c849c1f4ffb753b905ee3ffb9eec5cfb16f272`.
+Mainline `2eeabec627cc0abfd80c99859902b1dd18b4c5ad` was then imported with
+Swarm `merge_base` because #1174 changed an applicable consumer contract, not
+merely because main advanced. The net feature delta still only admits/filters
+TX pattern plus literal exclusions; the imported detector changes are not a
+new detector implementation authored by this increment.
+
+At #1174, `detector.rs::modsec_detect_sqli` changes from three arguments to two;
+`detector_abi.c::modsec_detect_sqli` now owns the nine-byte fingerprint array.
+Both wrappers' and foreign declarations' borrow/non-retention descriptions were
+revised. The four indirect objects listed above therefore require fresh
+independent exact-head reports after synchronization. Their inventory remains
+four, but the old SQLi output-pointer obligation no longer applies. No new
+project-owned unsafe boundary was introduced by the TX selector delta itself.
+The imported URL_DECODE change is covered by affected library/phase1 tests.
+
+#1216 changes the scalar identity in the separate singular MATCHED_VAR / NAME
+continuation branch of `evaluate.rs`, not TxSelected's candidate filtering.
+#1220 changes ordinary host delivery after ordered nolog/auditlog. Both are now
+included: message_logging and the TX public-client replay protect observable
+readback/retention/delivery; label_semantics protects candidate order. Imported
+metadata compilation changes (#1217/#1223) do not alter the target grammar;
+full affected and workspace checks are rerun for this integrated revision.
+No dependency/lockfile change is made by the feature delta.
+
+Historical Safety comments #7819340406 (with #7819356615/#7819369081 source
+corrections) and #7819645882 describe the initial published head only. The
+latter supersedes the failed dependency-resolution attempt #7819536923 for its
+stated ordinary execution. They must not be represented as tests of the new
+bridge/declarations. #7819340406 constructs transactions inside scoped workers
+and separately borrows request backing in the caller. In #7819645882's
+published excerpt, a Request and Arc clone move to a worker, which constructs
+and drops a Transaction there: this is not transfer of an already constructed
+Transaction. Neither record is evidence of actual Transaction ownership
+transfer across a thread boundary. The corrected #7819369081 base64 still
+visibly contains whitespace; the recorded hash and executed source must be
+reconciled by its author rather than silently repaired here. These limitations
+are retained, not converted to author-provided Safety clearance.

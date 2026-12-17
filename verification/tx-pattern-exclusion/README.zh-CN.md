@@ -55,3 +55,34 @@ detector.rs 的 detect_sqli、detect_xss、modsec_detect_sqli、modsec_detect_xs
 自写 unsafe 边界。普通功能测试不是 Safety 证据或安全/分类结论。
 #1154 的裸 ARGS_NAMES 改动与此 TX 编译/过滤路径无实际重叠，不声称已测试
 与尚未合入的该 PR 的交互。
+
+## 首次发布后的主线核对
+
+首次发布提交为 b5c849c1f4ffb753b905ee3ffb9eec5cfb16f272。随后通过 Swarm
+merge_base 导入主线 2eeabec627cc0abfd80c99859902b1dd18b4c5ad，原因是 #1174
+确实修改了适用消费者契约，而非仅因主线推进。净功能差异仍仅为 TX 模式
+加字面排除的准入/过滤；导入的 detector 修改不是本增量新编写的实现。
+
+#1174 将 detector.rs::modsec_detect_sqli 从三个参数改为两个；
+detector_abi.c::modsec_detect_sqli 现在拥有九字节 fingerprint 数组。两个
+包装函数和外部声明的借用/不保留指针描述也更新。因此上述四个间接对象
+均须在同步后取得新的独立精确提交报告。对象数仍为四，但旧 SQLi 输出
+指针义务不再适用。TX 选择器净差异本身没有新增项目自写 unsafe 边界。
+导入的 URL_DECODE 修改由受影响库和 phase1 测试覆盖。
+
+#1216 修改 evaluate.rs 中独立的单数 MATCHED_VAR / NAME 续链分支的标量
+身份，不是 TxSelected 候选过滤。#1220 修改 nolog/auditlog 有序动作后的
+普通宿主投递。现均已导入：message_logging 和 TX 公开客户端重放保护可见
+读取/保留/投递；label_semantics 保护候选顺序。导入的元数据编译修改
+（#1217/#1223）不改变目标文法。该集成版本重跑受影响及 workspace 检查。
+功能净差异不修改依赖或锁文件。
+
+历史 Safety 评论 #7819340406（及源代码更正 #7819356615/#7819369081）与
+#7819645882 仅适用于首次发布提交。后者在其声明的普通执行范围内替代了
+依赖解析失败记录 #7819536923，不能表述为新桥接/声明的测试。
+#7819340406 在作用域工作线程内创建事务，另在调用方借用请求数据。
+#7819645882 公开片段将 Request 和 Arc 克隆移动进工作线程，再在其中创建
+和销毁 Transaction，不是转移已经创建的事务。两者都不证明实际跨线程
+转移 Transaction 所有权。更正 #7819369081 的 base64 仍可见空白，需由原
+作者核对记录哈希与实测源代码，本处不静默修复。保留这些限制，不将其
+转换为作者提供的 Safety 放行。
