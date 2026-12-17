@@ -12,8 +12,10 @@ and bounded comparison data are retained in design artifact
 
 Names are byte strings. Hashing sums ASCII-folded unsigned bytes with wrapping
 `u64` arithmetic, then reduces that fixed-width hash modulo the selected bucket
-count; equality is bytewise ASCII-insensitive. This avoids changing the selected
-policy with Rust target pointer width. Physical occurrences
+count; bucket identifiers and policy thresholds also remain `u64`. This avoids
+changing the selected policy with Rust target pointer width. A checked sum of
+logical input-name byte lengths rejects arithmetic overflow before allocation.
+Equality is bytewise ASCII-insensitive. Physical occurrences
 are never deduplicated or detached from their original spelling/value. A linked
 occurrence order is indexed by `BTreeMap` for equality keys and buckets, so
 colliding additive hashes do not cause linear bucket scans. Rehashing relinks

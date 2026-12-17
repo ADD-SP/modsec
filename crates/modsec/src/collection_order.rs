@@ -83,12 +83,13 @@ fn folded(key: &[u8]) -> Vec<u8> {
 /// Empty input is valid and remains distinct from an unavailable projection.
 pub(crate) fn indices(names: &[&[u8]]) -> Option<Vec<usize>> {
     let n = names.len();
+    checked_total_length(names.iter().map(|name| name.len()))?;
     let mut links = vec![Link::default(); n];
     let mut hashes = Vec::with_capacity(n);
-    let mut bucket_first: BTreeMap<usize, usize> = BTreeMap::new();
+    let mut bucket_first: BTreeMap<u64, usize> = BTreeMap::new();
     let mut equal_first: BTreeMap<Vec<u8>, usize> = BTreeMap::new();
     let (mut head, mut tail): (Option<usize>, Option<usize>) = (None, None);
-    let mut bucket_count = 11usize;
+    let mut bucket_count = 11u64;
     let mut growth = 0usize;
 
     for (i, name) in names.iter().enumerate() {
@@ -101,9 +102,9 @@ pub(crate) fn indices(names: &[&[u8]]) -> Option<Vec<usize>> {
             })
         });
         hashes.push(hash);
-        if i >= bucket_count {
+        if u64::try_from(i).ok()? >= bucket_count {
             growth += 1;
-            bucket_count = usize::try_from(*BUCKETS.get(growth)?).ok()?;
+            bucket_count = *BUCKETS.get(growth)?;
             let old: Vec<usize> = walk(head, &links, i)?;
             head = None;
             tail = None;
@@ -147,9 +148,12 @@ pub(crate) fn indices(names: &[&[u8]]) -> Option<Vec<usize>> {
     Some(order)
 }
 
-fn bucket(hash: u64, count: usize) -> Option<usize> {
-    let count = u64::try_from(count).ok()?;
-    usize::try_from(hash % count).ok()
+fn bucket(hash: u64, count: u64) -> Option<u64> {
+    (count != 0).then_some(hash % count)
+}
+
+fn checked_total_length(lengths: impl IntoIterator<Item = usize>) -> Option<usize> {
+    lengths.into_iter().try_fold(0usize, usize::checked_add)
 }
 
 fn insert_before(
@@ -242,5 +246,11 @@ mod tests {
 
         let apple = [b"apple".as_slice(), b"paple", b"pleap"];
         assert_eq!(indices(&apple), Some(vec![0, 1, 2]));
+    }
+
+    #[test]
+    fn aggregate_byte_length_overflow_is_unavailable() {
+        assert_eq!(checked_total_length([usize::MAX, 1]), None);
+        assert_eq!(checked_total_length([usize::MAX, 0]), Some(usize::MAX));
     }
 }
