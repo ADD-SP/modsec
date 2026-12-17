@@ -192,7 +192,7 @@ fn ordinary_message_expands_explicitly_selected_resource_member() {
         .iter()
         .map(|message| message.message.as_deref().unwrap_or(""))
         .collect();
-    assert_eq!(messages, ["selected=", "later=pear"]);
+    assert_eq!(messages, ["selected=pear", "later=pear"]);
 }
 
 #[test]
@@ -219,6 +219,8 @@ fn ordinary_message_and_logdata_distinguish_unbound_from_selected_empty_key() {
     let reader = Engine
         .load(concat!(
             "SecRuleEngine On\n",
+            "SecAction \"id:215127,phase:1,pass,log,msg:'empty=%{RESOURCE.label}',logdata:'empty=%{RESOURCE.label}'\"\n",
+            "SecAction \"id:215128,phase:1,pass,nolog,setvar:RESOURCE.label=pear\"\n",
             "SecAction \"id:215132,phase:1,pass,log,msg:'unbound=%{RESOURCE.label}',logdata:'unbound=%{RESOURCE.label}'\"\n",
             "SecAction \"id:215133,phase:1,pass,nolog,initcol:resource=%{REQUEST_HEADERS:X-Bucket}\"\n",
             "SecAction \"id:215134,phase:1,pass,log,msg:'selected=%{RESOURCE.label}',logdata:'selected=%{RESOURCE.label}'\"\n",
@@ -235,6 +237,10 @@ fn ordinary_message_and_logdata_distinguish_unbound_from_selected_empty_key() {
                 message.logdata.as_deref().unwrap_or(""),
             ))
             .collect::<Vec<_>>(),
-        [("unbound=", "unbound="), ("selected=plum", "selected=plum"),]
+        [
+            ("empty=", "empty="),
+            ("unbound=pear", "unbound=pear"),
+            ("selected=plum", "selected=plum"),
+        ]
     );
 }

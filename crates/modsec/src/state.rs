@@ -456,7 +456,11 @@ impl TransactionState {
         request: &crate::Request<'_>,
         global: &crate::collections::GlobalBinding,
         scope: &str,
-        resource: Option<(&crate::collections::ResourceCollection, Option<&str>)>,
+        resource: Option<(
+            &crate::collections::CollectionStore,
+            &crate::collections::ResourceCollection,
+            Option<&str>,
+        )>,
     ) -> Result<Vec<u8>, StateError> {
         self.expand_bytes_with_context_inner(
             input,
@@ -646,7 +650,7 @@ impl TransactionState {
             Some(request),
             (true, true),
             Some((global, scope)),
-            Some((resources, resource_key)),
+            Some((collections, resources, resource_key)),
         )
     }
 
@@ -776,7 +780,11 @@ impl TransactionState {
         request: Option<&crate::Request<'_>>,
         missing_empty: (bool, bool),
         global: Option<(&crate::collections::GlobalBinding, &str)>,
-        resource: Option<(&crate::collections::ResourceCollection, Option<&str>)>,
+        resource: Option<(
+            &crate::collections::CollectionStore,
+            &crate::collections::ResourceCollection,
+            Option<&str>,
+        )>,
     ) -> Result<Vec<u8>, StateError> {
         let (missing_tx_is_empty, missing_matched_is_empty) = missing_empty;
         let mut output = Vec::with_capacity(input.len());
@@ -966,13 +974,14 @@ impl TransactionState {
                 {
                     return Err(StateError::InvalidMacro(reference.to_owned()));
                 }
-                let (resources, key) =
+                let (collections, resources, key) =
                     resource.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
-                if let Some(key) = key
-                    && let Some(value) = resources
-                        .get_resource(key, &member.to_ascii_lowercase())
-                        .map_err(StateError::from)?
-                {
+                let value = match key {
+                    Some(key) => resources.get_resource(key, &member.to_ascii_lowercase()),
+                    None => collections.get_unbound_resource(&member.to_ascii_lowercase()),
+                }
+                .map_err(StateError::from)?;
+                if let Some(value) = value {
                     output.extend_from_slice(&value);
                 }
                 remaining = &after[end + 1..];

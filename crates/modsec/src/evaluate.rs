@@ -2669,7 +2669,11 @@ pub(super) fn request_headers(
                                     request,
                                     global_binding,
                                     global_collection_key.as_deref().unwrap_or(""),
-                                    Some((resources, resource_collection_key.as_deref())),
+                                    Some((
+                                        collections,
+                                        resources,
+                                        resource_collection_key.as_deref(),
+                                    )),
                                 )?;
                                 Ok(String::from_utf8_lossy(&expanded).into_owned())
                             })
@@ -3881,7 +3885,7 @@ pub(super) fn request_headers(
                                 request,
                                 global_binding,
                                 global_collection_key.as_deref().unwrap_or(""),
-                                Some((resources, resource_collection_key.as_deref())),
+                                Some((collections, resources, resource_collection_key.as_deref())),
                             )
                         },
                     )?;
