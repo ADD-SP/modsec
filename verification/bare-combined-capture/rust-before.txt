@@ -1,0 +1,62 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+warning: modsec@0.1.0: libinjection C compiler: cc ["-O0", "-ffunction-sections", "-fdata-sections", "-fPIC", "-m64", "-I", "vendor/libinjection/src", "-I", ".", "-Wall", "-Wextra"]
+warning: modsec@0.1.0: libinjection source: vendor/libinjection/ORIGIN.md (pinned provenance); translation units: libinjection_sqli.c, libinjection_html5.c, libinjection_xss.c, detector_abi.c
+    Finished `test` profile [unoptimized] target(s) in 2.26s
+     Running tests/ordinary_macro_setvars.rs (target/debug/build/modsec/8643a22f456f8a72/out/ordinary_macro_setvars-8643a22f456f8a72)
+
+running 2 tests
+
+thread 'bare_combined_capture::combined_capture_host_state_and_fresh_transaction_controls' (1040) panicked at crates/modsec/tests/ordinary_macro_setvars/bare_combined_capture.rs:39:5:
+assertion `left == right` failed
+  left: Some([112, 101, 97, 114])
+ right: Some([112, 108, 117, 109])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+effects
+/garden?leaf=pear&stem=plum
+262801|name=ARGS:stem;value=plum;capture=pear;path=/pear:pear/plum:pear;visits=2
+262802|capture=pear;path=/pear:pear/plum:pear;visits=2
+/garden?stem=plum&leaf=pear
+262801|name=ARGS:leaf;value=pear;capture=plum;path=/plum:plum/pear:plum;visits=2
+262802|capture=plum;path=/plum:plum/pear:plum;visits=2
+/garden?leaf=pear&stem=plum&leaf=apple
+262801|name=ARGS:stem;value=plum;capture=pear;path=/pear:pear/apple:pear/plum:pear;visits=3
+262802|capture=pear;path=/pear:pear/apple:pear/plum:pear;visits=3
+/garden?stem=plum&leaf=pear&stem=guava
+262801|name=ARGS:leaf;value=pear;capture=plum;path=/plum:plum/guava:plum/pear:plum;visits=3
+262802|capture=plum;path=/plum:plum/guava:plum/pear:plum;visits=3
+/garden?leaf=pear&leaf=pear&stem=plum
+262801|name=ARGS:stem;value=plum;capture=pear;path=/pear:pear/pear:pear/plum:pear;visits=3
+262802|capture=pear;path=/pear:pear/pear:pear/plum:pear;visits=3
+/garden?leaf=&stem=plum
+262801|name=ARGS:stem;value=plum;capture=plum;path=/plum:plum;visits=1
+262802|capture=plum;path=/plum:plum;visits=1
+/garden?leaf=pear&stem=moss
+262801|name=ARGS:leaf;value=pear;capture=pear;path=/pear:pear;visits=1
+262802|capture=pear;path=/pear:pear;visits=1
+/garden?leaf=moss&stem=plum
+262801|name=ARGS:stem;value=plum;capture=plum;path=/plum:plum;visits=1
+262802|capture=plum;path=/plum:plum;visits=1
+/garden?leaf=moss&stem=fern
+262802|capture=;path=;visits=
+/garden?leaf=
+262802|capture=;path=;visits=
+/garden
+262802|capture=;path=;visits=
+
+
+thread 'bare_combined_capture::ordinary_combined_capture_matches_released_observations' (1041) panicked at crates/modsec/tests/ordinary_macro_setvars/bare_combined_capture.rstest bare_combined_capture::combined_capture_host_state_and_fresh_transaction_controls ... :FAILED27:9:
+assertion `left == right` failed: effects
+  left: "/garden?leaf=pear&stem=plum\n262801|name=ARGS:stem;value=plum;capture=pear;path=/pear:pear/plum:pear;visits=2\n262802|capture=pear;path=/pear:pear/plum:pear;visits=2\n/garden?stem=plum&leaf=pear\n262801|name=ARGS:leaf;value=pear;capture=plum;path=/plum:plum/pear:plum;visits=2\n262802|capture=plum;path=/plum:plum/pear:plum;visits=2\n/garden?leaf=pear&stem=plum&leaf=apple\n262801|name=ARGS:stem;value=plum;capture=pear;path=/pear:pear/apple:pear/plum:pear;visits=3\n262802|capture=pear;path=/pear:pear/apple:pear/plum:pear;visits=3\n/garden?stem=plum&leaf=pear&stem=guava\n262801|name=ARGS:leaf;value=pear;capture=plum;path=/plum:plum/guava:plum/pear:plum;visits=3\n262802|capture=plum;path=/plum:plum/guava:plum/pear:plum;visits=3\n/garden?leaf=pear&leaf=pear&stem=plum\n262801|name=ARGS:stem;value=plum;capture=pear;path=/pear:pear/pear:pear/plum:pear;visits=3\n262802|capture=pear;path=/pear:pear/pear:pear/plum:pear;visits=3\n/garden?leaf=&stem=plum\n262801|name=ARGS:stem;value=plum;capture=plum;path=/plum:plum;visits=1\n262802|capture=plum;path=/plum:plum;visits=1\n/garden?leaf=pear&stem=moss\n262801|name=ARGS:leaf;value=pear;capture=pear;path=/pear:pear;visits=1\n262802|capture=pear;path=/pear:pear;visits=1\n/garden?leaf=moss&stem=plum\n262801|name=ARGS:stem;value=plum;capture=plum;path=/plum:plum;visits=1\n262802|capture=plum;path=/plum:plum;visits=1\n/garden?leaf=moss&stem=fern\n262802|capture=;path=;visits=\n/garden?leaf=\n262802|capture=;path=;visits=\n/garden\n262802|capture=;path=;visits=\n"
+ right: "/garden?leaf=pear&stem=plum\n262801|name=ARGS:stem;value=plum;capture=plum;path=/pear:pear/plum:plum;visits=2\n262802|capture=plum;path=/pear:pear/plum:plum;visits=2\n/garden?stem=plum&leaf=pear\n262801|name=ARGS:leaf;value=pear;capture=pear;path=/plum:plum/pear:pear;visits=2\n262802|capture=pear;path=/plum:plum/pear:pear;visits=2\n/garden?leaf=pear&stem=plum&leaf=apple\n262801|name=ARGS:stem;value=plum;capture=plum;path=/pear:pear/apple:apple/plum:plum;visits=3\n262802|capture=plum;path=/pear:pear/apple:apple/plum:plum;visits=3\n/garden?stem=plum&leaf=pear&stem=guava\n262801|name=ARGS:leaf;value=pear;capture=pear;path=/plum:plum/guava:guava/pear:pear;visits=3\n262802|capture=pear;path=/plum:plum/guava:guava/pear:pear;visits=3\n/garden?leaf=pear&leaf=pear&stem=plum\n262801|name=ARGS:stem;value=plum;capture=plum;path=/pear:pear/pear:pear/plum:plum;visits=3\n262802|capture=plum;path=/pear:pear/pear:pear/plum:plum;visits=3\n/garden?leaf=&stem=plum\n262801|name=ARGS:stem;value=plum;capture=plum;path=/plum:plum;visits=1\n262802|capture=plum;path=/plum:plum;visits=1\n/garden?leaf=pear&stem=moss\n262801|name=ARGS:leaf;value=pear;capture=pear;path=/pear:pear;visits=1\n262802|capture=pear;path=/pear:pear;visits=1\n/garden?leaf=moss&stem=plum\n262801|name=ARGS:stem;value=plum;capture=plum;path=/plum:plum;visits=1\n262802|capture=plum;path=/plum:plum;visits=1\n/garden?leaf=moss&stem=fern\n262802|capture=;path=;visits=\n/garden?leaf=\n262802|capture=;path=;visits=\n/garden\n262802|capture=;path=;visits=\n"
+
+test bare_combined_capture::ordinary_combined_capture_matches_released_observations ... FAILED
+
+failures:
+
+failures:
+    bare_combined_capture::combined_capture_host_state_and_fresh_transaction_controls
+    bare_combined_capture::ordinary_combined_capture_matches_released_observations
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 92 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `-p modsec --test ordinary_macro_setvars`

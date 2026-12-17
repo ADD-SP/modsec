@@ -846,6 +846,7 @@ pub(super) fn request_headers(
         let mut has_target_updates = false;
         let mut query_round_captures = Vec::new();
         let mut ordinary_query_capture_replay = false;
+        let mut ordinary_combined_query_capture_replay = false;
         let mut ordinary_post_capture_replay = false;
         let mut ordinary_mixed_effects = false;
         let early_query_rounds = is_chain
@@ -1003,8 +1004,11 @@ pub(super) fn request_headers(
                     && matches!(condition,
                         RuleCondition::RequestVariables { selectors, operator: MethodOperator::Regex { negated: false, .. }, negated: false, updated_target_indices, .. }
                         if selectors.len() == 1
-                            && selectors[0].eq_ignore_ascii_case("ARGS_GET")
+                            && (selectors[0].eq_ignore_ascii_case("ARGS_GET")
+                                || ordinary_bare_query_rule(rule, request, phase))
                             && updated_target_indices.is_empty());
+                ordinary_combined_query_capture_replay |=
+                    ordinary_bare_query_capture && ordinary_bare_query_rule(rule, request, phase);
                 ordinary_query_capture_replay |=
                     (ordinary_query_effects || ordinary_bare_query_capture) && member_capture;
                 ordinary_mixed_effects |= ordinary_query_effects
@@ -4367,8 +4371,18 @@ pub(super) fn request_headers(
                 }
                 // Retain the final replay-order capture even when no TX assignment
                 // needs replay. Keyed and bare selectors keep their own order.
+                let final_query_capture = if ordinary_combined_query_capture_replay {
+                    // Combined query values keep physical provenance in this vector.
+                    // Select the existing grouped winner without reordering it or
+                    // changing the established TX action schedule.
+                    bare_query_context_indices(&matched_values, request)
+                        .last()
+                        .and_then(|index| query_round_captures.get(*index))
+                } else {
+                    query_round_captures.last()
+                };
                 if ordinary_query_capture_replay
-                    && let Some((final_captures, final_subject)) = query_round_captures.last()
+                    && let Some((final_captures, final_subject)) = final_query_capture
                 {
                     captures = final_captures.clone();
                     capture_subject = final_subject.clone();
