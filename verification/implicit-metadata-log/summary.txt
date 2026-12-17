@@ -1,0 +1,3 @@
+cases=128 accepted=104 rejected=24 transactions=312 logged=136
+Admission, phase completion, no intervention, log presence/count, rule association and numeric message metadata agree.
+Native time/random transaction IDs are retained raw and not compared; ordered case/transaction positions define association. No log text is rewritten.
