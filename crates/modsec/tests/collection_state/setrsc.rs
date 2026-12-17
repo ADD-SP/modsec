@@ -45,9 +45,12 @@ fn absent_tx_macro_in_setrsc_selects_empty_resource_key_and_continues() {
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:98107,phase:1,pass,nolog,setrsc:orchard\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98112,phase:1,pass,nolog,setvar:RESOURCE.rind=quince\"\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:98110,phase:1,pass,nolog,setrsc:%{TX.unsetfruit}\"\n",
             "SecRule REQUEST_METHOD \"@streq POST\" \"id:98108,phase:1,pass,nolog,setvar:RESOURCE.rind=medlar\"\n",
-            "SecRule RESOURCE:rind \"@streq medlar\" \"id:98109,phase:1,pass,nolog,setvar:TX.readback=yes\"\n",
+            "SecRule RESOURCE:rind \"@streq medlar\" \"id:98109,phase:1,pass,nolog,setvar:TX.readback=yes,setvar:TX.empty=yes\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98113,phase:1,pass,nolog,setrsc:orchard\"\n",
+            "SecRule RESOURCE:rind \"@streq quince\" \"id:98114,phase:1,pass,nolog,setvar:TX.named=yes\"\n",
         ))
         .expect("missing TX macro is a valid computed setrsc argument");
     let mut tx = rules.transaction(Request::new("POST"));
@@ -55,6 +58,8 @@ fn absent_tx_macro_in_setrsc_selects_empty_resource_key_and_continues() {
         tx.process_request_headers().unwrap(),
         modsec::Outcome::Continue
     );
-    assert_eq!(tx.resource_collection_key(), Some(""));
+    assert_eq!(tx.resource_collection_key(), Some("orchard"));
     assert_eq!(tx.tx_get("readback").unwrap(), Some(b"yes".as_slice()));
+    assert_eq!(tx.tx_get("empty").unwrap(), Some(b"yes".as_slice()));
+    assert_eq!(tx.tx_get("named").unwrap(), Some(b"yes".as_slice()));
 }
