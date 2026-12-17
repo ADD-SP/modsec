@@ -8718,3 +8718,4 @@ mod empty_literal_message_tests {
         }
     }
 }
+mod header_bridge;

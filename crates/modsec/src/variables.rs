@@ -900,71 +900,22 @@ fn combined_arguments_view<'a>(request: &'a Request<'_>) -> Vec<Value<'a>> {
         .collect()
 }
 
-unsafe extern "C" {
-    /// Returns the native dictionary iteration order as indices into `names`.
-    ///
-    /// The function copies the supplied names into call-local C++ storage and
-    /// does not retain any Rust pointer. A return value of `1` means exactly
-    /// `count` output indices were written; other values mean the result must
-    /// be ignored. With `count == 0`, no array element is accessed or written.
-    ///
-    /// # Safety
-    ///
-    /// For nonzero `count`, `names` and `lengths` must each point to readable
-    /// arrays of `count` elements, and `output` must point to `count` writable
-    /// `usize` elements. Each `names[i]` must point to at least `lengths[i]`
-    /// readable bytes for the duration of the call; each name pointer must be
-    /// non-null even when its length is zero. All array pointers must be
-    /// properly aligned. Input arrays and pointed-to bytes must remain live
-    /// and unmodified during the call, and the writable output array must not
-    /// overlap any input array or name bytes. `output` may be written during
-    /// the call and its contents must be ignored unless the function returns
-    /// `1`. The implementation is synchronous, retains no input pointer, and
-    /// accesses no elements when `count` is zero.
-    fn modsec_header_indices(
-        names: *const *const u8,
-        lengths: *const usize,
-        count: usize,
-        output: *mut usize,
-    ) -> i32;
-}
-
-// Empty borrowed slices may expose a non-dereferenceable sentinel pointer. The
-// C++ helper requires a valid non-null pointer even for a zero-length name, so
-// use a real static address rather than relying on the representation of `&[]`.
-static EMPTY_HEADER_NAME: u8 = 0;
-
 pub(crate) fn collection_indices(names: &[&[u8]]) -> Option<Vec<usize>> {
-    let pointers: Vec<*const u8> = names
+    let total = names
         .iter()
-        .map(|name| {
-            if name.is_empty() {
-                &EMPTY_HEADER_NAME as *const u8
-            } else {
-                name.as_ptr()
-            }
-        })
-        .collect();
-    let lengths: Vec<usize> = names.iter().map(|name| name.len()).collect();
-    let mut output = vec![0; names.len()];
-    // SAFETY: for every legal caller, each nonempty name slice points to
-    // readable bytes for its recorded length and remains alive and unchanged
-    // through this synchronous call. Current callers supply either borrowed
-    // header-name bytes or owned matched-name bytes retained in
-    // `matched_values`; both remain live for the call. Empty names use a live
-    // static byte. The pointer and length vectors each have `count` entries,
-    // and `output` has `count` writable entries. The C++ helper copies each
-    // name before returning and retains no Rust pointers; on failure its output
-    // is ignored, and it reports exceptions as failure.
-    let completed = unsafe {
-        modsec_header_indices(
-            pointers.as_ptr(),
-            lengths.as_ptr(),
-            names.len(),
-            output.as_mut_ptr(),
-        )
-    };
-    (completed == 1 && output.iter().all(|index| *index < names.len())).then_some(output)
+        .try_fold(0usize, |total, name| total.checked_add(name.len()))?;
+    let mut bytes = Vec::with_capacity(total);
+    let mut offsets = Vec::with_capacity(names.len() + 1);
+    offsets.push(0);
+    for name in names {
+        bytes.extend_from_slice(name);
+        offsets.push(bytes.len());
+    }
+    let indices = crate::header_bridge::ffi::header_indices(&bytes, &offsets).ok()?;
+    indices
+        .iter()
+        .all(|index| *index < names.len())
+        .then_some(indices)
 }
 
 fn header_indices(headers: &[Header<'_>]) -> Option<Vec<usize>> {

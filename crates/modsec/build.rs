@@ -27,9 +27,9 @@ fn main() {
         .file("detector_abi.c")
         .compile("libinjection");
 
-    cc::Build::new()
-        .cpp(true)
-        .std("c++17")
+    cxx_build::bridge("src/header_bridge.rs")
         .file("header_index_order.cpp")
-        .compile("header_index_order");
+        .include(".")
+        .std("c++17")
+        .compile("header_bridge");
 }
