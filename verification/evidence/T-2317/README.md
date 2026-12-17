@@ -1,6 +1,7 @@
 # T-2317 severity evidence
 
-- `before/` contains the Designer's BEFORE package (50 shared physical inputs, hashes, raw ordered observations, public clients, commands, versions, public-comment extraction, assertions, and explicit limitations).
-- `AFTER.md` records the final Rust AFTER result and endpoint provenance. The combined package's inaccessible raw AFTER archive is disclosed there; full retention remains pending archive access from Driver.
+- `before/` retains the Designer's BEFORE source, shared input hashes, raw ordered observations, clients, commands, versions, public-comment extraction, assertions, and limitations.
+- `raw/final/` retains the Designer's final-checkpoint AFTER observations and physical-input manifest. `REPORT.md` records endpoint provenance, commands, versions, results, and limitations. `AFTER.md` summarizes this material.
+- `REPRODUCE.sh` and the checked-in clients, comparator, and fixtures provide the replay path; see `REPORT.md` for exact endpoint and native-reference qualifications.
 
-All evidence is local benign synthetic fruit-label pass/log behavior using public APIs, not independent verification.
+These are participating-author/Designer observations, not independent verification. All examples are finite, benign synthetic fruit-label pass/log cases using public APIs. No host-log or audit output compatibility is claimed.
