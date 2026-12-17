@@ -1,0 +1,12 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=3
+transaction=1 method=GET
+log phase=1 rule=254202 msg="fern"
+result=1
+retained rule=254202 msg="fern"
+transaction=2 method=POST
+result=1
+transaction=3 method=GET
+log phase=1 rule=254202 msg="fern"
+result=1
+retained rule=254202 msg="fern"
