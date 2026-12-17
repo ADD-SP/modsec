@@ -3113,7 +3113,7 @@ impl Engine {
         let lines = loaded.lines;
         let expanded = lines
             .iter()
-            .map(|line| line.text.as_str())
+            .map(sources::SourceLine::expanded_text)
             .collect::<Vec<_>>()
             .join("\n");
         self.load_impl(
@@ -3169,7 +3169,7 @@ impl Engine {
         let lines = loaded.lines;
         let expanded = lines
             .iter()
-            .map(|line| line.text.as_str())
+            .map(sources::SourceLine::expanded_text)
             .collect::<Vec<_>>()
             .join("\n");
         let rules = self
@@ -3210,7 +3210,7 @@ impl Engine {
         let lines = loaded.lines;
         let expanded = lines
             .iter()
-            .map(|line| line.text.as_str())
+            .map(sources::SourceLine::expanded_text)
             .collect::<Vec<_>>()
             .join("\n");
         let rules = self
@@ -3268,7 +3268,7 @@ impl Engine {
         }
         let expanded = lines
             .iter()
-            .map(|line| line.text.as_str())
+            .map(sources::SourceLine::expanded_text)
             .collect::<Vec<_>>()
             .join("\n");
         self.load_impl(
@@ -4479,7 +4479,7 @@ impl Engine {
         } else {
             lines
                 .iter()
-                .map(|line| line.text.as_str())
+                .map(sources::SourceLine::expanded_text)
                 .collect::<Vec<_>>()
                 .join("\n")
         };

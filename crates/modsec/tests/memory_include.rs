@@ -463,3 +463,59 @@ mod include_diagnostic_prototype {
         fs::remove_dir_all(dir).unwrap();
     }
 }
+
+mod terminal_tag_physical_suffix {
+    use super::*;
+
+    #[test]
+    fn include_preserves_internal_crlf_and_native_parent_ending() {
+        let dir = scratch();
+        fs::create_dir_all(&dir).unwrap();
+        let root = dir.join("apple.conf");
+        let child = dir.join("pear.conf");
+        for ending in ["\n", "\r\n"] {
+            let parent = format!("SecRuleEngine On{ending}Include pear.conf{ending}");
+            fs::write(&root, &parent).unwrap();
+            for closed in [false, true] {
+                let text = if closed {
+                    format!(
+                        "# pear{ending}SecRule REQUEST_METHOD \"@streq GET\" \"id:92802,phase:1,pass,log,msg:'pear',tag:'plum'\""
+                    )
+                } else {
+                    format!(
+                        "# pear{ending}SecRule REQUEST_METHOD \"@streq GET\" \"id:92802,phase:1,pass,log,msg:'pear',tag:'nectarine\"{ending}plum"
+                    )
+                };
+                fs::write(&child, &text).unwrap();
+                let canonical = fs::canonicalize(&child).unwrap();
+                let file = Engine.load_file(&root).unwrap();
+                let memory = Engine
+                    .load_with_source_and_includes(&parent, &root)
+                    .unwrap();
+                let direct = Engine.load_file(&child).unwrap();
+                for (rules, included) in [(&file, true), (&memory, true), (&direct, false)] {
+                    let expected = if closed {
+                        "plum".to_owned()
+                    } else {
+                        format!(
+                            "nectarine\"{ending}plum{}",
+                            if included { ending } else { "" }
+                        )
+                    };
+                    assert_eq!(rules.rule_origin(92802).unwrap().path(), canonical);
+                    assert_eq!(rules.rule_origin(92802).unwrap().line(), 2);
+                    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+                    tx.process_request_headers().unwrap();
+                    assert_eq!(tx.messages().len(), 1);
+                    assert_eq!(tx.messages()[0].message.as_deref(), Some("pear"));
+                    assert_eq!(tx.messages()[0].tags, [expected]);
+                    let context = &tx.message_contexts()[0];
+                    assert_eq!(context.phase, 1);
+                    assert_eq!(context.origin.as_ref().unwrap().path, canonical);
+                    assert_eq!(context.origin.as_ref().unwrap().line, 2);
+                }
+            }
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+}

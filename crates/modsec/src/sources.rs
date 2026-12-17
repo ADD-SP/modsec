@@ -119,6 +119,21 @@ pub(super) struct SourceLine {
     pub(super) memory_reference: bool,
 }
 
+impl SourceLine {
+    /// Preserve physical CR bytes when rebuilding an expanded document. The
+    /// caller supplies LF separators; Include placeholders stay empty.
+    pub(super) fn expanded_text(&self) -> &str {
+        if self.text.is_empty() && !self.bytes.is_empty() {
+            return &self.text;
+        }
+        let cr_len = self.source[self.bytes.end..]
+            .bytes()
+            .take_while(|&byte| byte == b'\r')
+            .count();
+        &self.source[self.bytes.start..self.bytes.end + cr_len]
+    }
+}
+
 pub(super) struct LoadedSources {
     pub(super) lines: Vec<SourceLine>,
     /// Exact root-file text when no Include directive expanded the input.

@@ -1,0 +1,270 @@
+{
+  "lf-open/direct": {
+    "messages": [
+      [
+        "0",
+        "92802",
+        "70656172",
+        ""
+      ]
+    ],
+    "tags": [
+      [
+        "0",
+        "0",
+        "6e6563746172696e65220a706c756d"
+      ]
+    ],
+    "accepted": true,
+    "load_raw": "1",
+    "URI_RETURN": [
+      "1"
+    ],
+    "HEADERS_RETURN": [
+      "1"
+    ],
+    "COUNT": [
+      "1"
+    ]
+  },
+  "lf-open/include": {
+    "messages": [
+      [
+        "0",
+        "92801",
+        "6170706c65",
+        ""
+      ],
+      [
+        "1",
+        "92802",
+        "70656172",
+        ""
+      ]
+    ],
+    "tags": [
+      [
+        "0",
+        "0",
+        "6170706c65"
+      ],
+      [
+        "1",
+        "0",
+        "6e6563746172696e65220a706c756d0a"
+      ]
+    ],
+    "accepted": true,
+    "load_raw": "2",
+    "URI_RETURN": [
+      "1"
+    ],
+    "HEADERS_RETURN": [
+      "1"
+    ],
+    "COUNT": [
+      "2"
+    ]
+  },
+  "lf-closed/direct": {
+    "messages": [
+      [
+        "0",
+        "92802",
+        "70656172",
+        ""
+      ]
+    ],
+    "tags": [
+      [
+        "0",
+        "0",
+        "706c756d"
+      ]
+    ],
+    "accepted": true,
+    "load_raw": "1",
+    "URI_RETURN": [
+      "1"
+    ],
+    "HEADERS_RETURN": [
+      "1"
+    ],
+    "COUNT": [
+      "1"
+    ]
+  },
+  "lf-closed/include": {
+    "messages": [
+      [
+        "0",
+        "92801",
+        "6170706c65",
+        ""
+      ],
+      [
+        "1",
+        "92802",
+        "70656172",
+        ""
+      ]
+    ],
+    "tags": [
+      [
+        "0",
+        "0",
+        "6170706c65"
+      ],
+      [
+        "1",
+        "0",
+        "706c756d"
+      ]
+    ],
+    "accepted": true,
+    "load_raw": "2",
+    "URI_RETURN": [
+      "1"
+    ],
+    "HEADERS_RETURN": [
+      "1"
+    ],
+    "COUNT": [
+      "2"
+    ]
+  },
+  "crlf-open/direct": {
+    "messages": [
+      [
+        "0",
+        "92802",
+        "70656172",
+        ""
+      ]
+    ],
+    "tags": [
+      [
+        "0",
+        "0",
+        "6e6563746172696e65220d0a706c756d"
+      ]
+    ],
+    "accepted": true,
+    "load_raw": "1",
+    "URI_RETURN": [
+      "1"
+    ],
+    "HEADERS_RETURN": [
+      "1"
+    ],
+    "COUNT": [
+      "1"
+    ]
+  },
+  "crlf-open/include": {
+    "messages": [
+      [
+        "0",
+        "92801",
+        "6170706c65",
+        ""
+      ],
+      [
+        "1",
+        "92802",
+        "70656172",
+        ""
+      ]
+    ],
+    "tags": [
+      [
+        "0",
+        "0",
+        "6170706c65"
+      ],
+      [
+        "1",
+        "0",
+        "6e6563746172696e65220d0a706c756d0d0a"
+      ]
+    ],
+    "accepted": true,
+    "load_raw": "2",
+    "URI_RETURN": [
+      "1"
+    ],
+    "HEADERS_RETURN": [
+      "1"
+    ],
+    "COUNT": [
+      "2"
+    ]
+  },
+  "crlf-closed/direct": {
+    "messages": [
+      [
+        "0",
+        "92802",
+        "70656172",
+        ""
+      ]
+    ],
+    "tags": [
+      [
+        "0",
+        "0",
+        "706c756d"
+      ]
+    ],
+    "accepted": true,
+    "load_raw": "1",
+    "URI_RETURN": [
+      "1"
+    ],
+    "HEADERS_RETURN": [
+      "1"
+    ],
+    "COUNT": [
+      "1"
+    ]
+  },
+  "crlf-closed/include": {
+    "messages": [
+      [
+        "0",
+        "92801",
+        "6170706c65",
+        ""
+      ],
+      [
+        "1",
+        "92802",
+        "70656172",
+        ""
+      ]
+    ],
+    "tags": [
+      [
+        "0",
+        "0",
+        "6170706c65"
+      ],
+      [
+        "1",
+        "0",
+        "706c756d"
+      ]
+    ],
+    "accepted": true,
+    "load_raw": "2",
+    "URI_RETURN": [
+      "1"
+    ],
+    "HEADERS_RETURN": [
+      "1"
+    ],
+    "COUNT": [
+      "2"
+    ]
+  }
+}
