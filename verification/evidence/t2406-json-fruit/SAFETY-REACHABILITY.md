@@ -1,0 +1,9 @@
+## §6.4 reachability reconciliation (author assessment)
+
+Scope: task base `499c38247b7d8630c73548439b1f9694ecc49d76` through implementation `e79da7391df57bb616d168da0485c6c3529dfd23`.
+
+The production delta is confined to `crates/modsec/src/lib.rs`: typed JSON audit errors, context, and `Transaction::serialize_audit_json`. The serializer's call graph is `serialize_audit_json` → `finalized_audit_record` / `audit_sections` plus accessors for transaction-owned connection facts → safe `String`/`Vec<u8>` formatting. It neither evaluates rules nor transforms input nor invokes a sink. No `unsafe` syntax, `unsafe impl`, FFI declaration, or dependency changed in the task delta (`git diff --name-only` and source inspection).
+
+This API is used on a transaction after ordinary phase processing. Such a transaction may have run arbitrary loaded rules before serialization; therefore the feature does **not** isolate all call sequences from existing FFI-backed paths. In particular, `evaluate.rs` calls `detector::detect_sqli`/`detect_xss` at its operator evaluation sites, which reach the unsafe foreign calls in `detector.rs`; header-name ordering can reach the CXX bridge declared in `header_bridge.rs`. Those paths are pre-existing and were not modified by this feature. The simple fruit-rule audit fixtures do not select these operators. The serializer adds no route into them and does not change their inputs, ownership, lifetimes, synchronization, or call contracts.
+
+Conclusion is limited: source comparison finds no changed project-authored unsafe object and no changed unsafe caller contract; it does **not** establish the §6.4 “no counterexample” conclusion for any existing FFI object. The exact indirect processing reachability is disclosed above. Independent, per-object §6.4 Safety evidence for any objects judged affected remains outstanding and must be supplied before merge; this author assessment is not a substitute.

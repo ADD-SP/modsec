@@ -1,0 +1,13 @@
+fixtures/ACEZ.conf: OK
+fixtures/AZ.conf: OK
+fixtures/apple.request.txt: OK
+fixtures/apple.response.txt: OK
+fixtures/cases.tsv: OK
+fixtures/kiwi.request.txt: OK
+fixtures/kiwi.response.txt: OK
+fixtures/mango.request.txt: OK
+fixtures/mango.response.txt: OK
+fixtures/pear.request.txt: OK
+fixtures/pear.response.txt: OK
+fixtures/plum.request.txt: OK
+fixtures/plum.response.txt: OK
