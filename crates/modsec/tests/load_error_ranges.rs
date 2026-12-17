@@ -31,6 +31,34 @@ fn included_parse_errors_map_back_to_the_physical_child_file() {
 }
 
 #[test]
+fn included_single_quoted_bymsg_target_error_maps_to_child_line_in_order() {
+    let root =
+        std::env::temp_dir().join(format!("modsec-bymsg-quote-include-{}", std::process::id()));
+    fs::create_dir_all(&root).unwrap();
+    let child = root.join("update.conf");
+    fs::write(
+        root.join("main.conf"),
+        "SecRuleEngine On\nInclude update.conf\n",
+    )
+    .unwrap();
+    fs::write(
+        &child,
+        "# local child fixture\nSECRULEUPDATETARGETBYMSG 'LoQuAt' 'ARGS_GET:crate'\n",
+    )
+    .unwrap();
+
+    let error = Engine.load_file(root.join("main.conf")).unwrap_err();
+    match error {
+        modsec::SourceError::RuleAt { path, source } => {
+            assert_eq!(path, fs::canonicalize(&child).unwrap());
+            assert_eq!(source.line(), 2);
+        }
+        other => panic!("unexpected error: {other}"),
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
 fn nested_repeated_includes_report_the_exact_failing_source_slice() {
     let root = std::env::temp_dir().join(format!("modsec-nested-span-{}", std::process::id()));
     let nested = root.join("nested");
