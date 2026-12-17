@@ -6,7 +6,7 @@
 #include <iostream>
 #include <iterator>
 int main(int argc, char **argv) {
-    if (argc != 2) return 2;
+    if (argc != 3) return 2;
     std::ifstream file(argv[1]);
     const std::string source((std::istreambuf_iterator<char>(file)), {});
     modsecurity::ModSecurity engine;
@@ -15,11 +15,11 @@ int main(int argc, char **argv) {
     if (rules.load(source.c_str(), "scalar-fruit") < 0) {
         std::cerr << rules.getParserError() << '\n'; return 1;
     }
-    for (const char *uri : {"/orchard?fruit=PAPAYA", "/orchard?fruit=papaya",
-         "/ORCHARD?fruit=Papaya", "/orchard?fruit=PEAR", "/orchard",
-         "/orchard?fruit=PAPAYA"}) {
+    std::ifstream inputs(argv[2]);
+    std::string uri;
+    while (std::getline(inputs, uri)) {
         modsecurity::Transaction tx(&engine, &rules, nullptr);
-        tx.processURI(uri, "GET", "1.1");
+        tx.processURI(uri.c_str(), "GET", "1.1");
         const int result = tx.processRequestHeaders();
         std::cout << uri << " result=" << result << '\n';
         modsecurity::ModSecurityIntervention intervention{};
