@@ -1527,10 +1527,8 @@ pub(super) fn request_headers(
                                     && key.ends_with('/')
                             })
                         }));
-                    if regex_query_names && !chain_member && !multi_match {
-                        leaf_matched_contexts.reverse();
-                        leaf_query_captures.reverse();
-                    } else if ordinary_keyed_query && !chain_member && !multi_match {
+                    if (regex_query_names || ordinary_keyed_query) && !chain_member && !multi_match
+                    {
                         leaf_matched_contexts.reverse();
                         leaf_query_captures.reverse();
                     } else if ordinary_query_effects
