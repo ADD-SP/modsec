@@ -68,7 +68,8 @@ class ClientObservation:
              "native_phase_return_availability": "available" if self.kat.phase_return is not None else "unavailable",
              "rust_result": self.kat.rust_result,
              "rust_result_availability": "available" if self.kat.rust_result is not None else "unavailable",
-             "host_effect": self.kat.host_effect, "status": self.kat.status},
+             "host_effect": self.kat.host_effect, "status": self.kat.status,
+             "message": self.kat.message, "logdata": self.kat.data, "tags": list(self.kat.tags)},
             {"stage": "fresh_get_nonmatch", "transaction": "fresh_get",
              "message_count": self.nonmatch.messages, "outcome": self.nonmatch.outcome,
              "outcome_availability": "available" if self.nonmatch.outcome is not None else "unavailable",
@@ -163,7 +164,7 @@ def project_pair(native, rust, fixture):
                            "native": {"ordinal": 0, "source_index": 0 if stage == "named_post_kat" else 1, "stage": stage, "transaction": transaction},
                            "rust": {"ordinal": 0, "source_index": 0 if stage == "named_post_kat" else 1, "stage": stage, "transaction": transaction}}}
         report = report_pair(n, r, declaration, ["message_count", "outcome", "host_effect", "status",
-                             "native_phase_return", "rust_result"])
+                             "native_phase_return", "rust_result", "message", "logdata", "tags"])
         reports.append({"stage": stage, "transaction": transaction, "report": report})
     return {"stages": reports,
             "limitations": ["engine phase identity is not emitted by either KAT client"]}
