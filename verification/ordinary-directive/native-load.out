@@ -1,0 +1,7 @@
+ModSecurity v3.0.17 (Linux)
+verification/ordinary-directive/record-rules.conf result=2 error=
+verification/ordinary-directive/minimal.conf result=1 error=
+verification/ordinary-directive/lowercase.conf result=1 error=
+verification/ordinary-directive/reset.conf result=1 error=
+verification/ordinary-directive/none.conf result=1 error=
+verification/ordinary-directive/pass-log.conf result=1 error=
