@@ -1202,6 +1202,62 @@ fn json_audit_is_a_z_only_transaction_bound_and_escaped() {
 }
 
 #[test]
+fn json_audit_serializes_selected_ordinary_bodies_only() {
+    use modsec::{AuditTextContext, Engine, Header, Request};
+    let ctx = AuditTextContext {
+        transaction_id: "fruit",
+        boundary: "edge",
+        timestamp: "20261217-120000",
+    };
+    let config =
+        "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts ACEZ\n";
+    let rules = Engine.load(config).unwrap();
+    let headers = [Header {
+        name: b"Host",
+        value: b"basket.invalid",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_headers(&headers)
+            .with_protocol(b"HTTP/1.1")
+            .with_request_body(b"apple\r\npear")
+            .with_response_body(b"plum\nfig")
+            .with_response_status(200)
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let json = String::from_utf8(tx.serialize_audit_json(ctx).unwrap().unwrap()).unwrap();
+    assert!(json.contains("\"body\":\"apple\\\\x0d\\\\x0apear\",\"body_len\":17"));
+    assert!(json.contains("\"body\":\"plum\\nfig\",\"body_len\":8"));
+
+    let empty_rules = Engine
+        .load(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts ACEZ\n",
+        )
+        .unwrap();
+    let mut empty = empty_rules.transaction(
+        Request::new("GET")
+            .with_headers(&headers)
+            .with_protocol(b"HTTP/1.1")
+            .with_request_body(b"")
+            .with_response_status(200)
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    empty.process_request_headers().unwrap();
+    empty.process_logging().unwrap();
+    let json = String::from_utf8(empty.serialize_audit_json(ctx).unwrap().unwrap()).unwrap();
+    assert!(json.contains("\"body\":\"\",\"body_len\":0"));
+    assert!(json.contains("\"response\":{\"http_code\":200,\"body\":\"\",\"body_len\":0"));
+}
+
+#[test]
 fn json_serializer_requires_json_format_selection() {
     use modsec::{AuditLogFormat, AuditTextContext, Engine, Request};
 

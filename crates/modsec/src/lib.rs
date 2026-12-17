@@ -5847,8 +5847,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize a finalized ordinary transaction as a compact native-shaped JSON object in memory.
-    /// This explicitly bounded API currently supports only selected A and Z parts;
-    /// any additional selected part returns `UnsupportedSection`. No destination
+    /// This explicitly bounded API supports selected A, C, E and Z parts;
+    /// any other selected part returns `UnsupportedSection`. No destination
     /// is opened and no sink is called. `transaction_id` supplies `unique_id`,
     /// `boundary` supplies deployment `server_id`, and `timestamp` supplies
     /// `time_stamp`; mandatory request/response and connection facts come from
@@ -5890,12 +5890,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let Some(facts) = self.finalized_audit_record() else {
             return Ok(None);
         };
-        if let Some(part) = facts
-            .sections
-            .iter()
-            .map(|s| s.part)
-            .find(|p| !matches!(p, AuditLogPart::A | AuditLogPart::Z))
-        {
+        if let Some(part) = facts.sections.iter().map(|s| s.part).find(|p| {
+            !matches!(
+                p,
+                AuditLogPart::A | AuditLogPart::C | AuditLogPart::E | AuditLogPart::Z
+            )
+        }) {
             return Err(AuditTextError::UnsupportedSection(part));
         }
         let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
@@ -5979,8 +5979,35 @@ impl<'s, 'r> Transaction<'s, 'r> {
         quoted(&mut out, hostname);
         out.push_str(",\"uri\":");
         quoted(&mut out, uri);
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::C) {
+            let body = facts
+                .sections
+                .iter()
+                .find(|s| s.part == AuditLogPart::C)
+                .and_then(|s| s.request_body)
+                .unwrap_or_default();
+            let body = std::str::from_utf8(body).map_err(|_| AuditTextError::InvalidContext)?;
+            // Native JSON decodes request bodies as text and writes line breaks
+            // using visible hexadecimal escapes, unlike response bodies.
+            let body = body.replace("\r", "\\x0d").replace("\n", "\\x0a");
+            out.push_str(",\"body\":");
+            quoted(&mut out, &body);
+            out.push_str(&format!(",\"body_len\":{}", body.len()));
+        }
         out.push_str("},\"response\":{\"http_code\":");
         out.push_str(&status.to_string());
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::E) {
+            let body = facts
+                .sections
+                .iter()
+                .find(|s| s.part == AuditLogPart::E)
+                .and_then(|s| s.response_body)
+                .unwrap_or_default();
+            let body = std::str::from_utf8(body).map_err(|_| AuditTextError::InvalidContext)?;
+            out.push_str(",\"body\":");
+            quoted(&mut out, body);
+            out.push_str(&format!(",\"body_len\":{}", body.len()));
+        }
         out.push_str("}}}\n");
         Ok(Some(out.into_bytes()))
     }
