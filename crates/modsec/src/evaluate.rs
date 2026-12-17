@@ -780,11 +780,17 @@ pub(super) fn request_headers(
                                 let keyed_name = matched_plural
                                     .map(|(_, name)| {
                                         let selector = name.trim_matches(['\'', '"']);
-                                        if selector.starts_with('/') && selector.ends_with('/') {
-                                            crate::regex::Regex::new(
-                                                &selector[1..selector.len() - 1],
-                                            )
-                                            .map(|regex| (None, Some(regex)))
+                                        if selector.len() >= 2
+                                            && selector.starts_with('/')
+                                            && selector.ends_with('/')
+                                        {
+                                            // ModSecurity's plural matched-variable name
+                                            // selectors use caseless regex matching by default;
+                                            // PCRE inline modifiers can still override this.
+                                            let pattern =
+                                                format!("(?i){}", &selector[1..selector.len() - 1]);
+                                            crate::regex::Regex::new(&pattern)
+                                                .map(|regex| (None, Some(regex)))
                                         } else {
                                             Ok((Some(selector.as_bytes()), None))
                                         }
