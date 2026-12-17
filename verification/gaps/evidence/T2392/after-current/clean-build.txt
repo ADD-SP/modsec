@@ -1,0 +1,7 @@
+Clean source build result
+
+Container: create_container(clean=true), preheated_from=null, revision ea6104ba37b963167087b2684790b99a96d7753e. The container printed `git rev-parse HEAD` = ea6104ba37b963167087b2684790b99a96d7753e.
+Command: `cargo build --locked -p modsec`
+Exit: 0. Finished dev profile successfully after compiling locked dependencies from source (45.37s). No `RUSTFLAGS` override was supplied; inherited development-image GNU warning-denial and linker settings were retained.
+
+This is a clean uncached product-source build at the production tree identical to the published evidence-only head `5edc7e88ac2ea2929b99afa70917d088f435aa0d` (that commit adds only verification files and does not change product source). It is not claimed to be a build at a Git checkout whose full tree SHA equals the evidence-only commit.

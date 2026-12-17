@@ -319,6 +319,79 @@ fn plural_metadata_match(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Option<(Vec<u
         .cloned()
 }
 
+/// Return the complete matched-context sequence in native collection order.
+/// Names and values are permuted together: this is important for collections
+/// whose case-insensitive multimap iteration differs from selector order.
+fn native_ordered_matches(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Vec<(Vec<u8>, Vec<u8>)> {
+    let names = matched_values
+        .iter()
+        .map(|(_, name)| name.as_slice())
+        .collect::<Vec<_>>();
+    let Some(order) = crate::variables::collection_indices(&names) else {
+        return matched_values.to_vec();
+    };
+    if order.len() != matched_values.len()
+        || order.iter().any(|index| *index >= matched_values.len())
+    {
+        return matched_values.to_vec();
+    }
+    order
+        .into_iter()
+        .map(|index| matched_values[index].clone())
+        .collect()
+}
+
+fn native_order_indices(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Vec<usize> {
+    let names = matched_values
+        .iter()
+        .map(|(_, name)| name.as_slice())
+        .collect::<Vec<_>>();
+    crate::variables::collection_indices(&names)
+        .filter(|order| {
+            order.len() == matched_values.len()
+                && order.iter().all(|index| *index < matched_values.len())
+        })
+        .unwrap_or_else(|| (0..matched_values.len()).collect())
+}
+
+fn slash_query_name_plural_metadata_match(
+    matched_values: &[(Vec<u8>, Vec<u8>)],
+    request: &Request<'_>,
+) -> Option<(Vec<u8>, Vec<u8>)> {
+    // MATCHED_VARS for this selector follows the physical query-name
+    // collection's first selected occurrence, independently of which
+    // candidate supplied MATCHED_VAR. Candidate order may be adjusted for
+    // scalar selection, so recover the plural association from the request.
+    request
+        .query_arguments()?
+        .iter()
+        .filter_map(|argument| {
+            matched_values.iter().find(|(_, name)| {
+                name.iter()
+                    .position(|byte| *byte == b':')
+                    .is_some_and(|separator| {
+                        name[..separator].eq_ignore_ascii_case(b"ARGS_GET_NAMES")
+                            && name[separator + 1..].eq_ignore_ascii_case(argument.name)
+                    })
+            })
+        })
+        .next()
+        .cloned()
+}
+
+fn is_slash_query_name_selector(rule: &Rule) -> bool {
+    !rule.chain
+        && !rule.multi_match
+        && matches!(&rule.condition,
+        RuleCondition::RequestVariables { selectors, .. }
+            if selectors.len() == 1
+                && selectors[0].split_once(':').is_some_and(|(family, key)| {
+                    family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                        && key.starts_with('/')
+                        && key.ends_with('/')
+                }))
+}
+
 fn response_header_pattern_selector(rule: &Rule) -> bool {
     conditions(&rule.condition).any(|(condition, _, _, _)| {
         let RuleCondition::RequestVariables { selectors, .. } = condition else {
@@ -1219,6 +1292,51 @@ pub(super) fn request_headers(
                             )
                         };
                         if let Some(mut values) = candidate_values {
+                            if selector.split_once(':').is_some_and(|(family, key)| {
+                                family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                    && key.starts_with('/')
+                                    && key.ends_with('/')
+                            }) {
+                                let raw_names = request
+                                    .query_arguments()
+                                    .unwrap_or(&[])
+                                    .iter()
+                                    .map(|argument| argument.name)
+                                    .collect::<Vec<_>>();
+                                if let Some(order) =
+                                    crate::variables::collection_indices(&raw_names)
+                                {
+                                    let candidate_count = values.len();
+                                    let mut by_name: Vec<(
+                                        Vec<u8>,
+                                        Vec<crate::variables::Value<'_>>,
+                                    )> = Vec::new();
+                                    for value in values.drain(..) {
+                                        let name = value.bytes.as_ref().to_vec();
+                                        if let Some((_, entries)) =
+                                            by_name.iter_mut().find(|(key, _)| *key == name)
+                                        {
+                                            entries.push(value);
+                                        } else {
+                                            by_name.push((name, vec![value]));
+                                        }
+                                    }
+                                    let mut ordered = Vec::with_capacity(candidate_count);
+                                    for index in order {
+                                        if let Some(name) = raw_names.get(index)
+                                            && let Some((_, entries)) = by_name
+                                                .iter_mut()
+                                                .find(|(key, _)| key.as_slice() == *name)
+                                            && !entries.is_empty()
+                                        {
+                                            ordered.push(entries.remove(0));
+                                        }
+                                    }
+                                    if ordered.len() == candidate_count {
+                                        values = ordered;
+                                    }
+                                }
+                            }
                             if selectors
                                 .iter()
                                 .any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS"))
@@ -1372,7 +1490,7 @@ pub(super) fn request_headers(
                                     // ordinary unkeyed REQUEST_HEADERS selector gets its
                                     // field name from the real request candidate; other
                                     // built-in families retain their existing projection.
-                                    let matched_name = match value.key {
+                                    let mut matched_name = match value.key {
                                         Some(_)
                                             if selector.get(..9).is_some_and(|family| {
                                                 family.eq_ignore_ascii_case("RESOURCE:")
@@ -1526,6 +1644,9 @@ pub(super) fn request_headers(
                                         }
                                         _ => selector.as_bytes().to_vec(),
                                     };
+                                    if selector.eq_ignore_ascii_case("MODSEC_BUILD") {
+                                        matched_name = b"MODSEC_BUILD".to_vec();
+                                    }
                                     // For a bare header collection, the native
                                     // evaluator retains the final matching value
                                     // in its singular match context. This is
@@ -1650,7 +1771,16 @@ pub(super) fn request_headers(
                         original_target_contexts.reverse();
                     }
                     let ordinary_keyed_query = same_keyed_query_contexts(&leaf_matched_contexts);
-                    if ordinary_keyed_query && !chain_member && !multi_match {
+                    let ordinary_name_pattern = matches!(condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.len() == 1 && selectors[0].split_once(':').is_some_and(
+                            |(family, key)| family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                && key.starts_with('/') && key.ends_with('/')));
+                    if ordinary_keyed_query
+                        && !chain_member
+                        && !multi_match
+                        && !ordinary_name_pattern
+                    {
                         leaf_matched_contexts.reverse();
                         leaf_query_captures.reverse();
                     } else if ordinary_query_effects
@@ -1731,6 +1861,9 @@ pub(super) fn request_headers(
                         }
                         matched_context = groups.into_iter().flatten().last().cloned();
                     }
+                    if ordinary_name_pattern && !chain_member && !multi_match {
+                        query_effects.reverse();
+                    }
                     (yes, if yes { matched_context } else { None })
                 }
                 RuleCondition::TxValue {
@@ -1751,10 +1884,20 @@ pub(super) fn request_headers(
                     let original_candidate_count = candidate_values.len();
                     has_target_updates = !updated_targets.is_empty();
                     for selector in updated_targets {
-                        if let Some(values) =
-                            crate::RequestVariables::try_resolve(request, selector.as_bytes())
-                                .map_err(TransactionError::VariableResolution)?
-                        {
+                        let resolved = selector
+                            .split_once(':')
+                            .filter(|(family, _)| family.eq_ignore_ascii_case("REQUEST_HEADERS"))
+                            .map(|(_, name)| -> Result<_, TransactionError> {
+                                Ok(Some(crate::RequestVariables::request_header_projected(
+                                    request,
+                                    name.as_bytes(),
+                                )))
+                            })
+                            .unwrap_or_else(|| {
+                                crate::RequestVariables::try_resolve(request, selector.as_bytes())
+                                    .map_err(TransactionError::VariableResolution)
+                            })?;
+                        if let Some(values) = resolved {
                             candidate_values.extend(values.into_iter().map(|value| {
                                 let key = value.key.map_or_else(
                                     || selector.as_bytes().to_vec(),
@@ -2743,7 +2886,18 @@ pub(super) fn request_headers(
                         && !leaf_matched_contexts.is_empty()
                     {
                         {
-                            let mut contexts = leaf_matched_contexts.iter().collect::<Vec<_>>();
+                            let mut contexts = if !is_chain
+                                && !rule.chain
+                                && !rule.multi_match
+                                && response_header_pattern_selector(rule)
+                            {
+                                native_order_indices(&leaf_matched_contexts)
+                                    .into_iter()
+                                    .map(|index| &leaf_matched_contexts[index])
+                                    .collect()
+                            } else {
+                                leaf_matched_contexts.iter().collect::<Vec<_>>()
+                            };
                             // The keyed RESPONSE_HEADERS selector's candidate projection
                             // applies scalar TX effects in the order observed in v3.0.17.
                             // Keep truth and MATCHED_VAR on the ordinary forward result.
@@ -3044,6 +3198,9 @@ pub(super) fn request_headers(
                     plural_metadata_match(&original_target_contexts)
                         .or_else(|| plural_metadata_match(matched_values))
                         .or_else(|| updated_target_context.clone())
+                } else if is_slash_query_name_selector(rule) {
+                    slash_query_name_plural_metadata_match(matched_values, request)
+                        .or_else(|| plural_metadata_match(matched_values))
                 } else {
                     plural_metadata_match(matched_values)
                 };
@@ -3199,7 +3356,7 @@ pub(super) fn request_headers(
             // Keep collection projection during action expansion for explicit
             // unions; other selectors retain their existing replay-specific macro
             // context (notably multi-match TX assignments).
-            if !has_explicit_target_union(rule) {
+            if !has_explicit_target_union(rule) && !is_slash_query_name_selector(rule) {
                 state.set_plural_matched(None);
             }
             // Keep initcol deferred until the matched rule's action list finishes.
@@ -3943,9 +4100,16 @@ pub(super) fn request_headers(
                                         ))
                                 {
                                     {
-                                        let mut effects: Vec<_> = matched_values
+                                        let effect_order = if response_header_pattern_selector(rule)
+                                        {
+                                            native_order_indices(matched_values)
+                                        } else {
+                                            (0..matched_values.len()).collect()
+                                        };
+                                        let mut effects: Vec<_> = effect_order
                                             .iter()
-                                            .map(|(value, name)| {
+                                            .map(|index| {
+                                                let (value, name) = &matched_values[*index];
                                                 (value.as_slice(), name.as_slice())
                                             })
                                             .collect();
@@ -4249,11 +4413,11 @@ pub(super) fn request_headers(
                             Some(request.method()),
                             Some(request),
                         )?;
+                        // ModSecurity 3.0.17 treats an absent macro expansion
+                        // as selection of the empty RESOURCE key. Literal
+                        // empty arguments are rejected during rule loading.
                         let key = String::from_utf8(expanded)
                             .map_err(|_| StateError::InvalidCollectionKey)?;
-                        if key.is_empty() {
-                            return Err(StateError::InvalidCollectionKey.into());
-                        }
                         pending_resource_key = Some(key);
                     }
                     RuleAction::Deny { status } => {
@@ -4469,15 +4633,15 @@ pub(super) fn request_headers(
                         request,
                         extension_context,
                         |chunk| {
+                            let native_ordered_values = native_ordered_matches(matched_values);
                             let logdata_match = if !rule.chain
                                 && matched_values.len() > 1
                                 && response_header_pattern_selector(rule)
                             {
-                                // Native retained logdata for an ordinary patterned
-                                // response-value selector follows the final successful
-                                // value context. The scalar match used for TX and the
-                                // plural metadata projection have separate ordering.
-                                matched_values.last().or(matched.as_ref())
+                                // Native retained logdata and TX replay both follow
+                                // the physical dictionary order, with each name kept
+                                // paired to its originating value.
+                                native_ordered_values.last().or(matched.as_ref())
                             } else {
                                 retained_metadata_match.as_ref().or(matched.as_ref())
                             };

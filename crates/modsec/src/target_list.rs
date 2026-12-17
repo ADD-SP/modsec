@@ -125,6 +125,7 @@ impl NameMatch {
         value: Option<&str>,
         caseless_pattern: bool,
         request_header_name: bool,
+        excluded: bool,
     ) -> Result<Self, SelectionError> {
         let Some(s) = value else { return Ok(Self::Any) };
         let s = s.trim_matches(['\'', '"']);
@@ -143,7 +144,9 @@ impl NameMatch {
                 // slash-delimited selectors as literal keys. Keep that
                 // established no-match behavior while valid patterns gain
                 // regex matching.
-                Err(_) if request_header_name => Ok(Self::Exact(s.as_bytes().to_vec())),
+                Err(_) if request_header_name && !excluded => {
+                    Ok(Self::Exact(s.as_bytes().to_vec()))
+                }
                 Err(error) => Err(SelectionError::Regex(error)),
             };
         }
@@ -251,6 +254,7 @@ impl Compiled {
                         target.selector,
                         response_header_name || request_header_name || query_argument_name,
                         request_header_name,
+                        target.excluded,
                     )?,
                     excluded: target.excluded,
                 })

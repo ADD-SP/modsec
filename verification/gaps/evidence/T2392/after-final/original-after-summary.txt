@@ -1,0 +1,1 @@
+18/18 original snapshots equal; ordered MSG/TX, actual nectarine logdata, TX values, fresh absence PASS. All archived input hashes verified unchanged.

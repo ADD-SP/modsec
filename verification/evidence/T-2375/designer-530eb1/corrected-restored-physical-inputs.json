@@ -1,0 +1,200 @@
+{
+  "/tmp/t2375-pairs/fixtures/absent-label-double.conf": {
+    "sha256": "2c56f57555d1cbedd07828052574d2f85f1fc63fb4371a1ed9d26ce1f4be0cfb",
+    "size": 510,
+    "device": 69,
+    "inode": 12081428
+  },
+  "/tmp/t2375-pairs/fixtures/absent-label-no-update.conf": {
+    "sha256": "e08a35a70ff5b405748163ffde1142475a20089d42dbe17b5460822e602c47b4",
+    "size": 478,
+    "device": 69,
+    "inode": 12081431
+  },
+  "/tmp/t2375-pairs/fixtures/absent-label-single.conf": {
+    "sha256": "48782ba8013c1e7a0c3cd182334b0f76cbcb044afaf8d43297e7a80832a573ef",
+    "size": 510,
+    "device": 69,
+    "inode": 12081452
+  },
+  "/tmp/t2375-pairs/fixtures/altered-multi-double.conf": {
+    "sha256": "6061cdfd506dfbf117d35584bf29b7adcb127621927d9f412857fd71b9b2444a",
+    "size": 543,
+    "device": 69,
+    "inode": 12081451
+  },
+  "/tmp/t2375-pairs/fixtures/altered-multi-single.conf": {
+    "sha256": "903f1d81771f289636658be8b8dab85faf52446916decc408656c064ac3098ff",
+    "size": 543,
+    "device": 69,
+    "inode": 12081453
+  },
+  "/tmp/t2375-pairs/fixtures/altered-single.conf": {
+    "sha256": "f38222874b04a74e3d159eefe307fda812a7331ed3195f12b8a38a09d653034c",
+    "size": 529,
+    "device": 69,
+    "inode": 12081436
+  },
+  "/tmp/t2375-pairs/fixtures/empty-label-double.conf": {
+    "sha256": "aad2ce63888f6a8b1b275744d63c3c1ba7efb1568dffd7c384a0488149a683a4",
+    "size": 517,
+    "device": 69,
+    "inode": 12081443
+  },
+  "/tmp/t2375-pairs/fixtures/empty-label-no-update.conf": {
+    "sha256": "01097a9985f8b0d7204b7d32e7a5060924f27123945d6f5bed57a9ec7fb7ca61",
+    "size": 485,
+    "device": 69,
+    "inode": 12081438
+  },
+  "/tmp/t2375-pairs/fixtures/empty-label-single.conf": {
+    "sha256": "639206aebe6ddaf2ba68f41bcc0167375a1004402b4785aec208c571b399f459",
+    "size": 517,
+    "device": 69,
+    "inode": 12081455
+  },
+  "/tmp/t2375-pairs/fixtures/extra-operand.conf": {
+    "sha256": "7af00cf06ec987cf7e326814d4092764c18e438c01c20b5f972bc6f6b59c278d",
+    "size": 534,
+    "device": 69,
+    "inode": 12081441
+  },
+  "/tmp/t2375-pairs/fixtures/include-invalid.conf": {
+    "sha256": "a81d506b0fcf2bd1000550713748133f97ea1babcec3f0fae3c956c5d3ec34ed",
+    "size": 535,
+    "device": 69,
+    "inode": 12081430
+  },
+  "/tmp/t2375-pairs/fixtures/included-invalid.conf": {
+    "sha256": "8e799950288b9b65845d894aa9464580e353bc33c3757a1deee051a12631019a",
+    "size": 96,
+    "device": 69,
+    "inode": 12081433
+  },
+  "/tmp/t2375-pairs/fixtures/literal-hit.conf": {
+    "sha256": "60ed3088f49a98fbbacf48e825fe8b2260f339bde7f5e6c1a3127b25df3cb94d",
+    "size": 531,
+    "device": 69,
+    "inode": 12081435
+  },
+  "/tmp/t2375-pairs/fixtures/literal-near-miss.conf": {
+    "sha256": "d04e7ab4b67f6b5be49f1a30e3995f93fb43a87626f866f0f806acc7c566c66e",
+    "size": 529,
+    "device": 69,
+    "inode": 12081446
+  },
+  "/tmp/t2375-pairs/fixtures/missing-target.conf": {
+    "sha256": "0ad77b61608d4761fe272d48b2e8a4f2f32eacf003b0e0d786b397227067717d",
+    "size": 511,
+    "device": 69,
+    "inode": 12081450
+  },
+  "/tmp/t2375-pairs/fixtures/padding.conf": {
+    "sha256": "a51c0906e40cd7301a3e48f250eb953857be9ae8da7d0ae91994ea0ce3316559",
+    "size": 529,
+    "device": 69,
+    "inode": 12081442
+  },
+  "/tmp/t2375-pairs/fixtures/public-bare.conf": {
+    "sha256": "83cb0e6a1d2f960e49b1021c2bd3d73d2e57fdce371fbd9b4382ca90967b0c80",
+    "size": 527,
+    "device": 69,
+    "inode": 12081447
+  },
+  "/tmp/t2375-pairs/fixtures/public-double-target.conf": {
+    "sha256": "72e77b45e17e3165f5bb0950fb7eab205bb3f1de63f90f43ec584f613666f916",
+    "size": 529,
+    "device": 69,
+    "inode": 12081456
+  },
+  "/tmp/t2375-pairs/fixtures/public-empty.conf": {
+    "sha256": "f235401e8182e258c4805e8a399a808ff92a9a7448bec9fe8d6f40f1f301cb33",
+    "size": 523,
+    "device": 69,
+    "inode": 12081426
+  },
+  "/tmp/t2375-pairs/fixtures/public-multi-double.conf": {
+    "sha256": "0de3b47b7bc84e6788f34a488482ecb332cbd51a86d2ccd23abfb5de4a520eb4",
+    "size": 543,
+    "device": 69,
+    "inode": 12081427
+  },
+  "/tmp/t2375-pairs/fixtures/public-multi-single.conf": {
+    "sha256": "258e873e8d4d7ae6eac00b41f86a295eabe9ddcdfc7584c2555f3dcc05c0868a",
+    "size": 543,
+    "device": 69,
+    "inode": 12081425
+  },
+  "/tmp/t2375-pairs/fixtures/public-single-target.conf": {
+    "sha256": "a7a7495ca5534c6c4fdd12b601fdcef52b4eb311dea3bd5f8e5c004a12e8110e",
+    "size": 529,
+    "device": 69,
+    "inode": 12081448
+  },
+  "/tmp/t2375-pairs/fixtures/public-single-token.conf": {
+    "sha256": "817f131d0ad4b32fc3c0a5a0da5678c3791087f936ab6048a75c3a0f049f8083",
+    "size": 529,
+    "device": 69,
+    "inode": 12081444
+  },
+  "/tmp/t2375-pairs/fixtures/selector-case-miss.conf": {
+    "sha256": "6f582850c927998f700d1c0e647c906411c0d47bace50d6a86b54c4c6c2be12d",
+    "size": 527,
+    "device": 69,
+    "inode": 12081449
+  },
+  "/tmp/t2375-pairs/fixtures/single-tab.conf": {
+    "sha256": "2c8cd7fdf60cc9b89e4a6a1b8e36a0ba11c13a74bda6784c9fe87d85697a5aa0",
+    "size": 543,
+    "device": 69,
+    "inode": 12081432
+  },
+  "/tmp/t2375-pairs/fixtures/unsupported-target.conf": {
+    "sha256": "15744bb6280e77dc3b69c6fc4b2a8bd553dc394474f3a66f7d13521fb8031e92",
+    "size": 532,
+    "device": 69,
+    "inode": 12081437
+  },
+  "/tmp/t2375-pairs/fixtures/unterminated-double.conf": {
+    "sha256": "94f96c246725ab24a1c381f2217c2c8edf034fba77a789b1b3398f148fa6dcf3",
+    "size": 528,
+    "device": 69,
+    "inode": 12081429
+  },
+  "/tmp/t2375-pairs/inputs.tsv": {
+    "sha256": "7bf79ee86e008254c23fa72e5f6eaab39cc0311ca0da13902eda437175521327",
+    "size": 136,
+    "device": 69,
+    "inode": 12081732
+  },
+  "/tmp/t2375-pairs/fixtures/absent-original-no-update.conf": {
+    "sha256": "1bc4e793bde3ce1436873a61a924cbf69c3ebc000a340bf93902190202bccb82",
+    "size": 476,
+    "device": 69,
+    "inode": 12081440
+  },
+  "/tmp/t2375-pairs/fixtures/absent-original-single.conf": {
+    "sha256": "b4972935b22ad5bc93e0f491d2d121e7615cd21de39fb087d9bd95603267e2bf",
+    "size": 508,
+    "device": 69,
+    "inode": 12081439
+  },
+  "/tmp/t2375-pairs/fixtures/empty-selector-near-empty.conf": {
+    "sha256": "97f9cf069821e1d917856e01ee7e493d3980dccbaf27b57b3c0adc32b8646bfa",
+    "size": 518,
+    "device": 69,
+    "inode": 12081445
+  },
+  "/tmp/t2375-pairs/fixtures/public-no-update.conf": {
+    "sha256": "28be81fe06533157d607bed558073463d495de42752c9085ddd4722ed36ef959",
+    "size": 491,
+    "device": 69,
+    "inode": 12081434
+  },
+  "/tmp/t2375-pairs/fixtures/public-original-hit.conf": {
+    "sha256": "3657ba0c4b4ee3433ef127a5cf852f95e71e7c576095322e442ef60a76f47c2f",
+    "size": 489,
+    "device": 69,
+    "inode": 12081454
+  }
+}

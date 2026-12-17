@@ -105,6 +105,165 @@ fn pattern_selector_keeps_duplicate_response_value_associations_in_native_order(
 }
 
 #[test]
+fn broad_response_pattern_keeps_native_name_value_pair_for_tx_and_logdata() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:/^X-.*$/ \"@rx .*\" ",
+            "\"id:894103,phase:1,pass,log,msg:'p1s3',",
+            "logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',",
+            "tag:'orchard',tag:'p1s3',",
+            "setvar:TX.p1s3=%{MATCHED_VAR},",
+            "setvar:TX.p1s3n=%{MATCHED_VAR_NAME}\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"x-crate",
+            value: b"fig",
+        },
+        Header {
+            name: b"X-Other",
+            value: b"guava",
+        },
+        Header {
+            name: b"X-Crate",
+            value: b"apricot",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("PATCH").with_response_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let event = tx
+        .messages()
+        .iter()
+        .find(|message| message.rule_id == 894103)
+        .unwrap();
+    assert_eq!(event.message.as_deref(), Some("p1s3"));
+    assert_eq!(event.tags, ["orchard", "p1s3"]);
+    assert_eq!(
+        event.logdata.as_deref(),
+        Some("RESPONSE_HEADERS:X-Other=guava")
+    );
+    assert_eq!(tx.tx_get("p1s3").unwrap(), Some(b"guava".as_slice()));
+    assert_eq!(
+        tx.tx_get("p1s3n").unwrap(),
+        Some(b"RESPONSE_HEADERS:X-Other".as_slice())
+    );
+}
+
+#[test]
+fn response_pattern_pairing_survives_order_and_unrelated_label_controls() {
+    for (id, selector, headers) in [
+        (
+            894104,
+            "RESPONSE_HEADERS:/^X-.*$/",
+            vec![
+                Header {
+                    name: b"X-Crate",
+                    value: b"apricot",
+                },
+                Header {
+                    name: b"X-Other",
+                    value: b"guava",
+                },
+                Header {
+                    name: b"x-crate",
+                    value: b"fig",
+                },
+            ],
+        ),
+        (
+            894105,
+            "RESPONSE_HEADERS:/^X-Crate$/",
+            vec![
+                Header {
+                    name: b"x-crate",
+                    value: b"fig",
+                },
+                Header {
+                    name: b"X-Elsewhere",
+                    value: b"plum",
+                },
+                Header {
+                    name: b"X-Crate",
+                    value: b"apricot",
+                },
+            ],
+        ),
+        (
+            894106,
+            "RESPONSE_HEADERS:X-Crate",
+            vec![
+                Header {
+                    name: b"x-crate",
+                    value: b"fig",
+                },
+                Header {
+                    name: b"X-Elsewhere",
+                    value: b"plum",
+                },
+                Header {
+                    name: b"X-Crate",
+                    value: b"apricot",
+                },
+            ],
+        ),
+    ] {
+        let source = format!(
+            "SecRuleEngine On\nSecRule {selector} \"@rx .*\" \"id:{id},phase:1,pass,log,logdata:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}',setvar:TX.value=%{{MATCHED_VAR}},setvar:TX.name=%{{MATCHED_VAR_NAME}}\"\n"
+        );
+        let rules = Engine.load(&source).unwrap();
+        let mut tx = rules.transaction(Request::new("PATCH").with_response_headers(&headers));
+        tx.process_request_headers().unwrap();
+        let event = tx
+            .messages()
+            .iter()
+            .find(|message| message.rule_id == id)
+            .unwrap();
+        let name = tx.tx_get("name").unwrap().unwrap();
+        let value = tx.tx_get("value").unwrap().unwrap();
+        assert_eq!(
+            event.logdata.as_deref(),
+            Some(
+                format!(
+                    "{}={}",
+                    String::from_utf8_lossy(name),
+                    String::from_utf8_lossy(value)
+                )
+                .as_str()
+            )
+        );
+    }
+
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule RESPONSE_HEADERS:/^X-.*$/ \"@rx .*\" \"id:894107,phase:1,pass,log,setvar:TX.value=%{MATCHED_VAR}\"\n")
+        .unwrap();
+    let mut fresh = rules.transaction(Request::new("PATCH"));
+    fresh.process_request_headers().unwrap();
+    assert!(
+        !fresh
+            .messages()
+            .iter()
+            .any(|message| message.rule_id == 894107)
+    );
+    assert_eq!(fresh.tx_get("value").unwrap(), None);
+
+    let empty_header = [Header {
+        name: b"X-Crate",
+        value: b"",
+    }];
+    let mut empty = rules.transaction(Request::new("PATCH").with_response_headers(&empty_header));
+    empty.process_request_headers().unwrap();
+    assert!(
+        empty
+            .messages()
+            .iter()
+            .any(|message| message.rule_id == 894107)
+    );
+    assert_eq!(empty.tx_get("value").unwrap(), Some(b"".as_slice()));
+}
+
+#[test]
 fn anchored_duplicate_response_value_logdata_uses_native_associated_candidate() {
     let headers = vec![
         Header {

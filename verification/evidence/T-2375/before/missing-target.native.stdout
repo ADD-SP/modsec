@@ -1,0 +1,4 @@
+
+LOAD	rejected
+LOAD_RETURN	-1
+ERROR	Rules error. File: /tmp/t2375-pairs/fixtures/missing-target.conf. Line: 7. Column: 32. syntax error, unexpected end of file 

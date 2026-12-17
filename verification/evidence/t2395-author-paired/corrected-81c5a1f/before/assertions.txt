@@ -1,0 +1,1 @@
+PASS: 12 transaction observations; 60 lifecycle receipts per side; message order; native selections/body framing; BEFORE expected unsupported contracts; AZ equality. These assertions do NOT assert C/E compatibility.

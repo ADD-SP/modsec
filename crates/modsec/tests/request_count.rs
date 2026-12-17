@@ -17,6 +17,108 @@ mod scalar_inputs;
 mod variables;
 
 #[test]
+fn slash_query_plural_setvar_copies_keep_physical_match_context() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET_NAMES:/^p/ \"@rx ^p\" \"id:240804,phase:1,pass,log,msg:'fruit',logdata:'%{MATCHED_VAR}|%{MATCHED_VAR_NAME}|%{MATCHED_VARS}|%{MATCHED_VARS_NAMES}',setvar:tx.scalar=%{MATCHED_VAR},setvar:tx.pluralv=%{MATCHED_VARS},setvar:tx.pluraln=%{MATCHED_VARS_NAMES}\"\n",
+        "SecAction \"id:240820,phase:1,pass,log,msg:'immediate',logdata:'%{TX.scalar}|%{TX.pluralv}|%{TX.pluraln}'\"\n",
+        "SecAction \"id:240821,phase:2,pass,log,msg:'later',logdata:'%{TX.scalar}|%{TX.pluralv}|%{TX.pluraln}'\"\n",
+    ))
+    .expect("plural-copy fixture loads");
+    let cases: [(&[Argument<'_>], &str, &str); 4] = [
+        (
+            &[
+                Argument {
+                    name: b"persimmon",
+                    value: b"APPLE",
+                },
+                Argument {
+                    name: b"papaya",
+                    value: b"PEAR",
+                },
+                Argument {
+                    name: b"persimmon",
+                    value: b"PLUM",
+                },
+            ],
+            "papaya|persimmon|ARGS_GET_NAMES:persimmon",
+            "papaya|persimmon|ARGS_GET_NAMES:persimmon",
+        ),
+        (
+            &[
+                Argument {
+                    name: b"papaya",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"persimmon",
+                    value: b"PEAR",
+                },
+                Argument {
+                    name: b"papaya",
+                    value: b"APPLE",
+                },
+            ],
+            "persimmon|papaya|ARGS_GET_NAMES:papaya",
+            "persimmon|papaya|ARGS_GET_NAMES:papaya",
+        ),
+        (
+            &[Argument {
+                name: b"persimmon",
+                value: b"APPLE",
+            }],
+            "persimmon|persimmon|ARGS_GET_NAMES:persimmon",
+            "persimmon|persimmon|ARGS_GET_NAMES:persimmon",
+        ),
+        (
+            &[Argument {
+                name: b"basket",
+                value: b"PEAR",
+            }],
+            "||",
+            "||",
+        ),
+    ];
+    for (args, immediate, later) in cases {
+        let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(args), None));
+        tx.process_request_headers().expect("headers process");
+        let first = tx.messages();
+        if immediate == "||" {
+            assert_eq!(first.len(), 1);
+            assert_eq!(first[0].logdata.as_deref(), Some("||"));
+            tx.process_request_body().expect("body process");
+            assert_eq!(
+                tx.messages()
+                    .last()
+                    .and_then(|message| message.logdata.as_deref()),
+                Some("||")
+            );
+            continue;
+        }
+        assert_eq!(
+            first[0].logdata.as_deref(),
+            Some(match args.len() {
+                3 =>
+                    if args[0].name == b"persimmon" {
+                        "papaya|ARGS_GET_NAMES:papaya|persimmon|ARGS_GET_NAMES:persimmon"
+                    } else {
+                        "persimmon|ARGS_GET_NAMES:persimmon|papaya|ARGS_GET_NAMES:papaya"
+                    },
+                _ => "persimmon|ARGS_GET_NAMES:persimmon|persimmon|ARGS_GET_NAMES:persimmon",
+            })
+        );
+        assert_eq!(first[1].logdata.as_deref(), Some(immediate));
+        tx.process_request_body().expect("body process");
+        let all = tx.messages();
+        assert_eq!(all[1].logdata.as_deref(), Some(immediate));
+        assert_eq!(
+            all.last().and_then(|message| message.logdata.as_deref()),
+            Some(later)
+        );
+    }
+}
+
+#[test]
 fn positive_argument_name_pattern_count_tracks_selected_members() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -140,6 +242,242 @@ fn get_name_pattern_count_and_values_follow_original_name_candidates() {
         Some("hamper;ARGS_GET_NAMES:hamper")
     );
     assert_eq!(messages[4].logdata.as_deref(), Some("2;hamper;hamper"));
+}
+
+#[test]
+fn interleaved_repeated_pattern_name_retains_native_selected_candidate() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET_NAMES:/^m/ \"@rx (?i)^m\" \"id:236103,phase:1,pass,log,msg:'selected',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.hits=+1,setvar:TX.name=%{MATCHED_VAR_NAME}\"\n",
+        "SecRule TX:hits \"@eq 3\" \"id:236106,phase:1,pass,log,msg:'later',logdata:'%{TX.hits};%{TX.name}'\n",
+    )).expect("selected-name rules load");
+    let cases: [(&[Argument<'_>], &str); 6] = [
+        (
+            &[
+                Argument {
+                    name: b"melon",
+                    value: b"GUAVA",
+                },
+                Argument {
+                    name: b"mango",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"melon",
+                    value: b"PEACH",
+                },
+            ],
+            "mango",
+        ),
+        (
+            &[
+                Argument {
+                    name: b"mango",
+                    value: b"PEACH",
+                },
+                Argument {
+                    name: b"melon",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"mango",
+                    value: b"GUAVA",
+                },
+            ],
+            "melon",
+        ),
+        (
+            &[
+                Argument {
+                    name: b"MeLoN",
+                    value: b"GUAVA",
+                },
+                Argument {
+                    name: b"melon",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"MeLoN",
+                    value: b"PEACH",
+                },
+            ],
+            "MeLoN",
+        ),
+        (
+            &[
+                Argument {
+                    name: b"mulberry",
+                    value: b"PEACH",
+                },
+                Argument {
+                    name: b"mandarin",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"mulberry",
+                    value: b"GUAVA",
+                },
+            ],
+            "mandarin",
+        ),
+        (
+            &[
+                Argument {
+                    name: b"mandarin",
+                    value: b"GUAVA",
+                },
+                Argument {
+                    name: b"mulberry",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"mandarin",
+                    value: b"PEACH",
+                },
+            ],
+            "mulberry",
+        ),
+        (
+            &[
+                Argument {
+                    name: b"melon",
+                    value: b"GUAVA",
+                },
+                Argument {
+                    name: b"melon",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"melon",
+                    value: b"PEACH",
+                },
+            ],
+            "melon",
+        ),
+    ];
+    for (args, expected_name) in cases {
+        let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(args), None));
+        tx.process_request_headers().unwrap();
+        let messages = tx.messages();
+        assert_eq!(
+            messages
+                .iter()
+                .map(|message| message.rule_id)
+                .collect::<Vec<_>>(),
+            [236103, 236106]
+        );
+        assert_eq!(
+            messages[0].logdata.as_deref(),
+            Some(format!("{expected_name};ARGS_GET_NAMES:{expected_name}").as_str())
+        );
+        let retained_name = if expected_name == "MeLoN" {
+            "MeLoN"
+        } else {
+            expected_name
+        };
+        assert_eq!(
+            messages[1].logdata.as_deref(),
+            Some(format!("3;ARGS_GET_NAMES:{retained_name}").as_str())
+        );
+    }
+    for (args, expected_name) in [
+        (
+            [
+                Argument {
+                    name: b"MeLoN",
+                    value: b"GUAVA",
+                },
+                Argument {
+                    name: b"melon",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"MeLoN",
+                    value: b"PEACH",
+                },
+                Argument {
+                    name: b"melon",
+                    value: b"KIWI",
+                },
+            ],
+            "melon",
+        ),
+        (
+            [
+                Argument {
+                    name: b"melon",
+                    value: b"GUAVA",
+                },
+                Argument {
+                    name: b"MeLoN",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"melon",
+                    value: b"PEACH",
+                },
+                Argument {
+                    name: b"MeLoN",
+                    value: b"KIWI",
+                },
+            ],
+            "MeLoN",
+        ),
+    ] {
+        let mut tx =
+            rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.messages()[0].logdata.as_deref(),
+            Some(format!("{expected_name};ARGS_GET_NAMES:{expected_name}").as_str())
+        );
+        assert_eq!(tx.messages()[0].rule_id, 236103);
+    }
+
+    let no_hit = [Argument {
+        name: b"basket",
+        value: b"GUAVA",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&no_hit), None));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().is_empty());
+
+    let restricted_rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET_NAMES:/^m/ \"@rx (?i)^melon$\" \"id:236107,phase:1,pass,log,msg:'restricted',setvar:TX.hits=+1,setvar:TX.name=%{MATCHED_VAR_NAME}\"\n",
+            "SecRule TX:hits \"@eq 2\" \"id:236108,phase:1,pass,log,msg:'restricted-later',logdata:'%{TX.hits};%{TX.name}'\n",
+        ))
+        .expect("restricted selector rules load");
+    let args = [
+        Argument {
+            name: b"melon",
+            value: b"GUAVA",
+        },
+        Argument {
+            name: b"mango",
+            value: b"PLUM",
+        },
+        Argument {
+            name: b"melon",
+            value: b"PEACH",
+        },
+    ];
+    let mut tx =
+        restricted_rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(
+        messages
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [236107, 236108]
+    );
+    assert_eq!(
+        messages[1].logdata.as_deref(),
+        Some("2;ARGS_GET_NAMES:melon")
+    );
 }
 
 const NAMED_EXCLUSION_RULES: &str =

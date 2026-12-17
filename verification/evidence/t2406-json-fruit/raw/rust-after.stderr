@@ -1,0 +1,19 @@
+load AZ accepted
+tx=apple before=Ok(None)
+tx=apple p1=Continue
+tx=apple append_request=()
+tx=apple p2=Continue
+tx=apple p3=Continue
+tx=apple append_response=()
+tx=apple p4=Continue
+tx=apple p5=Continue
+tx=apple serialized
+tx=mango before=Ok(None)
+tx=mango p1=Continue
+tx=mango append_request=()
+tx=mango p2=Continue
+tx=mango p3=Continue
+tx=mango append_response=()
+tx=mango p4=Continue
+tx=mango p5=Continue
+tx=mango serialized

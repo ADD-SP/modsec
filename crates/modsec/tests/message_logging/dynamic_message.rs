@@ -38,3 +38,20 @@ fn immutable_rule_set_expands_message_per_transaction() {
         );
     }
 }
+
+#[test]
+fn escaped_quote_after_macro_does_not_truncate_unquoted_message() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@unconditionalMatch\" \"phase:1,id:10007,log,pass,msg:prefix%{REQUEST_METHOD}\\\"suffix\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some("prefixGET\\\"suffix")
+    );
+}

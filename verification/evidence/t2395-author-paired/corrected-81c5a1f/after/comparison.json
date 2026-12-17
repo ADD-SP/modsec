@@ -1,0 +1,392 @@
+[
+  {
+    "transaction": "both-0",
+    "native_parts": [
+      "A",
+      "C",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "both-0 serial bytes 161",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false
+  },
+  {
+    "transaction": "both-1",
+    "native_parts": [
+      "A",
+      "Z"
+    ],
+    "rust_receipt": "both-1 serial bytes 102",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": true
+  },
+  {
+    "transaction": "empty-0",
+    "native_parts": [
+      "A",
+      "Z"
+    ],
+    "rust_receipt": "empty-0 serial bytes 103",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": true
+  },
+  {
+    "transaction": "absent-0",
+    "native_parts": [
+      "A",
+      "Z"
+    ],
+    "rust_receipt": "absent-0 serial bytes 104",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": true
+  },
+  {
+    "transaction": "request-0",
+    "native_parts": [
+      "A",
+      "C",
+      "Z"
+    ],
+    "rust_receipt": "request-0 serial bytes 134",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false
+  },
+  {
+    "transaction": "response-0",
+    "native_parts": [
+      "A",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "response-0 serial bytes 135",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false
+  },
+  {
+    "transaction": "neither-0",
+    "native_parts": [
+      "A",
+      "Z"
+    ],
+    "rust_receipt": "neither-0 serial bytes 105",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": true
+  },
+  {
+    "transaction": "off-0",
+    "native_parts": [
+      "A",
+      "C",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "off-0 serial bytes 160",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false
+  },
+  {
+    "transaction": "reqoff-0",
+    "native_parts": [
+      "A",
+      "C",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "reqoff-0 serial bytes 163",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false
+  },
+  {
+    "transaction": "rspoff-0",
+    "native_parts": [
+      "A",
+      "C",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "rspoff-0 serial bytes 163",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false
+  },
+  {
+    "transaction": "partial-0",
+    "native_parts": [
+      "A",
+      "C",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "partial-0 serial bytes 164",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false
+  },
+  {
+    "transaction": "canonical-0",
+    "native_parts": [
+      "A",
+      "C",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "canonical-0 serial bytes 166",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false
+  }
+]

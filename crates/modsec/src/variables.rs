@@ -86,6 +86,8 @@ pub(crate) fn supports_name(name: &str) -> bool {
         "REQBODY_PROCESSOR",
         "MULTIPART_PART_HEADERS",
         "REQUEST_METHOD",
+        // v3.0.17 reports the release/build identifier as a scalar.
+        "MODSEC_BUILD",
         "REQUEST_PROTOCOL",
         "REQUEST_LINE",
         "RESPONSE_STATUS",
@@ -498,6 +500,8 @@ impl RequestVariables {
                 .multipart_boundary_quoted()
                 .map(|quoted| one(if quoted { b"1" } else { b"0" }))
                 .unwrap_or(None),
+            // v3.0.17 public variable value (major/minor/patch/build).
+            b"MODSEC_BUILD" => one(b"030017100"),
             b"REQUEST_METHOD" => one(request.method()),
             // v3.0.17 emits HTTP/ followed by the numeric version from processURI.
             // The host-facing protocol field is a version token, not that formatted value.
@@ -753,6 +757,27 @@ impl RequestVariables {
                 bytes: Cow::Borrowed(h.value),
             })
             .collect()
+    }
+
+    /// Resolve a named request-header target in the host dictionary's
+    /// established physical projection order. Target-update replay uses this
+    /// projection; ordinary keyed variable reads retain their own semantics.
+    pub(crate) fn request_header_projected<'a>(
+        request: &'a Request<'_>,
+        wanted: &[u8],
+    ) -> Vec<Value<'a>> {
+        let mut projected = headers(request.headers())
+            .into_iter()
+            .filter(|header| {
+                header
+                    .key
+                    .is_some_and(|name| name.eq_ignore_ascii_case(wanted))
+            })
+            .collect::<Vec<_>>();
+        // Native keyed target iteration walks the selected physical range
+        // opposite to the collection projection's exposed order.
+        projected.reverse();
+        projected
     }
 
     /// Resolve every occurrence of a response header, preserving order and duplicates.

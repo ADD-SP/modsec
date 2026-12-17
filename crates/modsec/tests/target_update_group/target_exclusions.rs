@@ -75,6 +75,9 @@ fn compiled_selectors_apply_exclusions_to_borrowed_candidates() {
         [&b"alpine"[..]]
     );
 
+    // The ordinary positive request-header fallback remains literal when its
+    // slash-delimited expression is malformed, but exclusions must reject it.
+    assert!(Compiled::new("REQUEST_HEADERS:/[/").is_ok());
     assert!(Compiled::new("REQUEST_HEADERS|!REQUEST_HEADERS:/[/").is_err());
     assert!(Compiled::new("REQUEST_BODY|!REQUEST_BODY:foo").is_err());
     let absent = Request::new("GET");

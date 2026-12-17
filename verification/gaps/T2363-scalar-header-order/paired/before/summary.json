@@ -1,0 +1,38 @@
+{
+  "equal": 228,
+  "total": 288,
+  "configs": {
+    "both": {
+      "equal": 26,
+      "total": 36
+    },
+    "header-order-minimal": {
+      "equal": 26,
+      "total": 36
+    },
+    "nonmatch-label": {
+      "equal": 36,
+      "total": 36
+    },
+    "original-only": {
+      "equal": 36,
+      "total": 36
+    },
+    "peach": {
+      "equal": 26,
+      "total": 36
+    },
+    "plum-quoted": {
+      "equal": 26,
+      "total": 36
+    },
+    "quince-quoted": {
+      "equal": 26,
+      "total": 36
+    },
+    "quince": {
+      "equal": 26,
+      "total": 36
+    }
+  }
+}

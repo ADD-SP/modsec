@@ -1,0 +1,10 @@
+{
+  "comment": 7806135083,
+  "body_sha256": "b75fd7c39d9fd7ebdaacb222fb19837f8fbb5c2759281255b0551ceff2abc47e",
+  "apache_blocks": [
+    "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:863100,phase:1,pass,log,msg:'method-is-GET'\"\nSecRule REQUEST_URI \"@beginsWith /orchard\" \"id:863101,phase:1,pass,log,msg:'uri-is-orchard'\"\nSecRule REQUEST_HEADERS:X-Seed \"@streq damson\" \"id:863102,phase:1,pass,log,msg:'DaMsOn',tag:'harvest',logdata:'label-retained',setvar:tx.harvest=seen\"\nSecRule TX:harvest \"@streq seen\" \"id:863103,phase:2,pass,log,msg:'readback',logdata:'%{TX.harvest}'\"\nSecRuleUpdateTargetByMsg DaMsOn ARGS_GET:hamper\n",
+    "SecRuleUpdateTargetByMsg 'golden damson' ARGS_GET:hamper\n",
+    "SecRuleUpdateTargetByMsg '' ARGS_GET:hamper\n"
+  ],
+  "limitations": "Full fixture, initial comment, Include child and input file historical bytes were not supplied. Exact fenced blocks retained; explicitly reconstructed surroundings, using described headers/inputs. Not historical byte identity."
+}

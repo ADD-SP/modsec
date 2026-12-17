@@ -1,0 +1,352 @@
+[
+  {
+    "key": "original-original",
+    "before": [
+      {
+        "path": "/tmp/t2373-pair/original.conf",
+        "dev": 68,
+        "inode": 5908340,
+        "size": 904,
+        "sha256": "099e2c341916ddfa10465c48cfcc1bd8bce3ba6cd8038fc0ea31a6ec06a6e1c5"
+      },
+      {
+        "path": "/tmp/t2373-pair/original.uris",
+        "dev": 68,
+        "inode": 5908408,
+        "size": 333,
+        "sha256": "e23b9fee3453f61e0e3b13e832192ac5c18712fe6a8d58b4459c046085d3f1c8"
+      }
+    ],
+    "after": [
+      {
+        "path": "/tmp/t2373-pair/original.conf",
+        "dev": 68,
+        "inode": 5908340,
+        "size": 904,
+        "sha256": "099e2c341916ddfa10465c48cfcc1bd8bce3ba6cd8038fc0ea31a6ec06a6e1c5"
+      },
+      {
+        "path": "/tmp/t2373-pair/original.uris",
+        "dev": 68,
+        "inode": 5908408,
+        "size": 333,
+        "sha256": "e23b9fee3453f61e0e3b13e832192ac5c18712fe6a8d58b4459c046085d3f1c8"
+      }
+    ]
+  },
+  {
+    "key": "lower-new",
+    "before": [
+      {
+        "path": "/tmp/t2373-pair/lower.conf",
+        "dev": 68,
+        "inode": 5908416,
+        "size": 876,
+        "sha256": "1488ed101a53482736bc349e4f050dfdacadb3f8d53da8ede85cf13c95182d5c"
+      },
+      {
+        "path": "/tmp/t2373-pair/new.uris",
+        "dev": 68,
+        "inode": 5908328,
+        "size": 398,
+        "sha256": "87e124c7b23aa49ee9475a09f112993187c0189f7138c102ddb0a722c2ef620a"
+      }
+    ],
+    "after": [
+      {
+        "path": "/tmp/t2373-pair/lower.conf",
+        "dev": 68,
+        "inode": 5908416,
+        "size": 876,
+        "sha256": "1488ed101a53482736bc349e4f050dfdacadb3f8d53da8ede85cf13c95182d5c"
+      },
+      {
+        "path": "/tmp/t2373-pair/new.uris",
+        "dev": 68,
+        "inode": 5908328,
+        "size": 398,
+        "sha256": "87e124c7b23aa49ee9475a09f112993187c0189f7138c102ddb0a722c2ef620a"
+      }
+    ]
+  },
+  {
+    "key": "literal-new",
+    "before": [
+      {
+        "path": "/tmp/t2373-pair/literal.conf",
+        "dev": 68,
+        "inode": 5908332,
+        "size": 879,
+        "sha256": "317206a7bf0526b9276ee5fbfbacca6c1e838234b4ffc8cc0553a963322da4ca"
+      },
+      {
+        "path": "/tmp/t2373-pair/new.uris",
+        "dev": 68,
+        "inode": 5908328,
+        "size": 398,
+        "sha256": "87e124c7b23aa49ee9475a09f112993187c0189f7138c102ddb0a722c2ef620a"
+      }
+    ],
+    "after": [
+      {
+        "path": "/tmp/t2373-pair/literal.conf",
+        "dev": 68,
+        "inode": 5908332,
+        "size": 879,
+        "sha256": "317206a7bf0526b9276ee5fbfbacca6c1e838234b4ffc8cc0553a963322da4ca"
+      },
+      {
+        "path": "/tmp/t2373-pair/new.uris",
+        "dev": 68,
+        "inode": 5908328,
+        "size": 398,
+        "sha256": "87e124c7b23aa49ee9475a09f112993187c0189f7138c102ddb0a722c2ef620a"
+      }
+    ]
+  },
+  {
+    "key": "lower-extra",
+    "before": [
+      {
+        "path": "/tmp/t2373-pair/lower.conf",
+        "dev": 68,
+        "inode": 5908416,
+        "size": 876,
+        "sha256": "1488ed101a53482736bc349e4f050dfdacadb3f8d53da8ede85cf13c95182d5c"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ],
+    "after": [
+      {
+        "path": "/tmp/t2373-pair/lower.conf",
+        "dev": 68,
+        "inode": 5908416,
+        "size": 876,
+        "sha256": "1488ed101a53482736bc349e4f050dfdacadb3f8d53da8ede85cf13c95182d5c"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ]
+  },
+  {
+    "key": "upper-extra",
+    "before": [
+      {
+        "path": "/tmp/t2373-pair/upper.conf",
+        "dev": 68,
+        "inode": 5908419,
+        "size": 876,
+        "sha256": "3a3c7898ef32d087913ca73d78282ccbda09f3076d60fbefd2f7c5b3a8f19b59"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ],
+    "after": [
+      {
+        "path": "/tmp/t2373-pair/upper.conf",
+        "dev": 68,
+        "inode": 5908419,
+        "size": 876,
+        "sha256": "3a3c7898ef32d087913ca73d78282ccbda09f3076d60fbefd2f7c5b3a8f19b59"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ]
+  },
+  {
+    "key": "reset-lower-extra",
+    "before": [
+      {
+        "path": "/tmp/t2373-pair/reset-lower.conf",
+        "dev": 68,
+        "inode": 5908412,
+        "size": 891,
+        "sha256": "29bf4350fda2cdf56f8c29501ae432bc4f04d5c6101388d369fb8f05f40a0ba0"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ],
+    "after": [
+      {
+        "path": "/tmp/t2373-pair/reset-lower.conf",
+        "dev": 68,
+        "inode": 5908412,
+        "size": 891,
+        "sha256": "29bf4350fda2cdf56f8c29501ae432bc4f04d5c6101388d369fb8f05f40a0ba0"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ]
+  },
+  {
+    "key": "reset-upper-extra",
+    "before": [
+      {
+        "path": "/tmp/t2373-pair/reset-upper.conf",
+        "dev": 68,
+        "inode": 5908418,
+        "size": 891,
+        "sha256": "7646075b48f6de845b389d4c839edab9e73810df126af1b75fb56cb26658b691"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ],
+    "after": [
+      {
+        "path": "/tmp/t2373-pair/reset-upper.conf",
+        "dev": 68,
+        "inode": 5908418,
+        "size": 891,
+        "sha256": "7646075b48f6de845b389d4c839edab9e73810df126af1b75fb56cb26658b691"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ]
+  },
+  {
+    "key": "restricted-extra",
+    "before": [
+      {
+        "path": "/tmp/t2373-pair/restricted.conf",
+        "dev": 68,
+        "inode": 5908488,
+        "size": 868,
+        "sha256": "6ec028a3ec929f9f175dd949d3cdaccdb9e466695086da2e032e499f78e3f778"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ],
+    "after": [
+      {
+        "path": "/tmp/t2373-pair/restricted.conf",
+        "dev": 68,
+        "inode": 5908488,
+        "size": 868,
+        "sha256": "6ec028a3ec929f9f175dd949d3cdaccdb9e466695086da2e032e499f78e3f778"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ]
+  },
+  {
+    "key": "labels-extra",
+    "before": [
+      {
+        "path": "/tmp/t2373-pair/labels.conf",
+        "dev": 68,
+        "inode": 5908490,
+        "size": 882,
+        "sha256": "8e20d7088f97d81e418755d6162ea91cc187de6bc76f37b1a4921b7db2946a23"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ],
+    "after": [
+      {
+        "path": "/tmp/t2373-pair/labels.conf",
+        "dev": 68,
+        "inode": 5908490,
+        "size": 882,
+        "sha256": "8e20d7088f97d81e418755d6162ea91cc187de6bc76f37b1a4921b7db2946a23"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ]
+  },
+  {
+    "key": "literal-extra",
+    "before": [
+      {
+        "path": "/tmp/t2373-pair/literal.conf",
+        "dev": 68,
+        "inode": 5908332,
+        "size": 879,
+        "sha256": "317206a7bf0526b9276ee5fbfbacca6c1e838234b4ffc8cc0553a963322da4ca"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ],
+    "after": [
+      {
+        "path": "/tmp/t2373-pair/literal.conf",
+        "dev": 68,
+        "inode": 5908332,
+        "size": 879,
+        "sha256": "317206a7bf0526b9276ee5fbfbacca6c1e838234b4ffc8cc0553a963322da4ca"
+      },
+      {
+        "path": "/tmp/t2373-pair/extra.uris",
+        "dev": 68,
+        "inode": 5908338,
+        "size": 369,
+        "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+      }
+    ]
+  }
+]
