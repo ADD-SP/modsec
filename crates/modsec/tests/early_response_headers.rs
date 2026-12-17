@@ -105,6 +105,167 @@ fn pattern_selector_keeps_duplicate_response_value_associations_in_native_order(
 }
 
 #[test]
+fn anchored_duplicate_response_value_logdata_uses_native_associated_candidate() {
+    let headers = vec![
+        Header {
+            name: b"X-Basket",
+            value: b"kumquat",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+        Header {
+            name: b"X-Basket",
+            value: b"nectarine",
+        },
+    ];
+    let reversed = headers.iter().rev().cloned().collect::<Vec<_>>();
+    for (selector, candidate_headers, expected) in [
+        (
+            "RESPONSE_HEADERS:/^X-Basket$/",
+            &headers,
+            "RESPONSE_HEADERS:X-Basket=nectarine",
+        ),
+        (
+            "RESPONSE_HEADERS:/^X-Basket$/",
+            &reversed,
+            "RESPONSE_HEADERS:X-Basket=kumquat",
+        ),
+        (
+            "RESPONSE_HEADERS:X-Basket",
+            &headers,
+            "RESPONSE_HEADERS:X-Basket=kumquat",
+        ),
+    ] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule {selector} \"@rx .*\" \"id:981396,phase:1,pass,log,msg:'basket',logdata:'%{{MATCHED_VAR_NAME}}=%{{MATCHED_VAR}}',tag:'orchard',setvar:TX.basket=%{{MATCHED_VAR}}\"\n"
+            ))
+            .unwrap();
+        let mut tx =
+            rules.transaction(Request::new("PATCH").with_response_headers(candidate_headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.tx_get("basket").unwrap(),
+            Some(expected.split('=').nth(1).unwrap().as_bytes())
+        );
+        let message = tx
+            .messages()
+            .iter()
+            .find(|message| message.rule_id == 981396)
+            .unwrap();
+        assert_eq!(message.message.as_deref(), Some("basket"));
+        assert_eq!(message.logdata.as_deref(), Some(expected));
+        assert_eq!(message.tags, ["orchard"]);
+    }
+}
+
+#[test]
+fn anchored_duplicate_logdata_respects_attachment_phase_and_empty_match_values() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESPONSE_HEADERS:/^X-Basket$/ \"@rx .*\" \"id:981395,phase:2,pass,log,msg:'phase2',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Basket",
+            value: b"",
+        },
+        Header {
+            name: b"X-Basket",
+            value: b"nectarine",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("PATCH"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(tx.messages().is_empty());
+    tx.attach_response_headers(&headers).unwrap();
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("RESPONSE_HEADERS:X-Basket=nectarine")
+    );
+
+    let empty = [Header {
+        name: b"X-Basket",
+        value: b"",
+    }];
+    let mut empty_tx = rules.transaction(Request::new("PATCH").with_response_headers(&empty));
+    empty_tx.process_request_headers().unwrap();
+    empty_tx.process_request_body().unwrap();
+    assert_eq!(
+        empty_tx.messages()[0].logdata.as_deref(),
+        Some("RESPONSE_HEADERS:X-Basket=")
+    );
+
+    let missing = rules.transaction(Request::new("PATCH"));
+    assert_eq!(missing.readback(b"RESPONSE_HEADERS").unwrap(), None);
+}
+
+#[test]
+fn wildcard_and_case_variant_controls_remain_separate_from_logdata() {
+    let headers = [
+        Header {
+            name: b"x-basket",
+            value: b"kumquat",
+        },
+        Header {
+            name: b"X-Basket",
+            value: b"nectarine",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+    ];
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule RESPONSE_HEADERS:/^X-.*$/ \"@rx .*\" \"id:981380,phase:1,pass,log,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:TX.wildcard_name=%{MATCHED_VAR_NAME},setvar:TX.wildcard_value=%{MATCHED_VAR}\"\n",
+        "SecRule RESPONSE_HEADERS:/^X-Basket$/ \"@streq kumquat\" \"id:981381,phase:1,pass,setvar:TX.case=matched\"\n",
+        "SecRule &RESPONSE_HEADERS_NAMES:/^X-Basket$/ \"@ge 0\" \"id:981382,phase:1,pass,setvar:TX.regex_count=%{MATCHED_VAR}\"\n",
+        "SecRule &RESPONSE_HEADERS:X-Basket \"@ge 0\" \"id:981383,phase:1,pass,setvar:TX.literal_count=%{MATCHED_VAR}\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET").with_response_headers(&headers));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let logs: Vec<_> = tx
+        .messages()
+        .iter()
+        .filter(|m| m.rule_id == 981380)
+        .map(|m| m.logdata.as_deref().unwrap())
+        .collect();
+    assert_eq!(logs.len(), 1);
+    assert_eq!(logs[0], "RESPONSE_HEADERS:X-Basket=nectarine");
+    // Retained data and explicit captures both reflect the actual final
+    // successful wildcard candidate, not merely an emitted-message prefix.
+    assert_eq!(
+        tx.tx_get("wildcard_name").unwrap(),
+        Some(b"RESPONSE_HEADERS:X-Basket".as_slice())
+    );
+    assert_eq!(
+        tx.tx_get("wildcard_value").unwrap(),
+        Some(b"nectarine".as_slice())
+    );
+    // Anchored selector value matching is independent of retained-logdata
+    // selection and counts; preserve the native-positive case separately.
+    assert_eq!(tx.tx_get("case").unwrap(), Some(b"matched".as_slice()));
+    // Count behavior is not changed by retained-logdata selection.
+    assert_eq!(tx.tx_get("regex_count").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("literal_count").unwrap(), Some(b"2".as_slice()));
+
+    let nonmatching = [Header {
+        name: b"Y-Basket",
+        value: b"kumquat",
+    }];
+    let mut miss = rules.transaction(Request::new("GET").with_response_headers(&nonmatching));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(miss.tx_get("case").unwrap(), None);
+}
+
+#[test]
 fn preattached_header_collection_is_visible_in_phase_one_and_empty_is_distinct() {
     let rules = Engine
         .load(concat!(
@@ -331,5 +492,59 @@ fn response_header_regex_reads_across_attachment_phases_without_leaking() {
             .bytes
             .as_ref(),
         b"pear"
+    );
+}
+
+#[test]
+fn response_logdata_and_keyed_query_candidate_effects_coexist() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:fruit \"@rx ^(pear|plum)$\" \"id:981390,phase:1,pass,log,msg:'query %{MATCHED_VAR}',setvar:TX.query=%{TX.query}|%{MATCHED_VAR}\"\n",
+            "SecRule RESPONSE_HEADERS:/^X-Basket$/ \"@rx .*\" \"id:981391,phase:1,pass,log,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"X-Basket",
+            value: b"kumquat",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+        Header {
+            name: b"X-Basket",
+            value: b"nectarine",
+        },
+    ];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"GET", b"/?fruit=pear&fruit=plum").with_response_headers(&headers),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("query").unwrap(), Some(b"|plum|pear".as_slice()));
+    let query = tx
+        .messages()
+        .iter()
+        .find(|message| message.rule_id == 981390)
+        .unwrap();
+    assert_eq!(query.message.as_deref(), Some("query pear"));
+    let basket = tx
+        .messages()
+        .iter()
+        .find(|message| message.rule_id == 981391)
+        .unwrap();
+    assert_eq!(
+        basket.logdata.as_deref(),
+        Some("RESPONSE_HEADERS:X-Basket=nectarine")
+    );
+    assert_eq!(
+        tx.readback(b"RESPONSE_HEADERS:X-Basket")
+            .unwrap()
+            .unwrap()
+            .iter()
+            .map(|value| value.bytes.as_ref())
+            .collect::<Vec<_>>(),
+        [b"kumquat".as_slice(), b"nectarine"]
     );
 }
