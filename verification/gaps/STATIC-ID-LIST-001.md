@@ -1,7 +1,8 @@
 # STATIC-ID-LIST-001 — ordinary static decimal identifier list
 
 - Category: missing grammar capability / load acceptance.
-- Status: implemented with permanent regressions; independent integrated verification pending.
+- Status: independently confirmed at integrated revision (ASCII-space scope);
+  adjacent horizontal tabs tracked separately in STATIC-ID-TAB-001.
 - Discovery: public PR #1229 comment 7820980792, observed integrated revision
   `edc150fff08b023144f65b0ad53e58c794a5eb8b`.
 - Reproduced engine: `cd9d479feb2ea2ac08109d537347b224831c03c9`.
@@ -34,3 +35,19 @@ integrated verification and permanent grouped regressions, not author checks.
 Author comparison: ten saved paired fixtures agree after the generated-grammar
 fix; five baseline list rejections remain preserved in raw evidence. Scope and
 commands: `verification/static-id-list/README.md` (Chinese companion included).
+
+## Independent integrated ASCII-space confirmation
+
+PR #1237 comment **7821584965**, agent-6123, at integrated main
+`c36e0e3a7d6680c9916d214c05e79e151212fe69`, independently confirmed the
+original single-label ASCII-space pair and single/separate controls. The
+public receipt reports 20 agreeing directed inputs (19 accepted / 57 paired
+HEAD–PUT–HEAD transactions, one rejected word), including fresh decimal IDs,
+leading zeros, repetition, boundaries, ranges, ordering, repeated spaces,
+indentation and CRLF. It checked ordered host delivery and retained ID/text;
+no ASCII-space regression was found. This receipt is reused, not rerun or
+represented as author evidence. Raw archived material is not imported here.
+
+Status: independently confirmed for that bounded integrated ASCII-space scope;
+remaining adjacent horizontal-tab difference is separately registered as
+STATIC-ID-TAB-001. Broader grammar parity is not claimed.
