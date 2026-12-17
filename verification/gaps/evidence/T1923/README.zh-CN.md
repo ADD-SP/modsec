@@ -46,3 +46,9 @@ REPOSITORY=/workspace bash changed/reproduce.sh
 标签 MSG/TX 完全一致：父提交 46/66，候选 61/66；新增的 15 项一致属于保留 logdata 关联范围。候选仍有 5 个标签差异，均为正则匹配名拼写；TX 一致，不是大小写变体规则缺失。此前单独记录的 count-pattern 数值（Rust 0、原生 1/2）在当前主线父提交及候选的重建矩阵中均未出现：仅数值 count 记录 66/66 一致。包含名称的 `counts` 记录仍因独立的 `RESPONSE_HEADERS_NAMES:regex(^X-Basket$)` 与斜线正则显示差异（及对应 TX 名字段）而不同；count 名称格式仍须单独追踪。重建的 `case-variant` 谓词观察在当前主线父提交与候选也一致。此变化不是 T-1923 所致：在集成主线父提交上已存在。原始完整 count/label 私有输入不可用，故保留历史报告与 Gap，不能宣称精确重放或独立关闭。
 
 现在还在当前父提交和候选上重建并运行了精确公开源码来源，而不只是较小的 22 用例构造矩阵。其 35 条规则标签配置和 9 条 count 配置各运行公开的 12 个事务。MSG/TX 精确相等：标签从 26/36 到 36/36；count 两版本均为 36/36。固定提取/重建脚本、原始输出、精确比较器及限制见 `current-main/public-recovery/`。未访问或恢复受限私有夹具，不声称覆盖不可见的私有字节。
+
+## 精确已发布提交的配对观察（参与实现团队的 Designer）
+
+Designer 5582 对已发布检查点 `ea2a5e209b61b914c1d19b9211730fe1500d4dac` 的 source-only 测量报告和归档保存在 `ea2a5e2/`（源码/原始结果归档 SHA-256 `896731c6732b129f7e0794d09ffdfedb0ef9897139440ee2f8661c553d34594e`；源码 artifact `2e3c163e-17ac-4166-983c-7d02a4dde4e2`；报告 artifact `1c9c7b95-3697-4c51-9d41-ffd3d8f0d677`）。这是参与团队证据，不是独立验证或 §6.4 放行。归档包含五种源码配置（wildcard 回归、anchored、literal、value-selective controls）、共享物理合成输入、源码脚本/客户端、原始 stdout/stderr 和规范化记录；不含可执行文件或历史私有输入。
+
+精确 mixed-case wildcard 用例中，两种实现均选中 `RESPONSE_HEADERS:X-Basket=nectarine`；所选 TX 名称/值也有精确断言。literal 对照选择 `RESPONSE_HEADERS:x-basket=kumquat`；反转重复值后 wildcard/anchored 变为 kumquat，literal 对照变为 nectarine。值选择对照区分 kumquat、nectarine、pear 和不匹配。参与者报告记录 11 个合成水果事务、三个快照、十轮配对进程（1,650 个配对快照），在此范围内有序 message ID/text/tags/logdata 与选定 TX readback 一致。这些是有限的确定性测量，不是随机覆盖或广泛兼容性结论。报告明确未声称新增 Clippy/fmt/workspace/§2.1/Safety 检查。未使用原始历史私有输入。
