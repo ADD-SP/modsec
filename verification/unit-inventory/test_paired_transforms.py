@@ -50,6 +50,7 @@ class PairedTransformTests(unittest.TestCase):
         self.assertTrue(projected["measurement_valid"])
         self.assertEqual(projected["measured_output_hex"], b"apple".hex())
         self.assertFalse(projected["expected_assertion_valid"])
+        self.assertTrue(projected["producer_assertion_valid"])
         self.assertEqual(projected["outcomes"][0]["actual_output_hex"], b"apple".hex())
         self.assertEqual(result["accounting"]["unavailable_cases"], 1)
         self.assertEqual(result["streams"]["rust"]["status"], "available")
