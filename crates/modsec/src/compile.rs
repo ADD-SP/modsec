@@ -1070,6 +1070,17 @@ pub(super) fn compile(
             Statement::RemoveById { operands, line } => {
                 continuation = None;
                 let mut selected = Vec::new();
+                // Tab-separated ordinary decimals remain one ASCII-space
+                // group in the release parser. Only its decimal prefix selects
+                // an ID; range endpoints follow the same bounded grammar.
+                let parse_endpoint = |value: &str| {
+                    let value = if value.contains('\t') {
+                        crate::statement::parse_static_id_tab_decimal(value).map_err(|_| ())?
+                    } else {
+                        value
+                    };
+                    parse_rule_id_selector(value)
+                };
                 for group in operands.split(',') {
                     let parts = crate::statement::parse_static_id_operands(group.trim())
                         .map_err(|_| LoadError::new(line, "invalid SecRuleRemoveById operand"))?;
@@ -1077,12 +1088,12 @@ pub(super) fn compile(
                         let (a, b) = part
                             .split_once('-')
                             .map_or((part, None), |(a, b)| (a, Some(b)));
-                        let start = parse_rule_id_selector(a).map_err(|_| {
+                        let start = parse_endpoint(a).map_err(|_| {
                             LoadError::new(line, "invalid SecRuleRemoveById operand")
                         })?;
                         let end = b
                             .map(|v| {
-                                parse_rule_id_selector(v).map_err(|_| {
+                                parse_endpoint(v).map_err(|_| {
                                     LoadError::new(line, "invalid SecRuleRemoveById range")
                                 })
                             })

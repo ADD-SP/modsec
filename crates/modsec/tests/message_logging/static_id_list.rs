@@ -14,18 +14,22 @@ impl Observer for Host {
 }
 
 fn check(source: &str, expected: &[(u64, &str)]) {
+    check_methods(source, expected, ["GET", "POST", "GET"]);
+}
+
+fn check_methods(source: &str, expected: &[(u64, &str)], methods: [&str; 3]) {
     let host = Host::default();
     let rules = Engine
         .load(source)
         .unwrap()
         .with_phase_observer(host.clone());
-    for method in ["GET", "POST", "GET"] {
+    for method in methods {
         host.0.lock().unwrap().clear();
         let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), b"/garden"));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         let expected: Vec<_> = expected
             .iter()
-            .filter(|_| method == "GET")
+            .filter(|_| method == methods[0])
             .map(|(id, msg)| (*id, (*msg).to_owned()))
             .collect();
         assert_eq!(*host.0.lock().unwrap(), expected, "delivery: {method}");
@@ -117,5 +121,70 @@ fn invalid_list_members_keep_normal_line_diagnostics() {
             "invalid SecRuleRemoveById"
         };
         assert!(error.to_string().contains(expected), "{error}");
+    }
+}
+
+#[test]
+fn tab_decimal_groups_preserve_release_plant_delivery() {
+    type Labels<'a> = &'a [(u64, &'a str)];
+    let cases: &[(&str, Labels<'_>)] = &[
+        (
+            include_str!("../../../../verification/static-id-tabs/minimal.conf"),
+            &[(73114, "mint")],
+        ),
+        (
+            include_str!("../../../../verification/static-id-tabs/single.conf"),
+            &[(73114, "mint"), (73117, "fern")],
+        ),
+        (
+            include_str!("../../../../verification/static-id-tabs/tabs.conf"),
+            &[(73114, "mint"), (73117, "fern")],
+        ),
+        (
+            include_str!("../../../../verification/static-id-tabs/spaces.conf"),
+            &[],
+        ),
+        (
+            include_str!("../../../../verification/static-id-tabs/tab-space.conf"),
+            &[(73114, "mint")],
+        ),
+        (
+            include_str!("../../../../verification/static-id-tabs/space-tab.conf"),
+            &[(73117, "fern")],
+        ),
+        (
+            include_str!("../../../../verification/static-id-tabs/range.conf"),
+            &[(73117, "fern")],
+        ),
+        (
+            include_str!("../../../../verification/static-id-tabs/range-tab.conf"),
+            &[(73117, "fern")],
+        ),
+        (
+            include_str!("../../../../verification/static-id-tabs/repeated.conf"),
+            &[(73114, "mint"), (73117, "fern")],
+        ),
+    ];
+    for (source, expected) in cases {
+        check_methods(source, expected, ["HEAD", "PUT", "HEAD"]);
+    }
+}
+
+#[test]
+fn tab_decimal_errors_keep_typed_line_diagnostics() {
+    for operand in [
+        "73111\tgarden",
+        "73111\t73114-nope",
+        "2147483648\t73114",
+        "73114-73111\t73117",
+    ] {
+        let error = Engine
+            .load(&format!(
+                "# synthetic plants\nSecRuleRemoveById {operand}\n"
+            ))
+            .unwrap_err();
+        assert_eq!(error.line(), 2);
+        assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax);
+        assert!(error.to_string().contains("invalid SecRuleRemoveById"));
     }
 }
