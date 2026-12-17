@@ -303,6 +303,24 @@ fn negated_selected_and_literal_tx_metadata_controls_and_fresh_transactions() {
 }
 
 #[test]
+fn negated_pattern_selected_string_predicate_is_evaluated_per_candidate() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9280,phase:1,pass,nolog,setvar:TX.fruit_apple=POMELO,setvar:TX.fruit_pear=PEAR\"\n",
+            "SecRule TX:/^fruit_/ \"!@streq POMELO\" \"id:9281,phase:1,pass,log,msg:'mixed',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+            "SecRule TX:/^fruit_absent$/ \"!@streq POMELO\" \"id:9282,phase:1,pass,log,msg:'absent'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 9281);
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("TX:fruit_pear|PEAR"));
+}
+
+#[test]
 fn pattern_selected_empty_tx_member_is_distinct_from_absent_selector() {
     let empty = Engine
         .load("SecRuleEngine On\nSecRule TX:/^fruit_empty$/ \"@streq %{TX.not_present}\" \"id:9268,phase:1,deny,status:427\"\n")

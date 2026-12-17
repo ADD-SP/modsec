@@ -1469,6 +1469,8 @@ pub(super) fn request_headers(
                     )?;
                     let mut matched = false;
                     let mut has_candidate = false;
+                    let mut has_nonmatching_candidate = false;
+                    let mut first_nonmatching_candidate = None;
                     let mut last_nonmatching_candidate = None;
                     // Snapshot candidates so setvar mutations cannot alter which names this pass visits.
                     let candidates: Vec<_> = state
@@ -1515,10 +1517,17 @@ pub(super) fn request_headers(
                                 .is_some(),
                             };
                             matched |= current;
+                            has_nonmatching_candidate |= !current;
                             if current {
                                 tx_regex_matches
                                     .push((subject.to_vec(), format!("TX:{name}").into_bytes()));
                             } else {
+                                if first_nonmatching_candidate.is_none() {
+                                    first_nonmatching_candidate = Some((
+                                        subject.to_vec(),
+                                        format!("TX:{name}").into_bytes(),
+                                    ));
+                                }
                                 // A successful negated selector still has a concrete
                                 // selected variable to report. Preserve the last
                                 // candidate in iteration order, matching the selected
@@ -1528,7 +1537,13 @@ pub(super) fn request_headers(
                             }
                         }
                     }
-                    let yes = if matches!(
+                    let yes = if *negated && matches!(operator, MethodOperator::String(_)) {
+                        // Pattern-selected TX conditions apply negation to each
+                        // selected candidate before aggregating their truth: any
+                        // available candidate may satisfy the negated predicate.
+                        // An empty selection is not a successful match.
+                        has_candidate && has_nonmatching_candidate
+                    } else if matches!(
                         operator,
                         MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
                     ) && !has_candidate
@@ -1539,11 +1554,15 @@ pub(super) fn request_headers(
                     };
                     (
                         yes,
-                        tx_regex_matches.first().cloned().or_else(|| {
-                            (*negated && yes)
-                                .then_some(last_nonmatching_candidate)
-                                .flatten()
-                        }),
+                        if *negated && yes && has_nonmatching_candidate {
+                            if matched {
+                                first_nonmatching_candidate
+                            } else {
+                                last_nonmatching_candidate
+                            }
+                        } else {
+                            tx_regex_matches.first().cloned()
+                        },
                     )
                 }
                 RuleCondition::TxCount {
