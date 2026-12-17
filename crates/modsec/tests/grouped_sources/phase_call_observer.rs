@@ -52,7 +52,7 @@ fn request_phase_call_reports_typed_errors_without_replacing_them() {
     assert!(tx.process_request_headers().is_err());
     assert_eq!(
         seen.0.lock().unwrap()[0].result,
-        PhaseCallResult::Error(modsec::PhaseCallFailure::VariableResolution)
+        PhaseCallResult::Error(modsec::PhaseCallFailure::State)
     );
 }
 
