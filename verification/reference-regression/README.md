@@ -476,3 +476,12 @@ establishes identity linkage only: it does not prove dispatch, execution, or
 attestation. Existing producer provenance, source digest, runtime and scope
 checks remain mandatory before a paired comparison. KATs use synthetic fruit
 labels only; no producer or engine is run.
+
+Supplied Rust stage projections preserve explicitly measured `outcome`,
+`host_effect`, `message_count`, ordinary message text, `logdata`, and ordered
+`tags` when the producer row actually contains them. Absence stays absent;
+these values are never reconstructed from expected assertions. `messages` is
+retained as an explicitly supplied list only. This does not establish native
+producer meanings or a cross-producer mapping for message fields; unsupported
+comparisons remain unavailable. Typed action-result status extraction remains
+limited to the documented action variants.

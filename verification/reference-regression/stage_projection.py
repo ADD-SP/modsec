@@ -10,10 +10,12 @@ ACTUAL_SCHEMA = {"status": frozenset(("apple", "banana", "orange")),
                  "message_count": None,
                  "outcome": None, "host_effect": None,
                  "rust_result": None,
-                 "native_phase_return": frozenset((1,))}
+                 "native_phase_return": frozenset((1,)),
+                 "message": None, "logdata": None, "tags": None, "messages": None}
 ACTUAL_TYPES = {"status": (str, int), "intervention": (bool,), "message_count": (int,),
                 "outcome": (str,), "host_effect": (str,), "rust_result": (str,),
-                "native_phase_return": (int,)}
+                "native_phase_return": (int,), "message": (str,), "logdata": (str,),
+                "tags": (list,), "messages": (list,)}
 
 NATIVE_BATCH_SCHEMA = "modsec-reference-run-batch/v1"
 RUST_BATCH_SCHEMA = "modsec-rust-reference-run-batch/v1"
@@ -60,6 +62,13 @@ def adapt_rust_batch(record, manifest):
                     item["status"] = int(match.group(1))
             if "intervention" in found:
                 item["intervention"] = found["intervention"]
+            # These are supplied observations, not inferred equivalents. Keep
+            # their exact shape (including absence) for downstream typed
+            # projection; never derive messages or tags from assertions.
+            for field in ("outcome", "host_effect", "message_count", "message",
+                          "logdata", "tags", "messages"):
+                if field in found:
+                    item[field] = found[field]
         projected.append(item)
     disposition = record.get("disposition")
     # Only complete, successful transaction runs are usable observations.
@@ -296,6 +305,7 @@ def project_pair(native, rust, declaration, fields):
         elif field not in ACTUAL_SCHEMA:
             result = "invalid_or_missing"
         elif (type(a) is not type(b) or type(a) not in ACTUAL_TYPES[field] or
+              (field in ("tags", "messages") and (not all(type(x) is str for x in a) if field == "tags" else not all(isinstance(x, dict) for x in a))) or
               (type(a) is str and ACTUAL_SCHEMA[field] is not None and (a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field])) or
               (field == "status" and type(a) is int and (not 100 <= a <= 999 or not 100 <= b <= 999)) or
               (field == "message_count" and type(a) is int and (a < 0 or b < 0))):

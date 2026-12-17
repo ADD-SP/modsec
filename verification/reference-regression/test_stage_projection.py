@@ -28,6 +28,25 @@ def records(a="apple", b="apple", assertions=("pass", "pass")):
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_supplied_rust_retained_message_fields_are_not_dropped(self):
+        from stage_projection import adapt_rust_batch, RUST_BATCH_SCHEMA
+        message = {"text": "ordinary fruit text", "logdata": "pear detail",
+                   "tags": ["fruit:a", "fruit:b"]}
+        row = {"root": "/synthetic", "path": "fruit.json", "source_file_sha256": "a" * 64,
+               "ordinal": 0, "disposition": "all_phases_observed_incomplete",
+               "actual": {"stages": [{"stage": "request_headers", "result": "continue",
+                                      "outcome": "continue", "host_effect": "continue",
+                                      "message_count": 1, "message": message["text"],
+                                      "logdata": message["logdata"], "tags": message["tags"]}]}}
+        binding = {"producer_schema": RUST_BATCH_SCHEMA, "root": "/synthetic",
+                   "relative_path": "fruit.json", "source_sha256": "a" * 64, "ordinal": 0,
+                   "stage_bindings": [{"source_index": 0, "source_stage": "request_headers",
+                                       "stage": "headers", "transaction": "tx"}]}
+        projected = adapt_rust_batch(row, binding)["actual"]["stages"][0]
+        self.assertEqual([projected[k] for k in ("outcome", "host_effect", "message_count", "message", "logdata", "tags")],
+                         ["continue", "continue", 1, message["text"], message["logdata"], message["tags"]])
+        self.assertNotIn("message", adapt_rust_batch({**row, "actual": {"stages": [{"stage": "request_headers", "result": "continue"}]}}, binding)["actual"]["stages"][0])
+
     def test_na_requires_positive_bound_evidence_on_both_channels(self):
         n, r, d = records()
         # Known-but-absent applicability evidence remains unavailable; unknown
