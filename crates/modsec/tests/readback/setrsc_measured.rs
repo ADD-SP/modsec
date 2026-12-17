@@ -194,3 +194,52 @@ fn ordinary_message_expands_explicitly_selected_resource_member() {
         .collect();
     assert_eq!(messages, ["selected=", "later=pear"]);
 }
+
+#[test]
+fn ordinary_message_and_logdata_distinguish_unbound_from_selected_empty_key() {
+    use modsec::{Header, collections::ResourceCollection};
+
+    let shared = ResourceCollection::new();
+    let writer = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:215130,phase:1,pass,nolog,initcol:resource=%{REQUEST_HEADERS:X-Bucket}\"\n",
+            "SecAction \"id:215131,phase:1,pass,nolog,setvar:RESOURCE.label=plum\"\n",
+        ))
+        .expect("empty dynamic RESOURCE key rules load")
+        .with_resource_state(&shared);
+    let empty_bucket = [Header {
+        name: b"X-Bucket",
+        value: b"",
+    }];
+    let mut write = writer
+        .transaction(Request::new("GET").with_headers(&empty_bucket));
+    write.process_request_headers().unwrap();
+    assert_eq!(write.resource_collection_key(), Some(""));
+
+    let reader = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:215132,phase:1,pass,log,msg:'unbound=%{RESOURCE.label}',logdata:'unbound=%{RESOURCE.label}'\"\n",
+            "SecAction \"id:215133,phase:1,pass,nolog,initcol:resource=%{REQUEST_HEADERS:X-Bucket}\"\n",
+            "SecAction \"id:215134,phase:1,pass,log,msg:'selected=%{RESOURCE.label}',logdata:'selected=%{RESOURCE.label}'\"\n",
+        ))
+        .expect("empty-key readback rules load")
+        .with_resource_state(&shared);
+    let mut read = reader
+        .transaction(Request::new("GET").with_headers(&empty_bucket));
+    read.process_request_headers().unwrap();
+    assert_eq!(
+        read.messages()
+            .iter()
+            .map(|message| (
+                message.message.as_deref().unwrap_or(""),
+                message.logdata.as_deref().unwrap_or(""),
+            ))
+            .collect::<Vec<_>>(),
+        [
+            ("unbound=", "unbound="),
+            ("selected=plum", "selected=plum"),
+        ]
+    );
+}

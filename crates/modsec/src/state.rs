@@ -450,7 +450,7 @@ impl TransactionState {
         request: &crate::Request<'_>,
         global: &crate::collections::GlobalBinding,
         scope: &str,
-        resource: Option<(&crate::collections::ResourceCollection, &str)>,
+        resource: Option<(&crate::collections::ResourceCollection, Option<&str>)>,
     ) -> Result<Vec<u8>, StateError> {
         self.expand_bytes_with_context_inner(
             input,
@@ -460,28 +460,6 @@ impl TransactionState {
             (true, true),
             Some((global, scope)),
             resource,
-        )
-    }
-
-    /// Expand retained logdata with the transaction's currently selected
-    /// GLOBAL collection.
-    pub(crate) fn expand_logdata_with_global(
-        &self,
-        input: &[u8],
-        matched: Option<(&[u8], &[u8])>,
-        request_method: Option<&[u8]>,
-        request: &crate::Request<'_>,
-        global: &crate::collections::GlobalBinding,
-        scope: &str,
-    ) -> Result<Vec<u8>, StateError> {
-        self.expand_bytes_with_context_inner(
-            input,
-            matched,
-            request_method,
-            Some(request),
-            (true, true),
-            Some((global, scope)),
-            None,
         )
     }
 
@@ -654,7 +632,15 @@ impl TransactionState {
             rest = &after[end + 1..];
         }
         staged.extend_from_slice(rest);
-        self.expand_logdata_with_global(&staged, matched, request_method, request, global, scope)
+        self.expand_bytes_with_context_inner(
+            &staged,
+            matched,
+            request_method,
+            Some(request),
+            (true, true),
+            Some((global, scope)),
+            Some((resources, resource_key)),
+        )
     }
 
     /// Expand macros using borrowed request fields in addition to transaction state.
@@ -783,7 +769,7 @@ impl TransactionState {
         request: Option<&crate::Request<'_>>,
         missing_empty: (bool, bool),
         global: Option<(&crate::collections::GlobalBinding, &str)>,
-        resource: Option<(&crate::collections::ResourceCollection, &str)>,
+        resource: Option<(&crate::collections::ResourceCollection, Option<&str>)>,
     ) -> Result<Vec<u8>, StateError> {
         let (missing_tx_is_empty, missing_matched_is_empty) = missing_empty;
         let mut output = Vec::with_capacity(input.len());
@@ -975,11 +961,13 @@ impl TransactionState {
                 }
                 let (resources, key) =
                     resource.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
-                if let Some(value) = resources
-                    .get_resource(key, &member.to_ascii_lowercase())
-                    .map_err(StateError::from)?
-                {
-                    output.extend_from_slice(&value);
+                if let Some(key) = key {
+                    if let Some(value) = resources
+                        .get_resource(key, &member.to_ascii_lowercase())
+                        .map_err(StateError::from)?
+                    {
+                        output.extend_from_slice(&value);
+                    }
                 }
                 remaining = &after[end + 1..];
                 continue;
