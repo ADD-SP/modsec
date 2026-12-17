@@ -1,0 +1,5 @@
+updated	present-miss	/fruit?fruit=pear&fruit=apple&added=plum
+updated	added-hit	/fruit?fruit=pear&fruit=apple&added=apple
+updated	missing-added	/fruit?fruit=pear&fruit=apple
+updated	all-miss	/fruit?fruit=plum&added=plum
+control	no-update	/fruit?fruit=pear&fruit=apple

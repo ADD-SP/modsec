@@ -1,0 +1,7 @@
+fixtures/counter.conf: OK
+fixtures/known.conf: OK
+fixtures/public.conf: OK
+inputs.tsv: OK
+after: 36 invocations, all exits zero, four fresh transactions per invocation
+{"observed_snapshots": 1200, "comparisons": 768, "equal": 705, "different": 63, "assertions": "passed (scoped expectations; NOT general parity)"}
+AFTER: 384 opt-in cumulative message snapshots equal; all native/default explicit records unchanged from BEFORE; counter witnesses passed

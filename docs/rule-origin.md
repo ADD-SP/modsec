@@ -11,6 +11,7 @@ assert_eq!(rules.rule_origin(7), None); // In-memory input has no filesystem ori
 ```
 
 File-loaded rules retain their actual declaration origin, including included files. Unknown IDs and rules without file-backed provenance return `None`; this API does not infer locations from rule text.
+`RuleMessageContext::origin` is a distinct execution-message location and follows the native scanner-reported line. After supported target-update declarations, this reported line can differ from the physical declaration line; `RuleSet::rule_origin(id)` remains the true physical location and is not adjusted. Typed load errors and source spans also remain physical.
 
 Call `Engine::load_with_source(text, path)` when text was supplied by the host
 but should resolve local resources relative to a caller-designated source.

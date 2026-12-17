@@ -1,0 +1,8 @@
+Rust AFTER source 5d5dc177afb50ff54e58a169339b28bdd38bed84
+Task fork 713dbad0855feb7da2ac977645851fe366d9b4f7
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+3.0.17
+g++ (Debian 14.2.0-19) 14.2.0
+Linux x86_64
+Build setting: CARGO_TARGET_DIR=/tmp/t2136-after-target RUSTFLAGS=-D warnings; --locked stable default features
