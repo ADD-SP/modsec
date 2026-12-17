@@ -1,4 +1,4 @@
-use modsec::{Engine, Outcome, Request};
+use modsec::{Engine, Header, Outcome, Request};
 
 #[test]
 fn resource_setvar_rhs_expands_bound_resource_member_colon_and_dot() {
@@ -454,6 +454,58 @@ fn resource_member_count_tracks_unbound_values_without_crossing_bound_buckets() 
         .map(|m| m.rule_id.to_string())
         .collect::<Vec<_>>();
     assert_eq!(ids, ["79412", "79416"]);
+}
+
+#[test]
+fn header_selected_resource_keeps_unbound_values_separate_from_empty_bucket() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:79421,phase:1,setvar:RESOURCE.label=plum,pass,nolog\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79422,phase:1,pass,log,msg:'unbound-present'\"\n",
+            "SecRule REQUEST_HEADERS:X-Basket \"@streq header-basket\" \"id:79423,phase:1,initcol:resource=header-basket,pass,nolog\"\n",
+            "SecRule &RESOURCE:label \"@eq 0\" \"id:79424,phase:1,pass,log,msg:'selected-empty'\"\n",
+            "SecRule RESOURCE:label \"@streq plum\" \"id:79425,phase:1,pass,log,msg:'unbound-leaked'\"\n",
+            "SecAction \"id:79426,phase:1,setvar:RESOURCE.label=pear,pass,nolog\"\n",
+            "SecRule RESOURCE:label \"@streq pear\" \"id:79427,phase:1,pass,log,msg:'selected-value'\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79428,phase:1,pass,log,msg:'selected-present'\"\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"X-Basket",
+        value: b"header-basket",
+    }];
+    let mut selected = rules.transaction(Request::new("GET").with_headers(&headers));
+    assert_eq!(
+        selected.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(selected.resource_collection_key(), Some("header-basket"));
+    assert_eq!(
+        selected
+            .messages()
+            .iter()
+            .map(|m| m.rule_id.to_string())
+            .collect::<Vec<_>>(),
+        ["79422", "79424", "79427", "79428"]
+    );
+
+    // A separate transaction without the selector sees the unbound value, not
+    // the selected bucket's `pear`; a selected but empty bucket is distinct.
+    let mut unbound = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        unbound.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(unbound.resource_collection_key(), None);
+    assert_eq!(
+        unbound
+            .messages()
+            .iter()
+            .map(|m| m.rule_id.to_string())
+            .collect::<Vec<_>>(),
+        ["79422", "79428"]
+    );
 }
 
 #[test]
