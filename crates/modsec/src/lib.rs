@@ -1243,6 +1243,8 @@ enum RuleCondition {
     /// Apply an operator to every value resolved from request selectors.
     RequestVariables {
         selectors: Vec<String>,
+        /// Selector positions contributed by startup target-addition directives.
+        updated_target_indices: Vec<usize>,
         custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
         custom_exclusions: Vec<Vec<Vec<u8>>>,
         compiled_targets: Option<target_list::Compiled>,
@@ -2290,6 +2292,70 @@ pub struct RuleOrigin {
     path: std::path::PathBuf,
     line: usize,
 }
+
+// The native scanner's target-update transition consumes its line ending and
+// immediately adjacent empty physical lines without advancing its reported
+// location counter. Keep this accounting separate from RuleOrigin, which is
+// always physical provenance. `updates` and declaration lines use the
+// source-map's combined one-based line index; source identity is the backing
+// allocation, not a path (the same path may be loaded more than once).
+fn message_origin_line_loss(
+    declaration_line: usize,
+    updates: &[usize],
+    origins: &[sources::SourceLine],
+) -> usize {
+    let Some(declaration) = declaration_line.checked_sub(1).and_then(|i| origins.get(i)) else {
+        return 0;
+    };
+    updates
+        .iter()
+        .filter(|line| **line < declaration_line)
+        .map(|line| {
+            let Some(index) = line.checked_sub(1) else {
+                return 0;
+            };
+            let Some(update) = origins.get(index) else {
+                return 0;
+            };
+            if !std::sync::Arc::ptr_eq(&update.source, &declaration.source) {
+                return 0;
+            }
+            let source = update.source.as_bytes();
+            let mut loss = 0;
+            let end = update.bytes.end;
+            if source.get(end) == Some(&b'\n')
+                || (source.get(end) == Some(&b'\r') && source.get(end + 1) == Some(&b'\n'))
+            {
+                loss += 1;
+            } else {
+                return 0;
+            }
+            // Subsequent truly empty lines continue the scanner's whitespace
+            // transition. A spaces-only line terminates it before its LF.
+            let mut next = index + 1;
+            while let Some(blank) = origins.get(next) {
+                if !std::sync::Arc::ptr_eq(&blank.source, &update.source)
+                    || !blank.text.is_empty()
+                    || blank.line != update.line + (next - index)
+                {
+                    break;
+                }
+                let ending = blank.bytes.end;
+                if source.get(ending) == Some(&b'\n')
+                    || (source.get(ending) == Some(&b'\r')
+                        && source.get(ending + 1) == Some(&b'\n'))
+                {
+                    loss += 1;
+                } else {
+                    break;
+                }
+                next += 1;
+            }
+            loss
+        })
+        .sum()
+}
+
 impl RuleOrigin {
     /// Source file path (canonicalized by file loading).
     pub fn path(&self) -> &std::path::Path {
@@ -3258,6 +3324,7 @@ impl Engine {
         // same generated SecLang statement grammar, regardless of physical layout.
         let source_map = source_map::SourceMap::new(source);
         let mut statements = Vec::new();
+        let mut message_origin_updates = Vec::new();
         let mut response_body_access = false;
         let mut response_body_limit = 524_288usize;
         let mut response_body_limit_action = request_body::BodyLimitAction::ProcessPartial;
@@ -3869,6 +3936,7 @@ impl Engine {
                     targets: update.targets.trim_matches(['"', '\'']).to_owned(),
                     line,
                 });
+                message_origin_updates.push(line);
                 continue;
             }
             if text.trim_start().starts_with("SecRuleUpdateTargetByTag") {
@@ -3879,6 +3947,7 @@ impl Engine {
                     target: update.target.trim_matches(['"', '\'']).to_owned(),
                     line,
                 });
+                message_origin_updates.push(line);
                 continue;
             }
             if text.trim_start().starts_with("SecRuleUpdateTargetByMsg") {
@@ -3889,6 +3958,7 @@ impl Engine {
                     target: update.target.trim_matches(['"', '\'']).to_owned(),
                     line,
                 });
+                message_origin_updates.push(line);
                 continue;
             }
             if text.trim_start().starts_with("SecRuleUpdateActionById") {
@@ -4166,11 +4236,11 @@ impl Engine {
         )?;
         let rule_origins = compiled
             .declaration_lines
-            .into_iter()
+            .iter()
             .filter_map(|(id, line)| {
                 let origin = origins?.get(line.checked_sub(1)?)?;
                 Some((
-                    id,
+                    *id,
                     RuleOrigin {
                         path: origin.path.clone(),
                         line: origin.line,
@@ -4190,13 +4260,16 @@ impl Engine {
                 })
             })
             .collect();
-        // Compiler rule_lines are aligned with retained executable groups, including
-        // chain collapse and removals. Attach once before any runtime filtering;
-        // the executing group then owns its origin even for anonymous/duplicate IDs.
-        for (rule, origin) in compiled.rules.iter_mut().zip(&enrolled_origins) {
-            rule.message_origin = origin.as_ref().map(|origin| RuleMessageOrigin {
-                path: origin.path().to_path_buf(),
-                line: origin.line(),
+        // Keep the physical enrollment provenance while matching the native
+        // scanner's line counter for message contexts, per retained rule group.
+        for (rule, line) in compiled.rules.iter_mut().zip(&compiled.rule_lines) {
+            rule.message_origin = line.and_then(|line| {
+                let origin = origins?.get(line.checked_sub(1)?)?;
+                let lost_lines = message_origin_line_loss(line, &message_origin_updates, origins?);
+                Some(RuleMessageOrigin {
+                    path: origin.path.clone(),
+                    line: origin.line.saturating_sub(lost_lines),
+                })
             });
         }
         let body_mode = match compiled.mode {
@@ -4649,7 +4722,11 @@ pub enum RuleMessageDecision {
     Deny,
 }
 
-/// Source location of the declaration associated with a rule message.
+/// Reported source location of the declaration associated with a rule message.
+///
+/// This follows v3.0.17's scanner line counter, which can differ from physical
+/// provenance after supported target-update declarations. [`RuleOrigin`] and
+/// load diagnostics continue to use physical source locations.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RuleMessageOrigin {
     pub path: std::path::PathBuf,
