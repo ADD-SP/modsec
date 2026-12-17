@@ -1,0 +1,142 @@
+[
+  {
+    "engine": "native",
+    "assertion": "all seven fixtures load",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "exact-public positive phase1",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "exact-public positive phase2",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "exact-public negative absent",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "altered member/value positive",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "absent count-zero and no negative predicate",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "retained plum positive",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "changed pear positive",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "present-empty count-one,empty,negated positive",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "bound absent hides unbound pear",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "bound kiwi direct and later predicates",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "fresh unselected returns pear not bound kiwi",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "computed-empty control selected read plum",
+    "passed": true
+  },
+  {
+    "engine": "native",
+    "assertion": "missing-TX control selected read plum",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "all seven fixtures load",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "exact-public positive phase1",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "exact-public positive phase2",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "exact-public negative absent",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "altered member/value positive",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "absent count-zero and no negative predicate",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "retained plum positive",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "changed pear positive",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "present-empty count-one,empty,negated positive",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "bound absent hides unbound pear",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "bound kiwi direct and later predicates",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "fresh unselected returns pear not bound kiwi",
+    "passed": true
+  },
+  {
+    "engine": "rust",
+    "assertion": "computed-empty control selected read plum",
+    "passed": false
+  },
+  {
+    "engine": "rust",
+    "assertion": "missing-TX control selected read plum",
+    "passed": false
+  }
+]

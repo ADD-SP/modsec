@@ -504,7 +504,28 @@ fn header_selected_resource_keeps_unbound_values_separate_from_empty_bucket() {
             .iter()
             .map(|m| m.rule_id.to_string())
             .collect::<Vec<_>>(),
-        ["79422", "79428"]
+        ["79422", "79425", "79427", "79428"]
+    );
+}
+
+#[test]
+fn unbound_resource_negation_requires_a_present_member() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule RESOURCE:plum \"!@streq fruit\" \"id:79431,phase:1,pass,log,msg:'absent-negated'\"\n",
+            "SecAction \"id:79432,phase:1,setvar:RESOURCE.empty=%{TX.missing},pass,nolog\"\n",
+            "SecRule RESOURCE:empty \"!@streq fruit\" \"id:79433,phase:1,pass,log,msg:'present-empty-negated'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [79433]
     );
 }
 
