@@ -2375,9 +2375,19 @@ pub(super) fn request_headers(
                                 }
                             }
                         }
+                        // Whole-TX collection selection uses its per-candidate
+                        // aggregate. Pattern-selected string and regex negation also
+                        // needs an actual selected operand: an empty selection is not
+                        // a successful negative predicate. Preserve the established
+                        // empty-selection handling for other operators.
                         let yes = if regex.is_none() {
                             matched
-                        } else if *negated && matches!(operator, MethodOperator::String(_)) {
+                        } else if *negated
+                            && matches!(
+                                operator,
+                                MethodOperator::String(_) | MethodOperator::Regex { .. }
+                            )
+                        {
                             // Pattern-selected TX conditions apply negation to each
                             // selected candidate before aggregating their truth: any
                             // available candidate may satisfy the negated predicate.
@@ -2395,7 +2405,10 @@ pub(super) fn request_headers(
                         if regex.is_some()
                             && *negated
                             && yes
-                            && matches!(operator, MethodOperator::String(_))
+                            && matches!(
+                                operator,
+                                MethodOperator::String(_) | MethodOperator::Regex { .. }
+                            )
                         {
                             // Actions and macro expansion consume the candidates
                             // satisfying the negated predicate, not candidates that
