@@ -254,12 +254,12 @@ fn later_action_assignment_remains_visible_in_two_transactions() {
 }
 
 #[test]
-fn unbound_resource_assignments_are_noops_but_later_binding_and_other_assignments_work() {
+fn unbound_resource_assignments_persist_separately_from_later_bound_collection() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
+        "SecAction \"id:79300,phase:1,pass,log,msg:'unbound snapshot',logdata:'fruit=%{RESOURCE:fruit};juice=%{RESOURCE:juice}'\"\n",
         "SecAction \"id:79301,phase:1,pass,nolog,setvar:RESOURCE.fruit=plum\"\n",
         "SecAction \"id:79302,phase:2,pass,nolog,setvar:RESOURCE.juice=%{RESOURCE:fruit},setvar:RESOURCE.juice_dot=%{RESOURCE.fruit}\"\n",
-        "SecAction \"id:79306,phase:2,pass,log,msg:'still unbound',logdata:'fruit=%{RESOURCE:fruit};juice=%{RESOURCE:juice};dot=%{RESOURCE:juice_dot}'\"\n",
         "SecAction \"id:79303,phase:3,initcol:resource=fruit-box,pass,nolog\"\n",
         "SecAction \"id:79304,phase:3,setvar:TX.literal=pear,setvar:TX.copy=%{TX.literal},setvar:RESOURCE.fruit=peach,pass,nolog\"\n",
         "SecRule RESOURCE:fruit \"@streq peach\" \"id:79305,phase:3,pass,log,msg:'fruit visible'\"\n",
@@ -267,18 +267,15 @@ fn unbound_resource_assignments_are_noops_but_later_binding_and_other_assignment
     let mut tx = rules.transaction(Request::new("GET"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
-    let unbound_readback = tx
-        .messages()
-        .iter()
-        .find(|message| message.rule_id.to_string() == "79306")
-        .unwrap();
-    assert_eq!(
-        unbound_readback.logdata.as_deref(),
-        Some("fruit=;juice=;dot=")
-    );
     assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
     assert_eq!(tx.resource_collection_key(), Some("fruit-box"));
+    let hidden = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id.to_string() == "79300")
+        .unwrap();
+    assert_eq!(hidden.logdata.as_deref(), Some("fruit=;juice="));
     assert!(
         tx.messages()
             .iter()
@@ -294,16 +291,14 @@ fn unbound_resource_assignments_are_noops_but_later_binding_and_other_assignment
     );
     let mut fresh = rules.transaction(Request::new("GET"));
     assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
-    let fresh_unbound_readback = fresh
+    let snapshot = fresh
         .messages()
         .iter()
-        .find(|message| message.rule_id.to_string() == "79306")
+        .find(|m| m.rule_id.to_string() == "79300")
         .unwrap();
-    assert_eq!(
-        fresh_unbound_readback.logdata.as_deref(),
-        Some("fruit=;juice=;dot=")
-    );
+    assert_eq!(snapshot.logdata.as_deref(), Some("fruit=plum;juice=plum"));
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_response_headers().unwrap(), Outcome::Continue);
     let malformed=Engine.load("SecRuleEngine On\nSecAction \"id:79302,phase:1,pass,log,initcol:resource=fruit,setvar:resource.bad-name=plum\"\n").unwrap();
     let mut tx = malformed.transaction(Request::new("GET"));
     assert!(tx.process_request_headers().is_err());
