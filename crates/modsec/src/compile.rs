@@ -2520,6 +2520,7 @@ pub(super) fn compile(
                     let count_operator = match operator {
                         MethodOperator::UnconditionalMatch if global_count => operator,
                         MethodOperator::Numeric(_) => operator,
+                        MethodOperator::Custom(_) => operator,
                         MethodOperator::String(
                             crate::StringOperator::ContainsWord
                             | crate::StringOperator::Strmatch

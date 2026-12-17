@@ -2096,6 +2096,11 @@ pub(super) fn request_headers(
                     let mut matched = false;
                     for transformed in &rounds {
                         let current = match operator {
+                            MethodOperator::Custom(operator) => {
+                                operator.try_evaluate(transformed, &rhs).map_err(
+                                    crate::extension::OperatorFailure::into_transaction_error,
+                                )?
+                            }
                             MethodOperator::UnconditionalMatch => true,
                             MethodOperator::Numeric(operator) => {
                                 operator.evaluate(transformed, &rhs)
