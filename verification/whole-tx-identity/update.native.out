@@ -1,0 +1,9 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/whole-tx-identity/update.conf bytes=446 load=3 error=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=249612 message="fresh fruit pair" data="TX:mango|kiwi"
+id=249613 message="echo fruit" data="TX:echo|kiwi"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=249612 message="fresh fruit pair" data="TX:mango|kiwi"
+id=249613 message="echo fruit" data="TX:echo|kiwi"

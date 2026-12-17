@@ -1,5 +1,7 @@
 use modsec::{Engine, Header, Outcome, Request};
 
+#[path = "phase1/html_entity_tests.rs"]
+mod html_entity_tests;
 #[path = "collection_state/setrsc.rs"]
 mod setrsc_tests;
 

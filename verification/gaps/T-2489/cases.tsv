@@ -1,0 +1,25 @@
+plain	fruit:pear	fruit:pear
+empty		
+named-period	fruit:pear&period;apple	fruit:pear.apple
+named-period-open	fruit:pear&period	fruit:pear.
+named-period-space	fruit:pear&period apple	fruit:pear. apple
+named-case	fruit:pear&PeRiOd;apple	fruit:pear.apple
+named-comma	fruit:pear&comma;apple	fruit:pear,apple
+named-plus	fruit:pear&plus;apple	fruit:pear+apple
+named-space	fruit:pear&nbsp;apple	fruit:pear apple
+unknown	fruit:pear&fruit;apple	fruit:pear&fruit;apple
+name-whole-token	fruit:pear&periodapple	fruit:pear&periodapple
+decimal	fruit:&#80;ear	fruit:Pear
+hex	fruit:&#x50;ear	fruit:Pear
+hex-open	fruit:&#x50pear	fruit:Ppear
+hex-uppercase	fruit:&#X50pear	fruit:Ppear
+decimal-open	fruit:&#80pear	fruit:Ppear
+decimal-wide	fruit:&#336;ear	fruit:Pear
+hex-wide	fruit:&#x150;ear	fruit:Pear
+decimal-leading-zero	fruit:&#00080;ear	fruit:Pear
+multiple	fruit:&#80;ear&comma;apple&period	fruit:Pear,apple.
+numeric-no-digits	fruit:&#;pear	fruit:&#;pear
+hex-no-digits	fruit:&#x;pear	fruit:&#x;pear
+amp-tail	fruit:pear&	fruit:pear&
+numeric-tail	fruit:pear&#	fruit:pear&#
+hex-tail	fruit:pear&#x	fruit:pear&#x

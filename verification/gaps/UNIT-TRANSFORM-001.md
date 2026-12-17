@@ -123,3 +123,21 @@ and these two source records; it does not cover explicit Unicode maps, other
 transformations, or full official test suites. Existing normal/boundary/error
 regressions remain in the crate tests. No unrelated transformation behavior is
 claimed.
+
+### T-2491: bounded ordinary Base64 component investigation
+
+[BASE64-LINE-LAYOUT-001](BASE64-LINE-LAYOUT-001.md) records a separately
+confirmed line-terminal-space discrepancy using 75 ordinary synthetic component
+inputs, not official fixtures. Its local fix must not be interpreted as replay
+or closure of the historical `base64Decode.json#5` adapter observation. That
+row remains unconfirmed and requires its own authorized native comparison.
+
+### T-2508: bounded ordinary Base64 follow-up
+
+[Evidence and limits](T-2508-base64-ordinary/README.md)
+([中文](T-2508-base64-ordinary/README.zh-CN.md)): only zero-based
+`base64Decode.json#5` was inspected as inert data after release provenance
+verification. Its non-layout escape spelling was not interpreted or replayed.
+246 ordinary generated fruit-layout component comparisons agree with unmodified
+3.0.17; no production correction is warranted in that bounded scope. These
+comparisons do not reproduce or close the historical fixture observation.

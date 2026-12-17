@@ -1,0 +1,55 @@
+# 加载后的宿主调试观察
+
+只加载一次原始规则文本。在拥有的规则集上，用 `with_phase_observer`
+安装 `Observer`，再用 `with_debug_observation_level` 选择级别：
+
+```rust
+use modsec::{DebugObservation, DebugObservationLevel, Engine, Observer, PhaseEvent, Request};
+#[derive(Debug)]
+struct FruitTrace;
+impl Observer for FruitTrace {
+    fn on_phase(&self, _: PhaseEvent) {}
+    fn on_debug(&self, e: DebugObservation<'_>) {
+        // Consume synchronously; copy only if the host needs retention.
+        assert_eq!(e.level, 4);
+    }
+}
+let original = Engine.load(
+    "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:732001,phase:1,pass,log,msg:'apple'\"\n"
+)?;
+let observed = original.clone().with_phase_observer(FruitTrace)
+    .with_debug_observation_level(DebugObservationLevel::Execution);
+let method = String::from("POST");
+observed.transaction(Request::new(&method)).process_request_headers()?;
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+`Off`（默认）关闭调试回调。`Execution` 选择现有普通级别 4 子集：
+请求头阶段边界、支持阶段中已求值规则的结果、请求体阶段入口及请求头消息保留元数据。
+每次 `process_request_body()` 调用在处理前发出 `phase_started:2`，包括空请求体
+和重复调用；重复调用仍不重新求值第二阶段规则。
+`Audit` 另外选择级别 5 通知：有效审计引擎为 Off 时，在首次日志阶段调用
+报告审计引擎未设置。重复日志调用不重复该通知。没有任意数值级别设置器。
+
+`debug_observation_level()` 读取宿主阈值。`debug_log_level()` 和
+`debug_log_path()` 仍描述加载的文件配置；宿主选择既不修改这些设置，
+也不打开目标。文件和宿主阈值相互独立。现有文件写入错误行为保持不变。
+
+回调携带进程内事务标识、数值阈值及借用的引擎生成文本。不包含请求字节或
+展开后的规则消息。宿主决定是否保留数据。现有观察回调独立，不受此阈值过滤。
+回调展开式 panic 会被捕获；panic-abort 无法捕获。接收者必须支持并发调用；
+没有引入宿主全局锁。
+
+构建方法消耗一个规则集，不改变现有克隆或借用事务。规则集仍为 Send + Sync，
+事务输入仍可借用。应先启用流，再共享配置后的规则集。
+
+## 范围与兼容性
+
+本次补齐加载后宿主配置及普通调试接收路径，不代表完整原生调试日志等价。
+原生 3.0.17 有公开调试读取器和设置器；隔离水果示例确认了加载后级别
+0、4、5 的行为。Rust 流复用有限现有诊断：不含原生事务初始化、URI 阶段
+细节、操作符/动作文本及许多其他级别和事件。不逐字复现原生文本或全部顺序。
+不要用保留消息或服务器日志回调替代此流。
+
+证据、源码位置、原生原始输出、命令与剩余范围见
+[HOST-DEBUG-OBSERVATION-001](../verification/gaps/HOST-DEBUG-OBSERVATION-001.md)。

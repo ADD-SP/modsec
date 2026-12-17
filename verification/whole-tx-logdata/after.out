@@ -1,0 +1,27 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 0.59s
+     Running tests/label_semantics.rs (target/debug/build/modsec/5b7e3144e19b6a81/out/label_semantics-5b7e3144e19b6a81)
+
+running 4 tests
+test whole_tx::whole_tx_empty_collection_and_transformed_values ... ok
+test whole_tx::whole_tx_does_not_admit_invalid_selectors_or_actions ... ok
+case=multiple method=POST messages=[RuleMessage { rule_id: 249602, message: Some("two fruits"), logdata: Some("TX:fig|apricot"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 249603, message: Some("echo fruit"), logdata: Some("TX:echo|apricot"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }] echo=Some([97, 112, 114, 105, 99, 111, 116])
+case=multiple method=GET messages=[] echo=None
+case=multiple method=POST messages=[RuleMessage { rule_id: 249602, message: Some("two fruits"), logdata: Some("TX:fig|apricot"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 249603, message: Some("echo fruit"), logdata: Some("TX:echo|apricot"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }] echo=Some([97, 112, 114, 105, 99, 111, 116])
+method=POST messages=[248002, 248003, 248005, 248006, 248007]
+method=GET messages=[248008]
+method=POST messages=[248002, 248003, 248005, 248006, 248007]
+test whole_tx::whole_tx_values_actions_later_reads_and_transaction_isolation ... ok
+case=repeated method=POST messages=[RuleMessage { rule_id: 249602, message: Some("two fruits"), logdata: Some("TX:fig|pear"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 249603, message: Some("echo fruit"), logdata: Some("TX:echo|pear"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }] echo=Some([112, 101, 97, 114])
+case=repeated method=GET messages=[] echo=None
+case=repeated method=POST messages=[RuleMessage { rule_id: 249602, message: Some("two fruits"), logdata: Some("TX:fig|pear"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 249603, message: Some("echo fruit"), logdata: Some("TX:echo|pear"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }] echo=Some([112, 101, 97, 114])
+case=single method=POST messages=[RuleMessage { rule_id: 249602, message: Some("single fruit"), logdata: Some("TX:fig|apricot"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 249603, message: Some("echo fruit"), logdata: Some("TX:echo|apricot"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }] echo=Some([97, 112, 114, 105, 99, 111, 116])
+case=single method=GET messages=[] echo=None
+case=single method=POST messages=[RuleMessage { rule_id: 249602, message: Some("single fruit"), logdata: Some("TX:fig|apricot"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 249603, message: Some("echo fruit"), logdata: Some("TX:echo|apricot"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }] echo=Some([97, 112, 114, 105, 99, 111, 116])
+case=empty method=POST messages=[RuleMessage { rule_id: 249602, message: Some("empty fruits"), logdata: Some("TX:fig|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 249603, message: Some("echo fruit"), logdata: Some("TX:echo|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }] echo=Some([])
+case=empty method=GET messages=[] echo=None
+case=empty method=POST messages=[RuleMessage { rule_id: 249602, message: Some("empty fruits"), logdata: Some("TX:fig|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }, RuleMessage { rule_id: 249603, message: Some("echo fruit"), logdata: Some("TX:echo|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }] echo=Some([])
+test whole_tx::whole_tx_multiple_matches_retain_final_logdata_without_changing_action_replay ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 107 filtered out; finished in 0.01s
+

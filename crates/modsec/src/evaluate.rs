@@ -595,10 +595,21 @@ pub(super) fn request_headers(
                     && selectors.len() == 1 && selectors[0].split_once(':').is_some_and(|(family, key)|
                     family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                     && !key.starts_with('/') && !key.ends_with('/')));
+        // Scalar URI successes have the same early starter commit boundary as
+        // named-query rounds. Keep this separate from collection traversal order.
+        let early_uri_rounds = is_chain
+            && matches!(conditions(&rule.condition).next(),
+                Some((RuleCondition::RequestVariables { selectors, operator, negated: false, .. }, _, Some(true), Some(_)))
+                if !matches!(operator, MethodOperator::Regex { negated: true, .. })
+                    && selectors.len() == 1
+                    && selectors[0].eq_ignore_ascii_case("REQUEST_URI"));
+        let member_count = conditions(&rule.condition).count();
         let mut members = conditions(&rule.condition).enumerate();
         let mut starter_committed = false;
         loop {
             let mut starter_commit = None;
+            let mut interior_commit = None;
+            let mut saved_chain_matches = None;
             for (
                 member_position,
                 (condition, member_transformations, member_multi_match, member_actions),
@@ -625,6 +636,21 @@ pub(super) fn request_headers(
                 }
                 let transformations = member_transformations.unwrap_or(&rule.transformations);
                 let multi_match = member_multi_match.unwrap_or(rule.multi_match);
+                // Native ordinary named-query interior multiMatch successes commit
+                // before the later gate, independently of whole-chain completion.
+                let interior_query_rounds = is_chain
+                    && member_position > 0
+                    && multi_match
+                    && member_position + 1 < member_count
+                    && matches!(condition,
+                        RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                        if selectors.len() == 1
+                            && matches!(operator, MethodOperator::String(_) | MethodOperator::Regex { negated: false, .. })
+                            && selectors[0].split_once(':').is_some_and(|(family, key)|
+                                family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                                    && !key.starts_with('/') && !key.ends_with('/')));
+                let prior_match_count = matched_values.len();
+                let prior_round_count = query_round_captures.len();
                 // A collection selector can yield several independently successful
                 // candidates. Keep all of them as chain-link state; `matched` below
                 // intentionally remains the first context for MATCHED_VAR/captures.
@@ -1456,7 +1482,8 @@ pub(super) fn request_headers(
                                 // collapse equal-valued physical occurrences.
                                 let values = if multi_match
                                     && (!chain_member
-                                        || (early_query_rounds && member_position == 0))
+                                        || (early_query_rounds && member_position == 0)
+                                        || interior_query_rounds)
                                     && selectors.len() == 1
                                     && selector.split_once(':').is_some_and(|(family, key)| {
                                         family.eq_ignore_ascii_case("ARGS_GET")
@@ -1903,7 +1930,11 @@ pub(super) fn request_headers(
                                                 ));
                                             }
                                             let retain_round = !multi_match
-                                                || !selector.eq_ignore_ascii_case("ARGS_GET")
+                                                || !(early_uri_rounds
+                                                    && member_position == 0
+                                                    && selector
+                                                        .eq_ignore_ascii_case("REQUEST_URI"))
+                                                    && !selector.eq_ignore_ascii_case("ARGS_GET")
                                                     && !selector.split_once(':').is_some_and(
                                                         |(family, key)| {
                                                             family.eq_ignore_ascii_case("ARGS_GET")
@@ -2219,10 +2250,14 @@ pub(super) fn request_headers(
                         let mut nonmatching_candidates = Vec::new();
                         let mut last_nonmatching_candidate = None;
                         // Snapshot candidates so setvar mutations cannot alter which names this pass visits.
-                        let candidates: Vec<_> = state
-                            .entries()
-                            .map(|(name, value)| (name.to_owned(), value.to_vec()))
-                            .collect();
+                        let candidates: Vec<_> = if regex.is_none() {
+                            state.whole_tx_entries()
+                        } else {
+                            state.entries().collect()
+                        }
+                        .into_iter()
+                        .map(|(name, value)| (name.to_owned(), value.to_vec()))
+                        .collect();
                         for (name, value) in &candidates {
                             let selected = match regex {
                                 None => true,
@@ -2865,7 +2900,7 @@ pub(super) fn request_headers(
                 if leaf_matched.is_some() {
                     matched = leaf_matched.clone();
                 }
-                if early_query_rounds && member_position == 0 {
+                if (early_query_rounds || early_uri_rounds) && member_position == 0 {
                     // Suspend only scheduling: resume the same predicate iterator after
                     // committing the already collected starter success contexts.
                     let mut starter = rule.clone();
@@ -2874,6 +2909,35 @@ pub(super) fn request_headers(
                         member_actions.map_or_else(Vec::new, |(actions, _)| actions.to_vec());
                     starter.chain = false;
                     starter_commit = Some(starter);
+                    break;
+                }
+                if interior_query_rounds {
+                    // Reuse round action dispatch without replaying earlier members.
+                    // These native records belong to the starter but contain no
+                    // completed-chain message/data. The final parent still commits
+                    // once, and only after all remaining predicates succeed.
+                    let mut member = rule.clone();
+                    member.condition = condition.clone();
+                    member.transformations = transformations.to_vec();
+                    member.multi_match = true;
+                    member.chain = false;
+                    member.log = true;
+                    member.delivery_log = false;
+                    member.message = None;
+                    member.action_update_message = None;
+                    member.logdata = None;
+                    member.action_update_logdata = None;
+                    member.actions = member_actions.map_or_else(Vec::new, |(actions, _)| {
+                        actions.iter().filter(|action| matches!(action,
+                            RuleAction::Capture) || matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression))).cloned().collect()
+                    });
+                    let member_matches = matched_values.split_off(prior_match_count);
+                    let member_captures = query_round_captures.split_off(prior_round_count);
+                    saved_chain_matches = Some((matched_values, query_round_captures));
+                    matched_values = member_matches;
+                    query_round_captures = member_captures;
+                    interior_commit = member_actions.map(|(_, id)| (member_position, id));
+                    starter_commit = Some(member);
                     break;
                 }
                 if let Some((actions, member_id)) = member_actions {
@@ -3337,7 +3401,9 @@ pub(super) fn request_headers(
                             family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                         })
                 })));
-            let execute_count_rounds = execute_count_rounds && !is_chain;
+            let execute_count_rounds = (execute_count_rounds
+                || (early_uri_rounds && starter_commit.is_some()))
+                && !is_chain;
             let count_rounds: Vec<_> = if execute_count_rounds {
                 matched_values.iter().cloned().map(Some).collect()
             } else {
@@ -3620,15 +3686,16 @@ pub(super) fn request_headers(
                 // Publish them at the action-scheduling boundary, before any action
                 // can expand a TX macro.
                 if execute_count_rounds
-                    && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
-                    if selectors.iter().all(|selector| {
-                        selector.eq_ignore_ascii_case("REQUEST_METHOD")
-                            ||
-                        selector.eq_ignore_ascii_case("ARGS_GET")
-                            || selector.split_once(':').is_some_and(|(family, key)| {
-                                family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
-                            })
-                    }))
+                    && (early_uri_rounds && starter_commit.is_some()
+                        || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.iter().all(|selector| {
+                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                                ||
+                            selector.eq_ignore_ascii_case("ARGS_GET")
+                                || selector.split_once(':').is_some_and(|(family, key)| {
+                                    family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
+                                })
+                        })))
                     && let Some((round_captures, round_subject)) =
                         query_round_captures.get(round_index)
                 {
@@ -4523,10 +4590,26 @@ pub(super) fn request_headers(
                                             name: &normalized,
                                             value,
                                         };
-                                        let _ =
-                                            std::panic::catch_unwind(std::panic::AssertUnwindSafe(
-                                                || observer.on_tx_assignment(event),
-                                            ));
+                                        let _ = std::panic::catch_unwind(
+                                            std::panic::AssertUnwindSafe(|| {
+                                                if let Some((member_position, member_id)) =
+                                                    interior_commit
+                                                {
+                                                    observer.on_chain_tx_assignment(
+                                                        crate::ChainTxAssignment {
+                                                            transaction_id,
+                                                            phase,
+                                                            rule_id: Some(member_id),
+                                                            member_position,
+                                                            name: event.name,
+                                                            value: event.value,
+                                                        },
+                                                    );
+                                                } else {
+                                                    observer.on_tx_assignment(event);
+                                                }
+                                            }),
+                                        );
                                     }
                                 }
                             }
@@ -4907,6 +4990,17 @@ pub(super) fn request_headers(
                                     // Native retained logdata and TX replay follow
                                     // the same patterned response-header order.
                                     native_ordered_values.last().or(matched.as_ref())
+                                } else if !rule.chain
+                                    && matches!(
+                                        &rule.condition,
+                                        RuleCondition::TxSelected { regex: None, .. }
+                                    )
+                                {
+                                    // Whole-TX actions replay each successful candidate,
+                                    // but the single retained log record observes the
+                                    // final candidate. Do not change the scalar match or
+                                    // the action replay list to select this metadata.
+                                    tx_regex_matches.last().or(matched.as_ref())
                                 } else {
                                     retained_metadata_match.as_ref().or(matched.as_ref())
                                 };
@@ -5143,7 +5237,16 @@ pub(super) fn request_headers(
                 );
             }
             if starter_commit.is_some() {
-                starter_committed = true;
+                if interior_commit.is_some() {
+                    if let Some((mut prior_matches, mut prior_captures)) = saved_chain_matches {
+                        prior_matches.append(&mut matched_values);
+                        prior_captures.append(&mut query_round_captures);
+                        matched_values = prior_matches;
+                        query_round_captures = prior_captures;
+                    }
+                } else {
+                    starter_committed = true;
+                }
                 continue;
             }
             break;

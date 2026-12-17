@@ -98,6 +98,7 @@ pub struct Request<'a> {
     multipart_boundary_quoted: Option<bool>,
     multipart_unmatched_boundary: Option<u8>,
     multipart_file_sizes: Option<&'a [(Vec<u8>, usize)]>,
+    multipart_file_metadata: Option<&'a [UploadMetadata<'a>]>,
     request_body: Option<&'a [u8]>,
     response_headers: Option<&'a [Header<'a>]>,
     response_content_type: Option<&'a [u8]>,
@@ -134,6 +135,7 @@ impl<'a> Request<'a> {
             multipart_boundary_quoted: None,
             multipart_unmatched_boundary: None,
             multipart_file_sizes: None,
+            multipart_file_metadata: None,
             request_body: None,
             response_headers: None,
             response_content_type: None,
@@ -287,6 +289,9 @@ impl<'a> Request<'a> {
     }
 
     /// Attach request-body bytes by borrow. `Some(&[])` denotes a present empty body.
+    /// Ordinary multipart filename labels are borrowed during body processing
+    /// and become available to FILES rules in that and later phases. They are
+    /// metadata only: this API never opens filenames or saves body data.
     pub fn with_request_body(mut self, body: &'a [u8]) -> Self {
         self.request_body = Some(body);
         self
@@ -319,6 +324,15 @@ impl<'a> Request<'a> {
     pub(crate) fn with_multipart_unmatched_boundary(mut self, status: u8) -> Self {
         self.multipart_unmatched_boundary = Some(status);
         self
+    }
+
+    pub(crate) fn with_multipart_file_metadata(mut self, labels: &'a [UploadMetadata<'a>]) -> Self {
+        self.multipart_file_metadata = Some(labels);
+        self
+    }
+
+    pub(crate) fn multipart_file_metadata(&self) -> Option<&'a [UploadMetadata<'a>]> {
+        self.multipart_file_metadata
     }
 
     pub(crate) fn with_multipart_file_sizes(mut self, sizes: &'a [(Vec<u8>, usize)]) -> Self {

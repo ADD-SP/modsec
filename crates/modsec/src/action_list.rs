@@ -33,6 +33,13 @@ impl std::error::Error for ParseError {}
 
 peg::parser! {
     grammar actions() for str {
+        // Match the released native free-text escape alternatives, rather than
+        // treating every RHS equals as an action delimiter. A non-backslash
+        // prefix belongs to each escape token; macro expansion is a separate
+        // token and cannot supply that prefix. Preserve all source bytes.
+        rule equals_escape() = !"\\" [_] ("\\\\")* "\\="
+        rule assignment_macro() = "%{" (!("}" / "=") [_])* "}"
+        pub rule assignment_equals() = (assignment_macro() / equals_escape() / !("=" / "%{") [_])* ![_]
         rule ws() = quiet!{[' ' | '\t' | '\r' | '\n']*}
         // Escape pairs must be recognized before ordinary characters; otherwise
         // the latter can consume the backslash and expose an escaped delimiter.
@@ -66,6 +73,12 @@ peg::parser! {
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()
         pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
 
+        // Diagnostic-only recovery: consume complete entries, then identify
+        // the name before a value separator at the first incomplete entry.
+        // This does not admit any additional action syntax.
+        pub rule incomplete_action() -> &'input str =
+            (item() ",")* ws() name:$(name()) ":" [_]* { name.trim() }
+
         // Match the bounded, observed unterminated terminal spelling. The
         // repeated prefix is deliberately greedy, so the separator is the
         // final comma exactly as in the former split-at-last-comma recognizer.
@@ -92,6 +105,15 @@ peg::parser! {
             ![_]
             { (label_start, label_start + label.len(), prefix.len()) }
     }
+}
+
+pub(crate) fn incomplete_action(source: &str) -> Option<&str> {
+    actions::incomplete_action(source).ok()
+}
+
+/// Whether RHS equals are admitted by native ordinary setvar free-text tokens.
+pub(crate) fn assignment_equals_are_escaped(value: &str) -> bool {
+    actions::assignment_equals(value).is_ok()
 }
 
 /// Parse ordered, repeated actions. Commas delimit actions, including in setvar.

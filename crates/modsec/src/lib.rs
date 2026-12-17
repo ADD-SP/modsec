@@ -333,6 +333,8 @@ pub struct LoadError {
     diagnostic_range: Option<Box<source_map::SourceRange>>,
     parse_cause: Option<statement::ParseError>,
     web_app_id_cause: Option<WebAppIdError>,
+    action_list_cause: Option<Box<action_list::ParseError>>,
+    rule_id_cause: Option<std::num::ParseIntError>,
 }
 /// Typed reason a `SecWebAppId` operand was rejected.
 ///
@@ -383,7 +385,25 @@ impl LoadError {
             diagnostic_range: None,
             parse_cause: None,
             web_app_id_cause: None,
+            action_list_cause: None,
+            rule_id_cause: None,
         }
+    }
+    fn invalid_rule_id(line: usize, cause: std::num::ParseIntError) -> Self {
+        let mut error = Self::new(line, "invalid id");
+        error.rule_id_cause = Some(cause);
+        error
+    }
+    fn action_list(line: usize, actions: &str, cause: action_list::ParseError) -> Self {
+        let mut message = cause.to_string();
+        if let Some(action) = action_list::incomplete_action(actions) {
+            use std::fmt::Write;
+            // Writing to a String is infallible.
+            let _ = write!(message, " for action `{action}`");
+        }
+        let mut error = Self::new(line, message);
+        error.action_list_cause = Some(Box::new(cause));
+        error
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
         let mut error = Self::new(line, message);
@@ -404,6 +424,8 @@ impl LoadError {
             diagnostic_range: None,
             parse_cause: None,
             web_app_id_cause: None,
+            action_list_cause: None,
+            rule_id_cause: None,
         }
     }
     /// One-based source line associated with the error.
@@ -421,6 +443,20 @@ impl LoadError {
     pub fn diagnostic_range(&self) -> Option<&source_map::SourceRange> {
         self.diagnostic_range.as_deref()
     }
+    /// Underlying integer conversion error for an invalid rule `id` action.
+    ///
+    /// The human-readable diagnostic remains `invalid id`; callers can
+    /// inspect the integer error kind without parsing that message.
+    pub fn rule_id_cause(&self) -> Option<&std::num::ParseIntError> {
+        self.rule_id_cause.as_ref()
+    }
+    /// Underlying action-list syntax error, with a byte offset in the action payload.
+    ///
+    /// The offset is not a physical source column. The enclosing error retains
+    /// its source line; explicit-source loading also retains the caller's label.
+    pub fn action_list_cause(&self) -> Option<&action_list::ParseError> {
+        self.action_list_cause.as_deref()
+    }
     /// Typed reason when a `SecWebAppId` operand was rejected.
     pub fn web_app_id_cause(&self) -> Option<WebAppIdError> {
         self.web_app_id_cause
@@ -433,9 +469,19 @@ impl fmt::Display for LoadError {
 }
 impl Error for LoadError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
-        self.byte_range
+        self.rule_id_cause
             .as_ref()
             .map(|e| e as &(dyn Error + 'static))
+            .or_else(|| {
+                self.action_list_cause
+                    .as_deref()
+                    .map(|e| e as &(dyn Error + 'static))
+            })
+            .or_else(|| {
+                self.byte_range
+                    .as_ref()
+                    .map(|e| e as &(dyn Error + 'static))
+            })
             .or_else(|| {
                 self.parse_cause
                     .as_ref()
@@ -728,12 +774,44 @@ pub struct ExtensionFailureObservation<'a> {
     pub error: &'a TransactionError,
 }
 
+/// Supported host debug stream thresholds, independent of the file destination.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub enum DebugObservationLevel {
+    /// No host debug callbacks (the default).
+    #[default]
+    Off,
+    /// Supported ordinary phase, rule-outcome, and retention diagnostics (level 4).
+    Execution,
+    /// Execution diagnostics plus the disabled-audit-engine notice (level 5).
+    Audit,
+}
+
+/// One synchronous ordinary debug record; references expire when the callback returns.
+///
+/// Text contains engine-generated metadata, not request bytes or expanded rule messages.
+/// This is a bounded stream, not every native debug diagnostic or native wording.
+#[derive(Debug, Clone, Copy)]
+pub struct DebugObservation<'a> {
+    /// Opaque process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Native-equivalent diagnostic threshold, currently 4 or 5.
+    pub level: u8,
+    /// Engine-generated diagnostic text, borrowed for this callback only.
+    pub event: &'a str,
+}
+
 /// Synchronous, read-only recipient of transaction phase and rule events.
 /// Implementations are shared across transactions and must support concurrent calls.
 /// Panics raised by callbacks during Rust unwinding are contained and ignored, so
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe the explicitly enabled host debug stream.
+    ///
+    /// Configure with `RuleSet::with_debug_observation_level`. Independent of
+    /// phase/rule callbacks and file logging; ordinary unwinding is contained.
+    fn on_debug(&self, _event: DebugObservation<'_>) {}
+
     /// Observe an actual failed registered variable target dispatch.
     ///
     /// Emitted before phase completion; never emitted on success or a miss.
@@ -1955,6 +2033,7 @@ fn audit_timestamp_to_iso(timestamp: &str) -> Option<String> {
 pub struct RuleSet {
     debug_log: Option<Arc<std::sync::Mutex<std::fs::File>>>,
     debug_log_level: u8,
+    debug_observation_level: DebugObservationLevel,
     debug_log_path: Option<std::path::PathBuf>,
     rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     enrolled_origins: Vec<Option<RuleOrigin>>,
@@ -2147,6 +2226,39 @@ impl RuleSet {
     /// ```
     pub fn debug_log_level(&self) -> u8 {
         self.debug_log_level
+    }
+
+    /// Configure the host debug stream after loading, without rewriting rule text.
+    ///
+    /// Consumes this ruleset; clones and transactions borrowing another ruleset
+    /// retain their configuration. Does not open files, change the loaded
+    /// `SecDebugLogLevel`, or enable other observer callbacks. Attach a recipient
+    /// with `Self::with_phase_observer`. Only the documented level-4/5 subset is
+    /// supported; this is not full native level-1-through-9 tracing.
+    ///
+    /// ```
+    /// use modsec::{DebugObservation, DebugObservationLevel, Engine, Observer, PhaseEvent, Request};
+    /// #[derive(Debug)] struct FruitTrace;
+    /// impl Observer for FruitTrace {
+    ///     fn on_phase(&self, _: PhaseEvent) {}
+    ///     fn on_debug(&self, event: DebugObservation<'_>) {
+    ///         assert_eq!(event.level, 4);
+    ///     }
+    /// }
+    /// let rules = Engine.load("SecRuleEngine On")?
+    ///     .with_phase_observer(FruitTrace)
+    ///     .with_debug_observation_level(DebugObservationLevel::Execution);
+    /// rules.transaction(Request::new("GET")).process_request_headers()?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn with_debug_observation_level(mut self, level: DebugObservationLevel) -> Self {
+        self.debug_observation_level = level;
+        self
+    }
+
+    /// Return the host debug threshold, independent of `Self::debug_log_level`.
+    pub fn debug_observation_level(&self) -> DebugObservationLevel {
+        self.debug_observation_level
     }
 
     /// Returns the exact accepted `SecDebugLog` path text, if configured.
@@ -2466,6 +2578,7 @@ impl RuleSet {
             request_body_multipart_boundary_quoted: None,
             request_body_multipart_unmatched_boundary: None,
             request_body_file_sizes: None,
+            request_body_file_metadata: None,
             query_arguments: None,
             query_origins: Vec::new(),
             collections: self.collections.clone(),
@@ -4596,6 +4709,7 @@ impl Engine {
             rule_origins,
             enrolled_origins,
             phase_observer: None,
+            debug_observation_level: DebugObservationLevel::Off,
             mode: compiled.mode,
             mode_was_configured: compiled.mode_was_configured,
             audit_engine,
@@ -5154,6 +5268,7 @@ pub struct Transaction<'s, 'r> {
     request_body_multipart_boundary_quoted: Option<bool>,
     request_body_multipart_unmatched_boundary: Option<u8>,
     request_body_file_sizes: Option<Vec<(Vec<u8>, usize)>>,
+    request_body_file_metadata: Option<Vec<UploadMetadata<'r>>>,
     /// URI query arguments parsed once for this transaction; decoded bytes are owned.
     query_arguments: Option<Vec<OwnedArgument<'r>>>,
     query_origins: Vec<fields::ArgumentOrigin>,
@@ -7639,7 +7754,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .map_or(evaluation_request, |id| {
                 evaluation_request.with_effective_unique_id(id.as_bytes())
             });
-        let mut rule_outcomes = self.ruleset.debug_log.as_ref().map(|_| Vec::new());
+        let mut rule_outcomes = (self.ruleset.debug_log.is_some()
+            || (self.ruleset.phase_observer.is_some()
+                && self.ruleset.debug_observation_level >= DebugObservationLevel::Execution))
+            .then(Vec::new);
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -7729,9 +7847,32 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn write_debug_event(&self, event: &str) -> Result<(), TransactionError> {
+        self.write_debug_event_at(4, event)
+    }
+
+    fn write_debug_event_at(&self, level: u8, event: &str) -> Result<(), TransactionError> {
+        let threshold = match self.ruleset.debug_observation_level {
+            DebugObservationLevel::Off => 0,
+            DebugObservationLevel::Execution => 4,
+            DebugObservationLevel::Audit => 5,
+        };
+        if level <= threshold
+            && let Some(observer) = &self.ruleset.phase_observer
+        {
+            let _ = catch_unwind(AssertUnwindSafe(|| {
+                observer.on_debug(DebugObservation {
+                    transaction_id: self.observer_transaction_id,
+                    level,
+                    event,
+                })
+            }));
+        }
         let Some(sink) = &self.ruleset.debug_log else {
             return Ok(());
         };
+        if level > self.ruleset.debug_log_level {
+            return Ok(());
+        }
         let mut file = sink.lock().map_err(|_| {
             TransactionError::DebugLog(std::io::Error::other("diagnostic sink lock poisoned"))
         })?;
@@ -7793,6 +7934,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
+    ///
+    /// Each invocation emits a level-4 `phase_started:2` diagnostic before
+    /// processing, including repeated calls and calls with no body. Host debug
+    /// delivery requires an enabled [`DebugObservationLevel`] and observer.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
         self.request_body_call_count = self.request_body_call_count.saturating_add(1);
         let invocation = self.request_body_call_count;
@@ -7803,7 +7948,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     fn process_request_body_inner(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase_number(2, PhaseBoundary::Started, None);
-        let result = self.process_request_body_evaluate();
+        // Native 3.0.17 announces REQUEST_BODY at public API entry, even
+        // with no body or on repeated calls. Do not infer this from messages
+        // or rule evaluations: neither is required to enter this phase.
+        let result = self
+            .write_debug_event("phase_started:2")
+            .and_then(|()| self.process_request_body_evaluate());
         self.observe_result(2, &result);
         result
     }
@@ -7997,18 +8147,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|h| h.name.eq_ignore_ascii_case(b"Content-Type"))
                 .map(|h| h.value)
                 .unwrap_or_default();
-            let (arguments, headers, quoted_boundary, file_sizes, unmatched_boundary) =
-                multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
-                    |error| {
-                        TransactionError::RequestBodyProcessing(format!("multipart: {error:?}"))
-                    },
-                )?;
+            let (
+                arguments,
+                headers,
+                quoted_boundary,
+                file_sizes,
+                unmatched_boundary,
+                file_metadata,
+            ) = multipart::parse_with_headers(decision.inspected_body(), content_type).map_err(
+                |error| TransactionError::RequestBodyProcessing(format!("multipart: {error:?}")),
+            )?;
             self.request_body_arguments = Some(arguments);
             self.request_body_argument_origin = Some(ParsedArgumentOrigin::Form);
             self.request_body_part_headers = Some(headers);
             self.request_body_multipart_boundary_quoted = Some(quoted_boundary);
             self.request_body_multipart_unmatched_boundary = Some(unmatched_boundary);
             self.request_body_file_sizes = Some(file_sizes);
+            self.request_body_file_metadata = Some(file_metadata);
         }
         let request = if self.request.request_body().is_some() {
             self.request.with_request_body(decision.inspected_body())
@@ -8117,6 +8272,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
+        let file_metadata = self.request_body_file_metadata.clone();
+        let request = if let Some(labels) = file_metadata.as_deref() {
+            request.with_multipart_file_metadata(labels)
+        } else {
+            request
+        };
         let owned_file_sizes = self.request_body_file_sizes.as_deref().map(<[_]>::to_vec);
         let file_sizes = owned_file_sizes.as_deref();
         let request = if let Some(sizes) = file_sizes {
@@ -8521,11 +8682,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .response_body_snapshot
             .map_or(self.request, |body| self.request.with_response_body(body));
         let outcome = self.process_phase_once_with_request(5, request)?;
-        if self.ruleset.debug_log_level >= 5
+        if (self.ruleset.debug_log_level >= 5
+            || self.ruleset.debug_observation_level >= DebugObservationLevel::Audit)
             && !self.debug_audit_engine_notice_written
             && self.audit_override.unwrap_or(self.ruleset.audit_engine) == AuditEngineMode::Off
         {
-            self.write_debug_event("Audit log engine was not set.")?;
+            self.write_debug_event_at(5, "Audit log engine was not set.")?;
             self.debug_audit_engine_notice_written = true;
         }
         self.refresh_audit_decision()?;
@@ -8720,6 +8882,23 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .request_body_multipart_unmatched_boundary
             .map(|status| request.with_multipart_unmatched_boundary(status))
             .unwrap_or(request);
+        // Parsed metadata stays transaction-local and remains visible after phase 2.
+        let file_metadata = (phase > 2 && self.body_processed)
+            .then(|| self.request_body_file_metadata.clone())
+            .flatten();
+        let request = if let Some(labels) = file_metadata.as_deref() {
+            request.with_multipart_file_metadata(labels)
+        } else {
+            request
+        };
+        let file_sizes = (phase > 2 && self.body_processed)
+            .then(|| self.request_body_file_sizes.clone())
+            .flatten();
+        let request = if let Some(sizes) = file_sizes.as_deref() {
+            request.with_multipart_file_sizes(sizes)
+        } else {
+            request
+        };
         // Phase 2 computes a bounded inspected view retained by the transaction.
         // Rebind only this rule-facing snapshot in subsequent stages; the public
         // request and caller-owned bytes continue to borrow the original input.
@@ -8774,7 +8953,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // Level-four diagnostics report evaluator outcomes for ordinary rules
         // in every transaction phase. The evaluator owns this record: do not
         // infer a match from retained messages (nolog rules have none).
-        let mut rule_outcomes = self.ruleset.debug_log.as_ref().map(|_| Vec::new());
+        let mut rule_outcomes = (self.ruleset.debug_log.is_some()
+            || (self.ruleset.phase_observer.is_some()
+                && self.ruleset.debug_observation_level >= DebugObservationLevel::Execution))
+            .then(Vec::new);
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,
