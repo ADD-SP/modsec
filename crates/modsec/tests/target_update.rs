@@ -358,6 +358,14 @@ fn message_named_args_target_retains_added_candidate_metadata() {
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
         assert_eq!(tx.messages().len(), 1, "{update}");
+        // Target-update provenance and the independent retained-message channel
+        // must both observe the same evaluated candidate metadata.
+        assert_eq!(tx.retained_messages().len(), 1, "{update}");
+        assert_eq!(
+            tx.retained_messages()[0].logdata.as_deref(),
+            Some("ARGS:added=apple"),
+            "{update}"
+        );
         assert_eq!(
             tx.message_contexts()[0].origin.as_ref().unwrap().line,
             2,
