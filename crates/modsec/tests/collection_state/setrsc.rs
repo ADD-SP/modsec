@@ -18,8 +18,8 @@ fn setrsc_binds_literal_key_for_later_rules_not_earlier_rules() {
 }
 
 #[test]
-fn setrsc_rejects_empty_argument_as_a_typed_load_error() {
-    for (id, action) in [(98105, "setrsc"), (98111, "setrsc:''")] {
+fn setrsc_keeps_argumentless_and_quoted_empty_distinct() {
+    for (id, action) in [(98105, "setrsc"), (98111, "setrsc:''"), (98119, "setrsc:")] {
         let error = Engine
             .load(&format!(
                 "SecRuleEngine On\nSecAction \"id:{id},phase:1,pass,{action}\"\n"
