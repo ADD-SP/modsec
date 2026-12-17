@@ -1,0 +1,8 @@
+load=accepted
+method=PATCH outcome=Continue messages=1
+id=826443 message=Some("quince \"red, note\"") data=Some("plum \"red, crate\"") severity=Numeric(0) accuracy=Some(0) maturity=Some(0)
+tag="pear \"red, stamp\""
+method=GET outcome=Continue messages=0
+method=PATCH outcome=Continue messages=1
+id=826443 message=Some("quince \"red, note\"") data=Some("plum \"red, crate\"") severity=Numeric(0) accuracy=Some(0) maturity=Some(0)
+tag="pear \"red, stamp\""

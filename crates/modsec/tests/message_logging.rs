@@ -57,3 +57,6 @@ mod host_debug;
 
 #[path = "message_logging/numeric_following_message.rs"]
 mod numeric_following_message;
+
+#[path = "message_logging/quoted_labels.rs"]
+mod quoted_labels;

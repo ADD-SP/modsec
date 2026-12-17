@@ -1,0 +1,9 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/gaps/SECRULE-LABEL-INNER-QUOTE-001/nested-comma.conf bytes=180 load=1 error=""
+method=PATCH uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=826443 message="quince \"red, note\"" data="plum \"red, crate\"" severity=0 accuracy=0 maturity=0
+tag="pear \"red, stamp\""
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+method=PATCH uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=826443 message="quince \"red, note\"" data="plum \"red, crate\"" severity=0 accuracy=0 maturity=0
+tag="pear \"red, stamp\""

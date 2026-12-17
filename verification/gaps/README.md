@@ -62,3 +62,5 @@ engine behavior from verification-adapter faults.
 
 - [T2525-001](T2525-001.json) — bare numeric metadata consumes physical source before a later quoted message; bounded admission repair, independent integrated verification pending.
 - [T2525-002](T2525-002.json) — quoted-first/bare-second numeric metadata still loses the latter field in Rust; existing projection difference, open.
+
+- [SECRULE-LABEL-INNER-QUOTE-001](SECRULE-LABEL-INNER-QUOTE-001/README.md) — single-quoted msg/tag retain literal double quotes and nested commas; corrected, independent verification pending.
