@@ -3270,7 +3270,7 @@ pub(super) fn request_headers(
             // Keep collection projection during action expansion for explicit
             // unions; other selectors retain their existing replay-specific macro
             // context (notably multi-match TX assignments).
-let ordinary_header_projection = matches!(
+            let ordinary_header_projection = matches!(
                 &rule.condition,
                 RuleCondition::RequestVariables {
                     selectors,
