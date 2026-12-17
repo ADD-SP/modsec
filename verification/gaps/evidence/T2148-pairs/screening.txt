@@ -1,0 +1,1 @@
+Physical snapshots equal; raw stdout vocabulary screened. Rust stderr empty. Native stderr contains only expected synthetic fruit/witness warning logs, allowlisted IDs/loopback/fixture paths. Native unique IDs normalized one-to-one per configuration to ordered fresh transaction indices; raw logs and map retained. No cache/process environment or binaries archived.
