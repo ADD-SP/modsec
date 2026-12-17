@@ -10,3 +10,12 @@ the supplied status and ordered response headers. The native-compatible path
 returns `MissingSectionFacts(F)` if the request protocol is unavailable; it
 does not guess from response metadata. Both methods are in-memory and leave
 host response facts untouched.
+
+Protocol values are borrowed bytes. In the Native-compatible path, a supplied
+request token (for example, HTTP/1.0) is rendered byte-for-byte before the
+known response status; the response protocol does not override it. A supplied
+empty response protocol remains an explicit empty value for the legacy method,
+while a missing required request protocol remains a typed missing-facts error.
+An attached empty response-header list remains distinct from absent headers.
+This is a bounded Native F start-line behavior, not a change to host response
+fields, B selection, or the full Serial API.
