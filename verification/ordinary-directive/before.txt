@@ -1,0 +1,14 @@
+Captured initial primary-checkout observation at 0b3f086930d544821b1391e8b4a2c5b409ed50e8.
+Commands: c++ /tmp/t2474/load.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t2474/load
+/tmp/t2474/load /tmp/t2474/original.conf
+cargo run -p modsec --locked --example t2474_load -- /tmp/t2474/original.conf
+The retained native-load.cpp and rust-load.rs contain these public-API probes;
+original.conf is byte-identical to record-rules.conf. Cargo discovery used a
+temporary copy of rust-load.rs in crates/modsec/examples/t2474_load.rs.
+
+ModSecurity v3.0.17 (Linux)
+/tmp/t2474/original.conf result=2 error=
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.47s
+     Running `target/debug/examples/t2474_load /tmp/t2474/original.conf`
+/tmp/t2474/original.conf rejected: line 2: rule requires phase:1 and pass or deny
