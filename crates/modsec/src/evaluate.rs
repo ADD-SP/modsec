@@ -3143,11 +3143,7 @@ pub(super) fn request_headers(
                                 operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
                             let member = name.to_ascii_lowercase();
                             if let Some(key) = resource_collection_key.as_deref() {
-                                let binding = resources.clone().bind(key).map_err(|_| {
-                                    StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                })?;
+                                let binding = resources.bind_rule_key(key);
                                 if relative {
                                     binding
                                         .add_numeric_operand(&member, &value)
