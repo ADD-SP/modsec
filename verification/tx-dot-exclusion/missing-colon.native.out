@@ -1,0 +1,19 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/tx-dot-exclusion/missing-colon.conf bytes=612 load=4 error=""
+callback id=315302 message="TX:Kiwi|lychee" data="TX:Kiwi|lychee"
+callback id=315303 message="later" data=">[TX:Melon|papaya]>[TX:Kiwi|lychee]"
+callback id=315304 message="consumer" data="lychee"
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=3
+id=315302 message="TX:Kiwi|lychee" data="TX:Kiwi|lychee"
+id=315303 message="later" data=">[TX:Melon|papaya]>[TX:Kiwi|lychee]"
+id=315304 message="consumer" data="lychee"
+callback id=315303 message="later" data=""
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=315303 message="later" data=""
+callback id=315302 message="TX:Kiwi|lychee" data="TX:Kiwi|lychee"
+callback id=315303 message="later" data=">[TX:Melon|papaya]>[TX:Kiwi|lychee]"
+callback id=315304 message="consumer" data="lychee"
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=3
+id=315302 message="TX:Kiwi|lychee" data="TX:Kiwi|lychee"
+id=315303 message="later" data=">[TX:Melon|papaya]>[TX:Kiwi|lychee]"
+id=315304 message="consumer" data="lychee"

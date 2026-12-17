@@ -1,0 +1,14 @@
+all-colon: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+all-dot: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+exclude-first-colon: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+exclude-first-dot: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+missing-colon: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+missing-dot: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+mixed-colon: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+mixed-dot: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+query-excluded-colon: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+query-excluded-dot: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+tx-only-colon: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+tx-only-dot: admission agrees; ordered callback/retained message/data agree; 3 transactions continue
+12 configurations / 36 transactions per implementation; no broad compatibility claim
+Six dot/colon pairs have identical native effective selection; original admission uses public #1228 receipt 7821923494

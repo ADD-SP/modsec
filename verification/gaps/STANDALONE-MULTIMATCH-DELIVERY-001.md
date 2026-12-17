@@ -1,6 +1,6 @@
 # STANDALONE-MULTIMATCH-DELIVERY-001
 
-- Category: semantic difference; status: locally corrected, independent integrated confirmation pending.
+- Category: semantic difference; status: closed for recorded ordinary standalone delivery scope; see integrated confirmation below.
 - Task: T-2560; discovery: public #1227 comment 7820582525, case 3, observed on integrated `029c38c1a8ea14c5784d2d21f04437e06ff6f96d`.
 - Reproduced baseline: assigned `1aecb789e298e4276db34a365a5c678b9045542d`; regression/evidence checkpoint `fcca5e45792b8e15d98bdf404bc1b6c751216926`.
 - Scope: ordinary positive standalone single-selector named-query/method/URI multiMatch request round delivery; no evaluation/scheduling change.
@@ -47,3 +47,14 @@ No production, dependency, round scheduling or unsafe/FFI change is added by
 this reconciliation. The existing narrow limits and open integrated gap status
 remain applicable. Command:
 `cargo test -p modsec --test message_logging --locked standalone_delivery_and_multipart_name_replay_remain_independent`.
+
+## Public-evidence disposition (T-2582, 2026-12-17)
+
+**Closed only for the recorded finite scope.** Fix [#1232](https://github.com/ADD-SP/modsec/pull/1232) is merged at PR head `ea59d158c21ff701d284095a5cbad35490f4ef36`.
+Independent integrated [receipt 7821870830](https://github.com/ADD-SP/modsec/pull/1232#issuecomment-7821870830) measures main `5590e8479c82f6a1d4ad59ac2207a97659e7f812`, not this documentation revision or a historical PR-head rerun.
+
+Public #1227 case 3 agrees: native-compatible retained/delivered azalea is present while Rust legacy messages() stays empty; non-multiMatch control stays empty. The 108 paired executions (54 inputs, both modes, four transactions, five phases) also compare ordinary text-form-name composition. This supplies the finite combined-reference evidence previously missing in review 6400523881; it does not claim broader multipart parity. Permanent composition regression is standalone_delivery_and_multipart_name_replay_remain_independent, documented above; earlier source-scope objection was withdrawn, not hidden.
+
+Permanent grouped regression `message_logging::standalone_round_delivery` and its assertions are documented in the original tracked record and public PR. Independent [review 6400523881](https://github.com/ADD-SP/modsec/pull/1232#pullrequestreview-6400523881) records regression assessment/checks; it is distinct from the integrated comparison. Original inputs, reductions, both observations, commands, versions and limits stay in their existing tracked locations above. The public integrated receipt indexes its immutable raw-output/source evidence; T-2582 did not open those artifacts or execute clients/tests. No evidence is relabeled as a new measurement.
+
+Earlier pending-status statements describe author-time history and are superseded only by this scoped disposition. Excluded families and broader compatibility remain unverified, not passed or closed by implication. See the bilingual [layered compatibility note](../../docs/ordinary-delivery-compatibility.md) for cross-record scope and evidence IDs.

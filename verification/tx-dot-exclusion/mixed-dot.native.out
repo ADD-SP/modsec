@@ -1,0 +1,23 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/tx-dot-exclusion/mixed-dot.conf bytes=624 load=4 error=""
+callback id=315302 message="ARGS_GET:pear|peach" data="ARGS_GET:pear|peach"
+callback id=315303 message="later" data=">[TX:Melon|papaya]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]"
+callback id=315304 message="consumer" data="peach"
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=3
+id=315302 message="ARGS_GET:pear|peach" data="ARGS_GET:pear|peach"
+id=315303 message="later" data=">[TX:Melon|papaya]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]"
+id=315304 message="consumer" data="peach"
+callback id=315302 message="ARGS_GET:pear|peach" data="ARGS_GET:pear|peach"
+callback id=315303 message="later" data=">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]"
+callback id=315304 message="consumer" data="peach"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=3
+id=315302 message="ARGS_GET:pear|peach" data="ARGS_GET:pear|peach"
+id=315303 message="later" data=">[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]"
+id=315304 message="consumer" data="peach"
+callback id=315302 message="ARGS_GET:pear|peach" data="ARGS_GET:pear|peach"
+callback id=315303 message="later" data=">[TX:Melon|papaya]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]"
+callback id=315304 message="consumer" data="peach"
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=3
+id=315302 message="ARGS_GET:pear|peach" data="ARGS_GET:pear|peach"
+id=315303 message="later" data=">[TX:Melon|papaya]>[ARGS_GET:pear|plum]>[ARGS_GET:pear|peach]"
+id=315304 message="consumer" data="peach"
