@@ -1598,14 +1598,22 @@ enum RuleCondition {
         regex: Option<Result<regex::Regex, String>>,
         /// Literal names removed before operator evaluation and action replay.
         exclusions: Vec<String>,
-        /// Ordered projections: None is the TX pattern; Some is a literal query selector.
+        /// Ordered literal, pattern, or query projections; duplicates are retained.
         /// Empty retains the standalone whole-TX path.
-        targets: Vec<Option<String>>,
+        targets: Vec<TxProjection>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,
     },
 }
+/// Ordered TX or query projection, preserving literal query spelling.
+#[derive(Debug, Clone)]
+enum TxProjection {
+    Pattern(Result<regex::Regex, String>),
+    Literal(String),
+    Query(String),
+}
+
 #[derive(Debug, Clone)]
 enum MethodOperator {
     /// A prepared operator and its shared compiled parameter-independent state.
@@ -7798,6 +7806,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             evaluation_request
         };
         let evaluation_request = evaluation_request
+            .with_full_request_publication(false)
             .without_response_status()
             .without_response_status_protocol_and_body();
         let first_new_message = self.messages.len();
@@ -8838,6 +8847,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        let request = request.with_full_request_publication(phase == 2 || self.body_processed);
         // Multipart parse facts belong to the transaction, not just the temporary
         // phase-2 request view. Reapply them to every phase-specific request so
         // rules and macro expansion observe the same retained status.

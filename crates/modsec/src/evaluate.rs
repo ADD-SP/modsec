@@ -1753,6 +1753,9 @@ pub(super) fn request_headers(
                                             previous_method_round = Some(candidate);
                                         }
                                         let mut substring_offset = None;
+                                        // Keep the physical hit snapshot separate from the retained
+                                        // rule capture (literal headers can retain the first hit).
+                                        let mut header_candidate_captures = None;
                                         let matched = match operator {
                                         MethodOperator::String(crate::operators::StringOperator::Contains)
                                             if argument_substring_eligible && !multi_match
@@ -1802,6 +1805,9 @@ pub(super) fn request_headers(
                                                 candidate,
                                             )?;
                                             let matched = found.is_some();
+                                            if member_capture && header_projection.is_some() {
+                                                header_candidate_captures = found.clone();
+                                            }
                                             if member_capture
                                                 && matched
                                                 && (ordinary_query_effects
@@ -2171,10 +2177,16 @@ pub(super) fn request_headers(
                                             if retain_round {
                                                 leaf_matched_contexts
                                                     .push((candidate.to_vec(), matched_name));
-                                                leaf_query_captures.push((
-                                                    captures.clone(),
-                                                    capture_subject.clone(),
-                                                ));
+                                                leaf_query_captures.push(
+                                                    if header_projection.is_some() {
+                                                        (
+                                                            header_candidate_captures,
+                                                            Some(candidate.to_vec()),
+                                                        )
+                                                    } else {
+                                                        (captures.clone(), capture_subject.clone())
+                                                    },
+                                                );
                                             }
                                         }
                                         previous_candidate = Some(candidate);
@@ -2557,7 +2569,7 @@ pub(super) fn request_headers(
                             candidates = tx_candidates;
                         } else {
                             for target in targets {
-                                if let Some(selector) = target {
+                                if let crate::TxProjection::Query(selector) = target {
                                     if let Some(values) = crate::RequestVariables::try_resolve(
                                         request,
                                         selector.as_bytes(),
@@ -2576,7 +2588,37 @@ pub(super) fn request_headers(
                                         }));
                                     }
                                 } else {
-                                    candidates.extend(tx_candidates.iter().cloned());
+                                    for (name, value, is_tx) in &tx_candidates {
+                                        match target {
+                                            crate::TxProjection::Pattern(pattern) => {
+                                                if pattern
+                                                    .as_ref()
+                                                    .map_err(|error| {
+                                                        TransactionError::InvalidTxSelector(
+                                                            error.clone(),
+                                                        )
+                                                    })?
+                                                    .is_match(name)?
+                                                {
+                                                    candidates.push((
+                                                        name.clone(),
+                                                        value.clone(),
+                                                        *is_tx,
+                                                    ));
+                                                }
+                                            }
+                                            crate::TxProjection::Literal(key) => {
+                                                if name.eq_ignore_ascii_case(key.as_bytes()) {
+                                                    candidates.push((
+                                                        key.as_bytes().to_vec(),
+                                                        value.clone(),
+                                                        *is_tx,
+                                                    ));
+                                                }
+                                            }
+                                            crate::TxProjection::Query(_) => {}
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -2594,7 +2636,7 @@ pub(super) fn request_headers(
                                 name.clone()
                             };
                             let selected = match regex {
-                                _ if !*is_tx => true,
+                                _ if !*is_tx || !targets.is_empty() => true,
                                 None => true,
                                 Some(selector) => selector
                                     .as_ref()
@@ -3337,6 +3379,7 @@ pub(super) fn request_headers(
                                         rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
+                                        rule_severity: rule.severity.as_ref(),
                                         duration_start: Some(process_cpu_start),
                                     },
                                 )?;
@@ -3613,6 +3656,7 @@ pub(super) fn request_headers(
                                     .flatten(),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
+                                    rule_severity: rule.severity.as_ref(),
                                     duration_start: Some(process_cpu_start),
                                 },
                             )?;
@@ -3645,6 +3689,7 @@ pub(super) fn request_headers(
                                         .flatten(),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
+                                        rule_severity: rule.severity.as_ref(),
                                         duration_start: Some(process_cpu_start),
                                     },
                                 )?;
@@ -4108,7 +4153,8 @@ pub(super) fn request_headers(
                     }
                 }
                 // Native v3.0.17 applies each adjacent ordinary TX assignment for each
-                // successful query candidate before proceeding to the next assignment.
+                // successful candidate before proceeding to the next candidate.
+                // Header hits use the same bounded scheduling with their own projection.
                 // Other actions retain their original dispatch slot.
                 let replay_count = matches!(
                     &rule.condition,
@@ -4153,9 +4199,26 @@ pub(super) fn request_headers(
                                 "ARGS_NAMES" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES")
                         })
                 );
+                // Combined/form name patterns use the same first-seen name groups
+                // as bare name collections for ordinary TX effects. Selection,
+                // singular message context, and captures remain independent.
+                let pattern_named_argument_effects = !rule.multi_match
+                    && matches!(
+                        &rule.condition,
+                        RuleCondition::RequestVariables { selectors, .. }
+                            if selectors.len() == 1 && selectors.iter().any(|selector| {
+                                selector.split_once(':').is_some_and(|(family, key)| {
+                                    (family.eq_ignore_ascii_case("ARGS_NAMES")
+                                        || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
+                                        && key.starts_with('/') && key.ends_with('/')
+                                })
+                            })
+                    );
                 let replay_query = !is_chain
                     && matched_values.len() > 1
                     && (replay_count
+                        || pattern_named_argument_effects
+                        || header_projection.is_some()
                         || (has_target_updates
                             && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
                             if selectors.iter().any(|selector| selector
@@ -4209,9 +4272,18 @@ pub(super) fn request_headers(
                     if end > action_index {
                         let mut candidate_contexts: Vec<_> =
                             matched_values.iter().enumerate().collect();
-                        if reverse_named_argument_effects {
+                        if let Some(header) = header_projection {
+                            if header.pattern {
+                                candidate_contexts = native_order_indices(matched_values)
+                                    .into_iter()
+                                    .map(|index| (index, &matched_values[index]))
+                                    .collect();
+                            } else if header.keyed {
+                                candidate_contexts.reverse();
+                            }
+                        } else if reverse_named_argument_effects {
                             candidate_contexts.reverse();
-                        } else if bare_named_argument_effects {
+                        } else if bare_named_argument_effects || pattern_named_argument_effects {
                             candidate_contexts = bare_name_context_indices(matched_values)
                                 .into_iter()
                                 .map(|index| (index, &matched_values[index]))
@@ -4232,7 +4304,13 @@ pub(super) fn request_headers(
                     // Match snapshots and contexts are reversed together, so duplicate
                     // values keep their own physical occurrence and capture subject.
                     // Publish immediately before RHS expansion, not before scheduling.
-                    if ordinary_query_capture_replay
+                    if (ordinary_query_capture_replay
+                        || header_projection.is_some()
+                        || (pattern_named_argument_effects
+                            && rule
+                                .actions
+                                .iter()
+                                .any(|action| matches!(action, RuleAction::Capture))))
                         && let Some(index) = candidate_index
                         && let Some((Some(ranges), Some(subject))) = query_round_captures.get(index)
                     {
@@ -4715,6 +4793,7 @@ pub(super) fn request_headers(
                                                 .as_deref()
                                                 .map(str::as_bytes),
                                             rule_id: Some(rule.id),
+                                            rule_severity: rule.severity.as_ref(),
                                             duration_start: Some(process_cpu_start),
                                         },
                                     )?;
@@ -4941,6 +5020,7 @@ pub(super) fn request_headers(
                                                     .as_deref()
                                                     .map(str::as_bytes),
                                                 rule_id: Some(rule.id),
+                                                rule_severity: rule.severity.as_ref(),
                                                 duration_start: Some(process_cpu_start),
                                             },
                                         )?;
@@ -4979,6 +5059,7 @@ pub(super) fn request_headers(
                                                         .as_deref()
                                                         .map(str::as_bytes),
                                                     rule_id: Some(rule.id),
+                                                    rule_severity: rule.severity.as_ref(),
                                                     duration_start: Some(process_cpu_start),
                                                 },
                                             )?;

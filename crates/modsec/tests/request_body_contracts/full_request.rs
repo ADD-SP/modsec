@@ -117,3 +117,106 @@ fn bodyless_phase_two_publishes_headers_and_keeps_transactions_isolated() {
         );
     }
 }
+
+fn publication_rules() -> modsec::RuleSet {
+    let mut source = String::from("SecRuleEngine On\nSecRequestBodyAccess On\n");
+    for phase in [1, 2, 5] {
+        for (index, name) in ["FULL_REQUEST", "FULL_REQUEST_LENGTH"].iter().enumerate() {
+            source.push_str(&format!(
+                "SecRule {name} \"@unconditionalMatch\" \"id:{},phase:{phase},pass,log,msg:'{name}',logdata:'direct=%{{MATCHED_VAR}};macro=%{{{name}}}',setvar:TX.saved{index}=%{{{name}}}\"\n",
+                259100 + phase * 10 + index
+            ));
+        }
+    }
+    Engine.load(&source).unwrap()
+}
+
+#[test]
+fn preattached_ordinary_body_does_not_publish_aggregate_before_phase_two() {
+    let rules = publication_rules();
+    for body in [b"rose".as_slice(), b"", b"iris"] {
+        let length = body.len().to_string();
+        let headers = [
+            Header {
+                name: b"Content-Type",
+                value: b"text/plain",
+            },
+            Header {
+                name: b"Content-Length",
+                value: length.as_bytes(),
+            },
+            Header {
+                name: b"X-Garden",
+                value: b"rose",
+            },
+        ];
+        let mut tx = rules.transaction(
+            Request::with_uri(b"POST", b"/garden?flower=rose&color=red")
+                .with_protocol(b"1.0")
+                .with_headers(&headers)
+                .with_request_body(body),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 2);
+        for message in tx.messages() {
+            assert_eq!(message.logdata.as_deref(), Some("direct=;macro="));
+        }
+        assert_eq!(tx.tx_get("saved0").unwrap(), Some(b"".as_slice()));
+        assert_eq!(tx.tx_get("saved1").unwrap(), Some(b"".as_slice()));
+        let early = tx.messages().to_vec();
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let aggregate = format!(
+            "Content-Type: text/plain\nContent-Length: {length}\nX-Garden: rose\n\n\n{}",
+            std::str::from_utf8(body).unwrap()
+        );
+        let expanded = format!("direct={aggregate};macro={aggregate}");
+        let size = aggregate.len().to_string();
+        assert_eq!(tx.messages()[2].logdata.as_deref(), Some(expanded.as_str()));
+        assert_eq!(
+            tx.messages()[3].logdata.as_deref(),
+            Some(format!("direct={size};macro={size}").as_str())
+        );
+        assert_eq!(tx.tx_get("saved0").unwrap(), Some(aggregate.as_bytes()));
+        assert_eq!(tx.tx_get("saved1").unwrap(), Some(size.as_bytes()));
+        assert_eq!(&tx.messages()[..2], early.as_slice());
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages()[4].logdata, tx.messages()[2].logdata);
+        assert_eq!(tx.messages()[5].logdata, tx.messages()[3].logdata);
+        assert_eq!(&tx.messages()[..2], early.as_slice());
+        assert_eq!(tx.request_body(), Some(body));
+    }
+}
+
+#[test]
+fn bodyless_aggregate_is_retained_in_logging_and_late_body_attachment_is_rejected() {
+    let rules = publication_rules();
+    for headers in [
+        vec![Header {
+            name: b"Content-Length",
+            value: b"0",
+        }],
+        vec![],
+    ] {
+        let mut tx = rules.transaction(
+            Request::with_uri(b"GET", b"/garden?flower=iris&color=blue")
+                .with_protocol(b"1.1")
+                .with_headers(&headers),
+        );
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages()[0].logdata.as_deref(), Some("direct=;macro="));
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let aggregate = if headers.is_empty() {
+            "\n\n"
+        } else {
+            "Content-Length: 0\n\n\n"
+        };
+        assert_eq!(tx.tx_get("saved0").unwrap(), Some(aggregate.as_bytes()));
+        assert!(tx.set_request_body(b"rose").is_err());
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().len(), 6);
+        assert_eq!(tx.messages()[4].logdata, tx.messages()[2].logdata);
+        assert_eq!(tx.messages()[5].logdata, tx.messages()[3].logdata);
+        assert_eq!(tx.tx_get("saved0").unwrap(), Some(aggregate.as_bytes()));
+        assert_eq!(tx.request_body(), None);
+    }
+}

@@ -6,6 +6,15 @@ use std::collections::BTreeMap;
 
 type MatchedContext<'a> = Option<(&'a [u8], &'a [u8])>;
 
+// Native normalizes the dictionary family, but not the member bytes.
+fn rule_metadata_member(selector: &[u8]) -> Option<&[u8]> {
+    let family = selector.get(..5)?;
+    (family[..4].eq_ignore_ascii_case(b"RULE")
+        && matches!(family[4], b':' | b'.')
+        && selector.len() > 5)
+        .then_some(&selector[5..])
+}
+
 fn is_rule_logdata_selector(selector: &[u8]) -> bool {
     let Some(family) = selector.get(..5) else {
         return false;
@@ -260,6 +269,7 @@ pub(crate) struct AssignmentMacroContext<'a> {
     pub(crate) ordinary_rule: bool,
     pub(crate) rule_revision: Option<&'a [u8]>,
     pub(crate) rule_id: Option<crate::RuleId>,
+    pub(crate) rule_severity: Option<&'a crate::Severity>,
     pub(crate) rule_message: Option<&'a [u8]>,
     pub(crate) rule_logdata: Option<&'a [u8]>,
     pub(crate) duration_start: Option<Result<f64, nix::errno::Errno>>,
@@ -944,6 +954,27 @@ impl TransactionState {
             };
             let reference = std::str::from_utf8(&after[..end])
                 .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+            // Retained messages have no current-rule dictionary context.
+            // These ordinary metadata references therefore interpolate empty,
+            // even though the declaration and setvar readback remain populated.
+            if missing_empty == (true, true)
+                && rule_metadata_member(reference.as_bytes()).is_some_and(|member| {
+                    [
+                        b"id".as_slice(),
+                        b"rev",
+                        b"severity",
+                        b"accuracy",
+                        b"maturity",
+                        b"ver",
+                        b"version",
+                    ]
+                    .iter()
+                    .any(|name| member.eq_ignore_ascii_case(name))
+                })
+            {
+                remaining = &after[end + 1..];
+                continue;
+            }
             if reference.eq_ignore_ascii_case("MATCHED_VAR")
                 || reference.eq_ignore_ascii_case("MATCHED_VARS")
             {
@@ -1589,6 +1620,7 @@ impl TransactionState {
                 rule_logdata: None,
                 rule_revision: None,
                 rule_id: None,
+                rule_severity: None,
                 duration_start: None,
             },
         )
@@ -1666,6 +1698,7 @@ impl TransactionState {
                         rule_logdata: macro_context.rule_logdata,
                         rule_revision,
                         rule_id,
+                        rule_severity: macro_context.rule_severity,
                         duration_start: None,
                     },
                     true,
@@ -1694,6 +1727,7 @@ impl TransactionState {
                 rule_logdata: macro_context.rule_logdata,
                 rule_revision,
                 rule_id,
+                rule_severity: macro_context.rule_severity,
                 duration_start,
             },
             // An unset TX macro in a setvar value is an empty interpolation
@@ -1764,13 +1798,35 @@ impl TransactionState {
                 ));
             };
             let selector = &after[..end];
-            if selector == b"RULE:id" {
+            let ordinary_member = macro_context
+                .ordinary_rule
+                .then(|| rule_metadata_member(selector))
+                .flatten();
+            if ordinary_member == Some(b"severity") {
+                if let Some(severity) = macro_context.rule_severity {
+                    let value = match severity {
+                        crate::Severity::Emergency => 0,
+                        crate::Severity::Alert => 1,
+                        crate::Severity::Critical => 2,
+                        crate::Severity::Error => 3,
+                        crate::Severity::Warning => 4,
+                        crate::Severity::Notice => 5,
+                        crate::Severity::Info => 6,
+                        crate::Severity::Debug => 7,
+                        crate::Severity::Numeric(value) => *value,
+                    };
+                    output.extend_from_slice(value.to_string().as_bytes());
+                }
+            } else if ordinary_member == Some(b"id") || selector == b"RULE:id" {
                 if let Some(id) = macro_context.rule_id {
                     output.extend_from_slice(id.to_string().as_bytes());
                 }
             } else if selector.eq_ignore_ascii_case(b"RULE:id") {
                 // Current-rule metadata selectors are case-sensitive.
-            } else if selector == b"RULE:rev" || selector == b"RULE.rev" || selector == b"rule.rev"
+            } else if ordinary_member == Some(b"rev")
+                || selector == b"RULE:rev"
+                || selector == b"RULE.rev"
+                || selector == b"rule.rev"
             {
                 output.extend_from_slice(macro_context.rule_revision.unwrap_or_default());
             } else if selector.eq_ignore_ascii_case(b"RULE:rev")
@@ -2025,6 +2081,7 @@ mod tests {
                     rule_logdata: None,
                     rule_revision: None,
                     rule_id: None,
+                    rule_severity: None,
                     duration_start: Some(Err(nix::errno::Errno::EINVAL)),
                 },
             )
@@ -2088,6 +2145,7 @@ mod tests {
                     rule_logdata: None,
                     rule_revision: None,
                     rule_id: None,
+                    rule_severity: None,
                     duration_start: None,
                 },
             )
@@ -2112,6 +2170,7 @@ mod tests {
                     rule_logdata: None,
                     rule_revision: None,
                     rule_id: None,
+                    rule_severity: None,
                     duration_start: Some(Err(nix::errno::Errno::EINVAL)),
                 },
             )

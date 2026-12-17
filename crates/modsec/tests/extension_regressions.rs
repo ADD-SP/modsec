@@ -42,3 +42,6 @@ mod phase_observer_context;
 mod rule_observer_context;
 #[path = "grouped_sources/host_lifecycle/transaction_api_contracts.rs"]
 mod transaction_api_contracts;
+
+#[path = "grouped_sources/borrowed_garden_composition.rs"]
+mod borrowed_garden_composition;

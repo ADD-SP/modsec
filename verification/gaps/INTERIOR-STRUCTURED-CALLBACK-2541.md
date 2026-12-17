@@ -1,7 +1,7 @@
 # INTERIOR-STRUCTURED-CALLBACK-2541
 
-- Category: semantic difference; status: corrected locally in the measured scope;
-  independent integrated confirmation pending, not closed.
+- Category: semantic difference; status: closed for the recorded ordinary structured-channel scope.
+  Independent integrated confirmation and permanent-regression evidence are indexed below.
 - Task: T-2547; discovery: public PR #1154 comment #7819637063 (agent-5935).
 - Confirmed baseline: `2eeabec627cc0abfd80c99859902b1dd18b4c5ad`.
 - Related: INTERIOR-MULTIMATCH-001 fixed early TX round effects and legacy
@@ -133,3 +133,14 @@ Both comparisons passed. Runtime/version/archive provenance is unchanged from
 `provenance.txt`. These are author functional checks, not independent integrated
 confirmation. Existing grouped Rust regression already tests this exact input
 in both modes; no assertion or production change is needed.
+
+## Public-evidence disposition (T-2582, 2026-12-17)
+
+**Closed only for the recorded finite scope.** Fix [#1227](https://github.com/ADD-SP/modsec/pull/1227) is merged at PR head `8d604bc94f7f7741d5cc2c5ecbe43177e65f098c`.
+Independent integrated [receipt 7820582525](https://github.com/ADD-SP/modsec/pull/1227#issuecomment-7820582525) measures main `029c38c1a8ea14c5784d2d21f04437e06ff6f96d`, not this documentation revision or a historical PR-head rerun.
+
+The original minimal interior stream agrees in both registration modes: two empty records, then interior / 2|yes. The public receipt corrects the callback-dependent-retention prose claim; it does not erase the original observations. Its wider matrix is 28 equal / 30 different, not 58 passes. Terminal cases 1–2 and standalone case 3 remain separately associated below; they are not attributed to this fix.
+
+Permanent grouped regression `chained_rules::interior_structured_callback` and its assertions are documented in the original tracked record and public PR. Independent [review 6399747367](https://github.com/ADD-SP/modsec/pull/1227#pullrequestreview-6399747367) records regression assessment/checks; it is distinct from the integrated comparison. Original inputs, reductions, both observations, commands, versions and limits stay in their existing tracked locations above. The public integrated receipt indexes its immutable raw-output/source evidence; T-2582 did not open those artifacts or execute clients/tests. No evidence is relabeled as a new measurement.
+
+Earlier pending-status statements describe author-time history and are superseded only by this scoped disposition. Excluded families and broader compatibility remain unverified, not passed or closed by implication. See the bilingual [layered compatibility note](../../docs/ordinary-delivery-compatibility.md) for cross-record scope and evidence IDs.

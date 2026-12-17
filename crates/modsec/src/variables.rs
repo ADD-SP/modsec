@@ -702,7 +702,7 @@ impl RequestVariables {
                 // v3.0.17 publishes empty scalar instances before body
                 // publication; notably the numeric operators consume that
                 // empty value rather than a synthesized zero.
-                let Some(body) = request.request_body() else {
+                let Some(body) = request.full_request_body() else {
                     return Some(vec![Value {
                         key: None,
                         bytes: Cow::Borrowed(b""),

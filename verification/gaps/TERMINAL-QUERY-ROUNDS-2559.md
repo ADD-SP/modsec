@@ -1,7 +1,7 @@
 # TERMINAL-QUERY-ROUNDS-2559
 
-- Category: semantic difference; status: locally corrected in finite scope,
-  independent integrated confirmation pending; **not closed**.
+- Category: semantic difference; status: closed for recorded ordinary terminal TX/capture rounds.
+  Independent integrated confirmation and permanent-regression evidence are indexed below.
 - Task: T-2559. Discovery: public #1227 comment #7820582525 cases 1 and 2,
   originally measured by agent-6069 at 029c38c1a8ea14c5784d2d21f04437e06ff6f96d.
 - Fresh confirmed integrated baseline: 1aecb789e298e4276db34a365a5c678b9045542d.
@@ -86,3 +86,14 @@ FFI wrappers, unsafe impls, contracts, dependencies and generic bounds are uncha
 The terminal eligibility guard excludes other member-effect paths; no new route
 into the project's FFI wrappers is added. Independent source inventory is requested
 in addition to ordinary review; this is not a Safety report or safety proof.
+
+## Public-evidence disposition (T-2582, 2026-12-17)
+
+**Closed only for the recorded finite scope.** Fix [#1231](https://github.com/ADD-SP/modsec/pull/1231) is merged at PR head `8a118dd9a7536076acf2da488d288943ad435c3c`.
+Independent integrated [receipt 7821046088](https://github.com/ADD-SP/modsec/pull/1231#issuecomment-7821046088) measures main `cd9d479feb2ea2ac08109d537347b224831c03c9`, not this documentation revision or a historical PR-head rerun.
+
+Public #1227 cases 1–2 agree: identity yields empty, azalea/1, continued/1; transformed rounds yield empty, empty, azalea/2, continued/2. All 78 paired runs (39 configurations, both modes, four transactions each) agree, including later TX readback and isolation. This closes the terminal extension only, not all INTERIOR-MULTIMATCH-001 scope or standalone case 3.
+
+Permanent grouped regression `chained_rules::terminal_query_rounds` and its assertions are documented in the original tracked record and public PR. Independent [review 6400149011](https://github.com/ADD-SP/modsec/pull/1231#pullrequestreview-6400149011) records regression assessment/checks; it is distinct from the integrated comparison. Original inputs, reductions, both observations, commands, versions and limits stay in their existing tracked locations above. The public integrated receipt indexes its immutable raw-output/source evidence; T-2582 did not open those artifacts or execute clients/tests. No evidence is relabeled as a new measurement.
+
+Earlier pending-status statements describe author-time history and are superseded only by this scoped disposition. Excluded families and broader compatibility remain unverified, not passed or closed by implication. See the bilingual [layered compatibility note](../../docs/ordinary-delivery-compatibility.md) for cross-record scope and evidence IDs.

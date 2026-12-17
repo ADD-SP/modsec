@@ -100,6 +100,7 @@ pub struct Request<'a> {
     multipart_file_sizes: Option<&'a [(Vec<u8>, usize)]>,
     multipart_file_metadata: Option<&'a [UploadMetadata<'a>]>,
     request_body: Option<&'a [u8]>,
+    full_request_published: Option<bool>,
     response_headers: Option<&'a [Header<'a>]>,
     response_content_type: Option<&'a [u8]>,
     response_body: Option<&'a [u8]>,
@@ -137,6 +138,7 @@ impl<'a> Request<'a> {
             multipart_file_sizes: None,
             multipart_file_metadata: None,
             request_body: None,
+            full_request_published: None,
             response_headers: None,
             response_content_type: None,
             response_body: None,
@@ -510,6 +512,19 @@ impl<'a> Request<'a> {
     /// Request body bytes, or `None` when not supplied.
     pub fn request_body(&self) -> Option<&'a [u8]> {
         self.request_body
+    }
+
+    // Transaction phase views override aggregate publication independently of
+    // host body attachment. Standalone RequestVariables retains its host view.
+    pub(crate) fn with_full_request_publication(mut self, published: bool) -> Self {
+        self.full_request_published = Some(published);
+        self
+    }
+
+    pub(crate) fn full_request_body(&self) -> Option<&'a [u8]> {
+        self.full_request_published
+            .unwrap_or(self.request_body.is_some())
+            .then(|| self.request_body.unwrap_or_default())
     }
 
     /// Response headers, or `None` when not supplied; order and duplicates are intact.

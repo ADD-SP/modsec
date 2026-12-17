@@ -1,0 +1,22 @@
+
+running 1 test
+file=literal-pattern
+load=rejected line 3: invalid TX variable
+file=pattern-literal
+load=rejected line 3: invalid TX regex target
+file=duplicate
+load=rejected line 3: invalid TX variable
+file=patterns
+load=rejected line 3: invalid TX regex target
+file=literals
+load=rejected line 3: invalid TX variable
+file=reverse
+load=rejected line 3: invalid TX variable
+file=missing
+load=rejected line 3: invalid TX variable
+file=mixed-case
+load=rejected line 3: invalid TX variable
+test tx_positive_union::ordinary_positive_union_order_effects_and_readback ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 126 filtered out; finished in 0.01s
+
