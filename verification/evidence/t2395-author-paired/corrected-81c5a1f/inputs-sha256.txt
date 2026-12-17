@@ -1,0 +1,15 @@
+58dab65bd58f95acab1c0a564f09632a2f087121f528e1452bb7ee66b78ec8f0  /tmp/t2395-author-pair.Jq0wJH/inputs/absent.conf
+b3290b5ba7b29b3fd7379f9108cdc0abdd65adacabe5a4f45211af630c1b2b6a  /tmp/t2395-author-pair.Jq0wJH/inputs/both.conf
+12f91f46a0b123fcfb94c8bd71e2813911d28f713466a2e0213c4a6e5dfc2fec  /tmp/t2395-author-pair.Jq0wJH/inputs/canonical.conf
+c2337a88f3d362a38ca716f233a69ed6b870d50b6a8fe040b3237d4a03b6f7b7  /tmp/t2395-author-pair.Jq0wJH/inputs/cases.tsv
+e164160bc05330e54371789bcbc26608a815b26cbe0d445c0e9bf626d3062c0a  /tmp/t2395-author-pair.Jq0wJH/inputs/empty.conf
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /tmp/t2395-author-pair.Jq0wJH/inputs/empty.txt
+aba808c140c7b5e947a289a7d534d20cfe2e7fe57fec31bc8245f144771943c0  /tmp/t2395-author-pair.Jq0wJH/inputs/neither.conf
+dbd58a03b467e3d669866649d0dec9a3477514b9ef7239298db628846c32c946  /tmp/t2395-author-pair.Jq0wJH/inputs/off.conf
+db8fd9b6294fef8faeb6ffba1a489675d7263b9c12100d727012e981f2b2a200  /tmp/t2395-author-pair.Jq0wJH/inputs/partial.conf
+7d7f83f69b5911ced13cb8dff4874cf39b0a9ec828a90da777aaf6f6a57c2559  /tmp/t2395-author-pair.Jq0wJH/inputs/reqoff.conf
+8c5b8b938832a5e3353be96041a4f7636894b2b632315682f0ec30382ea3a126  /tmp/t2395-author-pair.Jq0wJH/inputs/request.conf
+18da8250b2964233444601dce56584e3aa24464a47847f9aa4eec2e1686442d6  /tmp/t2395-author-pair.Jq0wJH/inputs/request.txt
+4727565b860baf15f3365960a28a8d22a7051399a13e52c537a53e8911d98e90  /tmp/t2395-author-pair.Jq0wJH/inputs/response.conf
+f382ff1a18219fca707a58fdd0c16cd47f3d64a13d09ec609e56b359cdfca01d  /tmp/t2395-author-pair.Jq0wJH/inputs/response.txt
+5982c33baac0fba242cbc572aa938ed723541fea05a8daeaa4b2eb8590126229  /tmp/t2395-author-pair.Jq0wJH/inputs/rspoff.conf

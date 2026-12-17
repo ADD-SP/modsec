@@ -1,0 +1,403 @@
+[
+  {
+    "transaction": "both-0",
+    "native_parts": [
+      "A",
+      "C",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "both-0 serial Err(UnsupportedSection(C))",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false,
+    "serial_comparison": "unsupported receipt; no inferred Rust bytes"
+  },
+  {
+    "transaction": "both-1",
+    "native_parts": [
+      "A",
+      "Z"
+    ],
+    "rust_receipt": "both-1 serial Err(UnsupportedSection(C))",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false,
+    "serial_comparison": "unsupported receipt; no inferred Rust bytes"
+  },
+  {
+    "transaction": "empty-0",
+    "native_parts": [
+      "A",
+      "Z"
+    ],
+    "rust_receipt": "empty-0 serial Err(UnsupportedSection(C))",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false,
+    "serial_comparison": "unsupported receipt; no inferred Rust bytes"
+  },
+  {
+    "transaction": "absent-0",
+    "native_parts": [
+      "A",
+      "Z"
+    ],
+    "rust_receipt": "absent-0 serial Err(UnsupportedSection(C))",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false,
+    "serial_comparison": "unsupported receipt; no inferred Rust bytes"
+  },
+  {
+    "transaction": "request-0",
+    "native_parts": [
+      "A",
+      "C",
+      "Z"
+    ],
+    "rust_receipt": "request-0 serial Err(UnsupportedSection(C))",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false,
+    "serial_comparison": "unsupported receipt; no inferred Rust bytes"
+  },
+  {
+    "transaction": "response-0",
+    "native_parts": [
+      "A",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "response-0 serial Err(UnsupportedSection(E))",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false,
+    "serial_comparison": "unsupported receipt; no inferred Rust bytes"
+  },
+  {
+    "transaction": "neither-0",
+    "native_parts": [
+      "A",
+      "Z"
+    ],
+    "rust_receipt": "neither-0 serial bytes 105",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": true
+  },
+  {
+    "transaction": "off-0",
+    "native_parts": [
+      "A",
+      "C",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "off-0 serial Err(UnsupportedSection(C))",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false,
+    "serial_comparison": "unsupported receipt; no inferred Rust bytes"
+  },
+  {
+    "transaction": "reqoff-0",
+    "native_parts": [
+      "A",
+      "C",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "reqoff-0 serial Err(UnsupportedSection(C))",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false,
+    "serial_comparison": "unsupported receipt; no inferred Rust bytes"
+  },
+  {
+    "transaction": "rspoff-0",
+    "native_parts": [
+      "A",
+      "C",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "rspoff-0 serial Err(UnsupportedSection(C))",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false,
+    "serial_comparison": "unsupported receipt; no inferred Rust bytes"
+  },
+  {
+    "transaction": "partial-0",
+    "native_parts": [
+      "A",
+      "C",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "partial-0 serial Err(UnsupportedSection(C))",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false,
+    "serial_comparison": "unsupported receipt; no inferred Rust bytes"
+  },
+  {
+    "transaction": "canonical-0",
+    "native_parts": [
+      "A",
+      "C",
+      "E",
+      "Z"
+    ],
+    "rust_receipt": "canonical-0 serial Err(UnsupportedSection(C))",
+    "messages_native": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "messages_rust": [
+      [
+        "239501",
+        "fruit-start"
+      ],
+      [
+        "239502",
+        "apple-seen"
+      ],
+      [
+        "239504",
+        "mango-seen"
+      ]
+    ],
+    "message_observation_equal": true,
+    "serial_observation_equal": false,
+    "serial_comparison": "unsupported receipt; no inferred Rust bytes"
+  }
+]
