@@ -1,0 +1,32 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 4 bytes=668 error=
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2122-evidence/fixtures/pattern_candidates.conf"] [line "3"] [id "211541"] [rev ""] [msg "named-chain"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17974806552.105483"] [ref "o0,5o0,5v27,5o0,4o0,4v43,4"]
+OBS 0 headers 211541 named-chain 
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-MANGO-PLUM' ) [file "/tmp/t2122-evidence/fixtures/pattern_candidates.conf"] [line "5"] [id "211542"] [rev ""] [msg "named-immediate"] [data "2|1|seed-MANGO-PLUM|PLUM|PLUM"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17974806552.105483"] [ref "o0,15"]
+OBS 0 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-MANGO-PLUM' ) [file "/tmp/t2122-evidence/fixtures/pattern_candidates.conf"] [line "6"] [id "211543"] [rev ""] [msg "named-later"] [data "2|1|seed-MANGO-PLUM|PLUM|PLUM"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17974806552.105483"] [ref "o0,15"]
+OBS 0 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2122-evidence/fixtures/pattern_candidates.conf"] [line "3"] [id "211541"] [rev ""] [msg "named-chain"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179748065545.081104"] [ref "o0,5o0,5v23,5o0,4o0,4v39,4"]
+OBS 1 headers 211541 named-chain 
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-MANGO-PLUM' ) [file "/tmp/t2122-evidence/fixtures/pattern_candidates.conf"] [line "5"] [id "211542"] [rev ""] [msg "named-immediate"] [data "2|1|seed-MANGO-PLUM|PLUM|PLUM"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179748065545.081104"] [ref "o0,15"]
+OBS 1 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-MANGO-PLUM' ) [file "/tmp/t2122-evidence/fixtures/pattern_candidates.conf"] [line "6"] [id "211543"] [rev ""] [msg "named-later"] [data "2|1|seed-MANGO-PLUM|PLUM|PLUM"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179748065545.081104"] [ref "o0,15"]
+OBS 1 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2122-evidence/fixtures/pattern_candidates.conf"] [line "3"] [id "211541"] [rev ""] [msg "named-chain"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179748065523.703955"] [ref "o0,5o0,5v27,5o0,4o0,4v43,4"]
+OBS 2 headers 211541 named-chain 
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-MANGO-PLUM' ) [file "/tmp/t2122-evidence/fixtures/pattern_candidates.conf"] [line "5"] [id "211542"] [rev ""] [msg "named-immediate"] [data "2|1|seed-MANGO-PLUM|PLUM|PLUM"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179748065523.703955"] [ref "o0,15"]
+OBS 2 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-MANGO-PLUM' ) [file "/tmp/t2122-evidence/fixtures/pattern_candidates.conf"] [line "6"] [id "211543"] [rev ""] [msg "named-later"] [data "2|1|seed-MANGO-PLUM|PLUM|PLUM"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179748065523.703955"] [ref "o0,15"]
+OBS 2 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM
