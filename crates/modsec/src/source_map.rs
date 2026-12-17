@@ -315,7 +315,14 @@ impl<'a> SourceMap<'a> {
             if !open_tag {
                 continue;
             }
-            let tail = self.source[start..].trim_end_matches(['\r', '\n']);
+            // Validate the actual document tail before removing physical
+            // terminators. In particular a word-at-EOF production must not
+            // become eligible by discarding a real final newline.
+            let raw_tail = &self.source[start..];
+            if crate::statement::parse(raw_tail).is_err() {
+                continue;
+            }
+            let tail = raw_tail.trim_end_matches(['\r', '\n']);
             let suffix_is_significant = crate::statement::parse(tail).is_ok_and(|parsed| {
                 !tail[parsed.actions_padding]
                     .bytes()
@@ -462,6 +469,50 @@ impl LogicalLine {
 #[cfg(test)]
 mod tests {
     use super::SourceMap;
+
+    #[test]
+    fn terminal_open_tag_word_record_preserves_physical_spans() {
+        for ending in ["\n", "\r\n"] {
+            let declaration = "SecRule REQUEST_METHOD \"@streq HEAD\" \"id:61722,phase:1,pass,log,tag:'nectarine\"";
+            let prefix = format!("SecRuleEngine On{ending}");
+            let source = format!("{prefix}{declaration}{ending}plum");
+            let map = SourceMap::new(&source);
+            let lines = map.component_signature_lines();
+            assert_eq!(lines.len(), 2);
+            let line = &lines[1];
+            assert_eq!(line.text(), &source[prefix.len()..]);
+            assert_eq!(line.start_byte(), prefix.len());
+            assert_eq!(line.content_end_byte(), source.len());
+            assert!(line.reaches_source_eof(&source));
+            let span = line.map_span(0..line.text().len(), &map).unwrap();
+            assert_eq!(
+                (span.start.byte, span.start.line, span.start.column),
+                (prefix.len(), 2, 1)
+            );
+            assert_eq!(
+                (span.end.byte, span.end.line, span.end.column),
+                (source.len(), 3, 5)
+            );
+            let at = line.text().len() - 4;
+            let word = line.map_span(at..at + 4, &map).unwrap();
+            assert_eq!(
+                (word.start.byte, word.start.line, word.start.column),
+                (source.len() - 4, 3, 1)
+            );
+            assert_eq!(word.end, span.end);
+            // Actual declarations remain distinct source records.
+            for next in [
+                "SecMarker peach",
+                "SecRuleEngine On",
+                "SecResponseBodyMimeTypesClear",
+            ] {
+                let source = format!("{prefix}{declaration}{ending}{next}");
+                let lines = SourceMap::new(&source).component_signature_lines();
+                assert_eq!(lines.len(), 3, "{next}");
+                assert_eq!(lines[2].text(), next);
+            }
+        }
+    }
 
     #[test]
     fn component_signature_framing_preserves_raw_newline_and_other_lines() {

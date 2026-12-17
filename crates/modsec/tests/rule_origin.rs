@@ -812,6 +812,78 @@ mod terminal_tag_suffix_cases {
     }
 
     #[test]
+    fn final_word_suffix_retains_file_receipt_origin_and_phase_metadata() {
+        let dir = std::env::temp_dir().join(format!(
+            "modsec-terminal-word-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        for ending in ["\n", "\r\n"] {
+            let input = source("\nplum", "").replace('\n', ending);
+            let path = dir.join("fruit.conf");
+            fs::write(&path, &input).unwrap();
+            let (file_rules, receipt) = Engine.load_file_with_receipt(&path).unwrap();
+            assert_eq!(receipt.len(), 1);
+            assert_eq!(receipt[0].bytes, input.as_bytes());
+            let canonical = fs::canonicalize(&path).unwrap();
+            assert_eq!(receipt[0].resolved_path, canonical);
+            let origin = file_rules.rule_origin(61722).unwrap();
+            assert_eq!(origin.path(), canonical);
+            assert_eq!(origin.line(), 3);
+            let memory_rules = Engine.load(&input).unwrap();
+            for rules in [&file_rules, &memory_rules] {
+                let expected = format!("nectarine\"{ending}plum");
+                assert!(
+                    matches!(rules.rule_label(61722), RuleLabelLookup::Rule(label)
+                    if label.tags == ["grape", "grape", expected.as_str()])
+                );
+                for (method, uri, ids) in [
+                    ("HEAD", "/quince", vec![61721, 61722]),
+                    ("GET", "/quince", vec![61722]),
+                    ("HEAD", "/plum", vec![61721]),
+                    ("HEAD", "/quince", vec![61721, 61722]),
+                ] {
+                    let mut tx =
+                        rules.transaction(Request::with_uri(method.as_bytes(), uri.as_bytes()));
+                    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+                    assert_eq!(
+                        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                        ids
+                    );
+                    for (message, context) in tx.messages().iter().zip(tx.message_contexts()) {
+                        assert_eq!(context.phase, 1);
+                        if message.rule_id == 61722 {
+                            assert_eq!(message.tags, ["grape", "grape", expected.as_str()]);
+                            assert_eq!(message.message.as_deref(), Some("peach"));
+                            assert_eq!(message.logdata.as_deref(), Some("cherry"));
+                        }
+                        if std::ptr::eq(rules, &file_rules) {
+                            let origin = context.origin.as_ref().unwrap();
+                            assert_eq!(origin.path, canonical);
+                            assert_eq!(origin.line, if message.rule_id == 61722 { 3 } else { 2 });
+                        } else {
+                            assert!(context.origin.is_none());
+                        }
+                    }
+                }
+            }
+            for next in [
+                "SecResponseBodyMimeTypesClear",
+                "SecMarker peach",
+                "SecRuleEngine On",
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:61723,phase:1,pass,log,tag:'plum'\"",
+            ] {
+                let input = source(ending, next);
+                fs::write(&path, &input).unwrap();
+                assert!(Engine.load_file(&path).is_err());
+                assert!(Engine.load(&input).is_err());
+            }
+        }
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn declarations_after_open_tag_reject_but_closed_and_padding_controls_survive() {
         for next in [
             "SecMarker peach",

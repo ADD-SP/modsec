@@ -140,6 +140,13 @@ peg::parser! {
         rule terminal_tag_suffix() =
             (!['%' | '\'' | '\\' | '"' | '\r' | '\n' | '\x00'..='\x08' | '\x0a'..='\x1f' | '\x7f'] [_])*
             (("\r\n" / "\r" / "\n") [' ' | '\t']* "#" (!['%' | '\'' | '\\' | '"' | '\r' | '\n' | '\x00'..='\x08' | '\x0a'..='\x1f' | '\x7f'] [_])*)*
+            // A final ordinary word on the next physical line is literal
+            // metadata only at document EOF; declaration arguments cannot fit.
+            (("\r\n" / "\n") [' ' | '\t']*
+                // This supported declaration has no operand, unlike the
+                // ordinary multiword declarations excluded by the word rule.
+                !("SecResponseBodyMimeTypesClear" ![_])
+                ['a'..='z' | 'A'..='Z' | '0'..='9']+ ![_])?
             ['\r' | '\n']*
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize, bool, usize, usize) =
             start:position!() ws0() "SecRule" ws() t0:position!()
