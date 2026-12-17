@@ -1,0 +1,33 @@
+transaction method=GET uri=/apple
+callback id=248601 phase=1 occurrence=0 msg=Some("apple")
+phase=1 result=Continue
+callback id=248603 phase=2 occurrence=1 msg=Some("apple")
+phase=2 result=Continue
+callback id=248605 phase=5 occurrence=2 msg=Some("apple")
+phase=5 result=Continue
+message id=248601 phase=1 msg=Some("apple")
+message id=248603 phase=2 msg=Some("apple")
+message id=248605 phase=5 msg=Some("apple")
+retained id=248601 msg=Some("apple")
+retained id=248603 msg=Some("apple")
+retained id=248605 msg=Some("apple")
+counts callback=3 messages=3 retained=3
+transaction method=POST uri=/apple
+phase=1 result=Continue
+phase=2 result=Continue
+phase=5 result=Continue
+counts callback=0 messages=0 retained=0
+transaction method=GET uri=/apple
+callback id=248601 phase=1 occurrence=0 msg=Some("apple")
+phase=1 result=Continue
+callback id=248603 phase=2 occurrence=1 msg=Some("apple")
+phase=2 result=Continue
+callback id=248605 phase=5 occurrence=2 msg=Some("apple")
+phase=5 result=Continue
+message id=248601 phase=1 msg=Some("apple")
+message id=248603 phase=2 msg=Some("apple")
+message id=248605 phase=5 msg=Some("apple")
+retained id=248601 msg=Some("apple")
+retained id=248603 msg=Some("apple")
+retained id=248605 msg=Some("apple")
+counts callback=3 messages=3 retained=3

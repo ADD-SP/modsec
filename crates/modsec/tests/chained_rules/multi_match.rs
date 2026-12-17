@@ -494,6 +494,23 @@ fn named_query_multi_match_orders_physical_occurrences_before_transform_rounds()
 }
 
 #[test]
+fn named_query_multi_match_chain_starter_replays_occurrences_before_later_gate() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:fruit \"@rx ^(Mango|Kiwi)$\" \"id:290,phase:1,pass,log,multiMatch,t:none,msg:starter,logdata:'%{TX.path}',setvar:TX.path=%{TX.path}/%{MATCHED_VAR},chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:291,phase:1,t:none\"\n",
+        "SecRule TX:path \"@contains /Mango\" \"id:292,phase:1,t:none\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=Mango&fruit=Kiwi"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.tx_get("TX.path").unwrap(),
+        Some(b"/Kiwi/Mango".as_slice())
+    );
+    assert_eq!(tx.messages().iter().filter(|m| m.rule_id == 290).count(), 2);
+}
+
+#[test]
 fn mixed_query_method_multi_match_replays_successful_rounds() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",

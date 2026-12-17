@@ -1450,11 +1450,13 @@ pub(super) fn request_headers(
                                 // The native named-query lookup traverses the selected
                                 // physical occurrences in reverse order. Keep this local
                                 // to one ordinary named ARGS_GET selector in non-chain
-                                // multiMatch rules; transformation rounds still run
+                                // multiMatch rules and the starter of an ordinary
+                                // named-query chain; transformation rounds still run
                                 // forward within each occurrence. In particular, don't
                                 // collapse equal-valued physical occurrences.
                                 let values = if multi_match
-                                    && !chain_member
+                                    && (!chain_member
+                                        || (early_query_rounds && member_position == 0))
                                     && selectors.len() == 1
                                     && selector.split_once(':').is_some_and(|(family, key)| {
                                         family.eq_ignore_ascii_case("ARGS_GET")
@@ -2198,7 +2200,7 @@ pub(super) fn request_headers(
                             )
                         }
                     }
-                    RuleCondition::TxRegex {
+                    RuleCondition::TxSelected {
                         regex,
                         operator,
                         parameter,
@@ -2222,10 +2224,16 @@ pub(super) fn request_headers(
                             .map(|(name, value)| (name.to_owned(), value.to_vec()))
                             .collect();
                         for (name, value) in &candidates {
-                            let selector = regex.as_ref().map_err(|pattern| {
-                                TransactionError::InvalidTxSelector(pattern.clone())
-                            })?;
-                            if selector.is_match(name.as_bytes())? {
+                            let selected = match regex {
+                                None => true,
+                                Some(selector) => selector
+                                    .as_ref()
+                                    .map_err(|pattern| {
+                                        TransactionError::InvalidTxSelector(pattern.clone())
+                                    })?
+                                    .is_match(name.as_bytes())?,
+                            };
+                            if selected {
                                 has_candidate = true;
                                 let transformed = apply_rule_transformations(
                                     value,
@@ -2294,6 +2302,14 @@ pub(super) fn request_headers(
                                     captures = regex_captures;
                                     capture_subject = Some(subject.to_vec());
                                 }
+                                // Whole collections aggregate the per-value predicate,
+                                // including negation. Keep existing regex-selector
+                                // behavior separate from the newly admitted target.
+                                let current = if regex.is_none() {
+                                    crate::operators::negate(current, *negated)
+                                } else {
+                                    current
+                                };
                                 matched |= current;
                                 has_nonmatching_candidate |= !current;
                                 if current {
@@ -2313,7 +2329,9 @@ pub(super) fn request_headers(
                                 }
                             }
                         }
-                        let yes = if *negated && matches!(operator, MethodOperator::String(_)) {
+                        let yes = if regex.is_none() {
+                            matched
+                        } else if *negated && matches!(operator, MethodOperator::String(_)) {
                             // Pattern-selected TX conditions apply negation to each
                             // selected candidate before aggregating their truth: any
                             // available candidate may satisfy the negated predicate.
@@ -2328,7 +2346,11 @@ pub(super) fn request_headers(
                         } else {
                             crate::operators::negate(matched, *negated)
                         };
-                        if *negated && yes && matches!(operator, MethodOperator::String(_)) {
+                        if regex.is_some()
+                            && *negated
+                            && yes
+                            && matches!(operator, MethodOperator::String(_))
+                        {
                             // Actions and macro expansion consume the candidates
                             // satisfying the negated predicate, not candidates that
                             // satisfied its underlying positive operator.
@@ -2336,7 +2358,7 @@ pub(super) fn request_headers(
                         }
                         (
                             yes,
-                            if *negated && yes && has_nonmatching_candidate {
+                            if regex.is_some() && *negated && yes && has_nonmatching_candidate {
                                 last_nonmatching_candidate
                             } else {
                                 tx_regex_matches.first().cloned()
