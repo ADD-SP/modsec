@@ -233,9 +233,10 @@ peg::parser! {
             { (tag_start, tag_end, target_start, target_end) }
         pub rule msg_target_update() -> (usize, usize, usize, usize) =
             ws0() "SecRuleUpdateTargetByMsg" ws()
-            msg_start:position!() quoted_or_single() msg_end:position!() ws()
+            msg_start:position!() msg_operand() msg_end:position!() ws()
             target_start:position!() quoted_or_single() target_end:position!() ws0() ![_]
             { (msg_start, msg_end, target_start, target_end) }
+        rule msg_operand() = quoted_or_single() / (![' ' | '\t' | '\r' | '\n' | '"' | '\'' | '#'] [_])+
         pub rule rule_remove_by_id() = ws0() "SecRuleRemoveById" ws() legacy_operands() ws0() ![_]
         pub rule remove_by_msg_selector() -> (usize, usize) =
             ws0() "SecRuleRemoveByMsg" ws()
@@ -432,7 +433,14 @@ pub fn parse_msg_target_update(source: &str) -> Result<RuleMsgTargetUpdate<'_>, 
     let (ms, me, ts, te) = statement::msg_target_update(source).map_err(|e| ParseError {
         offset: e.location.column.saturating_sub(1),
     })?;
-    let message = &source[ms + 1..me - 1];
+    let operand = &source[ms..me];
+    let message = if (operand.starts_with('"') && operand.ends_with('"'))
+        || (operand.starts_with('\'') && operand.ends_with('\''))
+    {
+        &operand[1..operand.len() - 1]
+    } else {
+        operand
+    };
     if message.is_empty() {
         return Err(ParseError { offset: ms });
     }

@@ -1,0 +1,4 @@
+hint: It took 2.62 seconds to refresh the index after reset.  You can use
+hint: '--no-refresh' to avoid this.
+7d86a62ff85ae688d389ff7f2fa8720cda1e6959
+?? crates/modsec/examples/t2237_pair.rs

@@ -1,0 +1,12 @@
+{
+  "rust": {
+    "load": "ERR",
+    "messages": [],
+    "returns": []
+  },
+  "native": {
+    "load": "ERR",
+    "messages": [],
+    "returns": []
+  }
+}
