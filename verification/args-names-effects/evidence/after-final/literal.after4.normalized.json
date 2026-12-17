@@ -1,0 +1,104 @@
+{
+  "native": [
+    {
+      "case": "exact",
+      "phase": "p1",
+      "id": 229110,
+      "message": "fruit",
+      "data": "ARGS_NAMES:PEACH=peach"
+    },
+    {
+      "case": "exact",
+      "phase": "p2",
+      "id": 229110,
+      "message": "fruit",
+      "data": "ARGS_NAMES:PEACH=peach"
+    },
+    {
+      "case": "exact",
+      "phase": "final",
+      "id": 229110,
+      "message": "fruit",
+      "data": "ARGS_NAMES:PEACH=peach"
+    },
+    {
+      "case": "exact",
+      "phase": "final",
+      "id": 229111,
+      "message": "fruit",
+      "data": "ARGS_NAMES:PEACH"
+    },
+    {
+      "case": "reverse",
+      "phase": "p1",
+      "id": 229110,
+      "message": "fruit",
+      "data": "ARGS_NAMES:Peach=peach"
+    },
+    {
+      "case": "reverse",
+      "phase": "p2",
+      "id": 229110,
+      "message": "fruit",
+      "data": "ARGS_NAMES:Peach=peach"
+    },
+    {
+      "case": "reverse",
+      "phase": "final",
+      "id": 229110,
+      "message": "fruit",
+      "data": "ARGS_NAMES:Peach=peach"
+    }
+  ],
+  "rust": [
+    {
+      "case": "exact",
+      "phase": "p1",
+      "id": 229110,
+      "message": "fruit",
+      "data": "ARGS_NAMES:PEACH=peach"
+    },
+    {
+      "case": "exact",
+      "phase": "p2",
+      "id": 229110,
+      "message": "fruit",
+      "data": "ARGS_NAMES:PEACH=peach"
+    },
+    {
+      "case": "exact",
+      "phase": "final",
+      "id": 229110,
+      "message": "fruit",
+      "data": "ARGS_NAMES:PEACH=peach"
+    },
+    {
+      "case": "exact",
+      "phase": "final",
+      "id": 229111,
+      "message": "fruit",
+      "data": "ARGS_NAMES:PEACH"
+    },
+    {
+      "case": "reverse",
+      "phase": "p1",
+      "id": 229110,
+      "message": "fruit",
+      "data": "ARGS_NAMES:Peach=peach"
+    },
+    {
+      "case": "reverse",
+      "phase": "p2",
+      "id": 229110,
+      "message": "fruit",
+      "data": "ARGS_NAMES:Peach=peach"
+    },
+    {
+      "case": "reverse",
+      "phase": "final",
+      "id": 229110,
+      "message": "fruit",
+      "data": "ARGS_NAMES:Peach=peach"
+    }
+  ]
+}

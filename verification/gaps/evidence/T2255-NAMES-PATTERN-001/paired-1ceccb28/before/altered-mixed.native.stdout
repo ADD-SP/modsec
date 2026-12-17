@@ -1,0 +1,229 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 7 bytes=904 errors=
+INPUT 0 GET /market?BaSkEt=MANGO
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840578.862731"] [ref "v0,3"]
+OBS	0	headers	226800	known-method	
+RAW 0 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?BaSkEt=MANGO' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840578.862731"] [ref "o0,8v4,20"]
+OBS	0	headers	226801	known-uri	
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `1' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840578.862731"] [ref ""]
+OBS	0	headers	226803	count	1|ARGS_GET_NAMES:regex(^BaSkEt$)
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^basket$' against variable `ARGS_GET_NAMES:BaSkEt' (Value: `BaSkEt' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "7"] [id "226805"] [rev ""] [msg "fruit"] [data "BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840578.862731"] [ref "o0,6v12,6"]
+OBS	0	headers	226805	fruit	BaSkEt|ARGS_GET_NAMES:BaSkEt
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "1|1|BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840578.862731"] [ref ""]
+OBS	0	body	226806	later	1|1|BaSkEt|ARGS_GET_NAMES:BaSkEt
+INPUT 1 GET /market?basket=MANGO
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840562.166951"] [ref "v0,3"]
+OBS	1	headers	226800	known-method	
+RAW 1 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?basket=MANGO' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840562.166951"] [ref "o0,8v4,20"]
+OBS	1	headers	226801	known-uri	
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `1' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840562.166951"] [ref ""]
+OBS	1	headers	226803	count	1|ARGS_GET_NAMES:regex(^BaSkEt$)
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^basket$' against variable `ARGS_GET_NAMES:basket' (Value: `basket' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "7"] [id "226805"] [rev ""] [msg "fruit"] [data "basket|ARGS_GET_NAMES:basket"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840562.166951"] [ref "o0,6v12,6"]
+OBS	1	headers	226805	fruit	basket|ARGS_GET_NAMES:basket
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "1|1|basket|ARGS_GET_NAMES:basket"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840562.166951"] [ref ""]
+OBS	1	body	226806	later	1|1|basket|ARGS_GET_NAMES:basket
+INPUT 2 GET /market?BASKET=MANGO
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840520.691642"] [ref "v0,3"]
+OBS	2	headers	226800	known-method	
+RAW 2 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?BASKET=MANGO' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840520.691642"] [ref "o0,8v4,20"]
+OBS	2	headers	226801	known-uri	
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `1' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840520.691642"] [ref ""]
+OBS	2	headers	226803	count	1|ARGS_GET_NAMES:regex(^BaSkEt$)
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^basket$' against variable `ARGS_GET_NAMES:BASKET' (Value: `BASKET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "7"] [id "226805"] [rev ""] [msg "fruit"] [data "BASKET|ARGS_GET_NAMES:BASKET"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840520.691642"] [ref "o0,6v12,6"]
+OBS	2	headers	226805	fruit	BASKET|ARGS_GET_NAMES:BASKET
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "1|1|BASKET|ARGS_GET_NAMES:BASKET"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840520.691642"] [ref ""]
+OBS	2	body	226806	later	1|1|BASKET|ARGS_GET_NAMES:BASKET
+INPUT 3 GET /market?BaSkEt=PEAR
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840587.493375"] [ref "v0,3"]
+OBS	3	headers	226800	known-method	
+RAW 3 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?BaSkEt=PEAR' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840587.493375"] [ref "o0,8v4,19"]
+OBS	3	headers	226801	known-uri	
+RAW 3 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `1' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840587.493375"] [ref ""]
+OBS	3	headers	226803	count	1|ARGS_GET_NAMES:regex(^BaSkEt$)
+RAW 3 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^basket$' against variable `ARGS_GET_NAMES:BaSkEt' (Value: `BaSkEt' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "7"] [id "226805"] [rev ""] [msg "fruit"] [data "BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840587.493375"] [ref "o0,6v12,6"]
+OBS	3	headers	226805	fruit	BaSkEt|ARGS_GET_NAMES:BaSkEt
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "1|1|BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840587.493375"] [ref ""]
+OBS	3	body	226806	later	1|1|BaSkEt|ARGS_GET_NAMES:BaSkEt
+INPUT 4 GET /market?other=MANGO
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RAW 4 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840583.813201"] [ref "v0,3"]
+OBS	4	headers	226800	known-method	
+RAW 4 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?other=MANGO' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840583.813201"] [ref "o0,8v4,19"]
+OBS	4	headers	226801	known-uri	
+RAW 4 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `0' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "0|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840583.813201"] [ref ""]
+OBS	4	headers	226803	count	0|ARGS_GET_NAMES:regex(^BaSkEt$)
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `0' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "0|0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840583.813201"] [ref ""]
+OBS	4	body	226806	later	0|0|empty|empty
+INPUT 5 GET /market?BaSkEt=MANGO&BaSkEt=MANGO
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RAW 5 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984055.303678"] [ref "v0,3"]
+OBS	5	headers	226800	known-method	
+RAW 5 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?BaSkEt=MANGO&BaSkEt=MANGO' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984055.303678"] [ref "o0,8v4,33"]
+OBS	5	headers	226801	known-uri	
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "2|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984055.303678"] [ref ""]
+OBS	5	headers	226803	count	2|ARGS_GET_NAMES:regex(^BaSkEt$)
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "6"] [id "226804"] [rev ""] [msg "count-two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984055.303678"] [ref ""]
+OBS	5	headers	226804	count-two	
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^basket$' against variable `ARGS_GET_NAMES:BaSkEt' (Value: `BaSkEt' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "7"] [id "226805"] [rev ""] [msg "fruit"] [data "BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984055.303678"] [ref "o0,6v12,6o0,6v25,6"]
+OBS	5	headers	226805	fruit	BaSkEt|ARGS_GET_NAMES:BaSkEt
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "2|2|BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984055.303678"] [ref ""]
+OBS	5	body	226806	later	2|2|BaSkEt|ARGS_GET_NAMES:BaSkEt
+INPUT 6 GET /market?BaSkEt=PEAR&BaSkEt=MANGO
+RETURN 6 connection 1
+RETURN 6 uri 1
+RETURN 6 headers 1
+RAW 6 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840598.002281"] [ref "v0,3"]
+OBS	6	headers	226800	known-method	
+RAW 6 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?BaSkEt=PEAR&BaSkEt=MANGO' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840598.002281"] [ref "o0,8v4,32"]
+OBS	6	headers	226801	known-uri	
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "2|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840598.002281"] [ref ""]
+OBS	6	headers	226803	count	2|ARGS_GET_NAMES:regex(^BaSkEt$)
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "6"] [id "226804"] [rev ""] [msg "count-two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840598.002281"] [ref ""]
+OBS	6	headers	226804	count-two	
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^basket$' against variable `ARGS_GET_NAMES:BaSkEt' (Value: `BaSkEt' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "7"] [id "226805"] [rev ""] [msg "fruit"] [data "BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840598.002281"] [ref "o0,6v12,6o0,6v24,6"]
+OBS	6	headers	226805	fruit	BaSkEt|ARGS_GET_NAMES:BaSkEt
+RETURN 6 body 1
+RAW 6 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "2|2|BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840598.002281"] [ref ""]
+OBS	6	body	226806	later	2|2|BaSkEt|ARGS_GET_NAMES:BaSkEt
+INPUT 7 GET /market?BaSkEt=MANGO&BaSkEt=PEAR
+RETURN 7 connection 1
+RETURN 7 uri 1
+RETURN 7 headers 1
+RAW 7 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840523.961937"] [ref "v0,3"]
+OBS	7	headers	226800	known-method	
+RAW 7 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?BaSkEt=MANGO&BaSkEt=PEAR' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840523.961937"] [ref "o0,8v4,32"]
+OBS	7	headers	226801	known-uri	
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "2|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840523.961937"] [ref ""]
+OBS	7	headers	226803	count	2|ARGS_GET_NAMES:regex(^BaSkEt$)
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "6"] [id "226804"] [rev ""] [msg "count-two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840523.961937"] [ref ""]
+OBS	7	headers	226804	count-two	
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^basket$' against variable `ARGS_GET_NAMES:BaSkEt' (Value: `BaSkEt' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "7"] [id "226805"] [rev ""] [msg "fruit"] [data "BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840523.961937"] [ref "o0,6v12,6o0,6v25,6"]
+OBS	7	headers	226805	fruit	BaSkEt|ARGS_GET_NAMES:BaSkEt
+RETURN 7 body 1
+RAW 7 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "2|2|BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840523.961937"] [ref ""]
+OBS	7	body	226806	later	2|2|BaSkEt|ARGS_GET_NAMES:BaSkEt
+INPUT 8 GET /market?basket=MANGO&BASKET=MANGO
+RETURN 8 connection 1
+RETURN 8 uri 1
+RETURN 8 headers 1
+RAW 8 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840599.092162"] [ref "v0,3"]
+OBS	8	headers	226800	known-method	
+RAW 8 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?basket=MANGO&BASKET=MANGO' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840599.092162"] [ref "o0,8v4,33"]
+OBS	8	headers	226801	known-uri	
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "2|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840599.092162"] [ref ""]
+OBS	8	headers	226803	count	2|ARGS_GET_NAMES:regex(^BaSkEt$)
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "6"] [id "226804"] [rev ""] [msg "count-two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840599.092162"] [ref ""]
+OBS	8	headers	226804	count-two	
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^basket$' against variable `ARGS_GET_NAMES:BASKET' (Value: `BASKET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "7"] [id "226805"] [rev ""] [msg "fruit"] [data "BASKET|ARGS_GET_NAMES:BASKET"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840599.092162"] [ref "o0,6v12,6o0,6v25,6"]
+OBS	8	headers	226805	fruit	BASKET|ARGS_GET_NAMES:BASKET
+RETURN 8 body 1
+RAW 8 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "2|2|BASKET|ARGS_GET_NAMES:BASKET"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840599.092162"] [ref ""]
+OBS	8	body	226806	later	2|2|BASKET|ARGS_GET_NAMES:BASKET
+INPUT 9 GET /market?BaSkEt=MANGO&other=PEAR
+RETURN 9 connection 1
+RETURN 9 uri 1
+RETURN 9 headers 1
+RAW 9 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840522.850061"] [ref "v0,3"]
+OBS	9	headers	226800	known-method	
+RAW 9 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?BaSkEt=MANGO&other=PEAR' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840522.850061"] [ref "o0,8v4,31"]
+OBS	9	headers	226801	known-uri	
+RAW 9 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `1' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840522.850061"] [ref ""]
+OBS	9	headers	226803	count	1|ARGS_GET_NAMES:regex(^BaSkEt$)
+RAW 9 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^basket$' against variable `ARGS_GET_NAMES:BaSkEt' (Value: `BaSkEt' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "7"] [id "226805"] [rev ""] [msg "fruit"] [data "BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840522.850061"] [ref "o0,6v12,6"]
+OBS	9	headers	226805	fruit	BaSkEt|ARGS_GET_NAMES:BaSkEt
+RETURN 9 body 1
+RAW 9 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "1|1|BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840522.850061"] [ref ""]
+OBS	9	body	226806	later	1|1|BaSkEt|ARGS_GET_NAMES:BaSkEt
+INPUT 10 GET /market?other=PEAR
+RETURN 10 connection 1
+RETURN 10 uri 1
+RETURN 10 headers 1
+RAW 10 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840529.926942"] [ref "v0,3"]
+OBS	10	headers	226800	known-method	
+RAW 10 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?other=PEAR' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840529.926942"] [ref "o0,8v4,18"]
+OBS	10	headers	226801	known-uri	
+RAW 10 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `0' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "0|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840529.926942"] [ref ""]
+OBS	10	headers	226803	count	0|ARGS_GET_NAMES:regex(^BaSkEt$)
+RETURN 10 body 1
+RAW 10 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `0' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "0|0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840529.926942"] [ref ""]
+OBS	10	body	226806	later	0|0|empty|empty
+INPUT 11 GET /market?BaSkEt=MANGO
+RETURN 11 connection 1
+RETURN 11 uri 1
+RETURN 11 headers 1
+RAW 11 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984050.402050"] [ref "v0,3"]
+OBS	11	headers	226800	known-method	
+RAW 11 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?BaSkEt=MANGO' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984050.402050"] [ref "o0,8v4,20"]
+OBS	11	headers	226801	known-uri	
+RAW 11 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `1' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984050.402050"] [ref ""]
+OBS	11	headers	226803	count	1|ARGS_GET_NAMES:regex(^BaSkEt$)
+RAW 11 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^basket$' against variable `ARGS_GET_NAMES:BaSkEt' (Value: `BaSkEt' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "7"] [id "226805"] [rev ""] [msg "fruit"] [data "BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984050.402050"] [ref "o0,6v12,6"]
+OBS	11	headers	226805	fruit	BaSkEt|ARGS_GET_NAMES:BaSkEt
+RETURN 11 body 1
+RAW 11 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "1|1|BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984050.402050"] [ref ""]
+OBS	11	body	226806	later	1|1|BaSkEt|ARGS_GET_NAMES:BaSkEt
+INPUT 12 GET /market?BASKET=PEAR&basket=MELON&BaSkEt=MANGO
+RETURN 12 connection 1
+RETURN 12 uri 1
+RETURN 12 headers 1
+RAW 12 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840596.985065"] [ref "v0,3"]
+OBS	12	headers	226800	known-method	
+RAW 12 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?BASKET=PEAR&basket=MELON&BaSkEt=MANGO' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840596.985065"] [ref "o0,8v4,45"]
+OBS	12	headers	226801	known-uri	
+RAW 12 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `3' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "3|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840596.985065"] [ref ""]
+OBS	12	headers	226803	count	3|ARGS_GET_NAMES:regex(^BaSkEt$)
+RAW 12 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^basket$' against variable `ARGS_GET_NAMES:BaSkEt' (Value: `BaSkEt' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "7"] [id "226805"] [rev ""] [msg "fruit"] [data "BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840596.985065"] [ref "o0,6v12,6o0,6v24,6o0,6v37,6"]
+OBS	12	headers	226805	fruit	BaSkEt|ARGS_GET_NAMES:BaSkEt
+RETURN 12 body 1
+RAW 12 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `3' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "3|3|BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840596.985065"] [ref ""]
+OBS	12	body	226806	later	3|3|BaSkEt|ARGS_GET_NAMES:BaSkEt
+INPUT 13 GET /market?BaSkEt=MANGO&basket=PEAR&BaSkEt=MELON
+RETURN 13 connection 1
+RETURN 13 uri 1
+RETURN 13 headers 1
+RAW 13 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840554.074636"] [ref "v0,3"]
+OBS	13	headers	226800	known-method	
+RAW 13 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?BaSkEt=MANGO&basket=PEAR&BaSkEt=MELON' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840554.074636"] [ref "o0,8v4,45"]
+OBS	13	headers	226801	known-uri	
+RAW 13 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `3' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "3|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840554.074636"] [ref ""]
+OBS	13	headers	226803	count	3|ARGS_GET_NAMES:regex(^BaSkEt$)
+RAW 13 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^basket$' against variable `ARGS_GET_NAMES:BaSkEt' (Value: `BaSkEt' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "7"] [id "226805"] [rev ""] [msg "fruit"] [data "BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840554.074636"] [ref "o0,6v12,6o0,6v25,6o0,6v37,6"]
+OBS	13	headers	226805	fruit	BaSkEt|ARGS_GET_NAMES:BaSkEt
+RETURN 13 body 1
+RAW 13 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `3' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "3|3|BaSkEt|ARGS_GET_NAMES:BaSkEt"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840554.074636"] [ref ""]
+OBS	13	body	226806	later	3|3|BaSkEt|ARGS_GET_NAMES:BaSkEt
+INPUT 14 GET /market?other=PEAR&other=MELON
+RETURN 14 connection 1
+RETURN 14 uri 1
+RETURN 14 headers 1
+RAW 14 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "2"] [id "226800"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840568.615359"] [ref "v0,3"]
+OBS	14	headers	226800	known-method	
+RAW 14 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?other=PEAR&other=MELON' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "3"] [id "226801"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840568.615359"] [ref "o0,8v4,30"]
+OBS	14	headers	226801	known-uri	
+RAW 14 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^BaSkEt$)' (Value: `0' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "5"] [id "226803"] [rev ""] [msg "count"] [data "0|ARGS_GET_NAMES:regex(^BaSkEt$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840568.615359"] [ref ""]
+OBS	14	headers	226803	count	0|ARGS_GET_NAMES:regex(^BaSkEt$)
+RETURN 14 body 1
+RAW 14 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `0' ) [file "/tmp/t2268-pair/evidence/altered-mixed.conf"] [line "8"] [id "226806"] [rev ""] [msg "later"] [data "0|0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840568.615359"] [ref ""]
+OBS	14	body	226806	later	0|0|empty|empty

@@ -165,7 +165,9 @@ impl ResourceCollection {
         key: &str,
         member: &str,
     ) -> Result<Option<Vec<u8>>, CollectionError> {
-        self.store.get_resource(key, member)
+        // SecLang's RESOURCE key is case-insensitive for storage, while the
+        // transaction retains the original spelling for observable names.
+        self.store.get_resource(&key.to_ascii_lowercase(), member)
     }
 
     /// Bind a transaction to an exact, non-empty literal resource key.
@@ -185,7 +187,7 @@ impl ResourceCollection {
     pub(crate) fn bind_rule_key(&self, key: impl Into<String>) -> ResourceBinding {
         ResourceBinding {
             store: self.store.clone(),
-            key: key.into(),
+            key: key.into().to_ascii_lowercase(),
         }
     }
 }

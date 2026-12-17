@@ -12,6 +12,29 @@ mod gap_0001_second_case;
 #[path = "rule_origin/idless_standalone_action.rs"]
 mod idless_standalone_action;
 
+// Configuration-loading suites share this binary while retaining their source
+// files and module names, so individual test filters remain stable.
+#[path = "load_configuration_cases/composed_sources.rs"]
+mod composed_sources;
+#[path = "configuration_loading/final_unterminated_continued_action.rs"]
+mod final_unterminated_continued_action;
+#[path = "configuration_loading/load_error_ranges.rs"]
+mod load_error_ranges;
+#[path = "load_configuration_cases/load_sources.rs"]
+mod load_sources;
+#[path = "configuration_loading/load_syntax.rs"]
+mod load_syntax;
+#[path = "configuration_loading/memory_include.rs"]
+mod memory_include;
+#[path = "configuration_loading/memory_source.rs"]
+mod memory_source;
+#[path = "configuration_loading/source_map.rs"]
+mod source_map;
+#[path = "configuration_loading/t1403_shared_config.rs"]
+mod t1403_shared_config;
+#[path = "configuration_loading/terminal_unfinished_chain.rs"]
+mod terminal_unfinished_chain;
+
 use modsec::{Engine, RuleLabelLookup, RuleSeverityOrigin, Severity};
 use std::{
     fs,
@@ -1205,3 +1228,5 @@ mod following_cr_word {
         }
     }
 }
+#[path = "rule_origin/continued_terminal_tag.rs"]
+mod continued_terminal_tag;

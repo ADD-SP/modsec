@@ -1,0 +1,9 @@
+positive	X-Durian=DuRiAn;X-Rambutan=Rambutan;x-durian=Pear;X-Durian=DuRiAn
+reverse	X-Durian=DuRiAn;x-durian=Pear;X-Rambutan=Rambutan;X-Durian=DuRiAn
+negative	X-Durian=Mango;X-Rambutan=Guava
+absent	-
+fresh	X-Rambutan=Pear
+asymmetric	X-Durian=Durian;X-Rambutan=Rambutan;x-durian=Pear
+asymmetric-reverse	x-durian=Pear;X-Rambutan=Rambutan;X-Durian=Durian
+samecase	X-Durian=Durian;X-Rambutan=Rambutan;X-Durian=Pear
+samecase-reverse	X-Durian=Pear;X-Rambutan=Rambutan;X-Durian=Durian

@@ -45,7 +45,7 @@ Late attachment is only possible before the corresponding response phase. It doe
 
 An immutable old ruleset remains owned while its transactions exist; a newly loaded ruleset can serve new transactions independently:
 
-Loading is synchronous and does not replace the old ruleset. A caller may compile a fresh generation on a scoped worker while the old transaction remains live, then join and use the fresh generation for subsequent transactions. Keep both ruleset owners and all borrowed request buffers alive through their respective transactions; no global generation switch or `'static` input is required. The borrowed-lifetime and transaction-correlation API contract cases share the `transaction_api_contracts` integration binary. `cargo test -p modsec --test transaction_api_contracts borrowed_lifecycle_rule_versions::` exercises this pattern with synthetic fruit labels, byte readback, and distinct old/new rule outcomes.
+Loading is synchronous and does not replace the old ruleset. A caller may compile a fresh generation on a scoped worker while the old transaction remains live, then join and use the fresh generation for subsequent transactions. Keep both ruleset owners and all borrowed request buffers alive through their respective transactions; no global generation switch or `'static` input is required. The borrowed-lifetime and transaction-correlation API contract cases share the `extension_regressions` integration binary. `cargo test -p modsec --test extension_regressions transaction_api_contracts::borrowed_lifecycle_rule_versions::` exercises this pattern with synthetic fruit labels, byte readback, and distinct old/new rule outcomes.
 
 ```rust
 use modsec::{Engine, Request};

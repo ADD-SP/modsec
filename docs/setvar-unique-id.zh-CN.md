@@ -25,4 +25,4 @@ Rust 事务路径保持既有的缺失 ID 语义；新增有效值行为需显�
 `Request::with_effective_unique_id` 仍支持调用方提供有效覆盖值。该值按借用、按字节
 保留，且不改变原始 `Request::unique_id()`（宿主提供值）。`EffectiveUniqueId::prepare()`
 可为手动 API 生成拥有所有权的标签；事务自有的选择路径不要求调用方预先生成或
-保留缓冲区。回归测试为 `transaction_api_contracts transaction_correlation::`（§5.5 后续跟踪）。
+保留缓冲区。回归测试为 `extension_regressions transaction_api_contracts::transaction_correlation::`（§5.5 后续跟踪）。

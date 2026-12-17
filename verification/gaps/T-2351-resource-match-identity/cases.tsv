@@ -1,0 +1,4 @@
+first	POST	/fruit-ledger
+no-binding	GET	/fruit-ledger
+changed	PUT	/fruit-ledger
+fresh-unbound	GET	/fruit-ledger

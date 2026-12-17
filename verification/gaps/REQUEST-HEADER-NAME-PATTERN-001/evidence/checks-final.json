@@ -1,0 +1,30 @@
+{
+  "after": "403d0fd63f1b174999f2ea674e4fc4a8bb213d4e",
+  "manifest": {
+    "client.rs": true,
+    "native.cpp": true,
+    "public-comment.md": true,
+    "public-rules.conf": true,
+    "public-inputs.tsv": true,
+    "nested/rules.conf": true,
+    "nested/inputs.tsv": true,
+    "flat/rules.conf": true,
+    "flat/inputs.tsv": true,
+    "altered/rules.conf": true,
+    "altered/inputs.tsv": true
+  },
+  "variants": {
+    "nested": {
+      "rust_equals_661ff79e": true,
+      "native_equals_before": true
+    },
+    "flat": {
+      "rust_equals_661ff79e": true,
+      "native_equals_before": true
+    },
+    "altered": {
+      "rust_equals_661ff79e": true,
+      "native_equals_before": true
+    }
+  }
+}

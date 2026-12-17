@@ -1,0 +1,2 @@
+LOAD	rejected
+ERROR	Rules error. File: /tmp/t2313-pairs/fixtures/altered-single.conf. Line: 6. Column: 51. Expecting a variable, got:  :  'ARGS_GET:hamper'

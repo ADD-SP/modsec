@@ -8,4 +8,4 @@
 apple: pear\nContent-Type: text/plain\n\n\nfig
 ```
 
-长度为 42 字节。可执行回归测试为 `cargo test -p modsec --test full_request --locked`。
+长度为 42 字节。可执行回归测试为 `cargo test -p modsec --test request_body_contracts full_request --locked`。

@@ -1,0 +1,9 @@
+positive	X-Salak=SaLaK;X-Sapote=Sapote;x-salak=Feijoa;X-Salak=SaLaK
+reverse	X-Salak=SaLaK;x-salak=Feijoa;X-Sapote=Sapote;X-Salak=SaLaK
+negative	X-Salak=Mango;X-Sapote=Guava
+absent	-
+fresh	X-Sapote=Feijoa
+asymmetric	X-Salak=Salak;X-Sapote=Sapote;x-salak=Feijoa
+asymmetric-reverse	x-salak=Feijoa;X-Sapote=Sapote;X-Salak=Salak
+samecase	X-Salak=Salak;X-Sapote=Sapote;X-Salak=Feijoa
+samecase-reverse	X-Salak=Feijoa;X-Sapote=Sapote;X-Salak=Salak
