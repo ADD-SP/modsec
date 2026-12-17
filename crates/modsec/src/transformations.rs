@@ -460,6 +460,10 @@ pub enum Transformation {
     Lowercase,
     /// Convert ASCII lowercase bytes to uppercase.
     Uppercase,
+    /// Apply PHP's ordinary argument-name normalization: dots and spaces
+    /// become underscores. PHP also interprets bracket syntax at the
+    /// component binding layer; this transformation does not parse fields.
+    PhpArgsNames,
     /// Represent valid non-ASCII UTF-8 code points as lowercase `%uXXXX` text.
     /// Invalid UTF-8 bytes and ASCII bytes are preserved unchanged.
     Utf8ToUnicode,
@@ -547,6 +551,7 @@ pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
     let canonical = [
         ("lowercase", "lowercase"),
         ("uppercase", "uppercase"),
+        ("phpArgsNames", "phpArgsNames"),
         ("trimLeft", "trimLeft"),
         ("trimRight", "trimRight"),
         ("replaceNulls", "replaceNulls"),
@@ -589,6 +594,7 @@ pub(crate) fn resolve_builtin(name: &str) -> Option<Transformation> {
     Some(match canonical {
         "lowercase" => Transformation::Lowercase,
         "uppercase" => Transformation::Uppercase,
+        "phpArgsNames" => Transformation::PhpArgsNames,
         "trimLeft" => Transformation::TrimLeft,
         "trimRight" => Transformation::TrimRight,
         "replaceNulls" => Transformation::ReplaceNulls,
@@ -670,6 +676,13 @@ pub(crate) fn apply_transformations_with_unicode_map<'a>(
             Transformation::None => value,
             Transformation::Lowercase => map_if_changed(value, |byte| byte.to_ascii_lowercase()),
             Transformation::Uppercase => map_if_changed(value, |byte| byte.to_ascii_uppercase()),
+            Transformation::PhpArgsNames => map_if_changed(value, |byte| {
+                if matches!(byte, b'.' | b' ') {
+                    b'_'
+                } else {
+                    byte
+                }
+            }),
             Transformation::Utf8ToUnicode => utf8_to_unicode(value),
             Transformation::Trim => trim(value),
             Transformation::TrimLeft => trim_left(value),
@@ -1851,6 +1864,30 @@ mod tests {
             apply_transformations(b"fruit", &[Transformation::UrlEncode, Transformation::None])
                 .as_ref(),
             b"fruit"
+        );
+    }
+
+    #[test]
+    fn php_args_names_normalizes_spaces_and_dots_but_preserves_plain_labels() {
+        assert_eq!(
+            resolve_builtin("phpArgsNames"),
+            Some(Transformation::PhpArgsNames)
+        );
+        assert_eq!(
+            resolve_builtin("PHPARGSNAMES"),
+            Some(Transformation::PhpArgsNames)
+        );
+        assert_eq!(
+            apply_transformations(b"fruit", &[Transformation::PhpArgsNames]).as_ref(),
+            b"fruit"
+        );
+        assert_eq!(
+            apply_transformations(b"fruit.label", &[Transformation::PhpArgsNames]).as_ref(),
+            b"fruit_label"
+        );
+        assert_eq!(
+            apply_transformations(b"fruit label", &[Transformation::PhpArgsNames]).as_ref(),
+            b"fruit_label"
         );
     }
 
