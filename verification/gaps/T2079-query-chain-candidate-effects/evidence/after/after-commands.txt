@@ -1,0 +1,12 @@
+# All commands exit 0; verified current published head f3167537aba2a7fc9caed3f4aa7bb59bb730467d.
+# Downloaded original BEFORE artifact, extracted without fixture regeneration, restored canonical path.
+git -C /workspace rev-parse HEAD
+mkdir -p /tmp/t2079-after
+git -C /workspace archive f3167537aba2a7fc9caed3f4aa7bb59bb730467d | tar xf - -C /tmp/t2079-after
+cp /tmp/t2079-before/rust.rs /tmp/t2079-after/crates/modsec/examples/t2079_before.rs
+(cd /tmp/t2079-before && sha256sum -c fixture-sha256.txt) > /tmp/t2079-before/after-input-check.txt
+CARGO_TARGET_DIR=/tmp/t2079-after-target RUSTFLAGS='-D warnings' cargo build --manifest-path /tmp/t2079-after/Cargo.toml -p modsec --example t2079_before --locked > /tmp/t2079-before/after-build.log 2>&1
+for inputs in /tmp/t2079-before /tmp/t2079-before/phase2; do /tmp/t2079-after-target/debug/examples/t2079_before "$inputs" > "$inputs/rust-after.raw" 2>"$inputs/rust-after.stderr"; done
+python3 /tmp/t2079-before/compare-after.py > /tmp/t2079-before/after-comparison.txt
+git -C /workspace status --porcelain
+# Empty status, no primary edits.

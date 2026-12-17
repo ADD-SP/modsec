@@ -1,0 +1,359 @@
+LOAD	starter	OK
+TX	starter	0	/fruit?fruit=pears&fruit=plums&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-plums-pears
+TXGET	childlabel	pears
+TXGET	1	pears
+TX	starter	1	/fruit?fruit=plums&fruit=pears&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-pears-plums;childlabel=plums
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-pears-plums;childlabel=plums
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-pears-plums
+TXGET	childlabel	plums
+TXGET	1	plums
+TX	starter	2	/fruit?fruit=pears&fruit=pears&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-pears-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-pears-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-pears-pears
+TXGET	childlabel	pears
+TXGET	1	pears
+TX	starter	3	/fruit?fruit=plums&fruit=plums&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-plums;childlabel=plums
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-plums;childlabel=plums
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-plums-plums
+TXGET	childlabel	plums
+TXGET	1	plums
+TX	starter	4	/fruit?fruit=pears&fruit=apple&fruit=plums&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-plums-pears
+TXGET	childlabel	pears
+TXGET	1	pears
+TX	starter	5	/fruit?fruit=pears&fruit=apple&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+TXGET	hits	1
+TXGET	children	0
+TXGET	labels	seed-pears
+TXGET	childlabel	none
+TXGET	1	pears
+TX	starter	6	/fruit?fruit=apple&fruit=apple&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+TXGET	hits	0
+TXGET	children	0
+TXGET	labels	seed
+TXGET	childlabel	none
+TXGET	1	<absent>
+TX	starter	7	/fruit
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+TXGET	hits	0
+TXGET	children	0
+TXGET	labels	seed
+TXGET	childlabel	none
+TXGET	1	<absent>
+TX	starter	8	/fruit?fruit=pears&fruit=plums&gate=pears
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-plums-pears
+TXGET	childlabel	pears
+TXGET	1	pears
+TX	starter	9	/fruit
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+TXGET	hits	0
+TXGET	children	0
+TXGET	labels	seed
+TXGET	childlabel	none
+TXGET	1	<absent>
+LOAD	middle	OK
+TX	middle	0	/fruit?fruit=pears&fruit=plums&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-plums-pears
+TXGET	childlabel	pears
+TXGET	1	pears
+TX	middle	1	/fruit?fruit=plums&fruit=pears&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-pears-plums;childlabel=plums
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-pears-plums;childlabel=plums
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-pears-plums
+TXGET	childlabel	plums
+TXGET	1	plums
+TX	middle	2	/fruit?fruit=pears&fruit=pears&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-pears-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-pears-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-pears-pears
+TXGET	childlabel	pears
+TXGET	1	pears
+TX	middle	3	/fruit?fruit=plums&fruit=plums&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-plums;childlabel=plums
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-plums;childlabel=plums
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-plums-plums
+TXGET	childlabel	plums
+TXGET	1	plums
+TX	middle	4	/fruit?fruit=pears&fruit=apple&fruit=plums&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-plums-pears
+TXGET	childlabel	pears
+TXGET	1	pears
+TX	middle	5	/fruit?fruit=pears&fruit=apple&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+TXGET	hits	1
+TXGET	children	0
+TXGET	labels	seed-pears
+TXGET	childlabel	none
+TXGET	1	pears
+TX	middle	6	/fruit?fruit=apple&fruit=apple&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+TXGET	hits	0
+TXGET	children	0
+TXGET	labels	seed
+TXGET	childlabel	none
+TXGET	1	<absent>
+TX	middle	7	/fruit
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+TXGET	hits	0
+TXGET	children	0
+TXGET	labels	seed
+TXGET	childlabel	none
+TXGET	1	<absent>
+TX	middle	8	/fruit?fruit=pears&fruit=plums&gate=pears
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-plums-pears
+TXGET	childlabel	pears
+TXGET	1	pears
+TX	middle	9	/fruit
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+TXGET	hits	0
+TXGET	children	0
+TXGET	labels	seed
+TXGET	childlabel	none
+TXGET	1	<absent>
+LOAD	later_miss	OK
+TX	later_miss	0	/fruit?fruit=pears&fruit=plums&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-plums-pears
+TXGET	childlabel	pears
+TXGET	1	pears
+TX	later_miss	1	/fruit?fruit=plums&fruit=pears&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-pears-plums
+TXGET	childlabel	plums
+TXGET	1	plums
+TX	later_miss	2	/fruit?fruit=pears&fruit=pears&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-pears-pears
+TXGET	childlabel	pears
+TXGET	1	pears
+TX	later_miss	3	/fruit?fruit=plums&fruit=plums&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-plums-plums
+TXGET	childlabel	plums
+TXGET	1	plums
+TX	later_miss	4	/fruit?fruit=pears&fruit=apple&fruit=plums&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-plums-pears
+TXGET	childlabel	pears
+TXGET	1	pears
+TX	later_miss	5	/fruit?fruit=pears&fruit=apple&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+TXGET	hits	1
+TXGET	children	0
+TXGET	labels	seed-pears
+TXGET	childlabel	none
+TXGET	1	pears
+TX	later_miss	6	/fruit?fruit=apple&fruit=apple&gate=plums
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+TXGET	hits	0
+TXGET	children	0
+TXGET	labels	seed
+TXGET	childlabel	none
+TXGET	1	<absent>
+TX	later_miss	7	/fruit
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+TXGET	hits	0
+TXGET	children	0
+TXGET	labels	seed
+TXGET	childlabel	none
+TXGET	1	<absent>
+TX	later_miss	8	/fruit?fruit=pears&fruit=plums&gate=pears
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	Continue
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TXGET	hits	2
+TXGET	children	1
+TXGET	labels	seed-plums-pears
+TXGET	childlabel	pears
+TXGET	1	pears
+TX	later_miss	9	/fruit
+RETURN	connection	Continue
+RETURN	headers	Continue
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	Continue
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+TXGET	hits	0
+TXGET	children	0
+TXGET	labels	seed
+TXGET	childlabel	none
+TXGET	1	<absent>

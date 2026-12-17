@@ -1100,3 +1100,6 @@ fn borrowed_non_static_request_and_chain_observer_are_sendable_in_scoped_thread(
         (1, 1, Some(7801), "fruit", b"pear".as_slice())
     );
 }
+
+#[path = "chained_rules/query_candidate_effects.rs"]
+mod query_candidate_effects;
