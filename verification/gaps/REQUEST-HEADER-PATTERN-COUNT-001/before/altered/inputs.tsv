@@ -1,0 +1,7 @@
+positive	X-Fruit-Lychee=LYCHEE;x-fruit-lychee=GUAVA;X-Fruit-Lychee=RAMBUTAN;X-Fruit-Other=Lychee
+reverse	X-Fruit-Lychee=RAMBUTAN;x-fruit-lychee=GUAVA;X-Fruit-Lychee=LYCHEE;X-Fruit-Other=Lychee
+negative-value	X-Fruit-Lychee=melon;X-Fruit-Other=Lychee
+value-is-not-name	X-Fruit-Other=X-Fruit-Lychee
+empty-value	X-Fruit-Lychee=
+absent	-
+fresh	X-Fruit-Other=RAMBUTAN

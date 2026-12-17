@@ -6,6 +6,6 @@
 
 可运行以下回归：
 cargo test -p modsec --test message_logging --locked
-cargo test -p modsec --test message_logging --locked rule_severity_and_logdata_are_current_rule_members_only
+cargo test -p modsec --test message_logging --locked rule_messages::rule_severity_and_logdata_are_current_rule_members_only -- --exact
 
 回归仅使用合成水果值及事务内存状态。

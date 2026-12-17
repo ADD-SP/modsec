@@ -1,0 +1,10 @@
+{
+  "public/rules.conf": {
+    "public_fence_equal": true,
+    "sha256": "31a49522c77d815e8caeb012d44ca54a74430fe194fed02bbb70a8d2ad71c4e5"
+  },
+  "public/inputs.tsv": {
+    "public_fence_equal": true,
+    "sha256": "7b7b3bdd56110cd5f65934119f14c4d350f0d3fd49fdc98fd850ef868ee8d096"
+  }
+}
