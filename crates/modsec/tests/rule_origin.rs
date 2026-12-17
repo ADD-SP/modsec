@@ -1205,3 +1205,5 @@ mod following_cr_word {
         }
     }
 }
+#[path = "rule_origin/continued_terminal_tag.rs"]
+mod continued_terminal_tag;
