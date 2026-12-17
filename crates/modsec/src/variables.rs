@@ -1026,8 +1026,8 @@ mod tests {
         let mut sorted = indices.clone();
         sorted.sort_unstable();
         assert_eq!(sorted, [0, 1, 2, 3]);
-        assert!(indices.iter().any(|index| *index == 0));
-        assert!(indices.iter().any(|index| *index == 2));
+        assert!(indices.contains(&0));
+        assert!(indices.contains(&2));
     }
 
     #[test]
