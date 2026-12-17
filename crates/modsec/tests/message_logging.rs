@@ -47,3 +47,6 @@ mod argument_substring;
 
 #[path = "message_logging/ordinary_host_observation.rs"]
 mod ordinary_host_observation;
+
+#[path = "phase_diagnostics/host_debug.rs"]
+mod host_debug;
