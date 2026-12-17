@@ -1,0 +1,9 @@
+# T-2239 — direct value predicates on unbound RESOURCE
+
+- **Category/status:** behavior gap; implementation added, exact-head paired AFTER evidence pending.
+- **Discovery:** integrated revision `744339cd8fa68411fada54b3e7f713096baa0a3f`; public Designer report #7799398236 on PR #1047.
+- **Observed counterexample:** the public report's `minimal-unbound.conf` writes `RESOURCE.seed=fig`, reads it via logdata, and confirms `&RESOURCE:seed @eq 1`. Native v3.0.17 additionally logs direct predicates `RESOURCE:seed @streq fig` in phases 1 and 2; Rust did not. A negative kiwi predicate does not fire on either. A separately bound control agrees. Report scope and limitations are preserved in full public comment #7799398236; the author's reported reconstruction is not claimed to be the unavailable original physical fixture.
+- **Change:** `RuleCondition::ResourceValue` now reads the existing unbound resource store when no resource key is selected. When a named key is selected it reads only that bucket, never falling back to unbound values. This does not change binding, macro, count, or host APIs.
+- **Regression:** `header_selected_resource_keeps_unbound_values_separate_from_empty_bucket` in `crates/modsec/tests/resource_binding_action.rs` checks the separate selected bucket and direct unbound values in a fresh unbound transaction.
+- **Checks:** targeted test commands and exact outcomes are recorded in the PR; no workspace run or independent AFTER confirmation claimed here.
+- **Limits:** absent-vs-present-empty, changed/negative values, cross-transaction sequences, later phases, #1059 coexistence, and bound/unbound selection require exact-head paired confirmation. Computed-empty selection and missing-TX controls are separate issues and are not addressed here. No unsafe, FFI, or dependency changes; no §6.4 objects affected.
