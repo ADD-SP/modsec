@@ -1,0 +1,4551 @@
+{
+  "mode": "reporting_only",
+  "schema": "ordinary-fixed-fruit/v1",
+  "inventory": {
+    "schema": "ordinary-fixed-fruit/v1",
+    "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+    "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+    "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+    "transactions": [
+      {
+        "ordinal": 0,
+        "method": "GET",
+        "uri": "/fruit/item",
+        "headers": [
+          [
+            "X-Fruit",
+            "pear"
+          ]
+        ]
+      },
+      {
+        "ordinal": 1,
+        "method": "POST",
+        "uri": "/fruit/item",
+        "headers": [
+          [
+            "X-Fruit",
+            "pear"
+          ]
+        ]
+      },
+      {
+        "ordinal": 2,
+        "method": "GET",
+        "uri": "/fruit/item",
+        "headers": [
+          [
+            "X-Fruit",
+            "pear"
+          ]
+        ]
+      },
+      {
+        "ordinal": 3,
+        "method": "GET",
+        "uri": "/fruit/item",
+        "headers": [
+          [
+            "X-Fruit",
+            "apple"
+          ]
+        ]
+      }
+    ],
+    "expected": {
+      "message_counts": [
+        0,
+        1,
+        0,
+        0
+      ]
+    }
+  },
+  "declarations": {
+    "schema": "ordinary-fixed-fruit/v1",
+    "configuration": {
+      "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+    },
+    "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+    "transaction_order": [
+      {
+        "ordinal": 0,
+        "method": "GET",
+        "uri": "/fruit/item",
+        "headers": [
+          [
+            "X-Fruit",
+            "pear"
+          ]
+        ]
+      },
+      {
+        "ordinal": 1,
+        "method": "POST",
+        "uri": "/fruit/item",
+        "headers": [
+          [
+            "X-Fruit",
+            "pear"
+          ]
+        ]
+      },
+      {
+        "ordinal": 2,
+        "method": "GET",
+        "uri": "/fruit/item",
+        "headers": [
+          [
+            "X-Fruit",
+            "pear"
+          ]
+        ]
+      },
+      {
+        "ordinal": 3,
+        "method": "GET",
+        "uri": "/fruit/item",
+        "headers": [
+          [
+            "X-Fruit",
+            "apple"
+          ]
+        ]
+      }
+    ],
+    "phase_order": [
+      "request_headers"
+    ],
+    "producer_sources": {
+      "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+      "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+    }
+  },
+  "native_raw": [
+    {
+      "schema": "ordinary-fixed-fruit/v1",
+      "side": "native",
+      "declaration": {
+        "schema": "ordinary-fixed-fruit/v1",
+        "configuration": {
+          "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+        },
+        "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+        "transaction_order": [
+          {
+            "ordinal": 0,
+            "method": "GET",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "pear"
+              ]
+            ]
+          },
+          {
+            "ordinal": 1,
+            "method": "POST",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "pear"
+              ]
+            ]
+          },
+          {
+            "ordinal": 2,
+            "method": "GET",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "pear"
+              ]
+            ]
+          },
+          {
+            "ordinal": 3,
+            "method": "GET",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "apple"
+              ]
+            ]
+          }
+        ],
+        "phase_order": [
+          "request_headers"
+        ],
+        "producer_sources": {
+          "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+          "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+        }
+      },
+      "input": {
+        "schema": "ordinary-fixed-fruit/v1",
+        "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+        "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+        "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+        "transactions": [
+          {
+            "ordinal": 0,
+            "method": "GET",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "pear"
+              ]
+            ]
+          },
+          {
+            "ordinal": 1,
+            "method": "POST",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "pear"
+              ]
+            ]
+          },
+          {
+            "ordinal": 2,
+            "method": "GET",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "pear"
+              ]
+            ]
+          },
+          {
+            "ordinal": 3,
+            "method": "GET",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "apple"
+              ]
+            ]
+          }
+        ],
+        "expected": {
+          "message_counts": [
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      "source_sha256": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+      "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+      "binary_path": "/workspace/native",
+      "binary_sha256": "9873a9fa4b8937b17759cdc7438ff1a41bdcfb2f5c241a1420960a5b7f344589",
+      "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nVERSION\tModSecurity v3.0.17 (Linux)\nLOAD\taccepted\nTX\t0\tGET\tpear\t1,1,1,1\t0\nTX\t1\tPOST\tpear\t1,1,1,1\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\t1,1,1,1\t0\nTX\t3\tGET\tapple\t1,1,1,1\t0\n",
+      "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"6501\"] [rev \"\"] [msg \"fruit method\"] [data \"method-data\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit:synthetic\"] [tag \"fruit:ordered\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"] [ref \"v0,4\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"]\n",
+      "returncode": 0,
+      "stages": [
+        {
+          "stage": "request_headers",
+          "transaction": "0",
+          "message_count": 0,
+          "messages": [],
+          "native_phase_return": 1,
+          "calls": {
+            "connection": 1,
+            "uri": 1,
+            "header": 1,
+            "request_headers": 1
+          }
+        },
+        {
+          "stage": "request_headers",
+          "transaction": "1",
+          "message_count": 1,
+          "messages": [
+            {
+              "rule_id": 6501,
+              "message": "fruit method",
+              "logdata": "method-data",
+              "tags": [
+                "fruit:synthetic",
+                "fruit:ordered"
+              ]
+            }
+          ],
+          "native_phase_return": 1,
+          "calls": {
+            "connection": 1,
+            "uri": 1,
+            "header": 1,
+            "request_headers": 1
+          }
+        },
+        {
+          "stage": "request_headers",
+          "transaction": "2",
+          "message_count": 0,
+          "messages": [],
+          "native_phase_return": 1,
+          "calls": {
+            "connection": 1,
+            "uri": 1,
+            "header": 1,
+            "request_headers": 1
+          }
+        },
+        {
+          "stage": "request_headers",
+          "transaction": "3",
+          "message_count": 0,
+          "messages": [],
+          "native_phase_return": 1,
+          "calls": {
+            "connection": 1,
+            "uri": 1,
+            "header": 1,
+            "request_headers": 1
+          }
+        }
+      ],
+      "runtime_version": "ModSecurity v3.0.17 (Linux)",
+      "assertions": {
+        "expected_message_counts": [
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      "library_path": "/usr/local/lib/libmodsecurity.so.3.0.17",
+      "library_sha256": "e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0"
+    }
+  ],
+  "rust_raw": [
+    {
+      "schema": "ordinary-fixed-fruit/v1",
+      "side": "rust",
+      "declaration": {
+        "schema": "ordinary-fixed-fruit/v1",
+        "configuration": {
+          "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+        },
+        "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+        "transaction_order": [
+          {
+            "ordinal": 0,
+            "method": "GET",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "pear"
+              ]
+            ]
+          },
+          {
+            "ordinal": 1,
+            "method": "POST",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "pear"
+              ]
+            ]
+          },
+          {
+            "ordinal": 2,
+            "method": "GET",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "pear"
+              ]
+            ]
+          },
+          {
+            "ordinal": 3,
+            "method": "GET",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "apple"
+              ]
+            ]
+          }
+        ],
+        "phase_order": [
+          "request_headers"
+        ],
+        "producer_sources": {
+          "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+          "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+        }
+      },
+      "input": {
+        "schema": "ordinary-fixed-fruit/v1",
+        "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+        "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+        "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+        "transactions": [
+          {
+            "ordinal": 0,
+            "method": "GET",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "pear"
+              ]
+            ]
+          },
+          {
+            "ordinal": 1,
+            "method": "POST",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "pear"
+              ]
+            ]
+          },
+          {
+            "ordinal": 2,
+            "method": "GET",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "pear"
+              ]
+            ]
+          },
+          {
+            "ordinal": 3,
+            "method": "GET",
+            "uri": "/fruit/item",
+            "headers": [
+              [
+                "X-Fruit",
+                "apple"
+              ]
+            ]
+          }
+        ],
+        "expected": {
+          "message_counts": [
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      },
+      "source_sha256": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac",
+      "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+      "binary_path": "/workspace/target/debug/ordinary-labels-fixed-rust",
+      "binary_sha256": "282b73c437f00f4d525847c09d9190cbb5e0db8d0a876c4bb9103158e19e73fb",
+      "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nLOAD\taccepted\nTX\t0\tGET\tpear\tOk(Continue)\t0\nTX\t1\tPOST\tpear\tOk(Continue)\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\tOk(Continue)\t0\nTX\t3\tGET\tapple\tOk(Continue)\t0\n",
+      "stderr": "",
+      "returncode": 0,
+      "stages": [
+        {
+          "stage": "request_headers",
+          "transaction": "0",
+          "message_count": 0,
+          "messages": [],
+          "rust_result": "Ok(Continue)",
+          "outcome": "Continue"
+        },
+        {
+          "stage": "request_headers",
+          "transaction": "1",
+          "message_count": 1,
+          "messages": [
+            {
+              "rule_id": 6501,
+              "message": "fruit method",
+              "logdata": "method-data",
+              "tags": [
+                "fruit:synthetic",
+                "fruit:ordered"
+              ]
+            }
+          ],
+          "rust_result": "Ok(Continue)",
+          "outcome": "Continue"
+        },
+        {
+          "stage": "request_headers",
+          "transaction": "2",
+          "message_count": 0,
+          "messages": [],
+          "rust_result": "Ok(Continue)",
+          "outcome": "Continue"
+        },
+        {
+          "stage": "request_headers",
+          "transaction": "3",
+          "message_count": 0,
+          "messages": [],
+          "rust_result": "Ok(Continue)",
+          "outcome": "Continue"
+        }
+      ],
+      "runtime_version": null,
+      "assertions": {
+        "expected_message_counts": [
+          0,
+          1,
+          0,
+          0
+        ]
+      }
+    }
+  ],
+  "paired_comparisons": [
+    {
+      "mapping": {
+        "identity": {
+          "suite": "ordinary-fixed-fruit",
+          "revision": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+          "root": "/workspace/verification/reference-regression/ordinary-labels",
+          "relative_path": "fixtures.rules",
+          "source_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+          "ordinal": 0,
+          "base": "native-rust",
+          "stage": "request_headers",
+          "transaction": "0"
+        },
+        "one_to_one": true,
+        "reliability": "reliable"
+      },
+      "native": {
+        "raw_reference": null,
+        "original": {
+          "schema": "ordinary-fixed-fruit/v1",
+          "side": "native",
+          "declaration": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "configuration": {
+              "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+            },
+            "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+            "transaction_order": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "phase_order": [
+              "request_headers"
+            ],
+            "producer_sources": {
+              "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+              "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+            }
+          },
+          "input": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+            "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+            "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+            "transactions": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "expected": {
+              "message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "source_sha256": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+          "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+          "binary_path": "/workspace/native",
+          "binary_sha256": "9873a9fa4b8937b17759cdc7438ff1a41bdcfb2f5c241a1420960a5b7f344589",
+          "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nVERSION\tModSecurity v3.0.17 (Linux)\nLOAD\taccepted\nTX\t0\tGET\tpear\t1,1,1,1\t0\nTX\t1\tPOST\tpear\t1,1,1,1\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\t1,1,1,1\t0\nTX\t3\tGET\tapple\t1,1,1,1\t0\n",
+          "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"6501\"] [rev \"\"] [msg \"fruit method\"] [data \"method-data\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit:synthetic\"] [tag \"fruit:ordered\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"] [ref \"v0,4\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"]\n",
+          "returncode": 0,
+          "stages": [
+            {
+              "stage": "request_headers",
+              "transaction": "0",
+              "message_count": 0,
+              "messages": [],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "1",
+              "message_count": 1,
+              "messages": [
+                {
+                  "rule_id": 6501,
+                  "message": "fruit method",
+                  "logdata": "method-data",
+                  "tags": [
+                    "fruit:synthetic",
+                    "fruit:ordered"
+                  ]
+                }
+              ],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "2",
+              "message_count": 0,
+              "messages": [],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "3",
+              "message_count": 0,
+              "messages": [],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            }
+          ],
+          "runtime_version": "ModSecurity v3.0.17 (Linux)",
+          "assertions": {
+            "expected_message_counts": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "library_path": "/usr/local/lib/libmodsecurity.so.3.0.17",
+          "library_sha256": "e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0"
+        },
+        "assertion": null,
+        "record": {
+          "suite": "ordinary-fixed-fruit",
+          "revision": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+          "root": "/workspace/verification/reference-regression/ordinary-labels",
+          "relative_path": "fixtures.rules",
+          "source_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+          "ordinal": 0,
+          "base": "native-rust",
+          "reliability": "reliable",
+          "observation": {
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              }
+            ]
+          },
+          "original": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "side": "native",
+            "declaration": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "configuration": {
+                "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+              },
+              "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+              "transaction_order": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "phase_order": [
+                "request_headers"
+              ],
+              "producer_sources": {
+                "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+                "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+              }
+            },
+            "input": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+              "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+              "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+              "transactions": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "expected": {
+                "message_counts": [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "source_sha256": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+            "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+            "binary_path": "/workspace/native",
+            "binary_sha256": "9873a9fa4b8937b17759cdc7438ff1a41bdcfb2f5c241a1420960a5b7f344589",
+            "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nVERSION\tModSecurity v3.0.17 (Linux)\nLOAD\taccepted\nTX\t0\tGET\tpear\t1,1,1,1\t0\nTX\t1\tPOST\tpear\t1,1,1,1\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\t1,1,1,1\t0\nTX\t3\tGET\tapple\t1,1,1,1\t0\n",
+            "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"6501\"] [rev \"\"] [msg \"fruit method\"] [data \"method-data\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit:synthetic\"] [tag \"fruit:ordered\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"] [ref \"v0,4\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"]\n",
+            "returncode": 0,
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              }
+            ],
+            "runtime_version": "ModSecurity v3.0.17 (Linux)",
+            "assertions": {
+              "expected_message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            },
+            "library_path": "/usr/local/lib/libmodsecurity.so.3.0.17",
+            "library_sha256": "e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0"
+          }
+        }
+      },
+      "rust": {
+        "raw_reference": null,
+        "original": {
+          "schema": "ordinary-fixed-fruit/v1",
+          "side": "rust",
+          "declaration": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "configuration": {
+              "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+            },
+            "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+            "transaction_order": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "phase_order": [
+              "request_headers"
+            ],
+            "producer_sources": {
+              "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+              "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+            }
+          },
+          "input": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+            "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+            "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+            "transactions": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "expected": {
+              "message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "source_sha256": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac",
+          "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+          "binary_path": "/workspace/target/debug/ordinary-labels-fixed-rust",
+          "binary_sha256": "282b73c437f00f4d525847c09d9190cbb5e0db8d0a876c4bb9103158e19e73fb",
+          "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nLOAD\taccepted\nTX\t0\tGET\tpear\tOk(Continue)\t0\nTX\t1\tPOST\tpear\tOk(Continue)\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\tOk(Continue)\t0\nTX\t3\tGET\tapple\tOk(Continue)\t0\n",
+          "stderr": "",
+          "returncode": 0,
+          "stages": [
+            {
+              "stage": "request_headers",
+              "transaction": "0",
+              "message_count": 0,
+              "messages": [],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "1",
+              "message_count": 1,
+              "messages": [
+                {
+                  "rule_id": 6501,
+                  "message": "fruit method",
+                  "logdata": "method-data",
+                  "tags": [
+                    "fruit:synthetic",
+                    "fruit:ordered"
+                  ]
+                }
+              ],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "2",
+              "message_count": 0,
+              "messages": [],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "3",
+              "message_count": 0,
+              "messages": [],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            }
+          ],
+          "runtime_version": null,
+          "assertions": {
+            "expected_message_counts": [
+              0,
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "assertion": null,
+        "record": {
+          "suite": "ordinary-fixed-fruit",
+          "revision": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+          "root": "/workspace/verification/reference-regression/ordinary-labels",
+          "relative_path": "fixtures.rules",
+          "source_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+          "ordinal": 0,
+          "base": "native-rust",
+          "reliability": "reliable",
+          "actual": {
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              }
+            ]
+          },
+          "original": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "side": "rust",
+            "declaration": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "configuration": {
+                "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+              },
+              "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+              "transaction_order": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "phase_order": [
+                "request_headers"
+              ],
+              "producer_sources": {
+                "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+                "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+              }
+            },
+            "input": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+              "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+              "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+              "transactions": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "expected": {
+                "message_counts": [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "source_sha256": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac",
+            "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+            "binary_path": "/workspace/target/debug/ordinary-labels-fixed-rust",
+            "binary_sha256": "282b73c437f00f4d525847c09d9190cbb5e0db8d0a876c4bb9103158e19e73fb",
+            "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nLOAD\taccepted\nTX\t0\tGET\tpear\tOk(Continue)\t0\nTX\t1\tPOST\tpear\tOk(Continue)\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\tOk(Continue)\t0\nTX\t3\tGET\tapple\tOk(Continue)\t0\n",
+            "stderr": "",
+            "returncode": 0,
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              }
+            ],
+            "runtime_version": null,
+            "assertions": {
+              "expected_message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "actual_fields": [
+        {
+          "field": "message_count",
+          "native": 0,
+          "rust": 0,
+          "disposition": "equal",
+          "availability": "measured"
+        },
+        {
+          "field": "messages",
+          "native": [],
+          "rust": [],
+          "disposition": "equal",
+          "availability": "measured"
+        },
+        {
+          "field": "native_phase_return",
+          "native": 1,
+          "rust": null,
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "rust_result",
+          "native": null,
+          "rust": "Ok(Continue)",
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "outcome",
+          "native": null,
+          "rust": "Continue",
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "host_effect",
+          "native": null,
+          "rust": null,
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "status",
+          "native": null,
+          "rust": null,
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        }
+      ],
+      "expected_assertions": {
+        "native": null,
+        "rust": null,
+        "disposition": "retained_independently"
+      }
+    },
+    {
+      "mapping": {
+        "identity": {
+          "suite": "ordinary-fixed-fruit",
+          "revision": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+          "root": "/workspace/verification/reference-regression/ordinary-labels",
+          "relative_path": "fixtures.rules",
+          "source_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+          "ordinal": 0,
+          "base": "native-rust",
+          "stage": "request_headers",
+          "transaction": "1"
+        },
+        "one_to_one": true,
+        "reliability": "reliable"
+      },
+      "native": {
+        "raw_reference": null,
+        "original": {
+          "schema": "ordinary-fixed-fruit/v1",
+          "side": "native",
+          "declaration": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "configuration": {
+              "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+            },
+            "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+            "transaction_order": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "phase_order": [
+              "request_headers"
+            ],
+            "producer_sources": {
+              "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+              "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+            }
+          },
+          "input": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+            "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+            "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+            "transactions": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "expected": {
+              "message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "source_sha256": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+          "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+          "binary_path": "/workspace/native",
+          "binary_sha256": "9873a9fa4b8937b17759cdc7438ff1a41bdcfb2f5c241a1420960a5b7f344589",
+          "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nVERSION\tModSecurity v3.0.17 (Linux)\nLOAD\taccepted\nTX\t0\tGET\tpear\t1,1,1,1\t0\nTX\t1\tPOST\tpear\t1,1,1,1\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\t1,1,1,1\t0\nTX\t3\tGET\tapple\t1,1,1,1\t0\n",
+          "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"6501\"] [rev \"\"] [msg \"fruit method\"] [data \"method-data\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit:synthetic\"] [tag \"fruit:ordered\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"] [ref \"v0,4\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"]\n",
+          "returncode": 0,
+          "stages": [
+            {
+              "stage": "request_headers",
+              "transaction": "0",
+              "message_count": 0,
+              "messages": [],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "1",
+              "message_count": 1,
+              "messages": [
+                {
+                  "rule_id": 6501,
+                  "message": "fruit method",
+                  "logdata": "method-data",
+                  "tags": [
+                    "fruit:synthetic",
+                    "fruit:ordered"
+                  ]
+                }
+              ],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "2",
+              "message_count": 0,
+              "messages": [],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "3",
+              "message_count": 0,
+              "messages": [],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            }
+          ],
+          "runtime_version": "ModSecurity v3.0.17 (Linux)",
+          "assertions": {
+            "expected_message_counts": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "library_path": "/usr/local/lib/libmodsecurity.so.3.0.17",
+          "library_sha256": "e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0"
+        },
+        "assertion": null,
+        "record": {
+          "suite": "ordinary-fixed-fruit",
+          "revision": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+          "root": "/workspace/verification/reference-regression/ordinary-labels",
+          "relative_path": "fixtures.rules",
+          "source_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+          "ordinal": 0,
+          "base": "native-rust",
+          "reliability": "reliable",
+          "observation": {
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              }
+            ]
+          },
+          "original": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "side": "native",
+            "declaration": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "configuration": {
+                "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+              },
+              "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+              "transaction_order": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "phase_order": [
+                "request_headers"
+              ],
+              "producer_sources": {
+                "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+                "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+              }
+            },
+            "input": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+              "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+              "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+              "transactions": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "expected": {
+                "message_counts": [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "source_sha256": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+            "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+            "binary_path": "/workspace/native",
+            "binary_sha256": "9873a9fa4b8937b17759cdc7438ff1a41bdcfb2f5c241a1420960a5b7f344589",
+            "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nVERSION\tModSecurity v3.0.17 (Linux)\nLOAD\taccepted\nTX\t0\tGET\tpear\t1,1,1,1\t0\nTX\t1\tPOST\tpear\t1,1,1,1\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\t1,1,1,1\t0\nTX\t3\tGET\tapple\t1,1,1,1\t0\n",
+            "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"6501\"] [rev \"\"] [msg \"fruit method\"] [data \"method-data\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit:synthetic\"] [tag \"fruit:ordered\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"] [ref \"v0,4\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"]\n",
+            "returncode": 0,
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              }
+            ],
+            "runtime_version": "ModSecurity v3.0.17 (Linux)",
+            "assertions": {
+              "expected_message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            },
+            "library_path": "/usr/local/lib/libmodsecurity.so.3.0.17",
+            "library_sha256": "e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0"
+          }
+        }
+      },
+      "rust": {
+        "raw_reference": null,
+        "original": {
+          "schema": "ordinary-fixed-fruit/v1",
+          "side": "rust",
+          "declaration": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "configuration": {
+              "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+            },
+            "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+            "transaction_order": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "phase_order": [
+              "request_headers"
+            ],
+            "producer_sources": {
+              "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+              "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+            }
+          },
+          "input": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+            "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+            "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+            "transactions": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "expected": {
+              "message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "source_sha256": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac",
+          "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+          "binary_path": "/workspace/target/debug/ordinary-labels-fixed-rust",
+          "binary_sha256": "282b73c437f00f4d525847c09d9190cbb5e0db8d0a876c4bb9103158e19e73fb",
+          "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nLOAD\taccepted\nTX\t0\tGET\tpear\tOk(Continue)\t0\nTX\t1\tPOST\tpear\tOk(Continue)\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\tOk(Continue)\t0\nTX\t3\tGET\tapple\tOk(Continue)\t0\n",
+          "stderr": "",
+          "returncode": 0,
+          "stages": [
+            {
+              "stage": "request_headers",
+              "transaction": "0",
+              "message_count": 0,
+              "messages": [],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "1",
+              "message_count": 1,
+              "messages": [
+                {
+                  "rule_id": 6501,
+                  "message": "fruit method",
+                  "logdata": "method-data",
+                  "tags": [
+                    "fruit:synthetic",
+                    "fruit:ordered"
+                  ]
+                }
+              ],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "2",
+              "message_count": 0,
+              "messages": [],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "3",
+              "message_count": 0,
+              "messages": [],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            }
+          ],
+          "runtime_version": null,
+          "assertions": {
+            "expected_message_counts": [
+              0,
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "assertion": null,
+        "record": {
+          "suite": "ordinary-fixed-fruit",
+          "revision": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+          "root": "/workspace/verification/reference-regression/ordinary-labels",
+          "relative_path": "fixtures.rules",
+          "source_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+          "ordinal": 0,
+          "base": "native-rust",
+          "reliability": "reliable",
+          "actual": {
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              }
+            ]
+          },
+          "original": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "side": "rust",
+            "declaration": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "configuration": {
+                "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+              },
+              "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+              "transaction_order": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "phase_order": [
+                "request_headers"
+              ],
+              "producer_sources": {
+                "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+                "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+              }
+            },
+            "input": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+              "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+              "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+              "transactions": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "expected": {
+                "message_counts": [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "source_sha256": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac",
+            "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+            "binary_path": "/workspace/target/debug/ordinary-labels-fixed-rust",
+            "binary_sha256": "282b73c437f00f4d525847c09d9190cbb5e0db8d0a876c4bb9103158e19e73fb",
+            "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nLOAD\taccepted\nTX\t0\tGET\tpear\tOk(Continue)\t0\nTX\t1\tPOST\tpear\tOk(Continue)\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\tOk(Continue)\t0\nTX\t3\tGET\tapple\tOk(Continue)\t0\n",
+            "stderr": "",
+            "returncode": 0,
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              }
+            ],
+            "runtime_version": null,
+            "assertions": {
+              "expected_message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "actual_fields": [
+        {
+          "field": "message_count",
+          "native": 1,
+          "rust": 1,
+          "disposition": "equal",
+          "availability": "measured"
+        },
+        {
+          "field": "messages",
+          "native": [
+            {
+              "rule_id": 6501,
+              "message": "fruit method",
+              "logdata": "method-data",
+              "tags": [
+                "fruit:synthetic",
+                "fruit:ordered"
+              ]
+            }
+          ],
+          "rust": [
+            {
+              "rule_id": 6501,
+              "message": "fruit method",
+              "logdata": "method-data",
+              "tags": [
+                "fruit:synthetic",
+                "fruit:ordered"
+              ]
+            }
+          ],
+          "disposition": "equal",
+          "availability": "measured"
+        },
+        {
+          "field": "native_phase_return",
+          "native": 1,
+          "rust": null,
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "rust_result",
+          "native": null,
+          "rust": "Ok(Continue)",
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "outcome",
+          "native": null,
+          "rust": "Continue",
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "host_effect",
+          "native": null,
+          "rust": null,
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "status",
+          "native": null,
+          "rust": null,
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        }
+      ],
+      "expected_assertions": {
+        "native": null,
+        "rust": null,
+        "disposition": "retained_independently"
+      }
+    },
+    {
+      "mapping": {
+        "identity": {
+          "suite": "ordinary-fixed-fruit",
+          "revision": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+          "root": "/workspace/verification/reference-regression/ordinary-labels",
+          "relative_path": "fixtures.rules",
+          "source_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+          "ordinal": 0,
+          "base": "native-rust",
+          "stage": "request_headers",
+          "transaction": "2"
+        },
+        "one_to_one": true,
+        "reliability": "reliable"
+      },
+      "native": {
+        "raw_reference": null,
+        "original": {
+          "schema": "ordinary-fixed-fruit/v1",
+          "side": "native",
+          "declaration": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "configuration": {
+              "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+            },
+            "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+            "transaction_order": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "phase_order": [
+              "request_headers"
+            ],
+            "producer_sources": {
+              "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+              "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+            }
+          },
+          "input": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+            "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+            "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+            "transactions": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "expected": {
+              "message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "source_sha256": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+          "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+          "binary_path": "/workspace/native",
+          "binary_sha256": "9873a9fa4b8937b17759cdc7438ff1a41bdcfb2f5c241a1420960a5b7f344589",
+          "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nVERSION\tModSecurity v3.0.17 (Linux)\nLOAD\taccepted\nTX\t0\tGET\tpear\t1,1,1,1\t0\nTX\t1\tPOST\tpear\t1,1,1,1\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\t1,1,1,1\t0\nTX\t3\tGET\tapple\t1,1,1,1\t0\n",
+          "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"6501\"] [rev \"\"] [msg \"fruit method\"] [data \"method-data\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit:synthetic\"] [tag \"fruit:ordered\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"] [ref \"v0,4\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"]\n",
+          "returncode": 0,
+          "stages": [
+            {
+              "stage": "request_headers",
+              "transaction": "0",
+              "message_count": 0,
+              "messages": [],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "1",
+              "message_count": 1,
+              "messages": [
+                {
+                  "rule_id": 6501,
+                  "message": "fruit method",
+                  "logdata": "method-data",
+                  "tags": [
+                    "fruit:synthetic",
+                    "fruit:ordered"
+                  ]
+                }
+              ],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "2",
+              "message_count": 0,
+              "messages": [],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "3",
+              "message_count": 0,
+              "messages": [],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            }
+          ],
+          "runtime_version": "ModSecurity v3.0.17 (Linux)",
+          "assertions": {
+            "expected_message_counts": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "library_path": "/usr/local/lib/libmodsecurity.so.3.0.17",
+          "library_sha256": "e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0"
+        },
+        "assertion": null,
+        "record": {
+          "suite": "ordinary-fixed-fruit",
+          "revision": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+          "root": "/workspace/verification/reference-regression/ordinary-labels",
+          "relative_path": "fixtures.rules",
+          "source_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+          "ordinal": 0,
+          "base": "native-rust",
+          "reliability": "reliable",
+          "observation": {
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              }
+            ]
+          },
+          "original": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "side": "native",
+            "declaration": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "configuration": {
+                "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+              },
+              "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+              "transaction_order": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "phase_order": [
+                "request_headers"
+              ],
+              "producer_sources": {
+                "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+                "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+              }
+            },
+            "input": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+              "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+              "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+              "transactions": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "expected": {
+                "message_counts": [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "source_sha256": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+            "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+            "binary_path": "/workspace/native",
+            "binary_sha256": "9873a9fa4b8937b17759cdc7438ff1a41bdcfb2f5c241a1420960a5b7f344589",
+            "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nVERSION\tModSecurity v3.0.17 (Linux)\nLOAD\taccepted\nTX\t0\tGET\tpear\t1,1,1,1\t0\nTX\t1\tPOST\tpear\t1,1,1,1\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\t1,1,1,1\t0\nTX\t3\tGET\tapple\t1,1,1,1\t0\n",
+            "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"6501\"] [rev \"\"] [msg \"fruit method\"] [data \"method-data\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit:synthetic\"] [tag \"fruit:ordered\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"] [ref \"v0,4\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"]\n",
+            "returncode": 0,
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              }
+            ],
+            "runtime_version": "ModSecurity v3.0.17 (Linux)",
+            "assertions": {
+              "expected_message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            },
+            "library_path": "/usr/local/lib/libmodsecurity.so.3.0.17",
+            "library_sha256": "e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0"
+          }
+        }
+      },
+      "rust": {
+        "raw_reference": null,
+        "original": {
+          "schema": "ordinary-fixed-fruit/v1",
+          "side": "rust",
+          "declaration": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "configuration": {
+              "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+            },
+            "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+            "transaction_order": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "phase_order": [
+              "request_headers"
+            ],
+            "producer_sources": {
+              "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+              "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+            }
+          },
+          "input": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+            "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+            "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+            "transactions": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "expected": {
+              "message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "source_sha256": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac",
+          "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+          "binary_path": "/workspace/target/debug/ordinary-labels-fixed-rust",
+          "binary_sha256": "282b73c437f00f4d525847c09d9190cbb5e0db8d0a876c4bb9103158e19e73fb",
+          "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nLOAD\taccepted\nTX\t0\tGET\tpear\tOk(Continue)\t0\nTX\t1\tPOST\tpear\tOk(Continue)\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\tOk(Continue)\t0\nTX\t3\tGET\tapple\tOk(Continue)\t0\n",
+          "stderr": "",
+          "returncode": 0,
+          "stages": [
+            {
+              "stage": "request_headers",
+              "transaction": "0",
+              "message_count": 0,
+              "messages": [],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "1",
+              "message_count": 1,
+              "messages": [
+                {
+                  "rule_id": 6501,
+                  "message": "fruit method",
+                  "logdata": "method-data",
+                  "tags": [
+                    "fruit:synthetic",
+                    "fruit:ordered"
+                  ]
+                }
+              ],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "2",
+              "message_count": 0,
+              "messages": [],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "3",
+              "message_count": 0,
+              "messages": [],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            }
+          ],
+          "runtime_version": null,
+          "assertions": {
+            "expected_message_counts": [
+              0,
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "assertion": null,
+        "record": {
+          "suite": "ordinary-fixed-fruit",
+          "revision": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+          "root": "/workspace/verification/reference-regression/ordinary-labels",
+          "relative_path": "fixtures.rules",
+          "source_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+          "ordinal": 0,
+          "base": "native-rust",
+          "reliability": "reliable",
+          "actual": {
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              }
+            ]
+          },
+          "original": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "side": "rust",
+            "declaration": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "configuration": {
+                "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+              },
+              "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+              "transaction_order": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "phase_order": [
+                "request_headers"
+              ],
+              "producer_sources": {
+                "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+                "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+              }
+            },
+            "input": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+              "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+              "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+              "transactions": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "expected": {
+                "message_counts": [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "source_sha256": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac",
+            "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+            "binary_path": "/workspace/target/debug/ordinary-labels-fixed-rust",
+            "binary_sha256": "282b73c437f00f4d525847c09d9190cbb5e0db8d0a876c4bb9103158e19e73fb",
+            "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nLOAD\taccepted\nTX\t0\tGET\tpear\tOk(Continue)\t0\nTX\t1\tPOST\tpear\tOk(Continue)\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\tOk(Continue)\t0\nTX\t3\tGET\tapple\tOk(Continue)\t0\n",
+            "stderr": "",
+            "returncode": 0,
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              }
+            ],
+            "runtime_version": null,
+            "assertions": {
+              "expected_message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "actual_fields": [
+        {
+          "field": "message_count",
+          "native": 0,
+          "rust": 0,
+          "disposition": "equal",
+          "availability": "measured"
+        },
+        {
+          "field": "messages",
+          "native": [],
+          "rust": [],
+          "disposition": "equal",
+          "availability": "measured"
+        },
+        {
+          "field": "native_phase_return",
+          "native": 1,
+          "rust": null,
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "rust_result",
+          "native": null,
+          "rust": "Ok(Continue)",
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "outcome",
+          "native": null,
+          "rust": "Continue",
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "host_effect",
+          "native": null,
+          "rust": null,
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "status",
+          "native": null,
+          "rust": null,
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        }
+      ],
+      "expected_assertions": {
+        "native": null,
+        "rust": null,
+        "disposition": "retained_independently"
+      }
+    },
+    {
+      "mapping": {
+        "identity": {
+          "suite": "ordinary-fixed-fruit",
+          "revision": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+          "root": "/workspace/verification/reference-regression/ordinary-labels",
+          "relative_path": "fixtures.rules",
+          "source_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+          "ordinal": 0,
+          "base": "native-rust",
+          "stage": "request_headers",
+          "transaction": "3"
+        },
+        "one_to_one": true,
+        "reliability": "reliable"
+      },
+      "native": {
+        "raw_reference": null,
+        "original": {
+          "schema": "ordinary-fixed-fruit/v1",
+          "side": "native",
+          "declaration": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "configuration": {
+              "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+            },
+            "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+            "transaction_order": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "phase_order": [
+              "request_headers"
+            ],
+            "producer_sources": {
+              "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+              "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+            }
+          },
+          "input": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+            "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+            "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+            "transactions": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "expected": {
+              "message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "source_sha256": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+          "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+          "binary_path": "/workspace/native",
+          "binary_sha256": "9873a9fa4b8937b17759cdc7438ff1a41bdcfb2f5c241a1420960a5b7f344589",
+          "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nVERSION\tModSecurity v3.0.17 (Linux)\nLOAD\taccepted\nTX\t0\tGET\tpear\t1,1,1,1\t0\nTX\t1\tPOST\tpear\t1,1,1,1\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\t1,1,1,1\t0\nTX\t3\tGET\tapple\t1,1,1,1\t0\n",
+          "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"6501\"] [rev \"\"] [msg \"fruit method\"] [data \"method-data\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit:synthetic\"] [tag \"fruit:ordered\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"] [ref \"v0,4\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"]\n",
+          "returncode": 0,
+          "stages": [
+            {
+              "stage": "request_headers",
+              "transaction": "0",
+              "message_count": 0,
+              "messages": [],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "1",
+              "message_count": 1,
+              "messages": [
+                {
+                  "rule_id": 6501,
+                  "message": "fruit method",
+                  "logdata": "method-data",
+                  "tags": [
+                    "fruit:synthetic",
+                    "fruit:ordered"
+                  ]
+                }
+              ],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "2",
+              "message_count": 0,
+              "messages": [],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "3",
+              "message_count": 0,
+              "messages": [],
+              "native_phase_return": 1,
+              "calls": {
+                "connection": 1,
+                "uri": 1,
+                "header": 1,
+                "request_headers": 1
+              }
+            }
+          ],
+          "runtime_version": "ModSecurity v3.0.17 (Linux)",
+          "assertions": {
+            "expected_message_counts": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          "library_path": "/usr/local/lib/libmodsecurity.so.3.0.17",
+          "library_sha256": "e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0"
+        },
+        "assertion": null,
+        "record": {
+          "suite": "ordinary-fixed-fruit",
+          "revision": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+          "root": "/workspace/verification/reference-regression/ordinary-labels",
+          "relative_path": "fixtures.rules",
+          "source_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+          "ordinal": 0,
+          "base": "native-rust",
+          "reliability": "reliable",
+          "observation": {
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              }
+            ]
+          },
+          "original": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "side": "native",
+            "declaration": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "configuration": {
+                "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+              },
+              "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+              "transaction_order": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "phase_order": [
+                "request_headers"
+              ],
+              "producer_sources": {
+                "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+                "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+              }
+            },
+            "input": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+              "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+              "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+              "transactions": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "expected": {
+                "message_counts": [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "source_sha256": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+            "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+            "binary_path": "/workspace/native",
+            "binary_sha256": "9873a9fa4b8937b17759cdc7438ff1a41bdcfb2f5c241a1420960a5b7f344589",
+            "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nVERSION\tModSecurity v3.0.17 (Linux)\nLOAD\taccepted\nTX\t0\tGET\tpear\t1,1,1,1\t0\nTX\t1\tPOST\tpear\t1,1,1,1\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\t1,1,1,1\t0\nTX\t3\tGET\tapple\t1,1,1,1\t0\n",
+            "stderr": "Server log callback is not set -- [client 127.0.0.1] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"6501\"] [rev \"\"] [msg \"fruit method\"] [data \"method-data\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit:synthetic\"] [tag \"fruit:ordered\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"] [ref \"v0,4\"] [hostname \"127.0.0.1\"] [uri \"/fruit/item\"] [unique_id \"179750290993.548432\"]\n",
+            "returncode": 0,
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "native_phase_return": 1,
+                "calls": {
+                  "connection": 1,
+                  "uri": 1,
+                  "header": 1,
+                  "request_headers": 1
+                }
+              }
+            ],
+            "runtime_version": "ModSecurity v3.0.17 (Linux)",
+            "assertions": {
+              "expected_message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            },
+            "library_path": "/usr/local/lib/libmodsecurity.so.3.0.17",
+            "library_sha256": "e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0"
+          }
+        }
+      },
+      "rust": {
+        "raw_reference": null,
+        "original": {
+          "schema": "ordinary-fixed-fruit/v1",
+          "side": "rust",
+          "declaration": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "configuration": {
+              "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+            },
+            "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+            "transaction_order": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "phase_order": [
+              "request_headers"
+            ],
+            "producer_sources": {
+              "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+              "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+            }
+          },
+          "input": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+            "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+            "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+            "transactions": [
+              {
+                "ordinal": 0,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 1,
+                "method": "POST",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 2,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "pear"
+                  ]
+                ]
+              },
+              {
+                "ordinal": 3,
+                "method": "GET",
+                "uri": "/fruit/item",
+                "headers": [
+                  [
+                    "X-Fruit",
+                    "apple"
+                  ]
+                ]
+              }
+            ],
+            "expected": {
+              "message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          },
+          "source_sha256": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac",
+          "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+          "binary_path": "/workspace/target/debug/ordinary-labels-fixed-rust",
+          "binary_sha256": "282b73c437f00f4d525847c09d9190cbb5e0db8d0a876c4bb9103158e19e73fb",
+          "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nLOAD\taccepted\nTX\t0\tGET\tpear\tOk(Continue)\t0\nTX\t1\tPOST\tpear\tOk(Continue)\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\tOk(Continue)\t0\nTX\t3\tGET\tapple\tOk(Continue)\t0\n",
+          "stderr": "",
+          "returncode": 0,
+          "stages": [
+            {
+              "stage": "request_headers",
+              "transaction": "0",
+              "message_count": 0,
+              "messages": [],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "1",
+              "message_count": 1,
+              "messages": [
+                {
+                  "rule_id": 6501,
+                  "message": "fruit method",
+                  "logdata": "method-data",
+                  "tags": [
+                    "fruit:synthetic",
+                    "fruit:ordered"
+                  ]
+                }
+              ],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "2",
+              "message_count": 0,
+              "messages": [],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            },
+            {
+              "stage": "request_headers",
+              "transaction": "3",
+              "message_count": 0,
+              "messages": [],
+              "rust_result": "Ok(Continue)",
+              "outcome": "Continue"
+            }
+          ],
+          "runtime_version": null,
+          "assertions": {
+            "expected_message_counts": [
+              0,
+              1,
+              0,
+              0
+            ]
+          }
+        },
+        "assertion": null,
+        "record": {
+          "suite": "ordinary-fixed-fruit",
+          "revision": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+          "root": "/workspace/verification/reference-regression/ordinary-labels",
+          "relative_path": "fixtures.rules",
+          "source_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+          "ordinal": 0,
+          "base": "native-rust",
+          "reliability": "reliable",
+          "actual": {
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              }
+            ]
+          },
+          "original": {
+            "schema": "ordinary-fixed-fruit/v1",
+            "side": "rust",
+            "declaration": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "configuration": {
+                "rules_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8"
+              },
+              "initial_state": "one fresh ruleset; independent fresh transaction per ordinal",
+              "transaction_order": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "phase_order": [
+                "request_headers"
+              ],
+              "producer_sources": {
+                "native": "da7010045f9ef6fdc2083a306f764865ba01b3c8505ff9e6679897139602d4c1",
+                "rust": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac"
+              }
+            },
+            "input": {
+              "schema": "ordinary-fixed-fruit/v1",
+              "origin": "d51f6b1e69ef31fa880991cc476f0ba2b0d32a51",
+              "rule_bytes_hex": "53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a",
+              "rule_sha256": "6efb957b0f8a571e76d81bf40857b147e8ed6bae12011024486a7c55aac552b8",
+              "transactions": [
+                {
+                  "ordinal": 0,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 1,
+                  "method": "POST",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 2,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "pear"
+                    ]
+                  ]
+                },
+                {
+                  "ordinal": 3,
+                  "method": "GET",
+                  "uri": "/fruit/item",
+                  "headers": [
+                    [
+                      "X-Fruit",
+                      "apple"
+                    ]
+                  ]
+                }
+              ],
+              "expected": {
+                "message_counts": [
+                  0,
+                  1,
+                  0,
+                  0
+                ]
+              }
+            },
+            "source_sha256": "66e703d6a7147917c3217ab39c67f122f38ef3ee45f8cab11b8d59620aebd7ac",
+            "lock_sha256": "0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140",
+            "binary_path": "/workspace/target/debug/ordinary-labels-fixed-rust",
+            "binary_sha256": "282b73c437f00f4d525847c09d9190cbb5e0db8d0a876c4bb9103158e19e73fb",
+            "stdout": "READ\t53656352756c65456e67696e65204f6e0a53656352756c6520524551554553545f4d4554484f44202240737472657120504f535422202269643a363530312c70686173653a312c706173732c6c6f672c6d73673a276672756974206d6574686f64272c6c6f67646174613a276d6574686f642d64617461272c7461673a2766727569743a73796e746865746963272c7461673a2766727569743a6f72646572656427220a\nLOAD\taccepted\nTX\t0\tGET\tpear\tOk(Continue)\t0\nTX\t1\tPOST\tpear\tOk(Continue)\t1\nMSG\t1\t6501\t6672756974206d6574686f64\t6d6574686f642d64617461\t66727569743a73796e746865746963,66727569743a6f726465726564\nTX\t2\tGET\tpear\tOk(Continue)\t0\nTX\t3\tGET\tapple\tOk(Continue)\t0\n",
+            "stderr": "",
+            "returncode": 0,
+            "stages": [
+              {
+                "stage": "request_headers",
+                "transaction": "0",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "1",
+                "message_count": 1,
+                "messages": [
+                  {
+                    "rule_id": 6501,
+                    "message": "fruit method",
+                    "logdata": "method-data",
+                    "tags": [
+                      "fruit:synthetic",
+                      "fruit:ordered"
+                    ]
+                  }
+                ],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "2",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              },
+              {
+                "stage": "request_headers",
+                "transaction": "3",
+                "message_count": 0,
+                "messages": [],
+                "rust_result": "Ok(Continue)",
+                "outcome": "Continue"
+              }
+            ],
+            "runtime_version": null,
+            "assertions": {
+              "expected_message_counts": [
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      },
+      "actual_fields": [
+        {
+          "field": "message_count",
+          "native": 0,
+          "rust": 0,
+          "disposition": "equal",
+          "availability": "measured"
+        },
+        {
+          "field": "messages",
+          "native": [],
+          "rust": [],
+          "disposition": "equal",
+          "availability": "measured"
+        },
+        {
+          "field": "native_phase_return",
+          "native": 1,
+          "rust": null,
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "rust_result",
+          "native": null,
+          "rust": "Ok(Continue)",
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "outcome",
+          "native": null,
+          "rust": "Continue",
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "host_effect",
+          "native": null,
+          "rust": null,
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        },
+        {
+          "field": "status",
+          "native": null,
+          "rust": null,
+          "disposition": "invalid_or_missing",
+          "availability": "unavailable"
+        }
+      ],
+      "expected_assertions": {
+        "native": null,
+        "rust": null,
+        "disposition": "retained_independently"
+      }
+    }
+  ],
+  "limitations": [
+    "fixed synthetic component only; no suite or stage credit",
+    "no native outcome, host effect, intervention or status measured",
+    "only request headers and public rule messages observed; no audit/error log equivalence",
+    "artifact hashes bind local source/runtime files, not a cryptographic execution attestation"
+  ],
+  "assertions": {
+    "native": {
+      "expected": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "disposition": "pass"
+    },
+    "rust": {
+      "expected": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "actual": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "disposition": "pass"
+    }
+  },
+  "disposition": "compared"
+}
