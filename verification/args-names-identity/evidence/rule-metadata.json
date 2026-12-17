@@ -1,0 +1,3306 @@
+{
+  "225001": {
+    "fixture": "matrix",
+    "selector": "REQUEST_METHOD",
+    "phase": 1,
+    "operator": "@streq POST",
+    "kind": "method"
+  },
+  "225002": {
+    "fixture": "matrix",
+    "selector": "REQUEST_URI",
+    "phase": 1,
+    "operator": "@beginsWith /orchard",
+    "kind": "uri"
+  },
+  "225003": {
+    "fixture": "matrix",
+    "selector": "ARGS_NAMES",
+    "phase": 1,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_NAMES/bare/none"
+  },
+  "225004": {
+    "fixture": "matrix",
+    "selector": "TX:k225003n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "225005": {
+    "fixture": "matrix",
+    "selector": "TX:k225003n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225006": {
+    "fixture": "matrix",
+    "selector": "TX:k225003n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225007": {
+    "fixture": "matrix",
+    "selector": "TX:k225003n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225008": {
+    "fixture": "matrix",
+    "selector": "TX:k225003v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225009": {
+    "fixture": "matrix",
+    "selector": "ARGS_NAMES",
+    "phase": 1,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_NAMES/bare/lowercase"
+  },
+  "225010": {
+    "fixture": "matrix",
+    "selector": "TX:k225009n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "225011": {
+    "fixture": "matrix",
+    "selector": "TX:k225009n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225012": {
+    "fixture": "matrix",
+    "selector": "TX:k225009n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225013": {
+    "fixture": "matrix",
+    "selector": "TX:k225009n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225014": {
+    "fixture": "matrix",
+    "selector": "TX:k225009v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225015": {
+    "fixture": "matrix",
+    "selector": "ARGS_NAMES",
+    "phase": 2,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_NAMES/bare/none"
+  },
+  "225016": {
+    "fixture": "matrix",
+    "selector": "TX:k225015n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "225017": {
+    "fixture": "matrix",
+    "selector": "TX:k225015n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225018": {
+    "fixture": "matrix",
+    "selector": "TX:k225015n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225019": {
+    "fixture": "matrix",
+    "selector": "TX:k225015n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225020": {
+    "fixture": "matrix",
+    "selector": "TX:k225015v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225021": {
+    "fixture": "matrix",
+    "selector": "ARGS_NAMES",
+    "phase": 2,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_NAMES/bare/lowercase"
+  },
+  "225022": {
+    "fixture": "matrix",
+    "selector": "TX:k225021n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "225023": {
+    "fixture": "matrix",
+    "selector": "TX:k225021n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225024": {
+    "fixture": "matrix",
+    "selector": "TX:k225021n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225025": {
+    "fixture": "matrix",
+    "selector": "TX:k225021n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225026": {
+    "fixture": "matrix",
+    "selector": "TX:k225021v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225027": {
+    "fixture": "matrix",
+    "selector": "ARGS_NAMES:RamBuTan",
+    "phase": 1,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_NAMES/literal/none"
+  },
+  "225028": {
+    "fixture": "matrix",
+    "selector": "TX:k225027n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "225029": {
+    "fixture": "matrix",
+    "selector": "TX:k225027n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225030": {
+    "fixture": "matrix",
+    "selector": "TX:k225027n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225031": {
+    "fixture": "matrix",
+    "selector": "TX:k225027n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225032": {
+    "fixture": "matrix",
+    "selector": "TX:k225027v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225033": {
+    "fixture": "matrix",
+    "selector": "ARGS_NAMES:RamBuTan",
+    "phase": 1,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_NAMES/literal/lowercase"
+  },
+  "225034": {
+    "fixture": "matrix",
+    "selector": "TX:k225033n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "225035": {
+    "fixture": "matrix",
+    "selector": "TX:k225033n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225036": {
+    "fixture": "matrix",
+    "selector": "TX:k225033n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225037": {
+    "fixture": "matrix",
+    "selector": "TX:k225033n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225038": {
+    "fixture": "matrix",
+    "selector": "TX:k225033v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225039": {
+    "fixture": "matrix",
+    "selector": "ARGS_NAMES:RamBuTan",
+    "phase": 2,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_NAMES/literal/none"
+  },
+  "225040": {
+    "fixture": "matrix",
+    "selector": "TX:k225039n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "225041": {
+    "fixture": "matrix",
+    "selector": "TX:k225039n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225042": {
+    "fixture": "matrix",
+    "selector": "TX:k225039n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225043": {
+    "fixture": "matrix",
+    "selector": "TX:k225039n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225044": {
+    "fixture": "matrix",
+    "selector": "TX:k225039v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225045": {
+    "fixture": "matrix",
+    "selector": "ARGS_NAMES:RamBuTan",
+    "phase": 2,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_NAMES/literal/lowercase"
+  },
+  "225046": {
+    "fixture": "matrix",
+    "selector": "TX:k225045n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "225047": {
+    "fixture": "matrix",
+    "selector": "TX:k225045n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225048": {
+    "fixture": "matrix",
+    "selector": "TX:k225045n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225049": {
+    "fixture": "matrix",
+    "selector": "TX:k225045n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225050": {
+    "fixture": "matrix",
+    "selector": "TX:k225045v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225051": {
+    "fixture": "matrix",
+    "selector": "ARGS_NAMES:rambutan",
+    "phase": 1,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_NAMES/literal/none"
+  },
+  "225052": {
+    "fixture": "matrix",
+    "selector": "TX:k225051n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "225053": {
+    "fixture": "matrix",
+    "selector": "TX:k225051n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225054": {
+    "fixture": "matrix",
+    "selector": "TX:k225051n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225055": {
+    "fixture": "matrix",
+    "selector": "TX:k225051n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225056": {
+    "fixture": "matrix",
+    "selector": "TX:k225051v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225057": {
+    "fixture": "matrix",
+    "selector": "ARGS_NAMES:rambutan",
+    "phase": 1,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_NAMES/literal/lowercase"
+  },
+  "225058": {
+    "fixture": "matrix",
+    "selector": "TX:k225057n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "225059": {
+    "fixture": "matrix",
+    "selector": "TX:k225057n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225060": {
+    "fixture": "matrix",
+    "selector": "TX:k225057n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225061": {
+    "fixture": "matrix",
+    "selector": "TX:k225057n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225062": {
+    "fixture": "matrix",
+    "selector": "TX:k225057v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225063": {
+    "fixture": "matrix",
+    "selector": "ARGS_NAMES:rambutan",
+    "phase": 2,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_NAMES/literal/none"
+  },
+  "225064": {
+    "fixture": "matrix",
+    "selector": "TX:k225063n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "225065": {
+    "fixture": "matrix",
+    "selector": "TX:k225063n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225066": {
+    "fixture": "matrix",
+    "selector": "TX:k225063n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225067": {
+    "fixture": "matrix",
+    "selector": "TX:k225063n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225068": {
+    "fixture": "matrix",
+    "selector": "TX:k225063v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225069": {
+    "fixture": "matrix",
+    "selector": "ARGS_NAMES:rambutan",
+    "phase": 2,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_NAMES/literal/lowercase"
+  },
+  "225070": {
+    "fixture": "matrix",
+    "selector": "TX:k225069n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "225071": {
+    "fixture": "matrix",
+    "selector": "TX:k225069n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225072": {
+    "fixture": "matrix",
+    "selector": "TX:k225069n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225073": {
+    "fixture": "matrix",
+    "selector": "TX:k225069n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225074": {
+    "fixture": "matrix",
+    "selector": "TX:k225069v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225075": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET_NAMES",
+    "phase": 1,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_GET_NAMES/bare/none"
+  },
+  "225076": {
+    "fixture": "matrix",
+    "selector": "TX:k225075n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "225077": {
+    "fixture": "matrix",
+    "selector": "TX:k225075n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225078": {
+    "fixture": "matrix",
+    "selector": "TX:k225075n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225079": {
+    "fixture": "matrix",
+    "selector": "TX:k225075n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225080": {
+    "fixture": "matrix",
+    "selector": "TX:k225075v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225081": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET_NAMES",
+    "phase": 1,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_GET_NAMES/bare/lowercase"
+  },
+  "225082": {
+    "fixture": "matrix",
+    "selector": "TX:k225081n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "225083": {
+    "fixture": "matrix",
+    "selector": "TX:k225081n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225084": {
+    "fixture": "matrix",
+    "selector": "TX:k225081n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225085": {
+    "fixture": "matrix",
+    "selector": "TX:k225081n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225086": {
+    "fixture": "matrix",
+    "selector": "TX:k225081v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225087": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET_NAMES",
+    "phase": 2,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_GET_NAMES/bare/none"
+  },
+  "225088": {
+    "fixture": "matrix",
+    "selector": "TX:k225087n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "225089": {
+    "fixture": "matrix",
+    "selector": "TX:k225087n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225090": {
+    "fixture": "matrix",
+    "selector": "TX:k225087n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225091": {
+    "fixture": "matrix",
+    "selector": "TX:k225087n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225092": {
+    "fixture": "matrix",
+    "selector": "TX:k225087v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225093": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET_NAMES",
+    "phase": 2,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_GET_NAMES/bare/lowercase"
+  },
+  "225094": {
+    "fixture": "matrix",
+    "selector": "TX:k225093n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "225095": {
+    "fixture": "matrix",
+    "selector": "TX:k225093n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225096": {
+    "fixture": "matrix",
+    "selector": "TX:k225093n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225097": {
+    "fixture": "matrix",
+    "selector": "TX:k225093n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225098": {
+    "fixture": "matrix",
+    "selector": "TX:k225093v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225099": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET_NAMES:RamBuTan",
+    "phase": 1,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_GET_NAMES/literal/none"
+  },
+  "225100": {
+    "fixture": "matrix",
+    "selector": "TX:k225099n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "225101": {
+    "fixture": "matrix",
+    "selector": "TX:k225099n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225102": {
+    "fixture": "matrix",
+    "selector": "TX:k225099n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225103": {
+    "fixture": "matrix",
+    "selector": "TX:k225099n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225104": {
+    "fixture": "matrix",
+    "selector": "TX:k225099v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225105": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET_NAMES:RamBuTan",
+    "phase": 1,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_GET_NAMES/literal/lowercase"
+  },
+  "225106": {
+    "fixture": "matrix",
+    "selector": "TX:k225105n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "225107": {
+    "fixture": "matrix",
+    "selector": "TX:k225105n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225108": {
+    "fixture": "matrix",
+    "selector": "TX:k225105n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225109": {
+    "fixture": "matrix",
+    "selector": "TX:k225105n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225110": {
+    "fixture": "matrix",
+    "selector": "TX:k225105v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225111": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET_NAMES:RamBuTan",
+    "phase": 2,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_GET_NAMES/literal/none"
+  },
+  "225112": {
+    "fixture": "matrix",
+    "selector": "TX:k225111n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "225113": {
+    "fixture": "matrix",
+    "selector": "TX:k225111n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225114": {
+    "fixture": "matrix",
+    "selector": "TX:k225111n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225115": {
+    "fixture": "matrix",
+    "selector": "TX:k225111n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225116": {
+    "fixture": "matrix",
+    "selector": "TX:k225111v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225117": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET_NAMES:RamBuTan",
+    "phase": 2,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_GET_NAMES/literal/lowercase"
+  },
+  "225118": {
+    "fixture": "matrix",
+    "selector": "TX:k225117n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "225119": {
+    "fixture": "matrix",
+    "selector": "TX:k225117n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225120": {
+    "fixture": "matrix",
+    "selector": "TX:k225117n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225121": {
+    "fixture": "matrix",
+    "selector": "TX:k225117n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225122": {
+    "fixture": "matrix",
+    "selector": "TX:k225117v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225123": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET_NAMES:rambutan",
+    "phase": 1,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_GET_NAMES/literal/none"
+  },
+  "225124": {
+    "fixture": "matrix",
+    "selector": "TX:k225123n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "225125": {
+    "fixture": "matrix",
+    "selector": "TX:k225123n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225126": {
+    "fixture": "matrix",
+    "selector": "TX:k225123n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225127": {
+    "fixture": "matrix",
+    "selector": "TX:k225123n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225128": {
+    "fixture": "matrix",
+    "selector": "TX:k225123v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225129": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET_NAMES:rambutan",
+    "phase": 1,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_GET_NAMES/literal/lowercase"
+  },
+  "225130": {
+    "fixture": "matrix",
+    "selector": "TX:k225129n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "225131": {
+    "fixture": "matrix",
+    "selector": "TX:k225129n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225132": {
+    "fixture": "matrix",
+    "selector": "TX:k225129n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225133": {
+    "fixture": "matrix",
+    "selector": "TX:k225129n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225134": {
+    "fixture": "matrix",
+    "selector": "TX:k225129v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225135": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET_NAMES:rambutan",
+    "phase": 2,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_GET_NAMES/literal/none"
+  },
+  "225136": {
+    "fixture": "matrix",
+    "selector": "TX:k225135n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "225137": {
+    "fixture": "matrix",
+    "selector": "TX:k225135n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225138": {
+    "fixture": "matrix",
+    "selector": "TX:k225135n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225139": {
+    "fixture": "matrix",
+    "selector": "TX:k225135n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225140": {
+    "fixture": "matrix",
+    "selector": "TX:k225135v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225141": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET_NAMES:rambutan",
+    "phase": 2,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_GET_NAMES/literal/lowercase"
+  },
+  "225142": {
+    "fixture": "matrix",
+    "selector": "TX:k225141n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "225143": {
+    "fixture": "matrix",
+    "selector": "TX:k225141n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225144": {
+    "fixture": "matrix",
+    "selector": "TX:k225141n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225145": {
+    "fixture": "matrix",
+    "selector": "TX:k225141n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225146": {
+    "fixture": "matrix",
+    "selector": "TX:k225141v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225147": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST_NAMES",
+    "phase": 1,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_POST_NAMES/bare/none"
+  },
+  "225148": {
+    "fixture": "matrix",
+    "selector": "TX:k225147n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "225149": {
+    "fixture": "matrix",
+    "selector": "TX:k225147n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225150": {
+    "fixture": "matrix",
+    "selector": "TX:k225147n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225151": {
+    "fixture": "matrix",
+    "selector": "TX:k225147n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225152": {
+    "fixture": "matrix",
+    "selector": "TX:k225147v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225153": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST_NAMES",
+    "phase": 1,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_POST_NAMES/bare/lowercase"
+  },
+  "225154": {
+    "fixture": "matrix",
+    "selector": "TX:k225153n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "225155": {
+    "fixture": "matrix",
+    "selector": "TX:k225153n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225156": {
+    "fixture": "matrix",
+    "selector": "TX:k225153n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225157": {
+    "fixture": "matrix",
+    "selector": "TX:k225153n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225158": {
+    "fixture": "matrix",
+    "selector": "TX:k225153v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225159": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST_NAMES",
+    "phase": 2,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_POST_NAMES/bare/none"
+  },
+  "225160": {
+    "fixture": "matrix",
+    "selector": "TX:k225159n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "225161": {
+    "fixture": "matrix",
+    "selector": "TX:k225159n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225162": {
+    "fixture": "matrix",
+    "selector": "TX:k225159n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225163": {
+    "fixture": "matrix",
+    "selector": "TX:k225159n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225164": {
+    "fixture": "matrix",
+    "selector": "TX:k225159v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225165": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST_NAMES",
+    "phase": 2,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_POST_NAMES/bare/lowercase"
+  },
+  "225166": {
+    "fixture": "matrix",
+    "selector": "TX:k225165n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "225167": {
+    "fixture": "matrix",
+    "selector": "TX:k225165n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225168": {
+    "fixture": "matrix",
+    "selector": "TX:k225165n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225169": {
+    "fixture": "matrix",
+    "selector": "TX:k225165n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225170": {
+    "fixture": "matrix",
+    "selector": "TX:k225165v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225171": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST_NAMES:RamBuTan",
+    "phase": 1,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_POST_NAMES/literal/none"
+  },
+  "225172": {
+    "fixture": "matrix",
+    "selector": "TX:k225171n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "225173": {
+    "fixture": "matrix",
+    "selector": "TX:k225171n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225174": {
+    "fixture": "matrix",
+    "selector": "TX:k225171n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225175": {
+    "fixture": "matrix",
+    "selector": "TX:k225171n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225176": {
+    "fixture": "matrix",
+    "selector": "TX:k225171v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225177": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST_NAMES:RamBuTan",
+    "phase": 1,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_POST_NAMES/literal/lowercase"
+  },
+  "225178": {
+    "fixture": "matrix",
+    "selector": "TX:k225177n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "225179": {
+    "fixture": "matrix",
+    "selector": "TX:k225177n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225180": {
+    "fixture": "matrix",
+    "selector": "TX:k225177n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225181": {
+    "fixture": "matrix",
+    "selector": "TX:k225177n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225182": {
+    "fixture": "matrix",
+    "selector": "TX:k225177v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225183": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST_NAMES:RamBuTan",
+    "phase": 2,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_POST_NAMES/literal/none"
+  },
+  "225184": {
+    "fixture": "matrix",
+    "selector": "TX:k225183n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "225185": {
+    "fixture": "matrix",
+    "selector": "TX:k225183n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225186": {
+    "fixture": "matrix",
+    "selector": "TX:k225183n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225187": {
+    "fixture": "matrix",
+    "selector": "TX:k225183n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225188": {
+    "fixture": "matrix",
+    "selector": "TX:k225183v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225189": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST_NAMES:RamBuTan",
+    "phase": 2,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_POST_NAMES/literal/lowercase"
+  },
+  "225190": {
+    "fixture": "matrix",
+    "selector": "TX:k225189n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "225191": {
+    "fixture": "matrix",
+    "selector": "TX:k225189n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225192": {
+    "fixture": "matrix",
+    "selector": "TX:k225189n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225193": {
+    "fixture": "matrix",
+    "selector": "TX:k225189n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225194": {
+    "fixture": "matrix",
+    "selector": "TX:k225189v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225195": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST_NAMES:rambutan",
+    "phase": 1,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_POST_NAMES/literal/none"
+  },
+  "225196": {
+    "fixture": "matrix",
+    "selector": "TX:k225195n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "225197": {
+    "fixture": "matrix",
+    "selector": "TX:k225195n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225198": {
+    "fixture": "matrix",
+    "selector": "TX:k225195n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225199": {
+    "fixture": "matrix",
+    "selector": "TX:k225195n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225200": {
+    "fixture": "matrix",
+    "selector": "TX:k225195v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225201": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST_NAMES:rambutan",
+    "phase": 1,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_POST_NAMES/literal/lowercase"
+  },
+  "225202": {
+    "fixture": "matrix",
+    "selector": "TX:k225201n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "225203": {
+    "fixture": "matrix",
+    "selector": "TX:k225201n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225204": {
+    "fixture": "matrix",
+    "selector": "TX:k225201n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225205": {
+    "fixture": "matrix",
+    "selector": "TX:k225201n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225206": {
+    "fixture": "matrix",
+    "selector": "TX:k225201v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225207": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST_NAMES:rambutan",
+    "phase": 2,
+    "operator": "@streq RamBuTan",
+    "kind": "ARGS_POST_NAMES/literal/none"
+  },
+  "225208": {
+    "fixture": "matrix",
+    "selector": "TX:k225207n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "225209": {
+    "fixture": "matrix",
+    "selector": "TX:k225207n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225210": {
+    "fixture": "matrix",
+    "selector": "TX:k225207n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225211": {
+    "fixture": "matrix",
+    "selector": "TX:k225207n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225212": {
+    "fixture": "matrix",
+    "selector": "TX:k225207v",
+    "phase": 5,
+    "operator": "@streq RamBuTan",
+    "kind": "saved-value"
+  },
+  "225213": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST_NAMES:rambutan",
+    "phase": 2,
+    "operator": "@streq rambutan",
+    "kind": "ARGS_POST_NAMES/literal/lowercase"
+  },
+  "225214": {
+    "fixture": "matrix",
+    "selector": "TX:k225213n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "225215": {
+    "fixture": "matrix",
+    "selector": "TX:k225213n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RamBuTan",
+    "kind": "exact-name-witness"
+  },
+  "225216": {
+    "fixture": "matrix",
+    "selector": "TX:k225213n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:RAMBUTAN",
+    "kind": "exact-name-witness"
+  },
+  "225217": {
+    "fixture": "matrix",
+    "selector": "TX:k225213n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:rambutan",
+    "kind": "exact-name-witness"
+  },
+  "225218": {
+    "fixture": "matrix",
+    "selector": "TX:k225213v",
+    "phase": 5,
+    "operator": "@streq rambutan",
+    "kind": "saved-value"
+  },
+  "225219": {
+    "fixture": "matrix",
+    "selector": "ARGS",
+    "phase": 2,
+    "operator": "@streq ROSE",
+    "kind": "argument-value/none"
+  },
+  "225220": {
+    "fixture": "matrix",
+    "selector": "TX:v225219n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS:",
+    "kind": "value-saved-name"
+  },
+  "225221": {
+    "fixture": "matrix",
+    "selector": "TX:v225219v",
+    "phase": 5,
+    "operator": "@streq ROSE",
+    "kind": "value-saved-value"
+  },
+  "225222": {
+    "fixture": "matrix",
+    "selector": "ARGS",
+    "phase": 2,
+    "operator": "@streq rose",
+    "kind": "argument-value/lowercase"
+  },
+  "225223": {
+    "fixture": "matrix",
+    "selector": "TX:v225222n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS:",
+    "kind": "value-saved-name"
+  },
+  "225224": {
+    "fixture": "matrix",
+    "selector": "TX:v225222v",
+    "phase": 5,
+    "operator": "@streq rose",
+    "kind": "value-saved-value"
+  },
+  "225225": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET",
+    "phase": 2,
+    "operator": "@streq ROSE",
+    "kind": "argument-value/none"
+  },
+  "225226": {
+    "fixture": "matrix",
+    "selector": "TX:v225225n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET:",
+    "kind": "value-saved-name"
+  },
+  "225227": {
+    "fixture": "matrix",
+    "selector": "TX:v225225v",
+    "phase": 5,
+    "operator": "@streq ROSE",
+    "kind": "value-saved-value"
+  },
+  "225228": {
+    "fixture": "matrix",
+    "selector": "ARGS_GET",
+    "phase": 2,
+    "operator": "@streq rose",
+    "kind": "argument-value/lowercase"
+  },
+  "225229": {
+    "fixture": "matrix",
+    "selector": "TX:v225228n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET:",
+    "kind": "value-saved-name"
+  },
+  "225230": {
+    "fixture": "matrix",
+    "selector": "TX:v225228v",
+    "phase": 5,
+    "operator": "@streq rose",
+    "kind": "value-saved-value"
+  },
+  "225231": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST",
+    "phase": 2,
+    "operator": "@streq ROSE",
+    "kind": "argument-value/none"
+  },
+  "225232": {
+    "fixture": "matrix",
+    "selector": "TX:v225231n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST:",
+    "kind": "value-saved-name"
+  },
+  "225233": {
+    "fixture": "matrix",
+    "selector": "TX:v225231v",
+    "phase": 5,
+    "operator": "@streq ROSE",
+    "kind": "value-saved-value"
+  },
+  "225234": {
+    "fixture": "matrix",
+    "selector": "ARGS_POST",
+    "phase": 2,
+    "operator": "@streq rose",
+    "kind": "argument-value/lowercase"
+  },
+  "225235": {
+    "fixture": "matrix",
+    "selector": "TX:v225234n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST:",
+    "kind": "value-saved-name"
+  },
+  "225236": {
+    "fixture": "matrix",
+    "selector": "TX:v225234v",
+    "phase": 5,
+    "operator": "@streq rose",
+    "kind": "value-saved-value"
+  },
+  "226001": {
+    "fixture": "altered",
+    "selector": "REQUEST_METHOD",
+    "phase": 1,
+    "operator": "@streq POST",
+    "kind": "method"
+  },
+  "226002": {
+    "fixture": "altered",
+    "selector": "REQUEST_URI",
+    "phase": 1,
+    "operator": "@beginsWith /orchard",
+    "kind": "uri"
+  },
+  "226003": {
+    "fixture": "altered",
+    "selector": "ARGS_NAMES",
+    "phase": 1,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_NAMES/bare/none"
+  },
+  "226004": {
+    "fixture": "altered",
+    "selector": "TX:k226003n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "226005": {
+    "fixture": "altered",
+    "selector": "TX:k226003n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226006": {
+    "fixture": "altered",
+    "selector": "TX:k226003n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226007": {
+    "fixture": "altered",
+    "selector": "TX:k226003n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226008": {
+    "fixture": "altered",
+    "selector": "TX:k226003v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226009": {
+    "fixture": "altered",
+    "selector": "ARGS_NAMES",
+    "phase": 1,
+    "operator": "@streq lychee",
+    "kind": "ARGS_NAMES/bare/lowercase"
+  },
+  "226010": {
+    "fixture": "altered",
+    "selector": "TX:k226009n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "226011": {
+    "fixture": "altered",
+    "selector": "TX:k226009n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226012": {
+    "fixture": "altered",
+    "selector": "TX:k226009n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226013": {
+    "fixture": "altered",
+    "selector": "TX:k226009n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226014": {
+    "fixture": "altered",
+    "selector": "TX:k226009v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226015": {
+    "fixture": "altered",
+    "selector": "ARGS_NAMES",
+    "phase": 2,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_NAMES/bare/none"
+  },
+  "226016": {
+    "fixture": "altered",
+    "selector": "TX:k226015n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "226017": {
+    "fixture": "altered",
+    "selector": "TX:k226015n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226018": {
+    "fixture": "altered",
+    "selector": "TX:k226015n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226019": {
+    "fixture": "altered",
+    "selector": "TX:k226015n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226020": {
+    "fixture": "altered",
+    "selector": "TX:k226015v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226021": {
+    "fixture": "altered",
+    "selector": "ARGS_NAMES",
+    "phase": 2,
+    "operator": "@streq lychee",
+    "kind": "ARGS_NAMES/bare/lowercase"
+  },
+  "226022": {
+    "fixture": "altered",
+    "selector": "TX:k226021n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "226023": {
+    "fixture": "altered",
+    "selector": "TX:k226021n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226024": {
+    "fixture": "altered",
+    "selector": "TX:k226021n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226025": {
+    "fixture": "altered",
+    "selector": "TX:k226021n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226026": {
+    "fixture": "altered",
+    "selector": "TX:k226021v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226027": {
+    "fixture": "altered",
+    "selector": "ARGS_NAMES:LyChEe",
+    "phase": 1,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_NAMES/literal/none"
+  },
+  "226028": {
+    "fixture": "altered",
+    "selector": "TX:k226027n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "226029": {
+    "fixture": "altered",
+    "selector": "TX:k226027n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226030": {
+    "fixture": "altered",
+    "selector": "TX:k226027n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226031": {
+    "fixture": "altered",
+    "selector": "TX:k226027n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226032": {
+    "fixture": "altered",
+    "selector": "TX:k226027v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226033": {
+    "fixture": "altered",
+    "selector": "ARGS_NAMES:LyChEe",
+    "phase": 1,
+    "operator": "@streq lychee",
+    "kind": "ARGS_NAMES/literal/lowercase"
+  },
+  "226034": {
+    "fixture": "altered",
+    "selector": "TX:k226033n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "226035": {
+    "fixture": "altered",
+    "selector": "TX:k226033n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226036": {
+    "fixture": "altered",
+    "selector": "TX:k226033n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226037": {
+    "fixture": "altered",
+    "selector": "TX:k226033n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226038": {
+    "fixture": "altered",
+    "selector": "TX:k226033v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226039": {
+    "fixture": "altered",
+    "selector": "ARGS_NAMES:LyChEe",
+    "phase": 2,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_NAMES/literal/none"
+  },
+  "226040": {
+    "fixture": "altered",
+    "selector": "TX:k226039n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "226041": {
+    "fixture": "altered",
+    "selector": "TX:k226039n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226042": {
+    "fixture": "altered",
+    "selector": "TX:k226039n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226043": {
+    "fixture": "altered",
+    "selector": "TX:k226039n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226044": {
+    "fixture": "altered",
+    "selector": "TX:k226039v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226045": {
+    "fixture": "altered",
+    "selector": "ARGS_NAMES:LyChEe",
+    "phase": 2,
+    "operator": "@streq lychee",
+    "kind": "ARGS_NAMES/literal/lowercase"
+  },
+  "226046": {
+    "fixture": "altered",
+    "selector": "TX:k226045n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "226047": {
+    "fixture": "altered",
+    "selector": "TX:k226045n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226048": {
+    "fixture": "altered",
+    "selector": "TX:k226045n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226049": {
+    "fixture": "altered",
+    "selector": "TX:k226045n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226050": {
+    "fixture": "altered",
+    "selector": "TX:k226045v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226051": {
+    "fixture": "altered",
+    "selector": "ARGS_NAMES:lychee",
+    "phase": 1,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_NAMES/literal/none"
+  },
+  "226052": {
+    "fixture": "altered",
+    "selector": "TX:k226051n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "226053": {
+    "fixture": "altered",
+    "selector": "TX:k226051n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226054": {
+    "fixture": "altered",
+    "selector": "TX:k226051n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226055": {
+    "fixture": "altered",
+    "selector": "TX:k226051n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226056": {
+    "fixture": "altered",
+    "selector": "TX:k226051v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226057": {
+    "fixture": "altered",
+    "selector": "ARGS_NAMES:lychee",
+    "phase": 1,
+    "operator": "@streq lychee",
+    "kind": "ARGS_NAMES/literal/lowercase"
+  },
+  "226058": {
+    "fixture": "altered",
+    "selector": "TX:k226057n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "226059": {
+    "fixture": "altered",
+    "selector": "TX:k226057n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226060": {
+    "fixture": "altered",
+    "selector": "TX:k226057n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226061": {
+    "fixture": "altered",
+    "selector": "TX:k226057n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226062": {
+    "fixture": "altered",
+    "selector": "TX:k226057v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226063": {
+    "fixture": "altered",
+    "selector": "ARGS_NAMES:lychee",
+    "phase": 2,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_NAMES/literal/none"
+  },
+  "226064": {
+    "fixture": "altered",
+    "selector": "TX:k226063n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "226065": {
+    "fixture": "altered",
+    "selector": "TX:k226063n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226066": {
+    "fixture": "altered",
+    "selector": "TX:k226063n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226067": {
+    "fixture": "altered",
+    "selector": "TX:k226063n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226068": {
+    "fixture": "altered",
+    "selector": "TX:k226063v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226069": {
+    "fixture": "altered",
+    "selector": "ARGS_NAMES:lychee",
+    "phase": 2,
+    "operator": "@streq lychee",
+    "kind": "ARGS_NAMES/literal/lowercase"
+  },
+  "226070": {
+    "fixture": "altered",
+    "selector": "TX:k226069n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_NAMES:",
+    "kind": "saved-name"
+  },
+  "226071": {
+    "fixture": "altered",
+    "selector": "TX:k226069n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226072": {
+    "fixture": "altered",
+    "selector": "TX:k226069n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226073": {
+    "fixture": "altered",
+    "selector": "TX:k226069n",
+    "phase": 3,
+    "operator": "@streq ARGS_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226074": {
+    "fixture": "altered",
+    "selector": "TX:k226069v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226075": {
+    "fixture": "altered",
+    "selector": "ARGS_GET_NAMES",
+    "phase": 1,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_GET_NAMES/bare/none"
+  },
+  "226076": {
+    "fixture": "altered",
+    "selector": "TX:k226075n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "226077": {
+    "fixture": "altered",
+    "selector": "TX:k226075n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226078": {
+    "fixture": "altered",
+    "selector": "TX:k226075n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226079": {
+    "fixture": "altered",
+    "selector": "TX:k226075n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226080": {
+    "fixture": "altered",
+    "selector": "TX:k226075v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226081": {
+    "fixture": "altered",
+    "selector": "ARGS_GET_NAMES",
+    "phase": 1,
+    "operator": "@streq lychee",
+    "kind": "ARGS_GET_NAMES/bare/lowercase"
+  },
+  "226082": {
+    "fixture": "altered",
+    "selector": "TX:k226081n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "226083": {
+    "fixture": "altered",
+    "selector": "TX:k226081n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226084": {
+    "fixture": "altered",
+    "selector": "TX:k226081n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226085": {
+    "fixture": "altered",
+    "selector": "TX:k226081n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226086": {
+    "fixture": "altered",
+    "selector": "TX:k226081v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226087": {
+    "fixture": "altered",
+    "selector": "ARGS_GET_NAMES",
+    "phase": 2,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_GET_NAMES/bare/none"
+  },
+  "226088": {
+    "fixture": "altered",
+    "selector": "TX:k226087n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "226089": {
+    "fixture": "altered",
+    "selector": "TX:k226087n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226090": {
+    "fixture": "altered",
+    "selector": "TX:k226087n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226091": {
+    "fixture": "altered",
+    "selector": "TX:k226087n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226092": {
+    "fixture": "altered",
+    "selector": "TX:k226087v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226093": {
+    "fixture": "altered",
+    "selector": "ARGS_GET_NAMES",
+    "phase": 2,
+    "operator": "@streq lychee",
+    "kind": "ARGS_GET_NAMES/bare/lowercase"
+  },
+  "226094": {
+    "fixture": "altered",
+    "selector": "TX:k226093n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "226095": {
+    "fixture": "altered",
+    "selector": "TX:k226093n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226096": {
+    "fixture": "altered",
+    "selector": "TX:k226093n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226097": {
+    "fixture": "altered",
+    "selector": "TX:k226093n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226098": {
+    "fixture": "altered",
+    "selector": "TX:k226093v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226099": {
+    "fixture": "altered",
+    "selector": "ARGS_GET_NAMES:LyChEe",
+    "phase": 1,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_GET_NAMES/literal/none"
+  },
+  "226100": {
+    "fixture": "altered",
+    "selector": "TX:k226099n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "226101": {
+    "fixture": "altered",
+    "selector": "TX:k226099n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226102": {
+    "fixture": "altered",
+    "selector": "TX:k226099n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226103": {
+    "fixture": "altered",
+    "selector": "TX:k226099n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226104": {
+    "fixture": "altered",
+    "selector": "TX:k226099v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226105": {
+    "fixture": "altered",
+    "selector": "ARGS_GET_NAMES:LyChEe",
+    "phase": 1,
+    "operator": "@streq lychee",
+    "kind": "ARGS_GET_NAMES/literal/lowercase"
+  },
+  "226106": {
+    "fixture": "altered",
+    "selector": "TX:k226105n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "226107": {
+    "fixture": "altered",
+    "selector": "TX:k226105n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226108": {
+    "fixture": "altered",
+    "selector": "TX:k226105n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226109": {
+    "fixture": "altered",
+    "selector": "TX:k226105n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226110": {
+    "fixture": "altered",
+    "selector": "TX:k226105v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226111": {
+    "fixture": "altered",
+    "selector": "ARGS_GET_NAMES:LyChEe",
+    "phase": 2,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_GET_NAMES/literal/none"
+  },
+  "226112": {
+    "fixture": "altered",
+    "selector": "TX:k226111n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "226113": {
+    "fixture": "altered",
+    "selector": "TX:k226111n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226114": {
+    "fixture": "altered",
+    "selector": "TX:k226111n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226115": {
+    "fixture": "altered",
+    "selector": "TX:k226111n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226116": {
+    "fixture": "altered",
+    "selector": "TX:k226111v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226117": {
+    "fixture": "altered",
+    "selector": "ARGS_GET_NAMES:LyChEe",
+    "phase": 2,
+    "operator": "@streq lychee",
+    "kind": "ARGS_GET_NAMES/literal/lowercase"
+  },
+  "226118": {
+    "fixture": "altered",
+    "selector": "TX:k226117n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "226119": {
+    "fixture": "altered",
+    "selector": "TX:k226117n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226120": {
+    "fixture": "altered",
+    "selector": "TX:k226117n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226121": {
+    "fixture": "altered",
+    "selector": "TX:k226117n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226122": {
+    "fixture": "altered",
+    "selector": "TX:k226117v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226123": {
+    "fixture": "altered",
+    "selector": "ARGS_GET_NAMES:lychee",
+    "phase": 1,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_GET_NAMES/literal/none"
+  },
+  "226124": {
+    "fixture": "altered",
+    "selector": "TX:k226123n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "226125": {
+    "fixture": "altered",
+    "selector": "TX:k226123n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226126": {
+    "fixture": "altered",
+    "selector": "TX:k226123n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226127": {
+    "fixture": "altered",
+    "selector": "TX:k226123n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226128": {
+    "fixture": "altered",
+    "selector": "TX:k226123v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226129": {
+    "fixture": "altered",
+    "selector": "ARGS_GET_NAMES:lychee",
+    "phase": 1,
+    "operator": "@streq lychee",
+    "kind": "ARGS_GET_NAMES/literal/lowercase"
+  },
+  "226130": {
+    "fixture": "altered",
+    "selector": "TX:k226129n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "226131": {
+    "fixture": "altered",
+    "selector": "TX:k226129n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226132": {
+    "fixture": "altered",
+    "selector": "TX:k226129n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226133": {
+    "fixture": "altered",
+    "selector": "TX:k226129n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226134": {
+    "fixture": "altered",
+    "selector": "TX:k226129v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226135": {
+    "fixture": "altered",
+    "selector": "ARGS_GET_NAMES:lychee",
+    "phase": 2,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_GET_NAMES/literal/none"
+  },
+  "226136": {
+    "fixture": "altered",
+    "selector": "TX:k226135n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "226137": {
+    "fixture": "altered",
+    "selector": "TX:k226135n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226138": {
+    "fixture": "altered",
+    "selector": "TX:k226135n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226139": {
+    "fixture": "altered",
+    "selector": "TX:k226135n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226140": {
+    "fixture": "altered",
+    "selector": "TX:k226135v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226141": {
+    "fixture": "altered",
+    "selector": "ARGS_GET_NAMES:lychee",
+    "phase": 2,
+    "operator": "@streq lychee",
+    "kind": "ARGS_GET_NAMES/literal/lowercase"
+  },
+  "226142": {
+    "fixture": "altered",
+    "selector": "TX:k226141n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET_NAMES:",
+    "kind": "saved-name"
+  },
+  "226143": {
+    "fixture": "altered",
+    "selector": "TX:k226141n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226144": {
+    "fixture": "altered",
+    "selector": "TX:k226141n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226145": {
+    "fixture": "altered",
+    "selector": "TX:k226141n",
+    "phase": 3,
+    "operator": "@streq ARGS_GET_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226146": {
+    "fixture": "altered",
+    "selector": "TX:k226141v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226147": {
+    "fixture": "altered",
+    "selector": "ARGS_POST_NAMES",
+    "phase": 1,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_POST_NAMES/bare/none"
+  },
+  "226148": {
+    "fixture": "altered",
+    "selector": "TX:k226147n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "226149": {
+    "fixture": "altered",
+    "selector": "TX:k226147n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226150": {
+    "fixture": "altered",
+    "selector": "TX:k226147n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226151": {
+    "fixture": "altered",
+    "selector": "TX:k226147n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226152": {
+    "fixture": "altered",
+    "selector": "TX:k226147v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226153": {
+    "fixture": "altered",
+    "selector": "ARGS_POST_NAMES",
+    "phase": 1,
+    "operator": "@streq lychee",
+    "kind": "ARGS_POST_NAMES/bare/lowercase"
+  },
+  "226154": {
+    "fixture": "altered",
+    "selector": "TX:k226153n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "226155": {
+    "fixture": "altered",
+    "selector": "TX:k226153n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226156": {
+    "fixture": "altered",
+    "selector": "TX:k226153n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226157": {
+    "fixture": "altered",
+    "selector": "TX:k226153n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226158": {
+    "fixture": "altered",
+    "selector": "TX:k226153v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226159": {
+    "fixture": "altered",
+    "selector": "ARGS_POST_NAMES",
+    "phase": 2,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_POST_NAMES/bare/none"
+  },
+  "226160": {
+    "fixture": "altered",
+    "selector": "TX:k226159n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "226161": {
+    "fixture": "altered",
+    "selector": "TX:k226159n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226162": {
+    "fixture": "altered",
+    "selector": "TX:k226159n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226163": {
+    "fixture": "altered",
+    "selector": "TX:k226159n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226164": {
+    "fixture": "altered",
+    "selector": "TX:k226159v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226165": {
+    "fixture": "altered",
+    "selector": "ARGS_POST_NAMES",
+    "phase": 2,
+    "operator": "@streq lychee",
+    "kind": "ARGS_POST_NAMES/bare/lowercase"
+  },
+  "226166": {
+    "fixture": "altered",
+    "selector": "TX:k226165n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "226167": {
+    "fixture": "altered",
+    "selector": "TX:k226165n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226168": {
+    "fixture": "altered",
+    "selector": "TX:k226165n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226169": {
+    "fixture": "altered",
+    "selector": "TX:k226165n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226170": {
+    "fixture": "altered",
+    "selector": "TX:k226165v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226171": {
+    "fixture": "altered",
+    "selector": "ARGS_POST_NAMES:LyChEe",
+    "phase": 1,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_POST_NAMES/literal/none"
+  },
+  "226172": {
+    "fixture": "altered",
+    "selector": "TX:k226171n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "226173": {
+    "fixture": "altered",
+    "selector": "TX:k226171n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226174": {
+    "fixture": "altered",
+    "selector": "TX:k226171n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226175": {
+    "fixture": "altered",
+    "selector": "TX:k226171n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226176": {
+    "fixture": "altered",
+    "selector": "TX:k226171v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226177": {
+    "fixture": "altered",
+    "selector": "ARGS_POST_NAMES:LyChEe",
+    "phase": 1,
+    "operator": "@streq lychee",
+    "kind": "ARGS_POST_NAMES/literal/lowercase"
+  },
+  "226178": {
+    "fixture": "altered",
+    "selector": "TX:k226177n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "226179": {
+    "fixture": "altered",
+    "selector": "TX:k226177n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226180": {
+    "fixture": "altered",
+    "selector": "TX:k226177n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226181": {
+    "fixture": "altered",
+    "selector": "TX:k226177n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226182": {
+    "fixture": "altered",
+    "selector": "TX:k226177v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226183": {
+    "fixture": "altered",
+    "selector": "ARGS_POST_NAMES:LyChEe",
+    "phase": 2,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_POST_NAMES/literal/none"
+  },
+  "226184": {
+    "fixture": "altered",
+    "selector": "TX:k226183n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "226185": {
+    "fixture": "altered",
+    "selector": "TX:k226183n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226186": {
+    "fixture": "altered",
+    "selector": "TX:k226183n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226187": {
+    "fixture": "altered",
+    "selector": "TX:k226183n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226188": {
+    "fixture": "altered",
+    "selector": "TX:k226183v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226189": {
+    "fixture": "altered",
+    "selector": "ARGS_POST_NAMES:LyChEe",
+    "phase": 2,
+    "operator": "@streq lychee",
+    "kind": "ARGS_POST_NAMES/literal/lowercase"
+  },
+  "226190": {
+    "fixture": "altered",
+    "selector": "TX:k226189n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "226191": {
+    "fixture": "altered",
+    "selector": "TX:k226189n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226192": {
+    "fixture": "altered",
+    "selector": "TX:k226189n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226193": {
+    "fixture": "altered",
+    "selector": "TX:k226189n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226194": {
+    "fixture": "altered",
+    "selector": "TX:k226189v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226195": {
+    "fixture": "altered",
+    "selector": "ARGS_POST_NAMES:lychee",
+    "phase": 1,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_POST_NAMES/literal/none"
+  },
+  "226196": {
+    "fixture": "altered",
+    "selector": "TX:k226195n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "226197": {
+    "fixture": "altered",
+    "selector": "TX:k226195n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226198": {
+    "fixture": "altered",
+    "selector": "TX:k226195n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226199": {
+    "fixture": "altered",
+    "selector": "TX:k226195n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226200": {
+    "fixture": "altered",
+    "selector": "TX:k226195v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226201": {
+    "fixture": "altered",
+    "selector": "ARGS_POST_NAMES:lychee",
+    "phase": 1,
+    "operator": "@streq lychee",
+    "kind": "ARGS_POST_NAMES/literal/lowercase"
+  },
+  "226202": {
+    "fixture": "altered",
+    "selector": "TX:k226201n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "226203": {
+    "fixture": "altered",
+    "selector": "TX:k226201n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226204": {
+    "fixture": "altered",
+    "selector": "TX:k226201n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226205": {
+    "fixture": "altered",
+    "selector": "TX:k226201n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226206": {
+    "fixture": "altered",
+    "selector": "TX:k226201v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226207": {
+    "fixture": "altered",
+    "selector": "ARGS_POST_NAMES:lychee",
+    "phase": 2,
+    "operator": "@streq LyChEe",
+    "kind": "ARGS_POST_NAMES/literal/none"
+  },
+  "226208": {
+    "fixture": "altered",
+    "selector": "TX:k226207n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "226209": {
+    "fixture": "altered",
+    "selector": "TX:k226207n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226210": {
+    "fixture": "altered",
+    "selector": "TX:k226207n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226211": {
+    "fixture": "altered",
+    "selector": "TX:k226207n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226212": {
+    "fixture": "altered",
+    "selector": "TX:k226207v",
+    "phase": 5,
+    "operator": "@streq LyChEe",
+    "kind": "saved-value"
+  },
+  "226213": {
+    "fixture": "altered",
+    "selector": "ARGS_POST_NAMES:lychee",
+    "phase": 2,
+    "operator": "@streq lychee",
+    "kind": "ARGS_POST_NAMES/literal/lowercase"
+  },
+  "226214": {
+    "fixture": "altered",
+    "selector": "TX:k226213n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST_NAMES:",
+    "kind": "saved-name"
+  },
+  "226215": {
+    "fixture": "altered",
+    "selector": "TX:k226213n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LyChEe",
+    "kind": "exact-name-witness"
+  },
+  "226216": {
+    "fixture": "altered",
+    "selector": "TX:k226213n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:LYCHEE",
+    "kind": "exact-name-witness"
+  },
+  "226217": {
+    "fixture": "altered",
+    "selector": "TX:k226213n",
+    "phase": 3,
+    "operator": "@streq ARGS_POST_NAMES:lychee",
+    "kind": "exact-name-witness"
+  },
+  "226218": {
+    "fixture": "altered",
+    "selector": "TX:k226213v",
+    "phase": 5,
+    "operator": "@streq lychee",
+    "kind": "saved-value"
+  },
+  "226219": {
+    "fixture": "altered",
+    "selector": "ARGS",
+    "phase": 2,
+    "operator": "@streq ROSE",
+    "kind": "argument-value/none"
+  },
+  "226220": {
+    "fixture": "altered",
+    "selector": "TX:v226219n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS:",
+    "kind": "value-saved-name"
+  },
+  "226221": {
+    "fixture": "altered",
+    "selector": "TX:v226219v",
+    "phase": 5,
+    "operator": "@streq ROSE",
+    "kind": "value-saved-value"
+  },
+  "226222": {
+    "fixture": "altered",
+    "selector": "ARGS",
+    "phase": 2,
+    "operator": "@streq rose",
+    "kind": "argument-value/lowercase"
+  },
+  "226223": {
+    "fixture": "altered",
+    "selector": "TX:v226222n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS:",
+    "kind": "value-saved-name"
+  },
+  "226224": {
+    "fixture": "altered",
+    "selector": "TX:v226222v",
+    "phase": 5,
+    "operator": "@streq rose",
+    "kind": "value-saved-value"
+  },
+  "226225": {
+    "fixture": "altered",
+    "selector": "ARGS_GET",
+    "phase": 2,
+    "operator": "@streq ROSE",
+    "kind": "argument-value/none"
+  },
+  "226226": {
+    "fixture": "altered",
+    "selector": "TX:v226225n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET:",
+    "kind": "value-saved-name"
+  },
+  "226227": {
+    "fixture": "altered",
+    "selector": "TX:v226225v",
+    "phase": 5,
+    "operator": "@streq ROSE",
+    "kind": "value-saved-value"
+  },
+  "226228": {
+    "fixture": "altered",
+    "selector": "ARGS_GET",
+    "phase": 2,
+    "operator": "@streq rose",
+    "kind": "argument-value/lowercase"
+  },
+  "226229": {
+    "fixture": "altered",
+    "selector": "TX:v226228n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_GET:",
+    "kind": "value-saved-name"
+  },
+  "226230": {
+    "fixture": "altered",
+    "selector": "TX:v226228v",
+    "phase": 5,
+    "operator": "@streq rose",
+    "kind": "value-saved-value"
+  },
+  "226231": {
+    "fixture": "altered",
+    "selector": "ARGS_POST",
+    "phase": 2,
+    "operator": "@streq ROSE",
+    "kind": "argument-value/none"
+  },
+  "226232": {
+    "fixture": "altered",
+    "selector": "TX:v226231n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST:",
+    "kind": "value-saved-name"
+  },
+  "226233": {
+    "fixture": "altered",
+    "selector": "TX:v226231v",
+    "phase": 5,
+    "operator": "@streq ROSE",
+    "kind": "value-saved-value"
+  },
+  "226234": {
+    "fixture": "altered",
+    "selector": "ARGS_POST",
+    "phase": 2,
+    "operator": "@streq rose",
+    "kind": "argument-value/lowercase"
+  },
+  "226235": {
+    "fixture": "altered",
+    "selector": "TX:v226234n",
+    "phase": 3,
+    "operator": "@beginsWith ARGS_POST:",
+    "kind": "value-saved-name"
+  },
+  "226236": {
+    "fixture": "altered",
+    "selector": "TX:v226234v",
+    "phase": 5,
+    "operator": "@streq rose",
+    "kind": "value-saved-value"
+  }
+}

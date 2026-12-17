@@ -1,0 +1,3 @@
+public native stdout unchanged
+matrix native stdout unchanged
+altered native stdout unchanged

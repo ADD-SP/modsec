@@ -1,0 +1,109 @@
+{
+  "native_records": 4,
+  "rust_records": 4,
+  "ordered_equal": false,
+  "differences": 5,
+  "final_differences": 3,
+  "native_final_ids": {
+    "public": [
+      224700,
+      224701
+    ]
+  },
+  "rust_final_ids": {
+    "public": [
+      224700,
+      224702
+    ]
+  },
+  "diffs": [
+    {
+      "snapshot": "p1",
+      "tx": "public",
+      "rule": 224700,
+      "meta": null,
+      "native": {
+        "tx": "public",
+        "snapshot": "p1",
+        "rule": 224700,
+        "message": "rambutan",
+        "logdata": "ARGS_NAMES:RamBuTan=rambutan"
+      },
+      "rust": {
+        "tx": "public",
+        "snapshot": "p1",
+        "rule": 224700,
+        "message": "rambutan",
+        "logdata": "ARGS_NAMES:rambutan=rambutan"
+      }
+    },
+    {
+      "snapshot": "p2",
+      "tx": "public",
+      "rule": 224700,
+      "meta": null,
+      "native": {
+        "tx": "public",
+        "snapshot": "p2",
+        "rule": 224700,
+        "message": "rambutan",
+        "logdata": "ARGS_NAMES:RamBuTan=rambutan"
+      },
+      "rust": {
+        "tx": "public",
+        "snapshot": "p2",
+        "rule": 224700,
+        "message": "rambutan",
+        "logdata": "ARGS_NAMES:rambutan=rambutan"
+      }
+    },
+    {
+      "snapshot": "final",
+      "tx": "public",
+      "rule": 224700,
+      "meta": null,
+      "native": {
+        "tx": "public",
+        "snapshot": "final",
+        "rule": 224700,
+        "message": "rambutan",
+        "logdata": "ARGS_NAMES:RamBuTan=rambutan"
+      },
+      "rust": {
+        "tx": "public",
+        "snapshot": "final",
+        "rule": 224700,
+        "message": "rambutan",
+        "logdata": "ARGS_NAMES:rambutan=rambutan"
+      }
+    },
+    {
+      "snapshot": "final",
+      "tx": "public",
+      "rule": 224701,
+      "meta": null,
+      "native": {
+        "tx": "public",
+        "snapshot": "final",
+        "rule": 224701,
+        "message": "rambutan",
+        "logdata": "TX:saved=ARGS_NAMES:RamBuTan"
+      },
+      "rust": null
+    },
+    {
+      "snapshot": "final",
+      "tx": "public",
+      "rule": 224702,
+      "meta": null,
+      "native": null,
+      "rust": {
+        "tx": "public",
+        "snapshot": "final",
+        "rule": 224702,
+        "message": "rambutan",
+        "logdata": "TX:saved=ARGS_NAMES:rambutan"
+      }
+    }
+  ]
+}
