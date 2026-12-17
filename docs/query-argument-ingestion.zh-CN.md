@@ -13,3 +13,19 @@
 PR #162 讨论记录了聚焦的原生公开 API 对照：使用一个无害的 `ARGS_GET:fruit` 规则，测试字面匹配、百分号解码匹配、缺失查询及不匹配值。Rust Engine 与未经修改的本地 libmodsecurity v3.0.17 结果一致。PR 讨论包含准确的测试 API 步骤和输出。该对照未覆盖重复项、空组件和宿主覆盖，不能视为广泛兼容性证明。
 
 此查询功能不包含请求体处理器/访问集成、大小/计数变量、数值操作符、新依赖、unsafe 代码或实时网络测试。
+
+## 普通子串匹配原因元数据
+
+对于第一阶段在未编码、origin-form 查询参数值上的正向字面 `@contains`，
+`Transaction::message_match_reason` 和宿主日志观察器提供真实来源与首个子串
+位置，支持裸 `ARGS` 或单个字面 `ARGS:key` / `ARGS_GET:key`。单次命中使用
+`MatchReason::ArgumentSubstring`；多个物理命中使用按原生引用顺序排列的
+`ArgumentSubstringMultiple { candidates }`。相邻相同值仍保持独立。每个候选的
+`reference()` 渲染操作符跨度、原始变量跨度和转换路径。目前仅支持无转换或
+单个内置 `t:lowercase`；即使原始字节已经是小写，也记录该转换。元数据不会
+重排求值/动作，也不会替换单一匹配选择结果。
+
+这不代表完整日志行兼容性。链、multiMatch、编码来源、其他转换和宿主提供的
+参数不在本元数据切片范围内。聚焦证据以及单独保留为未解决的裸集合多键单一
+选择差异，记录于
+`verification/gaps/argument-substring-reference/multiple-lowercase/README.md`。

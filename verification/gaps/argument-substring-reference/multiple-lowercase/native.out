@@ -1,0 +1,165 @@
+ModSecurity v3.0.17 (Linux)
+CASE=multiple
+RULE=SecRuleEngine On
+SecRule ARGS:label "@contains guava" "id:260401,phase:1,pass,log,t:none,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/orchard?label=guava&label=guava
+REF=o0,5v31,5o0,5v19,5
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179754736385.187967"] [ref "o0,5v31,5o0,5v19,5"] [hostname ""] [uri "/orchard"] [unique_id "179754736385.187967"]
+RET=1,1 INTERVENTION=0
+TX=1 URI=/orchard?label=guava&label=guava
+REF=o0,5v31,5o0,5v19,5
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179754736346.782727"] [ref "o0,5v31,5o0,5v19,5"] [hostname ""] [uri "/orchard"] [unique_id "179754736346.782727"]
+RET=1,1 INTERVENTION=0
+CASE=lowercase
+RULE=SecRuleEngine On
+SecRule ARGS_GET:label "@contains guava" "id:260401,phase:1,pass,log,t:none,t:lowercase,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/orchard?label=GUAVA
+REF=o0,5v19,5t:lowercase
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `GUAVA' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `GUAVA' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179754736321.299374"] [ref "o0,5v19,5t:lowercase"] [hostname ""] [uri "/orchard"] [unique_id "179754736321.299374"]
+RET=1,1 INTERVENTION=0
+TX=1 URI=/orchard?label=GUAVA
+REF=o0,5v19,5t:lowercase
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `GUAVA' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `GUAVA' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179754736367.223618"] [ref "o0,5v19,5t:lowercase"] [hostname ""] [uri "/orchard"] [unique_id "179754736367.223618"]
+RET=1,1 INTERVENTION=0
+CASE=first_control
+RULE=SecRuleEngine On
+SecRule ARGS:label "@contains guava" "id:260401,phase:1,pass,log,t:none,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/orchard?label=guava&label=plum
+REF=o0,5v19,5
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "17975473637.359833"] [ref "o0,5v19,5"] [hostname ""] [uri "/orchard"] [unique_id "17975473637.359833"]
+RET=1,1 INTERVENTION=0
+TX=1 URI=/orchard?label=guava&label=plum
+REF=o0,5v19,5
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179754736314.504336"] [ref "o0,5v19,5"] [hostname ""] [uri "/orchard"] [unique_id "179754736314.504336"]
+RET=1,1 INTERVENTION=0
+CASE=last_control
+RULE=SecRuleEngine On
+SecRule ARGS:label "@contains guava" "id:260401,phase:1,pass,log,t:none,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/orchard?label=plum&label=guava
+REF=o0,5v30,5
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "17975473634.096002"] [ref "o0,5v30,5"] [hostname ""] [uri "/orchard"] [unique_id "17975473634.096002"]
+RET=1,1 INTERVENTION=0
+TX=1 URI=/orchard?label=plum&label=guava
+REF=o0,5v30,5
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/orchard"] [unique_id "179754736380.743272"] [ref "o0,5v30,5"] [hostname ""] [uri "/orchard"] [unique_id "179754736380.743272"]
+RET=1,1 INTERVENTION=0
+CASE=neighbors
+RULE=SecRuleEngine On
+SecRule ARGS_GET:label "@contains guava" "id:260401,phase:1,pass,log,t:none,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?label=plum&label=ripeguava&label=guavaguava&label=plum
+REF=o0,5v45,10o4,5v29,9
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `ripeguava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `ripeguava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754736326.292752"] [ref "o0,5v45,10o4,5v29,9"] [hostname ""] [uri "/garden"] [unique_id "179754736326.292752"]
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?label=plum&label=ripeguava&label=guavaguava&label=plum
+REF=o0,5v45,10o4,5v29,9
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `ripeguava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `ripeguava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754736315.735395"] [ref "o0,5v45,10o4,5v29,9"] [hostname ""] [uri "/garden"] [unique_id "179754736315.735395"]
+RET=1,1 INTERVENTION=0
+CASE=adjacent
+RULE=SecRuleEngine On
+SecRule ARGS_GET:label "@contains guava" "id:260401,phase:1,pass,log,t:none,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?label=plum&label=guava&label=guava&label=plum
+REF=o0,5v41,5o0,5v29,5
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `guava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `guava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754736360.454687"] [ref "o0,5v41,5o0,5v29,5"] [hostname ""] [uri "/garden"] [unique_id "179754736360.454687"]
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?label=plum&label=guava&label=guava&label=plum
+REF=o0,5v41,5o0,5v29,5
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `guava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `guava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754736346.265979"] [ref "o0,5v41,5o0,5v29,5"] [hostname ""] [uri "/garden"] [unique_id "179754736346.265979"]
+RET=1,1 INTERVENTION=0
+CASE=lower_same
+RULE=SecRuleEngine On
+SecRule ARGS:label "@contains guava" "id:260401,phase:1,pass,log,t:none,t:lowercase,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?label=guava
+REF=o0,5v18,5t:lowercase
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754736358.448358"] [ref "o0,5v18,5t:lowercase"] [hostname ""] [uri "/garden"] [unique_id "179754736358.448358"]
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?label=guava
+REF=o0,5v18,5t:lowercase
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `guava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754736316.552293"] [ref "o0,5v18,5t:lowercase"] [hostname ""] [uri "/garden"] [unique_id "179754736316.552293"]
+RET=1,1 INTERVENTION=0
+CASE=lower_nonmatch
+RULE=SecRuleEngine On
+SecRule ARGS:label "@contains guava" "id:260401,phase:1,pass,log,t:none,t:lowercase,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?label=PLUM
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?label=PLUM
+RET=1,1 INTERVENTION=0
+CASE=plain_upper_control
+RULE=SecRuleEngine On
+SecRule ARGS:label "@contains guava" "id:260401,phase:1,pass,log,t:none,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?label=GUAVA
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?label=GUAVA
+RET=1,1 INTERVENTION=0
+CASE=bare_lower
+RULE=SecRuleEngine On
+SecRule ARGS "@contains guava" "id:260401,phase:1,pass,log,t:none,t:lowercase,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?bed=PLUM&label=ripeGUAVA&tail=FIG
+REF=o4,5v27,9t:lowercase
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `ripeGUAVA' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `ripeGUAVA' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754736312.565142"] [ref "o4,5v27,9t:lowercase"] [hostname ""] [uri "/garden"] [unique_id "179754736312.565142"]
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?bed=PLUM&label=ripeGUAVA&tail=FIG
+REF=o4,5v27,9t:lowercase
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `ripeGUAVA' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `ripeGUAVA' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754736379.567331"] [ref "o4,5v27,9t:lowercase"] [hostname ""] [uri "/garden"] [unique_id "179754736379.567331"]
+RET=1,1 INTERVENTION=0
+CASE=bare_multiple
+RULE=SecRuleEngine On
+SecRule ARGS "@contains guava" "id:260401,phase:1,pass,log,t:none,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?bed=guava&label=guavaguava&label=ripeguava&tail=plum
+REF=o0,5v16,5o0,5v28,10o4,5v45,9
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `ripeguava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `ripeguava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754736367.457309"] [ref "o0,5v16,5o0,5v28,10o4,5v45,9"] [hostname ""] [uri "/garden"] [unique_id "179754736367.457309"]
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?bed=guava&label=guavaguava&label=ripeguava&tail=plum
+REF=o0,5v16,5o0,5v28,10o4,5v45,9
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `ripeguava' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS:label' (Value: `ripeguava' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754736327.593894"] [ref "o0,5v16,5o0,5v28,10o4,5v45,9"] [hostname ""] [uri "/garden"] [unique_id "179754736327.593894"]
+RET=1,1 INTERVENTION=0
+CASE=lower_multiple
+RULE=SecRuleEngine On
+SecRule ARGS_GET:label "@contains guava" "id:260401,phase:1,pass,log,t:none,t:lowercase,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?label=GUAVA&label=ripeGUAVA&label=PLUM
+REF=o4,5v30,9t:lowercaseo0,5v18,5t:lowercase
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `GUAVA' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `GUAVA' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754736323.356424"] [ref "o4,5v30,9t:lowercaseo0,5v18,5t:lowercase"] [hostname ""] [uri "/garden"] [unique_id "179754736323.356424"]
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?label=GUAVA&label=ripeGUAVA&label=PLUM
+REF=o4,5v30,9t:lowercaseo0,5v18,5t:lowercase
+MATCH=Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `GUAVA' )
+LOG=[client ] ModSecurity: Warning. Matched "Operator `Contains' with parameter `guava' against variable `ARGS_GET:label' (Value: `GUAVA' ) [file "<<reference missing or not informed>>"] [line "2"] [id "260401"] [rev ""] [msg "garden label"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754736354.132674"] [ref "o4,5v30,9t:lowercaseo0,5v18,5t:lowercase"] [hostname ""] [uri "/garden"] [unique_id "179754736354.132674"]
+RET=1,1 INTERVENTION=0
+CASE=absent
+RULE=SecRuleEngine On
+SecRule ARGS_GET:label "@contains guava" "id:260401,phase:1,pass,log,t:none,t:lowercase,msg:'garden label'"
+LOAD=1 ERROR=
+TX=0 URI=/garden?bed=FIG
+RET=1,1 INTERVENTION=0
+TX=1 URI=/garden?bed=FIG
+RET=1,1 INTERVENTION=0
