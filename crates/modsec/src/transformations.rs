@@ -1834,12 +1834,11 @@ mod tests {
             &[0x61]
         );
         assert_eq!(
-            apply_transformations(
-                b"01234567890a0z01234567890a",
-                &[Transformation::HexDecode]
-            )
-            .as_ref(),
-            &[0x01, 0x23, 0x45, 0x67, 0x89, 0x0a, b'#', 0x01, 0x23, 0x45, 0x67, 0x89, 0x0a]
+            apply_transformations(b"01234567890a0z01234567890a", &[Transformation::HexDecode])
+                .as_ref(),
+            &[
+                0x01, 0x23, 0x45, 0x67, 0x89, 0x0a, b'#', 0x01, 0x23, 0x45, 0x67, 0x89, 0x0a
+            ]
         );
         assert_eq!(
             apply_transformations(&[b'a', b' ', 0xff], &[Transformation::UrlEncode]).as_ref(),
