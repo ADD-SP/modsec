@@ -32,3 +32,9 @@
   check receipts and independent review/verification are tracked on the task PR.
 - §6.4: no direct objects changed; TX bytes may indirectly reach existing regex
   and detector safe wrappers. Driver notified; ordinary tests are not Safety.
+
+- Integration: #1256 merged at `d9c6988db9c769a05d195d6e0bdb1a4b5bc26b26`.
+  Merged via Swarm merge_base; two released identity regression capture
+  expectations now match native final values (`lime`, `pear`). All independent
+  identity, order, value, TX and message assertions are preserved. Historical
+  observations and comparators remain unchanged. No new production edits.
