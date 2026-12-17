@@ -896,7 +896,7 @@ fn named_form_candidate_capture_drives_ordered_tx_effects_once_per_match() {
     tx.process_request_headers().unwrap();
     tx.process_request_body().unwrap();
     assert_eq!(tx.tx_get("TX.count").unwrap(), Some(b"2".as_slice()));
-    assert!(matches!(tx.tx_get("TX.last").unwrap(), Some(b"GUAVA")));
+    assert_eq!(tx.tx_get("TX.last").unwrap(), Some(b"GUAVA".as_slice()));
     assert_eq!(tx.messages().len(), 1);
 
     let mut absent = rules.transaction(Request::new("POST"));

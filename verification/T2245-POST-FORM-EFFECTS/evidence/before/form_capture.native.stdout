@@ -1,0 +1,174 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 9 bytes=1096 error=
+INPUT 0 POST	/orchard	basket_blue=PLUM&basket_blue=&basket_blue=LYCHEE&other=FIG
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(PLUM|LYCHEE)$' against variable `ARGS_POST:basket_blue' (Value: `PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "4"] [id "224451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564111.836743"] [ref "o0,6o0,6v153,6o0,4o0,4v123,4"]
+OBS 0 body 224451 exact-capture 
+RAW 0 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS_POST:regex(^basket_)' (Value: `3' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "5"] [id "224452"] [rev ""] [msg "count-after-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564111.836743"] [ref ""]
+OBS 0 body 224452 count-after-capture 
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-LYCHEE-PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "6"] [id "224453"] [rev ""] [msg "different-rule-witness"] [data "seed-LYCHEE-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564111.836743"] [ref "o0,16"]
+OBS 0 body 224453 different-rule-witness seed-LYCHEE-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^$' against variable `ARGS_POST:basket_blue' (Value: `' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "9"] [id "224462"] [rev ""] [msg "empty-member"] [data "ARGS_POST:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564111.836743"] [ref "o0,0v140,0"]
+OBS 0 body 224462 empty-member ARGS_POST:basket_blue
+RAW 0 body ModSecurity: Warning. Matched "Operator `StrEq' with parameter `basket_blue' against variable `ARGS_POST_NAMES:basket_blue' (Value: `basket_blue' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "10"] [id "224463"] [rev ""] [msg "name"] [data "basket_blue|ARGS_POST_NAMES:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564111.836743"] [ref "v111,11v128,11v141,11"]
+OBS 0 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+RETURN 0 logging 1
+RAW 0 logging ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-LYCHEE-PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "11"] [id "224464"] [rev ""] [msg "later"] [data "seed-LYCHEE-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564111.836743"] [ref "o0,16"]
+OBS 0 logging 224464 later seed-LYCHEE-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+INPUT 1 POST	/orchard	basket_blue=LYCHEE&basket_blue=&basket_blue=PLUM&other=FIG
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(PLUM|LYCHEE)$' against variable `ARGS_POST:basket_blue' (Value: `LYCHEE' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "4"] [id "224451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564139.116142"] [ref "o0,4o0,4v155,4o0,6o0,6v123,6"]
+OBS 1 body 224451 exact-capture 
+RAW 1 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS_POST:regex(^basket_)' (Value: `3' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "5"] [id "224452"] [rev ""] [msg "count-after-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564139.116142"] [ref ""]
+OBS 1 body 224452 count-after-capture 
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-PLUM-LYCHEE' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "6"] [id "224453"] [rev ""] [msg "different-rule-witness"] [data "seed-PLUM-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564139.116142"] [ref "o0,16"]
+OBS 1 body 224453 different-rule-witness seed-PLUM-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^$' against variable `ARGS_POST:basket_blue' (Value: `' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "9"] [id "224462"] [rev ""] [msg "empty-member"] [data "ARGS_POST:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564139.116142"] [ref "o0,0v142,0"]
+OBS 1 body 224462 empty-member ARGS_POST:basket_blue
+RAW 1 body ModSecurity: Warning. Matched "Operator `StrEq' with parameter `basket_blue' against variable `ARGS_POST_NAMES:basket_blue' (Value: `basket_blue' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "10"] [id "224463"] [rev ""] [msg "name"] [data "basket_blue|ARGS_POST_NAMES:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564139.116142"] [ref "v111,11v130,11v143,11"]
+OBS 1 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+RETURN 1 logging 1
+RAW 1 logging ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-PLUM-LYCHEE' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "11"] [id "224464"] [rev ""] [msg "later"] [data "seed-PLUM-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564139.116142"] [ref "o0,16"]
+OBS 1 logging 224464 later seed-PLUM-LYCHEE|LYCHEE|LYCHEE|3|ARGS_POST:regex(^basket_)
+INPUT 2 POST	/orchard	basket_blue=PLUM&basket_blue=&basket_blue=PLUM&other=FIG
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(PLUM|LYCHEE)$' against variable `ARGS_POST:basket_blue' (Value: `PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "4"] [id "224451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564143.736750"] [ref "o0,4o0,4v153,4o0,4o0,4v123,4"]
+OBS 2 body 224451 exact-capture 
+RAW 2 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS_POST:regex(^basket_)' (Value: `3' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "5"] [id "224452"] [rev ""] [msg "count-after-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564143.736750"] [ref ""]
+OBS 2 body 224452 count-after-capture 
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-PLUM-PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "6"] [id "224453"] [rev ""] [msg "different-rule-witness"] [data "seed-PLUM-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564143.736750"] [ref "o0,14"]
+OBS 2 body 224453 different-rule-witness seed-PLUM-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^$' against variable `ARGS_POST:basket_blue' (Value: `' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "9"] [id "224462"] [rev ""] [msg "empty-member"] [data "ARGS_POST:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564143.736750"] [ref "o0,0v140,0"]
+OBS 2 body 224462 empty-member ARGS_POST:basket_blue
+RAW 2 body ModSecurity: Warning. Matched "Operator `StrEq' with parameter `basket_blue' against variable `ARGS_POST_NAMES:basket_blue' (Value: `basket_blue' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "10"] [id "224463"] [rev ""] [msg "name"] [data "basket_blue|ARGS_POST_NAMES:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564143.736750"] [ref "v111,11v128,11v141,11"]
+OBS 2 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+RETURN 2 logging 1
+RAW 2 logging ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-PLUM-PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "11"] [id "224464"] [rev ""] [msg "later"] [data "seed-PLUM-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564143.736750"] [ref "o0,14"]
+OBS 2 logging 224464 later seed-PLUM-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+INPUT 3 POST	/orchard	basket_blue=PLUM&basket_blue=LYCHEE&other=FIG
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(PLUM|LYCHEE)$' against variable `ARGS_POST:basket_blue' (Value: `PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "4"] [id "224451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956411.238189"] [ref "o0,6o0,6v140,6o0,4o0,4v123,4"]
+OBS 3 body 224451 exact-capture 
+RAW 3 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-LYCHEE-PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "6"] [id "224453"] [rev ""] [msg "different-rule-witness"] [data "seed-LYCHEE-PLUM|PLUM|PLUM||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956411.238189"] [ref "o0,16"]
+OBS 3 body 224453 different-rule-witness seed-LYCHEE-PLUM|PLUM|PLUM||
+RAW 3 body ModSecurity: Warning. Matched "Operator `StrEq' with parameter `basket_blue' against variable `ARGS_POST_NAMES:basket_blue' (Value: `basket_blue' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "10"] [id "224463"] [rev ""] [msg "name"] [data "basket_blue|ARGS_POST_NAMES:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956411.238189"] [ref "v111,11v128,11"]
+OBS 3 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+RETURN 3 logging 1
+RAW 3 logging ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-LYCHEE-PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "11"] [id "224464"] [rev ""] [msg "later"] [data "seed-LYCHEE-PLUM|PLUM|PLUM||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956411.238189"] [ref "o0,16"]
+OBS 3 logging 224464 later seed-LYCHEE-PLUM|PLUM|PLUM||
+INPUT 4 POST	/orchard	basket_blue=PLUM
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(PLUM|LYCHEE)$' against variable `ARGS_POST:basket_blue' (Value: `PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "4"] [id "224451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564167.162372"] [ref "o0,4o0,4v123,4"]
+OBS 4 body 224451 exact-capture 
+RAW 4 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "6"] [id "224453"] [rev ""] [msg "different-rule-witness"] [data "seed-PLUM|PLUM|PLUM||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564167.162372"] [ref "o0,9"]
+OBS 4 body 224453 different-rule-witness seed-PLUM|PLUM|PLUM||
+RAW 4 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_POST:basket_blue' (Value: `1' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "8"] [id "224461"] [rev ""] [msg "single"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564167.162372"] [ref ""]
+OBS 4 body 224461 single 
+RAW 4 body ModSecurity: Warning. Matched "Operator `StrEq' with parameter `basket_blue' against variable `ARGS_POST_NAMES:basket_blue' (Value: `basket_blue' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "10"] [id "224463"] [rev ""] [msg "name"] [data "basket_blue|ARGS_POST_NAMES:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564167.162372"] [ref "v111,11"]
+OBS 4 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+RETURN 4 logging 1
+RAW 4 logging ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "11"] [id "224464"] [rev ""] [msg "later"] [data "seed-PLUM|PLUM|PLUM||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564167.162372"] [ref "o0,9"]
+OBS 4 logging 224464 later seed-PLUM|PLUM|PLUM||
+INPUT 5 POST	/orchard	basket_blue=LYCHEE
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(PLUM|LYCHEE)$' against variable `ARGS_POST:basket_blue' (Value: `LYCHEE' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "4"] [id "224451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956411.800568"] [ref "o0,6o0,6v123,6"]
+OBS 5 body 224451 exact-capture 
+RAW 5 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-LYCHEE' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "6"] [id "224453"] [rev ""] [msg "different-rule-witness"] [data "seed-LYCHEE|LYCHEE|LYCHEE||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956411.800568"] [ref "o0,11"]
+OBS 5 body 224453 different-rule-witness seed-LYCHEE|LYCHEE|LYCHEE||
+RAW 5 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_POST:basket_blue' (Value: `1' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "8"] [id "224461"] [rev ""] [msg "single"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956411.800568"] [ref ""]
+OBS 5 body 224461 single 
+RAW 5 body ModSecurity: Warning. Matched "Operator `StrEq' with parameter `basket_blue' against variable `ARGS_POST_NAMES:basket_blue' (Value: `basket_blue' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "10"] [id "224463"] [rev ""] [msg "name"] [data "basket_blue|ARGS_POST_NAMES:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956411.800568"] [ref "v111,11"]
+OBS 5 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+RETURN 5 logging 1
+RAW 5 logging ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-LYCHEE' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "11"] [id "224464"] [rev ""] [msg "later"] [data "seed-LYCHEE|LYCHEE|LYCHEE||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956411.800568"] [ref "o0,11"]
+OBS 5 logging 224464 later seed-LYCHEE|LYCHEE|LYCHEE||
+INPUT 6 POST	/orchard	basket_blue=FIG&basket_blue=&other=LYCHEE
+RETURN 6 connection 1
+RETURN 6 uri 1
+RETURN 6 headers 1
+RETURN 6 body 1
+RAW 6 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "6"] [id "224453"] [rev ""] [msg "different-rule-witness"] [data "seed||||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564119.278566"] [ref "o0,4"]
+OBS 6 body 224453 different-rule-witness seed||||
+RAW 6 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^$' against variable `ARGS_POST:basket_blue' (Value: `' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "9"] [id "224462"] [rev ""] [msg "empty-member"] [data "ARGS_POST:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564119.278566"] [ref "o0,0v139,0"]
+OBS 6 body 224462 empty-member ARGS_POST:basket_blue
+RAW 6 body ModSecurity: Warning. Matched "Operator `StrEq' with parameter `basket_blue' against variable `ARGS_POST_NAMES:basket_blue' (Value: `basket_blue' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "10"] [id "224463"] [rev ""] [msg "name"] [data "basket_blue|ARGS_POST_NAMES:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564119.278566"] [ref "v111,11v127,11"]
+OBS 6 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+RETURN 6 logging 1
+RAW 6 logging ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "11"] [id "224464"] [rev ""] [msg "later"] [data "seed||||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564119.278566"] [ref "o0,4"]
+OBS 6 logging 224464 later seed||||
+INPUT 7 POST	/orchard	basket_blue=
+RETURN 7 connection 1
+RETURN 7 uri 1
+RETURN 7 headers 1
+RETURN 7 body 1
+RAW 7 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "6"] [id "224453"] [rev ""] [msg "different-rule-witness"] [data "seed||||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564174.315403"] [ref "o0,4"]
+OBS 7 body 224453 different-rule-witness seed||||
+RAW 7 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `1' against variable `ARGS_POST:basket_blue' (Value: `1' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "8"] [id "224461"] [rev ""] [msg "single"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564174.315403"] [ref ""]
+OBS 7 body 224461 single 
+RAW 7 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^$' against variable `ARGS_POST:basket_blue' (Value: `' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "9"] [id "224462"] [rev ""] [msg "empty-member"] [data "ARGS_POST:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564174.315403"] [ref "o0,0v123,0"]
+OBS 7 body 224462 empty-member ARGS_POST:basket_blue
+RAW 7 body ModSecurity: Warning. Matched "Operator `StrEq' with parameter `basket_blue' against variable `ARGS_POST_NAMES:basket_blue' (Value: `basket_blue' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "10"] [id "224463"] [rev ""] [msg "name"] [data "basket_blue|ARGS_POST_NAMES:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564174.315403"] [ref "v111,11"]
+OBS 7 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+RETURN 7 logging 1
+RAW 7 logging ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "11"] [id "224464"] [rev ""] [msg "later"] [data "seed||||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564174.315403"] [ref "o0,4"]
+OBS 7 logging 224464 later seed||||
+INPUT 8 POST	/orchard	other=PLUM
+RETURN 8 connection 1
+RETURN 8 uri 1
+RETURN 8 headers 1
+RETURN 8 body 1
+RAW 8 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "6"] [id "224453"] [rev ""] [msg "different-rule-witness"] [data "seed||||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564156.606159"] [ref "o0,4"]
+OBS 8 body 224453 different-rule-witness seed||||
+RAW 8 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST:basket_blue' (Value: `0' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "7"] [id "224460"] [rev ""] [msg "absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564156.606159"] [ref ""]
+OBS 8 body 224460 absent 
+RETURN 8 logging 1
+RAW 8 logging ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "11"] [id "224464"] [rev ""] [msg "later"] [data "seed||||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564156.606159"] [ref "o0,4"]
+OBS 8 logging 224464 later seed||||
+INPUT 9 POST	/orchard	
+RETURN 9 connection 1
+RETURN 9 uri 1
+RETURN 9 headers 1
+RETURN 9 body 1
+RAW 9 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "6"] [id "224453"] [rev ""] [msg "different-rule-witness"] [data "seed||||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564126.384882"] [ref "o0,4"]
+OBS 9 body 224453 different-rule-witness seed||||
+RAW 9 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `0' against variable `ARGS_POST:basket_blue' (Value: `0' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "7"] [id "224460"] [rev ""] [msg "absent"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564126.384882"] [ref ""]
+OBS 9 body 224460 absent 
+RETURN 9 logging 1
+RAW 9 logging ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "11"] [id "224464"] [rev ""] [msg "later"] [data "seed||||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749564126.384882"] [ref "o0,4"]
+OBS 9 logging 224464 later seed||||
+INPUT 10 POST	/orchard	basket_blue=PLUM&basket_blue=&basket_blue=LYCHEE&other=FIG
+RETURN 10 connection 1
+RETURN 10 uri 1
+RETURN 10 headers 1
+RETURN 10 body 1
+RAW 10 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(PLUM|LYCHEE)$' against variable `ARGS_POST:basket_blue' (Value: `PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "4"] [id "224451"] [rev ""] [msg "exact-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956419.483539"] [ref "o0,6o0,6v153,6o0,4o0,4v123,4"]
+OBS 10 body 224451 exact-capture 
+RAW 10 body ModSecurity: Warning. Matched "Operator `Eq' with parameter `3' against variable `ARGS_POST:regex(^basket_)' (Value: `3' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "5"] [id "224452"] [rev ""] [msg "count-after-capture"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956419.483539"] [ref ""]
+OBS 10 body 224452 count-after-capture 
+RAW 10 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-LYCHEE-PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "6"] [id "224453"] [rev ""] [msg "different-rule-witness"] [data "seed-LYCHEE-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956419.483539"] [ref "o0,16"]
+OBS 10 body 224453 different-rule-witness seed-LYCHEE-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
+RAW 10 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `^$' against variable `ARGS_POST:basket_blue' (Value: `' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "9"] [id "224462"] [rev ""] [msg "empty-member"] [data "ARGS_POST:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956419.483539"] [ref "o0,0v140,0"]
+OBS 10 body 224462 empty-member ARGS_POST:basket_blue
+RAW 10 body ModSecurity: Warning. Matched "Operator `StrEq' with parameter `basket_blue' against variable `ARGS_POST_NAMES:basket_blue' (Value: `basket_blue' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "10"] [id "224463"] [rev ""] [msg "name"] [data "basket_blue|ARGS_POST_NAMES:basket_blue"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956419.483539"] [ref "v111,11v128,11v141,11"]
+OBS 10 body 224463 name basket_blue|ARGS_POST_NAMES:basket_blue
+RETURN 10 logging 1
+RAW 10 logging ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed-LYCHEE-PLUM' ) [file "/tmp/t2245-pair/evidence/fixtures/form_capture.conf"] [line "11"] [id "224464"] [rev ""] [msg "later"] [data "seed-LYCHEE-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "17974956419.483539"] [ref "o0,16"]
+OBS 10 logging 224464 later seed-LYCHEE-PLUM|PLUM|PLUM|3|ARGS_POST:regex(^basket_)
