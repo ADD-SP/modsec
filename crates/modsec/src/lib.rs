@@ -6253,20 +6253,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .sections
             .iter()
             .rev()
-            .find(|section| {
-                matches!(
-                    section.part,
-                    AuditLogPart::B | AuditLogPart::C | AuditLogPart::E | AuditLogPart::F
-                )
+            .find(|section| match section.part {
+                AuditLogPart::B | AuditLogPart::F => true,
+                AuditLogPart::C => section.request_body.is_some_and(|body| !body.is_empty()),
+                AuditLogPart::E => section.response_body.is_some_and(|body| !body.is_empty()),
+                _ => false,
             })
-            .is_some_and(|section| {
-                matches!(section.part, AuditLogPart::C | AuditLogPart::E)
-                    && if section.part == AuditLogPart::C {
-                        section.request_body.is_some_and(|body| !body.is_empty())
-                    } else {
-                        section.response_body.is_some_and(|body| !body.is_empty())
-                    }
-            })
+            .is_some_and(|section| matches!(section.part, AuditLogPart::C | AuditLogPart::E))
         {
             bytes.push(b'\n');
         }
