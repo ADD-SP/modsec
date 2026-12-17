@@ -918,12 +918,17 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// deliver host warnings and have a retained record. A retained record alone does
     /// not imply delivery: disruptive matches are reported by `on_message` (when
     /// retained) and the transaction outcome, not this warning channel. The delivery
-    /// carries its retained occurrence and record. This callback is synchronous and
-    /// infallible; borrowed data is valid only during the call, and panics are
-    /// contained like other observer callbacks.
+    /// carries its retained occurrence and record. This is a structured delivery
+    /// notification, not a rendered error-log line: it does not synthesize host
+    /// formatting, quoting, escaping, or fields that the rule did not provide.
+    /// Implementations can synchronously copy the associated message and byte
+    /// metadata into their own host log sink. This callback is infallible; borrowed
+    /// data is valid only during the call, and panics are contained like other
+    /// observer callbacks.
     fn on_log_delivery(&self, _event: LogDeliveryObservation<'_>) {}
-    /// Observe log delivery with borrowed original byte metadata. The default
-    /// forwards exactly once to [`Observer::on_log_delivery`].
+    /// Observe log delivery with borrowed original message and logdata bytes. This
+    /// preserves their values without applying host-log escaping or formatting. The
+    /// default forwards exactly once to [`Observer::on_log_delivery`].
     fn on_log_delivery_with_metadata<'a>(
         &self,
         event: LogDeliveryObservation<'a>,
