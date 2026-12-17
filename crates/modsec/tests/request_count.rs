@@ -32,7 +32,7 @@ fn positive_argument_name_pattern_count_tracks_selected_members() {
     let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
     assert_eq!(ids, [220101, 220102, 220103, 220104]);
     let count = tx.messages().iter().find(|m| m.rule_id == 220101).unwrap();
-    assert_eq!(count.logdata.as_deref(), Some("3;ARGS_GET:/^hamper_/"));
+    assert_eq!(count.logdata.as_deref(), Some("3;ARGS_GET:regex(^hamper_)"));
 }
 
 const NAMED_EXCLUSION_RULES: &str =

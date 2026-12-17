@@ -1945,11 +1945,31 @@ pub(super) fn request_headers(
                         }
                     }
                     let yes = crate::operators::negate(matched, *negated);
+                    // Native count variables expose a regex-specific name in
+                    // MATCHED_VAR_NAME, rather than the slash-delimited rule
+                    // spelling. Keep this metadata projection distinct from
+                    // the selector used above to resolve/count members.
+                    let matched_name = selector
+                        .split_once(':')
+                        .and_then(|(family, name)| {
+                            ((family.eq_ignore_ascii_case("ARGS_GET")
+                                || family.eq_ignore_ascii_case("ARGS_POST"))
+                                && name.starts_with('/')
+                                && name.ends_with('/'))
+                                .then(|| {
+                                    format!(
+                                        "{}:regex({})",
+                                        family.to_ascii_uppercase(),
+                                        &name[1..name.len() - 1]
+                                    )
+                                })
+                        })
+                        .unwrap_or_else(|| selector.to_owned());
                     (
                         yes,
                         Some((
                             rounds.last().cloned().unwrap_or_default(),
-                            selector.as_bytes().to_vec(),
+                            matched_name.into_bytes(),
                         )),
                     )
                 }
