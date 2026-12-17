@@ -4606,9 +4606,6 @@ pub struct ResponseBodySubmission {
 pub struct RuleMessage {
     /// Identifier of the rule that emitted this record.
     pub rule_id: RuleId,
-    /// Whether the ordinary server-log channel was enabled for this event.
-    /// Existing `messages()` records are retained only when this is true.
-    pub server_log: bool,
     /// Optional `msg` action argument.
     pub message: Option<String>,
     /// Optional `logdata` action argument.
@@ -5127,7 +5124,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             (
                 message,
                 RuleMessageVisibility {
-                    server_log: message.server_log,
+                    server_log: true,
                     audit_retained: message.audit_logging != Some(false),
                 },
             )

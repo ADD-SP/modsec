@@ -62,8 +62,8 @@ fn retained_message_exposes_independent_server_and_audit_policy() {
     tx.process_request_headers().unwrap();
     let (message, visibility) = tx.message_visibility().next().unwrap();
     assert_eq!(message.rule_id, 991652);
-    assert_eq!(visibility.server_log, true);
-    assert_eq!(visibility.audit_retained, false);
+    assert!(visibility.server_log);
+    assert!(!visibility.audit_retained);
     assert_eq!(tx.messages().len(), 1);
 }
 
