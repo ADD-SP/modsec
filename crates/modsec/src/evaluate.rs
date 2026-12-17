@@ -4278,7 +4278,7 @@ pub(super) fn request_headers(
                                 // plural metadata projection have separate ordering.
                                 matched_values.last().or(matched.as_ref())
                             } else {
-                                matched.as_ref()
+                                retained_metadata_match.as_ref().or(matched.as_ref())
                             };
                             state.expand_logdata_for_rule(
                                 chunk,
