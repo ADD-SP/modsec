@@ -1,0 +1,28 @@
+LOAD	accepted
+PHASE	pear-f	p1	Ok(Continue)	Ok(Continue)
+VIEW	pear-f	p1	0
+TX	pear-f	p1	p1	-
+TX	pear-f	p1	p5	-
+SELECTED	pear-f	p1	None	false
+PHASE	pear-f	later	Ok(Continue)	Ok(Continue)	Ok(Continue)
+PHASE	pear-f	p5-1	Ok(Continue)
+VIEW	pear-f	p5-1	1
+MESSAGES	pear-f	p5-1	96404	fruit pear		Some(false)
+TX	pear-f	p5-1	p1	-
+TX	pear-f	p5-1	p5	-
+SELECTED	pear-f	p5-1	Some(false)	false
+PHASE	pear-f	p5-2	Ok(Continue)
+VIEW	pear-f	p5-2	2
+MESSAGES	pear-f	p5-2	96404	fruit pear		Some(false)
+MESSAGES	pear-f	p5-2	96404	fruit pear		Some(false)
+TX	pear-f	p5-2	p1	-
+TX	pear-f	p5-2	p5	-
+SELECTED	pear-f	p5-2	Some(false)	false
+PHASE	pear-f	p5-3	Ok(Continue)
+VIEW	pear-f	p5-3	3
+MESSAGES	pear-f	p5-3	96404	fruit pear		Some(false)
+MESSAGES	pear-f	p5-3	96404	fruit pear		Some(false)
+MESSAGES	pear-f	p5-3	96404	fruit pear		Some(false)
+TX	pear-f	p5-3	p1	-
+TX	pear-f	p5-3	p5	-
+SELECTED	pear-f	p5-3	Some(false)	false

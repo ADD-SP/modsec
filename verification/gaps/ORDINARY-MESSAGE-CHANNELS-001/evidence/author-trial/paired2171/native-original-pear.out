@@ -1,0 +1,19 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+LOAD	8
+PHASE	pear-f	p1	1	1	1
+VIEW	pear-f	p1	0
+TX	pear-f	p1	p1	-
+TX	pear-f	p1	p5	-
+PHASE	pear-f	later	1	1	1
+PHASE	pear-f	p5-1	1
+VIEW	pear-f	p5-1	0
+TX	pear-f	p5-1	p1	-
+TX	pear-f	p5-1	p5	-
+PHASE	pear-f	p5-2	1
+VIEW	pear-f	p5-2	0
+TX	pear-f	p5-2	p1	-
+TX	pear-f	p5-2	p5	-
+PHASE	pear-f	p5-3	1
+VIEW	pear-f	p5-3	0
+TX	pear-f	p5-3	p1	-
+TX	pear-f	p5-3	p5	-

@@ -2149,8 +2149,8 @@ fn relevant_only_uses_logged_rule_events_or_relevant_status() {
         assert_eq!(tx.audit_decision(), Some(expected), "{action} at {status}");
     }
 
-    // A matching nolog rule, even with auditlog, emits no native rule-message
-    // event and cannot make a non-relevant status eligible by itself.
+    // The last action controls native-compatible retention independently of
+    // the broader legacy Rust messages() view.
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\nSecAuditEngine RelevantOnly\n",
@@ -2161,8 +2161,9 @@ fn relevant_only_uses_logged_rule_events_or_relevant_status() {
     let mut tx = rules.transaction(Request::new("GET").with_response_status(200));
     tx.process_request_headers().unwrap();
     assert!(tx.messages().is_empty());
+    assert_eq!(tx.retained_messages().len(), 1);
     tx.process_logging().unwrap();
-    assert_eq!(tx.audit_decision(), Some(false));
+    assert_eq!(tx.audit_decision(), Some(true));
 }
 
 #[test]

@@ -1,0 +1,54 @@
+---L3gCM3Ev---A--
+[17/Dec/2026:05:44:03 +0000] apple 198.51.100.61 7257 198.51.100.62 8097
+---L3gCM3Ev---B--
+GET /basket/apple HTTP/1.1
+Host: fruit.invalid
+X-Harvest: apple
+
+---L3gCM3Ev---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---L3gCM3Ev---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "7"] [id "981001"] [rev ""] [msg "fruit apple p1"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "8"] [id "981005"] [rev ""] [msg "fruit apple p5"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+
+---L3gCM3Ev---Z--
+
+---LH8RG9Qa---A--
+[17/Dec/2026:05:44:03 +0000] apple 198.51.100.61 7257 198.51.100.62 8097
+---LH8RG9Qa---B--
+GET /basket/apple HTTP/1.1
+Host: fruit.invalid
+X-Harvest: apple
+
+---LH8RG9Qa---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---LH8RG9Qa---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "7"] [id "981001"] [rev ""] [msg "fruit apple p1"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "8"] [id "981005"] [rev ""] [msg "fruit apple p5"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "8"] [id "981005"] [rev ""] [msg "fruit apple p5"] [data "value=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+
+---LH8RG9Qa---Z--
+
+---Cmsma821---A--
+[17/Dec/2026:05:44:03 +0000] apple 198.51.100.61 7257 198.51.100.62 8097
+---Cmsma821---B--
+GET /basket/apple HTTP/1.1
+Host: fruit.invalid
+X-Harvest: apple
+
+---Cmsma821---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---Cmsma821---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "7"] [id "981001"] [rev ""] [msg "fruit apple p1"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "8"] [id "981005"] [rev ""] [msg "fruit apple p5"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "8"] [id "981005"] [rev ""] [msg "fruit apple p5"] [data "value=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "8"] [id "981005"] [rev ""] [msg "fruit apple p5"] [data "value=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+
+---Cmsma821---Z--
+

@@ -17,6 +17,9 @@ fn is_rule_logdata_selector(selector: &[u8]) -> bool {
 /// never share storage with another transaction. Names remain ASCII identifiers.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TransactionState {
+    pub(crate) ordinary_retained: Vec<crate::RuleMessage>,
+    pub(crate) ordinary_relevant: bool,
+    pub(crate) ordinary_logdata: Vec<Option<Vec<u8>>>,
     values: BTreeMap<String, Vec<u8>>,
     matched_value: Option<Vec<u8>>,
     matched_name: Option<Vec<u8>>,
@@ -34,6 +37,9 @@ pub struct TransactionState {
 impl Default for TransactionState {
     fn default() -> Self {
         Self {
+            ordinary_retained: Vec::new(),
+            ordinary_relevant: false,
+            ordinary_logdata: Vec::new(),
             values: BTreeMap::new(),
             matched_value: None,
             matched_name: None,

@@ -1,0 +1,11 @@
+{
+  "snapshots": 268,
+  "mismatch_counts": {
+    "legacy_preserved_mismatches": 0,
+    "retained_native_mismatches": 0,
+    "retained_callback_mismatches": 0,
+    "tx_native_mismatches": 0,
+    "selection_mismatches": 0,
+    "host_h_mismatches": 0
+  }
+}

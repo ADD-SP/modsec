@@ -1423,6 +1423,7 @@ struct Rule {
     transformations: Vec<crate::transformations::PreparedTransformation>,
     multi_match: bool,
     log: bool,
+    delivery_log: bool,
     message: Option<String>,
     /// Runtime event message supplied by action updates; RULE:msg remains declaration metadata.
     action_update_message: Option<String>,
@@ -4773,6 +4774,19 @@ pub struct RuleMessage {
     pub audit_logging: Option<bool>,
 }
 
+/// Measured ordinary host-channel delivery and rule audit relevance.
+/// This projection does not render log bytes or implement a host callback sink.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RuleMessageVisibility {
+    /// The ordered ordinary save gate is enabled (also true for `nolog,auditlog`).
+    pub server_log: bool,
+    /// Whether the rule's audit annotation allows audit logging. This is not
+    /// a promise about retention in native save-message ordering.
+    pub audit_logging_enabled: bool,
+    /// Actual ordinary message retention, independent of the audit policy annotation.
+    pub audit_retained: bool,
+}
+
 /// Effective action attribution for a retained rule message.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RuleMessageDecision {
@@ -5248,6 +5262,47 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self.messages
     }
 
+    /// Return ordinary records saved for the native-compatible host channels.
+    /// Both native retained-message and callback channels use the ordered delivery
+    /// gate. Audit relevance is a separate policy flag. This trial covers only
+    /// ordinary unchained records, not disruptive or completed-chain messages.
+    /// Legacy [`Self::messages`] and observer delivery remain unchanged.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load(concat!(
+    ///     "SecRuleEngine On\n",
+    ///     "SecRule REQUEST_METHOD \"@streq GET\" \"id:991653,phase:1,pass,nolog,auditlog,msg:'apple'\"\n",
+    /// )).unwrap();
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers().unwrap();
+    /// assert!(tx.messages().is_empty());
+    /// let (_, channels) = tx.message_visibility().next().unwrap();
+    /// assert!(channels.server_log && channels.audit_retained);
+    /// assert!(channels.audit_logging_enabled);
+    /// ```
+    pub fn message_visibility(
+        &self,
+    ) -> impl Iterator<Item = (&RuleMessage, RuleMessageVisibility)> {
+        self.state.ordinary_retained.iter().map(|message| {
+            (
+                message,
+                RuleMessageVisibility {
+                    server_log: true,
+                    audit_logging_enabled: message.audit_logging != Some(false),
+                    audit_retained: true,
+                },
+            )
+        })
+    }
+
+    /// Ordered ordinary records saved for the native-compatible host channels.
+    /// Unlike `messages()`, these include audit-only records and exclude records
+    /// whose final ordered delivery action disables saving.
+    pub fn retained_messages(&self) -> &[RuleMessage] {
+        &self.state.ordinary_retained
+    }
+
     /// Return original expanded bytes for a retained ordinary logdata value.
     /// Supports retained logdata from ordinary rules in any phase. Returns `None`
     /// for an invalid index, absent logdata, or unsupported message path.
@@ -5372,9 +5427,9 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     response_status: (part == AuditLogPart::F)
                         .then(|| self.response_status())
                         .flatten(),
-                    messages: (part == AuditLogPart::H).then_some(self.messages()),
+                    messages: (part == AuditLogPart::H).then_some(self.retained_messages()),
                     message_logdata_bytes: (part == AuditLogPart::H)
-                        .then_some(self.message_logdata_bytes.as_slice()),
+                        .then_some(self.state.ordinary_logdata.as_slice()),
                     producer_components: (part == AuditLogPart::H)
                         .then_some(self.ruleset.component_signatures.as_slice()),
                 })
@@ -7506,10 +7561,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 // response status is selected or it has a rule message not
                 // suppressed by `noauditlog`. This is independent of a
                 // message's `audit_logging` policy annotation.
-                let rule_event = self
-                    .messages
-                    .iter()
-                    .any(|message| message.audit_logging != Some(false));
+                let rule_event = self.state.ordinary_relevant;
                 if rule_event {
                     true
                 } else if let Some(status) = self.request.response_status() {
