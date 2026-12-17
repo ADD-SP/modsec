@@ -102,10 +102,16 @@ class ProjectionTests(unittest.TestCase):
         out = project_pair(n, r, d, ["messages"])
         self.assertEqual(out["actual_fields"][0]["disposition"], "different")
         self.assertEqual(out["actual_fields"][0]["native"][0]["rule_id"], 41)
+        # Matching labels without observed IDs cannot establish the same rule.
+        del ns["messages"][0]["rule_id"]
+        del rs["messages"][0]["rule_id"]
+        out = project_pair(n, r, d, ["messages"])
+        self.assertEqual(out["actual_fields"][0]["disposition"], "invalid_or_missing")
+        self.assertEqual(out["actual_fields"][0]["availability"], "unavailable")
         # Message order, duplicate tags and their multiplicity are measured data.
-        rs["messages"] = [dict(rs["messages"][0]), {"message": "second"}]
+        rs["messages"] = [dict(rs["messages"][0]), {"rule_id": 43, "message": "second"}]
         ns["messages"] = [{"rule_id": 41, "tags": ["fruit:a", "fruit:a"]},
-                          {"message": "second"}]
+                          {"rule_id": 43, "message": "second"}]
         rs["messages"][0] = {"rule_id": 41, "tags": ["fruit:a"]}
         self.assertEqual(project_pair(n, r, d, ["messages"])['actual_fields'][0]['disposition'], "different")
         # A measured empty list is evidence, unlike absent or explicit null.

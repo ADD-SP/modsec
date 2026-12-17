@@ -340,7 +340,7 @@ class CompleteOrdinaryReportKats(unittest.TestCase):
         import copy
         from dataclasses import replace
         n, r = self.observations()
-        for change in ("message_order", "tag_order", "tag_repeat", "null_tags", "empty_tags"):
+        for change in ("message_order", "tag_order", "tag_repeat", "null_tags", "empty_tags", "missing_rule_id"):
             labels = copy.deepcopy(r.kat.retained_messages)
             if change == "message_order":
                 labels.reverse()
@@ -348,11 +348,13 @@ class CompleteOrdinaryReportKats(unittest.TestCase):
                 labels[0]["tags"].reverse()
             elif change == "tag_repeat":
                 labels[0]["tags"].pop(0)
+            elif change == "missing_rule_id":
+                labels[0].pop("rule_id")
             else:
                 labels[0]["tags"] = None if change == "null_tags" else []
             out = self.full_report(n, replace(r, kat=replace(r.kat, retained_messages=labels)))
             self.assertEqual(self.fields(out)["messages"]["disposition"],
-                             "invalid_or_missing" if change == "null_tags" else "different")
+                             "invalid_or_missing" if change in ("null_tags", "missing_rule_id") else "different")
             self.assertEqual(self.fields(out, 1)["messages"]["disposition"], "equal")
         before = self.full_report(n, r)
         missing_get = self.full_report(n, replace(r, nonmatch=replace(r.nonmatch, retained_messages=None)))

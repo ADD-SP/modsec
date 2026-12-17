@@ -331,6 +331,9 @@ def project_pair(native, rust, declaration, fields):
                           for key, value in item.items())
                       for item in side)
                   for side in (a, b))) or
+              (field == "messages" and not all(
+                  all("rule_id" in item for item in side)
+                  for side in (a, b) for item in side)) or
               (type(a) is str and ACTUAL_SCHEMA[field] is not None and (a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field])) or
               (field == "status" and type(a) is int and (not 100 <= a <= 999 or not 100 <= b <= 999)) or
               (field in ("message_count", "rule_id") and type(a) is int and (a < 0 or b < 0))):

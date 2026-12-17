@@ -79,4 +79,6 @@ KAT separately demonstrates that an explicitly measured `messages: []` is
 comparable, while missing, null, malformed, or marked-unavailable channels are
 not. Rule IDs in complete synthetic message records are compared as observed
 association data; expected IDs are never substituted. Ordered repeats remain
-significant. Coverage counts only measured equal/different fields.
+significant. A complete message record without an observed `rule_id` has
+unavailable association and is not counted as equal even when its other labels
+match. Coverage counts only measured equal/different fields.
