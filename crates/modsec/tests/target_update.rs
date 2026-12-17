@@ -178,7 +178,7 @@ fn message_target_update_accepts_ascii_case_keyword_and_bare_named_target() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRuleUpdateTargetByMsg KiWi ARGS_GET:basket\n",
+            "secruleupdatetargetbymsg KiWi ARGS_GET:basket\n",
             "SecRule ARGS_GET:seed \"@streq pear\" \"id:31996,phase:1,pass,log,msg:'KiWi'\"\n",
             "SecRule ARGS_GET:basket \"@streq pear\" \"id:31997,phase:1,pass,log,msg:'basket hit',setvar:TX.readback=%{MATCHED_VAR}\"\n",
             "SecRule TX:readback \"@streq pear\" \"id:31998,phase:1,pass,log,msg:'later readback'\"\n",
