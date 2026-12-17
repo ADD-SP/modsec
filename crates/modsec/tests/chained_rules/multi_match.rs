@@ -1240,3 +1240,68 @@ fn header_name_capture_retains_last_native_candidate_known_gap() {
     assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Basket".as_slice()));
     assert_eq!(tx.messages().len(), 2);
 }
+
+#[test]
+fn static_id_list_composes_with_mixed_replay_without_leaking_removed_effects() {
+    let source = include_str!("../../../../verification/ordinary-selector-a2/rules.conf");
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    for (suffix, removed) in [
+        ("", false),
+        ("SecRuleRemoveById 228302 228304\n", true),
+        ("SecRuleRemoveById 228302\nSecRuleRemoveById 228304\n", true),
+    ] {
+        let rules = Engine.load(&format!("{source}{suffix}")).unwrap();
+        for _ in 0..2 {
+            let mut tx = rules.transaction(
+                Request::with_uri(b"Pear", b"/basket?fruit=Pear&fruit=Plum&extra=Plum")
+                    .with_headers(&headers)
+                    .with_request_body(b"fruit=Pear&fruit=Plum"),
+            );
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.tx_get("TX.n").unwrap(),
+                (!removed).then_some(b"4".as_slice())
+            );
+            assert_eq!(
+                tx.tx_get("TX.form").unwrap(),
+                (!removed).then_some(b"3".as_slice())
+            );
+            assert_eq!(
+                tx.tx_get("TX.path").unwrap(),
+                (!removed).then_some(b"/Plum/Pear/Pear/Plum".as_slice())
+            );
+            assert_eq!(
+                tx.tx_get("TX.1").unwrap(),
+                (!removed).then_some(b"Pear".as_slice())
+            );
+            let expected_ids = if removed {
+                vec![228305]
+            } else {
+                vec![228302, 228303, 228304, 228305]
+            };
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                expected_ids
+            );
+            assert_eq!(
+                tx.messages().last().unwrap().logdata.as_deref(),
+                Some(if removed {
+                    "headers=;n=;path=;form=;cap="
+                } else {
+                    "headers=;n=4;path=/Plum/Pear/Pear/Plum;form=3;cap=Pear"
+                })
+            );
+            assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+            assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                expected_ids
+            );
+        }
+    }
+}

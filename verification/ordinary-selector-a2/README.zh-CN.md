@@ -105,3 +105,15 @@ extern 声明 `modsec::detector::modsec_detect_sqli`、
 检测器逻辑、分类、安全行为或私有 Safety 材料。仍须由 Driver 安排当前完整
 已发布提交的独立 Safety，不转移旧报告放行；相对集成主线无新增依赖或
 FFI 契约改动。
+
+## 静态规则编号列表集成
+
+Swarm `merge_base` 无冲突导入主线
+`c36e0e3a7d6680c9916d214c05e79e151212fe69`（#1237）。该增量只改变静态编号列表
+解析和启动时删除，不改变求值顺序；无需修改生产代码。共享测试中的
+`static_id_list_composes_with_mixed_replay_without_leaking_removed_effects`
+复用现有 A2 物理规则，对照不删除、空格分隔的双编号删除和独立删除指令，
+检查 GET 与表单/方法计数、捕获、路径、精确保留消息及独立事务的后续阶段稳定性。
+#7816349809 来源/元数据、请求头捕获和 TX 标签对照仍有效；未扩大 chain/multiMatch
+范围。新增对照仅为 Rust 功能检查，不是原版对照或 Safety 放行。上述四项间接受影响
+§6.4 对象仍适用；未改变直接 unsafe 对象、依赖或 FFI 契约。

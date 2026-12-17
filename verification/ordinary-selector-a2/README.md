@@ -154,3 +154,18 @@ classification, security behavior or private Safety material was tested or
 inspected by the author. Independent Safety assessment of the exact published
 head remains required via Driver; previous reports are not transferred clearance.
 No new dependency or FFI contract change relative to integrated main is claimed.
+
+## Static identifier list integration
+
+Swarm `merge_base` imported main `c36e0e3a7d6680c9916d214c05e79e151212fe69`
+(#1237), without conflicts. That increment changes static identifier-list parsing
+and startup removals, not evaluator ordering. No production edit was required.
+The grouped `static_id_list_composes_with_mixed_replay_without_leaking_removed_effects`
+control compares no removal, a two-ID space-separated removal, and separate
+removal directives against the existing physical A2 rules. It checks mixed GET
+and form/method counts, capture, path, exact retained messages and later-phase
+stability across fresh transactions. The existing #7816349809 origin/metadata,
+header-capture and TX-label controls remain active. No chain/multiMatch behavior
+was broadened. This added control is Rust functional QA, not native or Safety
+clearance. The four-object indirect §6.4 inventory above remains applicable;
+no direct unsafe object, dependency or FFI contract was changed.
