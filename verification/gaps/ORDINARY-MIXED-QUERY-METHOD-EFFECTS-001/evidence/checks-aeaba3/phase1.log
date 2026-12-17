@@ -1,0 +1,9 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 1.05s
+     Running tests/phase1.rs (target/debug/build/modsec/c1d6ae56ec86a8eb/out/phase1-c1d6ae56ec86a8eb)
+
+running 1 test
+test three_independent_transactions ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 104 filtered out; finished in 0.00s
+
