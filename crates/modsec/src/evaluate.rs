@@ -1509,21 +1509,34 @@ pub(super) fn request_headers(
                         // order, while each keyed query selector contributes
                         // its native reverse traversal order. Keep captures
                         // paired with the same physical query occurrence.
-                        let query_indices = leaf_matched_contexts
-                            .iter()
-                            .enumerate()
-                            .filter_map(|(index, (_, name))| {
+                        let mut query_selectors = Vec::<Vec<usize>>::new();
+                        for (index, (_, name)) in leaf_matched_contexts.iter().enumerate() {
+                            let is_query =
                                 name.split(|byte| *byte == b':')
                                     .next()
-                                    .is_some_and(|family| family.eq_ignore_ascii_case(b"ARGS_GET"))
-                                    .then_some(index)
-                            })
-                            .collect::<Vec<_>>();
-                        for pair in 0..query_indices.len() / 2 {
-                            let left = query_indices[pair];
-                            let right = query_indices[query_indices.len() - 1 - pair];
-                            leaf_matched_contexts.swap(left, right);
-                            leaf_query_captures.swap(left, right);
+                                    .is_some_and(|family| {
+                                        family.eq_ignore_ascii_case(b"ARGS_GET")
+                                            || family.eq_ignore_ascii_case(b"ARGS_POST")
+                                    });
+                            if !is_query {
+                                continue;
+                            }
+                            if let Some(group) = query_selectors.iter_mut().find(|group| {
+                                let first = &leaf_matched_contexts[group[0]].1;
+                                first.eq_ignore_ascii_case(name)
+                            }) {
+                                group.push(index);
+                            } else {
+                                query_selectors.push(vec![index]);
+                            }
+                        }
+                        for query_indices in query_selectors {
+                            for pair in 0..query_indices.len() / 2 {
+                                let left = query_indices[pair];
+                                let right = query_indices[query_indices.len() - 1 - pair];
+                                leaf_matched_contexts.swap(left, right);
+                                leaf_query_captures.swap(left, right);
+                            }
                         }
                     }
                     let yes = if matches!(operator, MethodOperator::Phrase(_)) {
