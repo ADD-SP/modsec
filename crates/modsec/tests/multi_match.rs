@@ -265,7 +265,10 @@ fn named_query_pattern_selection_combines_with_multi_match_effects() {
         b"GET",
         b"/fruit?fruit_red=pear&fruit_green=pear&other=pear",
     ));
-    assert_eq!(matched.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        matched.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(matched.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
     assert_eq!(matched.messages().len(), 2);
     assert_eq!(
