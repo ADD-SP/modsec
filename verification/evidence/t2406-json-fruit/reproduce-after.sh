@@ -2,7 +2,7 @@
 set -eu
 p=$(cd -- "$(dirname "$0")" && pwd)
 checkout=$1
-expected=02a403ccc1ffdc8eef145bcfbdc5e789549aa40f
+expected=10dce0ad7455d13a64d7257d7d9e52291377a302
 actual=$(git -C "$checkout" rev-parse HEAD)
 test "$actual" = "$expected"
 printf 'verified_sha=%s\n' "$actual"
