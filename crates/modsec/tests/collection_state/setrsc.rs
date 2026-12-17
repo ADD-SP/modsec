@@ -19,10 +19,14 @@ fn setrsc_binds_literal_key_for_later_rules_not_earlier_rules() {
 
 #[test]
 fn setrsc_rejects_empty_argument_as_a_typed_load_error() {
-    let error = Engine
-        .load("SecRuleEngine On\nSecAction \"id:98105,phase:1,pass,setrsc\"\n")
-        .expect_err("empty setrsc key is unsupported");
-    assert_eq!(error.kind(), LoadErrorKind::Syntax);
+    for (id, action) in [(98105, "setrsc"), (98111, "setrsc:''")] {
+        let error = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecAction \"id:{id},phase:1,pass,{action}\"\n"
+            ))
+            .expect_err("literal empty setrsc key is unsupported");
+        assert_eq!(error.kind(), LoadErrorKind::Syntax);
+    }
 }
 
 #[test]
