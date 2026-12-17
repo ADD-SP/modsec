@@ -4605,6 +4605,55 @@ impl EngineConfig {
     }
 }
 
+// Model the measured GCC 14/libstdc++ unordered_multimap iteration used by
+// v3.0.17's AnchoredSetVariable. This is deliberately limited to ASCII names
+// and the observed initial reserve/one-rehash cases; standard-library
+// iteration order is not a cross-platform API guarantee.
+fn native_header_order<'a, 'h>(headers: &'a [Header<'h>]) -> Vec<&'a Header<'h>> {
+    let hash = |index: usize, buckets: usize| {
+        headers[index]
+            .name
+            .iter()
+            .map(|byte| usize::from(byte.to_ascii_lowercase()))
+            .sum::<usize>()
+            % buckets
+    };
+    let same_key = |a: usize, b: usize| headers[a].name.eq_ignore_ascii_case(headers[b].name);
+    let mut iteration = Vec::<usize>::new();
+    for index in 0..headers.len() {
+        let bucket = hash(index, 11);
+        if let Some(first) = iteration.iter().position(|prior| same_key(*prior, index)) {
+            iteration.insert(first, index);
+        } else if let Some(first) = iteration.iter().position(|prior| hash(*prior, 11) == bucket) {
+            iteration.insert(first, index);
+        } else {
+            iteration.insert(0, index);
+        }
+    }
+    // The native collection reserves ten buckets and the measured libstdc++
+    // rehashes this 12-entry control to 23 buckets. Its rehash preserves
+    // consecutive new-bucket runs and prepends other bucket groups.
+    if headers.len() > 11 {
+        let old = iteration;
+        let mut rebuilt = Vec::<usize>::with_capacity(old.len());
+        let mut previous = None::<usize>;
+        for index in old {
+            let bucket = hash(index, 23);
+            if let Some(prev) = previous.filter(|prev| hash(*prev, 23) == bucket) {
+                let position = rebuilt.iter().position(|item| *item == prev).unwrap_or(0);
+                rebuilt.insert(position + 1, index);
+            } else if let Some(first) = rebuilt.iter().position(|item| hash(*item, 23) == bucket) {
+                rebuilt.insert(first, index);
+            } else {
+                rebuilt.insert(0, index);
+            }
+            previous = Some(index);
+        }
+        iteration = rebuilt;
+    }
+    iteration.into_iter().rev().map(|index| &headers[index]).collect()
+}
+
 /// Per-request state; immutable rules are shared, request data remains borrowed.
 ///
 /// Use [`RuleSet::transaction`] to construct one; each transaction processes
@@ -5514,7 +5563,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.push(b' ');
                     bytes.extend_from_slice(protocol);
                     bytes.push(b'\n');
-                    for header in headers {
+                    for header in native_header_order(headers) {
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);
@@ -5534,7 +5583,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.push(b' ');
                     bytes.extend_from_slice(status.to_string().as_bytes());
                     bytes.push(b'\n');
-                    for header in headers {
+                    for header in native_header_order(headers) {
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);
@@ -5671,7 +5720,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.push(b' ');
                     bytes.extend_from_slice(protocol);
                     bytes.push(b'\n');
-                    for header in headers {
+                    for header in native_header_order(headers) {
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);
@@ -5690,7 +5739,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes.push(b' ');
                     bytes.extend_from_slice(status.to_string().as_bytes());
                     bytes.push(b'\n');
-                    for header in headers {
+                    for header in native_header_order(headers) {
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);
