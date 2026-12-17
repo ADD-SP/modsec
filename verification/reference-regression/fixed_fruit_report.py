@@ -50,7 +50,9 @@ def parse(side, stdout):
         if not lines or not lines[0].startswith('VERSION\t'):
             raise ValueError('runtime_version_missing')
         version = lines.pop(0).split('\t', 1)[1]
-        if '3.0.17' not in version:
+        # Bind the complete release token while permitting the platform suffix
+        # returned by whoAmI (e.g. "ModSecurity v3.0.17 (Linux)").
+        if not version.startswith('ModSecurity v3.0.17 (') or not version.endswith(')'):
             raise ValueError('runtime_version_mismatch')
     if not lines or lines.pop(0) != 'LOAD\taccepted':
         raise ValueError('load_not_observed')
