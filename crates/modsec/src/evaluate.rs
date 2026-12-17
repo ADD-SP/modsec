@@ -742,12 +742,20 @@ pub(super) fn request_headers(
                 }
                 let transformations = member_transformations.unwrap_or(&rule.transformations);
                 let multi_match = member_multi_match.unwrap_or(rule.multi_match);
-                // Native ordinary named-query interior multiMatch successes commit
-                // before the later gate, independently of whole-chain completion.
-                let interior_query_rounds = is_chain
+                // Every ordinary named-query member, including the terminal member,
+                // commits successful multiMatch rounds before parent completion.
+                // Extend terminal scheduling only for the ordinary TX/capture
+                // effects handled by this dispatcher; keep other action paths intact.
+                let query_member_rounds = is_chain
                     && member_position > 0
                     && multi_match
-                    && member_position + 1 < member_count
+                    && (member_position + 1 < member_count
+                        || member_actions.is_some_and(|(actions, _)| {
+                            actions.iter().all(|action| {
+                                matches!(action, RuleAction::Capture)
+                                    || matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression))
+                            })
+                        }))
                     && matches!(condition,
                         RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
                         if selectors.len() == 1
@@ -1614,7 +1622,7 @@ pub(super) fn request_headers(
                                 let values = if multi_match
                                     && (!chain_member
                                         || (early_query_rounds && member_position == 0)
-                                        || interior_query_rounds)
+                                        || query_member_rounds)
                                     && selectors.len() == 1
                                     && selector.split_once(':').is_some_and(|(family, key)| {
                                         family.eq_ignore_ascii_case("ARGS_GET")
@@ -3074,7 +3082,7 @@ pub(super) fn request_headers(
                     starter_commit = Some(starter);
                     break;
                 }
-                if interior_query_rounds || interior_uri_rounds {
+                if query_member_rounds || interior_uri_rounds {
                     uri_member_commit = interior_uri_rounds;
                     // Reuse round action dispatch without replaying earlier members.
                     // These native records belong to the starter but contain no
