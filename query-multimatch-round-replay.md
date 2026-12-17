@@ -13,3 +13,7 @@ On the exact implementation checkpoint `483b21a5121585f81d376f2abba78c4f83aca9c6
 ## Mixed query and scalar-method selectors
 
 The successful-round replay is also enabled for the narrowly supported ordinary selector set composed only of `ARGS_GET` (including a keyed `ARGS_GET:name`) and scalar `REQUEST_METHOD`, including their mixed target list. `REQUEST_METHOD` is one scalar candidate; its actually successful transformation outputs participate in round effects. This addresses the public #1029 observation that `ARGS_GET:harvest|REQUEST_METHOD` with one `Guava` query value and `t:none,t:lowercase` retains two successful rounds even though the method does not match. Other selector families, chain paths, and candidate ordering are unchanged. The permanent shared `multi_match` target separately covers the mixed observation and scalar method transformations.
+
+## Scalar method duplicate-round correction
+
+The first paired AFTER observation for this increment found three new scalar-method discrepancies: identity outputs and a later repeated transformation output were counted as additional successes by Rust, unlike v3.0.17. The method path now evaluates each distinct transformed byte value once per scalar candidate; this does not collapse distinct query candidates or change query candidate ordering. The shared integration target asserts both the repeated-output case (`GET` → `get` → `GET`) and an identity-round case. A paired AFTER rerun for this corrective checkpoint is required; the earlier paired result does not cover this correction.

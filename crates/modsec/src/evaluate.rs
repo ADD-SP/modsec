@@ -1082,7 +1082,22 @@ pub(super) fn request_headers(
                                     ]
                                 };
                                 let mut previous_candidate: Option<&[u8]> = None;
+                                let mut seen_method_rounds: Vec<&[u8]> = Vec::new();
                                 for candidate in &candidates {
+                                    // A scalar method is transformed once, not once per
+                                    // identical intermediate value. Query candidates remain
+                                    // distinct (including physically repeated parameters).
+                                    if multi_match
+                                        && selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                                        && seen_method_rounds.contains(&candidate.as_slice())
+                                    {
+                                        continue;
+                                    }
+                                    if multi_match
+                                        && selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                                    {
+                                        seen_method_rounds.push(candidate);
+                                    }
                                     let matched = match operator {
                                         MethodOperator::Custom(op) => op
                                             .try_evaluate(candidate, operator_parameter)

@@ -283,18 +283,33 @@ fn scalar_method_multi_match_replays_distinct_successful_transformations() {
     )).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"3".as_slice()));
-    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"GET".as_slice()));
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"get".as_slice()));
     assert_eq!(
         tx.messages()
             .iter()
             .filter(|m| m.rule_id == 20)
             .map(|m| m.logdata.as_deref())
             .collect::<Vec<_>>(),
-        vec![
-            Some("n=1;capture=GET"),
-            Some("n=2;capture=get"),
-            Some("n=3;capture=GET")
-        ]
+        vec![Some("n=1;capture=GET"), Some("n=2;capture=get")]
+    );
+}
+
+#[test]
+fn scalar_method_identity_multi_match_does_not_duplicate_success_effects() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@rx ^(GET)$\" \"id:21,phase:1,pass,log,multiMatch,capture,t:none,t:lowercase,msg:method,logdata:'n=%{TX.n};capture=%{TX.1}',setvar:TX.n=+1\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"1".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|m| m.rule_id == 21)
+            .map(|m| m.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("n=1;capture=GET")]
     );
 }
