@@ -741,7 +741,20 @@ impl TransactionState {
                     substituted.extend_from_slice(&value.bytes);
                 }
             } else {
-                substituted.extend_from_slice(&remaining[start..start + end + 3]);
+                let reference = std::str::from_utf8(&after[..end])
+                    .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+                let name = reference
+                    .get(..3)
+                    .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+                    .map(|_| &reference[3..]);
+                if let Some(name) = name {
+                    let key = normalize_rule_name(name)?;
+                    if let Some(value) = self.values.get(&key) {
+                        substituted.extend_from_slice(value);
+                    }
+                } else {
+                    substituted.extend_from_slice(&remaining[start..start + end + 3]);
+                }
             }
             remaining = &after[end + 1..];
         }

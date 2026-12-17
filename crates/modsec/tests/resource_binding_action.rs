@@ -91,6 +91,21 @@ fn computed_resource_key_accepts_hyphenated_tx_rule_names() {
 }
 
 #[test]
+fn computed_resource_key_expands_absent_tx_label_to_empty_without_changing_tx_errors() {
+    for (id, reference) in [(99015, "%{TX.missing}"), (99016, "%{REQUEST_HEADERS:X-Label}")] {
+        let rules = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecAction \"id:{id},phase:1,initcol:resource={reference},pass,nolog\"\n"
+            ))
+            .unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.resource_collection_key(), Some(""));
+    }
+
+}
+
+#[test]
 fn same_action_resource_assignment_keeps_empty_readback() {
     let rules = Engine.load(concat!(
   "SecRuleEngine On\n",
