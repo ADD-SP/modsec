@@ -4427,10 +4427,11 @@ pub enum MatchReason {
         matched: Vec<u8>,
         expected: Vec<u8>,
     },
-    /// A successful literal keyed-header equality with multiple matching
-    /// candidates. Candidates retain the evaluator's observed name/value
-    /// facts in order; they do not identify physical offsets or a unique
-    /// occurrence.
+    /// A successful positive literal `@streq` on a keyed request-header
+    /// selector with multiple matching candidates. The candidates retain the
+    /// evaluator's observed name/value facts in collection order; they do not
+    /// identify physical offsets or a unique occurrence. A single matching
+    /// candidate continues to use [`MatchReason::RequestHeaderEquals`].
     RequestHeaderEqualsMultiple {
         candidates: Vec<RequestHeaderMatchCandidate>,
         expected: Vec<u8>,

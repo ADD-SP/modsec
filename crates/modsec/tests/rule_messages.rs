@@ -198,7 +198,10 @@ fn request_header_equality_reason_tracks_the_successful_literal_candidate() {
     ];
     let mut tx = rules.transaction(Request::new("GET").with_headers(&duplicate_matches));
     tx.process_request_headers().unwrap();
-    assert!(matches!(tx.message_match_reason(0), Some(MatchReason::RequestHeaderEqualsMultiple { candidates, expected }) if candidates.len() == 2 && candidates.iter().all(|candidate| candidate.matched == b"kiwi") && expected == b"kiwi"), "retain ambiguity facts without guessing occurrence identity");
+    assert!(
+        matches!(tx.message_match_reason(0), Some(MatchReason::RequestHeaderEqualsMultiple { candidates, expected }) if candidates.len() == 2 && candidates.iter().all(|candidate| candidate.matched == b"kiwi") && expected == b"kiwi"),
+        "retain ambiguity facts without guessing occurrence identity"
+    );
     let miss = [Header {
         name: b"X-Label",
         value: b"plum",
@@ -276,8 +279,8 @@ fn request_header_reason_covers_absent_nolog_and_repeated_phase_five_transaction
 fn request_header_reason_never_assigns_an_ambiguous_repeated_occurrence() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
-        "SecRule REQUEST_HEADERS:X-Tone \"@streq saffron\" \"id:52921,phase:1,pass,log,msg:'tone one'\"\n",
-        "SecRule REQUEST_HEADERS:x-tone \"@streq saffron\" \"id:52922,phase:5,pass,log,msg:'tone two'\"\n",
+        "SecRule REQUEST_HEADERS:X-Tone \"@streq saffron\" \"id:52921,phase:1,pass,log,msg:'tone one',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+        "SecRule REQUEST_HEADERS:x-tone \"@streq saffron\" \"id:52922,phase:5,pass,log,msg:'tone two',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
     )).unwrap();
 
     // Both physical occurrences are successful candidates even when their
@@ -304,6 +307,14 @@ fn request_header_reason_never_assigns_an_ambiguous_repeated_occurrence() {
             },
         ],
     ] {
+        let expected_names = fields
+            .iter()
+            .map(|field| {
+                let mut name = b"REQUEST_HEADERS:".to_vec();
+                name.extend_from_slice(field.name);
+                name
+            })
+            .collect::<Vec<_>>();
         let mut tx = rules.transaction(Request::new("GET").with_headers(&fields));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(
@@ -312,13 +323,30 @@ fn request_header_reason_never_assigns_an_ambiguous_repeated_occurrence() {
         );
         assert_eq!(tx.messages()[0].message.as_deref(), Some("tone one"));
         assert!(matches!(
-            tx.message_match_reason(0),
-            Some(MatchReason::RequestHeaderEqualsMultiple { candidates, expected })
-                if candidates.len() == 2
-                    && candidates.iter().all(|candidate| candidate.matched == b"saffron")
-                    && candidates.iter().all(|candidate| candidate.matched_name.eq_ignore_ascii_case(b"REQUEST_HEADERS:X-Tone"))
-                    && expected == b"saffron"
-        ), "retain both observed match facts without selecting an occurrence");
+            tx.messages()[0].logdata.as_deref(),
+            Some("REQUEST_HEADERS:X-Tone=saffron" | "REQUEST_HEADERS:x-tone=saffron")
+        ));
+        assert_eq!(tx.message_contexts()[0].phase, 1);
+        let Some(MatchReason::RequestHeaderEqualsMultiple {
+            candidates,
+            expected,
+        }) = tx.message_match_reason(0)
+        else {
+            panic!("ambiguous equality must retain typed observed candidates");
+        };
+        assert_eq!(expected, b"saffron");
+        assert_eq!(
+            candidates
+                .iter()
+                .map(|candidate| candidate.matched_name.clone())
+                .collect::<Vec<_>>(),
+            expected_names
+        );
+        assert!(
+            candidates
+                .iter()
+                .all(|candidate| candidate.matched == b"saffron")
+        );
         tx.process_request_body().unwrap();
         tx.process_response_headers().unwrap();
         tx.process_response_body().unwrap();
@@ -329,13 +357,30 @@ fn request_header_reason_never_assigns_an_ambiguous_repeated_occurrence() {
         );
         assert_eq!(tx.messages()[1].message.as_deref(), Some("tone two"));
         assert!(matches!(
-            tx.message_match_reason(1),
-            Some(MatchReason::RequestHeaderEqualsMultiple { candidates, expected })
-                if candidates.len() == 2
-                    && candidates.iter().all(|candidate| candidate.matched == b"saffron")
-                    && candidates.iter().all(|candidate| candidate.matched_name.eq_ignore_ascii_case(b"REQUEST_HEADERS:X-Tone"))
-                    && expected == b"saffron"
+            tx.messages()[1].logdata.as_deref(),
+            Some("REQUEST_HEADERS:X-Tone=saffron" | "REQUEST_HEADERS:x-tone=saffron")
         ));
+        assert_eq!(tx.message_contexts()[1].phase, 5);
+        let Some(MatchReason::RequestHeaderEqualsMultiple {
+            candidates,
+            expected,
+        }) = tx.message_match_reason(1)
+        else {
+            panic!("phase-five ambiguous equality must retain typed candidates");
+        };
+        assert_eq!(expected, b"saffron");
+        assert_eq!(
+            candidates
+                .iter()
+                .map(|candidate| candidate.matched_name.clone())
+                .collect::<Vec<_>>(),
+            expected_names
+        );
+        assert!(
+            candidates
+                .iter()
+                .all(|candidate| candidate.matched == b"saffron")
+        );
     }
 
     // Repeated keys with only one matching value retain the exact selected
