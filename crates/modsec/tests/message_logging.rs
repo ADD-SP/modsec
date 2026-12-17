@@ -3,6 +3,8 @@
 mod current_rule_dynamic_logdata;
 #[path = "message_logging/empty_message_behavior.rs"]
 mod empty_message_behavior;
+#[path = "message_logging/escaped_quote_logdata.rs"]
+mod escaped_quote_logdata;
 #[path = "message_logging/matched_vars_names_message.rs"]
 mod matched_vars_names_message;
 #[path = "message_logging/ordinary_log_phase_selection.rs"]

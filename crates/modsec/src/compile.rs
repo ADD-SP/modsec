@@ -1224,7 +1224,7 @@ pub(super) fn compile(
                 for entry in parsed {
                     let action = entry.name;
                     let raw_argument = entry.argument;
-                    let argument = entry.argument.map(|v| v.trim_matches(['\'', '"']));
+                    let argument = entry.argument.map(strip_matching_action_quotes);
                     if action.eq_ignore_ascii_case("id") {
                         let v = argument.unwrap_or("");
                         id = Some(
@@ -2068,7 +2068,7 @@ pub(super) fn compile(
                         chain = true;
                         continue;
                     }
-                    let value = entry.argument.map(|v| v.trim_matches(['\'', '"']));
+                    let value = entry.argument.map(strip_matching_action_quotes);
                     if action.eq_ignore_ascii_case("id") {
                         let v = value.unwrap_or("");
                         id = Some(

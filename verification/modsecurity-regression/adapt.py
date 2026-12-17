@@ -14,13 +14,52 @@ from pathlib import Path
 from typing import Any
 
 
+class _ObjectPairs(list):
+    """JSON object member sequence, used to avoid dict's duplicate-key loss."""
+
+
+def _project_json(value: Any, *, header_members: bool = False) -> Any:
+    if isinstance(value, _ObjectPairs):
+        if header_members:
+            projected = []
+            for key, member in value:
+                if not isinstance(key, str) or not isinstance(member, str):
+                    raise ValueError("request.headers members must be string pairs")
+                projected.append([key, member])
+            return projected
+        result = {}
+        for key, member in value:
+            if key in result:
+                raise ValueError(f"duplicate JSON object key outside request.headers: {key!r}")
+            result[key] = (
+                _project_request(member) if key == "request" and isinstance(member, _ObjectPairs)
+                else _project_json(member)
+            )
+        return result
+    if isinstance(value, list):
+        return [_project_json(item) for item in value]
+    return value
+
+
+def _project_request(value: _ObjectPairs) -> dict[str, Any]:
+    result = {}
+    for key, member in value:
+        if key in result:
+            raise ValueError(f"duplicate JSON object key outside request.headers: {key!r}")
+        result[key] = (
+            _project_json(member, header_members=True) if key == "headers"
+            else _project_json(member)
+        )
+    return result
+
+
 def extract(path: Path, root: Path | None = None) -> list[dict[str, Any]]:
     """Extract one file. Case-shape errors reject this file; I/O/JSON errors
     are file-level failures. The caller supplies a stable inventory root when
     available; direct legacy calls use the file's parent.
     """
     raw = path.read_bytes()
-    fixtures = json.loads(raw)
+    fixtures = _project_json(json.loads(raw, object_pairs_hook=_ObjectPairs))
     if not isinstance(fixtures, list):
         raise ValueError(f"{path}: top-level fixture must be a JSON array")
     source = path.resolve().relative_to((root or path.parent).resolve()).as_posix()
