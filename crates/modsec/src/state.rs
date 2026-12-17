@@ -652,7 +652,12 @@ impl TransactionState {
         staged.extend_from_slice(rest);
         if logdata_match == matched {
             return self.expand_logdata_with_global(
-                &staged, matched, request_method, request, global, scope,
+                &staged,
+                matched,
+                request_method,
+                request,
+                global,
+                scope,
             );
         }
         // Keep evaluator association for the selected pair, while retained logdata
