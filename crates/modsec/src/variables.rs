@@ -921,10 +921,6 @@ pub(crate) fn collection_indices(names: &[&[u8]]) -> Option<Vec<usize>> {
         .then_some(indices)
 }
 
-fn header_order(completed: Option<Vec<usize>>, count: usize) -> Vec<usize> {
-    completed.unwrap_or_else(|| (0..count).collect())
-}
-
 fn header_indices(headers: &[Header<'_>]) -> Option<Vec<usize>> {
     collection_indices(&headers.iter().map(|header| header.name).collect::<Vec<_>>())
 }
@@ -933,7 +929,7 @@ fn headers<'a>(headers: &[Header<'a>]) -> Vec<Value<'a>> {
     // The supplied native header dictionary is an implementation-specific
     // unordered multimap. Project its physical iteration order onto indices;
     // names and values remain attached to their original host-owned headers.
-    let order = header_order(header_indices(headers), headers.len());
+    let order = header_indices(headers).unwrap_or_else(|| (0..headers.len()).collect());
     order
         .into_iter()
         .map(|index| {
@@ -950,7 +946,7 @@ fn header_names<'a>(headers: &[Header<'a>]) -> Vec<Value<'a>> {
     // The native name collections share the same dictionary iteration order
     // as the corresponding header-value collection. Preserve that order for
     // candidate evaluation while retaining the caller's original name bytes.
-    let order = header_order(header_indices(headers), headers.len());
+    let order = header_indices(headers).unwrap_or_else(|| (0..headers.len()).collect());
     order
         .into_iter()
         .map(|index| {
