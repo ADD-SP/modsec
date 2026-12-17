@@ -23,8 +23,7 @@ A matched GLOBAL delete is likewise applied at that chain member and remains
 visible after a later link misses; the independent Rust regression verifies
 the stored value is absent and a later retained pass/log marker still runs.
 
-Permanent focused coverage: `global_keyed_reader` and `chained_rules` tests
-named `global_chain_assignments_follow_each_matching_member_without_duplicate_dispatch`,
+Permanent focused coverage is in `collection_state::global_regressions::global_keyed_reader` and `chained_rules` (the shared integration targets at `crates/modsec/tests/collection_state.rs` and `crates/modsec/tests/chained_rules.rs`). Select each regression individually with `cargo test --locked -p modsec --test collection_state global_regressions::global_keyed_reader::global_chain_assignments_follow_each_matching_member_without_duplicate_dispatch -- --exact`, `cargo test --locked -p modsec --test collection_state global_regressions::global_keyed_reader::global_setvar_in_chain_is_visible_to_child_only_after_starter_matches -- --exact`, and `cargo test --locked -p modsec --test chained_rules tx_chain_child_assignment_is_visible_after_a_later_link_misses -- --exact`. The tests are named `global_chain_assignments_follow_each_matching_member_without_duplicate_dispatch`,
 `global_setvar_in_chain_is_visible_to_child_only_after_starter_matches`, and
 `tx_chain_child_assignment_is_visible_after_a_later_link_misses`. Assertions
 use retained pass/log markers rather than deny/status behavior.
@@ -51,7 +50,7 @@ The paired scope, reproduction commands and native raw evidence are recorded in
 匹配成员上的 GLOBAL 删除同样在该成员处生效，即使后续链环节未匹配也保持
 可见；独立 Rust 回归测试验证集合值已删除，且之后的 pass/log 标记仍会执行。
 
-永久聚焦测试位于 `global_keyed_reader` 和 `chained_rules`，名称分别为
+永久聚焦测试分别位于共享集成目标 `crates/modsec/tests/collection_state.rs`（模块 `global_regressions::global_keyed_reader`）和 `crates/modsec/tests/chained_rules.rs`。可逐项运行：`cargo test --locked -p modsec --test collection_state global_regressions::global_keyed_reader::global_chain_assignments_follow_each_matching_member_without_duplicate_dispatch -- --exact`、`cargo test --locked -p modsec --test collection_state global_regressions::global_keyed_reader::global_setvar_in_chain_is_visible_to_child_only_after_starter_matches -- --exact`、`cargo test --locked -p modsec --test chained_rules tx_chain_child_assignment_is_visible_after_a_later_link_misses -- --exact`。测试名称分别为
 `global_chain_assignments_follow_each_matching_member_without_duplicate_dispatch`、
 `global_setvar_in_chain_is_visible_to_child_only_after_starter_matches` 和
 `tx_chain_child_assignment_is_visible_after_a_later_link_misses`。断言使用保留的
