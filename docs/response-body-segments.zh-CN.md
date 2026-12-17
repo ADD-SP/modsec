@@ -4,4 +4,4 @@
 
 片段列表借用宿主的非 `'static` 切片。单片段直接借用，不发生复制；多片段仅拼接一次到调用方存储。空片段列表会提交空响应体而不使用存储，因此事务保持现有连续体 API 的生命周期契约。顺序错误或重复提交以 `ResponseSegmentError::Attachment(ResponseAttachmentError::...)` 类型报告；分配或长度错误为 `ResponseSegmentError::Buffer`。失败操作不会附加响应体，可用新存储重试。事务存活期间不得修改或清空存储。
 
-使用 `RUSTFLAGS='-D warnings' cargo test --locked -p modsec --test response_body_contracts response_body_submission` 运行隔离回归。
+使用 `RUSTFLAGS='-D warnings' cargo test --locked -p modsec --test early_response_headers response_body_contracts::response_body_submission` 运行隔离回归。
