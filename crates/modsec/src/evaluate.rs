@@ -2129,7 +2129,10 @@ pub(super) fn request_headers(
                             .is_some(),
                         },
                     };
-                    let yes = crate::operators::negate(matched, *negated);
+                    // A missing RESOURCE member is an empty selection, not a
+                    // present empty value. Negation applies to a selected
+                    // member's value; it must not manufacture a candidate.
+                    let yes = value.is_some() && crate::operators::negate(matched, *negated);
                     (
                         yes,
                         yes.then(|| {
