@@ -1,5 +1,38 @@
 use modsec::{Engine, Outcome, Request};
 
+#[test]
+fn pattern_selected_tx_regex_publishes_capture_for_later_phase() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\n\
+             SecAction \"id:208800,phase:1,pass,nolog,setvar:TX.orchard_11=GUAVA\"\n\
+             SecRule REQUEST_METHOD \"@rx ^(APRICOT|GUAVA)$\" \"id:208801,phase:1,pass,log,capture,msg:'seed',logdata:'%{TX.0}|%{TX.1}'\"\n\
+             SecRule TX:/^orchard_/ \"@rx ^(GUAVA)$\" \"id:208802,phase:1,pass,log,capture,msg:'selected',logdata:'%{TX.0}|%{TX.1}'\"\n\
+             SecRule TX:1 \"@streq GUAVA\" \"id:208803,phase:2,pass,log,msg:'guava witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n\
+             SecRule TX:1 \"@streq APRICOT\" \"id:208804,phase:2,pass,log,msg:'apricot witness'\n",
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"APRICOT", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [208801, 208802]
+    );
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("GUAVA|GUAVA"));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [208801, 208802, 208803]
+    );
+    assert_eq!(tx.messages()[2].logdata.as_deref(), Some("TX:1|GUAVA"));
+}
+
 fn outcome(rules: &str) -> Outcome {
     let rules = Engine.load(rules).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
