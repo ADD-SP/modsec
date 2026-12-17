@@ -41,3 +41,10 @@ At `1e71466445a5e45dd25955edab4fe96de84546b4`:
 
 These checks are separate from and do not supersede the paired observation
 limits above. No `unsafe`, FFI, or dependency changes; no §6.4 objects affected.
+
+Evidence-only follow-up checkpoint `ce3ab6664bf8d23274f3e9de374e1cf80b026ccc`
+adds these screened source/results. Its whole-repository tree naturally differs
+from the measured checkpoint due to the evidence directory. The production
+subtree `crates/modsec` is exactly identical to the measured checkpoint
+(subtree object `6bfc065a0f380fd4628a3b678c04acce2fd41f4f`); Cargo manifests/lock
+and both focused bilingual semantics docs also have identical tree entries.
