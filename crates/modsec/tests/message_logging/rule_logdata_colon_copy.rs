@@ -14,7 +14,7 @@ impl Observer for Events {
 }
 
 const RULES: &str =
-    include_str!("../../../verification/gaps/T-1763/fixtures/exact-public-colon.conf");
+    include_str!("../../../../verification/gaps/T-1763/fixtures/exact-public-colon.conf");
 
 #[test]
 fn exact_public_kumquat_colon_rule_copy_matches_retention_and_observer() {
@@ -91,42 +91,46 @@ fn exact_public_kumquat_colon_rule_copy_matches_retention_and_observer() {
 fn colon_copy_handles_missing_empty_surrounded_present_and_action_order() {
     let cases = [
         (
-            include_str!("../../../verification/gaps/T-1763/fixtures/missing-colon.conf"),
+            include_str!("../../../../verification/gaps/T-1763/fixtures/missing-colon.conf"),
             None,
             "",
             Some("plum"),
             Some("rambutan"),
         ),
         (
-            include_str!("../../../verification/gaps/T-1763/fixtures/empty-colon.conf"),
+            include_str!("../../../../verification/gaps/T-1763/fixtures/empty-colon.conf"),
             Some(""),
             "",
             Some("plum"),
             Some("rambutan"),
         ),
         (
-            include_str!("../../../verification/gaps/T-1763/fixtures/present-colon.conf"),
+            include_str!("../../../../verification/gaps/T-1763/fixtures/present-colon.conf"),
             Some("medlar"),
             "medlar",
             Some("plum"),
             Some("rambutan"),
         ),
         (
-            include_str!("../../../verification/gaps/T-1763/fixtures/surround-missing-colon.conf"),
+            include_str!(
+                "../../../../verification/gaps/T-1763/fixtures/surround-missing-colon.conf"
+            ),
             None,
             "salaktamarillo",
             Some("plum"),
             Some("rambutan"),
         ),
         (
-            include_str!("../../../verification/gaps/T-1763/fixtures/surround-present-colon.conf"),
+            include_str!(
+                "../../../../verification/gaps/T-1763/fixtures/surround-present-colon.conf"
+            ),
             Some("medlar"),
             "salakmedlartamarillo",
             Some("plum"),
             Some("rambutan"),
         ),
         (
-            include_str!("../../../verification/gaps/T-1763/fixtures/ordered-colon.conf"),
+            include_str!("../../../../verification/gaps/T-1763/fixtures/ordered-colon.conf"),
             Some("pear"),
             "pear",
             None,
@@ -196,7 +200,7 @@ fn colon_copy_handles_missing_empty_surrounded_present_and_action_order() {
 fn uppercase_rule_member_remains_a_separate_case_sensitivity_residual() {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/gaps/T-1763/fixtures/case-control-colon.conf"
+            "../../../../verification/gaps/T-1763/fixtures/case-control-colon.conf"
         ))
         .unwrap();
     let headers = [modsec::Header {

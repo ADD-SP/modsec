@@ -240,10 +240,10 @@ fn public_native_979801_979803_dot_and_colon_fixtures_match_across_transactions(
     use modsec::Header;
 
     let fixtures = [
-        include_str!("../../../verification/gaps/evidence/T1802/fixtures/original-dot.conf"),
-        include_str!("../../../verification/gaps/evidence/T1802/fixtures/original-colon.conf"),
+        include_str!("../../../../verification/gaps/evidence/T1802/fixtures/original-dot.conf"),
+        include_str!("../../../../verification/gaps/evidence/T1802/fixtures/original-colon.conf"),
     ];
-    let inputs = include_str!("../../../verification/gaps/evidence/T1802/fixtures/inputs.tsv");
+    let inputs = include_str!("../../../../verification/gaps/evidence/T1802/fixtures/inputs.tsv");
     for fixture in fixtures {
         let rules = Engine.load(fixture).unwrap();
         for row in inputs.lines() {
