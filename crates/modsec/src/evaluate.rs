@@ -779,7 +779,10 @@ pub(super) fn request_headers(
                                 // successful context; an independent rule starts with
                                 // no context even though macros retain transaction state.
                                 if let Some((value, name)) = prior_match_context.as_ref() {
-                                    let context_name = name.clone();
+                                    // Singular targets consume the preceding match's
+                                    // bytes, but publish their own scalar identity.
+                                    // Keep the source name as the NAME target's value.
+                                    let context_name = selector.to_ascii_uppercase().into_bytes();
                                     has_candidate = true;
                                     let target_value =
                                         if selector.eq_ignore_ascii_case("MATCHED_VAR_NAME") {

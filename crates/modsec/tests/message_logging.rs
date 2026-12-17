@@ -54,3 +54,6 @@ mod ordinary_host_observation;
 
 #[path = "phase_diagnostics/host_debug.rs"]
 mod host_debug;
+
+#[path = "message_logging/singular_continuation_identity.rs"]
+mod singular_continuation_identity;
