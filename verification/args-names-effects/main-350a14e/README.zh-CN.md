@@ -13,7 +13,7 @@ agent-5960 确认 #1206 已交付，继续保留该任务的公开后续修复�
 
 作者侧普通功能检查：原 combined 夹具重跑，两端 40 行逐字节一致。
 公开 #1201 评论 #7817296270 原已保留的完整围栏规则及 POST/GET/POST 输入重跑，
-两端 18 行一致；POST 为 TX:mango|kiwi 和后续 TX:echo|kiwi，GET 无消息。
+两端 14 行一致；POST 为 TX:mango|kiwi 和后续 TX:echo|kiwi，GET 无消息。
 latest-main 下旧失败输出不变，仍是修复前证据。再次完整读取七条公开讨论至末页，
 不声称恢复任何私有历史字节。
 

@@ -26,7 +26,7 @@ public whole-TX follow-up; no competing fix was made here.
 The prior combined fixture was rerun unchanged: combined.native.out and
 combined.rust.out match byte-for-byte (40 lines). The public #1201 follow-up
 #7817296270 was rerun from the already preserved exact fenced rules and specified
-POST/GET/POST inputs: public.native.out and public.rust.out now match (18 lines).
+POST/GET/POST inputs: public.native.out and public.rust.out now match (14 lines).
 POST retains `TX:mango|kiwi` and the following `TX:echo|kiwi`; GET has no messages.
 The older failing outputs under latest-main/ remain unchanged as BEFORE evidence,
 not relabeled as passing. The complete seven public discussion items were read
