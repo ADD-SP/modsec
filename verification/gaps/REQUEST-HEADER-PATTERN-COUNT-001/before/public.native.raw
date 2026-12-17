@@ -1,0 +1,47 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5
+CASE positive
+CONNECTION 1
+URI 1
+PHASE 1 1
+MSG 882000 control | /fruit-conformance|GET
+MSG 882001 pattern-value-count | 3
+MSG 882002 keyed-value-count | 3
+MSG 882003 pattern-name-count | 3
+MSG 882004 keyed-name-count | 3
+CASE reverse
+CONNECTION 1
+URI 1
+PHASE 1 1
+MSG 882000 control | /fruit-conformance|GET
+MSG 882001 pattern-value-count | 3
+MSG 882002 keyed-value-count | 3
+MSG 882003 pattern-name-count | 3
+MSG 882004 keyed-name-count | 3
+CASE negative
+CONNECTION 1
+URI 1
+PHASE 1 1
+MSG 882000 control | /fruit-conformance|GET
+MSG 882001 pattern-value-count | 1
+MSG 882002 keyed-value-count | 1
+MSG 882003 pattern-name-count | 1
+MSG 882004 keyed-name-count | 1
+CASE absent
+CONNECTION 1
+URI 1
+PHASE 1 1
+MSG 882000 control | /fruit-conformance|GET
+MSG 882001 pattern-value-count | 0
+MSG 882002 keyed-value-count | 0
+MSG 882003 pattern-name-count | 0
+MSG 882004 keyed-name-count | 0
+CASE fresh
+CONNECTION 1
+URI 1
+PHASE 1 1
+MSG 882000 control | /fruit-conformance|GET
+MSG 882001 pattern-value-count | 0
+MSG 882002 keyed-value-count | 0
+MSG 882003 pattern-name-count | 0
+MSG 882004 keyed-name-count | 0

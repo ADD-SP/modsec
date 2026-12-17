@@ -1,0 +1,5 @@
+positive	X-Fruit-Pomelo=PoMeLo;X-Fruit-Quince=QUINCE;x-fruit-pomelo=KUMQUAT;X-Fruit-Pomelo=YUZU;X-Fruit-Other=Pomelo
+reverse	X-Fruit-Pomelo=YUZU;x-fruit-pomelo=KUMQUAT;X-Fruit-Quince=QUINCE;X-Fruit-Pomelo=PoMeLo;X-Fruit-Other=Pomelo
+negative	X-Fruit-Pomelo=melon;X-Fruit-Quince=apricot;X-Fruit-Other=Pomelo
+absent	-
+fresh	X-Fruit-Other=YUZU

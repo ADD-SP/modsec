@@ -1,0 +1,4 @@
+public.before 2 / 5
+public.after 5 / 5
+altered.before 0 / 7
+altered.after 7 / 7

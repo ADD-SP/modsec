@@ -1,0 +1,37 @@
+{
+  "positive": [
+    "MSG 882000 control | /fruit-conformance|GET",
+    "MSG 882001 pattern-value-count | 3",
+    "MSG 882002 keyed-value-count | 3",
+    "MSG 882003 pattern-name-count | 3",
+    "MSG 882004 keyed-name-count | 3"
+  ],
+  "reverse": [
+    "MSG 882000 control | /fruit-conformance|GET",
+    "MSG 882001 pattern-value-count | 3",
+    "MSG 882002 keyed-value-count | 3",
+    "MSG 882003 pattern-name-count | 3",
+    "MSG 882004 keyed-name-count | 3"
+  ],
+  "negative": [
+    "MSG 882000 control | /fruit-conformance|GET",
+    "MSG 882001 pattern-value-count | 1",
+    "MSG 882002 keyed-value-count | 1",
+    "MSG 882003 pattern-name-count | 1",
+    "MSG 882004 keyed-name-count | 1"
+  ],
+  "absent": [
+    "MSG 882000 control | /fruit-conformance|GET",
+    "MSG 882001 pattern-value-count | 0",
+    "MSG 882002 keyed-value-count | 0",
+    "MSG 882003 pattern-name-count | 0",
+    "MSG 882004 keyed-name-count | 0"
+  ],
+  "fresh": [
+    "MSG 882000 control | /fruit-conformance|GET",
+    "MSG 882001 pattern-value-count | 0",
+    "MSG 882002 keyed-value-count | 0",
+    "MSG 882003 pattern-name-count | 0",
+    "MSG 882004 keyed-name-count | 0"
+  ]
+}

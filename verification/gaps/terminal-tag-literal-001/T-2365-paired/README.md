@@ -1,0 +1,13 @@
+# T-2365 physical-continuation terminal-tag evidence
+
+This is participating Designer/author paired evidence, not independent review or verification. Full report, public source comment, source clients, identical physical fixtures, hashes, raw output, normalized observations, and command/build records are retained in `author-before-after.tar.gz` (SHA-256 `52cb2048c78d8e8d062655450f1f174c6b28873de4d923a530c9f8e4176be921`). The archive contains no built binaries or environment dump. Its `evidence/REPORT.md` is the authoritative detailed report and reproduction recipe.
+
+The exact public continuation fixture has SHA-256 `140dfd3c1819632ecf94745c8205edba21a32bb1f92e832e6cdeca206593ed91`, verified against the full public PR #1132 comment 7805766884. At task base `82c06fa10a46cd8bbf4360c6eccad8a77e57495a`, native v3.0.17 accepted it and Rust rejected it at line 4, column 1, byte 98. At production checkpoint `c0be9f3da58e8e4ed31ca71b89280bb6185a8b5a`, a participating Designer freshly measured all 51 target pairs as repaired: exact public case and 16 altered ordinary-label cases, each text/file/Include. The 46 measured physical configurations yielded 138 pairs; native observations were unchanged from BEFORE, Rust changed precisely those 51 rejects to accepts, and the other 87 records remained unchanged. The comparator asserted concrete ordered metadata; 1,368 accepted-side message records passed. Public-1 retains tag bytes `6d6172756c61220a6d616d6579206c7563756d6109` for direct loads and those bytes plus Include's final LF for Include.
+
+Six following-declaration pairs remain distinct and open (incomplete or complete ordinary declaration following an open terminal tag, in text/file/Include forms). They are not part of this repair; do not relax declaration-boundary or malformed-syntax handling based on this result. The evidence scope is only finite synthetic ordinary fruit-label rules, loading and retained message metadata; it is not broad compatibility or independent verification.
+
+复现与完整范围见压缩包内 `evidence/REPORT.md`。该报告保留两端源码客户端、相同物理输入、SHA-256 清单、原始与规范化结果、构建/运行命令及局限。此处测量由参与设计者执行，不是独立审查或复验。
+
+公开反斜杠续行夹具 SHA-256 为 `140dfd3c1819632ecf94745c8205edba21a32bb1f92e832e6cdeca206593ed91`，与 PR #1132 完整评论 7805766884 中的哈希一致。任务基线 `82c06fa10a46cd8bbf4360c6eccad8a77e57495a` 上，原版 v3.0.17 接受而 Rust 在第 4 行第 1 列、字节 98 处拒绝。在生产检查点 `c0be9f3da58e8e4ed31ca71b89280bb6185a8b5a`，参与设计者实测目标 51 对均修复：公开原例及 16 个普通标签变体，各自覆盖 text/file/Include。46 个物理配置产生 138 对；Native 结果与 BEFORE 相同，Rust 恰有 51 项从拒绝变为接受，其余 87 项保持不变。比较器断言具体有序元数据，1,368 条接受侧消息记录通过。直接加载保留精确标签字节 `6d6172756c61220a6d616d6579206c7563756d6109`；Include 另附最终 LF。
+
+仍有六项后续声明差异保持独立开放，覆盖未完成或完整普通声明紧随开放终端标签的 text/file/Include 情形。本修复不涵盖这些现象；不得据此放宽声明边界或错误处理。证据只覆盖有限的合成水果标签规则加载与保留消息元数据，不代表广泛兼容性或独立复验。

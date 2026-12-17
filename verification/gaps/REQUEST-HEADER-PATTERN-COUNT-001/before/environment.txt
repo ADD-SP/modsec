@@ -1,0 +1,13 @@
+BASE c3336fa2e36150d87d6160799399df3223d36ec8
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+g++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+/usr/local
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000072de66942000)
+	libxml2.so.2 => /lib/x86_64-linux-gnu/libxml2.so.2 (0x000072de661cf000)
+	libpcre2-8.so.0 => /lib/x86_64-linux-gnu/libpcre2-8.so.0 (0x000072de660dc000)
+	libyajl.so.2 => /lib/x86_64-linux-gnu/libyajl.so.2 (0x000072de660c0000)
+Linux x86_64

@@ -1,5 +1,12 @@
 # T-1943 participating-designer paired measurement
 
+## T-2365 physical continuation follow-up
+
+The targeted physical backslash-continuation mismatch and its still-open
+following-declaration residual are documented bilingually in
+[`T-2365-paired/README.md`](T-2365-paired/README.md). The complete participating
+before/after source and raw/normalized evidence archive is retained there.
+
 Measured author PR #970 head: 6b512c948d355bd25a258a48ea057a4b70988f99.
 Measured actual task base: 80dbd44d69ce917f379a0a4b1d8695a44581f63b.
 This is supplemental participating-design evidence, NOT an independent review,

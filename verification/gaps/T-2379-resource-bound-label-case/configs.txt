@@ -1,0 +1,6 @@
+public-exact
+public-unrelated
+reversed
+altered
+retained
+member-case

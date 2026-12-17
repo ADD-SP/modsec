@@ -68,9 +68,10 @@ fn custom_count_operator_preserves_typed_failure_source() {
     let modsec::TransactionError::OperatorFailure(err) = err else {
         panic!("typed operator error expected")
     };
-    assert!(err
-        .source()
-        .is_some_and(|source| source.downcast_ref::<Cause>().is_some()));
+    assert!(
+        err.source()
+            .is_some_and(|source| source.downcast_ref::<Cause>().is_some())
+    );
     assert_eq!(calls.lock().unwrap().len(), 1);
 }
 
@@ -106,7 +107,10 @@ fn custom_count_positive_miss_and_empty_controls_and_negation() {
     }];
     let mut positive = rules.transaction(Request::new("GET").with_headers(&headers));
     positive.process_request_headers().unwrap();
-    assert_eq!(positive.messages().len(), 1);
+    assert_eq!(
+        positive.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [23101]
+    );
     let mut miss = rules.transaction(Request::new("GET").with_headers(&headers[..0]));
     miss.process_request_headers().unwrap();
     assert_eq!(miss.messages().len(), 0);
@@ -128,10 +132,13 @@ fn custom_count_positive_miss_and_empty_controls_and_negation() {
     let negated = Engine.load_with_config("SecRuleEngine On\nSecRule &REQUEST_HEADERS \"!@observecount 1\" \"id:23105,phase:1,pass,log,t:lowercase\"\n", &negated_config).unwrap();
     let mut negated_empty = negated.transaction(Request::new("GET"));
     negated_empty.process_request_headers().unwrap();
-    assert_eq!(negated_empty.messages().len(), 1);
+    assert_eq!(
+        negated_empty.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [23105]
+    );
     let mut negated_match = negated.transaction(Request::new("GET").with_headers(&headers));
     negated_match.process_request_headers().unwrap();
-    assert_eq!(negated_match.messages().len(), 0);
+    assert!(negated_match.messages().is_empty());
     assert_eq!(
         &*negated_calls.lock().unwrap(),
         &[
@@ -174,8 +181,10 @@ fn count_transformation_order_and_failure_skip_operator() {
     let modsec::TransactionError::TransformationFailure(error) = error else {
         panic!("typed transformation error expected")
     };
-    assert!(std::error::Error::source(&error)
-        .is_some_and(|source| source.downcast_ref::<Cause>().is_some()));
+    assert!(
+        std::error::Error::source(&error)
+            .is_some_and(|source| source.downcast_ref::<Cause>().is_some())
+    );
     assert_eq!(calls.lock().unwrap().len(), before);
 }
 

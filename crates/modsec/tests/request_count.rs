@@ -1751,3 +1751,6 @@ fn request_protocol_count_is_a_single_scalar_across_phases_and_transactions() {
         );
     }
 }
+
+#[path = "request_count/headers.rs"]
+mod headers;
