@@ -2477,7 +2477,7 @@ pub(super) fn compile(
                     ));
                 }
                 if !(1..=5).contains(&phase)
-                    || (parent.is_none() && actionless)
+                    || (parent.is_none() && actionless && !explicit_id)
                     || (parent.is_none()
                         && !effective_deny
                         && !effective_pass
