@@ -1,0 +1,87 @@
+runtime=ModSecurity v3.0.17 (Linux)
+load=2
+transaction=1 method=GET
+at_log [179754023295.140641] [] [4] Initializing transaction
+at_log [179754023295.140641] [] [4] Transaction context created.
+at_log [179754023295.140641] [] [4] Starting phase CONNECTION. (SecRules 0)
+at_log [179754023295.140641] [] [9] This phase consists of 0 rule(s).
+at_log [179754023295.140641] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+at_log [179754023295.140641] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+at_log [179754023295.140641] [/garden] [9] This phase consists of 2 rule(s).
+at_log [179754023295.140641] [/garden] [9] Skipped rule id '255401'. Removed by a SecRuleRemoveByTag directive.
+at_log [179754023295.140641] [/garden] [4] (Rule: 255402) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+at_log [179754023295.140641] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+at_log [179754023295.140641] [/garden] [9] Matched vars updated.
+at_log [179754023295.140641] [/garden] [4] Rule returned 1.
+at_log [179754023295.140641] [/garden] [9] Saving msg: fern
+at_log [179754023295.140641] [/garden] [9] Running action: log
+at_log [179754023295.140641] [/garden] [9] Saving transaction to logs
+at_log [179754023295.140641] [/garden] [4] Running (disruptive)     action: pass.
+at_log [179754023295.140641] [/garden] [8] Running action pass
+log phase=1 rule=255402 msg="fern"
+at_finish [179754023295.140641] [/garden] [9] Matched vars cleaned.
+result=1
+later_results=1,1,1,1
+retained rule=255402 msg="fern"
+transaction=2 method=POST
+at_finish [179754023295.140641] [/garden] [4] Starting phase REQUEST_BODY. (SecRules 2)
+at_finish [179754023295.140641] [/garden] [9] This phase consists of 0 rule(s).
+at_finish [179754023295.140641] [/garden] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)
+at_finish [179754023295.140641] [/garden] [9] This phase consists of 0 rule(s).
+at_finish [179754023295.140641] [/garden] [4] Starting phase RESPONSE_BODY. (SecRules 4)
+at_finish [179754023295.140641] [/garden] [4] Response body is disabled, returning... 2
+at_finish [179754023295.140641] [/garden] [4] Starting phase LOGGING. (SecRules 5)
+at_finish [179754023295.140641] [/garden] [9] This phase consists of 0 rule(s).
+at_finish [179754023295.140641] [/garden] [8] Checking if this request is suitable to be saved as an audit log.
+at_finish [179754023295.140641] [/garden] [8] Checking if this request is relevant to be part of the audit logs.
+at_finish [179754023295.140641] [/garden] [5] Audit log engine was not set.
+at_finish [179754023295.140641] [/garden] [8] Request was relevant to be saved. Parts: 4430
+at_finish [179754023256.228309] [] [4] Initializing transaction
+at_finish [179754023256.228309] [] [4] Transaction context created.
+at_finish [179754023256.228309] [] [4] Starting phase CONNECTION. (SecRules 0)
+at_finish [179754023256.228309] [] [9] This phase consists of 0 rule(s).
+at_finish [179754023256.228309] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+at_finish [179754023256.228309] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+at_finish [179754023256.228309] [/garden] [9] This phase consists of 2 rule(s).
+at_finish [179754023256.228309] [/garden] [9] Skipped rule id '255401'. Removed by a SecRuleRemoveByTag directive.
+at_finish [179754023256.228309] [/garden] [4] (Rule: 255402) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+at_finish [179754023256.228309] [/garden] [9] Target value: "POST" (Variable: REQUEST_METHOD)
+at_finish [179754023256.228309] [/garden] [4] Rule returned 0.
+at_finish [179754023256.228309] [/garden] [9] Matched vars cleaned.
+result=1
+later_results=1,1,1,1
+transaction=3 method=GET
+at_log [179754023256.228309] [/garden] [4] Starting phase REQUEST_BODY. (SecRules 2)
+at_log [179754023256.228309] [/garden] [9] This phase consists of 0 rule(s).
+at_log [179754023256.228309] [/garden] [4] Starting phase RESPONSE_HEADERS. (SecRules 3)
+at_log [179754023256.228309] [/garden] [9] This phase consists of 0 rule(s).
+at_log [179754023256.228309] [/garden] [4] Starting phase RESPONSE_BODY. (SecRules 4)
+at_log [179754023256.228309] [/garden] [4] Response body is disabled, returning... 2
+at_log [179754023256.228309] [/garden] [4] Starting phase LOGGING. (SecRules 5)
+at_log [179754023256.228309] [/garden] [9] This phase consists of 0 rule(s).
+at_log [179754023256.228309] [/garden] [8] Checking if this request is suitable to be saved as an audit log.
+at_log [179754023256.228309] [/garden] [8] Checking if this request is relevant to be part of the audit logs.
+at_log [179754023256.228309] [/garden] [5] Audit log engine was not set.
+at_log [179754023256.228309] [/garden] [8] Request was relevant to be saved. Parts: 4430
+at_log [179754023233.197154] [] [4] Initializing transaction
+at_log [179754023233.197154] [] [4] Transaction context created.
+at_log [179754023233.197154] [] [4] Starting phase CONNECTION. (SecRules 0)
+at_log [179754023233.197154] [] [9] This phase consists of 0 rule(s).
+at_log [179754023233.197154] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+at_log [179754023233.197154] [/garden] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+at_log [179754023233.197154] [/garden] [9] This phase consists of 2 rule(s).
+at_log [179754023233.197154] [/garden] [9] Skipped rule id '255401'. Removed by a SecRuleRemoveByTag directive.
+at_log [179754023233.197154] [/garden] [4] (Rule: 255402) Executing operator "StrEq" with param "GET" against REQUEST_METHOD.
+at_log [179754023233.197154] [/garden] [9] Target value: "GET" (Variable: REQUEST_METHOD)
+at_log [179754023233.197154] [/garden] [9] Matched vars updated.
+at_log [179754023233.197154] [/garden] [4] Rule returned 1.
+at_log [179754023233.197154] [/garden] [9] Saving msg: fern
+at_log [179754023233.197154] [/garden] [9] Running action: log
+at_log [179754023233.197154] [/garden] [9] Saving transaction to logs
+at_log [179754023233.197154] [/garden] [4] Running (disruptive)     action: pass.
+at_log [179754023233.197154] [/garden] [8] Running action pass
+log phase=1 rule=255402 msg="fern"
+at_finish [179754023233.197154] [/garden] [9] Matched vars cleaned.
+result=1
+later_results=1,1,1,1
+retained rule=255402 msg="fern"

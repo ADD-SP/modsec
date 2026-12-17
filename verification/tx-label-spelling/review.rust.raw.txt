@@ -1,0 +1,84 @@
+file verification/tx-label-spelling/folded-collision-pattern.conf load accepted
+headers [80, 79, 83, 84] Continue
+message 256311 Some("garden selected") Some("TX:mint=petal")
+message 256312 Some("garden path") Some("stem>TX:Rose>TX:SoRe>TX:mint|petal|petal")
+host TX [Value { key: Some([109, 105, 110, 116]), bytes: [112, 101, 116, 97, 108] }, Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109, 62, 84, 88, 58, 82, 111, 115, 101, 62, 84, 88, 58, 83, 111, 82, 101, 62, 84, 88, 58, 109, 105, 110, 116] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }, Value { key: Some([115, 111, 114, 101]), bytes: [112, 101, 116, 97, 108] }]
+headers [71, 69, 84] Continue
+host TX []
+headers [80, 79, 83, 84] Continue
+message 256311 Some("garden selected") Some("TX:mint=petal")
+message 256312 Some("garden path") Some("stem>TX:Rose>TX:SoRe>TX:mint|petal|petal")
+host TX [Value { key: Some([109, 105, 110, 116]), bytes: [112, 101, 116, 97, 108] }, Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109, 62, 84, 88, 58, 82, 111, 115, 101, 62, 84, 88, 58, 83, 111, 82, 101, 62, 84, 88, 58, 109, 105, 110, 116] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }, Value { key: Some([115, 111, 114, 101]), bytes: [112, 101, 116, 97, 108] }]
+file verification/tx-label-spelling/folded-collision-whole.conf load accepted
+headers [80, 79, 83, 84] Continue
+message 256311 Some("garden selected") Some("TX:mint=petal")
+message 256312 Some("garden path") Some("stem>TX:Rose>TX:SoRe>TX:mint|petal|petal")
+host TX [Value { key: Some([109, 105, 110, 116]), bytes: [112, 101, 116, 97, 108] }, Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109, 62, 84, 88, 58, 82, 111, 115, 101, 62, 84, 88, 58, 83, 111, 82, 101, 62, 84, 88, 58, 109, 105, 110, 116] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }, Value { key: Some([115, 111, 114, 101]), bytes: [112, 101, 116, 97, 108] }]
+headers [71, 69, 84] Continue
+host TX []
+headers [80, 79, 83, 84] Continue
+message 256311 Some("garden selected") Some("TX:mint=petal")
+message 256312 Some("garden path") Some("stem>TX:Rose>TX:SoRe>TX:mint|petal|petal")
+host TX [Value { key: Some([109, 105, 110, 116]), bytes: [112, 101, 116, 97, 108] }, Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109, 62, 84, 88, 58, 82, 111, 115, 101, 62, 84, 88, 58, 83, 111, 82, 101, 62, 84, 88, 58, 109, 105, 110, 116] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }, Value { key: Some([115, 111, 114, 101]), bytes: [112, 101, 116, 97, 108] }]
+file verification/tx-label-spelling/insensitive-pattern.conf load accepted
+headers [80, 79, 83, 84] Continue
+message 256311 Some("garden selected") Some("TX:Rose=petal")
+message 256312 Some("garden path") Some("stem>TX:Rose|petal|petal")
+host TX [Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109, 62, 84, 88, 58, 82, 111, 115, 101] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }]
+headers [71, 69, 84] Continue
+host TX []
+headers [80, 79, 83, 84] Continue
+message 256311 Some("garden selected") Some("TX:Rose=petal")
+message 256312 Some("garden path") Some("stem>TX:Rose|petal|petal")
+host TX [Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109, 62, 84, 88, 58, 82, 111, 115, 101] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }]
+file verification/tx-label-spelling/lower-sensitive-miss-pattern.conf load accepted
+headers [80, 79, 83, 84] Continue
+message 256312 Some("garden path") Some("stem|petal|petal")
+host TX [Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }]
+headers [71, 69, 84] Continue
+host TX []
+headers [80, 79, 83, 84] Continue
+message 256312 Some("garden path") Some("stem|petal|petal")
+host TX [Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }]
+file verification/tx-label-spelling/sensitive-hit-pattern.conf load accepted
+headers [80, 79, 83, 84] Continue
+message 256311 Some("garden selected") Some("TX:Rose=petal")
+message 256312 Some("garden path") Some("stem>TX:Rose|petal|petal")
+host TX [Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109, 62, 84, 88, 58, 82, 111, 115, 101] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }]
+headers [71, 69, 84] Continue
+host TX []
+headers [80, 79, 83, 84] Continue
+message 256311 Some("garden selected") Some("TX:Rose=petal")
+message 256312 Some("garden path") Some("stem>TX:Rose|petal|petal")
+host TX [Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109, 62, 84, 88, 58, 82, 111, 115, 101] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }]
+file verification/tx-label-spelling/sensitive-miss-pattern.conf load accepted
+headers [80, 79, 83, 84] Continue
+message 256312 Some("garden path") Some("stem|petal|petal")
+host TX [Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }]
+headers [71, 69, 84] Continue
+host TX []
+headers [80, 79, 83, 84] Continue
+message 256312 Some("garden path") Some("stem|petal|petal")
+host TX [Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }]
+file verification/tx-label-spelling/lower-upper-pattern.conf load accepted
+headers [80, 79, 83, 84] Continue
+message 256311 Some("garden selected") Some("TX:rose=petal")
+message 256312 Some("garden path") Some("stem>TX:rose|petal|petal")
+host TX [Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109, 62, 84, 88, 58, 114, 111, 115, 101] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }]
+headers [71, 69, 84] Continue
+host TX []
+headers [80, 79, 83, 84] Continue
+message 256311 Some("garden selected") Some("TX:rose=petal")
+message 256312 Some("garden path") Some("stem>TX:rose|petal|petal")
+host TX [Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109, 62, 84, 88, 58, 114, 111, 115, 101] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }]
+file verification/tx-label-spelling/mixed-lower-pattern.conf load accepted
+headers [80, 79, 83, 84] Continue
+message 256311 Some("garden selected") Some("TX:Rose=petal")
+message 256312 Some("garden path") Some("stem>TX:Rose|petal|petal")
+host TX [Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109, 62, 84, 88, 58, 82, 111, 115, 101] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }]
+headers [71, 69, 84] Continue
+host TX []
+headers [80, 79, 83, 84] Continue
+message 256311 Some("garden selected") Some("TX:Rose=petal")
+message 256312 Some("garden path") Some("stem>TX:Rose|petal|petal")
+host TX [Value { key: Some([112, 97, 116, 104]), bytes: [115, 116, 101, 109, 62, 84, 88, 58, 82, 111, 115, 101] }, Value { key: Some([114, 111, 115, 101]), bytes: [112, 101, 116, 97, 108] }]

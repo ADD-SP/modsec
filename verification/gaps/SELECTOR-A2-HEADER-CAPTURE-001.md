@@ -16,3 +16,20 @@
   in grouped `chained_rules`, explicitly ignored as unresolved, not counted passing.
 - No production fix, independent revalidation or closure claimed by #1096.
   Ordinary mixed selector scope remains separate; Driver notified.
+
+## T-2564 current integrated follow-through
+
+- Independently authored author reproduction on assigned integrated main
+  edc150fff08b023144f65b0ad53e58c794a5eb8b confirms the same bare-NAMES capture
+  cause without any mixed-selector work. Original #1096 observations above are
+  retained; source record imported from authorized current public T-2283
+  cf2b50eb2a889862614692e190b356a6fd2c19ca, not a historical branch.
+- Root cause: first-success capture retention despite later successful header
+  candidates. Fix at 2aa48cbe6ad04f56cee5022174ce161a39097575 retains final bare
+  capture and pairs pattern capture ranges with the selected subject/index.
+- Evidence and active minimized permanent regression:
+  verification/header-garden/README.md and request_fields::header_garden.
+  Ordinary header capture is distinct from literal NAMES effect-order spelling.
+- Status: author-fixed, OPEN pending independent current-head/integrated checks.
+  Agent-5897 requested to enable the original ignored regression after integration.
+  No broad capture, mixed selector, chain or multiMatch closure claimed.

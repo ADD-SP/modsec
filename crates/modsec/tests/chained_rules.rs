@@ -1128,3 +1128,6 @@ mod scalar_member_rounds;
 
 #[path = "chained_rules/interior_structured_callback.rs"]
 mod interior_structured_callback;
+
+#[path = "chained_rules/terminal_query_rounds.rs"]
+mod terminal_query_rounds;

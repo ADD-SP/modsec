@@ -1188,7 +1188,6 @@ fn safe_collection_order_composes_with_mixed_replay_and_later_tx_reads() {
 }
 
 #[test]
-#[ignore = "SELECTOR-A2-HEADER-CAPTURE-001: adjacent header capture remains outside mixed selector scope"]
 fn header_name_capture_retains_last_native_candidate_known_gap() {
     let rules = Engine
         .load(include_str!(
@@ -1219,6 +1218,25 @@ fn header_name_capture_retains_last_native_candidate_known_gap() {
             .with_request_body(b"fruit=Stone"),
     );
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Basket".as_slice()));
+    assert_eq!(tx.tx_get("TX.headers").unwrap(), Some(b"3".as_slice()));
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 228301);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("value=Basket;name=REQUEST_HEADERS_NAMES:Basket;capture=Basket")
+    );
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Basket".as_slice()));
+    assert_eq!(tx.messages().len(), 2);
+    assert_eq!(tx.messages()[1].rule_id, 228305);
+    assert_eq!(
+        tx.messages()[1].logdata.as_deref(),
+        Some("headers=3;n=;path=;form=;cap=Basket")
+    );
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Basket".as_slice()));
+    assert_eq!(tx.messages().len(), 2);
 }

@@ -1,0 +1,14 @@
+version ModSecurity v3.0.17 (Linux)
+load 2
+uri 1
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `petal' against variable `TX:Rose' (Value: `petal' ) [file "verification/tx-label-spelling/minimal.conf"] [line "3"] [id "256321"] [rev ""] [msg "garden minimal"] [data "TX:Rose"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754155966.439716"] [ref ""]
+headers 1
+logging 1
+uri 1
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `petal' against variable `TX:Rose' (Value: `petal' ) [file "verification/tx-label-spelling/minimal.conf"] [line "3"] [id "256321"] [rev ""] [msg "garden minimal"] [data "TX:Rose"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754155912.799470"] [ref ""]
+headers 1
+logging 1
+uri 1
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `petal' against variable `TX:Rose' (Value: `petal' ) [file "verification/tx-label-spelling/minimal.conf"] [line "3"] [id "256321"] [rev ""] [msg "garden minimal"] [data "TX:Rose"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754155994.238120"] [ref ""]
+headers 1
+logging 1
