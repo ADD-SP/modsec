@@ -1,0 +1,1376 @@
+[
+  {
+    "name": "public_pattern",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ],
+      "native": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/public_pattern.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/public_pattern.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "public_literal",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ],
+      "native": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/public_literal.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/public_literal.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "public_pattern_miss",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [],
+      "native": []
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/public_pattern_miss.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/public_pattern_miss.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "public_literal_miss",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [],
+      "native": []
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/public_literal_miss.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/public_literal_miss.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "simple_pattern",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|MANGO",
+        "OBS 0 body 211532 query-later |||TX:query_seen|MANGO",
+        "OBS 1 headers 211530 query-chain ",
+        "OBS 1 headers 211531 query-immediate |||TX:query_seen|MANGO",
+        "OBS 1 body 211532 query-later |||TX:query_seen|MANGO",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|MANGO",
+        "OBS 2 body 211532 query-later |||TX:query_seen|MANGO"
+      ],
+      "native": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|MANGO",
+        "OBS 0 body 211532 query-later |||TX:query_seen|MANGO",
+        "OBS 1 headers 211530 query-chain ",
+        "OBS 1 headers 211531 query-immediate |||TX:query_seen|MANGO",
+        "OBS 1 body 211532 query-later |||TX:query_seen|MANGO",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|MANGO",
+        "OBS 2 body 211532 query-later |||TX:query_seen|MANGO"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/simple_pattern.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/simple_pattern.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "simple_literal",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|MANGO",
+        "OBS 0 body 211532 query-later |||TX:query_seen|MANGO",
+        "OBS 1 headers 211530 query-chain ",
+        "OBS 1 headers 211531 query-immediate |||TX:query_seen|MANGO",
+        "OBS 1 body 211532 query-later |||TX:query_seen|MANGO",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|MANGO",
+        "OBS 2 body 211532 query-later |||TX:query_seen|MANGO"
+      ],
+      "native": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|MANGO",
+        "OBS 0 body 211532 query-later |||TX:query_seen|MANGO",
+        "OBS 1 headers 211530 query-chain ",
+        "OBS 1 headers 211531 query-immediate |||TX:query_seen|MANGO",
+        "OBS 1 body 211532 query-later |||TX:query_seen|MANGO",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|MANGO",
+        "OBS 2 body 211532 query-later |||TX:query_seen|MANGO"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/simple_literal.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/simple_literal.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "pattern_missing",
+    "uri": "/fruit?crate=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [],
+      "native": []
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/pattern_missing.conf",
+        "/fruit?crate=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/pattern_missing.conf",
+        "/fruit?crate=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "pattern_reverse",
+    "uri": "/fruit?basket_11=PLUM&basket_02=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ],
+      "native": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/pattern_reverse.conf",
+        "/fruit?basket_11=PLUM&basket_02=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/pattern_reverse.conf",
+        "/fruit?basket_11=PLUM&basket_02=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "pattern_same_name_repeated",
+    "uri": "/fruit?basket_02=MANGO&basket_02=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ],
+      "native": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/pattern_same_name_repeated.conf",
+        "/fruit?basket_02=MANGO&basket_02=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/pattern_same_name_repeated.conf",
+        "/fruit?basket_02=MANGO&basket_02=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "pattern_renamed",
+    "uri": "/fruit?orchard_07=PAPAYA&orchard_09=FIG",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ],
+      "native": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/pattern_renamed.conf",
+        "/fruit?orchard_07=PAPAYA&orchard_09=FIG",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/pattern_renamed.conf",
+        "/fruit?orchard_07=PAPAYA&orchard_09=FIG",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "pattern_suffix",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ],
+      "native": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/pattern_suffix.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/pattern_suffix.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "pattern_exact_regex",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ],
+      "native": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/pattern_exact_regex.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/pattern_exact_regex.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "literal_missing",
+    "uri": "/fruit?crate=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [],
+      "native": []
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/literal_missing.conf",
+        "/fruit?crate=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/literal_missing.conf",
+        "/fruit?crate=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "named_forward",
+    "uri": "/fruit?crate=MANGO&crate=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211541 named-chain ",
+        "OBS 0 headers 211542 named-immediate 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 0 body 211543 named-later 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 1 headers 211541 named-chain ",
+        "OBS 1 headers 211542 named-immediate 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 1 body 211543 named-later 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 2 headers 211541 named-chain ",
+        "OBS 2 headers 211542 named-immediate 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 2 body 211543 named-later 2|1|seed-PLUM-MANGO|MANGO|MANGO"
+      ],
+      "native": [
+        "OBS 0 headers 211541 named-chain ",
+        "OBS 0 headers 211542 named-immediate 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 0 body 211543 named-later 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 1 headers 211541 named-chain ",
+        "OBS 1 headers 211542 named-immediate 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 1 body 211543 named-later 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 2 headers 211541 named-chain ",
+        "OBS 2 headers 211542 named-immediate 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 2 body 211543 named-later 2|1|seed-PLUM-MANGO|MANGO|MANGO"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/named_forward.conf",
+        "/fruit?crate=MANGO&crate=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/named_forward.conf",
+        "/fruit?crate=MANGO&crate=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "named_reverse",
+    "uri": "/fruit?crate=PLUM&crate=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211541 named-chain ",
+        "OBS 0 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 0 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 1 headers 211541 named-chain ",
+        "OBS 1 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 1 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 2 headers 211541 named-chain ",
+        "OBS 2 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 2 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM"
+      ],
+      "native": [
+        "OBS 0 headers 211541 named-chain ",
+        "OBS 0 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 0 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 1 headers 211541 named-chain ",
+        "OBS 1 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 1 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 2 headers 211541 named-chain ",
+        "OBS 2 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 2 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/named_reverse.conf",
+        "/fruit?crate=PLUM&crate=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/named_reverse.conf",
+        "/fruit?crate=PLUM&crate=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "named_one",
+    "uri": "/fruit?crate=MANGO&crate=FIG",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211542 named-immediate 1|0|seed-MANGO||MANGO",
+        "OBS 0 body 211543 named-later 1|0|seed-MANGO||MANGO",
+        "OBS 1 headers 211542 named-immediate 1|0|seed-MANGO||MANGO",
+        "OBS 1 body 211543 named-later 1|0|seed-MANGO||MANGO",
+        "OBS 2 headers 211542 named-immediate 1|0|seed-MANGO||MANGO",
+        "OBS 2 body 211543 named-later 1|0|seed-MANGO||MANGO"
+      ],
+      "native": [
+        "OBS 0 headers 211542 named-immediate 1|0|seed-MANGO||MANGO",
+        "OBS 0 body 211543 named-later 1|0|seed-MANGO||MANGO",
+        "OBS 1 headers 211542 named-immediate 1|0|seed-MANGO||MANGO",
+        "OBS 1 body 211543 named-later 1|0|seed-MANGO||MANGO",
+        "OBS 2 headers 211542 named-immediate 1|0|seed-MANGO||MANGO",
+        "OBS 2 body 211543 named-later 1|0|seed-MANGO||MANGO"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/named_one.conf",
+        "/fruit?crate=MANGO&crate=FIG",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/named_one.conf",
+        "/fruit?crate=MANGO&crate=FIG",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "named_equal",
+    "uri": "/fruit?crate=MANGO&crate=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211541 named-chain ",
+        "OBS 0 headers 211542 named-immediate 2|1|seed-MANGO-MANGO|MANGO|MANGO",
+        "OBS 0 body 211543 named-later 2|1|seed-MANGO-MANGO|MANGO|MANGO",
+        "OBS 1 headers 211541 named-chain ",
+        "OBS 1 headers 211542 named-immediate 2|1|seed-MANGO-MANGO|MANGO|MANGO",
+        "OBS 1 body 211543 named-later 2|1|seed-MANGO-MANGO|MANGO|MANGO",
+        "OBS 2 headers 211541 named-chain ",
+        "OBS 2 headers 211542 named-immediate 2|1|seed-MANGO-MANGO|MANGO|MANGO",
+        "OBS 2 body 211543 named-later 2|1|seed-MANGO-MANGO|MANGO|MANGO"
+      ],
+      "native": [
+        "OBS 0 headers 211541 named-chain ",
+        "OBS 0 headers 211542 named-immediate 2|1|seed-MANGO-MANGO|MANGO|MANGO",
+        "OBS 0 body 211543 named-later 2|1|seed-MANGO-MANGO|MANGO|MANGO",
+        "OBS 1 headers 211541 named-chain ",
+        "OBS 1 headers 211542 named-immediate 2|1|seed-MANGO-MANGO|MANGO|MANGO",
+        "OBS 1 body 211543 named-later 2|1|seed-MANGO-MANGO|MANGO|MANGO",
+        "OBS 2 headers 211541 named-chain ",
+        "OBS 2 headers 211542 named-immediate 2|1|seed-MANGO-MANGO|MANGO|MANGO",
+        "OBS 2 body 211543 named-later 2|1|seed-MANGO-MANGO|MANGO|MANGO"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/named_equal.conf",
+        "/fruit?crate=MANGO&crate=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/named_equal.conf",
+        "/fruit?crate=MANGO&crate=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "named_absent",
+    "uri": "/fruit",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211542 named-immediate 0|0|seed||",
+        "OBS 0 body 211543 named-later 0|0|seed||",
+        "OBS 1 headers 211542 named-immediate 0|0|seed||",
+        "OBS 1 body 211543 named-later 0|0|seed||",
+        "OBS 2 headers 211542 named-immediate 0|0|seed||",
+        "OBS 2 body 211543 named-later 0|0|seed||"
+      ],
+      "native": [
+        "OBS 0 headers 211542 named-immediate 0|0|seed||",
+        "OBS 0 body 211543 named-later 0|0|seed||",
+        "OBS 1 headers 211542 named-immediate 0|0|seed||",
+        "OBS 1 body 211543 named-later 0|0|seed||",
+        "OBS 2 headers 211542 named-immediate 0|0|seed||",
+        "OBS 2 body 211543 named-later 0|0|seed||"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/named_absent.conf",
+        "/fruit",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/named_absent.conf",
+        "/fruit",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "negative_repeat",
+    "uri": "/basket?fruit=skip&fruit=skip",
+    "methods": [
+      "GET",
+      "GET",
+      "GET"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 210201 negative-chain ",
+        "OBS 0 headers 210202 negative-immediate hits=2;children=1",
+        "OBS 0 body 210203 negative-later hits=2;children=1",
+        "OBS 1 headers 210201 negative-chain ",
+        "OBS 1 headers 210202 negative-immediate hits=2;children=1",
+        "OBS 1 body 210203 negative-later hits=2;children=1",
+        "OBS 2 headers 210201 negative-chain ",
+        "OBS 2 headers 210202 negative-immediate hits=2;children=1",
+        "OBS 2 body 210203 negative-later hits=2;children=1"
+      ],
+      "native": [
+        "OBS 0 headers 210201 negative-chain ",
+        "OBS 0 headers 210202 negative-immediate hits=2;children=1",
+        "OBS 0 body 210203 negative-later hits=2;children=1",
+        "OBS 1 headers 210201 negative-chain ",
+        "OBS 1 headers 210202 negative-immediate hits=2;children=1",
+        "OBS 1 body 210203 negative-later hits=2;children=1",
+        "OBS 2 headers 210201 negative-chain ",
+        "OBS 2 headers 210202 negative-immediate hits=2;children=1",
+        "OBS 2 body 210203 negative-later hits=2;children=1"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/negative_repeat.conf",
+        "/basket?fruit=skip&fruit=skip",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/negative_repeat.conf",
+        "/basket?fruit=skip&fruit=skip",
+        "GET",
+        "GET",
+        "GET"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "negative_all_match",
+    "uri": "/basket?fruit=kiwi&fruit=kiwi",
+    "methods": [
+      "GET",
+      "GET",
+      "GET"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 210202 negative-immediate hits=0;children=0",
+        "OBS 0 body 210203 negative-later hits=0;children=0",
+        "OBS 1 headers 210202 negative-immediate hits=0;children=0",
+        "OBS 1 body 210203 negative-later hits=0;children=0",
+        "OBS 2 headers 210202 negative-immediate hits=0;children=0",
+        "OBS 2 body 210203 negative-later hits=0;children=0"
+      ],
+      "native": [
+        "OBS 0 headers 210202 negative-immediate hits=0;children=0",
+        "OBS 0 body 210203 negative-later hits=0;children=0",
+        "OBS 1 headers 210202 negative-immediate hits=0;children=0",
+        "OBS 1 body 210203 negative-later hits=0;children=0",
+        "OBS 2 headers 210202 negative-immediate hits=0;children=0",
+        "OBS 2 body 210203 negative-later hits=0;children=0"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/negative_all_match.conf",
+        "/basket?fruit=kiwi&fruit=kiwi",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/negative_all_match.conf",
+        "/basket?fruit=kiwi&fruit=kiwi",
+        "GET",
+        "GET",
+        "GET"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "negative_absent",
+    "uri": "/basket",
+    "methods": [
+      "GET",
+      "GET",
+      "GET"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 210202 negative-immediate hits=0;children=0",
+        "OBS 0 body 210203 negative-later hits=0;children=0",
+        "OBS 1 headers 210202 negative-immediate hits=0;children=0",
+        "OBS 1 body 210203 negative-later hits=0;children=0",
+        "OBS 2 headers 210202 negative-immediate hits=0;children=0",
+        "OBS 2 body 210203 negative-later hits=0;children=0"
+      ],
+      "native": [
+        "OBS 0 headers 210202 negative-immediate hits=0;children=0",
+        "OBS 0 body 210203 negative-later hits=0;children=0",
+        "OBS 1 headers 210202 negative-immediate hits=0;children=0",
+        "OBS 1 body 210203 negative-later hits=0;children=0",
+        "OBS 2 headers 210202 negative-immediate hits=0;children=0",
+        "OBS 2 body 210203 negative-later hits=0;children=0"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/negative_absent.conf",
+        "/basket",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/negative_absent.conf",
+        "/basket",
+        "GET",
+        "GET",
+        "GET"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "negative_mixed",
+    "uri": "/basket?fruit=kiwi&fruit=plum&fruit=plum",
+    "methods": [
+      "GET",
+      "GET",
+      "GET"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 210201 negative-chain ",
+        "OBS 0 headers 210202 negative-immediate hits=2;children=1",
+        "OBS 0 body 210203 negative-later hits=2;children=1",
+        "OBS 1 headers 210201 negative-chain ",
+        "OBS 1 headers 210202 negative-immediate hits=2;children=1",
+        "OBS 1 body 210203 negative-later hits=2;children=1",
+        "OBS 2 headers 210201 negative-chain ",
+        "OBS 2 headers 210202 negative-immediate hits=2;children=1",
+        "OBS 2 body 210203 negative-later hits=2;children=1"
+      ],
+      "native": [
+        "OBS 0 headers 210201 negative-chain ",
+        "OBS 0 headers 210202 negative-immediate hits=2;children=1",
+        "OBS 0 body 210203 negative-later hits=2;children=1",
+        "OBS 1 headers 210201 negative-chain ",
+        "OBS 1 headers 210202 negative-immediate hits=2;children=1",
+        "OBS 1 body 210203 negative-later hits=2;children=1",
+        "OBS 2 headers 210201 negative-chain ",
+        "OBS 2 headers 210202 negative-immediate hits=2;children=1",
+        "OBS 2 body 210203 negative-later hits=2;children=1"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/negative_mixed.conf",
+        "/basket?fruit=kiwi&fruit=plum&fruit=plum",
+        "GET",
+        "GET",
+        "GET"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/negative_mixed.conf",
+        "/basket?fruit=kiwi&fruit=plum&fruit=plum",
+        "GET",
+        "GET",
+        "GET"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "pattern_candidates",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211542 named-immediate 1|0|seed-MANGO||PLUM",
+        "OBS 0 body 211543 named-later 1|0|seed-MANGO||PLUM",
+        "OBS 1 headers 211542 named-immediate 1|0|seed-MANGO||PLUM",
+        "OBS 1 body 211543 named-later 1|0|seed-MANGO||PLUM",
+        "OBS 2 headers 211542 named-immediate 1|0|seed-MANGO||PLUM",
+        "OBS 2 body 211543 named-later 1|0|seed-MANGO||PLUM"
+      ],
+      "native": [
+        "OBS 0 headers 211541 named-chain ",
+        "OBS 0 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 0 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 1 headers 211541 named-chain ",
+        "OBS 1 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 1 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 2 headers 211541 named-chain ",
+        "OBS 2 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 2 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/pattern_candidates.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/pattern_candidates.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": false
+  },
+  {
+    "name": "pattern_candidates_reverse",
+    "uri": "/fruit?basket_11=PLUM&basket_02=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211542 named-immediate 1|0|seed-PLUM||MANGO",
+        "OBS 0 body 211543 named-later 1|0|seed-PLUM||MANGO",
+        "OBS 1 headers 211542 named-immediate 1|0|seed-PLUM||MANGO",
+        "OBS 1 body 211543 named-later 1|0|seed-PLUM||MANGO",
+        "OBS 2 headers 211542 named-immediate 1|0|seed-PLUM||MANGO",
+        "OBS 2 body 211543 named-later 1|0|seed-PLUM||MANGO"
+      ],
+      "native": [
+        "OBS 0 headers 211541 named-chain ",
+        "OBS 0 headers 211542 named-immediate 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 0 body 211543 named-later 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 1 headers 211541 named-chain ",
+        "OBS 1 headers 211542 named-immediate 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 1 body 211543 named-later 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 2 headers 211541 named-chain ",
+        "OBS 2 headers 211542 named-immediate 2|1|seed-PLUM-MANGO|MANGO|MANGO",
+        "OBS 2 body 211543 named-later 2|1|seed-PLUM-MANGO|MANGO|MANGO"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/pattern_candidates_reverse.conf",
+        "/fruit?basket_11=PLUM&basket_02=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/pattern_candidates_reverse.conf",
+        "/fruit?basket_11=PLUM&basket_02=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": false
+  },
+  {
+    "name": "pattern_repeat_mixed",
+    "uri": "/fruit?basket_02=MANGO&basket_02=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211542 named-immediate 1|0|seed-MANGO||PLUM",
+        "OBS 0 body 211543 named-later 1|0|seed-MANGO||PLUM",
+        "OBS 1 headers 211542 named-immediate 1|0|seed-MANGO||PLUM",
+        "OBS 1 body 211543 named-later 1|0|seed-MANGO||PLUM",
+        "OBS 2 headers 211542 named-immediate 1|0|seed-MANGO||PLUM",
+        "OBS 2 body 211543 named-later 1|0|seed-MANGO||PLUM"
+      ],
+      "native": [
+        "OBS 0 headers 211541 named-chain ",
+        "OBS 0 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 0 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 1 headers 211541 named-chain ",
+        "OBS 1 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 1 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 2 headers 211541 named-chain ",
+        "OBS 2 headers 211542 named-immediate 2|1|seed-MANGO-PLUM|PLUM|PLUM",
+        "OBS 2 body 211543 named-later 2|1|seed-MANGO-PLUM|PLUM|PLUM"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/pattern_repeat_mixed.conf",
+        "/fruit?basket_02=MANGO&basket_02=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/pattern_repeat_mixed.conf",
+        "/fruit?basket_02=MANGO&basket_02=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": false
+  },
+  {
+    "name": "count_pattern",
+    "uri": "/fruit?basket_02=MANGO&basket_11=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [],
+      "native": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/count_pattern.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/count_pattern.conf",
+        "/fruit?basket_02=MANGO&basket_11=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": false
+  },
+  {
+    "name": "count_pattern_missing",
+    "uri": "/fruit?crate=MANGO",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [],
+      "native": []
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/count_pattern_missing.conf",
+        "/fruit?crate=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/count_pattern_missing.conf",
+        "/fruit?crate=MANGO",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  },
+  {
+    "name": "count_literal",
+    "uri": "/fruit?basket_02=MANGO&basket_02=PLUM",
+    "methods": [
+      "NECTARINE",
+      "MANGO",
+      "NECTARINE"
+    ],
+    "observations": {
+      "rust": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ],
+      "native": [
+        "OBS 0 headers 211530 query-chain ",
+        "OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE",
+        "OBS 2 headers 211530 query-chain ",
+        "OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE",
+        "OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE"
+      ]
+    },
+    "statuses": {
+      "rust": 0,
+      "native": 0
+    },
+    "argv": {
+      "rust": [
+        "/tmp/t2122-after/target/debug/examples/t2122_pair",
+        "/tmp/t2122-evidence/fixtures/count_literal.conf",
+        "/fruit?basket_02=MANGO&basket_02=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ],
+      "native": [
+        "/tmp/t2122-native",
+        "/tmp/t2122-evidence/fixtures/count_literal.conf",
+        "/fruit?basket_02=MANGO&basket_02=PLUM",
+        "NECTARINE",
+        "MANGO",
+        "NECTARINE"
+      ]
+    },
+    "equal": true
+  }
+]

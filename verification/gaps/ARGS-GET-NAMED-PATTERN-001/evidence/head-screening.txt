@@ -1,0 +1,1 @@
+UTF-8 source/text only: 1621 files checked; no NUL bytes or compiled object extensions. No target trees, executable binaries, full environment dumps or credential settings collected. Raw outputs limited to synthetic fixtures and public message results.

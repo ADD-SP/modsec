@@ -1,0 +1,4 @@
+preserved BEFORE configs 28 compatible 17 rust_rows 108 native_rows 168
+exact current AFTER configs 28 compatible 24 rust_rows 153 native_rows 168
+remaining: pattern_candidates,pattern_candidates_reverse,pattern_repeat_mixed,count_pattern
+Actual AFTER execution, exit statuses, accepted loads, native3.0.17, native stability, exact prior OBS equality, restored fixture hashes and current physical identity: PASS
