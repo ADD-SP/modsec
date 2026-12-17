@@ -2862,9 +2862,45 @@ pub(super) fn request_headers(
                                 .map_err(StateError::from)?;
                             continue;
                         }
+                        // A negative literal RESOURCE member removes that member
+                        // from the retained binding; it is distinct from assigning
+                        // an empty value and from the TX/GLOBAL deletion paths.
+                        if let Some(name) = expression
+                            .get(..17)
+                            .filter(|p| p.eq_ignore_ascii_case(b"setvar:!RESOURCE."))
+                            .map(|_| &expression[17..])
+                        {
+                            let name = std::str::from_utf8(name).map_err(|_| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?;
+                            if name.is_empty()
+                                || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                            {
+                                return Err(StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                                .into());
+                            }
+                            if resource_collection_key.is_none() && pending_resource_key.is_some() {
+                                continue;
+                            }
+                            let key = resource_collection_key.as_deref().ok_or_else(|| {
+                                StateError::InvalidSetVar(
+                                    String::from_utf8_lossy(expression).into_owned(),
+                                )
+                            })?;
+                            crate::collections::ResourceCollection::from_store(collections.clone())
+                                .bind(key)
+                                .map_err(|_| StateError::InvalidCollectionKey)?
+                                .unset(&name.to_ascii_lowercase())
+                                .map_err(StateError::from)?;
+                            continue;
+                        }
                         // RESOURCE is keyed by the transaction's retained initcol
-                        // binding. Restrict this first increment to a literal member
-                        // and the existing byte-value expansion path.
+                        // binding. Restrict assignment to literal members and the
+                        // existing byte-value expansion path.
                         let resource_setvar = expression
                             .get(..7)
                             .filter(|p| p.eq_ignore_ascii_case(b"setvar:"))

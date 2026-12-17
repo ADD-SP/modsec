@@ -318,3 +318,56 @@ fn resource_count_observes_overwrite_distinct_bucket_and_later_phase_state() {
         None
     );
 }
+
+#[test]
+fn literal_resource_setvar_clear_removes_only_the_bound_member() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:79601,phase:1,initcol:resource=fruit-a,pass,log\"\n",
+            "SecAction \"id:79607,phase:1,setvar:RESOURCE.Label=plum,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79602,phase:1,pass,log\"\n",
+            "SecAction \"id:79603,phase:1,setvar:!resource.LABEL,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 0\" \"id:79604,phase:1,pass,log\"\n",
+            "SecAction \"id:79605,phase:1,setvar:resource.label=pear,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79606,phase:1,pass,log\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|m| m.rule_id.to_string())
+            .collect::<Vec<_>>(),
+        ["79602", "79604", "79606"]
+    );
+    assert_eq!(
+        tx.bind_resource("fruit-a").unwrap().get("label").unwrap(),
+        Some(b"pear".to_vec())
+    );
+    assert_eq!(
+        tx.bind_resource("fruit-b").unwrap().get("label").unwrap(),
+        None
+    );
+}
+
+#[test]
+fn malformed_or_unbound_resource_clear_is_an_error() {
+    let unbound = Engine
+        .load("SecRuleEngine On\nSecAction \"id:79611,phase:1,pass,log,setvar:!RESOURCE.label\"\n")
+        .unwrap();
+    assert!(
+        unbound
+            .transaction(Request::new("GET"))
+            .process_request_headers()
+            .is_err()
+    );
+    let malformed = Engine.load("SecRuleEngine On\nSecAction \"id:79612,phase:1,initcol:resource=fruit,pass,log,setvar:!RESOURCE.bad-name\"\n").unwrap();
+    assert!(
+        malformed
+            .transaction(Request::new("GET"))
+            .process_request_headers()
+            .is_err()
+    );
+}
