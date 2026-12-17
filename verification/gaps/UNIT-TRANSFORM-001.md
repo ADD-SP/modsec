@@ -89,35 +89,37 @@ this task; this evidence uses the pinned unmodified source implementation.
 
 #### T-2459 selected-record runtime comparison (2026-12-17)
 
-Reproduction source is the unmodified archive member above; selected cases are
-zero-based ordinals 6 and 8 only. The complete unchanged `input` and `output`
-fields are retained in that source (archive SHA-256 above); both records are
-ordinary fullwidth/Hangul scalar conversion data, not externally derived input.
-The fixture's expected output is a byte-escape string: ordinal 6 starts with
-space followed by `00 01 ... 1f`, space, then `21 ... ff`; ordinal 8 is
-`00 7f 80 ... ff`. Their inputs additionally exercise `+` and `%uHHHH`.
+Selected records are retained verbatim (JSON objects, unchanged `input` and
+`output`) in `UNIT-TRANSFORM-001/urlDecodeUni-selected-records.json`. The
+archive is `/opt/modsecurity-v3.0.17.tar.gz`, SHA-256
+`f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50`; member
+`modsecurity-v3.0.17/test/test-cases/secrules-language-tests/transformations/urlDecodeUni.json`,
+member SHA-256 `677f81ecd7bc57a75367608eb4b91a391a3ff1c143a226bb780c0e3798ad7d88`.
+Only ordinals 6 and 8 were extracted. Both are benign Unicode scalar conversion
+sequences. Installed native runtime was `pkg-config --modversion modsecurity`
+= `3.0.17`, linked with `-lmodsecurity`; Rust was this workspace's `modsec`
+crate at the tested working revision.
 
-Native runtime: installed `libmodsecurity` reports `pkg-config --modversion
-modsecurity` = `3.0.17`; `pkg-config --variable=libdir modsecurity` resolves to
-`/usr/local/lib`; upstream archive SHA-256 is the value above. I invoked the
-installed `modsecurity::actions::transformations::UrlDecodeUni::transform`
-with a null transaction (default mapping) against representative selected
-boundaries `%uff00%uff7f%uff80%uff81%uffff`; exact stdout was `007f8081ff`.
-This agrees with the corresponding ordinal-8 expectation bytes. The pinned
-unmodified upstream implementation explicitly emits `x2c` of the final two
-hex digits and adjusts `%uff01`–`%uff5e` by `0x20`, matching the retained
-ordinal-6 expectation across its sequence.
+Reproduction: feed each retained `input` byte string to
+`modsecurity::actions::transformations::UrlDecodeUni::transform(value,
+nullptr)` in a small C++ caller linked against `-lmodsecurity`, and to
+`modsec::apply_transformations(input, &[Transformation::UrlDecodeUni])` in a
+Rust caller; hex-encode the returned bytes. For this run, inputs were extracted
+from the named member/ordinals with Python `tarfile`/`json`, native caller was
+compiled using `g++ -std=c++17 -I/opt/modsecurity-3.0.17/src ... -lmodsecurity`,
+and Rust caller was executed with `cargo run -p modsec --example
+_measure_urluni --locked` (temporary example read stdin and hex-encoded the
+public API result). The exact native output, Rust output, and fixture expected
+bytes matched byte-for-byte:
 
-Rust runtime: `cargo test -p modsec --lib
-transformations::tests::url_decode_uni_narrows_unicode_scalars_to_the_low_byte
---locked` on the task revision passed (1 passed, 288 filtered). This regression
-uses the relevant low-byte and full-width boundaries, plus, Latin-1, malformed
-and incomplete `%u` escapes. The unchanged full ordinal records are also
-represented by the original archived fixture and the prior native reports
-#1340201 / Designer report 5847; no fixture expectation was edited.
+| Ordinal | Input bytes | Expected/native/Rust bytes | Result |
+|---:|---:|---:|---|
+| 6 | 1537 | 257 | equal; expected SHA-256 `c927ef7fb9b31055e3ef2b50ebcb8015aaf52849fb3eb45652cd73559d412738` |
+| 8 | 780 | 130 | equal; expected SHA-256 `4a8399861e9b78c8eeb1fd5390b31c84ee5b74da1497876b591b6be74d48802e` |
 
-Limit: this focused direct native invocation checked representative ordinal-8
-boundary values rather than streaming the two entire large fixture records
-through the native API. The native source and earlier independently recorded
-observations cover the conversion rule; no claim is made here about unrelated
-transformation behavior or explicit Unicode mapping tables.
+The retained full inputs and expectations allow independent reproduction. This
+focused evidence covers only default `urlDecodeUni` ordinary scalar conversion
+and these two source records; it does not cover explicit Unicode maps, other
+transformations, or full official test suites. Existing normal/boundary/error
+regressions remain in the crate tests. No unrelated transformation behavior is
+claimed.
