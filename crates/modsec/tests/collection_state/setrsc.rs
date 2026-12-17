@@ -34,3 +34,19 @@ fn setrsc_accepts_equals_as_part_of_literal_key() {
     tx.process_request_headers().unwrap();
     assert_eq!(tx.resource_collection_key(), Some("apple=pear"));
 }
+
+#[test]
+fn absent_tx_macro_in_setrsc_leaves_resource_unbound_and_transaction_continues() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98107,phase:1,pass,nolog,setrsc:%{TX.unsetfruit}\"\n",
+            "SecRule REQUEST_METHOD \"@streq POST\" \"id:98108,phase:1,pass,nolog,setvar:RESOURCE.rind=medlar\"\n",
+            "SecRule RESOURCE:rind \"@streq medlar\" \"id:98109,phase:1,pass,nolog,setvar:TX.readback=yes\"\n",
+        ))
+        .expect("missing TX macro is a valid computed setrsc argument");
+    let mut tx = rules.transaction(Request::new("POST"));
+    assert_eq!(tx.process_request_headers().unwrap(), modsec::Outcome::Continue);
+    assert_eq!(tx.resource_collection_key(), None);
+    assert_eq!(tx.tx_get("readback").unwrap(), Some(b"yes".as_slice()));
+}
