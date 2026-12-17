@@ -613,7 +613,7 @@ fn scalar_message_update_adds_literal_header_without_replacing_tx_target() {
             "SecRuleEngine On\n",
             "SecRule TX:seed \"@streq yes\" \"id:31024,phase:1,pass,setvar:TX.fruit=red\"\n",
             "SecRule TX:fruit \"@streq red\" \"id:31025,phase:1,pass,log,msg:'fruit label'\"\n",
-            "SecRuleUpdateTargetByMsg 'fruit label' 'REQUEST_HEADERS:X-Fruit'\n",
+            "SecRuleUpdateTargetByMsg 'fruit label' \"REQUEST_HEADERS:X-Fruit\"\n",
         ))
         .unwrap();
     let mut tx = original_only.transaction(Request::new("GET"));
