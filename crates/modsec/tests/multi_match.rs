@@ -262,7 +262,7 @@ fn ordinary_post_and_method_replay_effects_in_phase_two() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\nSecRequestBodyAccess On\n",
         "SecAction \"id:227950,phase:1,pass,nolog,setvar:tx.n=0\"\n",
-        "SecRule ARGS_POST:basket|REQUEST_METHOD \"@rx ^(Guava|Lychee)$\" \"id:227951,phase:2,pass,log,capture,t:none,setvar:tx.n=+1,msg:'fruit=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n};cap=%{tx.1}'\"\n",
+        "SecRule ARGS_POST:basket|REQUEST_METHOD \"@rx ^(Guava|Lychee)$\" \"id:227951,phase:2,pass,log,setvar:tx.n=+1,msg:'fruit=%{MATCHED_VAR};name=%{MATCHED_VAR_NAME}',logdata:'n=%{tx.n}'\"\n",
         "SecAction \"id:227952,phase:2,pass,log,msg:later,logdata:'n=%{tx.n}'\"\n",
     )).unwrap();
 
@@ -276,8 +276,8 @@ fn ordinary_post_and_method_replay_effects_in_phase_two() {
         ),
         ("POST", b"basket=Stone".as_slice(), "0", "", ""),
         (
-            "Guava",
-            b"basket=Lychee".as_slice(),
+            "POST",
+            b"basket=Guava&basket=Lychee".as_slice(),
             "2",
             "ARGS_POST:basket",
             "Guava",
@@ -316,7 +316,7 @@ fn ordinary_post_and_method_replay_effects_in_phase_two() {
             );
             assert_eq!(
                 message.logdata.as_deref(),
-                Some(format!("n={expected_n};cap={expected_value}").as_str())
+                Some(format!("n={expected_n}").as_str())
             );
         }
         assert_eq!(

@@ -444,6 +444,7 @@ pub(super) fn request_headers(
         let mut query_round_captures = Vec::new();
         let mut ordinary_query_capture_replay = false;
         let mut ordinary_post_capture_replay = false;
+        let mut ordinary_mixed_effects = false;
         for (
             member_position,
             (condition, member_transformations, member_multi_match, member_actions),
@@ -510,6 +511,10 @@ pub(super) fn request_headers(
                         && (!*negated || matches!(operator, MethodOperator::String(_))))
                 );
             ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
+            ordinary_mixed_effects |= ordinary_query_effects
+                && matches!(condition,
+                    RuleCondition::RequestVariables { selectors, .. }
+                        if selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD")));
             ordinary_post_capture_replay |= ordinary_query_effects
                 && member_capture
                 && matches!(condition,
@@ -1509,28 +1514,22 @@ pub(super) fn request_headers(
                         // order, while each keyed query selector contributes
                         // its native reverse traversal order. Keep captures
                         // paired with the same physical query occurrence.
-                        let mut query_selectors = Vec::<Vec<usize>>::new();
-                        for (index, (_, name)) in leaf_matched_contexts.iter().enumerate() {
-                            let is_query =
-                                name.split(|byte| *byte == b':')
-                                    .next()
-                                    .is_some_and(|family| {
-                                        family.eq_ignore_ascii_case(b"ARGS_GET")
-                                            || family.eq_ignore_ascii_case(b"ARGS_POST")
-                                    });
-                            if !is_query {
+                        let mut reversed_names = Vec::<Vec<u8>>::new();
+                        for (_, name) in leaf_matched_contexts.clone() {
+                            if reversed_names.contains(&name)
+                                || !name.split(|byte| *byte == b':').next().is_some_and(|family| {
+                                    family.eq_ignore_ascii_case(b"ARGS_GET")
+                                        || family.eq_ignore_ascii_case(b"ARGS_POST")
+                                })
+                            {
                                 continue;
                             }
-                            if let Some(group) = query_selectors.iter_mut().find(|group| {
-                                let first = &leaf_matched_contexts[group[0]].1;
-                                first.eq_ignore_ascii_case(name)
-                            }) {
-                                group.push(index);
-                            } else {
-                                query_selectors.push(vec![index]);
-                            }
-                        }
-                        for query_indices in query_selectors {
+                            reversed_names.push(name.clone());
+                            let query_indices = leaf_matched_contexts
+                                .iter()
+                                .enumerate()
+                                .filter_map(|(index, (_, candidate_name))| (candidate_name == &name).then_some(index))
+                                .collect::<Vec<_>>();
                             for pair in 0..query_indices.len() / 2 {
                                 let left = query_indices[pair];
                                 let right = query_indices[query_indices.len() - 1 - pair];
@@ -2735,55 +2734,40 @@ pub(super) fn request_headers(
         // metadata reflects the final successful selector candidate in native
         // selector evaluation order. Keep this separate from the singular
         // condition context used by captures, state writes, and rule effects.
-        let retained_metadata_match = matches!(
+        let legacy_retained_metadata_match = matches!(
             &rule.condition,
             RuleCondition::RequestVariables { selectors, .. }
                 if !rule.multi_match
                     && !is_chain
-                    && selectors.len() == 2
+                    && selectors.len() >= 2
                     && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
-                    && selectors.iter().any(|selector| selector.split_once(':').is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()))
+                    && selectors.iter().filter(|selector| !selector.eq_ignore_ascii_case("REQUEST_METHOD")).all(|selector| selector.split_once(':').is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST")) && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
         )
         .then(|| match &rule.condition {
             RuleCondition::RequestVariables { selectors, .. }
-                if selectors
-                    .iter()
-                    .position(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
-                    .zip(selectors.iter().position(|selector| {
-                        selector
-                            .split_once(':')
-                            .is_some_and(|(family, key)| {
-                                family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
-                            })
-                    }))
-                    .is_some_and(|(method, query)| query < method) => matched_values
-                .iter()
-                .find(|(_, name)| name.eq_ignore_ascii_case(b"REQUEST_METHOD"))
-                .cloned(),
+                if selectors.iter().position(|s| s.eq_ignore_ascii_case("REQUEST_METHOD"))
+                    .zip(selectors.iter().position(|s| s.split_once(':').is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty())))
+                    .is_some_and(|(method, query)| query < method) => matched_values.iter().find(|(_, name)| name.eq_ignore_ascii_case(b"REQUEST_METHOD")).cloned(),
             RuleCondition::RequestVariables { selectors, .. } => {
-                let query_selector = selectors.iter().find_map(|selector| {
-                    selector.split_once(':').and_then(|(family, key)| {
-                        (family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty())
-                            .then_some((family.as_bytes(), key.as_bytes()))
-                    })
-                });
-                query_selector.and_then(|(family, key)| {
-                    matched_values
-                        .iter()
-                        .rev()
-                        .find(|(_, name)| {
-                            name.iter().position(|byte| *byte == b':').is_some_and(|at| {
-                                let (candidate_family, remainder) = name.split_at(at);
-                                candidate_family.eq_ignore_ascii_case(family)
-                                    && remainder[1..].eq_ignore_ascii_case(key)
-                            })
-                        })
-                        .cloned()
-                })
+                let query = selectors.iter().find_map(|s| s.split_once(':').and_then(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()).then_some((family.as_bytes(), key.as_bytes()))));
+                query.and_then(|(family, key)| matched_values.iter().rev().find(|(_, name)| name.iter().position(|b| *b == b':').is_some_and(|at| { let (candidate_family, remainder) = name.split_at(at); candidate_family.eq_ignore_ascii_case(family) && remainder[1..].eq_ignore_ascii_case(key) })).cloned())
             }
             _ => None,
-        })
-        .flatten();
+        }).flatten();
+        let retained_metadata_match = if ordinary_mixed_effects {
+            let has_post = matches!(
+                &rule.condition,
+                RuleCondition::RequestVariables { selectors, .. }
+                    if selectors.iter().any(|selector| selector.split_once(':').is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_POST") && !key.is_empty()))
+            );
+            if has_post {
+                matched_values.iter().rev().find(|(_, name)| name.split(|byte| *byte == b':').next().is_some_and(|family| family.eq_ignore_ascii_case(b"ARGS_POST"))).cloned()
+            } else {
+                matched_values.last().cloned()
+            }
+        } else {
+            legacy_retained_metadata_match
+        };
         for (round_index, count_round) in count_rounds.into_iter().enumerate() {
             let mut matched = count_round.clone().or_else(|| matched.clone());
             let round_values;
@@ -3053,15 +3037,13 @@ pub(super) fn request_headers(
                                 })
                             })
                     )
+                    || ordinary_mixed_effects
                     || (!rule.multi_match
                         && matches!(rule.condition,
                             RuleCondition::RequestVariables { ref selectors, .. }
                                 if selectors.len() == 2
                                     && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
-                                    && selectors.iter().any(|selector| selector.split_once(':')
-                                        .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
-                                            && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
-                        )));
+                                    && selectors.iter().any(|selector| selector.split_once(':').is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))))));
             let replayable = |action: &RuleAction| matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression));
             let mut schedule = Vec::new();
             let mut action_index = 0;
