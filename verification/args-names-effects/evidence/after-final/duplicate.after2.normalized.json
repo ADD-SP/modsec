@@ -1,0 +1,48 @@
+{
+  "native": [
+    {
+      "case": "exact",
+      "phase": "p2",
+      "id": 229101,
+      "message": "fruit",
+      "data": "ARGS_NAMES:PeAcH=peach"
+    },
+    {
+      "case": "exact",
+      "phase": "final",
+      "id": 229101,
+      "message": "fruit",
+      "data": "ARGS_NAMES:PeAcH=peach"
+    },
+    {
+      "case": "exact",
+      "phase": "final",
+      "id": 229102,
+      "message": "fruit",
+      "data": "5"
+    }
+  ],
+  "rust": [
+    {
+      "case": "exact",
+      "phase": "p2",
+      "id": 229101,
+      "message": "fruit",
+      "data": "ARGS_NAMES:PeAcH=peach"
+    },
+    {
+      "case": "exact",
+      "phase": "final",
+      "id": 229101,
+      "message": "fruit",
+      "data": "ARGS_NAMES:PeAcH=peach"
+    },
+    {
+      "case": "exact",
+      "phase": "final",
+      "id": 229102,
+      "message": "fruit",
+      "data": "5"
+    }
+  ]
+}

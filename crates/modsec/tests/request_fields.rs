@@ -4142,6 +4142,142 @@ fn transformed_bare_args_names_retains_last_successful_field_identity() {
     );
 }
 
+#[test]
+fn bare_argument_name_effects_replay_each_successful_physical_field_once() {
+    let rules = Engine.load("SecRuleEngine On\nSecRequestBodyAccess On\nSecAuditEngine Off\nSecAction \"id:229100,phase:1,pass,nolog,setvar:tx.hits=0\"\nSecRule ARGS_NAMES \"@streq peach\" \"id:229101,phase:2,pass,log,t:none,t:lowercase,msg:fruit,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.hits=+1\"\nSecRule TX:hits \"@eq 5\" \"id:229102,phase:3,pass,log,msg:fruit,logdata:'%{TX.hits}'\"\nSecRule TX:hits \"@eq 1\" \"id:229103,phase:3,pass,log,msg:fruit,logdata:'%{TX.hits}'\"\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/basket?PeAcH=pear&PeAcH=plum&PeAcH=fig")
+            .with_headers(&headers)
+            .with_request_body(b"PeAcH=pear&PeAcH=plum"),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.readback(b"TX:hits").unwrap().unwrap()[0].bytes.as_ref(),
+        b"5"
+    );
+    assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+    assert_eq!(ids, [229101, 229102]);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("ARGS_NAMES:PeAcH=peach")
+    );
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("5"));
+
+    let mut negative = rules.transaction(
+        Request::with_uri(b"POST", b"/basket?Pear=peach")
+            .with_headers(&headers)
+            .with_request_body(b"Fig=peach"),
+    );
+    negative.process_request_headers().unwrap();
+    negative.process_request_body().unwrap();
+    assert_eq!(
+        negative.readback(b"TX:hits").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"0"
+    );
+    negative.process_response_headers().unwrap();
+    assert!(negative.messages().is_empty());
+}
+
+#[test]
+fn literal_argument_name_selector_retains_first_physical_spelling() {
+    let rules = Engine.load("SecRuleEngine On\nSecRequestBodyAccess On\nSecAuditEngine Off\nSecRule ARGS_NAMES:PeAcH \"@streq peach\" \"id:229110,phase:1,pass,log,t:none,t:lowercase,msg:fruit,logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.saved=%{MATCHED_VAR_NAME},setvar:tx.hits=+1,setvar:tx.effect=%{MATCHED_VAR_NAME}\"\nSecRule TX:saved \"@streq ARGS_NAMES:PEACH\" \"id:229111,phase:3,pass,log,t:none,msg:fruit,logdata:'%{TX.saved}'\"\nSecRule TX:saved \"@streq ARGS_NAMES:PeAcH\" \"id:229112,phase:3,pass,log,t:none,msg:fruit,logdata:'%{TX.saved}'\"\nSecRule TX:saved \"@streq ARGS_NAMES:Peach\" \"id:229113,phase:3,pass,log,t:none,msg:fruit,logdata:'%{TX.saved}'\"\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/basket?PEACH=pear&Peach=fig")
+            .with_headers(&headers)
+            .with_request_body(b"Fig=plum"),
+    );
+    tx.process_request_headers().unwrap();
+    assert_eq!(
+        tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(),
+        b"ARGS_NAMES:PEACH"
+    );
+    assert_eq!(
+        tx.readback(b"TX:hits").unwrap().unwrap()[0].bytes.as_ref(),
+        b"2"
+    );
+    assert_eq!(
+        tx.readback(b"TX:effect").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS_NAMES:PEACH"
+    );
+    tx.process_request_body().unwrap();
+    tx.process_response_headers().unwrap();
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [229110, 229111]
+    );
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("ARGS_NAMES:PEACH=peach")
+    );
+
+    // Reversing the two query occurrences changes the retained physical
+    // identity: the native keyed-name effect order leaves the first query
+    // occurrence in TX, not the literal selector spelling or transformed value.
+    let mut reversed = rules.transaction(
+        Request::with_uri(b"POST", b"/basket?Peach=fig&PEACH=pear")
+            .with_headers(&headers)
+            .with_request_body(b"Fig=plum"),
+    );
+    reversed.process_request_headers().unwrap();
+    assert_eq!(
+        reversed.readback(b"TX:saved").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS_NAMES:Peach"
+    );
+    assert_eq!(
+        reversed.readback(b"TX:hits").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"2"
+    );
+    assert_eq!(
+        reversed.readback(b"TX:effect").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS_NAMES:Peach"
+    );
+    reversed.process_request_body().unwrap();
+    reversed.process_response_headers().unwrap();
+    assert_eq!(
+        reversed
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [229110, 229113]
+    );
+    assert_eq!(
+        reversed.messages()[0].logdata.as_deref(),
+        Some("ARGS_NAMES:Peach=peach")
+    );
+
+    let mut negative = rules.transaction(
+        Request::with_uri(b"POST", b"/basket?Pear=pear")
+            .with_headers(&headers)
+            .with_request_body(b"Fig=plum"),
+    );
+    negative.process_request_headers().unwrap();
+    assert!(negative.readback(b"TX:saved").unwrap().is_none());
+    assert!(negative.readback(b"TX:hits").unwrap().is_none());
+    negative.process_request_body().unwrap();
+    negative.process_response_headers().unwrap();
+    assert!(negative.messages().is_empty());
+}
 // Keep the historically selectable request-fields target as the shared binary
 // anchor; related suites remain selectable by their module-qualified names.
 #[path = "request_header_cookie_suites/cookie_semantics.rs"]

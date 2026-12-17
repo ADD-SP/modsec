@@ -1,0 +1,7 @@
+mixed	POST	/basket?LyChEe=pear&LYCHEE=plum&lychee=fig	lyCHEE=pear&Lychee=plum
+reverse	POST	/basket?lychee=fig&LYCHEE=plum&LyChEe=pear	Lychee=plum&lyCHEE=pear
+duplicates	POST	/basket?LyChEe=pear&LyChEe=plum&LyChEe=fig	LyChEe=pear&LyChEe=plum
+query	POST	/basket?LYCHEE=pear&LyChEe=fig	Fig=plum
+body	POST	/basket?Fig=plum	LYCHEE=pear&LyChEe=fig
+values-negative	POST	/basket?Pear=lychee	Fig=lychee
+fresh-negative	POST	/basket?Fig=lychee	Pear=lychee

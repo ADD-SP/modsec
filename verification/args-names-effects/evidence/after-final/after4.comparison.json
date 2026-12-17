@@ -1,0 +1,44 @@
+{
+  "duplicate": {
+    "native_records": 3,
+    "rust_records": 3,
+    "equal": true,
+    "differences": []
+  },
+  "literal": {
+    "native_records": 7,
+    "rust_records": 7,
+    "equal": true,
+    "differences": []
+  },
+  "peach-bare": {
+    "native_records": 134,
+    "rust_records": 134,
+    "equal": true,
+    "differences": []
+  },
+  "peach-literal": {
+    "native_records": 134,
+    "rust_records": 134,
+    "equal": true,
+    "differences": []
+  },
+  "lychee-bare": {
+    "native_records": 134,
+    "rust_records": 134,
+    "equal": true,
+    "differences": []
+  },
+  "lychee-literal": {
+    "native_records": 134,
+    "rust_records": 134,
+    "equal": true,
+    "differences": []
+  },
+  "peach-plain": {
+    "native_records": 104,
+    "rust_records": 104,
+    "equal": true,
+    "differences": []
+  }
+}

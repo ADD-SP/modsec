@@ -1,0 +1,156 @@
+[
+  {
+    "path": "/tmp/t2313-pairs/fixtures/altered-bare.conf",
+    "sha256": "7bf2e4db398cb6a5e49b310da7a19bd067c9dc1c5310bf480793d8562ce31a6b",
+    "size": 442,
+    "device": 1048631,
+    "inode": 539238
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/altered-bare.tsv",
+    "sha256": "eb41accc8dadbefd48be98e0b9b5644ffbafc33194a8c073558d6bca65e748d9",
+    "size": 201,
+    "device": 1048631,
+    "inode": 539239
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/altered-double.conf",
+    "sha256": "f897b9869d536acbcee029b3fe8d6876e77c211d1c2d20ce64e692b339eb6d6d",
+    "size": 444,
+    "device": 1048631,
+    "inode": 539240
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/altered-double.tsv",
+    "sha256": "eb41accc8dadbefd48be98e0b9b5644ffbafc33194a8c073558d6bca65e748d9",
+    "size": 201,
+    "device": 1048631,
+    "inode": 539241
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/altered-single.conf",
+    "sha256": "5d80bde10d81c5803679c864428a3bf3b52f0f9480a90f3a8be265b0beffe573",
+    "size": 444,
+    "device": 1048631,
+    "inode": 539236
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/altered-single.tsv",
+    "sha256": "eb41accc8dadbefd48be98e0b9b5644ffbafc33194a8c073558d6bca65e748d9",
+    "size": 201,
+    "device": 1048631,
+    "inode": 539237
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/extra.conf",
+    "sha256": "da85c5fe32ccc67c59eb8de2ec9be63b4a15dfbc812b4d503f2536a8db33bf3d",
+    "size": 449,
+    "device": 1048631,
+    "inode": 539248
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/extra.tsv",
+    "sha256": "4722586ad001024e8666851c3822d2a96051e8b6c53b2f4c92d4540e31a852b5",
+    "size": 197,
+    "device": 1048631,
+    "inode": 539249
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/missing.conf",
+    "sha256": "2532eb0705281e26d4eaa0ed5e18e5b9c2e5173fd684b043c932df5806c3ce09",
+    "size": 426,
+    "device": 1048631,
+    "inode": 539246
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/missing.tsv",
+    "sha256": "4722586ad001024e8666851c3822d2a96051e8b6c53b2f4c92d4540e31a852b5",
+    "size": 197,
+    "device": 1048631,
+    "inode": 539247
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/older-spaces.conf",
+    "sha256": "584bcfcf4843c5a6a8ac91c7fbbb4087daff3b50f263f037103cde0e32eab06f",
+    "size": 456,
+    "device": 1048631,
+    "inode": 539244
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/older-spaces.tsv",
+    "sha256": "8710c64ab93ece378c83a5a167d911199f2b8d92d2766fb8f345011a2644f129",
+    "size": 201,
+    "device": 1048631,
+    "inode": 539245
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/public-bare.conf",
+    "sha256": "60d2a91505254313642e2d42ad45317b14ad3666f6e17ce1c9d7e995f33b4256",
+    "size": 441,
+    "device": 1048631,
+    "inode": 539234
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/public-bare.tsv",
+    "sha256": "4722586ad001024e8666851c3822d2a96051e8b6c53b2f4c92d4540e31a852b5",
+    "size": 197,
+    "device": 1048631,
+    "inode": 539235
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/public-double.conf",
+    "sha256": "d972a01e174d7703a247599b5676e4647181c6811f982b9c47b1f4285539ea5a",
+    "size": 445,
+    "device": 1048631,
+    "inode": 539232
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/public-double.tsv",
+    "sha256": "4722586ad001024e8666851c3822d2a96051e8b6c53b2f4c92d4540e31a852b5",
+    "size": 197,
+    "device": 1048631,
+    "inode": 539233
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/public-single-selector-bare.conf",
+    "sha256": "7c8835564e7e39e1ae10b95f6bb5b379bb2be7a20ed29d29310e19cdae7ecb6f",
+    "size": 443,
+    "device": 1048631,
+    "inode": 539228
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/public-single-selector-bare.tsv",
+    "sha256": "4722586ad001024e8666851c3822d2a96051e8b6c53b2f4c92d4540e31a852b5",
+    "size": 197,
+    "device": 1048631,
+    "inode": 539230
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/public-single.conf",
+    "sha256": "91b7dfb4a3b2a227f260a34d778a411dca143ac244e7a8b332d6929b83b999cd",
+    "size": 445,
+    "device": 1048631,
+    "inode": 539223
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/public-single.tsv",
+    "sha256": "4722586ad001024e8666851c3822d2a96051e8b6c53b2f4c92d4540e31a852b5",
+    "size": 197,
+    "device": 1048631,
+    "inode": 539226
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/selector-case-miss.conf",
+    "sha256": "b0ed830442a1e67dcec79344509e276b40e40a61667b0f82d425f5e526cf5c00",
+    "size": 440,
+    "device": 1048631,
+    "inode": 539242
+  },
+  {
+    "path": "/tmp/t2313-pairs/fixtures/selector-case-miss.tsv",
+    "sha256": "eb41accc8dadbefd48be98e0b9b5644ffbafc33194a8c073558d6bca65e748d9",
+    "size": 201,
+    "device": 1048631,
+    "inode": 539243
+  }
+]

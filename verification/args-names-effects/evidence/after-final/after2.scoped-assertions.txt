@@ -1,0 +1,1 @@
+PASS: input continuity, native stability, all bare/no-transform records equal, literals unchanged.
