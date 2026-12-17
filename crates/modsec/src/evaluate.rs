@@ -410,7 +410,7 @@ pub(super) fn request_headers(
         // successful chain member. This list is local to this top-level rule,
         // so an independent rule cannot inherit prior match state.
         let mut matched_values: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();
-// Successful original operands, identified by selector provenance,
+        // Successful original operands, identified by selector provenance,
         // before collection-effect reordering. Added operands cannot change
         // either this membership or its ordinary plural projection.
         let mut original_target_contexts = Vec::new();
