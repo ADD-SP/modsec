@@ -1,0 +1,8 @@
+fixtures/later_miss.conf: OK
+fixtures/middle.conf: OK
+fixtures/starter.conf: OK
+phase2/fixtures/later_miss.conf: OK
+phase2/fixtures/middle.conf: OK
+phase2/fixtures/starter.conf: OK
+/tmp/t2079-before/inputs.tsv: OK
+/tmp/t2079-before/phase2/inputs.tsv: OK

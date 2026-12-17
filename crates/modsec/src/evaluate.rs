@@ -423,6 +423,19 @@ pub(super) fn request_headers(
             // intentionally remains the first context for MATCHED_VAR/captures.
             let mut leaf_matched_contexts = Vec::new();
             let mut leaf_query_captures = Vec::new();
+            // Only the measured ordinary positive named query chain path.
+            // Snapshot capture ranges together with their owned transformed subject.
+            let query_chain_effects = is_chain
+                && chain_member
+                && !multi_match
+                && matches!(condition,
+                    RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                    if selectors.len() == 1
+                        && !matches!(operator, MethodOperator::Regex { negated: true, .. })
+                        && selectors.iter().all(|selector| selector.split_once(':')
+                            .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                                && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
+            let mut query_effects = Vec::new();
             let (leaf_matches, leaf_matched) = match condition {
                 // `conditions` recursively flattens groups, so reaching this arm
                 // would indicate a malformed recursive traversal.
@@ -1274,20 +1287,16 @@ pub(super) fn request_headers(
                                         }
                                     }
                                     if effective_match {
+                                        if query_chain_effects {
+                                            query_effects.push((candidate.to_vec(), matched_name.clone(), captures.clone(), capture_subject.clone()));
+                                        }
                                         let retain_round = !multi_match
                                             || !selector.eq_ignore_ascii_case("ARGS_GET")
-                                                && !selector.split_once(':').is_some_and(
-                                                    |(family, key)| {
-                                                        family.eq_ignore_ascii_case("ARGS_GET")
-                                                            && !key.is_empty()
-                                                    },
-                                                )
+                                                && !selector.split_once(':').is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty())
                                             || previous_candidate != Some(candidate.as_slice());
                                         if retain_round {
-                                            leaf_matched_contexts
-                                                .push((candidate.to_vec(), matched_name));
-                                            leaf_query_captures
-                                                .push((captures.clone(), capture_subject.clone()));
+                                            leaf_matched_contexts.push((candidate.to_vec(), matched_name));
+                                            leaf_query_captures.push((captures.clone(), capture_subject.clone()));
                                         }
                                     }
                                     previous_candidate = Some(candidate);
@@ -1648,6 +1657,32 @@ pub(super) fn request_headers(
                     } else if is_rule_logdata_selector(selector) {
                         usize::from(rule.logdata.is_some())
                     } else if selector
+                        .get(..9)
+                        .is_some_and(|family| family.eq_ignore_ascii_case("RESOURCE:"))
+                    {
+                        // RESOURCE count selectors address one literal member in
+                        // the transaction's currently bound bucket. Count its
+                        // presence, not the number or length of its value bytes.
+                        let member = &selector[9..];
+                        if member.is_empty()
+                            || !member
+                                .bytes()
+                                .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+                        {
+                            return Err(TransactionError::InvalidTxSelector(format!(
+                                "invalid RESOURCE selector: {selector}"
+                            )));
+                        }
+                        match resource_collection_key.as_deref() {
+                            Some(key) => usize::from(
+                                collections
+                                    .get_resource(key, member)
+                                    .map_err(StateError::from)?
+                                    .is_some(),
+                            ),
+                            None => 0,
+                        }
+                    } else if selector
                         .get(..6)
                         .is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
                         && selector
@@ -1967,10 +2002,97 @@ pub(super) fn request_headers(
                 if let Some((value, name)) = &leaf_matched {
                     state.set_matched(value.clone(), name.clone());
                 }
+                if query_chain_effects {
+                    // Execute each candidate's TX action list before visiting the child.
+                    // Candidate-major order matters when later actions consume earlier TX writes.
+                    for (value, name, candidate_captures, subject) in query_effects.iter().rev() {
+                        if member_capture
+                            && let (Some(ranges), Some(subject)) =
+                                (candidate_captures, subject.as_deref())
+                        {
+                            for (index, range) in ranges.iter().enumerate() {
+                                if let Some(range) = range {
+                                    state.set_bytes(
+                                        &index.to_string(),
+                                        subject[range.clone()].to_vec(),
+                                    )?;
+                                }
+                            }
+                        }
+                        state.set_matched(value.clone(), name.clone());
+                        for action in actions {
+                            let crate::RuleAction::SetVar { expression } = action else {
+                                continue;
+                            };
+                            if !is_ordinary_tx_setvar(expression) {
+                                continue;
+                            }
+                            apply_assignment(
+                                state,
+                                &rule.assignment_variables,
+                                extension_context,
+                                expression,
+                                Some((value.as_slice(), name.as_slice())),
+                                Some(request.method()),
+                                Some(request),
+                                crate::state::AssignmentMacroContext {
+                                    ordinary_rule: true,
+                                    allow_rule_hyphen: true,
+                                    rule_message: rule.message.as_deref().map(str::as_bytes),
+                                    rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
+                                    rule_revision: rule.revision.as_deref().map(str::as_bytes),
+                                    rule_id: Some(rule.id),
+                                    duration_start: Some(process_cpu_start),
+                                },
+                            )?;
+                            if let Some(observer) = observer
+                                && let Some((name, _)) = literal_tx_assignment(expression)
+                                && let Ok(name) = std::str::from_utf8(name)
+                                && let Ok(name) = crate::state::normalize_name_for_observer(name)
+                                && let Some(value) = state.get(&name)?
+                            {
+                                let event = crate::ChainTxAssignment {
+                                    transaction_id,
+                                    phase,
+                                    rule_id: Some(member_id),
+                                    member_position,
+                                    name: &name,
+                                    value,
+                                };
+                                let _ =
+                                    std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                                        if is_chain {
+                                            observer.on_chain_tx_assignment(event)
+                                        } else {
+                                            observer.on_tx_assignment(crate::TxAssignment {
+                                                transaction_id,
+                                                phase,
+                                                rule_id: Some(member_id),
+                                                name: &name,
+                                                value,
+                                            })
+                                        }
+                                    }));
+                            }
+                        }
+                    }
+                    // Keep the final candidate's capture context for later chain members
+                    // and retained capture publication; the child is still evaluated once.
+                    if let Some((value, name, final_captures, final_subject)) =
+                        query_effects.first()
+                    {
+                        captures = final_captures.clone();
+                        capture_subject = final_subject.clone();
+                        matched = Some((value.clone(), name.clone()));
+                    }
+                }
                 for action in actions {
                     let crate::RuleAction::SetVar { expression } = action else {
                         continue;
                     };
+                    if query_chain_effects && is_ordinary_tx_setvar(expression) {
+                        continue;
+                    }
                     // Chain-member collection writes are observable before the
                     // next member is evaluated (and survive a later link miss).
                     let global_setvar =

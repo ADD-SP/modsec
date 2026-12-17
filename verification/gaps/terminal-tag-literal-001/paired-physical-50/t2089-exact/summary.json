@@ -1,0 +1,546 @@
+[
+  {
+    "case": "original-after",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6c696e656e",
+      "6269726368",
+      "6269726368",
+      "68617a656c2209",
+      "6c696e656e",
+      "6269726368",
+      "6269726368",
+      "68617a656c2209"
+    ]
+  },
+  {
+    "case": "minimal-after",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "68617a656c2209",
+      "68617a656c2209"
+    ]
+  },
+  {
+    "case": "open-no-outer",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "68617a656c",
+      "68617a656c"
+    ]
+  },
+  {
+    "case": "bad-after-text",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "68617a656c22096672756974",
+      "68617a656c22096672756974"
+    ]
+  },
+  {
+    "case": "tabs",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f220909",
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f220909"
+    ]
+  },
+  {
+    "case": "mixed",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f220920200920",
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f220920200920"
+    ]
+  },
+  {
+    "case": "bare-cr",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f22090d",
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f22090d"
+    ]
+  },
+  {
+    "case": "double-lf",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f22090a0a",
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f22090a0a"
+    ]
+  },
+  {
+    "case": "crlf-blank",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f2220090d0a0d0a",
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f2220090d0a0d0a"
+    ]
+  },
+  {
+    "case": "closed-next",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f",
+      "7065616368",
+      "6b697769",
+      "6c696d65",
+      "6c696d65"
+    ]
+  },
+  {
+    "case": "open-next",
+    "native": "ERR",
+    "rust": "ERR",
+    "projection_equal": true,
+    "native_request_header_tags": []
+  },
+  {
+    "case": "apostrophe",
+    "native": "ERR",
+    "rust": "ERR",
+    "projection_equal": true,
+    "native_request_header_tags": []
+  },
+  {
+    "case": "percent",
+    "native": "ERR",
+    "rust": "ERR",
+    "projection_equal": true,
+    "native_request_header_tags": []
+  },
+  {
+    "case": "no-outer",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f",
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f"
+    ]
+  },
+  {
+    "case": "text",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f220970656172",
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f220970656172"
+    ]
+  },
+  {
+    "case": "space-text",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f22202070656172",
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f22202070656172"
+    ]
+  },
+  {
+    "case": "min-cr",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f22090d",
+      "6d616e676f22090d"
+    ]
+  },
+  {
+    "case": "min-double-lf",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f22090a0a",
+      "6d616e676f22090a0a"
+    ]
+  },
+  {
+    "case": "min-crlf-blank",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f2220090d0a0d0a",
+      "6d616e676f2220090d0a0d0a"
+    ]
+  },
+  {
+    "case": "min-space-text",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22202070656172",
+      "6d616e676f22202070656172"
+    ]
+  },
+  {
+    "case": "single-lf",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f22090a",
+      "6d616e676f22090a"
+    ]
+  },
+  {
+    "case": "single-crlf",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f2220090d0a",
+      "6d616e676f2220090d0a"
+    ]
+  },
+  {
+    "case": "variant-cr-open-eof",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f22090d",
+      "6d616e676f22090d"
+    ]
+  },
+  {
+    "case": "variant-cr-open-next",
+    "native": "ERR",
+    "rust": "ERR",
+    "projection_equal": true,
+    "native_request_header_tags": []
+  },
+  {
+    "case": "variant-cr-closed-eof",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "6d616e676f"
+    ]
+  },
+  {
+    "case": "variant-cr-closed-next",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "7065616368",
+      "6d616e676f",
+      "7065616368"
+    ]
+  },
+  {
+    "case": "variant-cr-cr-open-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22090d0d",
+      "6d616e676f22090d0d"
+    ]
+  },
+  {
+    "case": "variant-cr-cr-open-next",
+    "native": "ERR",
+    "rust": "ERR",
+    "projection_equal": true,
+    "native_request_header_tags": []
+  },
+  {
+    "case": "variant-cr-cr-closed-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "6d616e676f"
+    ]
+  },
+  {
+    "case": "variant-cr-cr-closed-next",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "7065616368",
+      "6d616e676f",
+      "7065616368"
+    ]
+  },
+  {
+    "case": "variant-triple-lf-open-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22090a0a0a",
+      "6d616e676f22090a0a0a"
+    ]
+  },
+  {
+    "case": "variant-triple-lf-open-next",
+    "native": "ERR",
+    "rust": "ERR",
+    "projection_equal": true,
+    "native_request_header_tags": []
+  },
+  {
+    "case": "variant-triple-lf-closed-eof",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "6d616e676f"
+    ]
+  },
+  {
+    "case": "variant-triple-lf-closed-next",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "7065616368",
+      "6d616e676f",
+      "7065616368"
+    ]
+  },
+  {
+    "case": "variant-triple-crlf-open-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22090d0a0d0a0d0a",
+      "6d616e676f22090d0a0d0a0d0a"
+    ]
+  },
+  {
+    "case": "variant-triple-crlf-open-next",
+    "native": "ERR",
+    "rust": "ERR",
+    "projection_equal": true,
+    "native_request_header_tags": []
+  },
+  {
+    "case": "variant-triple-crlf-closed-eof",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "6d616e676f"
+    ]
+  },
+  {
+    "case": "variant-triple-crlf-closed-next",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "7065616368",
+      "6d616e676f",
+      "7065616368"
+    ]
+  },
+  {
+    "case": "variant-lf-crlf-open-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22090a0d0a",
+      "6d616e676f22090a0d0a"
+    ]
+  },
+  {
+    "case": "variant-lf-crlf-open-next",
+    "native": "ERR",
+    "rust": "ERR",
+    "projection_equal": true,
+    "native_request_header_tags": []
+  },
+  {
+    "case": "variant-lf-crlf-closed-eof",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "6d616e676f"
+    ]
+  },
+  {
+    "case": "variant-lf-crlf-closed-next",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "7065616368",
+      "6d616e676f",
+      "7065616368"
+    ]
+  },
+  {
+    "case": "variant-crlf-lf-open-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22090d0a0a",
+      "6d616e676f22090d0a0a"
+    ]
+  },
+  {
+    "case": "variant-crlf-lf-open-next",
+    "native": "ERR",
+    "rust": "ERR",
+    "projection_equal": true,
+    "native_request_header_tags": []
+  },
+  {
+    "case": "variant-crlf-lf-closed-eof",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "6d616e676f"
+    ]
+  },
+  {
+    "case": "variant-crlf-lf-closed-next",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "7065616368",
+      "6d616e676f",
+      "7065616368"
+    ]
+  },
+  {
+    "case": "variant-crlf-cr-open-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22090d0a0d",
+      "6d616e676f22090d0a0d"
+    ]
+  },
+  {
+    "case": "variant-crlf-cr-open-next",
+    "native": "ERR",
+    "rust": "ERR",
+    "projection_equal": true,
+    "native_request_header_tags": []
+  },
+  {
+    "case": "variant-crlf-cr-closed-eof",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "6d616e676f"
+    ]
+  },
+  {
+    "case": "variant-crlf-cr-closed-next",
+    "native": "OK",
+    "rust": "OK",
+    "projection_equal": true,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "7065616368",
+      "6d616e676f",
+      "7065616368"
+    ]
+  }
+]

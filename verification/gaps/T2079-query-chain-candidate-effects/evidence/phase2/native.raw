@@ -1,0 +1,269 @@
+LOAD	starter	4
+TX	starter	0	/fruit?fruit=pears&fruit=plums&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TX	starter	1	/fruit?fruit=plums&fruit=pears&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-pears-plums;childlabel=plums
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-pears-plums;childlabel=plums
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+TX	starter	2	/fruit?fruit=pears&fruit=pears&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-pears-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-pears-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+TX	starter	3	/fruit?fruit=plums&fruit=plums&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-plums;childlabel=plums
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-plums;childlabel=plums
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+TX	starter	4	/fruit?fruit=pears&fruit=apple&fruit=plums&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TX	starter	5	/fruit?fruit=pears&fruit=apple&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+RETAINED_MSG	207903	phase2	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+TX	starter	6	/fruit?fruit=apple&fruit=apple&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETAINED_MSG	207903	phase2	hits=0;children=0;labels=seed;childlabel=none;capture=
+TX	starter	7	/fruit
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETAINED_MSG	207903	phase2	hits=0;children=0;labels=seed;childlabel=none;capture=
+TX	starter	8	/fruit?fruit=pears&fruit=plums&gate=pears
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TX	starter	9	/fruit
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETAINED_MSG	207903	phase2	hits=0;children=0;labels=seed;childlabel=none;capture=
+LOAD	middle	4
+TX	middle	0	/fruit?fruit=pears&fruit=plums&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TX	middle	1	/fruit?fruit=plums&fruit=pears&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-pears-plums;childlabel=plums
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-pears-plums;childlabel=plums
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+TX	middle	2	/fruit?fruit=pears&fruit=pears&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-pears-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-pears-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+TX	middle	3	/fruit?fruit=plums&fruit=plums&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-plums;childlabel=plums
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-plums;childlabel=plums
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+TX	middle	4	/fruit?fruit=pears&fruit=apple&fruit=plums&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TX	middle	5	/fruit?fruit=pears&fruit=apple&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+RETAINED_MSG	207903	phase2	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+TX	middle	6	/fruit?fruit=apple&fruit=apple&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETAINED_MSG	207903	phase2	hits=0;children=0;labels=seed;childlabel=none;capture=
+TX	middle	7	/fruit
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETAINED_MSG	207903	phase2	hits=0;children=0;labels=seed;childlabel=none;capture=
+TX	middle	8	/fruit?fruit=pears&fruit=plums&gate=pears
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TX	middle	9	/fruit
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETAINED_MSG	207903	phase2	hits=0;children=0;labels=seed;childlabel=none;capture=
+LOAD	later_miss	4
+TX	later_miss	0	/fruit?fruit=pears&fruit=plums&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TX	later_miss	1	/fruit?fruit=plums&fruit=pears&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-pears-plums;childlabel=plums;capture=plums
+TX	later_miss	2	/fruit?fruit=pears&fruit=pears&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-pears-pears;childlabel=pears;capture=pears
+TX	later_miss	3	/fruit?fruit=plums&fruit=plums&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-plums-plums;childlabel=plums;capture=plums
+TX	later_miss	4	/fruit?fruit=pears&fruit=apple&fruit=plums&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TX	later_miss	5	/fruit?fruit=pears&fruit=apple&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+RETAINED_MSG	207903	phase2	hits=1;children=0;labels=seed-pears;childlabel=none;capture=pears
+TX	later_miss	6	/fruit?fruit=apple&fruit=apple&gate=plums
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETAINED_MSG	207903	phase2	hits=0;children=0;labels=seed;childlabel=none;capture=
+TX	later_miss	7	/fruit
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETAINED_MSG	207903	phase2	hits=0;children=0;labels=seed;childlabel=none;capture=
+TX	later_miss	8	/fruit?fruit=pears&fruit=plums&gate=pears
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+HEADER_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETURN	body	1
+RETAINED_MSG	207901	chain	hits=2;children=1;labels=seed-plums-pears;childlabel=pears
+RETAINED_MSG	207902	after	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+RETAINED_MSG	207903	phase2	hits=2;children=1;labels=seed-plums-pears;childlabel=pears;capture=pears
+TX	later_miss	9	/fruit
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+HEADER_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETURN	body	1
+RETAINED_MSG	207902	after	hits=0;children=0;labels=seed;childlabel=none;capture=
+RETAINED_MSG	207903	phase2	hits=0;children=0;labels=seed;childlabel=none;capture=
