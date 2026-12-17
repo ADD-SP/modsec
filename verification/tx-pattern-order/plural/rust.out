@@ -1,0 +1,40 @@
+file=verification/tx-pattern-order/plural/ordinary.conf
+load=accepted
+callback id=93502 message=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear") data=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
+callback id=93503 message=Some("later=;copy=TX:fruit_nectarine") data=None
+method=POST headers=Continue
+id=93502 message=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear") data=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
+id=93503 message=Some("later=;copy=TX:fruit_nectarine") data=None
+echo=None trail=None retained=2
+callback id=93502 message=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear") data=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
+callback id=93503 message=Some("later=;copy=TX:fruit_nectarine") data=None
+method=GET headers=Continue
+id=93502 message=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear") data=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
+id=93503 message=Some("later=;copy=TX:fruit_nectarine") data=None
+echo=None trail=None retained=2
+callback id=93502 message=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear") data=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
+callback id=93503 message=Some("later=;copy=TX:fruit_nectarine") data=None
+method=POST headers=Continue
+id=93502 message=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear") data=Some("TX:fruit_kiwi|TX:fruit_nectarine|pear")
+id=93503 message=Some("later=;copy=TX:fruit_nectarine") data=None
+echo=None trail=None retained=2
+file=verification/tx-pattern-order/plural/updated.conf
+load=accepted
+callback id=93523 message=Some("updated=TX:fruit_kiwi|TX:fruit_nectarine") data=Some("updated-data=TX:fruit_kiwi")
+callback id=93524 message=Some("copy=TX:fruit_nectarine") data=None
+method=POST headers=Continue
+id=93523 message=Some("updated=TX:fruit_kiwi|TX:fruit_nectarine") data=Some("updated-data=TX:fruit_kiwi")
+id=93524 message=Some("copy=TX:fruit_nectarine") data=None
+echo=None trail=None retained=2
+callback id=93523 message=Some("updated=TX:fruit_kiwi|TX:fruit_nectarine") data=Some("updated-data=TX:fruit_kiwi")
+callback id=93524 message=Some("copy=TX:fruit_nectarine") data=None
+method=GET headers=Continue
+id=93523 message=Some("updated=TX:fruit_kiwi|TX:fruit_nectarine") data=Some("updated-data=TX:fruit_kiwi")
+id=93524 message=Some("copy=TX:fruit_nectarine") data=None
+echo=None trail=None retained=2
+callback id=93523 message=Some("updated=TX:fruit_kiwi|TX:fruit_nectarine") data=Some("updated-data=TX:fruit_kiwi")
+callback id=93524 message=Some("copy=TX:fruit_nectarine") data=None
+method=POST headers=Continue
+id=93523 message=Some("updated=TX:fruit_kiwi|TX:fruit_nectarine") data=Some("updated-data=TX:fruit_kiwi")
+id=93524 message=Some("copy=TX:fruit_nectarine") data=None
+echo=None trail=None retained=2

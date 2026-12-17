@@ -1,0 +1,17 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/tx-pattern-order/plural/updated.conf bytes=538 load=4 error=""
+callback id=93523 message="updated=TX:fruit_kiwi|TX:fruit_nectarine" data="updated-data=TX:fruit_kiwi"
+callback id=93524 message="copy=TX:fruit_kiwi" data=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=93523 message="updated=TX:fruit_kiwi|TX:fruit_nectarine" data="updated-data=TX:fruit_kiwi"
+id=93524 message="copy=TX:fruit_kiwi" data=""
+callback id=93523 message="updated=TX:fruit_kiwi|TX:fruit_nectarine" data="updated-data=TX:fruit_kiwi"
+callback id=93524 message="copy=TX:fruit_kiwi" data=""
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=93523 message="updated=TX:fruit_kiwi|TX:fruit_nectarine" data="updated-data=TX:fruit_kiwi"
+id=93524 message="copy=TX:fruit_kiwi" data=""
+callback id=93523 message="updated=TX:fruit_kiwi|TX:fruit_nectarine" data="updated-data=TX:fruit_kiwi"
+callback id=93524 message="copy=TX:fruit_kiwi" data=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=93523 message="updated=TX:fruit_kiwi|TX:fruit_nectarine" data="updated-data=TX:fruit_kiwi"
+id=93524 message="copy=TX:fruit_kiwi" data=""

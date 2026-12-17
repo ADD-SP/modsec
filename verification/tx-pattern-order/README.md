@@ -82,3 +82,20 @@ reported separately on the PR. No changed dependency or FFI contract; safe
 snapshot ordering/metadata selection changes do not alter regex FFI arguments,
 ownership, lifetime, concurrency or callback contracts. No directly or indirectly
 affected §6.4 object was identified.
+
+### Existing plural-macro assertions
+
+The exact-head affected-suite run found two old assertions combining
+MATCHED_VARS_NAMES and MATCHED_VAR_NAME that pinned the singular name to the
+first candidate. Public native replay of the unchanged test inputs (plural/)
+instead retains fruit_kiwi|fruit_nectarine, including the update-action path.
+Only the singular expectations are corrected; plural assertions remain intact.
+Commands: run the native client above on plural/*.conf and the Rust example on
+the same files. Raw native and Rust results are in plural/. Native accepts three
+ordinary rules or four updated rules (including the nonmatching rule).
+
+These extra inputs also expose a separate remaining plural-name action-write
+difference: native copy=TX:fruit_kiwi, Rust copy=TX:fruit_nectarine. Retained plural
+metadata agrees. This is NOT counted among the 18 matching configurations, is
+not fixed here, and is tracked as T2518-002. Existing copy assertions are kept;
+this increment does not claim general plural-action compatibility.
