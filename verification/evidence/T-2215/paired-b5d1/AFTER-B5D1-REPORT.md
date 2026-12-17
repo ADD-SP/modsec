@@ -64,3 +64,7 @@ physical files under /tmp/t2215-restored, preserved unchanged here. All fixed
 input/source checksum checks passed. New message-scope script is separate; no
 original client or rule was changed. Source-only archive includes historic
 BEFORE/AFTER evidence and this new paired run; no executable or full environment.
+
+## Restored combined evidence package
+
+At Driver request, the combined source-only archive `7c523066-9e5f-4997-ace9-abee4a6f96d1` (SHA-256 `6b7c811757988f108ff7c200e547a8a811167d76e94284115d3e7c28bc668b00`) was restored and its post-fix paired-run records are retained under `after-b5d1/` and `coexistence/after-b5d1/`. The additional coexistence report confirms the exact `b5d1a5c38b146b2024897e1c7ad3aa2c889e6285` Rust endpoint: all five ordinary message/logdata configurations (15/15 transactions) match on unbound write/read, no-write and explicit empty-selection controls. Full comparison is 4/5 (12/15): direct predicate 883010 is the remaining out-of-scope difference, not a match. The original reconstructed 12-configuration set is 10/12 (30/36), with two known boundary differences: empty operand 882013 and explicit empty `setrsc` key error behavior. The exact public fixture remains unavailable/reconstructed. This is participating Designer agent-5239 measurement, not independent differential validation. See sibling `coexistence/AFTER-B5D1-REPORT.md` and per-directory raw ordered/normalized output, endpoint, builds, versions, and input verification.
