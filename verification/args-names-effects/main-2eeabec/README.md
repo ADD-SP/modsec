@@ -81,3 +81,18 @@ request-name, TX, header/response and slash regressions and section 2.1. Command
 versions, separate outcomes and finite paired observations are retained in the
 published check archive. Earlier unaffected checks retain only their original
 scope and configuration. No dependency versions change in this synchronization.
+
+## Diagnostic early-return review follow-up
+
+Review #6399700294 proposed that deny reaches the terminal removed-rule flush.
+The outer source-order loop has no `break`: its deny and redirect actions return
+`Ok(Outcome::Deny { .. })` / `Ok(Outcome::Redirect { .. })` directly. The `break`
+statements belong to nested predicate/action scheduling, not that loop. The
+new grouped host-debug regression
+`configured_removals_stop_at_interruption_and_flush_on_natural_completion`
+uses ordinary GET/POST/GET transactions with removed rules before and after a
+POST deny. It asserts the earlier skip remains visible, the later skip is absent
+on interruption, both appear on natural completion, and transaction association
+is retained. No production change was needed; this is an exclusion test, not a
+confirmed compatibility Gap or a Safety test. The four-object indirect detector
+inventory above is unchanged. Exact-new-head independent Safety remains required.
