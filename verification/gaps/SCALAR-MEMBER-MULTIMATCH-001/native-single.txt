@@ -1,0 +1,33 @@
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/DAMSON?gate=closed result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=1;path=//damson?gate=closed;capture=damson;child=0
+952303|readback|n=1;path=//damson?gate=closed;capture=damson;child=0
+/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/Damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/plum?gate=open result=1
+later=1,1,1,1 intervention=0
+952302|readback|n=0;path=;capture=;child=0
+952303|readback|n=0;path=;capture=;child=0
+/DAMSON?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//damson?gate=open;capture=damson;child=1
+/ORCHARD/damson?gate=open result=1
+later=1,1,1,1 intervention=0
+952301|parent|n=1;path=//orchard/damson?gate=open;capture=damson;child=1
+952302|readback|n=1;path=//orchard/damson?gate=open;capture=damson;child=1
+952303|readback|n=1;path=//orchard/damson?gate=open;capture=damson;child=1

@@ -1122,3 +1122,6 @@ mod tx_chain_operand;
 
 #[path = "chained_rules/interior_multi_match.rs"]
 mod interior_multi_match;
+
+#[path = "chained_rules/scalar_member_rounds.rs"]
+mod scalar_member_rounds;
