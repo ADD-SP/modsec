@@ -1,0 +1,254 @@
+{
+  "before": {
+    "total": 384,
+    "equal": 240,
+    "configurations": {
+      "harvest-mm0-cap0-lower0": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm0-cap0-lower1": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm0-cap1-lower0": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm0-cap1-lower1": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm1-cap0-lower0": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm1-cap0-lower1": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm1-cap1-lower0": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm1-cap1-lower1": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-repeat-lower": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-identity-trim": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-alternate-success": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-return-lower": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm0-cap0-lower0": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm0-cap0-lower1": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm0-cap1-lower0": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm0-cap1-lower1": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm1-cap0-lower0": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm1-cap0-lower1": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm1-cap1-lower0": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm1-cap1-lower1": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-repeat-lower": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-identity-trim": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-alternate-success": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-return-lower": {
+        "equal": 7,
+        "total": 16,
+        "equal_event_counts": true
+      }
+    }
+  },
+  "after": {
+    "total": 384,
+    "equal": 384,
+    "configurations": {
+      "harvest-mm0-cap0-lower0": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm0-cap0-lower1": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm0-cap1-lower0": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm0-cap1-lower1": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm1-cap0-lower0": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm1-cap0-lower1": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm1-cap1-lower0": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-mm1-cap1-lower1": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-repeat-lower": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-identity-trim": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-alternate-success": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "harvest-return-lower": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm0-cap0-lower0": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm0-cap0-lower1": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm0-cap1-lower0": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm0-cap1-lower1": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm1-cap0-lower0": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm1-cap0-lower1": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm1-cap1-lower0": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-mm1-cap1-lower1": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-repeat-lower": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-identity-trim": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-alternate-success": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      },
+      "orchard-return-lower": {
+        "equal": 16,
+        "total": 16,
+        "equal_event_counts": true
+      }
+    }
+  }
+}

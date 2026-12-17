@@ -254,6 +254,29 @@ fn ordinary_query_multi_match_preserves_success_multiplicity_and_controls() {
 }
 
 #[test]
+fn named_query_multi_match_orders_physical_occurrences_before_transform_rounds() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:harvest \"@rx ^(Lime|lime|Guava|guava)$\" \"id:29,phase:1,pass,log,multiMatch,capture,t:none,t:lowercase,msg:fruit,logdata:'%{TX.1}',setvar:TX.pair=%{TX.pair}/%{TX.1}\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?harvest=Guava&harvest=Lime"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|message| message.rule_id == 29)
+            .map(|message| message.logdata.as_deref())
+            .collect::<Vec<_>>(),
+        vec![Some("Lime"), Some("lime"), Some("Guava"), Some("guava")]
+    );
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"guava".as_slice()));
+    assert_eq!(
+        tx.tx_get("TX.pair").unwrap(),
+        Some(b"/Lime/lime/Guava/guava".as_slice())
+    );
+}
+
+#[test]
 fn mixed_query_method_multi_match_replays_successful_rounds() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
