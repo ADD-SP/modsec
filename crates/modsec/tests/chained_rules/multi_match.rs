@@ -280,10 +280,16 @@ fn ordinary_query_method_replay_coexists_with_get_name_patterns() {
     assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Guava".as_slice()));
     let messages = tx.messages();
     let mixed = messages.iter().find(|m| m.rule_id == 227961).unwrap();
-    assert_eq!(mixed.message.as_deref(), Some("fruit=Guava;name=ARGS_GET:extra"));
+    assert_eq!(
+        mixed.message.as_deref(),
+        Some("fruit=Guava;name=ARGS_GET:extra")
+    );
     assert_eq!(mixed.logdata.as_deref(), Some("n=3;cap=Guava"));
     let names = messages.iter().find(|m| m.rule_id == 227962).unwrap();
-    assert_eq!(names.message.as_deref(), Some("name=basket;selector=ARGS_GET_NAMES:basket"));
+    assert_eq!(
+        names.message.as_deref(),
+        Some("name=basket;selector=ARGS_GET_NAMES:basket")
+    );
     assert_eq!(names.logdata.as_deref(), Some("n=3;names=2"));
     assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
     assert_eq!(
@@ -824,5 +830,36 @@ fn scalar_method_identity_multi_match_does_not_duplicate_success_effects() {
             .map(|m| m.logdata.as_deref())
             .collect::<Vec<_>>(),
         vec![Some("n=1;capture=GET")]
+    );
+}
+
+#[test]
+fn ordinary_query_method_replay_coexists_with_slash_query_name_selector() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET_NAMES:/^fruit$/ \"@rx ^fruit$\" \"id:322,phase:1,pass,log,msg:name,logdata:'name=%{MATCHED_VAR};selector=%{MATCHED_VAR_NAME}',setvar:TX.names=+1\"\n",
+        "SecRule ARGS_GET:fruit|REQUEST_METHOD \"@streq Pear\" \"id:323,phase:1,pass,log,msg:value,logdata:'value=%{MATCHED_VAR};selector=%{MATCHED_VAR_NAME}',setvar:TX.values=+1\"\n",
+    ))
+    .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"Pear", b"/fruit?fruit=Pear&fruit=Pear"));
+
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.names").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.values").unwrap(), Some(b"3".as_slice()));
+    let messages = tx.messages();
+    assert_eq!(
+        messages
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        vec![322, 323]
+    );
+    assert_eq!(
+        messages[0].logdata.as_deref(),
+        Some("name=fruit;selector=ARGS_GET_NAMES:fruit")
+    );
+    assert_eq!(
+        messages[1].logdata.as_deref(),
+        Some("value=Pear;selector=REQUEST_METHOD")
     );
 }
