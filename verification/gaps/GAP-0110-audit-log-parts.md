@@ -38,3 +38,33 @@ The public synthetic comparison `#7791860896` on `f293a5c0de00604ec43bbb2ee9cc5d
 
 
 The participating designer's T-2084 native-only measurement is preserved in report artifact `5ed35ed1-030a-4de7-9c6b-50d5ac120861` and reproducible source archive `aea432ee-b1c6-4980-8f56-ac04537f26b0` (SHA-256 `8976f34974c2ff689f404f701314144eed64dc3d045718df981261d1b8939448`). It observed `--BOUNDARY--A--\nDD/Mon/YYYY:HH:MM:SS ±HHMM ID client port server port\n\n--BOUNDARY--Z--\n\n`, constructor-time timestamp projection and stable identity across a repeated release with a new boundary. Rust intentionally does not claim automatic timestamp acquisition, generated boundary parity, or whole-gap closure; the new API accepts explicit timestamp/offset/provenance and boundary.
+
+### Ordinary response text line rendering (T-2425; open bounded observation)
+
+Independent integrated-main finding #1153 / comment `7808746510` observed that
+for selected E, ordinary response bytes `guava` + LF + `quince` were rendered
+by unmodified v3.0.17 as printable `guava\\x0aquince`, whereas Rust emitted a
+literal LF. This was reproduced in AEZ and combined AZFECB. The paired public
+consumers used POST `/orchard`, HTTP/1.1, response 200, and matching
+`text/plain` metadata; outputs also contained the known-answer method/URI
+checks. The report says 15/17 complete normalized records matched, with the two
+mismatches solely E's LF; request C retained literal LF. Empty/unselected
+controls, selected-but-empty/absent trailing E, and ProcessPartial prefixes
+were included. The referenced source-only reproduction artifact is
+`6cd83fd7-3abb-4c94-8422-77fc1c4d1f61` (SHA-256
+`cf7789bcd6a77cd70a0ab030b4a3ab1d636b2700384ade0c6cdb959cf852bd21`).
+The exact consumer source and raw fixtures are needed to reproduce that paired
+run; this task's checkout did not expose the artifact contents, so they are
+not restated here. Passive reference-source reading cited `toHexIfNeeded` for
+E, unlike C. This increment escapes LF only in the selected nonempty E body in
+`serialize_audit_serial`; C and host-owned facts remain unchanged. Regression:
+`native_serial_escapes_lf_only_in_selected_response_body_text` in the shared
+`audit_harness` binary. The initial LF-only observation did not claim handling of CR, arbitrary controls,
+non-ASCII bytes, other processors, or sink behavior; seven adjacent native
+controls were selected for further checks. Gap remains partially open pending independently reproducible
+source/artifact retention and broader scoped observations.
+
+
+#### T-2425 bounded AFTER comparison
+
+The participating Designer compared the unchanged 22-case public synthetic fruit-label corpus at Rust checkpoint `d6c995643e5bfe2a19f0e2c464614fd71bc57ae7`, against the preserved native receipts (no native rerun). Twenty of 22 complete records matched; the two remaining differences were CR and CRLF in ordinary E text: Rust preserved CR bytes literally while native rendered them as printable `\x0d`. LF-only, internal/terminal LF, blank/space, processed-prefix cases and the original AEZ/AZFECB cases matched. All 22 messages matched; the expected-all-22 validator correctly reported failure because two body records differed. Thirteen preexisting controls remained equal. This is bounded evidence, not general arbitrary-byte serialization parity. The serializer now renders CR as `\x0d` as well as LF as `\x0a`, only for selected nonempty E payload bytes; request C and headers remain unchanged. Regression coverage in the existing `audit_harness` target asserts CR, LF, and CRLF rendering. A participating Designer then compared the final checkpoint `fd4f6022e63323a8308eff2a1dc8602e68ad6e7f` against preserved native receipts: 22/22 entire normalized Serial records matched, versus 13/22 before. This includes CR and CRLF rendering as native printable `\x0d` and `\x0d\x0a`; all 22 ordered messages and 110 successful phase receipts per engine agreed. The source-only report/archive is `dd439212-e7dc-4006-895e-a9d4b0801262` (SHA-256 `4d6acebd9b3baf1f8028f09513f7bbf08852d2fb230b9eeb8e14717d8c19c647`). This was a participating-author comparison against preserved native receipts, not independent verification or a native rerun. It reconstructed public synthetic body/selection fixtures because the original public client was unavailable; byte continuity was checked, but historical inode continuity was lost on restoration. No tests, Clippy, formatting, or §6.4 safety conclusion are claimed by that comparison. The result is bounded to these inert cases and is not arbitrary-byte or sink parity.
