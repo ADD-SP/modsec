@@ -50,3 +50,13 @@ REPORT.md remain. No full response/mixed-example compatibility claim. No malform
 selector measurement: outside assigned ordinary-input scope. No network,
 intervention calls, instrumentation, private API or vulnerability research.
 Source-only archive excludes executable native. Product untouched; no commits.
+
+## Archive provenance
+
+This file and its companion evidence were integrated from the Driver-granted source
+archive `e6e48e0c-f439-4689-9a38-63968e139f71` (SHA-256
+`ed18e889f0b88cfbdbcf26af77ce9573d0650923f70b45371f045e19508d56e5`). The archive
+was extracted to a temporary directory and every file compared byte-for-byte with
+its committed counterpart under this evidence directory; all matched. This records
+archive provenance only and does not elevate participating-author measurements to
+independent review or Safety evidence.
