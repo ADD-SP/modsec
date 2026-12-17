@@ -1,0 +1,6 @@
+load|ok
+tx|PATCH|uri=1|headers=1|body=1
+message|0|231201|1|0|quince|pear=;plum=0
+tx|GET|uri=1|headers=1|body=1
+tx|PATCH|uri=1|headers=1|body=1
+message|0|231201|1|0|quince|pear=;plum=0

@@ -1,0 +1,10 @@
+load|ok
+tx|PATCH|headers=Ok(Continue)|body=Ok(Continue)
+message|0|731701|1|6|apricot|pear=;plum=6
+message|1|731709|1|absent|plum|pear=;plum=6
+tx|GET|headers=Ok(Continue)|body=Ok(Continue)
+message|0|731701|1|6|apricot|pear=;plum=6
+message|1|731709|1|absent|plum|pear=;plum=6
+tx|PATCH|headers=Ok(Continue)|body=Ok(Continue)
+message|0|731701|1|6|apricot|pear=;plum=6
+message|1|731709|1|absent|plum|pear=;plum=6

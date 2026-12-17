@@ -8,4 +8,4 @@ Differentiate with an explicit phase-1 rule and SecAction before `SecDefaultActi
 
 Native evidence: installed unmodified v3.0.17, 21 fixtures × 3 fresh transactions, all accepted. Rule inherited apple before/after; explicit pear won. Missing-message SecAction retained no record without a matching default. Evidence artifact ffdee1dc-6916-44a2-a82c-c20b3afc006b, archive SHA-256 677883aa4cff41adcfdc9180db06619ec01c20d1554802fece46f745dbd1fea1.
 
-Regression: `cargo test -p modsec --test rule_messages late_phase_default_message_projects_to_rules_and_secactions`. This test has not itself been run against native; that limitation is retained.
+Regression: `cargo test --locked -p modsec --test message_logging rule_messages::late_phase_default_message_projects_to_rules_and_secactions -- --exact`. This test has not itself been run against native; that limitation is retained.

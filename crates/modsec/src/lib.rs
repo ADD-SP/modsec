@@ -1295,6 +1295,8 @@ enum RuleCondition {
         selectors: Vec<String>,
         /// Selector positions contributed by startup target-addition directives.
         updated_target_indices: Vec<usize>,
+        /// ByMsg-added ordinary ARGS_GET targets report the selected physical key.
+        msg_physical_identity_indices: Vec<usize>,
         custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
         custom_exclusions: Vec<Vec<Vec<u8>>>,
         compiled_targets: Option<target_list::Compiled>,
@@ -5089,6 +5091,17 @@ pub struct RuleMessage {
     /// `noauditlog`, `None` when neither action was present). This is a
     /// decision only; this engine does not write an audit sink.
     pub audit_logging: Option<bool>,
+}
+
+impl RuleMessage {
+    /// Return the native-compatible numeric severity projection for this
+    /// retained message. When no rule or phase-default severity was supplied,
+    /// ModSecurity v3.0.17 reports severity zero on the message record. The
+    /// [`severity`](Self::severity) field remains the optional supplied/effective
+    /// action metadata and is not rewritten by this projection.
+    pub fn message_severity(&self) -> Severity {
+        self.severity.clone().unwrap_or(Severity::Numeric(0))
+    }
 }
 
 /// Measured ordinary host-channel delivery and rule audit relevance.

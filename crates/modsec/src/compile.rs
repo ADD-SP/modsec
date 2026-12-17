@@ -2913,6 +2913,7 @@ pub(super) fn compile(
                     }
                     RuleCondition::RequestVariables {
                         updated_target_indices: Vec::new(),
+                        msg_physical_identity_indices: Vec::new(),
                         custom_variables: targets
                             .iter()
                             .map(|target| variables.get(&target.variable.to_ascii_uppercase()))
@@ -3490,6 +3491,7 @@ pub(super) fn compile(
                 RuleCondition::RequestVariables {
                     selectors,
                     updated_target_indices,
+                    msg_physical_identity_indices,
                     compiled_targets,
                     ..
                 } => {
@@ -3502,6 +3504,9 @@ pub(super) fn compile(
                             .map_err(|error| LoadError::new(line, error.to_string()))?;
                     }
                     updated_target_indices.push(selectors.len());
+                    if parsed[0].variable.eq_ignore_ascii_case("ARGS_GET") {
+                        msg_physical_identity_indices.push(selectors.len());
+                    }
                     selectors.push(addition.clone());
                 }
                 RuleCondition::TxValue {
@@ -3518,12 +3523,12 @@ pub(super) fn compile(
                         })
                         || !matches!(
                             parsed[0].variable.to_ascii_uppercase().as_str(),
-                            "ARGS" | "ARGS_GET" | "ARGS_POST"
+                            "ARGS" | "ARGS_GET" | "ARGS_POST" | "REQUEST_HEADERS"
                         )
                     {
                         return Err(LoadError::unsupported(
                             line,
-                            "scalar TX message updates support one positive named argument selector",
+                            "scalar TX message updates support one positive named argument or request-header selector",
                         ));
                     }
                     if *negated || matches!(operator, MethodOperator::Regex { negated: true, .. }) {

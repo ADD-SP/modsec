@@ -10,3 +10,16 @@ mod request_body_chunks;
 mod request_body_length_macro;
 #[path = "body_contracts/request/request_body_phase_snapshot.rs"]
 mod request_body_phase_snapshot;
+
+// Related request-body and host-input regressions share this harness while remaining
+// individually selectable through their module-qualified test names.
+#[path = "request_body_contracts/full_request.rs"]
+mod full_request;
+#[path = "request_body_contracts/host_metadata.rs"]
+mod host_metadata;
+#[path = "request_body_contracts/multipart_names.rs"]
+mod multipart_names;
+#[path = "request_body_contracts/paired_json_fruit.rs"]
+mod paired_json_fruit;
+#[path = "request_body_contracts/xml_origin_trial.rs"]
+mod xml_origin_trial;

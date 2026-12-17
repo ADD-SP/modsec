@@ -432,3 +432,174 @@ fn reports_only_successful_ordinary_literal_tx_assignments_in_order() {
         ("fruit", b"plum".as_slice())
     );
 }
+
+#[derive(Clone, Default, Debug)]
+struct QueryChainEvents(Arc<Mutex<Vec<String>>>);
+
+impl Observer for QueryChainEvents {
+    fn on_phase(&self, _: PhaseEvent) {}
+
+    fn on_chain_tx_assignment(&self, event: modsec::ChainTxAssignment<'_>) {
+        self.0.lock().unwrap().push(format!(
+            "chain:{}:{}:{}:{}:{}",
+            event.phase,
+            event.rule_id.unwrap(),
+            event.member_position,
+            event.name,
+            String::from_utf8_lossy(event.value)
+        ));
+    }
+
+    fn on_tx_assignment(&self, event: TxAssignment<'_>) {
+        self.0.lock().unwrap().push(format!(
+            "ordinary:{}:{}:{}:{}",
+            event.phase,
+            event.rule_id.unwrap(),
+            event.name,
+            String::from_utf8_lossy(event.value)
+        ));
+    }
+
+    fn on_rule_context(&self, event: RuleObservation) {
+        self.0.lock().unwrap().push(format!(
+            "rule:{}:{}",
+            event.rule.rule_id, event.rule.matched
+        ));
+    }
+}
+
+#[test]
+fn query_candidate_chain_member_assignment_is_observed_at_write_point() {
+    let observer = QueryChainEvents::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:640,phase:1,pass,nolog,chain\"\n",
+            "SecRule ARGS:fruit \"@rx ^(apple|pear)$\" \"id:645,setvar:TX.picked=plum,setvar:TX.color=green\"\n",
+            "SecRule TX.picked \"@streq plum\" \"id:641,phase:1,pass,nolog\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=apple&fruit=pear"));
+    assert_eq!(
+        tx.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(tx.tx_get("picked"), Ok(Some(b"plum".as_slice())));
+    assert_eq!(
+        *observer.0.lock().unwrap(),
+        [
+            "chain:1:645:1:picked:plum",
+            "chain:1:645:1:color:green",
+            "rule:640:true",
+            "rule:641:true",
+        ]
+    );
+
+    // A first-member miss and a matching chain without an observer do not
+    // synthesize events or change the ordinary transaction result.
+    let before = observer
+        .0
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|event| event.starts_with("chain:"))
+        .count();
+    let mut miss = rules.transaction(Request::with_uri(b"POST", b"/?fruit=apple"));
+    assert_eq!(
+        miss.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(
+        observer
+            .0
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|event| event.starts_with("chain:"))
+            .count(),
+        before
+    );
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/?fruit=pear"));
+    assert_eq!(
+        fresh.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(fresh.tx_get("picked"), Ok(Some(b"plum".as_slice())));
+    let events = observer.0.lock().unwrap();
+    assert_eq!(
+        events
+            .iter()
+            .filter(|event| event.starts_with("ordinary:"))
+            .count(),
+        0
+    );
+    assert_eq!(
+        events
+            .iter()
+            .filter(|event| event.starts_with("chain:"))
+            .count(),
+        before + 2
+    );
+    assert!(events.ends_with(&[
+        "chain:1:645:1:picked:plum".to_owned(),
+        "chain:1:645:1:color:green".to_owned(),
+        "rule:640:true".to_owned(),
+        "rule:641:true".to_owned(),
+    ]));
+    let without_observer = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:642,phase:1,pass,nolog,chain\"\n",
+            "SecRule ARGS:fruit \"@streq apple\" \"id:646,setvar:TX.picked=plum\"\n",
+        ))
+        .unwrap();
+    let mut unobserved = without_observer.transaction(Request::with_uri(b"GET", b"/?fruit=apple"));
+    assert_eq!(
+        unobserved.process_request_headers().unwrap(),
+        modsec::Outcome::Continue
+    );
+    assert_eq!(unobserved.tx_get("picked"), Ok(Some(b"plum".as_slice())));
+}
+
+#[test]
+fn query_candidate_chain_write_remains_observed_before_later_typed_error() {
+    let observer = QueryChainEvents::default();
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:643,phase:1,pass,nolog,chain\"\n",
+            "SecRule ARGS:fruit \"@streq apple\" \"id:647,setvar:TX.picked=plum\"\n",
+            "SecRule MULTIPART_STRICT_ERROR \"@streq 0\" \"id:644,phase:2,pass,nolog\"\n",
+        ))
+        .unwrap()
+        .with_phase_observer(observer.clone());
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=apple"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.tx_get("picked"), Ok(Some(b"plum".as_slice())));
+    // The malformed multipart body produces the regular typed body error.
+    let headers = [modsec::Header {
+        name: b"Content-Type",
+        value: b"multipart/form-data; boundary=b",
+    }];
+    let mut error_tx = rules.transaction(
+        Request::with_uri(b"GET", b"/?fruit=apple")
+            .with_headers(&headers)
+            .with_request_body(b"not multipart"),
+    );
+    error_tx.process_request_headers().unwrap();
+    assert!(matches!(
+        error_tx.process_request_body(),
+        Err(modsec::TransactionError::RequestBodyProcessing(_))
+    ));
+    assert_eq!(error_tx.tx_get("picked"), Ok(Some(b"plum".as_slice())));
+    let events = observer.0.lock().unwrap();
+    assert_eq!(
+        events
+            .iter()
+            .filter(|event| event.starts_with("chain:"))
+            .count(),
+        2
+    );
+    assert!(events.contains(&"chain:1:647:1:picked:plum".to_owned()));
+}

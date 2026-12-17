@@ -1,0 +1,902 @@
+[
+  {
+    "file": "26_action.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/26_action.conf",
+    "device": 78,
+    "inode": 2367006,
+    "sha256": "3baf5342f681874214c90c3e5eac4ff42eccf7721d582b5ec68ecf1d6d1e0502",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "26_action.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/26_action.conf",
+    "device": 78,
+    "inode": 2367006,
+    "sha256": "3baf5342f681874214c90c3e5eac4ff42eccf7721d582b5ec68ecf1d6d1e0502",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "26_rule.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/26_rule.conf",
+    "device": 78,
+    "inode": 2367005,
+    "sha256": "451a0d949698bfb27044ad1af4131c2826a1b74c6100f146d41e1d840248449f",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "26_rule.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/26_rule.conf",
+    "device": 78,
+    "inode": 2367005,
+    "sha256": "451a0d949698bfb27044ad1af4131c2826a1b74c6100f146d41e1d840248449f",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-0.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-0.conf",
+    "device": 78,
+    "inode": 2366967,
+    "sha256": "2b27e7ec3269eb6bd8e46b9a0261c585735bb5f6fd5ff3a7b5d08342c16b7986",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-0.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-0.conf",
+    "device": 78,
+    "inode": 2366967,
+    "sha256": "2b27e7ec3269eb6bd8e46b9a0261c585735bb5f6fd5ff3a7b5d08342c16b7986",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-1.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-1.conf",
+    "device": 78,
+    "inode": 2366968,
+    "sha256": "db298dbac07f530e9e4724e78692114a96cbb47062df22b96788dacab99824bf",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-1.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-1.conf",
+    "device": 78,
+    "inode": 2366968,
+    "sha256": "db298dbac07f530e9e4724e78692114a96cbb47062df22b96788dacab99824bf",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-2.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-2.conf",
+    "device": 78,
+    "inode": 2366970,
+    "sha256": "78a36a6be2dc301d995129a74cbc2522a8d66b7024d02e2b382abb7cf67a0217",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-2.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-2.conf",
+    "device": 78,
+    "inode": 2366970,
+    "sha256": "78a36a6be2dc301d995129a74cbc2522a8d66b7024d02e2b382abb7cf67a0217",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-3.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-3.conf",
+    "device": 78,
+    "inode": 2366971,
+    "sha256": "e0e8f8c38b39ca618c5b5692d083d464130e1b8dd7ca6ba2b7a7f7c36a4e51f6",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-3.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-3.conf",
+    "device": 78,
+    "inode": 2366971,
+    "sha256": "e0e8f8c38b39ca618c5b5692d083d464130e1b8dd7ca6ba2b7a7f7c36a4e51f6",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-4.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-4.conf",
+    "device": 78,
+    "inode": 2366973,
+    "sha256": "8c71eeef359a25381be59ed1b4b2fd7b91101f4fc8502106f74a0c709d6b3232",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-4.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-4.conf",
+    "device": 78,
+    "inode": 2366973,
+    "sha256": "8c71eeef359a25381be59ed1b4b2fd7b91101f4fc8502106f74a0c709d6b3232",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-5.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-5.conf",
+    "device": 78,
+    "inode": 2366975,
+    "sha256": "b47ea4b9cdf67727fce10c242dc45a8f825a91b459913c096ea8285cefc34fa2",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-5.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-5.conf",
+    "device": 78,
+    "inode": 2366975,
+    "sha256": "b47ea4b9cdf67727fce10c242dc45a8f825a91b459913c096ea8285cefc34fa2",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-6.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-6.conf",
+    "device": 78,
+    "inode": 2366976,
+    "sha256": "0db2bdb6f8dd0f3031e7dc511cb25547ad37965e59c33a68e4b7c3e402148791",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-6.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-6.conf",
+    "device": 78,
+    "inode": 2366976,
+    "sha256": "0db2bdb6f8dd0f3031e7dc511cb25547ad37965e59c33a68e4b7c3e402148791",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-7.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-7.conf",
+    "device": 78,
+    "inode": 2366978,
+    "sha256": "fb499f2cb43846d9b864a70b2ab65072eaa63edebb6de1b283809eae38cf2d60",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-7.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-7.conf",
+    "device": 78,
+    "inode": 2366978,
+    "sha256": "fb499f2cb43846d9b864a70b2ab65072eaa63edebb6de1b283809eae38cf2d60",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-8.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-8.conf",
+    "device": 78,
+    "inode": 2366982,
+    "sha256": "bf1ec9815b644c28e067444b57b7919d66f4eaf1c9d3e03517c86b06575c8dd1",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-8.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-8.conf",
+    "device": 78,
+    "inode": 2366982,
+    "sha256": "bf1ec9815b644c28e067444b57b7919d66f4eaf1c9d3e03517c86b06575c8dd1",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-alert.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-alert.conf",
+    "device": 78,
+    "inode": 2366985,
+    "sha256": "7b8e7433006987b7e84037923de7cfc1699ff3e1ba671e0a751367369a8befcb",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-alert.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-alert.conf",
+    "device": 78,
+    "inode": 2366985,
+    "sha256": "7b8e7433006987b7e84037923de7cfc1699ff3e1ba671e0a751367369a8befcb",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-critical.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-critical.conf",
+    "device": 78,
+    "inode": 2366986,
+    "sha256": "896615dc90405f9f89bb1a355e4cee8261df31b73be8d551a50a73ea097ffbf3",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-critical.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-critical.conf",
+    "device": 78,
+    "inode": 2366986,
+    "sha256": "896615dc90405f9f89bb1a355e4cee8261df31b73be8d551a50a73ea097ffbf3",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-debug.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-debug.conf",
+    "device": 78,
+    "inode": 2366992,
+    "sha256": "76d6458c3069c0ceaaaf5dd9de87b814f157c1edf0aaf8453045e3004d55ff67",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-debug.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-debug.conf",
+    "device": 78,
+    "inode": 2366992,
+    "sha256": "76d6458c3069c0ceaaaf5dd9de87b814f157c1edf0aaf8453045e3004d55ff67",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-emergency.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-emergency.conf",
+    "device": 78,
+    "inode": 2366984,
+    "sha256": "ab9e3797f669f965d6c268278beb68c0e00291a839ce6e5260d0c4ee6e295caf",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-emergency.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-emergency.conf",
+    "device": 78,
+    "inode": 2366984,
+    "sha256": "ab9e3797f669f965d6c268278beb68c0e00291a839ce6e5260d0c4ee6e295caf",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-error.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-error.conf",
+    "device": 78,
+    "inode": 2366987,
+    "sha256": "c0c3d720d186ce6300c89796600904b3ddbc311eabd1f5a8f2a348005a55bf39",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-error.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-error.conf",
+    "device": 78,
+    "inode": 2366987,
+    "sha256": "c0c3d720d186ce6300c89796600904b3ddbc311eabd1f5a8f2a348005a55bf39",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-info.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-info.conf",
+    "device": 78,
+    "inode": 2366991,
+    "sha256": "cd7c48808844b36e5a162726c3f1ba40c86e24b7741fba4f48682636044ebdee",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-info.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-info.conf",
+    "device": 78,
+    "inode": 2366991,
+    "sha256": "cd7c48808844b36e5a162726c3f1ba40c86e24b7741fba4f48682636044ebdee",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-mixed-warning.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-mixed-warning.conf",
+    "device": 78,
+    "inode": 2408530,
+    "sha256": "33ceb6fe8e061b6bb09c8765fc27b318ee6ff486a02ac73f9c26fadceafed983",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-mixed-warning.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-mixed-warning.conf",
+    "device": 78,
+    "inode": 2408530,
+    "sha256": "33ceb6fe8e061b6bb09c8765fc27b318ee6ff486a02ac73f9c26fadceafed983",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-notice.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-notice.conf",
+    "device": 78,
+    "inode": 2366989,
+    "sha256": "0ef61b2dfe51615d95a93f646d77624e005c1c989123f3d3085d15600f1c72d4",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-notice.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-notice.conf",
+    "device": 78,
+    "inode": 2366989,
+    "sha256": "0ef61b2dfe51615d95a93f646d77624e005c1c989123f3d3085d15600f1c72d4",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-omitted.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-omitted.conf",
+    "device": 78,
+    "inode": 2366966,
+    "sha256": "8cbca4377ee666ee937edc07947f6392fa721f46e5868019b66dd3112957829b",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-omitted.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-omitted.conf",
+    "device": 78,
+    "inode": 2366966,
+    "sha256": "8cbca4377ee666ee937edc07947f6392fa721f46e5868019b66dd3112957829b",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "action-warning.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-warning.conf",
+    "device": 78,
+    "inode": 2366988,
+    "sha256": "31c77002eec73ac86002f06f72b1476f27988ef4409a6d7d6a308c1ecc213c3b",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "action-warning.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/action-warning.conf",
+    "device": 78,
+    "inode": 2366988,
+    "sha256": "31c77002eec73ac86002f06f72b1476f27988ef4409a6d7d6a308c1ecc213c3b",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "default-action-1-False.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-action-1-False.conf",
+    "device": 78,
+    "inode": 2366998,
+    "sha256": "92e89677cdd50c1a18f096c6980204e02fa9b8e25abd72e69c7537b87cb680b5",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "default-action-1-False.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-action-1-False.conf",
+    "device": 78,
+    "inode": 2366998,
+    "sha256": "92e89677cdd50c1a18f096c6980204e02fa9b8e25abd72e69c7537b87cb680b5",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "default-action-1-True.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-action-1-True.conf",
+    "device": 78,
+    "inode": 2367001,
+    "sha256": "42dedfe331b305341b599f172014fca2f464ea304d0e823923483c184d5e9759",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "default-action-1-True.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-action-1-True.conf",
+    "device": 78,
+    "inode": 2367001,
+    "sha256": "42dedfe331b305341b599f172014fca2f464ea304d0e823923483c184d5e9759",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "default-action-2-False.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-action-2-False.conf",
+    "device": 78,
+    "inode": 2367002,
+    "sha256": "d5aa9dd1e1a6bf06d022ad142739048a7c4226bb9764e7a8cf50907dce762fa6",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "default-action-2-False.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-action-2-False.conf",
+    "device": 78,
+    "inode": 2367002,
+    "sha256": "d5aa9dd1e1a6bf06d022ad142739048a7c4226bb9764e7a8cf50907dce762fa6",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "default-action-2-True.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-action-2-True.conf",
+    "device": 78,
+    "inode": 2367003,
+    "sha256": "7efb946da4592ca0cb58a1fbe6e6b0bac7a2d2de863a5347228d12157dc6ae07",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "default-action-2-True.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-action-2-True.conf",
+    "device": 78,
+    "inode": 2367003,
+    "sha256": "7efb946da4592ca0cb58a1fbe6e6b0bac7a2d2de863a5347228d12157dc6ae07",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "default-rule-1-False.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-rule-1-False.conf",
+    "device": 78,
+    "inode": 2366993,
+    "sha256": "e66a0334b70098dfa6dd5fd1607995e5b91c98b81fe0a26dd28d9acdff6d8832",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "default-rule-1-False.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-rule-1-False.conf",
+    "device": 78,
+    "inode": 2366993,
+    "sha256": "e66a0334b70098dfa6dd5fd1607995e5b91c98b81fe0a26dd28d9acdff6d8832",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "default-rule-1-True.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-rule-1-True.conf",
+    "device": 78,
+    "inode": 2366994,
+    "sha256": "246d3d394c7e9ee71e87efdc430020e787c901466a759471987c70d130c80671",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "default-rule-1-True.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-rule-1-True.conf",
+    "device": 78,
+    "inode": 2366994,
+    "sha256": "246d3d394c7e9ee71e87efdc430020e787c901466a759471987c70d130c80671",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "default-rule-2-False.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-rule-2-False.conf",
+    "device": 78,
+    "inode": 2366995,
+    "sha256": "67c613c1d86f076f776f6cf55ef31834b2ddc05acdc7686238514ccc19673277",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "default-rule-2-False.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-rule-2-False.conf",
+    "device": 78,
+    "inode": 2366995,
+    "sha256": "67c613c1d86f076f776f6cf55ef31834b2ddc05acdc7686238514ccc19673277",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "default-rule-2-True.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-rule-2-True.conf",
+    "device": 78,
+    "inode": 2366997,
+    "sha256": "e536f4e9cbb20c52fe7f1c7ba305f6fd26c1cc6672380a9ca1983c0cd8742931",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "default-rule-2-True.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/default-rule-2-True.conf",
+    "device": 78,
+    "inode": 2366997,
+    "sha256": "e536f4e9cbb20c52fe7f1c7ba305f6fd26c1cc6672380a9ca1983c0cd8742931",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "public-patch-zero.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/public-patch-zero.conf",
+    "device": 78,
+    "inode": 2366936,
+    "sha256": "4bc9237c1c7d09bc96895a9aa672740a9356db2a1aed3f3f6c0d27b6a7174376",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "public-patch-zero.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/public-patch-zero.conf",
+    "device": 78,
+    "inode": 2366936,
+    "sha256": "4bc9237c1c7d09bc96895a9aa672740a9356db2a1aed3f3f6c0d27b6a7174376",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "public-patch.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/public-patch.conf",
+    "device": 78,
+    "inode": 2366934,
+    "sha256": "b99dde70bfd880d0d195e9954c616d4fd57f6324d773c2598e23af9388ec2965",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "public-patch.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/public-patch.conf",
+    "device": 78,
+    "inode": 2366934,
+    "sha256": "b99dde70bfd880d0d195e9954c616d4fd57f6324d773c2598e23af9388ec2965",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-0.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-0.conf",
+    "device": 78,
+    "inode": 2366938,
+    "sha256": "a5a4dd13c3b96ab1d904e1d1fce8e065580836ae7a65406c08c1cbe7e380d65d",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-0.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-0.conf",
+    "device": 78,
+    "inode": 2366938,
+    "sha256": "a5a4dd13c3b96ab1d904e1d1fce8e065580836ae7a65406c08c1cbe7e380d65d",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-1.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-1.conf",
+    "device": 78,
+    "inode": 2366939,
+    "sha256": "32ff051970fb8eea40c0f7a5294396bbbf6de096739980c37310cdabab4e10d5",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-1.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-1.conf",
+    "device": 78,
+    "inode": 2366939,
+    "sha256": "32ff051970fb8eea40c0f7a5294396bbbf6de096739980c37310cdabab4e10d5",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-2.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-2.conf",
+    "device": 78,
+    "inode": 2366940,
+    "sha256": "fc96b6040817f2021b7e39393222fc63de1ec9f8595f44aff5edf09f08057d41",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-2.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-2.conf",
+    "device": 78,
+    "inode": 2366940,
+    "sha256": "fc96b6040817f2021b7e39393222fc63de1ec9f8595f44aff5edf09f08057d41",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-3.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-3.conf",
+    "device": 78,
+    "inode": 2366941,
+    "sha256": "dcee6716e960056d0accca7a5e342ca4ce579b9f1ab1b274e4c354543bbda4c1",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-3.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-3.conf",
+    "device": 78,
+    "inode": 2366941,
+    "sha256": "dcee6716e960056d0accca7a5e342ca4ce579b9f1ab1b274e4c354543bbda4c1",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-4.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-4.conf",
+    "device": 78,
+    "inode": 2366942,
+    "sha256": "46b17942addb21b32ec6f10352e9e6e7339462fcade1d756912708c1567eb92a",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-4.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-4.conf",
+    "device": 78,
+    "inode": 2366942,
+    "sha256": "46b17942addb21b32ec6f10352e9e6e7339462fcade1d756912708c1567eb92a",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-5.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-5.conf",
+    "device": 78,
+    "inode": 2366943,
+    "sha256": "cdf145d50d68e08826bc747b889eb1bbdf27699b7094100a02d4733222c7ee26",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-5.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-5.conf",
+    "device": 78,
+    "inode": 2366943,
+    "sha256": "cdf145d50d68e08826bc747b889eb1bbdf27699b7094100a02d4733222c7ee26",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-6.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-6.conf",
+    "device": 78,
+    "inode": 2366944,
+    "sha256": "c31b164253c0feb66a21531859407f89f17a6487f15c71d27bf2287828f0bc48",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-6.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-6.conf",
+    "device": 78,
+    "inode": 2366944,
+    "sha256": "c31b164253c0feb66a21531859407f89f17a6487f15c71d27bf2287828f0bc48",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-7.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-7.conf",
+    "device": 78,
+    "inode": 2366945,
+    "sha256": "4bac1d2b77d249aadfcc43bde6d5cbc5c1c9349ed1f57cc066c76618c9060777",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-7.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-7.conf",
+    "device": 78,
+    "inode": 2366945,
+    "sha256": "4bac1d2b77d249aadfcc43bde6d5cbc5c1c9349ed1f57cc066c76618c9060777",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-8.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-8.conf",
+    "device": 78,
+    "inode": 2366947,
+    "sha256": "43767c565966ce44db674c046dd974644c4c307c6921abbff627437d2e1e7ba6",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-8.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-8.conf",
+    "device": 78,
+    "inode": 2366947,
+    "sha256": "43767c565966ce44db674c046dd974644c4c307c6921abbff627437d2e1e7ba6",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-alert.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-alert.conf",
+    "device": 78,
+    "inode": 2366950,
+    "sha256": "1831ac30b9b51589c0307a0547b6f69418caa9ee041ee5780598b474cf514a84",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-alert.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-alert.conf",
+    "device": 78,
+    "inode": 2366950,
+    "sha256": "1831ac30b9b51589c0307a0547b6f69418caa9ee041ee5780598b474cf514a84",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-critical.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-critical.conf",
+    "device": 78,
+    "inode": 2366951,
+    "sha256": "b6e42054fe8226a8b5ebaee54b9e24eb6f4e55b5fe489033e54326cae9daa91e",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-critical.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-critical.conf",
+    "device": 78,
+    "inode": 2366951,
+    "sha256": "b6e42054fe8226a8b5ebaee54b9e24eb6f4e55b5fe489033e54326cae9daa91e",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-debug.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-debug.conf",
+    "device": 78,
+    "inode": 2366965,
+    "sha256": "7a78f3997445d548e1c941125b6af90030482eab97d30e433b12353f17a0ddd9",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-debug.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-debug.conf",
+    "device": 78,
+    "inode": 2366965,
+    "sha256": "7a78f3997445d548e1c941125b6af90030482eab97d30e433b12353f17a0ddd9",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-emergency.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-emergency.conf",
+    "device": 78,
+    "inode": 2366949,
+    "sha256": "e0d1b772c2986ef96d8b7bdde17eccba51b3c0ca26a8a67d8c86574386b02574",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-emergency.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-emergency.conf",
+    "device": 78,
+    "inode": 2366949,
+    "sha256": "e0d1b772c2986ef96d8b7bdde17eccba51b3c0ca26a8a67d8c86574386b02574",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-error.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-error.conf",
+    "device": 78,
+    "inode": 2366952,
+    "sha256": "d09f5a996f0e19874e6f1cd6a4c459545bea12eede33bc305f342a229ecc5450",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-error.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-error.conf",
+    "device": 78,
+    "inode": 2366952,
+    "sha256": "d09f5a996f0e19874e6f1cd6a4c459545bea12eede33bc305f342a229ecc5450",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-info.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-info.conf",
+    "device": 78,
+    "inode": 2366956,
+    "sha256": "6178a5ce4445459247fca54f16cc16c9b0f5f32767d57240aa11351a61dfb889",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-info.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-info.conf",
+    "device": 78,
+    "inode": 2366956,
+    "sha256": "6178a5ce4445459247fca54f16cc16c9b0f5f32767d57240aa11351a61dfb889",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-mixed-warning.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-mixed-warning.conf",
+    "device": 78,
+    "inode": 2366933,
+    "sha256": "69c772232260d40617b44654ec86239f517e8ae23de233961961712566c6afc3",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-mixed-warning.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-mixed-warning.conf",
+    "device": 78,
+    "inode": 2366933,
+    "sha256": "69c772232260d40617b44654ec86239f517e8ae23de233961961712566c6afc3",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-notice.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-notice.conf",
+    "device": 78,
+    "inode": 2366954,
+    "sha256": "863ad209a28d8a3ddef59b720424564579311e0e7a9b6063a98c0db943dc24c4",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-notice.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-notice.conf",
+    "device": 78,
+    "inode": 2366954,
+    "sha256": "863ad209a28d8a3ddef59b720424564579311e0e7a9b6063a98c0db943dc24c4",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-omitted.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-omitted.conf",
+    "device": 78,
+    "inode": 2366937,
+    "sha256": "fc861aa3e7c0d24b23b252ddc54f856c302bd273413113a67ebf84a59484dac9",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-omitted.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-omitted.conf",
+    "device": 78,
+    "inode": 2366937,
+    "sha256": "fc861aa3e7c0d24b23b252ddc54f856c302bd273413113a67ebf84a59484dac9",
+    "client": "rust",
+    "returncode": 0
+  },
+  {
+    "file": "rule-warning.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-warning.conf",
+    "device": 78,
+    "inode": 2366953,
+    "sha256": "9b268bbcfc6eca0764e865e52c6289ff2c35fd3b807b3655220217bc2b440ed7",
+    "client": "native",
+    "returncode": 0
+  },
+  {
+    "file": "rule-warning.conf",
+    "path": "/tmp/t2317-pairs/evidence/inputs/rule-warning.conf",
+    "device": 78,
+    "inode": 2366953,
+    "sha256": "9b268bbcfc6eca0764e865e52c6289ff2c35fd3b807b3655220217bc2b440ed7",
+    "client": "rust",
+    "returncode": 0
+  }
+]

@@ -1,5 +1,16 @@
 use modsec::{Engine, Header, Outcome, Request};
 
+// Keep response lifecycle suites in this shared integration-test binary; each
+// child remains independently selectable by its module-qualified test name.
+#[path = "response_lifecycle/keyed_response_replay.rs"]
+mod keyed_response_replay;
+#[path = "response_lifecycle/ported_phase_behaviors.rs"]
+mod ported_phase_behaviors;
+#[path = "response_lifecycle/response_body_contracts.rs"]
+mod response_body_contracts;
+#[path = "response_lifecycle/response_values.rs"]
+mod response_values;
+
 #[test]
 fn attached_headers_are_available_to_phases_one_and_two_only_after_attachment() {
     let rules = Engine
