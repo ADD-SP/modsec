@@ -1,0 +1,36 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 6 bytes=670 error=
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(AP)(RICOT)$' against variable `REQUEST_METHOD' (Value: `APRICOT' ) [file "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf"] [line "3"] [id "208801"] [rev ""] [msg "seed"] [data "APRICOT|AP"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264469.105538"] [ref "o0,7o0,2o2,5v0,7"]
+OBS 0 headers 208801 seed APRICOT|AP
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(GUAVA)(LYCHEE)?$' against variable `TX:orchard_11' (Value: `GUAVA' ) [file "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf"] [line "4"] [id "208802"] [rev ""] [msg "selected"] [data "GUAVA|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264469.105538"] [ref "o0,5o0,5"]
+OBS 0 headers 208802 selected GUAVA|GUAVA
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GUAVA' against variable `TX:1' (Value: `GUAVA' ) [file "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf"] [line "5"] [id "208803"] [rev ""] [msg "guava-witness"] [data "TX:1|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264469.105538"] [ref ""]
+OBS 0 body 208803 guava-witness TX:1|GUAVA
+RAW 0 body ModSecurity: Warning.  [file "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf"] [line "7"] [id "208805"] [rev ""] [msg "final-captures"] [data "GUAVA|GUAVA|RICOT"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264469.105538"] [ref ""]
+OBS 0 body 208805 final-captures GUAVA|GUAVA|RICOT
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(GUAVA)(LYCHEE)?$' against variable `TX:orchard_11' (Value: `GUAVA' ) [file "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf"] [line "4"] [id "208802"] [rev ""] [msg "selected"] [data "GUAVA|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264458.878423"] [ref "o0,5o0,5"]
+OBS 1 headers 208802 selected GUAVA|GUAVA
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GUAVA' against variable `TX:1' (Value: `GUAVA' ) [file "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf"] [line "5"] [id "208803"] [rev ""] [msg "guava-witness"] [data "TX:1|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264458.878423"] [ref ""]
+OBS 1 body 208803 guava-witness TX:1|GUAVA
+RAW 1 body ModSecurity: Warning.  [file "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf"] [line "7"] [id "208805"] [rev ""] [msg "final-captures"] [data "GUAVA|GUAVA|"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264458.878423"] [ref ""]
+OBS 1 body 208805 final-captures GUAVA|GUAVA|
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(AP)(RICOT)$' against variable `REQUEST_METHOD' (Value: `APRICOT' ) [file "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf"] [line "3"] [id "208801"] [rev ""] [msg "seed"] [data "APRICOT|AP"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264457.582006"] [ref "o0,7o0,2o2,5v0,7"]
+OBS 2 headers 208801 seed APRICOT|AP
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `^(GUAVA)(LYCHEE)?$' against variable `TX:orchard_11' (Value: `GUAVA' ) [file "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf"] [line "4"] [id "208802"] [rev ""] [msg "selected"] [data "GUAVA|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264457.582006"] [ref "o0,5o0,5"]
+OBS 2 headers 208802 selected GUAVA|GUAVA
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GUAVA' against variable `TX:1' (Value: `GUAVA' ) [file "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf"] [line "5"] [id "208803"] [rev ""] [msg "guava-witness"] [data "TX:1|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264457.582006"] [ref ""]
+OBS 2 body 208803 guava-witness TX:1|GUAVA
+RAW 2 body ModSecurity: Warning.  [file "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf"] [line "7"] [id "208805"] [rev ""] [msg "final-captures"] [data "GUAVA|GUAVA|RICOT"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264457.582006"] [ref ""]
+OBS 2 body 208805 final-captures GUAVA|GUAVA|RICOT
