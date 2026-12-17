@@ -30,3 +30,43 @@ fn physical_continuation_before_actions_preserves_terminal_tag_and_controls() {
         LoadErrorKind::Syntax
     );
 }
+
+#[test]
+fn public_physical_continuation_loads_and_retains_exact_terminal_tag_bytes() {
+    let child = concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_URI \"@streq /medlar\" \\\n",
+        " \"id:895902,phase:1,pass,log,tag:'marula\"\n",
+        "mamey lucuma\t"
+    );
+    let dir = std::env::temp_dir().join(format!(
+        "modsec-continued-terminal-tag-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    std::fs::create_dir_all(&dir).unwrap();
+    let child_path = dir.join("public-1.conf");
+    let root_path = dir.join("root.conf");
+    std::fs::write(&child_path, child).unwrap();
+    std::fs::write(&root_path, format!("Include {}\n", child_path.display())).unwrap();
+
+    let text = Engine.load(child).unwrap();
+    let file = Engine.load_file(&child_path).unwrap();
+    let include = Engine.load_file(&root_path).unwrap();
+    let direct_tag = "marula\"\nmamey lucuma\t";
+    for rules in [&text, &file] {
+        assert!(matches!(
+            rules.rule_label(895902),
+            RuleLabelLookup::Rule(label) if label.tags == [direct_tag]
+        ));
+    }
+    assert!(matches!(
+        include.rule_label(895902),
+        RuleLabelLookup::Rule(label) if label.tags == [format!("{direct_tag}\n")]
+    ));
+
+    std::fs::remove_dir_all(dir).unwrap();
+}
