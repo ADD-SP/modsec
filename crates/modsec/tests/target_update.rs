@@ -71,9 +71,8 @@ fn message_target_update_adds_one_named_resource_member_to_header_rule() {
             id == 31901 || id == 31902,
             "later phase observes selected label for {id}"
         );
-        assert_eq!(
+        assert!(
             tx.messages().iter().any(|m| m.rule_id == id + 103),
-            true,
             "later phase observes candidate effect count for {id}"
         );
     }
