@@ -1,6 +1,6 @@
 # Terminal ordinary-text tag literal admission
 
-- Status: implemented in this PR; independent review and integrated-main recheck pending.
+- Status: original and T-2108 physical-ending sub-scopes implemented; independent review and integrated-main recheck pending. Other residuals below remain open.
 - Class: load/retained-text compatibility difference. Scope is only a final ordinary-text `tag:'label` with its closing apostrophe absent at the eligible physical terminal boundary. This is not a general relaxation of quoted actions.
 - First public report: PR #937, comment 7780515251; public reproduction record identifies integrated endpoint `08b492a0ae3730a224f4b44a91793a8619e6b618` and both preceding endpoints. It records 34 corresponding Rust load rejections. The exact original input is:
 
@@ -36,6 +36,14 @@ Current implementation checkpoint: `e97275639d64a6eea32b18c3256a0210b16f6262`.
 - `cargo +nightly fmt --all -- --check`: passed after formatting-only commit `e9727563`.
 
 These are author-side checks, not independent review or new native parity measurements. No production unsafe/FFI object changed.
+
+### T-2108: arbitrary finite physical CR/LF runs at open-tag EOF
+
+The generated source-map framing now conditionally removes repeated terminal CR bytes from the logical statement only when (a) the complete remaining physical source is entirely CR/LF, and (b) the generated statement parser and existing narrow terminal-tag recovery both succeed. The original physical bytes remain represented by source origins and are reattached to the retained tag. Other directives, closed terminal tags, significant trailing text, and rules followed by another statement do not enter this recovery. `rule_origin::terminal_tag_retains_bare_cr_and_extra_physical_blank_endings` exhaustively tests every CR/LF sequence of lengths 1–5 and verifies exact retained bytes; adjacent following-rule and closed-tag rejection controls remain in the same shared binary.
+
+Participating-designer source-built comparison is archived in `terminal-tag-literal-001/t2108-run-compatibility/` (bilingual report, shared fixtures and hashes, probe sources, raw and normalized ordered results, commands/build logs, versions, and exact BEFORE/AFTER Cargo locks). BEFORE is actual task fork `cef124f45ffdefb0ed7cd6ecd2f856df14d08414`; AFTER production source is `bd24085431bfaef45df43c6c8c6b51a2204a804f`. Across 77 common physical inputs, native accepts 61, Rust accepts 35 before and 47 after, and complete load plus ordered message/tag agreement rises 51→63. All six cited open-EOF cases and six new long/mixed suffixes now agree. No accepted observation changed and no newly swallowed following rule was observed. These are participating-author measurements, not independent verification. 14 residual cases remain (text/quote, closed-CR and significant post-run text); the report distinguishes these and does not claim broad closure. Supplementary public-comment cases are overlapping and not added to the 77 count. Cross-turn temporary storage reset; exact fixture bytes were restored, so identical shared physical paths are established within each run, not continuous inode identity across turns.
+
+Exact commands, normalization, limits, environment, all raw outcomes, and the full public counterexample body are documented in the paired report. No unsafe/FFI/dependency object changed; §6.4 affected-object inventory remains empty.
 
 ### After-quote horizontal framing follow-up (T-2048)
 
