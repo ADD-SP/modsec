@@ -1,0 +1,13 @@
+version ModSecurity v3.0.17 (Linux)
+load 3
+uri 1
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "verification/tx-label-spelling/sensitive-miss-pattern.conf"] [line "4"] [id "256312"] [rev ""] [msg "garden path"] [data "stem|petal|petal"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754208557.393785"] [ref "v0,4"]
+headers 1
+logging 1
+uri 1
+headers 1
+logging 1
+uri 1
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "verification/tx-label-spelling/sensitive-miss-pattern.conf"] [line "4"] [id "256312"] [rev ""] [msg "garden path"] [data "stem|petal|petal"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754208563.831875"] [ref "v0,4"]
+headers 1
+logging 1

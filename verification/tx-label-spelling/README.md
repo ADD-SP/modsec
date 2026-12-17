@@ -82,3 +82,32 @@ Related Git gaps: T2507-001 (ordering), T2492-001 (retained-context identity),
 TX-WHOLE-READBACK-001 (host view), TX-MEMBER-SPELLING-001 (literal compatibility).
 Their original evidence remains untouched. New stored-label root cause is tracked
 once in `verification/gaps/T2563-TX-STORED-LABEL-001.md`.
+
+## Incremental review controls
+
+Reviews 6400336588 and 6400337064 on
+`8670c8cb07727b0972ebf8886a7e310af8e25b2d` requested additional ordering and
+case-intent evidence. No production semantic correction was needed:
+`bucket` already folds *both* stored display bytes and lookup identity, matching
+native `MyHash`; using raw display bytes instead would be incorrect.
+The existing Rose/sore collision remains. New `folded-collision-{whole,pattern}`
+uses Rose/SoRe with mint interleaved: the actual action order is
+`TX:Rose>TX:SoRe>TX:mint`, not raw-byte-hash creation order.
+
+Six additional simple pattern cases distinguish native default matching from
+explicit pattern intent. Lowercase rose matches `^ROSE$`; mixed Rose matches
+`^rose$`; explicit `(?i:^ROSE$)` matches Rose. Explicit `(?-i:^Rose$)`
+matches Rose, whereas `(?-i:^rose$)` does not; lowercase rose does not match
+`(?-i:^ROSE$)`. Thus unconditional default caseless compilation agrees with
+native while explicit scoped case-sensitive controls still override it.
+This is collection-selector behavior only, not an operator default change.
+
+Replay the same client/commands above with these eight named configurations.
+Raw native outputs are beside each input; `review.rust.raw.txt` and
+`review.comparison.txt` retain this incremental author run. Eight configurations,
+24 fresh POST/GET/POST transactions per engine: ordered retained messages and
+later-read action paths agree, including absent selection in sensitive misses.
+Original 22-case outputs and original failed/intermediate evidence are unchanged.
+Permanent tests retain all original assertions and add both collision variants
+and six default/explicit-intent controls. These observations do not close any
+previously declared open scope or replace independent review.

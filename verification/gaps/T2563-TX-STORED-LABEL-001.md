@@ -26,3 +26,16 @@
   mixed-family composition (#1228), chain/capture/expiry, unusual member syntax,
   rehash beyond initial reserve, persistent collections. No blanket closure.
 - Fix SHA: task PR checkpoint; independent conclusion must name exact tested SHA.
+
+## Incremental review evidence
+
+On reviewed head 8670c8cb07727b0972ebf8886a7e310af8e25b2d,
+reviews 6400336588/6400337064 requested folded collision and explicit
+pattern-case controls. Eight new ordinary garden configurations / 24 fresh
+transactions per engine agree through unmodified v3.0.17 public API and Rust
+public API; original evidence remains unchanged. See
+`verification/tx-label-spelling/review.comparison.txt`, raw outputs and bilingual
+report. Both sides fold hashing; native selector default is caseless, and scoped
+`(?-i:...)` remains effective. No additional root cause or production semantic
+fix identified in this review increment. Grouped permanent regressions added.
+Status and open scope unchanged; independent confirmation still required.

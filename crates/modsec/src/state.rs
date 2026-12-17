@@ -360,6 +360,8 @@ impl TransactionState {
 
     fn store_value(&mut self, name: &str, key: String, value: Vec<u8>) {
         if !self.values.contains_key(&key) {
+            // Native MyHash folds every byte, including preserved display
+            // labels. Hashing raw display bytes would split case-only collisions.
             let bucket = |name: &str| {
                 name.bytes()
                     .map(|byte| usize::from(byte.to_ascii_lowercase()))
