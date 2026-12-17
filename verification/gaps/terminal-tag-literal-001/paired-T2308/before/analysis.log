@@ -1,0 +1,8 @@
+Paired: 176 Counter({('OK', 'ERR', 'admission'): 112, ('OK', 'OK', 'equal'): 48, ('ERR', 'ERR', 'equal'): 16})
+text Counter({('OK', 'ERR', 'admission'): 28, ('OK', 'OK', 'equal'): 12, ('ERR', 'ERR', 'equal'): 4})
+file Counter({('OK', 'ERR', 'admission'): 28, ('OK', 'OK', 'equal'): 12, ('ERR', 'ERR', 'equal'): 4})
+include Counter({('OK', 'ERR', 'admission'): 28, ('OK', 'OK', 'equal'): 12, ('ERR', 'ERR', 'equal'): 4})
+ordered Counter({('OK', 'ERR', 'admission'): 28, ('OK', 'OK', 'equal'): 12, ('ERR', 'ERR', 'equal'): 4})
+after_good Counter()
+after_bad Counter()
+Known-answer transaction/stage snapshots: 5500

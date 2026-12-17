@@ -1,0 +1,10 @@
+public-upper	/orchard?CRATE=apricot
+lower	/orchard?crate=apricot
+miss	/orchard?crate=guava
+mixed	/orchard?CrAtE=apricot
+original	/orchard?stem=apricot
+both	/orchard?stem=apricot&CrAtE=apricot
+reversed	/orchard?CrAtE=apricot&stem=apricot
+duplicate	/orchard?CrAtE=apricot&CrAtE=quince
+plural	/orchard?stem=apricot&stem=quince&crate=apricot
+fresh	/orchard?CrAtE=plum

@@ -1,0 +1,8 @@
+57 13010531 fixtures/altered-label.conf
+57 13010559 fixtures/bare.conf
+57 13010538 fixtures/base.conf
+57 13010529 fixtures/case-miss.conf
+57 13010565 fixtures/inputs.tsv
+57 13010526 fixtures/missing-label.conf
+57 13010561 fixtures/phase2.conf
+57 13010564 fixtures/quoted.conf

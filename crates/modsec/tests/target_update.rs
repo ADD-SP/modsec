@@ -1,6 +1,107 @@
 use modsec::{Argument, ConfigSource, Engine, Header, Outcome, Request};
 
 #[test]
+fn message_target_update_adds_one_named_resource_member_to_header_rule() {
+    for (id, fruit, header, update, expected) in [
+        (31901, Some("pear"), "plum", "\"RESOURCE:label\"", 1),
+        (31902, Some("pear"), "pear", "RESOURCE:label", 2),
+        (31903, None, "pear", "RESOURCE:label", 1),
+        (31904, Some("fig"), "pear", "RESOURCE:label", 1),
+        // The message selector is exact and case-sensitive.
+        (31905, Some("pear"), "plum", "RESOURCE:label", 0),
+    ] {
+        let mut rules = format!(
+            "SecRuleEngine On\nSecAction \"id:{},phase:1,pass,nolog,initcol:resource=fruit-box,setvar:TX.hits=0\"\n",
+            id + 100
+        );
+        if let Some(fruit) = fruit {
+            rules.push_str(&format!(
+                "SecAction \"id:{},phase:1,pass,nolog,setvar:RESOURCE.label={fruit}\"\n",
+                id + 101
+            ));
+        }
+        let msg = if id == 31905 {
+            "Fruit-label"
+        } else {
+            "fruit-label"
+        };
+        rules.push_str(&format!(
+            "SecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:{id},phase:1,pass,log,msg:'{msg}',setvar:TX.hits=+1,setvar:TX.matched=%{{MATCHED_VAR_NAME}}\"\n"
+        ));
+        rules.push_str(&format!(
+            "SecRuleUpdateTargetByMsg 'fruit-label' {update}\n"
+        ));
+        rules.push_str(&format!(
+            "SecRule TX:matched \"@streq RESOURCE:fruit-box::::label\" \"id:{},phase:2,pass,log,msg:'later-label'\"\n",
+            id + 102
+        ));
+        rules.push_str(&format!(
+            "SecRule TX:hits \"@eq {expected}\" \"id:{},phase:2,pass,log,msg:'later-hit-count'\"\n",
+            id + 103
+        ));
+        let rules = Engine.load(&rules).unwrap_or_else(|error| {
+            panic!("scoped RESOURCE update failed to load for {id}: {error}")
+        });
+        let headers = [Header {
+            name: b"X-Fruit",
+            value: header.as_bytes(),
+        }];
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let first = tx.messages().iter().filter(|m| m.rule_id == id).count();
+        assert_eq!(first, usize::from(expected > 0), "rule id {id}");
+        if expected > 0 {
+            assert_eq!(
+                tx.readback(b"TX:matched").unwrap().unwrap()[0]
+                    .bytes
+                    .as_ref(),
+                if id == 31901 || id == 31902 {
+                    b"RESOURCE:fruit-box::::label".as_slice()
+                } else {
+                    b"REQUEST_HEADERS:X-Fruit".as_slice()
+                },
+                "rule id {id} retains target metadata"
+            );
+        } else {
+            assert_eq!(tx.readback(b"TX:matched").unwrap(), None, "rule id {id}");
+        }
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().iter().any(|m| m.rule_id == id + 102),
+            id == 31901 || id == 31902,
+            "later phase observes selected label for {id}"
+        );
+        assert!(
+            tx.messages().iter().any(|m| m.rule_id == id + 103),
+            "later phase observes candidate effect count for {id}"
+        );
+    }
+}
+
+#[test]
+fn message_target_update_rejects_resource_patterns_and_empty_members() {
+    for target in ["RESOURCE:", "RESOURCE:/fruit.*/", "!RESOURCE:label"] {
+        let err = Engine
+            .load(&format!(
+                "SecRuleEngine On\nSecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:31906,phase:1,pass,log,msg:'fruit-label'\"\nSecRuleUpdateTargetByMsg 'fruit-label' '{target}'\n"
+            ))
+            .unwrap_err();
+        assert!(!err.to_string().is_empty(), "{target}");
+    }
+
+    // This increment does not broaden the separately constrained scalar-TX
+    // target-update form.
+    let err = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:fruit \"@streq pear\" \"id:31907,phase:1,pass,log,msg:'fruit-label'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-label' 'RESOURCE:label'\n",
+        ))
+        .unwrap_err();
+    assert!(!err.to_string().is_empty(), "{err}");
+}
+
+#[test]
 fn message_target_addition_retains_original_regex_candidate() {
     // Keep the original name-pattern candidate when compiling the exact-name
     // message addition. Each scenario has fresh transaction state.
@@ -267,6 +368,78 @@ fn message_target_update_normalizes_added_argument_identity_like_native() {
 }
 
 #[test]
+fn message_target_update_uses_physical_query_name_for_match_identity() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateTargetByMsg 'orchard label' ARGS_GET:crate\n",
+            "SecRule ARGS_GET:twig \"@streq apricot\" \"id:31985,phase:1,pass,log,msg:'orchard label',setvar:TX.name=%{MATCHED_VAR_NAME},logdata:'%{MATCHED_VAR_NAME}'\"\n",
+            "SecRule TX:name \"@streq ARGS_GET:CRATE\" \"id:31986,phase:1,pass,log,msg:'physical uppercase name'\"\n",
+        ))
+        .expect("ordinary named ByMsg target loads");
+
+    // Exact public counterexample: GET /orchard?CRATE=apricot. Keep the
+    // original twig target as a simultaneous hit to exercise both sources.
+    let mut upper = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/orchard?twig=apricot&CRATE=apricot",
+    ));
+    assert_eq!(upper.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        upper.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET:CRATE")
+    );
+    assert_eq!(
+        upper.readback(b"TX:name").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS_GET:CRATE"
+    );
+    assert_eq!(
+        upper
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [31985, 31986]
+    );
+
+    let mut lower = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/orchard?twig=apricot&crate=apricot",
+    ));
+    assert_eq!(lower.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        lower.readback(b"TX:name").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"ARGS_GET:crate"
+    );
+    assert_eq!(
+        lower
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [31985]
+    );
+
+    let mut miss = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/orchard?twig=apricot&CRATE=guava",
+    ));
+    assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        miss.messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [31985],
+        "fresh transaction only matches its original target"
+    );
+}
+
+#[test]
 fn message_pattern_addition_coexists_with_id_target_update() {
     let rules = Engine
         .load(concat!(
@@ -369,6 +542,87 @@ fn message_target_update_adds_header_to_exact_message_matches_only() {
 }
 
 #[test]
+fn scalar_message_update_adds_literal_header_without_replacing_tx_target() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule TX:fruit \"@streq red\" \"id:31021,phase:1,pass,log,msg:'fruit label',setvar:TX.hits=+1\"\n",
+        "SecRuleUpdateTargetByMsg 'fruit label' REQUEST_HEADERS:X-Fruit\n",
+        "SecRule TX:hits \"@streq 1\" \"id:31022,phase:1,pass,log,msg:'later'\"\n",
+    )).unwrap();
+    let run = |headers: &[(&[u8], &[u8])]| {
+        let headers: Vec<_> = headers
+            .iter()
+            .map(|(name, value)| Header { name, value })
+            .collect();
+        let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        (
+            tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+            tx.tx_get("hits").unwrap().map(<[u8]>::to_vec),
+        )
+    };
+
+    assert_eq!(run(&[]), (vec![], None)); // neither target
+    assert_eq!(
+        run(&[(b"X-Fruit", b"red")]),
+        (vec![31021, 31022], Some(b"1".to_vec()))
+    ); // added only
+    assert_eq!(run(&[(b"X-Fruit", b"blue")]), (vec![], None));
+    assert_eq!(
+        run(&[(b"x-fruit", b"red")]),
+        (vec![31021, 31022], Some(b"1".to_vec()))
+    );
+    assert_eq!(
+        run(&[(b"X-Fruit", b"blue"), (b"X-Fruit", b"red")]),
+        (vec![31021, 31022], Some(b"1".to_vec()))
+    );
+    assert_eq!(
+        run(&[(b"X-Fruit", b"red"), (b"X-Fruit", b"blue")]),
+        (vec![31021, 31022], Some(b"1".to_vec()))
+    );
+    assert_eq!(
+        run(&[(b"X-Fruit", b"red"), (b"X-Fruit", b"red")]),
+        (vec![31021], Some(b"2".to_vec()))
+    );
+
+    // Both the original scalar TX candidate and the added header candidate
+    // match. The scalar action runs once per matching candidate; the later
+    // rule observes the resulting TX value in the same transaction.
+    let mut both = rules.transaction(Request::new("GET").with_headers(&[Header {
+        name: b"X-Fruit",
+        value: b"red",
+    }]));
+    both.tx_set("fruit", b"red").unwrap();
+    assert_eq!(both.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(both.tx_get("hits").unwrap(), Some(&b"2"[..]));
+    assert_eq!(
+        both.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        vec![31021]
+    );
+
+    let original = Engine.load("SecRuleEngine On\nSecRule TX:fruit \"@streq red\" \"id:31023,phase:1,pass,log,msg:'other label'\"\nSecRuleUpdateTargetByMsg 'fruit label' REQUEST_HEADERS:X-Fruit\n").unwrap();
+    let mut tx = original.transaction(Request::new("GET").with_headers(&[Header {
+        name: b"X-Fruit",
+        value: b"red",
+    }]));
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().is_empty()); // exact message selector does not match
+
+    let original_only = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule TX:seed \"@streq yes\" \"id:31024,phase:1,pass,setvar:TX.fruit=red\"\n",
+            "SecRule TX:fruit \"@streq red\" \"id:31025,phase:1,pass,log,msg:'fruit label'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit label' 'REQUEST_HEADERS:X-Fruit'\n",
+        ))
+        .unwrap();
+    let mut tx = original_only.transaction(Request::new("GET"));
+    tx.tx_set("seed", b"yes").unwrap();
+    tx.process_request_headers().unwrap();
+    assert!(tx.messages().iter().any(|m| m.rule_id == 31025));
+}
+
+#[test]
 fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() {
     use modsec::LoadErrorKind;
 
@@ -385,7 +639,7 @@ fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() 
     for target in [
         "!REQUEST_HEADERS:X-Fruit",
         "REQUEST_HEADERS",
-        "REQUEST_HEADERS:X-Fruit",
+        "REQUEST_HEADERS:/X-Fruit/",
         "ARGS_GET:/fruit/",
     ] {
         let error = Engine
@@ -400,14 +654,13 @@ fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() 
         );
     }
 
-    let error = Engine
+    Engine
         .load(concat!(
             "SecRuleEngine On\n",
             "SecRule TX:fruit \"@streq GET\" \"id:31012,phase:1,pass,msg:'fruit label'\"\n",
             "SecRuleUpdateTargetByMsg 'fruit label' \"REQUEST_HEADERS:X-Fruit\"\n",
         ))
-        .expect_err("matching unsupported rule target must be rejected");
-    assert_eq!(error.kind(), LoadErrorKind::Unsupported);
+        .expect("single literal request header is supported for scalar TX rules");
 
     let error = Engine
         .load(concat!(
@@ -594,6 +847,37 @@ fn scalar_tx_message_addition_replays_ordinary_tx_effects_per_match() {
     assert_eq!(
         response_tx.tx_get("readback").unwrap(),
         Some(b"2".as_slice())
+    );
+}
+
+#[test]
+fn scalar_tx_target_replay_preserves_bymsg_physical_argument_identity() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:426616,phase:1,pass,nolog,setvar:TX.fruit=guava,setvar:TX.hits=0\"\n",
+            "SecRule TX.fruit \"@streq guava\" \"id:426617,phase:2,pass,log,msg:'replayed-fruit',setvar:TX.hits=+1,setvar:TX.last_name=%{MATCHED_VAR_NAME}\"\n",
+            "SecRuleUpdateTargetByMsg 'replayed-fruit' \"ARGS_GET:vine\"\n",
+        ))
+        .expect("scalar TX target accepts ByMsg named argument addition");
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?VINE=guava"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("hits").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(
+        tx.tx_get("last_name").unwrap(),
+        Some(b"ARGS_GET:VINE".as_slice()),
+        "TX replay must not replace ByMsg identity with the normalized selector"
+    );
+    assert_eq!(tx.messages().len(), 1);
+
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/basket?VINE=plum"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("hits").unwrap(), Some(b"1".as_slice()));
+    assert_eq!(
+        fresh.tx_get("last_name").unwrap(),
+        Some(b"TX:fruit".as_slice())
     );
 }
 

@@ -1,0 +1,2 @@
+load|error
+diagnostic|line 2: invalid severity

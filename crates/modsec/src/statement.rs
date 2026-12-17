@@ -146,8 +146,18 @@ peg::parser! {
                 // This supported declaration has no operand, unlike the
                 // ordinary multiword declarations excluded by the word rule.
                 !("SecResponseBodyMimeTypesClear" ![_])
+                !recommended_directive()
+                // Ordinary multiword text after the open terminal tag remains
+                // inert label data. Restrict each word to ASCII alphanumerics
+                // and require EOF after physical line endings, so declarations
+                // and punctuation-bearing syntax do not become fallback text.
                 ['a'..='z' | 'A'..='Z' | '0'..='9']+
+                ([' ' | '\t']+ ['a'..='z' | 'A'..='Z' | '0'..='9']+
+                    ("\r" ['a'..='z' | 'A'..='Z' | '0'..='9']+)*)*
                 ("\r" ['a'..='z' | 'A'..='Z' | '0'..='9']+)*
+                // Horizontal whitespace at the end of this ordinary
+                // next-line label is part of the retained literal too.
+                [' ' | '\t']*
                 ['\r' | '\n']*)?
             ['\r' | '\n']*
         pub rule sec_rule() -> (usize, usize, usize, usize, usize, usize, bool, usize, usize) =

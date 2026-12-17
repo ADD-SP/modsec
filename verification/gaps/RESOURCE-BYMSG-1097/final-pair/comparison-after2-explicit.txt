@@ -1,0 +1,150 @@
+{
+  "altered-label.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": true,
+    "message_counts": [
+      24,
+      24
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "phase_rows": [
+      8,
+      8
+    ],
+    "different_message_rows": []
+  },
+  "bare.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": true,
+    "message_counts": [
+      24,
+      24
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "phase_rows": [
+      8,
+      8
+    ],
+    "different_message_rows": []
+  },
+  "base.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": true,
+    "message_counts": [
+      20,
+      20
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "phase_rows": [
+      8,
+      8
+    ],
+    "different_message_rows": []
+  },
+  "case-miss.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": true,
+    "message_counts": [
+      20,
+      20
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "phase_rows": [
+      8,
+      8
+    ],
+    "different_message_rows": []
+  },
+  "missing-label.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": true,
+    "message_counts": [
+      20,
+      20
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "phase_rows": [
+      8,
+      8
+    ],
+    "different_message_rows": []
+  },
+  "phase2.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": true,
+    "message_counts": [
+      24,
+      24
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "phase_rows": [
+      8,
+      8
+    ],
+    "different_message_rows": []
+  },
+  "quoted.conf": {
+    "native_unchanged_from_before": true,
+    "loads_accepted": true,
+    "ordered_messages_equal": true,
+    "message_counts": [
+      24,
+      24
+    ],
+    "native_all_phase_calls_success": true,
+    "rust_all_phase_calls_continue": true,
+    "phase_rows": [
+      8,
+      8
+    ],
+    "different_message_rows": []
+  },
+  "quoted-rust-witness": {
+    "original_1": true,
+    "addition_1_qualified_name": true,
+    "both_2_last_qualified_resource": true,
+    "changed_fruit_0": true,
+    "missing_member_0": true,
+    "unbound_read_qualified_name": true,
+    "selected_read_qualified_name": true
+  },
+  "bare-rust-witness": {
+    "original_1": true,
+    "addition_1_qualified_name": true,
+    "both_2_last_qualified_resource": true,
+    "changed_fruit_0": true,
+    "missing_member_0": true,
+    "unbound_read_qualified_name": true,
+    "selected_read_qualified_name": true
+  },
+  "phase2-rust-witness": {
+    "original_1": true,
+    "addition_1_qualified_name": true,
+    "both_2_last_qualified_resource": true,
+    "changed_fruit_0": true,
+    "missing_member_0": true,
+    "unbound_read_qualified_name": true,
+    "selected_read_qualified_name": true
+  },
+  "altered-label-rust-witness": {
+    "original_1": true,
+    "addition_1_qualified_name": true,
+    "both_2_last_qualified_resource": true,
+    "changed_fruit_0": true,
+    "missing_member_0": true,
+    "unbound_read_qualified_name": true,
+    "selected_read_qualified_name": true
+  }
+}
