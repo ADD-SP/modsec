@@ -6032,12 +6032,6 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(error);
         }
         self.request_headers_intervened = !matches!(outcome, Outcome::Continue);
-        if self.ruleset.debug_log_level >= 5 {
-            self.write_debug_event(&format!(
-                "phase_outcome:1:{}",
-                if matches!(outcome, Outcome::Continue) { "continue" } else { "intervene" }
-            ))?;
-        }
         self.observe_phase(
             PhaseBoundary::Finished,
             Some(match outcome {

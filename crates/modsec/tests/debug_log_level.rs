@@ -97,7 +97,7 @@ fn debug_levels_other_than_measured_disabled_zero_are_rejected() {
 }
 
 #[test]
-fn level_five_records_actual_phase_outcomes_without_changing_level_four() {
+fn level_five_retains_existing_phase_events_without_inventing_outcomes() {
     let directory = temp_path("debug-level-five");
     fs::create_dir(&directory).unwrap();
     let path = directory.join("debug.log");
@@ -112,7 +112,7 @@ fn level_five_records_actual_phase_outcomes_without_changing_level_four() {
         tx.process_request_headers().unwrap();
     }
     let output = fs::read_to_string(&path).unwrap();
-    assert_eq!(output.matches("phase_outcome:1:continue").count(), 2);
+    assert!(!output.contains("phase_outcome:"));
     assert_eq!(output.matches("phase_started:1").count(), 2);
     assert!(!output.contains("fruit"));
     fs::remove_dir_all(directory).unwrap();
