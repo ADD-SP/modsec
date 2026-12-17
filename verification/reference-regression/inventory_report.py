@@ -10,8 +10,7 @@ import hashlib
 from dataclasses import asdict
 from pathlib import Path
 
-from stage_projection import (adapt_native_batch, adapt_rust_batch,
-                              adapt_rust_batch_strict, project_pair)
+from stage_projection import adapt_native_batch, adapt_rust_batch, project_pair
 from lifecycle_coverage import adapt_rust_batch_records, adapt_declaration_envelope
 from receipt_admission import admit as admit_receipts
 
@@ -44,7 +43,7 @@ def assemble_summary(declaration_summary, paired_comparisons, native, rust,
     return result
 
 
-def report(inventory, native_rows, rust_rows, declarations, *, strict_rust_source_binding=False):
+def report(inventory, native_rows, rust_rows, declarations):
     """Join rows by full source identity; preserve missing, duplicate and orphan rows."""
     files = inventory.get("files", [])
     # Keep manifest rows (including repeated identities) rather than collapsing
@@ -263,24 +262,7 @@ def report(inventory, native_rows, rust_rows, declarations, *, strict_rust_sourc
             attest(match["native"][0], native_manifest, "native")
             attest(match["rust"][0], rust_manifest, "rust")
             n = adapt_native_batch(match["native"][0], native_manifest)
-            if strict_rust_source_binding:
-                # Bind measured Rust evidence to the exact source occurrence
-                # retained by inventory, never to a row-authored surrogate.
-                source_case = None
-                for source_file in files:
-                    for source_test in source_file.get("tests", []) if isinstance(source_file, dict) else []:
-                        source_identity = source_test.get("identity", {}) if isinstance(source_test, dict) else {}
-                        if (source_identity.get("path"), source_identity.get("sha256"),
-                                source_identity.get("ordinal")) == key:
-                            source_case = source_test.get("raw_case")
-                            break
-                    if source_case is not None:
-                        break
-                if source_case is None:
-                    raise ValueError("inventory_source_case_unavailable")
-                r = adapt_rust_batch_strict(match["rust"][0], rust_manifest, source_case)
-            else:
-                r = adapt_rust_batch(match["rust"][0], rust_manifest)
+            r = adapt_rust_batch(match["rust"][0], rust_manifest)
             comparison = {"identity": key}
             comparison["binding"] = {"producer_versions": binding.get("producer_versions"),
                                      "configuration": binding.get("configuration"),
@@ -376,14 +358,11 @@ def main():
     parser.add_argument("native", type=Path)
     parser.add_argument("rust", type=Path)
     parser.add_argument("declarations", type=Path, help="explicit producer/config/transaction bindings")
-    parser.add_argument("--strict-rust-source-binding", action="store_true",
-                        help="require producer original_record to equal inventory raw_case")
     args = parser.parse_args()
     # JSONL producer outputs retain every source record, including failures.
     load = lambda p: [json.loads(line) for line in p.read_text().splitlines() if line.strip()]
     output = report(json.loads(args.inventory.read_text()), load(args.native), load(args.rust),
-                    json.loads(args.declarations.read_text()),
-                    strict_rust_source_binding=args.strict_rust_source_binding)
+                    json.loads(args.declarations.read_text()))
     json.dump(output, __import__("sys").stdout, indent=2)
     print()
 
