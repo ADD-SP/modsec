@@ -1,0 +1,27 @@
+{
+  "category": "semantic difference",
+  "discovered_sha": "f23f5629d24da2a282ec54f8665e2473288406a8",
+  "reproduced_baseline_sha": "f23f5629d24da2a282ec54f8665e2473288406a8",
+  "task": "T-2525",
+  "evidence": "../numeric-following-message/REPORT.md; raw observations archived with PR validation receipt",
+  "reproduce": "bash verification/numeric-following-message/reproduce.sh /tmp/t2525; python3 verification/numeric-following-message/summarize.py /tmp/t2525",
+  "independent_retest": "pending",
+  "id": "T2525-002",
+  "status": "open; separate existing metadata projection difference retained",
+  "minimal": "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq HEAD\" \"id:252101,phase:1,pass,accuracy:'7',maturity:3\"\n",
+  "expected": "Native accepts; HEAD logs accuracy 7 and maturity 3",
+  "actual": "Rust accepts; HEAD retains accuracy 7 and maturity 0",
+  "root_cause": "Existing shared-slot metadata projection suppresses terminal bare field after an earlier quoted numeric field",
+  "cases": [
+    "072",
+    "073",
+    "074",
+    "087",
+    "088",
+    "089"
+  ],
+  "related": [
+    "T2525-001"
+  ],
+  "limits": "Not repaired in this admission-only increment; existing assertion preserved. Reverse mixed order also differs."
+}
