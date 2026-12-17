@@ -695,15 +695,13 @@ impl TransactionState {
                     && !name.starts_with('-')
                     && !name.ends_with('-')
             });
-            let header_name = reference
-                .strip_prefix("REQUEST_HEADERS:")
-                .or_else(|| reference.strip_prefix("REQUEST_HEADERS."))
-                .is_some_and(|label| {
-                    !label.is_empty()
-                        && label
-                            .bytes()
-                            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
-                });
+            let header_name = reference.find([':', '.']).is_some_and(|separator| {
+                reference[..separator].eq_ignore_ascii_case("REQUEST_HEADERS")
+                    && reference[separator + 1..]
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+                    && separator + 1 < reference.len()
+            });
             if !tx_name && !header_name {
                 return Err(StateError::InvalidMacro(reference.to_owned()));
             }

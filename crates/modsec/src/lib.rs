@@ -7595,6 +7595,21 @@ mod persistent_collection_integration_tests {
             let mut tx = rules.transaction(Request::new("GET").with_headers(headers));
             assert!(tx.process_request_headers().is_err());
         }
+
+        for reference in ["request_headers:x-bucket", "REQUEST_HEADERS.X-Bucket"] {
+            let variant = Engine
+                .load(&format!(
+                    "SecRuleEngine On\nSecAction \"id:900097,phase:1,initcol:resource=%{{{reference}}},pass,nolog\"\n"
+                ))
+                .unwrap();
+            let mixed_name = [Header {
+                name: b"x-bucket",
+                value: b"fruit-variant",
+            }];
+            let mut tx = variant.transaction(Request::new("GET").with_headers(&mixed_name));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.resource_collection_key(), Some("fruit-variant"));
+        }
     }
 
     #[test]
