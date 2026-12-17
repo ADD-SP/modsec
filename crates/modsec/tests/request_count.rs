@@ -142,6 +142,47 @@ fn get_name_pattern_count_and_values_follow_original_name_candidates() {
     assert_eq!(messages[4].logdata.as_deref(), Some("2;hamper;hamper"));
 }
 
+#[test]
+fn interleaved_repeated_pattern_name_retains_native_selected_candidate() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET_NAMES:/^m/ \"@rx (?i)^m\" \"id:236103,phase:1,pass,log,msg:'selected',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.hits=+1,setvar:TX.name=%{MATCHED_VAR_NAME}\"\n",
+        "SecRule TX:hits \"@eq 3\" \"id:236106,phase:1,pass,log,msg:'later',logdata:'%{TX.hits};%{TX.name}'\n",
+    )).expect("selected-name rules load");
+    let args = [
+        Argument {
+            name: b"melon",
+            value: b"GUAVA",
+        },
+        Argument {
+            name: b"mango",
+            value: b"PLUM",
+        },
+        Argument {
+            name: b"melon",
+            value: b"PEACH",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    tx.process_request_headers().unwrap();
+    let messages = tx.messages();
+    assert_eq!(
+        messages
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [236103, 236106]
+    );
+    assert_eq!(
+        messages[0].logdata.as_deref(),
+        Some("mango;ARGS_GET_NAMES:mango")
+    );
+    assert_eq!(
+        messages[1].logdata.as_deref(),
+        Some("3;ARGS_GET_NAMES:mango")
+    );
+}
+
 const NAMED_EXCLUSION_RULES: &str =
     include_str!("../../../verification/gaps/evidence/T-1622-raw-count/rules.conf");
 const NAMED_EXCLUSION_REQUESTS: &str =

@@ -1659,6 +1659,44 @@ pub(super) fn request_headers(
                     } else {
                         any
                     };
+                    // For slash-selected query-name collections, the native
+                    // singular context follows the collection's retained
+                    // iteration order (not the source traversal's last hit).
+                    // Keep per-hit actions and numeric counts on their existing
+                    // candidate path; this only selects the retained scalar
+                    // name/value used by MATCHED_VAR and later TX expansions.
+                    if yes
+                        && !chain_member
+                        && !multi_match
+                        && matches!(condition, RuleCondition::RequestVariables { selectors, .. }
+                            if selectors.len() == 1
+                                && selectors[0].split_once(':').is_some_and(|(family, key)|
+                                    family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                        && key.starts_with('/') && key.ends_with('/')))
+                    {
+                        let mut retained = Vec::new();
+                        for context in &leaf_matched_contexts {
+                            if !retained.iter().any(|(_, name): &(Vec<u8>, Vec<u8>)| {
+                                name.eq_ignore_ascii_case(&context.1)
+                            }) {
+                                retained.push(context.clone());
+                            }
+                        }
+                        let names = retained
+                            .iter()
+                            .map(|(_, name)| name.as_slice())
+                            .collect::<Vec<_>>();
+                        if let Some(index) = crate::variables::collection_indices(&names)
+                            .and_then(|order| order.last().copied())
+                            .filter(|index| *index < retained.len())
+                        {
+                            matched_context = Some(retained[index].clone());
+                            let selected_name = &retained[index].1;
+                            query_effects.sort_by_key(|(_, name, _, _)| {
+                                !name.eq_ignore_ascii_case(selected_name)
+                            });
+                        }
+                    }
                     (yes, if yes { matched_context } else { None })
                 }
                 RuleCondition::TxValue {
