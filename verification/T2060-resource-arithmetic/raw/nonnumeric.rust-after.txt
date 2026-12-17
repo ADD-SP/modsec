@@ -21,34 +21,50 @@ retained id=206001 msg=bind apple data=
 retained id=206030 msg=later data=value=plum;missing=
 retained id=206111 msg=string plum data=value=plum
 retained id=206201 msg=numeric 0 data=value=plum
-tx=2 method=PUT phase1=Err(State(Collection("collection value is not numeric")))
+tx=2 method=PUT phase1=Ok(Continue)
 record id=206001 msg=bind apple data=
-tx=2 phase2=Err(State(PreviousExecutionFailed))
+record id=206021 msg=plus data=assignment=2
+record id=206030 msg=later data=value=2;missing=
+record id=206103 msg=string 2 data=value=2
+record id=206203 msg=numeric 2 data=value=2
+tx=2 phase2=Ok(Continue)
 retained id=206001 msg=bind apple data=
+retained id=206021 msg=plus data=assignment=2
+retained id=206030 msg=later data=value=2;missing=
+retained id=206103 msg=string 2 data=value=2
+retained id=206203 msg=numeric 2 data=value=2
 tx=3 method=GET phase1=Ok(Continue)
 record id=206001 msg=bind apple data=
-record id=206030 msg=later data=value=plum;missing=
-record id=206111 msg=string plum data=value=plum
-record id=206201 msg=numeric 0 data=value=plum
+record id=206030 msg=later data=value=2;missing=
+record id=206103 msg=string 2 data=value=2
+record id=206203 msg=numeric 2 data=value=2
 tx=3 phase2=Ok(Continue)
 retained id=206001 msg=bind apple data=
-retained id=206030 msg=later data=value=plum;missing=
-retained id=206111 msg=string plum data=value=plum
-retained id=206201 msg=numeric 0 data=value=plum
-tx=4 method=PATCH phase1=Err(State(Collection("collection value is not numeric")))
+retained id=206030 msg=later data=value=2;missing=
+retained id=206103 msg=string 2 data=value=2
+retained id=206203 msg=numeric 2 data=value=2
+tx=4 method=PATCH phase1=Ok(Continue)
 record id=206001 msg=bind apple data=
-tx=4 phase2=Err(State(PreviousExecutionFailed))
+record id=206022 msg=minus data=assignment=1
+record id=206030 msg=later data=value=1;missing=
+record id=206102 msg=string 1 data=value=1
+record id=206202 msg=numeric 1 data=value=1
+tx=4 phase2=Ok(Continue)
 retained id=206001 msg=bind apple data=
+retained id=206022 msg=minus data=assignment=1
+retained id=206030 msg=later data=value=1;missing=
+retained id=206102 msg=string 1 data=value=1
+retained id=206202 msg=numeric 1 data=value=1
 tx=5 method=GET phase1=Ok(Continue)
 record id=206001 msg=bind apple data=
-record id=206030 msg=later data=value=plum;missing=
-record id=206111 msg=string plum data=value=plum
-record id=206201 msg=numeric 0 data=value=plum
+record id=206030 msg=later data=value=1;missing=
+record id=206102 msg=string 1 data=value=1
+record id=206202 msg=numeric 1 data=value=1
 tx=5 phase2=Ok(Continue)
 retained id=206001 msg=bind apple data=
-retained id=206030 msg=later data=value=plum;missing=
-retained id=206111 msg=string plum data=value=plum
-retained id=206201 msg=numeric 0 data=value=plum
+retained id=206030 msg=later data=value=1;missing=
+retained id=206102 msg=string 1 data=value=1
+retained id=206202 msg=numeric 1 data=value=1
 tx=6 method=HEAD phase1=Ok(Continue)
 record id=206002 msg=bind pear data=
 record id=206030 msg=later data=value=;missing=
@@ -57,14 +73,14 @@ retained id=206002 msg=bind pear data=
 retained id=206030 msg=later data=value=;missing=
 tx=7 method=GET phase1=Ok(Continue)
 record id=206001 msg=bind apple data=
-record id=206030 msg=later data=value=plum;missing=
-record id=206111 msg=string plum data=value=plum
-record id=206201 msg=numeric 0 data=value=plum
+record id=206030 msg=later data=value=1;missing=
+record id=206102 msg=string 1 data=value=1
+record id=206202 msg=numeric 1 data=value=1
 tx=7 phase2=Ok(Continue)
 retained id=206001 msg=bind apple data=
-retained id=206030 msg=later data=value=plum;missing=
-retained id=206111 msg=string plum data=value=plum
-retained id=206201 msg=numeric 0 data=value=plum
+retained id=206030 msg=later data=value=1;missing=
+retained id=206102 msg=string 1 data=value=1
+retained id=206202 msg=numeric 1 data=value=1
 tx=8 method=POST phase1=Ok(Continue)
 record id=206001 msg=bind apple data=
 record id=206020 msg=seed data=assignment=plum

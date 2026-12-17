@@ -2772,8 +2772,7 @@ pub(super) fn request_headers(
                                 )
                             })?;
                             let relative =
-                                operand.first().is_some_and(|b| *b == b'+' || *b == b'-')
-                                    && operand.get(1).is_some_and(u8::is_ascii_digit);
+                                operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
                             if relative {
                                 binding
                                     .add_numeric_operand(&name.to_ascii_lowercase(), &value)

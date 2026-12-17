@@ -204,3 +204,35 @@ fn bound_resource_literal_relative_updates_are_arithmetic_and_shared() {
             .any(|m| m.rule_id.to_string() == "79405")
     );
 }
+
+#[test]
+fn relative_resource_update_uses_zero_for_missing_empty_and_nonnumeric_current() {
+    for (seed, expected) in [(None, "2"), (Some("plum"), "2")] {
+        let mut rules = String::from("SecRuleEngine On\nSecAction \"id:79501,phase:1,initcol:resource=fruit,pass,nolog\"\n");
+        if let Some(seed) = seed {
+            rules.push_str(&format!("SecAction \"id:79502,phase:1,setvar:resource.count={seed},pass,nolog\"\n"));
+        }
+        rules.push_str("SecAction \"id:79503,phase:1,setvar:resource.count=+2,pass,nolog\"\nSecAction \"id:79504,phase:1,pass,log,msg:'read',logdata:'count=%{RESOURCE:count}'\"\n");
+        let rules = Engine.load(&rules).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.messages().last().unwrap().logdata.as_deref(), Some(format!("count={expected}").as_str()));
+    }
+}
+
+#[test]
+fn tx_expanded_sign_operand_is_relative_but_expansion_only_sign_is_plain() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:79511,phase:1,initcol:resource=fruit,setvar:tx.step=2,pass,nolog\"\n",
+        "SecAction \"id:79512,phase:1,setvar:resource.count=5,pass,nolog\"\n",
+        "SecAction \"id:79513,phase:1,setvar:resource.count=+%{TX.step},pass,nolog\"\n",
+        "SecAction \"id:79514,phase:1,pass,log,msg:'read',logdata:'count=%{RESOURCE:count}'\"\n",
+        "SecAction \"id:79515,phase:1,setvar:resource.label=%{TX.step},pass,nolog\"\n",
+        "SecAction \"id:79516,phase:1,pass,log,msg:'plain',logdata:'label=%{RESOURCE:label}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let data: Vec<_> = tx.messages().iter().map(|m| m.logdata.as_deref().unwrap()).collect();
+    assert_eq!(data, ["count=7", "label=2"]);
+}

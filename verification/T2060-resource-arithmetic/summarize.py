@@ -14,24 +14,31 @@ def records(case, impl, rule=206030, kind="record"):
 def values(case, impl):
     return [v.split(";")[0][6:] for v in records(case, impl).values()]
 
-assert values("simple","native") == ["5","5","7","7","6","6","","6","5","5"]
-assert values("simple","rust") == ["5","5","+2","+2","-1","-1","","-1","5","5"]
-assert values("decimal_prefix","native") == ["5pears","5pears","7","7","6","6","","6","5pears","5pears"]
-assert values("expanded_plain_plus","native") == values("expanded_plain_plus","rust") == ["5","5","+2","+2","+2","+2","","+2","5","5"]
-assert values("tx_operand","native") == ["5","5","7","7","5","5","","5","5","5"]
-for case in ("absent","nonnumeric","empty"):
-    assert records(case,"native")[2] == "value=2;missing="
-assert records("later_assignment","native",206021)[2] == "assignment=7"
-assert records("later_assignment","native",206302)[2] == "value=9"
-assert records("later_assignment","native",206021,"retained")[2] == "assignment=7"
-for impl in ("native","rust"):
-    assert records("expanded_plain_plus",impl,206110)[2] == "value=+2"
-    assert records("expanded_plain_plus",impl,206203)[2] == "value=+2"
-assert records("simple","native",206108)[2] == "value=7"
-assert records("simple","native",206208)[2] == "value=7"
-assert "load=-1" in Path("raw/empty_operand.native.txt").read_text()
-assert "load=success" in Path("raw/empty_operand.rust.txt").read_text()
-assert 'Err(State(MissingVariable("missing")))' in Path("raw/empty.rust.txt").read_text()
+def after_records(case, impl, rule=206030):
+    result = {}
+    tx = None
+    for line in Path(f"raw/{case}.{impl}.txt").read_text().splitlines():
+        if line.startswith("tx="):
+            tx = int(line.split()[0][3:])
+        if impl == "rust-after" and line.startswith(f"record id={rule} "):
+            result[tx] = line.split("data=",1)[1]
+        elif impl == "native" and f'[id "{rule}"]' in line:
+            m = re.search(r'\[data "([^"]*)"\]', line)
+            if m:
+                result[len(result)] = m.group(1)
+    return result
+
+# Candidate AFTER checks: exact observed public facts compared with native at
+# corresponding transaction positions, including the review-reported controls.
+for case in ("simple", "decimal_prefix", "expanded_plain_plus", "tx_operand", "absent", "empty", "nonnumeric"):
+    rust = after_records(case, "rust-after")
+    native = after_records(case, "native")
+    assert rust == native, f"AFTER returned-fact mismatch in {case}: {rust} != {native}"
+assert [after_records("tx_operand", "rust-after")[i] for i in (2,4)] == ["value=7;missing=", "value=5;missing="]
+assert after_records("absent", "rust-after")[2] == "value=2;missing="
+assert after_records("empty", "rust-after")[2] == "value=2;missing="
+assert after_records("nonnumeric", "rust-after")[2] == "value=2;missing="
+
 print("Control assertions passed; these characterize BEFORE, not compatibility or independent validation.")
 print("tx order: POST GET PUT GET PATCH GET HEAD GET POST GET; HEAD uses isolated pear, others rebind shared apple")
 print("Case\timplementation\tload\tlater phase1 retained values (tx:value)")

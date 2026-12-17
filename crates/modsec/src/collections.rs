@@ -478,14 +478,17 @@ impl CollectionStore {
             .values
             .write()
             .map_err(|_| CollectionError::LockPoisoned)?;
-        let entry = values
-            .get_mut(&storage_key)
-            .ok_or(CollectionError::MissingValue)?;
-        let bytes = entry
+        let entry = values.entry(storage_key).or_insert(Entry {
+            value: None,
+            expires_at: None,
+        });
+        // Native ModSecurity treats an absent, empty, or nonnumeric current
+        // member as zero for a relative update.
+        let current = entry
             .value
             .as_deref()
-            .ok_or(CollectionError::MissingValue)?;
-        let current = decimal_prefix(bytes).ok_or(CollectionError::InvalidNumericValue)?;
+            .and_then(decimal_prefix)
+            .unwrap_or(0);
         let result = current
             .checked_add(delta)
             .ok_or(CollectionError::NumericOverflow)?;
