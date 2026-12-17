@@ -444,6 +444,37 @@ fn nonmatching_added_selector_preserves_projected_metadata_for_multiple_original
 }
 
 #[test]
+fn message_target_update_selects_added_scalar_and_original_plural_values() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule ARGS_GET:fruit \"@rx ^(pear|apple)$\" \"id:32032,phase:2,pass,log,msg:'fruit-label',setvar:TX.scalar_name=%{MATCHED_VAR_NAME},setvar:TX.scalar_value=%{MATCHED_VAR},logdata:'%{MATCHED_VARS_NAMES}|%{MATCHED_VARS}'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-label' \"ARGS_GET:added\"\n",
+        ))
+        .unwrap();
+
+    // The original and added targets both match, but carry distinct values.
+    // Scalar match fields identify the selected added candidate, while plural
+    // fields retain the original target's collection projection.
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit?fruit=pear&added=apple"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.tx_get("scalar_name").unwrap(),
+        Some(b"ARGS_GET:added".as_slice())
+    );
+    assert_eq!(
+        tx.tx_get("scalar_value").unwrap(),
+        Some(b"apple".as_slice())
+    );
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("ARGS_GET:fruit|pear")
+    );
+}
+
+#[test]
 fn added_selector_projection_keeps_distinct_original_candidate_metadata() {
     let rules = Engine
         .load(concat!(
