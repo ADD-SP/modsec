@@ -1,0 +1,13 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/tx-pattern-order/fruit.conf bytes=476 load=3 error=""
+callback id=315202 message="selection" data="TX:guava|lychee"
+callback id=315203 message="later state" data="lychee|>[TX:melon|papaya]>[TX:guava|lychee]"
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=315202 message="selection" data="TX:guava|lychee"
+id=315203 message="later state" data="lychee|>[TX:melon|papaya]>[TX:guava|lychee]"
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=0
+callback id=315202 message="selection" data="TX:guava|lychee"
+callback id=315203 message="later state" data="lychee|>[TX:melon|papaya]>[TX:guava|lychee]"
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=315202 message="selection" data="TX:guava|lychee"
+id=315203 message="later state" data="lychee|>[TX:melon|papaya]>[TX:guava|lychee]"
