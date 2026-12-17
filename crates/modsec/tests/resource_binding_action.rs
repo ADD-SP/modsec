@@ -213,3 +213,51 @@ fn resource_member_count_tracks_bound_member_presence_not_value_bytes() {
     );
     drop(fresh_rules);
 }
+
+#[test]
+fn resource_count_observes_overwrite_distinct_bucket_and_later_phase_state() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:79501,phase:1,initcol:resource=fruit-a,pass,log\"\n",
+        "SecAction \"id:79502,phase:1,setvar:resource.label=plum,pass,log\"\n",
+        "SecRule &RESOURCE:label \"@eq 1\" \"id:79503,phase:1,pass,log,msg:'bucket-a-present'\"\n",
+        "SecAction \"id:79504,phase:1,setvar:resource.label=pear,pass,log\"\n",
+        "SecRule &RESOURCE:label \"@eq 1\" \"id:79505,phase:1,pass,log,msg:'bucket-a-overwritten'\"\n",
+        "SecAction \"id:79506,phase:2,initcol:resource=fruit-b,pass,log\"\n",
+        "SecRule &RESOURCE:label \"@eq 0\" \"id:79507,phase:2,pass,log,msg:'bucket-b-empty'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let phase1 = tx
+        .messages()
+        .iter()
+        .map(|m| m.rule_id.to_string())
+        .collect::<Vec<_>>();
+    assert_eq!(phase1, ["79503", "79505"]);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    let ids = tx
+        .messages()
+        .iter()
+        .map(|m| m.rule_id.to_string())
+        .collect::<Vec<_>>();
+    assert_eq!(ids, ["79503", "79505", "79507"]);
+
+    // A new transaction bound to bucket A sees the committed clear, not bucket B state.
+    let fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        fresh
+            .bind_resource("fruit-a")
+            .unwrap()
+            .get("label")
+            .unwrap(),
+        Some(b"pear".to_vec())
+    );
+    assert_eq!(
+        fresh
+            .bind_resource("fruit-b")
+            .unwrap()
+            .get("label")
+            .unwrap(),
+        None
+    );
+}

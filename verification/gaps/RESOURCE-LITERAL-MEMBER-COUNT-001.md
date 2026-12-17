@@ -1,0 +1,10 @@
+# RESOURCE-LITERAL-MEMBER-COUNT-001 — literal bound member count target
+
+- **Category/status:** functionality gap, addressed in PR #1018; independent compatibility confirmation pending.
+- **Scope:** `&RESOURCE:literal-member` with numeric `@eq` count operation. Does not cover dynamic selectors or whole-collection enumeration.
+- **Discovery revision:** `a03736baf8572108138f6b3c9c77edfce0a4b2e5` (merged #1007 integration).
+- **Original evidence:** public independent report #6383360210 on PR #1007. Its native client successfully loaded/executed the unsupported variant `&RESOURCE:label "@eq 0"`; Rust at the then-current revision rejected it at load with typed `Unsupported` / “unsupported count target”. This record relies on that reported observation; its client source/output are not present in this task's workspace and are not represented here as locally reproduced.
+- **Reconstructed evidence/cases:** test `resource_member_count_tracks_bound_member_presence_not_value_bytes` in `crates/modsec/tests/resource_binding_action.rs` establishes on Rust: empty-but-present member matches count 1; overwritten value remains count 1; missing member matches 0; wrong count 2 does not match; new unbound transaction matches 0. `resource_count_observes_cleared_member_bucket_and_later_phase_state` adds Rust-only overwrite, distinct bucket and phase-2 coverage. These reconstructed regression cases were not measurements on native.
+- **Fix:** allow RESOURCE in the existing count-target family and resolve literal bound-member cardinality by member presence, not value length. Existing selector validation and typed errors remain in force.
+- **Verification:** targeted `cargo test --locked -p modsec --test resource_binding_action` on the PR head; see PR evidence for exact run outcome. Native same-file paired fixture for the reconstructed variants remains unperformed; no parity claim or gap closure is made here.
+- **Limitations:** unbound behavior, malformed selectors, and other count target families retain existing behavior. No changes to protocol scalar support, relative member updates, binding/expiry semantics, or dynamic/all-key selector support are intended.
