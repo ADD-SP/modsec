@@ -1,0 +1,169 @@
+LOAD accepted bytes=887
+INPUT 0 GET /pantry?Crate_64=QUINCE
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RAW 0 headers RuleMessage { rule_id: 224400, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	headers	224400	method-control	
+RAW 0 headers RuleMessage { rule_id: 224401, message: Some("uri-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	headers	224401	uri-control	
+RAW 0 headers RuleMessage { rule_id: 224403, message: Some("quince-basket"), logdata: Some("ARGS_GET:/^CrAtE_/|QUINCE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	headers	224403	quince-basket	ARGS_GET:/^CrAtE_/|QUINCE
+RAW 0 headers RuleMessage { rule_id: 224404, message: Some("quince-count"), logdata: Some("ARGS_GET:regex(^CrAtE_)|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	headers	224404	quince-count	ARGS_GET:regex(^CrAtE_)|1
+RETURN 0 body Continue
+RAW 0 body RuleMessage { rule_id: 224406, message: Some("later-quince"), logdata: Some("1|QUINCE|ARGS_GET:/^CrAtE_/|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	body	224406	later-quince	1|QUINCE|ARGS_GET:/^CrAtE_/|1
+INPUT 1 GET /pantry?crate_64=QUINCE
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RAW 1 headers RuleMessage { rule_id: 224400, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	headers	224400	method-control	
+RAW 1 headers RuleMessage { rule_id: 224401, message: Some("uri-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	headers	224401	uri-control	
+RAW 1 headers RuleMessage { rule_id: 224403, message: Some("quince-basket"), logdata: Some("ARGS_GET:/^CrAtE_/|QUINCE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	headers	224403	quince-basket	ARGS_GET:/^CrAtE_/|QUINCE
+RAW 1 headers RuleMessage { rule_id: 224404, message: Some("quince-count"), logdata: Some("ARGS_GET:regex(^CrAtE_)|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	headers	224404	quince-count	ARGS_GET:regex(^CrAtE_)|1
+RETURN 1 body Continue
+RAW 1 body RuleMessage { rule_id: 224406, message: Some("later-quince"), logdata: Some("1|QUINCE|ARGS_GET:/^CrAtE_/|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	body	224406	later-quince	1|QUINCE|ARGS_GET:/^CrAtE_/|1
+INPUT 2 GET /pantry?CRATE_64=QUINCE
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RAW 2 headers RuleMessage { rule_id: 224400, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	headers	224400	method-control	
+RAW 2 headers RuleMessage { rule_id: 224401, message: Some("uri-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	headers	224401	uri-control	
+RAW 2 headers RuleMessage { rule_id: 224403, message: Some("quince-basket"), logdata: Some("ARGS_GET:/^CrAtE_/|QUINCE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	headers	224403	quince-basket	ARGS_GET:/^CrAtE_/|QUINCE
+RAW 2 headers RuleMessage { rule_id: 224404, message: Some("quince-count"), logdata: Some("ARGS_GET:regex(^CrAtE_)|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	headers	224404	quince-count	ARGS_GET:regex(^CrAtE_)|1
+RETURN 2 body Continue
+RAW 2 body RuleMessage { rule_id: 224406, message: Some("later-quince"), logdata: Some("1|QUINCE|ARGS_GET:/^CrAtE_/|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	body	224406	later-quince	1|QUINCE|ARGS_GET:/^CrAtE_/|1
+INPUT 3 GET /pantry?cRaTe_64=QUINCE
+RETURN 3 connection Continue
+RETURN 3 headers Continue
+RAW 3 headers RuleMessage { rule_id: 224400, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	headers	224400	method-control	
+RAW 3 headers RuleMessage { rule_id: 224401, message: Some("uri-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	headers	224401	uri-control	
+RAW 3 headers RuleMessage { rule_id: 224403, message: Some("quince-basket"), logdata: Some("ARGS_GET:/^CrAtE_/|QUINCE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	headers	224403	quince-basket	ARGS_GET:/^CrAtE_/|QUINCE
+RAW 3 headers RuleMessage { rule_id: 224404, message: Some("quince-count"), logdata: Some("ARGS_GET:regex(^CrAtE_)|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	headers	224404	quince-count	ARGS_GET:regex(^CrAtE_)|1
+RETURN 3 body Continue
+RAW 3 body RuleMessage { rule_id: 224406, message: Some("later-quince"), logdata: Some("1|QUINCE|ARGS_GET:/^CrAtE_/|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	body	224406	later-quince	1|QUINCE|ARGS_GET:/^CrAtE_/|1
+INPUT 4 GET /pantry?Crate_65=QUINCE&reserve=QUINCE
+RETURN 4 connection Continue
+RETURN 4 headers Continue
+RAW 4 headers RuleMessage { rule_id: 224400, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	headers	224400	method-control	
+RAW 4 headers RuleMessage { rule_id: 224401, message: Some("uri-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	headers	224401	uri-control	
+RAW 4 headers RuleMessage { rule_id: 224403, message: Some("quince-basket"), logdata: Some("ARGS_GET:/^CrAtE_/|QUINCE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	headers	224403	quince-basket	ARGS_GET:/^CrAtE_/|QUINCE
+RAW 4 headers RuleMessage { rule_id: 224404, message: Some("quince-count"), logdata: Some("ARGS_GET:regex(^CrAtE_)|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	headers	224404	quince-count	ARGS_GET:regex(^CrAtE_)|1
+RETURN 4 body Continue
+RAW 4 body RuleMessage { rule_id: 224406, message: Some("later-quince"), logdata: Some("1|QUINCE|ARGS_GET:/^CrAtE_/|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	body	224406	later-quince	1|QUINCE|ARGS_GET:/^CrAtE_/|1
+INPUT 5 GET /pantry?unrelated=QUINCE
+RETURN 5 connection Continue
+RETURN 5 headers Continue
+RAW 5 headers RuleMessage { rule_id: 224400, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	headers	224400	method-control	
+RAW 5 headers RuleMessage { rule_id: 224401, message: Some("uri-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	headers	224401	uri-control	
+RAW 5 headers RuleMessage { rule_id: 224404, message: Some("quince-count"), logdata: Some("ARGS_GET:regex(^CrAtE_)|0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	headers	224404	quince-count	ARGS_GET:regex(^CrAtE_)|0
+RETURN 5 body Continue
+RAW 5 body RuleMessage { rule_id: 224406, message: Some("later-quince"), logdata: Some("0|empty|empty|0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	body	224406	later-quince	0|empty|empty|0
+INPUT 6 GET /pantry?Crate_64=PLUM
+RETURN 6 connection Continue
+RETURN 6 headers Continue
+RAW 6 headers RuleMessage { rule_id: 224400, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	headers	224400	method-control	
+RAW 6 headers RuleMessage { rule_id: 224401, message: Some("uri-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	headers	224401	uri-control	
+RAW 6 headers RuleMessage { rule_id: 224404, message: Some("quince-count"), logdata: Some("ARGS_GET:regex(^CrAtE_)|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	headers	224404	quince-count	ARGS_GET:regex(^CrAtE_)|1
+RETURN 6 body Continue
+RAW 6 body RuleMessage { rule_id: 224406, message: Some("later-quince"), logdata: Some("0|empty|empty|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	body	224406	later-quince	0|empty|empty|1
+INPUT 7 GET /pantry?Crate_64=QUINCE&Crate_64=QUINCE
+RETURN 7 connection Continue
+RETURN 7 headers Continue
+RAW 7 headers RuleMessage { rule_id: 224400, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	224400	method-control	
+RAW 7 headers RuleMessage { rule_id: 224401, message: Some("uri-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	224401	uri-control	
+RAW 7 headers RuleMessage { rule_id: 224403, message: Some("quince-basket"), logdata: Some("ARGS_GET:/^CrAtE_/|QUINCE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	224403	quince-basket	ARGS_GET:/^CrAtE_/|QUINCE
+RAW 7 headers RuleMessage { rule_id: 224404, message: Some("quince-count"), logdata: Some("ARGS_GET:regex(^CrAtE_)|2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	224404	quince-count	ARGS_GET:regex(^CrAtE_)|2
+RAW 7 headers RuleMessage { rule_id: 224405, message: Some("two-fields"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	224405	two-fields	
+RETURN 7 body Continue
+RAW 7 body RuleMessage { rule_id: 224406, message: Some("later-quince"), logdata: Some("2|QUINCE|ARGS_GET:/^CrAtE_/|2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	body	224406	later-quince	2|QUINCE|ARGS_GET:/^CrAtE_/|2
+INPUT 8 GET /pantry?Crate_64=PLUM&crate_64=QUINCE
+RETURN 8 connection Continue
+RETURN 8 headers Continue
+RAW 8 headers RuleMessage { rule_id: 224400, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	224400	method-control	
+RAW 8 headers RuleMessage { rule_id: 224401, message: Some("uri-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	224401	uri-control	
+RAW 8 headers RuleMessage { rule_id: 224403, message: Some("quince-basket"), logdata: Some("ARGS_GET:/^CrAtE_/|QUINCE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	224403	quince-basket	ARGS_GET:/^CrAtE_/|QUINCE
+RAW 8 headers RuleMessage { rule_id: 224404, message: Some("quince-count"), logdata: Some("ARGS_GET:regex(^CrAtE_)|2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	224404	quince-count	ARGS_GET:regex(^CrAtE_)|2
+RAW 8 headers RuleMessage { rule_id: 224405, message: Some("two-fields"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	224405	two-fields	
+RETURN 8 body Continue
+RAW 8 body RuleMessage { rule_id: 224406, message: Some("later-quince"), logdata: Some("1|QUINCE|ARGS_GET:/^CrAtE_/|2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	body	224406	later-quince	1|QUINCE|ARGS_GET:/^CrAtE_/|2
+INPUT 9 GET /pantry?Crate_64=QUINCE&crate_64=PLUM
+RETURN 9 connection Continue
+RETURN 9 headers Continue
+RAW 9 headers RuleMessage { rule_id: 224400, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	9	headers	224400	method-control	
+RAW 9 headers RuleMessage { rule_id: 224401, message: Some("uri-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	9	headers	224401	uri-control	
+RAW 9 headers RuleMessage { rule_id: 224403, message: Some("quince-basket"), logdata: Some("ARGS_GET:/^CrAtE_/|QUINCE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	9	headers	224403	quince-basket	ARGS_GET:/^CrAtE_/|QUINCE
+RAW 9 headers RuleMessage { rule_id: 224404, message: Some("quince-count"), logdata: Some("ARGS_GET:regex(^CrAtE_)|2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	9	headers	224404	quince-count	ARGS_GET:regex(^CrAtE_)|2
+RAW 9 headers RuleMessage { rule_id: 224405, message: Some("two-fields"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	9	headers	224405	two-fields	
+RETURN 9 body Continue
+RAW 9 body RuleMessage { rule_id: 224406, message: Some("later-quince"), logdata: Some("1|QUINCE|ARGS_GET:/^CrAtE_/|2"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	9	body	224406	later-quince	1|QUINCE|ARGS_GET:/^CrAtE_/|2
+INPUT 10 GET /pantry?unrelated=QUINCE
+RETURN 10 connection Continue
+RETURN 10 headers Continue
+RAW 10 headers RuleMessage { rule_id: 224400, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	10	headers	224400	method-control	
+RAW 10 headers RuleMessage { rule_id: 224401, message: Some("uri-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	10	headers	224401	uri-control	
+RAW 10 headers RuleMessage { rule_id: 224404, message: Some("quince-count"), logdata: Some("ARGS_GET:regex(^CrAtE_)|0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	10	headers	224404	quince-count	ARGS_GET:regex(^CrAtE_)|0
+RETURN 10 body Continue
+RAW 10 body RuleMessage { rule_id: 224406, message: Some("later-quince"), logdata: Some("0|empty|empty|0"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	10	body	224406	later-quince	0|empty|empty|0
+INPUT 11 GET /pantry?Crate_64=QUINCE
+RETURN 11 connection Continue
+RETURN 11 headers Continue
+RAW 11 headers RuleMessage { rule_id: 224400, message: Some("method-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	11	headers	224400	method-control	
+RAW 11 headers RuleMessage { rule_id: 224401, message: Some("uri-control"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	11	headers	224401	uri-control	
+RAW 11 headers RuleMessage { rule_id: 224403, message: Some("quince-basket"), logdata: Some("ARGS_GET:/^CrAtE_/|QUINCE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	11	headers	224403	quince-basket	ARGS_GET:/^CrAtE_/|QUINCE
+RAW 11 headers RuleMessage { rule_id: 224404, message: Some("quince-count"), logdata: Some("ARGS_GET:regex(^CrAtE_)|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	11	headers	224404	quince-count	ARGS_GET:regex(^CrAtE_)|1
+RETURN 11 body Continue
+RAW 11 body RuleMessage { rule_id: 224406, message: Some("later-quince"), logdata: Some("1|QUINCE|ARGS_GET:/^CrAtE_/|1"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	11	body	224406	later-quince	1|QUINCE|ARGS_GET:/^CrAtE_/|1

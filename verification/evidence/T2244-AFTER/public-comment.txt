@@ -1,0 +1,432 @@
+# Independent FAST §5.1 comparison of merged #1070 — T-2236
+
+## Endpoint, method and conclusion
+
+I source-built and ran both public consumers on actual checkout **7d86a62ff85ae688d389ff7f2fa8720cda1e6959** (verified with git rev-parse HEAD in primary and both scratch workspaces). PR #1070's verified merged head is **e87abb97450100f2a8c4b8d688b3cc8c8dca3215**, not the measured integrated endpoint. Prior comparison endpoint 436330bddddcc8e51d81e1ab00a3e4b8f81ba377, #1067 integration 94ad2be147ed42222551de1524822379c449952c, #1068 integration 97d79af089fa42d1e344d85abd71216dbb1f31bf and PR head are all verified ancestors of measured main. I did NOT rerun those historical revisions or relabel historical results.
+
+The original ordinary ByMsg candidate-loss counterexample is repaired in this measured subset: public target_addition, noaddition and literal controls from #1040 comment **7797524719** each match exactly in ordered rule ID/message/logdata streams (6/6 transactions each; native/Rust 10/10, 8/8, 10/10 events respectively). I read that complete public comment through read_discussion and checked out T-2122 at ba948506d7ac0ff1383c786a27b1d6f6a01715db; retained original-comment artifact: 3a4b91ce-c49b-4d05-889c-b5babb1a3fa1. This is independent new execution, not reuse of its claimed results.
+
+New PERSIMMON/MIRABELLE inputs below differ from author's PEAR/fruit tests. Remaining metadata, case-spelling and mixed-update observable effects mean **this is not full conformance, acceptance, or a Gap closure**. No product modifications; only uncommitted scratch example and standalone C++ source. No intervention calls, instrumentation, live traffic, policies or security corpus.
+
+## Identical pairing and observations
+
+For EACH configuration both clients open one exact shared physical config path and one exact input path, sequentially without regeneration. run.py records SHA-256 plus device/inode before/after both consumers and asserts unchanged identity/bytes. Cross-container copies have different inodes; historical inode continuity is NOT claimed.
+
+Each config is loaded once and reused for its ordered fresh transactions. Both use GET, supplied URI, HTTP/1.1, Host: fruit.invalid, connection 127.0.0.1:15436 to 127.0.0.1:8080; no request body bytes. Ordered invocations: connection, URI preparation (native URI, method, version in that order; Rust Request), add/bind identical headers, request headers, request body. No response headers/body supplied or response/logging phases invoked. Method/URI known-answer rules 223600/223601 fire in BOTH in all new base-rule transactions, confirming URI/method adapter order. Fresh miss/repeat transactions prevent leaked state.
+
+Native outcomes come from public m_rulesMessages and rule_message.h, including raw m.log(); Rust tx.messages() full Debug retained. OBS retains transaction index, phase, ID, message and logdata IN EMISSION ORDER; no sorting, payload rewriting or merged transaction IDs. Time/random-ID/native prose are excluded only from this semantic projection; originals and native stderr remain saved. Phase returns are raw observations (native integer 1, Rust Continue), not evidence of matching. Intervention/status are **unmeasured**, not passes. Message source positions and all audit/error sink fields are NOT exhaustively equated.
+
+## Exact ordered results
+
+15 configs load/execute in both, **164 paired transactions, 122 exact stream equalities**. One further config has an actual load mismatch; its 13 native-only executions are NOT paired execution successes. All 32 final raw OBS streams (including empty rejected-Rust stream) repeat in a clean=true container after source rebuild.
+
+| Shared config | exact equal transactions | native/Rust events |
+|---|---:|---:|
+| public_plain | 6/6 | 8/8 |
+| public_msg | 6/6 | 10/10 |
+| public_literal | 6/6 | 10/10 |
+| prefix_plain | 5/13 | 47/46 |
+| prefix_msg | 8/13 | 50/50 |
+| suffix_plain | 6/13 | 46/46 |
+| suffix_msg | 9/13 | 49/49 |
+| literal_plain | 12/13 | 46/46 |
+| literal_msg | 12/13 | 49/49 |
+| duplicate_msg | 3/3 | 11/11 |
+| coexist | 7/13 | 64/64 |
+| coexist_reverse | 7/13 | 64/64 |
+| coexist_literal | 11/13 | 63/63 |
+| counts_numeric | 12/13 | 54/54 |
+| capture | 12/13 | 21/21 |
+| counts_rx_unsupported | native accepts, Rust rejects | 39/no execution |
+
+### New positive/negative and retained original behavior
+
+prefix_msg transaction 0 original-only: BOTH emit 223603 then body 223604; saved hit/value is 1|PERSIMMON. Transaction 1 added-only gives 1|PERSIMMON|ARGS_GET:reserve; 2 both gives 2|PERSIMMON|ARGS_GET:reserve; 3 neither and 11 unrelated give only controls and body 0|empty|empty; final 12 added-only repeats transaction 1 exactly. Transactions 4/5 reverse duplicate-name values and both retain one positive. Dedicated duplicate_msg BOTH preserve 3 hits for two original positives plus added positive, 2 hits for duplicate added positives, then 0 for fresh unrelated. Complete ordered controls and messages, not just set membership, are retained.
+
+### Quantified original-pattern metadata residual, with/without ByMsg
+
+Original-only transaction 0: native 223603 data ARGS_GET:crate_64|PERSIMMON and later 223604 data 1|PERSIMMON|ARGS_GET:crate_64. Rust emits ARGS_GET:/^crate_/|PERSIMMON then 1|PERSIMMON|ARGS_GET:/^crate_/. This occurs in BOTH prefix_plain and prefix_msg.
+
+Changing ONLY selector to /_64$/ repeats it: Rust reports ARGS_GET:/_64$/ instead of native selected key in BOTH suffix_plain and suffix_msg. Exact equality is 5/13 versus 8/13 for prefix plain/msg, 6/13 versus 9/13 for suffix plain/msg. Prefix plain metadata-only differences occur at transactions 0,2,4,5,7,9,10; prefix msg at 0,4,5,9. Suffix plain metadata-only differences occur at 0,2,4,5,7,8,10; suffix msg at 0,4,5,8 (transaction 8's added-key spelling differs). Prefix transaction 8 additionally differs in match/hit count, below. Thus candidate retention repaired does not repair existing original selector-name projection. This overlaps public open T2202-BYMSG-PATTERN-METADATA-001; no duplicate closure claim.
+
+### New distinguishing spelling observation (T2236-QUERY-PATTERN-SPELLING-001; provenance not yet root-caused)
+
+Transaction 8 is /pantry?Crate_64=PERSIMMON&Reserve=PERSIMMON.
+
+- prefix_plain: native emits 223603 and body 1|PERSIMMON|ARGS_GET:Crate_64; Rust omits 223603 and body is 0|empty|empty.
+- prefix_msg: native body 2|PERSIMMON|ARGS_GET:Reserve; Rust 1|PERSIMMON|ARGS_GET:reserve.
+- counts_numeric: literal crate_64 count is 1 in BOTH; native pattern count is 1, Rust 0. Later 223614 is native 1|1|1 versus Rust 1|0|1. At the other twelve inputs numeric count results and count-specific regex(^crate_) name metadata align.
+- literal_plain/literal_msg and capture: values/captures/hit counts align, but native preserves Crate_64/Reserve while Rust projects lower-case configured key. capture is 12/13 exact; all capture values and later TX.0/TX.1 are equal including reversed duplicates.
+
+This identifies an observable ordinary query-selection/count difference and a separate literal selected-name projection difference. It is NOT evidence these were introduced by #1070, nor a claim about internal traversal. Follow-up should compare query-selector case handling and retained input key spelling using these controls.
+
+### Mixed ById/ByMsg observable last-effect difference (T2236-MIXED-UPDATE-LAST-NAME-001)
+
+coexist transaction 10: crate_64=PERSIMMON&idfruit=PERSIMMON&reserve=PERSIMMON. Both observe 3 hits and PERSIMMON, but native 223603 data is ARGS_GET:idfruit|PERSIMMON and body 223604 is 3|PERSIMMON|ARGS_GET:idfruit; Rust uses ARGS_GET:reserve and 3|PERSIMMON|ARGS_GET:reserve. Independent ById-only rule 223605 and body 223606 both report ARGS_GET:reserve (except input-spelling residual above). **Reversing the two update directive lines produces the same discrepancy**. Replacing original pattern with literal crate_64 also retains the transaction-10 discrepancy. Thus this effect is not explained solely by original-pattern metadata; actual candidate counts agree but downstream saved-name effect differs. No inference about unconnected internal evaluation order. Follow-up must preserve effect/message last-name behavior when combining both update families, including the literal control.
+
+### Separate count operator load limitation
+
+My initial counts used @rx ^[0-9]+$ on counts. Native accepts and emits all three counts on all 13 transactions. Rust rejects line 2 with Syntax LoadError: collection count supports numeric and ordinary string operators. Preserved unchanged as counts_rx_unsupported.conf, rather than silently discarding it. A NEW physically shared numeric @ge 0/@eq 2 config then exercised #1068's applicable numeric subset successfully except the spelling observation. This is an operator-admission limitation, not a numeric count failure or paired executed-case pass. Numeric selected-member count and ordinary keyed capture controls use separate pass/log rules, no chains or update-rule capture conflation.
+
+## Builds/tests and clean replay
+
+Same measured main/configuration, separately recorded:
+- C++17 source build via c++ and installed pkg-config modsecurity: passed in routine and clean=true scratch.
+- cargo build --locked -p modsec --example t2236_pair: passed routine; clean rebuild passed (38.30s). Normal locked Cargo, NOT offline.
+- cargo test --locked -p modsec --test target_update: 45 passed, including named original-retention, metadata and coexistence tests.
+- cargo test --locked -p modsec --test request_count: 27 passed.
+- cargo test --locked -p modsec --test phase1 three_independent_transactions: 1 passed, 101 filtered (§2.1).
+- 16 final paired configurations repeated cleanly from the newly authored source clients and exact retained fixture copies. Initial comparison-script assertion expected 26 files in earlier raw directory but found 28 because obsolete initial counts.* files remained. Corrected comparison enumerates CURRENT fixtures/results, validates 32 final streams and identical SHA-256/input/exit/event data. Earlier build/run successes were not invalidated.
+- No Clippy, formatting, warning-denied production build, full workspace/official/CRS/random/Safety/performance run claimed. No product changes require formatting or a new unsafe assessment.
+
+## Versions, limitations, evidence and reproduction
+
+Runtime and pkg-config confirm unmodified installed **ModSecurity v3.0.17** (/usr/local); official source /opt/modsecurity-3.0.17, tar SHA-256 f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50. Installed library SHA-256 e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0. Rust/Cargo 1.100.1, Debian C++ 14.2.0. Cargo.lock SHA-256 0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140. Allowlisted provenance/native component records retained; native linked curl, libxml2, Lua5.4, PCRE2, maxminddb, fuzzy, yajl. Optional CRS Git revision probe failed (installed directory lacks .git); no CRS input was used, and CRS provenance/testing is unverified, not a claimed pass. No environment dump or credential data.
+
+Omissions: POST/form/body data, response phases, arbitrary header targets (Host is transport fixture only), chains/multiMatch, persistence, exclusions, transforms, complete historical suites/fixtures, every metadata/audit field, intervention/status, public-policy/security tests, randomized counts and final acceptance. Only finite ordinary benign fruit-label offline API transactions. New mismatch IDs are report-local observations, not edits to Git Gap registry (read-only assignment). An authorized engineer should register/associate these repros; existing original-pattern metadata belongs with its existing record. No regression attribution without historical execution.
+
+Clean final source/raw artifact: **956ab614-152d-44da-9e46-068924c77fa7**, SHA-256 **32e223548257d6c9cc05f62905dbce566a9cec8dc7fe53dc215cdebec8038240**. It contains both full executable source programs (NO binaries), every final physical shared fixture/input, raw stdout/stderr, normalized OBS/diffs/JSON, version/build/test logs and clean comparison. A final routine report/source/raw archive is retained separately. All public reproduction sources/configurations are appended below; no private executable is needed.
+
+To reproduce in isolated source checkout of measured main, put appended client.rs/native.cpp at /tmp/t2236 and shared files under /tmp/t2236/fixtures (create raw directory), then:
+
+~~~sh
+test "$(git rev-parse HEAD)" = 7d86a62ff85ae688d389ff7f2fa8720cda1e6959
+cp /tmp/t2236/client.rs crates/modsec/examples/t2236_pair.rs
+c++ -std=c++17 /tmp/t2236/native.cpp $(pkg-config --cflags --libs modsecurity) -o /tmp/t2236/native
+cargo build --locked -p modsec --example t2236_pair
+# Each pair opens the SAME physical config/input files; do not regenerate between.
+cargo run --locked -p modsec --example t2236_pair -- /tmp/t2236/fixtures/prefix_msg.conf /tmp/t2236/fixtures/new.tsv > rust.stdout 2> rust.stderr
+/tmp/t2236/native /tmp/t2236/fixtures/prefix_msg.conf /tmp/t2236/fixtures/new.tsv > native.stdout 2> native.stderr
+# Repeat each config; public_* uses public.tsv, duplicate_msg uses duplicate.tsv,
+# all others use new.tsv. Compare only ordered OBS lines; retain all raw files.
+~~~
+
+<details><summary>client.rs</summary>
+
+~~~text
+use modsec::{Engine, Header, Request};
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let a: Vec<String> = std::env::args().collect();
+    let source = std::fs::read_to_string(&a[1])?;
+    let rules = Engine.load(&source)?;
+    println!("LOAD accepted bytes={}", source.len());
+    let inputs = std::fs::read_to_string(&a[2])?;
+    for (i, line) in inputs.lines().enumerate() {
+        let (method, uri) = line.split_once('\t').ok_or("invalid input")?;
+        let headers = [Header { name: b"Host", value: b"fruit.invalid" }];
+        let req = Request::with_uri(method.as_bytes(), uri.as_bytes()).with_protocol(b"HTTP/1.1")
+            .with_headers(&headers).with_remote_addr(b"127.0.0.1").with_remote_port(b"15436")
+            .with_server_addr(b"127.0.0.1").with_server_port(b"8080");
+        let mut tx = rules.transaction(req);
+        println!("INPUT {i} {method} {uri}");
+        println!("RETURN {i} connection {:?}", tx.process_connection()?);
+        let mut seen = 0;
+        for phase in ["headers", "body"] {
+            let outcome = if phase == "headers" { tx.process_request_headers()? } else { tx.process_request_body()? };
+            println!("RETURN {i} {phase} {outcome:?}");
+            for m in &tx.messages()[seen..] {
+                println!("RAW {i} {phase} {m:?}");
+                println!("OBS\t{i}\t{phase}\t{}\t{}\t{}", m.rule_id, m.message.as_deref().unwrap_or(""), m.logdata.as_deref().unwrap_or(""));
+            }
+            seen = tx.messages().len();
+        }
+    }
+    Ok(())
+}
+~~~
+</details>
+
+<details><summary>native.cpp</summary>
+
+~~~text
+#include <modsecurity/modsecurity.h>
+#include <modsecurity/rules_set.h>
+#include <modsecurity/transaction.h>
+#include <modsecurity/rule_message.h>
+#include <fstream>
+#include <sstream>
+#include <iostream>
+int main(int argc, char **argv) {
+    if (argc != 3) return 2;
+    std::ifstream f(argv[1], std::ios::binary), inputs(argv[2]);
+    if (!f || !inputs) return 3;
+    std::ostringstream buffer; buffer << f.rdbuf(); auto bytes = buffer.str();
+    modsecurity::ModSecurity engine; modsecurity::RulesSet rules;
+    std::cout << "VERSION " << engine.whoAmI() << "\n";
+    int loaded = rules.load(bytes.c_str(), argv[1]);
+    std::cout << "LOAD " << loaded << " bytes=" << bytes.size() << " error=" << rules.getParserError() << "\n";
+    if (loaded < 0) return 4;
+    std::string line; size_t i = 0;
+    while (std::getline(inputs, line)) {
+        auto tab = line.find('\t'); if (tab == std::string::npos) return 5;
+        auto method = line.substr(0,tab), uri = line.substr(tab+1);
+        modsecurity::Transaction tx(&engine, &rules, nullptr);
+        std::cout << "INPUT " << i << " " << method << " " << uri << "\n";
+        std::cout << "RETURN " << i << " connection " << tx.processConnection("127.0.0.1",15436,"127.0.0.1",8080) << "\n";
+        std::cout << "RETURN " << i << " uri " << tx.processURI(uri.c_str(),method.c_str(),"1.1") << "\n";
+        tx.addRequestHeader("Host","fruit.invalid");
+        size_t seen = 0;
+        for (const auto phase : {"headers", "body"}) {
+            int result = std::string(phase) == "headers" ? tx.processRequestHeaders() : tx.processRequestBody();
+            std::cout << "RETURN " << i << " " << phase << " " << result << "\n";
+            size_t n = 0;
+            for (const auto &m : tx.m_rulesMessages) {
+                if (n++ < seen) continue;
+                std::cout << "RAW " << i << " " << phase << " " << m.log() << "\n";
+                std::cout << "OBS\t" << i << "\t" << phase << "\t" << m.m_rule.m_ruleId << "\t" << m.m_message << "\t" << m.m_data << "\n";
+            }
+            seen = tx.m_rulesMessages.size();
+        }
+        ++i;
+    }
+}
+~~~
+</details>
+
+<details><summary>capture.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecAction "id:223620,phase:1,pass,nolog,setvar:TX.cap=empty"
+SecRule ARGS_GET:crate_64 "@rx ^(PERSIMMON|MIRABELLE)$" "id:223621,phase:1,pass,log,capture,msg:'keyed-fruit',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}|%{TX.0}|%{TX.1}',setvar:TX.cap=%{TX.1}"
+SecRule TX:cap "@rx .+" "id:223622,phase:2,pass,log,msg:'capture-later',logdata:'%{TX.cap}|%{TX.0}|%{TX.1}'"
+~~~
+</details>
+
+<details><summary>coexist.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:223600,phase:1,pass,log,msg:'known-method'"
+SecRule REQUEST_URI "@beginsWith /pantry?" "id:223601,phase:1,pass,log,msg:'known-uri'"
+SecAction "id:223602,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty,setvar:TX.name=empty"
+SecRule ARGS_GET:/^crate_/ "@streq PERSIMMON" "id:223603,phase:1,pass,log,msg:'persimmon-basket',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}"
+SecRule TX:saved "@rx .+" "id:223604,phase:2,pass,log,msg:'later-fruit',logdata:'%{TX.hits}|%{TX.saved}|%{TX.name}'"
+SecRuleUpdateTargetById 223603 "ARGS_GET:idfruit"
+SecRuleUpdateTargetByMsg "persimmon-basket" "ARGS_GET:reserve"
+SecRule ARGS_GET:absent "@streq PERSIMMON" "id:223605,phase:1,pass,log,msg:'byid-fruit',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.idname=%{MATCHED_VAR_NAME}"
+SecRuleUpdateTargetById 223605 "ARGS_GET:reserve"
+SecRule TX:idname "@rx .+" "id:223606,phase:2,pass,log,msg:'byid-later',logdata:'%{TX.idname}'"
+~~~
+</details>
+
+<details><summary>coexist_literal.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:223600,phase:1,pass,log,msg:'known-method'"
+SecRule REQUEST_URI "@beginsWith /pantry?" "id:223601,phase:1,pass,log,msg:'known-uri'"
+SecAction "id:223602,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty,setvar:TX.name=empty"
+SecRule ARGS_GET:crate_64 "@streq PERSIMMON" "id:223603,phase:1,pass,log,msg:'persimmon-basket',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}"
+SecRule TX:saved "@rx .+" "id:223604,phase:2,pass,log,msg:'later-fruit',logdata:'%{TX.hits}|%{TX.saved}|%{TX.name}'"
+SecRuleUpdateTargetById 223603 "ARGS_GET:idfruit"
+SecRuleUpdateTargetByMsg "persimmon-basket" "ARGS_GET:reserve"
+SecRule ARGS_GET:absent "@streq PERSIMMON" "id:223605,phase:1,pass,log,msg:'byid-fruit',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.idname=%{MATCHED_VAR_NAME}"
+SecRuleUpdateTargetById 223605 "ARGS_GET:reserve"
+SecRule TX:idname "@rx .+" "id:223606,phase:2,pass,log,msg:'byid-later',logdata:'%{TX.idname}'"
+~~~
+</details>
+
+<details><summary>coexist_reverse.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:223600,phase:1,pass,log,msg:'known-method'"
+SecRule REQUEST_URI "@beginsWith /pantry?" "id:223601,phase:1,pass,log,msg:'known-uri'"
+SecAction "id:223602,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty,setvar:TX.name=empty"
+SecRule ARGS_GET:/^crate_/ "@streq PERSIMMON" "id:223603,phase:1,pass,log,msg:'persimmon-basket',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}"
+SecRule TX:saved "@rx .+" "id:223604,phase:2,pass,log,msg:'later-fruit',logdata:'%{TX.hits}|%{TX.saved}|%{TX.name}'"
+SecRuleUpdateTargetByMsg "persimmon-basket" "ARGS_GET:reserve"
+SecRuleUpdateTargetById 223603 "ARGS_GET:idfruit"
+SecRule ARGS_GET:absent "@streq PERSIMMON" "id:223605,phase:1,pass,log,msg:'byid-fruit',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.idname=%{MATCHED_VAR_NAME}"
+SecRuleUpdateTargetById 223605 "ARGS_GET:reserve"
+SecRule TX:idname "@rx .+" "id:223606,phase:2,pass,log,msg:'byid-later',logdata:'%{TX.idname}'"
+~~~
+</details>
+
+<details><summary>counts_numeric.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecRule &ARGS_GET:crate_64 "@ge 0" "id:223610,phase:1,pass,log,msg:'named-count',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.n=%{MATCHED_VAR}"
+SecRule &ARGS_GET:/^crate_/ "@ge 0" "id:223611,phase:1,pass,log,msg:'pattern-count',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.p=%{MATCHED_VAR}"
+SecRule &ARGS_GET:reserve "@ge 0" "id:223612,phase:1,pass,log,msg:'reserve-count',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.r=%{MATCHED_VAR}"
+SecRule &ARGS_GET:/^crate_/ "@eq 2" "id:223613,phase:1,pass,log,msg:'two-fruits',logdata:'%{MATCHED_VAR}'"
+SecRule TX:n "@rx .+" "id:223614,phase:2,pass,log,msg:'counts-later',logdata:'%{TX.n}|%{TX.p}|%{TX.r}'"
+~~~
+</details>
+
+<details><summary>counts_rx_unsupported.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecRule &ARGS_GET:crate_64 "@rx ^[0-9]+$" "id:223610,phase:1,pass,log,msg:'named-count',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+SecRule &ARGS_GET:/^crate_/ "@rx ^[0-9]+$" "id:223611,phase:1,pass,log,msg:'pattern-count',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+SecRule &ARGS_GET:reserve "@rx ^[0-9]+$" "id:223612,phase:1,pass,log,msg:'reserve-count',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+~~~
+</details>
+
+<details><summary>duplicate.tsv</summary>
+
+~~~text
+GET	/pantry?crate_64=PERSIMMON&crate_64=PERSIMMON&reserve=PERSIMMON
+GET	/pantry?reserve=PERSIMMON&reserve=PERSIMMON
+GET	/pantry?unrelated=MIRABELLE
+~~~
+</details>
+
+<details><summary>duplicate_msg.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:223600,phase:1,pass,log,msg:'known-method'"
+SecRule REQUEST_URI "@beginsWith /pantry?" "id:223601,phase:1,pass,log,msg:'known-uri'"
+SecAction "id:223602,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty,setvar:TX.name=empty"
+SecRule ARGS_GET:/^crate_/ "@streq PERSIMMON" "id:223603,phase:1,pass,log,msg:'persimmon-basket',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}"
+SecRule TX:saved "@rx .+" "id:223604,phase:2,pass,log,msg:'later-fruit',logdata:'%{TX.hits}|%{TX.saved}|%{TX.name}'"
+SecRuleUpdateTargetByMsg "persimmon-basket" "ARGS_GET:reserve"
+~~~
+</details>
+
+<details><summary>literal_msg.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:223600,phase:1,pass,log,msg:'known-method'"
+SecRule REQUEST_URI "@beginsWith /pantry?" "id:223601,phase:1,pass,log,msg:'known-uri'"
+SecAction "id:223602,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty,setvar:TX.name=empty"
+SecRule ARGS_GET:crate_64 "@streq PERSIMMON" "id:223603,phase:1,pass,log,msg:'persimmon-basket',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}"
+SecRule TX:saved "@rx .+" "id:223604,phase:2,pass,log,msg:'later-fruit',logdata:'%{TX.hits}|%{TX.saved}|%{TX.name}'"
+SecRuleUpdateTargetByMsg "persimmon-basket" "ARGS_GET:reserve"
+~~~
+</details>
+
+<details><summary>literal_plain.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:223600,phase:1,pass,log,msg:'known-method'"
+SecRule REQUEST_URI "@beginsWith /pantry?" "id:223601,phase:1,pass,log,msg:'known-uri'"
+SecAction "id:223602,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty,setvar:TX.name=empty"
+SecRule ARGS_GET:crate_64 "@streq PERSIMMON" "id:223603,phase:1,pass,log,msg:'persimmon-basket',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}"
+SecRule TX:saved "@rx .+" "id:223604,phase:2,pass,log,msg:'later-fruit',logdata:'%{TX.hits}|%{TX.saved}|%{TX.name}'"
+~~~
+</details>
+
+<details><summary>new.tsv</summary>
+
+~~~text
+GET	/pantry?crate_64=PERSIMMON
+GET	/pantry?reserve=PERSIMMON
+GET	/pantry?crate_64=PERSIMMON&reserve=PERSIMMON
+GET	/pantry?crate_64=MIRABELLE&reserve=MIRABELLE
+GET	/pantry?crate_64=PERSIMMON&crate_64=MIRABELLE
+GET	/pantry?crate_64=MIRABELLE&crate_64=PERSIMMON
+GET	/pantry?reserve=MIRABELLE&reserve=PERSIMMON
+GET	/pantry?reserve=PERSIMMON&crate_64=PERSIMMON
+GET	/pantry?Crate_64=PERSIMMON&Reserve=PERSIMMON
+GET	/pantry?crate_65=PERSIMMON&other=PERSIMMON
+GET	/pantry?crate_64=PERSIMMON&idfruit=PERSIMMON&reserve=PERSIMMON
+GET	/pantry?unrelated=PERSIMMON
+GET	/pantry?reserve=PERSIMMON
+~~~
+</details>
+
+<details><summary>prefix_msg.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:223600,phase:1,pass,log,msg:'known-method'"
+SecRule REQUEST_URI "@beginsWith /pantry?" "id:223601,phase:1,pass,log,msg:'known-uri'"
+SecAction "id:223602,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty,setvar:TX.name=empty"
+SecRule ARGS_GET:/^crate_/ "@streq PERSIMMON" "id:223603,phase:1,pass,log,msg:'persimmon-basket',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}"
+SecRule TX:saved "@rx .+" "id:223604,phase:2,pass,log,msg:'later-fruit',logdata:'%{TX.hits}|%{TX.saved}|%{TX.name}'"
+SecRuleUpdateTargetByMsg "persimmon-basket" "ARGS_GET:reserve"
+~~~
+</details>
+
+<details><summary>prefix_plain.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:223600,phase:1,pass,log,msg:'known-method'"
+SecRule REQUEST_URI "@beginsWith /pantry?" "id:223601,phase:1,pass,log,msg:'known-uri'"
+SecAction "id:223602,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty,setvar:TX.name=empty"
+SecRule ARGS_GET:/^crate_/ "@streq PERSIMMON" "id:223603,phase:1,pass,log,msg:'persimmon-basket',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}"
+SecRule TX:saved "@rx .+" "id:223604,phase:2,pass,log,msg:'later-fruit',logdata:'%{TX.hits}|%{TX.saved}|%{TX.name}'"
+~~~
+</details>
+
+<details><summary>public.tsv</summary>
+
+~~~text
+GET	/orchard?hamper_37=DAMSON
+GET	/orchard?extra=DAMSON
+GET	/orchard?hamper_37=FIG&extra=FIG
+GET	/orchard?hamper_37=DAMSON&extra=DAMSON
+GET	/orchard?unrelated=DAMSON
+GET	/orchard?extra=DAMSON
+~~~
+</details>
+
+<details><summary>public_literal.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecAction "id:219340,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty"
+SecRule ARGS_GET:hamper_37 "@streq DAMSON" "id:219341,phase:1,pass,log,msg:'fruit-label',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR}"
+SecRule TX:saved "@rx .+" "id:219342,phase:2,pass,log,msg:'target-witness',logdata:'%{TX.hits}|%{TX.saved}'"
+SecRuleUpdateTargetByMsg "fruit-label" "ARGS_GET:extra"
+~~~
+</details>
+
+<details><summary>public_msg.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecAction "id:219340,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty"
+SecRule ARGS_GET:/^hamper_/ "@streq DAMSON" "id:219341,phase:1,pass,log,msg:'fruit-label',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR}"
+SecRule TX:saved "@rx .+" "id:219342,phase:2,pass,log,msg:'target-witness',logdata:'%{TX.hits}|%{TX.saved}'"
+SecRuleUpdateTargetByMsg "fruit-label" "ARGS_GET:extra"
+~~~
+</details>
+
+<details><summary>public_plain.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecAction "id:219340,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty"
+SecRule ARGS_GET:/^hamper_/ "@streq DAMSON" "id:219341,phase:1,pass,log,msg:'fruit-label',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR}"
+SecRule TX:saved "@rx .+" "id:219342,phase:2,pass,log,msg:'target-witness',logdata:'%{TX.hits}|%{TX.saved}'"
+~~~
+</details>
+
+<details><summary>suffix_msg.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:223600,phase:1,pass,log,msg:'known-method'"
+SecRule REQUEST_URI "@beginsWith /pantry?" "id:223601,phase:1,pass,log,msg:'known-uri'"
+SecAction "id:223602,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty,setvar:TX.name=empty"
+SecRule ARGS_GET:/_64$/ "@streq PERSIMMON" "id:223603,phase:1,pass,log,msg:'persimmon-basket',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}"
+SecRule TX:saved "@rx .+" "id:223604,phase:2,pass,log,msg:'later-fruit',logdata:'%{TX.hits}|%{TX.saved}|%{TX.name}'"
+SecRuleUpdateTargetByMsg "persimmon-basket" "ARGS_GET:reserve"
+~~~
+</details>
+
+<details><summary>suffix_plain.conf</summary>
+
+~~~text
+SecRuleEngine On
+SecRule REQUEST_METHOD "@streq GET" "id:223600,phase:1,pass,log,msg:'known-method'"
+SecRule REQUEST_URI "@beginsWith /pantry?" "id:223601,phase:1,pass,log,msg:'known-uri'"
+SecAction "id:223602,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty,setvar:TX.name=empty"
+SecRule ARGS_GET:/_64$/ "@streq PERSIMMON" "id:223603,phase:1,pass,log,msg:'persimmon-basket',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}"
+SecRule TX:saved "@rx .+" "id:223604,phase:2,pass,log,msg:'later-fruit',logdata:'%{TX.hits}|%{TX.saved}|%{TX.name}'"
+~~~
+</details>
+
+Final routine report/source/fixtures/raw archive: **d2fa6bcb-bbdb-47b6-8a73-45ff5e41ec21**, SHA-256 **8d0510be317de9dfd7b8901422f13e427d481d6861a66d122d4f0b79fab53847**. Standalone complete public report artifact: **364d895e-d129-41d5-9717-f5d771f46c8d**. These and clean archive were actually uploaded this turn.
+
+
+<!-- kon-swarm:d7e3a3a76bcd82540f9cc53f39b027f3f27979388e67e1659b0415e4048f1e4a -->

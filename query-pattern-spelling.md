@@ -28,14 +28,16 @@ The BEFORE raw/source archive is
 [`verification/gaps/evidence/T-2244-before.tar.gz`](verification/gaps/evidence/T-2244-before.tar.gz),
 SHA-256 `82f0e0bfac049537072e84f4342c7d00c39bed21ebe9e7257cf79e145cb28183`.
 It contains the source-built clients, exact fixtures, raw ordered stdout and
-stderr, normalized observations, summary and commands. Its report records
-installed unmodified v3.0.17, exact public comment provenance and scope.
-The Designer reported a combined BEFORE/AFTER archive and report, but those
-artifact IDs were not accessible to this author at write time; thus the raw
-AFTER archive is not yet included here. Original physical inode continuity
-across the resumed turn is not claimed: fixtures were restored byte-for-byte
-from the archive, input hashes verified, and both AFTER consumers shared the
-restored files unchanged.
+stderr, normalized observations, summary and commands. The granted paired
+AFTER package is now retained in
+[`verification/evidence/T2244-AFTER/`](verification/evidence/T2244-AFTER/),
+including raw-before/raw-after records, clients, fixtures, hashes, source
+provenance, commands and analysis. Its SHA-256 is
+`022ae79e8ab06b691587cd3692ee8be9f9452ca97377fc49cde56a0482eb92ad`.
+The report documents that the original physical files did not survive the
+workspace reset; fixture bytes were restored and hashes verified, both AFTER
+consumers shared them unchanged, but historical inode continuity cannot be
+claimed. See `PAIRED-REPORT.md` and `restoration-provenance.json` for details.
 
 No response intervention, audit/error sink equivalence, unsupported pattern,
 count `@rx`, ordering/merged-update behavior, or bare-name transformation is

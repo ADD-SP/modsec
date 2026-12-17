@@ -1,0 +1,622 @@
+[
+  {
+    "assertion": "altered_lower/native/0: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/1: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/2: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/3: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/4: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/5: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/6: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/7: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/8: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/9: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/10: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/11: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native: fresh miss and repeated final transaction",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust/0: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust/1: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust/2: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust/3: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust/4: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust/5: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust/6: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust/7: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust/8: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust/9: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust/10: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust/11: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/rust: fresh miss and repeated final transaction",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/0: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/1: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/2: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/3: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/4: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/5: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/6: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/7: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/8: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/9: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/10: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_lower/native/11: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/0: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/1: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/2: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/3: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/4: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/5: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/6: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/7: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/8: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/9: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/10: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/11: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native: fresh miss and repeated final transaction",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust/0: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust/1: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust/2: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust/3: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust/4: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust/5: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust/6: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust/7: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust/8: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust/9: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust/10: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust/11: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/rust: fresh miss and repeated final transaction",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/0: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/1: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/2: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/3: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/4: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/5: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/6: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/7: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/8: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/9: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/10: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_mixed/native/11: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/0: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/1: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/2: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/3: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/4: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/5: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/6: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/7: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/8: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/9: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/10: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/11: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native: fresh miss and repeated final transaction",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust/0: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust/1: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust/2: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust/3: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust/4: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust/5: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust/6: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust/7: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust/8: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust/9: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust/10: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust/11: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/rust: fresh miss and repeated final transaction",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/0: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/1: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/2: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/3: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/4: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/5: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/6: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/7: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/8: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/9: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/10: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_upper/native/11: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/0: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/1: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/2: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/3: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/4: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/5: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/6: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/7: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/8: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/9: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/10: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/11: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native: fresh miss and repeated final transaction",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust/0: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust/1: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust/2: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust/3: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust/4: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust/5: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust/6: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust/7: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust/8: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust/9: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust/10: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust/11: method then URI controls",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/rust: fresh miss and repeated final transaction",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/0: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/1: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/2: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/3: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/4: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/5: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/6: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/7: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/8: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/9: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/10: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "altered_literal/native/11: expected hits,count",
+    "passed": true
+  },
+  {
+    "assertion": "public_plain: original public ordered OBS equality",
+    "passed": true
+  },
+  {
+    "assertion": "public_msg: original public ordered OBS equality",
+    "passed": true
+  },
+  {
+    "assertion": "public_literal: original public ordered OBS equality",
+    "passed": true
+  }
+]
