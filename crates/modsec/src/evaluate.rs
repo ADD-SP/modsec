@@ -1129,7 +1129,7 @@ pub(super) fn request_headers(
                                                 && (chain_member
                                                     || captures.is_none()
                                                     || (multi_match
-                                                        && selectors.iter().any(|selector| {
+                                                        && selectors.iter().all(|selector| {
                                                             selector.eq_ignore_ascii_case("ARGS_GET")
                                                                 || selector
                                                                     .split_once(':')

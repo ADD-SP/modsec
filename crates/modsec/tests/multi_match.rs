@@ -252,3 +252,18 @@ fn ordinary_query_multi_match_preserves_success_multiplicity_and_controls() {
     assert_eq!(miss.tx_get("TX.n").unwrap(), None);
     assert!(miss.messages().is_empty());
 }
+
+#[test]
+fn mixed_selector_multi_match_does_not_replay_query_capture_overwrites() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:fruit|REQUEST_METHOD \"@rx ^(Pear|pear)$\" \"id:16,phase:1,pass,multiMatch,capture,t:none,t:lowercase,setvar:TX.hits=+1\"\n",
+        "SecRule TX:hits \"@streq 1\" \"id:17,phase:1,pass,nolog,setvar:TX.witness=%{TX.1}\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=Pear"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.hits").unwrap(), Some(b"1".as_slice()));
+    // The query-specific successful-round replay is intentionally limited to
+    // query-only selectors; mixed-family rules retain the initial capture.
+    assert_eq!(tx.tx_get("TX.witness").unwrap(), Some(b"Pear".as_slice()));
+}
