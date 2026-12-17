@@ -79,7 +79,7 @@ peg::parser! {
             prefix:$((!("," ['t' | 'T'] ['a' | 'A'] ['g' | 'G'] ":") [_])*)
             "," ['t' | 'T'] ['a' | 'A'] ['g' | 'G'] ":" "'"
             label_start:position!()
-            label:$( (!['%' | '\'' | '\\' | '\t' | '\r' | '\n' | '\x00'..='\x1f' | '\x7f'] [_])+ )
+            label:$( (!['%' | '\'' | '\\' | '\r' | '\n' | '\x00'..='\x08' | '\x0a'..='\x1f' | '\x7f'] [_])+ )
             ![_]
             { (label_start, label_start + label.len(), prefix.len()) }
     }
