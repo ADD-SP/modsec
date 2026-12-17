@@ -6096,7 +6096,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|s| s.part == AuditLogPart::E)
                 .and_then(|s| s.response_body)
                 .unwrap_or_default();
-            let body = if self.ruleset.response_body_access
+            // Native audit JSON reflects ModSecurity's selected response-media
+            // projection, not the host's complete response bytes. An unselected
+            // Content-Type still serializes the response body field as empty.
+            let body = if !self.response_body_is_selected() {
+                &body[..0]
+            } else if self.ruleset.response_body_access
                 && self.ruleset.response_body_limit > 0
                 && body.len() > self.ruleset.response_body_limit
                 && self.ruleset.response_body_limit_action
