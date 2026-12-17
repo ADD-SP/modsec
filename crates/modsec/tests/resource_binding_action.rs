@@ -277,11 +277,7 @@ fn unbound_resource_assignments_complete_without_creating_values() {
         .find(|m| m.rule_id.to_string() == "79300")
         .unwrap();
     assert_eq!(hidden.logdata.as_deref(), Some("fruit=;juice="));
-    let after = tx
-        .messages()
-        .iter()
-        .find(|m| m.rule_id.to_string() == "79306")
-        .unwrap();
+    let after = tx.messages().iter().find(|m| m.rule_id.to_string() == "79306").unwrap();
     assert_eq!(after.logdata.as_deref(), Some("fruit=;juice="));
     assert!(
         tx.messages()
