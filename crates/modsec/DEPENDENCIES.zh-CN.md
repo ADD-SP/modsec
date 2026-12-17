@@ -68,3 +68,19 @@ SecRule REQUEST_METHOD "@streq POST" "id:92,phase:1,pass"
 ```
 
 原生结果：`-1`；第 4 行解析诊断为 `Expecting an action, got: SecRule REQUEST_METHOD ...`。将中间规则中省略的动作字段替换为显式引号空列表（`""`）则返回 `2`（接受）。没有后续 SecRule 的同一省略动作终端续接在 EOF 可接受，并保留正常继承链效果（见 `actionless_final_continuation_terminates_explicit_chain`）。进一步的公共原生只加载测量区分了边界：actionless continuation 后紧邻的下一物理行出现 SecRule 时拒绝；中间只有注释时也拒绝；若后面先有一个真正空白物理行，再出现规则，则接受。空行后跟注释也接受。continuation 行尾空格不构成空行，仍拒绝。完整 `REQUEST-949-BLOCKING-EVALUATION.conf` 在 actionless child 后恰有此空行分隔，原生加载成功（42，诊断为空）；本修复后 Rust `Engine.load_file` 也成功。因此语法区分的是省略动作后“立即”跟随规则与“先有空行”的情况；显式空动作仍有别。EOF 接受及继承链效果继续覆盖。范围为源 framing 到编译边界检查间的物理空行来源信息，保留生成式 SecRule 解析；不针对文件或规则硬编码。证据仅涉及加载，使用合成果实标签语法控制和提供的完整配置文件；未通过 CRS 执行事务。
+# CXX 类型化头索引桥接准入（2026-12-17）
+
+头索引投影使用精确版本 `cxx` 1.0.195（运行时）和 `cxx-build` 1.0.195
+（构建时）；既有 `cc` 1.2.40 未变。CXX 用于以生成的类型化借用切片和自有结果
+取代手写指针/长度传输；调用同步且仅在调用期间有效，不链接 libmodsecurity，
+也不保留借用指针。准入锁文件新增 25 个注册表包版本，没有移除或升级版本；
+T-2056 依赖准入证据（artifact `0f058abf-3140-448e-8fa1-7240b865afeb`）保留
+完整精确版本、来源、校验和、发布时间、许可证及公告快照，包括仅特定目标和未激活
+的锁文件条目。快照报告所有版本在记录的截止时间均已发布超过 336 小时，来源和
+校验和与 crates.io 及 Cargo.lock 一致。公告扫描是有日期的元数据快照，不是安全证明。
+
+仅 `foldhash` 0.2.0 需要额外许可证政策例外：CXX 强制依赖 `foldhash ^0.2`，其
+许可证为 Zlib；它不是原生 zlib 库。`deny.toml` 中仅对该包和版本设置窄范围例外，
+没有扩大通用许可列表。上游通知原文保存在 `THIRD-PARTY-NOTICES.txt`。不能仅凭政策
+文件推断许可证义务已满足。
+
