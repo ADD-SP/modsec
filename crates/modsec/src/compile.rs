@@ -2669,6 +2669,7 @@ pub(super) fn compile(
                         .map_err(|_| LoadError::new(line, "invalid TX variable"))?;
                     RuleCondition::TxValue {
                         name: name.to_owned(),
+                        updated_targets: Vec::new(),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
@@ -3493,6 +3494,22 @@ pub(super) fn compile(
                     updated_target_indices.push(selectors.len());
                     selectors.push(addition.clone());
                     *compiled_targets = None;
+                }
+                RuleCondition::TxValue { updated_targets, .. } => {
+                    if parsed.len() != 1
+                        || parsed[0].excluded
+                        || parsed[0].selector.is_none()
+                        || !matches!(
+                            parsed[0].variable.to_ascii_uppercase().as_str(),
+                            "ARGS" | "ARGS_GET" | "ARGS_POST"
+                        )
+                    {
+                        return Err(LoadError::unsupported(
+                            line,
+                            "scalar TX message updates support one positive named argument selector",
+                        ));
+                    }
+                    updated_targets.push(addition.clone());
                 }
                 _ => {
                     return Err(LoadError::unsupported(

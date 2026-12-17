@@ -1445,16 +1445,40 @@ pub(super) fn request_headers(
                 }
                 RuleCondition::TxValue {
                     name,
+                    updated_targets,
                     operator,
                     parameter,
                     negated,
                 } => {
                     let reference_text = format!("TX:{name}");
                     let reference = crate::state::TxReference::parse_rule(&reference_text)?;
-                    let value = match state.lookup(reference)?.value {
-                        crate::state::TxValue::Present(value) => Some(value),
-                        crate::state::TxValue::Missing => None,
+                    let mut candidate_values = match state.lookup(reference)?.value {
+                        crate::state::TxValue::Present(value) => {
+                            vec![(value.to_vec(), format!("TX:{name}").into_bytes())]
+                        }
+                        crate::state::TxValue::Missing => Vec::new(),
                     };
+                    for selector in updated_targets {
+                        if let Some(values) = crate::RequestVariables::try_resolve(
+                            request,
+                            selector.as_bytes(),
+                        )
+                        .map_err(TransactionError::VariableResolution)?
+                        {
+                            candidate_values.extend(values.into_iter().map(|value| {
+                                let key = value.key.map_or_else(
+                                    || selector.as_bytes().to_vec(),
+                                    |key| {
+                                        let family = selector
+                                            .split_once(':')
+                                            .map_or("", |(family, _)| family);
+                                        [family.as_bytes(), b":" , key].concat()
+                                    },
+                                );
+                                (value.bytes.into_owned(), key)
+                            }));
+                        }
+                    }
                     let rhs = state.expand_operator_operand_with_request(
                         parameter.as_bytes(),
                         Some(request.method()),
@@ -1468,36 +1492,25 @@ pub(super) fn request_headers(
                         },
                         matches!(operator, MethodOperator::String(_)),
                     )?;
-                    match value {
-                        None => (false, None),
-                        Some(value) => {
-                            // TX targets are ordinary rule subjects: apply the
-                            // selected member's transformation sequence to the
-                            // comparison view, without mutating transaction state.
-                            let rounds = if multi_match {
+                    if candidate_values.is_empty() {
+                        (false, None)
+                    } else {
+                            // Original scalar and appended named argument targets are
+                            // independent subjects; transformations never mutate either.
+                            let mut successful_context = None;
+                            let mut matched = false;
+                            for (value, target_name) in &candidate_values {
+                              let rounds = if multi_match {
                                 crate::transformations::prepared_transformation_rounds_with_map(
                                     value,
                                     transformations,
                                     unicode_map,
                                 )
-                                .map_err(
-                                    crate::extension::TransformationFailure::into_transaction_error,
-                                )?
-                            } else {
-                                vec![
-                                    apply_rule_transformations(
-                                        value,
-                                        transformations,
-                                        unicode_map,
-                                    )?
-                                    .into_owned(),
-                                ]
-                            };
-                            // A scalar TX value is only observed through transformed
-                            // candidates; never write a transformation result back.
-                            let mut successful_subject = None;
-                            let mut matched = false;
-                            for candidate in &rounds {
+                                .map_err(crate::extension::TransformationFailure::into_transaction_error)?
+                              } else {
+                                vec![apply_rule_transformations(value, transformations, unicode_map)?.into_owned()]
+                              };
+                              for candidate in &rounds {
                                 let subject = candidate.as_slice();
                                 let current = match operator {
                                     MethodOperator::Custom(op) => op
@@ -1565,8 +1578,9 @@ pub(super) fn request_headers(
                                 };
                                 if current {
                                     matched = true;
-                                    successful_subject = Some(subject.to_vec());
+                                    successful_context = Some((subject.to_vec(), target_name.clone()));
                                 }
+                              }
                             }
                             let yes = if matches!(operator, MethodOperator::Regex { .. }) {
                                 matched
@@ -1575,14 +1589,8 @@ pub(super) fn request_headers(
                             };
                             (
                                 yes,
-                                yes.then(|| {
-                                    (
-                                        successful_subject.unwrap_or_else(|| value.to_vec()),
-                                        format!("TX:{name}").into_bytes(),
-                                    )
-                                }),
+                                yes.then(|| successful_context.unwrap_or_else(|| candidate_values[0].clone())),
                             )
-                        }
                     }
                 }
                 RuleCondition::TxRegex {
@@ -1750,7 +1758,7 @@ pub(super) fn request_headers(
                             // inverted negated regex matches twice.
                             let _ = negated;
                             regex.is_match(&tx_match.0)?
-                        }
+                              }
                         _ => false,
                     };
                     let yes = crate::operators::negate(matched_result, *negated);
