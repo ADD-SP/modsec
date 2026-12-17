@@ -1925,6 +1925,9 @@ pub(super) fn request_headers(
                                                     .eq_ignore_ascii_case("ARGS_GET_NAMES")
                                                     || selector.eq_ignore_ascii_case(
                                                         "ARGS_POST_NAMES",
+                                                    )
+                                                    || selector.eq_ignore_ascii_case(
+                                                        "MULTIPART_NAME",
                                                     )) =>
                                             {
                                                 // The value is the argument name, but its identity
@@ -2176,10 +2179,15 @@ pub(super) fn request_headers(
                             && selectors.iter().any(|selector| {
                                 matches!(
                                     selector.to_ascii_uppercase().as_str(),
-                                    "ARGS_NAMES" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES"
+                                    "ARGS_NAMES"
+                                        | "ARGS_GET_NAMES"
+                                        | "ARGS_POST_NAMES"
+                                        | "MULTIPART_NAME"
                                 )
                             })
                         {
+                            // Multipart field labels use the same dictionary-group
+                            // projection as ordinary argument-name collections.
                             // Derive the native per-name order only for singular
                             // match-context selection. Keep the physical
                             // occurrence vector in traversal order: it is also
