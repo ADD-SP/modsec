@@ -1335,8 +1335,11 @@ pub(super) fn request_headers(
                                                 name
                                             }
                                             _ if !selector.contains(':')
-                                                && (selector.eq_ignore_ascii_case("ARGS_GET_NAMES")
-                                                    || selector.eq_ignore_ascii_case("ARGS_POST_NAMES")) =>
+                                                && (selector
+                                                    .eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                                    || selector.eq_ignore_ascii_case(
+                                                        "ARGS_POST_NAMES",
+                                                    )) =>
                                             {
                                                 let mut name = selector.as_bytes().to_vec();
                                                 name.push(b':');
@@ -3709,7 +3712,8 @@ pub(super) fn request_headers(
                                         )
                                         .map_err(StateError::from)?;
                                 } else {
-                                    let key = resource_collection_key.as_deref().ok_or_else(invalid)?;
+                                    let key =
+                                        resource_collection_key.as_deref().ok_or_else(invalid)?;
                                     resources
                                         .bind_rule_key(key)
                                         .set_rule_expiry_after(&member, now, ttl)
