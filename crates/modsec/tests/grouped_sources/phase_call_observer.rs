@@ -57,7 +57,7 @@ fn request_phase_call_reports_typed_errors_without_replacing_them() {
 }
 
 #[test]
-fn request_body_calls_report_completion_no_match_and_error_for_borrowed_bytes() {
+fn request_body_calls_report_completion_and_no_match_for_borrowed_bytes() {
     let seen = RequestCalls::default();
     let rules = Engine
         .load("SecRuleEngine On\nSecRule REQUEST_BODY \"@streq apple\" \"id:993,phase:2,pass,log,msg:'apple'\"\n")
@@ -93,6 +93,32 @@ fn request_body_calls_report_completion_no_match_and_error_for_borrowed_bytes() 
         ]
     );
     assert_ne!(events[0].transaction_id, events[2].transaction_id);
+}
+
+#[test]
+fn request_body_provider_error_is_visible_and_typed_to_observer() {
+    let mut config = modsec::EngineConfig::new();
+    config
+        .variables_mut()
+        .register("fruit", BrokenFruit)
+        .unwrap();
+    let seen = RequestCalls::default();
+    let rules = Engine
+        .load_with_config(
+            "SecRuleEngine On\nSecRule FRUIT \"@streq apple\" \"id:994,phase:2,pass\"\n",
+            &config,
+        )
+        .unwrap()
+        .with_phase_observer(seen.clone());
+    let mut tx = rules.transaction(Request::new("POST").with_request_body(b"apple"));
+    assert!(matches!(
+        tx.process_request_body(),
+        Err(modsec::TransactionError::Variable(_))
+    ));
+    assert_eq!(
+        seen.0.lock().unwrap()[0].result,
+        PhaseCallResult::Error(modsec::PhaseCallFailure::Variable)
+    );
 }
 
 #[derive(Debug)]
