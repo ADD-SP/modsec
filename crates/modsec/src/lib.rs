@@ -3828,26 +3828,16 @@ impl Engine {
                         .map(|cwd| cwd.join("memory.conf"));
                 }
             }
-            let has_padding = parsed.actions_padding.start != parsed.actions_padding.end;
             let actions = parsed
                 .actions
                 .strip_prefix('"')
                 .map(|s| {
-                    let s = if parsed.actions_closed && !has_padding {
+                    let s = if parsed.actions_closed {
                         s.strip_suffix('"').unwrap_or(s)
                     } else {
                         s
                     };
-                    if has_padding {
-                        // Whitespace after the candidate delimiter belongs to
-                        // the physical terminal tag spelling, not framing.
-                        // Preserve it for the narrow action recovery below.
-                        let mut value = s.to_owned();
-                        value.push_str(&text[parsed.actions_padding.clone()]);
-                        value
-                    } else {
-                        s.to_owned()
-                    }
+                    s.to_owned()
                 })
                 .unwrap_or_default();
             // A logical-line boundary is not necessarily the end of the
@@ -3930,9 +3920,12 @@ impl Engine {
             };
             let terminal_action_eof = parsed.actions_closed && physical_ending.is_some();
             let terminal_physical_ending = physical_ending.unwrap_or_default();
-            let terminal_action_padding = (parsed.actions_padding.end > parsed.actions_padding.start)
-                .then(|| text[parsed.actions_padding.clone()].to_owned())
-                .unwrap_or_default();
+            let terminal_action_padding =
+                if parsed.actions_padding.end > parsed.actions_padding.start {
+                    text[parsed.actions_padding.clone()].to_owned()
+                } else {
+                    String::new()
+                };
             let actions_omitted = parsed.actions.is_empty();
             statements.push(compile::Statement::Rule {
                 variable: parsed.targets.to_owned(),

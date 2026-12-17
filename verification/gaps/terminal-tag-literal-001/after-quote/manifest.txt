@@ -1,0 +1,2 @@
+/tmp/t2048-check/original.conf|OPTIONS
+/tmp/t2048-check/minimal.conf|OPTIONS
