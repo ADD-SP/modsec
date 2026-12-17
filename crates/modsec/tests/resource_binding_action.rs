@@ -353,21 +353,71 @@ fn literal_resource_setvar_clear_removes_only_the_bound_member() {
 }
 
 #[test]
-fn malformed_or_unbound_resource_clear_is_an_error() {
+fn unbound_resource_clear_is_noop_but_malformed_clear_is_an_error() {
     let unbound = Engine
         .load("SecRuleEngine On\nSecAction \"id:79611,phase:1,pass,log,setvar:!RESOURCE.label\"\n")
         .unwrap();
-    assert!(
-        unbound
-            .transaction(Request::new("GET"))
-            .process_request_headers()
-            .is_err()
+    let mut unbound_tx = unbound.transaction(Request::new("GET"));
+    assert_eq!(
+        unbound_tx.process_request_headers().unwrap(),
+        Outcome::Continue
     );
+    assert_eq!(unbound_tx.resource_collection_key(), None);
     let malformed = Engine.load("SecRuleEngine On\nSecAction \"id:79612,phase:1,initcol:resource=fruit,pass,log,setvar:!RESOURCE.bad-name\"\n").unwrap();
     assert!(
         malformed
             .transaction(Request::new("GET"))
             .process_request_headers()
             .is_err()
+    );
+}
+
+#[test]
+fn resource_clear_is_a_bound_only_noop_and_updates_retained_readbacks() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            // A pending binding is not visible until this action list finishes.
+            "SecAction \"id:79623,phase:1,initcol:resource=fruit,setvar:!RESOURCE.label,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79624,phase:1,pass,log\"\n",
+            "SecAction \"id:79625,phase:1,setvar:!RESOURCE.LABEL,pass,log\"\n",
+            "SecAction \"id:79626,phase:1,setvar:!resource.label,pass,log\"\n",
+            "SecAction \"id:79627,phase:1,pass,log,msg:after-clear,logdata:'label=%{RESOURCE:label}'\"\n",
+            "SecRule &RESOURCE:label \"@eq 0\" \"id:79628,phase:1,pass,log\"\n",
+            "SecAction \"id:79629,phase:1,setvar:resource.label=pear,pass,log\"\n",
+            "SecAction \"id:79630,phase:1,pass,log,msg:after-recreate,logdata:'label=%{RESOURCE:label}'\"\n",
+        ))
+        .unwrap();
+
+    // Seed through the public host interface to show that same-action binding
+    // and clear leave the old bucket untouched until a later bound action.
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.bind_resource("fruit")
+        .unwrap()
+        .set("label", b"fig")
+        .unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|m| m.rule_id.to_string())
+        .collect();
+    assert!(ids.contains(&"79624".to_owned()));
+    assert!(ids.contains(&"79628".to_owned()));
+    let after_clear = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id.to_string() == "79627")
+        .unwrap();
+    assert_eq!(after_clear.logdata.as_deref(), Some("label="));
+    let after_recreate = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id.to_string() == "79630")
+        .unwrap();
+    assert_eq!(after_recreate.logdata.as_deref(), Some("label=pear"));
+    assert_eq!(
+        tx.bind_resource("fruit").unwrap().get("label").unwrap(),
+        Some(b"pear".to_vec())
     );
 }

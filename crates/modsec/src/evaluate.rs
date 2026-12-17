@@ -2883,14 +2883,15 @@ pub(super) fn request_headers(
                                 )
                                 .into());
                             }
-                            if resource_collection_key.is_none() && pending_resource_key.is_some() {
+                            // The RESOURCE binding raised by initcol is committed after
+                            // this action list. A clear with no prior binding is a native
+                            // no-op, including when the only binding is pending here.
+                            if resource_collection_key.is_none() {
                                 continue;
                             }
-                            let key = resource_collection_key.as_deref().ok_or_else(|| {
-                                StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                            })?;
+                            let Some(key) = resource_collection_key.as_deref() else {
+                                continue;
+                            };
                             crate::collections::ResourceCollection::from_store(collections.clone())
                                 .bind(key)
                                 .map_err(|_| StateError::InvalidCollectionKey)?
