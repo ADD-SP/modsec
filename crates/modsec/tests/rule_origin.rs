@@ -16,12 +16,12 @@ mod idless_standalone_action;
 // files and module names, so individual test filters remain stable.
 #[path = "load_configuration_cases/composed_sources.rs"]
 mod composed_sources;
-#[path = "load_configuration_cases/load_sources.rs"]
-mod load_sources;
 #[path = "configuration_loading/final_unterminated_continued_action.rs"]
 mod final_unterminated_continued_action;
 #[path = "configuration_loading/load_error_ranges.rs"]
 mod load_error_ranges;
+#[path = "load_configuration_cases/load_sources.rs"]
+mod load_sources;
 #[path = "configuration_loading/load_syntax.rs"]
 mod load_syntax;
 #[path = "configuration_loading/memory_include.rs"]
