@@ -1,0 +1,14 @@
+{
+  "native": {
+    "actions": 0,
+    "chain": 0,
+    "distinct": 0,
+    "anonymous": 0
+  },
+  "rust": {
+    "actions": 8,
+    "chain": 4,
+    "distinct": 0,
+    "anonymous": 8
+  }
+}
