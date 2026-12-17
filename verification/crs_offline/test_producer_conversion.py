@@ -1,5 +1,6 @@
 """Synthetic fruit-format producer conversion tests; no fixture or runner access."""
 import unittest
+import json
 
 from paired_report import paired_report
 from producer_conversion import bind_load_observations, bind_rust_receipt_bundle, convert_native, convert_native_retained_fixture, convert_rust, discover_source
@@ -256,7 +257,7 @@ class ProducerConversionTests(unittest.TestCase):
             if not rust_bin.exists():
                 subprocess.run(["cargo", "build", "--locked", "-p", "modsec-unit-replay"],
                                cwd=root, check=True)
-            rust_run = subprocess.run([str(rust_bin), "--stage", "--retain-v1"],
+            rust_run = subprocess.run([str(rust_bin), "--stage", "--retain-v1", "--load-receipts-v1"],
                                       input=rust_input, capture_output=True, check=True)
 
         native_text = native_run.stdout.decode("utf-8")
@@ -286,6 +287,13 @@ class ProducerConversionTests(unittest.TestCase):
 
         rust_text = rust_run.stdout.decode("utf-8")
         rust_records = convert_rust(rust_text, source)
+        receipt_line = next(line for line in rust_run.stderr.decode().splitlines()
+                            if line.startswith("RUST_RECEIPTS_V1\t"))
+        receipts = json.loads(receipt_line.split("\t", 1)[1])
+        self.assertEqual(receipts["load_inputs"], [{"ordinal": 0, "input_hex": rules.hex()}])
+        self.assertEqual([tx["stage_ordinal"] for tx in receipts["transactions"]], [0, 1])
+        self.assertEqual([tx["load_instance_id"] for tx in receipts["transactions"]], ["0", "0"])
+        rust_records = bind_rust_receipt_bundle(rust_records, receipts)
         retained = rust_records[0]["retained_v1_observations"]
         self.assertEqual([m["rule_id"] for m in retained], [73021, 73022])
         self.assertEqual(retained[0]["tags_hex"], ["6672756974", "6672756974"])
@@ -295,10 +303,16 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(rust_records[1]["actual_ordered_ids"], [])
         self.assertEqual([(row["producer_load_instance"], row["producer_transaction_id"])
                           for row in rust_records], [(0, "1"), (0, "2")])
+        self.assertEqual([row["rust_receipt"]["load_input_hex"] for row in rust_records],
+                         [rules.hex(), rules.hex()])
+        changed_input = rust_input.replace(rules.hex().encode(), (rules + b"# changed\n").hex().encode(), 1)
+        rejected = subprocess.run([str(rust_bin), "--stage", "--retain-v1", "--load-receipts-v1"],
+                                  input=changed_input, capture_output=True)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertNotIn(b"RUST_RECEIPTS_V1", rejected.stderr)
 
-        # Deliberately do not synthesize producer load/transaction association
-        # receipts. The paired report must retain raw evidence but withhold
-        # actual/equality judgments until those receipts exist.
+        # The actual Rust producer receipts preserve consumed source bytes and
+        # transaction association; they still do not establish inventory/profile provenance.
         inventory = {"files": [{"path": source["path"], "sha256": source["sha256"], "tests": [{
             "identity": source, "stages": [
                 {"ordinal": i, "identity": {**source, "stage_ordinal": i},
