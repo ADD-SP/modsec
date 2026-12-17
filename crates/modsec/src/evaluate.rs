@@ -1201,6 +1201,51 @@ pub(super) fn request_headers(
                             )
                         };
                         if let Some(mut values) = candidate_values {
+                            if selector.split_once(':').is_some_and(|(family, key)| {
+                                family.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                    && key.starts_with('/')
+                                    && key.ends_with('/')
+                            }) {
+                                let raw_names = request
+                                    .query_arguments()
+                                    .unwrap_or(&[])
+                                    .iter()
+                                    .map(|argument| argument.name)
+                                    .collect::<Vec<_>>();
+                                if let Some(order) =
+                                    crate::variables::collection_indices(&raw_names)
+                                {
+                                    let candidate_count = values.len();
+                                    let mut by_name: Vec<(
+                                        Vec<u8>,
+                                        Vec<crate::variables::Value<'_>>,
+                                    )> = Vec::new();
+                                    for value in values.drain(..) {
+                                        let name = value.bytes.as_ref().to_vec();
+                                        if let Some((_, entries)) =
+                                            by_name.iter_mut().find(|(key, _)| *key == name)
+                                        {
+                                            entries.push(value);
+                                        } else {
+                                            by_name.push((name, vec![value]));
+                                        }
+                                    }
+                                    let mut ordered = Vec::with_capacity(candidate_count);
+                                    for index in order {
+                                        if let Some(name) = raw_names.get(index)
+                                            && let Some((_, entries)) = by_name
+                                                .iter_mut()
+                                                .find(|(key, _)| key.as_slice() == *name)
+                                            && !entries.is_empty()
+                                        {
+                                            ordered.push(entries.remove(0));
+                                        }
+                                    }
+                                    if ordered.len() == candidate_count {
+                                        values = ordered;
+                                    }
+                                }
+                            }
                             if selectors
                                 .iter()
                                 .any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS"))
@@ -1668,83 +1713,8 @@ pub(super) fn request_headers(
                     } else {
                         any
                     };
-                    // The native name map is ordered from all original physical
-                    // query occurrences before selector/operator filtering. Retain
-                    // those occurrence identities while ordering successful hits.
-                    if yes && !chain_member && !multi_match && ordinary_name_pattern {
-                        let all_names = request.query_arguments().unwrap_or(&[]);
-                        let raw_names = all_names
-                            .iter()
-                            .map(|argument| argument.name)
-                            .collect::<Vec<_>>();
-                        if let Some(order) = crate::variables::collection_indices(&raw_names) {
-                            let mut rank_by_index = vec![usize::MAX; raw_names.len()];
-                            for (rank, index) in order.into_iter().enumerate() {
-                                if let Some(slot) = rank_by_index.get_mut(index) {
-                                    *slot = rank;
-                                }
-                            }
-                            let mut occurrences: Vec<(Vec<u8>, Vec<usize>)> = Vec::new();
-                            for (index, name) in raw_names.iter().enumerate() {
-                                if let Some((_, indices)) =
-                                    occurrences.iter_mut().find(|(key, _)| key == name)
-                                {
-                                    indices.push(index);
-                                } else {
-                                    occurrences.push((name.to_vec(), vec![index]));
-                                }
-                            }
-                            let context_rank = |name: &[u8], used: &mut Vec<(Vec<u8>, usize)>| {
-                                let Some(separator) = name.iter().position(|byte| *byte == b':')
-                                else {
-                                    return usize::MAX;
-                                };
-                                let key = &name[separator + 1..];
-                                let count = if let Some((_, count)) =
-                                    used.iter_mut().find(|(prior, _)| prior == key)
-                                {
-                                    let current = *count;
-                                    *count += 1;
-                                    current
-                                } else {
-                                    used.push((key.to_vec(), 1));
-                                    0
-                                };
-                                occurrences
-                                    .iter()
-                                    .find(|(candidate, _)| candidate == key)
-                                    .and_then(|(_, indices)| indices.get(count))
-                                    .and_then(|index| rank_by_index.get(*index))
-                                    .copied()
-                                    .unwrap_or(usize::MAX)
-                            };
-                            let mut context_used = Vec::new();
-                            let mut ranked_contexts = leaf_matched_contexts
-                                .iter()
-                                .cloned()
-                                .map(|context| {
-                                    (context_rank(&context.1, &mut context_used), context)
-                                })
-                                .collect::<Vec<_>>();
-                            ranked_contexts.sort_by_key(|(rank, _)| *rank);
-                            if let Some((_, selected)) = ranked_contexts.last() {
-                                matched_context = Some(selected.clone());
-                            }
-                            leaf_matched_contexts = ranked_contexts
-                                .into_iter()
-                                .map(|(_, context)| context)
-                                .collect();
-                            let mut effect_used = Vec::new();
-                            let mut ranked_effects = query_effects
-                                .into_iter()
-                                .map(|effect| (context_rank(&effect.1, &mut effect_used), effect))
-                                .collect::<Vec<_>>();
-                            ranked_effects.sort_by_key(|(rank, _)| *rank);
-                            query_effects = ranked_effects
-                                .into_iter()
-                                .map(|(_, effect)| effect)
-                                .collect();
-                        }
+                    if ordinary_name_pattern && !chain_member && !multi_match {
+                        query_effects.reverse();
                     }
                     (yes, if yes { matched_context } else { None })
                 }
