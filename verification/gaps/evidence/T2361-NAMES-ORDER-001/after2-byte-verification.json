@@ -1,0 +1,54 @@
+[
+  {
+    "file": "client.rs",
+    "sha256": "30b92a4c3a70cd7150dfdff1b31a707b5253dcab63e279b904cb12a92151a3e2"
+  },
+  {
+    "file": "extra.uris",
+    "sha256": "8e621afa62b1274daff4d2855b4ee874fcd1c71651b41c914d011c7fb8784c1a"
+  },
+  {
+    "file": "labels.conf",
+    "sha256": "8e20d7088f97d81e418755d6162ea91cc187de6bc76f37b1a4921b7db2946a23"
+  },
+  {
+    "file": "literal.conf",
+    "sha256": "317206a7bf0526b9276ee5fbfbacca6c1e838234b4ffc8cc0553a963322da4ca"
+  },
+  {
+    "file": "lower.conf",
+    "sha256": "1488ed101a53482736bc349e4f050dfdacadb3f8d53da8ede85cf13c95182d5c"
+  },
+  {
+    "file": "native.cpp",
+    "sha256": "56fdde563c106577410276eee334dd67eabab648d898cb7b44f9c7ac768f1cb7"
+  },
+  {
+    "file": "new.uris",
+    "sha256": "87e124c7b23aa49ee9475a09f112993187c0189f7138c102ddb0a722c2ef620a"
+  },
+  {
+    "file": "original.conf",
+    "sha256": "099e2c341916ddfa10465c48cfcc1bd8bce3ba6cd8038fc0ea31a6ec06a6e1c5"
+  },
+  {
+    "file": "original.uris",
+    "sha256": "e23b9fee3453f61e0e3b13e832192ac5c18712fe6a8d58b4459c046085d3f1c8"
+  },
+  {
+    "file": "reset-lower.conf",
+    "sha256": "29bf4350fda2cdf56f8c29501ae432bc4f04d5c6101388d369fb8f05f40a0ba0"
+  },
+  {
+    "file": "reset-upper.conf",
+    "sha256": "7646075b48f6de845b389d4c839edab9e73810df126af1b75fb56cb26658b691"
+  },
+  {
+    "file": "restricted.conf",
+    "sha256": "6ec028a3ec929f9f175dd949d3cdaccdb9e466695086da2e032e499f78e3f778"
+  },
+  {
+    "file": "upper.conf",
+    "sha256": "3a3c7898ef32d087913ca73d78282ccbda09f3076d60fbefd2f7c5b3a8f19b59"
+  }
+]

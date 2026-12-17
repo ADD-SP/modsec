@@ -1,0 +1,7 @@
+{
+  "transactions": 16,
+  "ordered_equal": 15,
+  "later_equal": 16,
+  "count_equal": 16,
+  "assertions": "Adapters completed; file identities unchanged; expected bounded observed summary verified; full equality not asserted"
+}
