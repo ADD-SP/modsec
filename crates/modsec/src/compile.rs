@@ -862,6 +862,8 @@ pub(super) fn compile(
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
+                                                | "ARGS_GET"
+                                                | "ARGS_POST"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
                                                 | "ARGS_POST_NAMES"
@@ -886,6 +888,8 @@ pub(super) fn compile(
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
+                                                | "ARGS_GET"
+                                                | "ARGS_POST"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
                                                 | "ARGS_POST_NAMES"
@@ -918,6 +922,8 @@ pub(super) fn compile(
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
+                                                | "ARGS_GET"
+                                                | "ARGS_POST"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
                                                 | "ARGS_POST_NAMES"
@@ -956,6 +962,8 @@ pub(super) fn compile(
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
+                                                | "ARGS_GET"
+                                                | "ARGS_POST"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
                                                 | "ARGS_POST_NAMES"
@@ -2629,13 +2637,15 @@ pub(super) fn compile(
                     let targets = crate::target_list::parse(&variable)
                         .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
                     let has_exclusions = targets.iter().any(|t| t.excluded);
-                    // Response selectors use the compiled matcher; malformed
-                    // request-name regexes historically remain ordinary literal
-                    // selectors and must not become load errors as a side effect.
+                    // Response-header and named query/form selectors use the
+                    // compiled matcher for slash-delimited member-name patterns.
                     let has_regex_selector = targets.iter().any(|target| {
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
-                            "RESPONSE_HEADERS" | "RESPONSE_HEADERS_NAMES"
+                            "RESPONSE_HEADERS"
+                                | "RESPONSE_HEADERS_NAMES"
+                                | "ARGS_GET"
+                                | "ARGS_POST"
                         ) {
                             target.selector.is_some_and(|selector| {
                                 let selector = selector.trim_matches(['\'', '"']);
