@@ -4438,3 +4438,6 @@ mod header_garden;
 
 #[path = "request_fields/header_capture_replay.rs"]
 mod header_capture_replay;
+
+#[path = "request_fields/form_value_pattern.rs"]
+mod form_value_pattern;

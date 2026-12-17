@@ -1,0 +1,28 @@
+transaction=0 stages=continue
+trace=<absent>
+names=ARGS_POST:/^plum$/
+copy=<absent>
+1=<absent>
+message=295521|plum|
+transaction=1 stages=continue
+trace=<absent>
+names=ARGS_POST:/^plum$/
+copy=<absent>
+1=<absent>
+message=295521|plum|
+transaction=2 stages=continue
+trace=<absent>
+names=ARGS_POST:/^plum$/
+copy=<absent>
+1=<absent>
+message=295521|plum|
+transaction=3 stages=continue
+trace=<absent>
+names=<absent>
+copy=<absent>
+1=<absent>
+transaction=4 stages=continue
+trace=<absent>
+names=<absent>
+copy=<absent>
+1=<absent>

@@ -606,6 +606,12 @@ fn same_keyed_query_contexts(contexts: &[(Vec<u8>, Vec<u8>)]) -> bool {
     })
 }
 
+fn form_value_pattern(condition: &RuleCondition) -> bool {
+    matches!(condition, RuleCondition::RequestVariables { selectors, negated: false, .. }
+        if selectors.len() == 1 && selectors[0].split_once(':').is_some_and(|(family, key)|
+            family.eq_ignore_ascii_case("ARGS_POST") && key.starts_with('/') && key.ends_with('/')))
+}
+
 fn ordinary_query_effect_selector(selector: &str) -> bool {
     selector.split_once(':').is_some_and(|(family, key)| {
         ((family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
@@ -899,6 +905,11 @@ pub(super) fn request_headers(
                             |(family, key)| (family.eq_ignore_ascii_case("ARGS_NAMES")
                                 || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
                                 && key.starts_with('/') && key.ends_with('/')));
+                // Form value patterns retain one capture snapshot per physical hit.
+                // Unlike literal keyed forms, replay preserves occurrence order.
+                let standalone_form_value_pattern =
+                    !is_chain && !multi_match && form_value_pattern(condition);
+                ordinary_post_capture_replay |= standalone_form_value_pattern && member_capture;
                 let mut query_effects = Vec::new();
                 let (leaf_matches, leaf_matched) = match condition {
                     // `conditions` recursively flattens groups, so reaching this arm
@@ -1812,6 +1823,7 @@ pub(super) fn request_headers(
                                                 && matched
                                                 && (ordinary_query_effects
                                                     || standalone_argument_name_pattern
+                                                    || standalone_form_value_pattern
                                                     || chain_member
                                                     || captures.is_none()
                                                     || header_projection.is_some_and(|header| !header.keyed || header.pattern)
@@ -1888,6 +1900,12 @@ pub(super) fn request_headers(
                                                     &selector[9..]
                                                 )
                                                 .into_bytes()
+                                            }
+                                            Some(key) if standalone_form_value_pattern => {
+                                                let (family, _) = selector.split_once(':').expect(
+                                                    "form value pattern has a family and member",
+                                                );
+                                                [family.as_bytes(), b":", key].concat()
                                             }
                                             Some(key) if custom_resolved.is_some() => {
                                                 let mut name = selector.as_bytes().to_vec();
@@ -2239,6 +2257,7 @@ pub(super) fn request_headers(
                             && !chain_member
                             && !multi_match
                             && !ordinary_name_pattern
+                            && !standalone_form_value_pattern
                         {
                             leaf_matched_contexts.reverse();
                             leaf_query_captures.reverse();
@@ -2294,20 +2313,21 @@ pub(super) fn request_headers(
                         if !chain_member
                             && !multi_match
                             && selectors.len() == 1
-                            && selectors.iter().any(|selector| {
-                                matches!(
-                                    selector.to_ascii_uppercase().as_str(),
-                                    "ARGS_NAMES"
-                                        | "ARGS_GET_NAMES"
-                                        | "ARGS_POST_NAMES"
-                                        | "MULTIPART_NAME"
-                                ) || selector.split_once(':').is_some_and(|(family, key)| {
-                                    (family.eq_ignore_ascii_case("ARGS_NAMES")
-                                        || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
-                                        && key.starts_with('/')
-                                        && key.ends_with('/')
-                                })
-                            })
+                            && (standalone_form_value_pattern
+                                || selectors.iter().any(|selector| {
+                                    matches!(
+                                        selector.to_ascii_uppercase().as_str(),
+                                        "ARGS_NAMES"
+                                            | "ARGS_GET_NAMES"
+                                            | "ARGS_POST_NAMES"
+                                            | "MULTIPART_NAME"
+                                    ) || selector.split_once(':').is_some_and(|(family, key)| {
+                                        (family.eq_ignore_ascii_case("ARGS_NAMES")
+                                            || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
+                                            && key.starts_with('/')
+                                            && key.ends_with('/')
+                                    })
+                                }))
                         {
                             // Bare name collections and combined/form name patterns
                             // share the native dictionary-group projection.
@@ -2321,7 +2341,8 @@ pub(super) fn request_headers(
                                 .copied()
                             {
                                 matched_context = Some(leaf_matched_contexts[index].clone());
-                                if standalone_argument_name_pattern
+                                if (standalone_argument_name_pattern
+                                    || standalone_form_value_pattern)
                                     && let Some((ranges, subject)) = leaf_query_captures.get(index)
                                 {
                                     captures = ranges.clone();
@@ -4214,10 +4235,13 @@ pub(super) fn request_headers(
                                 })
                             })
                     );
+                let form_value_pattern_effects =
+                    !is_chain && !rule.multi_match && form_value_pattern(&rule.condition);
                 let replay_query = !is_chain
                     && matched_values.len() > 1
                     && (replay_count
                         || pattern_named_argument_effects
+                        || form_value_pattern_effects
                         || header_projection.is_some()
                         || (has_target_updates
                             && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
@@ -4283,7 +4307,10 @@ pub(super) fn request_headers(
                             }
                         } else if reverse_named_argument_effects {
                             candidate_contexts.reverse();
-                        } else if bare_named_argument_effects || pattern_named_argument_effects {
+                        } else if bare_named_argument_effects
+                            || pattern_named_argument_effects
+                            || form_value_pattern_effects
+                        {
                             candidate_contexts = bare_name_context_indices(matched_values)
                                 .into_iter()
                                 .map(|index| (index, &matched_values[index]))
@@ -4305,6 +4332,7 @@ pub(super) fn request_headers(
                     // values keep their own physical occurrence and capture subject.
                     // Publish immediately before RHS expansion, not before scheduling.
                     if (ordinary_query_capture_replay
+                        || ordinary_post_capture_replay
                         || header_projection.is_some()
                         || (pattern_named_argument_effects
                             && rule
