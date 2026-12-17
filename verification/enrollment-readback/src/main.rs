@@ -1,6 +1,20 @@
 use enrollment_readback::{EMPTY_KAT, FRUIT_KAT, summarize};
 
 fn main() {
+    if std::env::args().nth(1).as_deref() == Some("fixed-crs-source-receipts-only") {
+        if std::env::args().len() != 2 {
+            eprintln!("receipts=unavailable reason=unexpected_arguments");
+            std::process::exit(2);
+        }
+        match enrollment_readback::fixed_receipts::load_fixed_crs_source_receipts() {
+            Ok(report) => println!("{report}"),
+            Err(reason) => {
+                eprintln!("receipts=unavailable reason={reason}");
+                std::process::exit(2);
+            }
+        }
+        return;
+    }
     if std::env::args().nth(1).as_deref() == Some("fixed-crs-load-only") {
         match enrollment_readback::load_fixed_crs() {
             Ok((_rules, summary)) => println!(
