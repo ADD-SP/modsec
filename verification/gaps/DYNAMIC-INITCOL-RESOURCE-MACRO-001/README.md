@@ -78,3 +78,20 @@ No product tests, Clippy, formatting, coverage or workspace acceptance runs were
 performed/claimed for this evidence-only assignment. Those are separate checks.
 Exact physical files remain in /tmp/t2104-evidence awaiting concrete AFTER request
 on an exact checkpoint; fresh source/target checkout must be used for that SHA.
+
+## Exact integrated-head paired measurement
+
+The subsequent author-side rerun at integrated production endpoint
+`c34f440365d0985e972fa221b14ee3a8c531d610` is documented in
+`evidence/integration-c34f440/REPORT.md` (Chinese: `REPORT.zh-CN.md`). Both
+unchanged source clients were rebuilt and consumed the same verified physical
+rules and inputs. All five configurations and 60 ordered synthetic transactions
+completed; the stated ordered-message and phase-success projections matched
+60/60, including empty RESOURCE-key persistence and later absent/empty reads.
+Raw ordered records, comparison output, exact build/version/source-input
+provenance, and stderr are retained alongside the report. This is participating
+designer evidence, not independent verification. Its projection and limits are
+explicit; it does not claim general compatibility. Build and comparator exits
+are separately recorded; no product tests, Clippy or formatting are claimed by
+this evidence rerun. This current-head report supersedes neither the historical
+BEFORE evidence nor its measured regression; both remain preserved.
