@@ -1,6 +1,35 @@
 use modsec::{Argument, ConfigSource, Engine, Header, Outcome, Request};
 
 #[test]
+fn message_target_addition_retains_original_regex_candidate() {
+    // Keep the original name-pattern candidate when compiling the exact-name
+    // message addition. Each scenario has fresh transaction state.
+    for (id, original, added, expected) in [
+        (31970, Some((b"fruit".as_slice(), b"pear".as_slice())), Some((b"extra".as_slice(), b"apple".as_slice())), 2),
+        (31971, Some((b"fruit".as_slice(), b"pear".as_slice())), None, 1),
+        (31972, None, Some((b"extra".as_slice(), b"apple".as_slice())), 1),
+        (31973, None, None, 0),
+    ] {
+        let rule = format!(
+            "SecRule ARGS_GET:/^fr/ \"@streq pear\" \"id:{id},phase:1,pass,nolog,msg:'fruit-pattern'\"\n"
+        );
+        let update = "SecRuleUpdateTargetByMsg 'fruit-pattern' \"ARGS_GET:extra\"\n";
+        let rules = Engine.load(&format!("SecRuleEngine On\n{rule}{update}")).unwrap();
+        let mut args = Vec::new();
+        if let Some((name, value)) = original {
+            args.push(Argument { name, value });
+        }
+        if let Some((name, value)) = added {
+            args.push(Argument { name, value });
+        }
+        let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let messages = tx.messages();
+        assert_eq!(messages.len(), expected, "rule id {id}");
+    }
+}
+
+#[test]
 fn response_header_count_alias_is_not_a_rule_target_or_update_target() {
     assert!(Engine
         .load("SecRuleEngine On\nSecRule RESPONSE_HEADERS_COUNT \"@eq 0\" \"id:31990,phase:3,pass\"\n")
