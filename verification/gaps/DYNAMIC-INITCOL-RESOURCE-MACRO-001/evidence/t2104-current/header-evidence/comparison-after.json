@@ -1,0 +1,44 @@
+{
+  "author_evidence_not_independent": true,
+  "source_after": "ee42bfbe2a97bcc467ab921efe2d266c42c169be",
+  "summary": [
+    {
+      "case": "bare",
+      "paired_transactions": 12,
+      "equal_ordered_messages": 12,
+      "phase_success_pairs": 12
+    },
+    {
+      "case": "prefix",
+      "paired_transactions": 12,
+      "equal_ordered_messages": 12,
+      "phase_success_pairs": 12
+    },
+    {
+      "case": "mixed",
+      "paired_transactions": 12,
+      "equal_ordered_messages": 12,
+      "phase_success_pairs": 12
+    },
+    {
+      "case": "literal",
+      "paired_transactions": 12,
+      "equal_ordered_messages": 12,
+      "phase_success_pairs": 12
+    },
+    {
+      "case": "tx",
+      "paired_transactions": 12,
+      "equal_ordered_messages": 12,
+      "phase_success_pairs": 12
+    }
+  ],
+  "native_before_after_equal": true,
+  "before_known_answer_assertions": "passed",
+  "after_compatibility_assertion": "passed",
+  "differences": [],
+  "compatibility_projection": "ordered rule ID/message/logdata plus success class of connection/header/body returns; Rust-only key and native URI/header returns non-comparable",
+  "same_physical_inputs_for_consumers": true,
+  "cross_turn_physical_inode_continuity": false,
+  "cross_turn_input_bytes_verified": true
+}

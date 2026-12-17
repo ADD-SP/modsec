@@ -1,0 +1,570 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+CASE	bare
+LOAD	OK	6
+TX	absent-write
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-read
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-clear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	absent-after-clear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	empty-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	repeated-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+VERSION	ModSecurity v3.0.17 (Linux)
+CASE	prefix
+LOAD	OK	6
+TX	absent-write
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-read
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-clear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	absent-after-clear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	empty-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	repeated-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+VERSION	ModSecurity v3.0.17 (Linux)
+CASE	mixed
+LOAD	OK	6
+TX	absent-write
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-read
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-clear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	absent-after-clear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	empty-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	repeated-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+VERSION	ModSecurity v3.0.17 (Linux)
+CASE	literal
+LOAD	OK	6
+TX	absent-write
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-read
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-clear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	absent-after-clear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	empty-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	repeated-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+VERSION	ModSecurity v3.0.17 (Linux)
+CASE	tx
+LOAD	OK	7
+TX	absent-write
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-read
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	absent-clear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	absent-after-clear
+RETURN	connection	1
+RETURN	uri	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	empty-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	empty-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-read
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	named-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	named-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-write
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88204	plum-visible	
+MSG	88206	body-reached	
+TX	repeated-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
+TX	repeated-after-clear
+RETURN	connection	1
+RETURN	uri	1
+HEADER_RETURN	1
+HEADER_RETURN	1
+RETURN	headers	1
+RETURN	body	1
+MSG	88205	label-absent	
+MSG	88206	body-reached	
