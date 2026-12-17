@@ -719,12 +719,13 @@ impl TransactionState {
             })?;
             let reference = std::str::from_utf8(&after[..end])
                 .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
-            let keyed_header = reference
-                .find([':', '.'])
-                .filter(|separator| reference[..*separator].eq_ignore_ascii_case("REQUEST_HEADERS"));
+            let keyed_header = reference.find([':', '.']).filter(|separator| {
+                reference[..*separator].eq_ignore_ascii_case("REQUEST_HEADERS")
+            });
             if let Some(separator) = keyed_header {
                 let label = &reference[separator + 1..];
-                let request = request.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                let request =
+                    request.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
                 let mut selector = b"REQUEST_HEADERS:".to_vec();
                 selector.extend_from_slice(label.as_bytes());
                 if let Some(value) = crate::RequestVariables::try_resolve(request, &selector)
