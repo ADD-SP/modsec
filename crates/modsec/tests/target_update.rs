@@ -178,7 +178,7 @@ fn message_target_update_accepts_ascii_case_keyword_and_bare_named_target() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "secruleupdatetargetbymsg KiWi ARGS_GET:basket\n",
+            "secruleupdatetargetbymsg KiWi args_get:BASKET\n",
             "SecRule ARGS_GET:seed \"@streq pear\" \"id:31996,phase:1,pass,log,msg:'KiWi'\"\n",
             "SecRule ARGS_GET:basket \"@streq pear\" \"id:31997,phase:1,pass,log,msg:'basket hit',setvar:TX.readback=%{MATCHED_VAR}\"\n",
             "SecRule TX:readback \"@streq pear\" \"id:31998,phase:1,pass,log,msg:'later readback'\"\n",
@@ -315,6 +315,11 @@ fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() 
         .load(&format!("SecRuleEngine On\n{directive}\n"))
         .expect_err("malformed message selector must be rejected");
     assert_eq!(error.kind(), LoadErrorKind::Syntax, "{directive}");
+
+    let error = Engine
+        .load("SecRuleEngine On\nSecRuleUpdateTargetByMsg KiWi 'ARGS_GET:basket'\n")
+        .expect_err("single-quoted target operands remain outside the grammar");
+    assert_eq!(error.kind(), LoadErrorKind::Syntax);
 
     for target in ["!REQUEST_HEADERS:X-Fruit", "REQUEST_HEADERS", "ARGS:fruit"] {
         let error = Engine
