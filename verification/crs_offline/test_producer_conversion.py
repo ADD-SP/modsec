@@ -115,6 +115,20 @@ class ProducerConversionTests(unittest.TestCase):
             with self.subTest(bundle=bundle), self.assertRaises(ValueError):
                 bind_rust_receipt_bundle(rows, bundle)
 
+    def test_receipt_bundle_rejects_boolean_positions_and_sibling_transactions(self):
+        rows = convert_rust(rust([[41]]), SOURCE)
+        bundle = {"format": "modsec-rust-load-receipts-v1",
+            "load_inputs": [{"ordinal": 0, "input_hex": ""}],
+            "load_instances": [{"ordinal": 0, "result": "success", "instance_id": "fruit-load"}],
+            "transactions": [{"stage_ordinal": 0, "load_instance_id": "fruit-load",
+                              "transaction_id": "fruit-tx"}]}
+        bad_positions = dict(bundle, load_inputs=[{"ordinal": False, "input_hex": ""}])
+        bad_links = dict(bundle, transactions=[{**bundle["transactions"][0],
+                                                "load_instance_id": "sibling-load"}])
+        for bad in (bad_positions, bad_links):
+            with self.subTest(bundle=bad), self.assertRaises(ValueError):
+                bind_rust_receipt_bundle(rows, bad)
+
     def test_versioned_rust_observations_preserve_bytes_order_and_transaction_identity(self):
         transcript = ("MODE\tretained-v1\nLOAD\tok\t1\nTX\t0\trust.observer_transaction_id\tfruit-a\t2f\n"
           "STAGE\t0\tHEADERS\tContinue\t\nSTAGE\t0\tLOGGING\tContinue\taudit=false\t41,41\n"

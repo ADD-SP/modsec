@@ -79,10 +79,10 @@ def bind_rust_receipt_bundle(rows: list[dict[str, Any]], bundle: dict[str, Any])
     if len(inputs) != 1 or len(loads) != 1:
         raise ValueError("receipt bundle requires exactly one load input and successful load instance")
     inp, load = inputs[0], loads[0]
-    if (not isinstance(inp, dict) or inp.get("ordinal") != 0 or
+    if (not isinstance(inp, dict) or type(inp.get("ordinal")) is not int or inp["ordinal"] != 0 or
             not isinstance(inp.get("input_hex"), str) or
             len(inp["input_hex"]) % 2 or any(c not in "0123456789abcdef" for c in inp["input_hex"]) or
-            not isinstance(load, dict) or load.get("ordinal") != 0 or
+            not isinstance(load, dict) or type(load.get("ordinal")) is not int or load["ordinal"] != 0 or
             load.get("result") != "success" or not isinstance(load.get("instance_id"), str) or
             not load["instance_id"]):
         raise ValueError("invalid Rust load input or successful load-instance receipt")
