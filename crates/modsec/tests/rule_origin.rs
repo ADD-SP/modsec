@@ -350,6 +350,27 @@ mod terminal_tag_text_matrix {
     }
 
     #[test]
+    fn terminal_tag_retains_bare_cr_and_extra_physical_blank_endings() {
+        for (id, ending) in [
+            (98101, "\r"),
+            (98102, "\n\n"),
+            (98103, "\r\n\r\n"),
+        ] {
+            let source = format!(
+                "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:{id},phase:1,pass,log,tag:'pear\"\t{ending}"
+            );
+            let rules = Engine.load(&source).unwrap_or_else(|error| {
+                panic!("terminal physical ending {ending:?}: {error}")
+            });
+            let expected = format!("pear\"\t{ending}");
+            assert!(matches!(rules.rule_label(id), RuleLabelLookup::Rule(label) if label.tags == [expected.as_str()]));
+            let mut tx = rules.transaction(Request::new("PATCH"));
+            tx.process_request_headers().unwrap();
+            assert_eq!(tx.messages()[0].tags[0], expected);
+        }
+    }
+
+    #[test]
     fn public_after_quote_tab_reproductions_retain_ordered_labels() {
         let original = concat!(
             "SecRuleEngine On\n",

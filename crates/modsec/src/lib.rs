@@ -3921,7 +3921,7 @@ impl Engine {
             // This preserves provenance and cannot consume another declaration.
             let terminal_suffix = |document: &str, end: usize| -> Option<String> {
                 let suffix = document.get(end..)?;
-                matches!(suffix, "" | "\n" | "\r\n").then(|| suffix.to_owned())
+                matches!(suffix, "" | "\r" | "\n" | "\r\n" | "\n\n" | "\r\n\r\n").then(|| suffix.to_owned())
             };
             let physical_ending = if let Some(origins) = origins {
                 let terminal_line = source_map
