@@ -38,11 +38,14 @@ controls have no historical BEFORE pair, so this result is AFTER agreement,
 not a before/after delta. The broader prior suite remained 18/25 exact ordered
 message matches; eleven ordinary cases still differ on count witness messages,
 and five computed-empty cases remain a separate `MissingVariable` limitation.
-See the `7c10` Designer report and exact paired source/raw result bundle when
-committed; this note does not imply all selector/count combinations are
-compatible. Raw 7c10 artifacts were not available to this checkout at
-checkpoint `f741824956e9c0cd7becf6d76c24812b2fd7ce1c` and must be retained in
-the follow-up evidence commit before merge.
+See `paired-7c10/REPORT-7c10.md` and its committed source-only package
+(including shared physical fixtures, client sources, raw and normalized
+results, commands, and checksums). This note does not imply all selector/count
+combinations are compatible. The package SHA-256 is recorded in
+`paired-7c10/SOURCE-BUNDLE-SHA256.txt`; its exact production endpoint is 7c10,
+whose modsec tree is `671cf8231a7b00222acdf4c717972d60652bc91d`. The follow-up
+production-source tree is unchanged from that measured checkpoint; subsequent
+commits retain evidence and documentation.
 
 No claim is made for selectors other than the measured ordinary literal
 member controls or broader collection semantics. No FFI, unsafe code,

@@ -1,0 +1,18 @@
+{
+  "native_initial_absent_count0": true,
+  "native_after_literal_count1": true,
+  "native_later_phase_count1": true,
+  "native_fresh_GET_count1": true,
+  "native_selected_bucket_absent_count0": true,
+  "native_selected_bucket_value_empty": true,
+  "native_next_unbound_count1": true,
+  "native_next_unbound_plum": true,
+  "rust_initial_absent_count0": true,
+  "rust_after_literal_count1": true,
+  "rust_later_phase_count1": true,
+  "rust_fresh_GET_count1": true,
+  "rust_selected_bucket_absent_count0": true,
+  "rust_selected_bucket_value_empty": true,
+  "rust_next_unbound_count1": true,
+  "rust_next_unbound_plum": true
+}

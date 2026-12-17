@@ -1,0 +1,11 @@
+AFTER exact disposable source endpoint:
+7fa608cfb4205b94ce035a459ddbf58a606827d4
+clean tracked status:
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+path alias /tmp/t2145-before ->
+/tmp/t2145-after

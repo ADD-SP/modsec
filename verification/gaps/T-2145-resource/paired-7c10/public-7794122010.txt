@@ -1,0 +1,39 @@
+## Independent fixed-main comparison: concrete paired results
+
+Verified merged PR head **1ff3783368b7743323a86c460a8ee234ba3e1b9d**; actual primary AND execution-scratch `git rev-parse HEAD` were **a2c832b11ede21b1f5c977a71edb3d3a8277aaac**. PR head is an ancestor. This is new independent execution on that integrated main, not reuse of #1012's **b2185d51ea5716c50277a73fa1747fc73c7ed9d0** evidence. No product edits.
+
+I located the new RESOURCE integration regression and checked-in native example, then authored and source-built separate Rust/C++ public-API consumers. Native runtime/pkg-config report **v3.0.17**; supplied release archive checksum matches Appendix A. Both consumers read each **same physical rule file and input file**, with fresh processes per configuration and identically ordered fresh transactions within each ruleset. Same connection endpoints, method/URI/HTTP version, empty request/response headers and bodies, response 200/HTTP/1.1, and connection/request/response/logging phase order. Native `processURI(uri, method, version)` is validated by actual URI/GET witness IDs **953001/953002**. Outcomes include actual public rule messages via native `m_rulesMessages` and Rust `messages()`, not just phase integers. No intervention calls, traffic or instrumentation.
+
+### New discriminating observations, different from author fixtures
+
+Four new shared configurations exercise colon, dot, and mixed-case collection/member names for **both** aliases. Nine ordered transactions/configuration: **GET, POST, GET, PUT, GET, HEAD, GET, PATCH, GET**, URI `/fruit/peach-review`; nonempty `peach-crate` / `apricot-crate` bindings.
+
+All four give **1,168 identical ordered ID/message/logdata snapshot rows per engine**:
+- Initial GET and distinct-bucket HEAD: absent source, empty copy, source count0/destination count1; no peach/apricot/nectarine match.
+- POST then GET: copy **peach**, actual direct-consumer **953011**.
+- PUT and later GETs: copy **apricot**, actual **953012**. HEAD's separate bucket does not contaminate the original bucket.
+- PATCH changes the source in phase2 immediately before RHS expansion: copy **nectarine**, actual **953013**, retained by following GET.
+- Literal/TX consumers **953015/953016** match throughout. Wrong-fruit **953014** and count2 **953020** never match; destination count1 **953019** always matches.
+- +3 tally control actually reads **3,7,10,13,16,3,19,22,25**; exact tally10 consumer **953021** matches transaction2.
+
+### Public discrepancy reconstruction and retained differences
+
+Replayed unchanged checked-in author `colon.conf`, `dot.conf`, `tx.conf` with their original checked-in ordered inputs using the new clients. **Both RESOURCE aliases now produce actual phase3 ID948011, logdata `juice=11`, on both engines**, as does TX. Unlike public comment **7793168163**, no Rust InvalidMacro/PreviousExecutionFailed occurs in these pre-bound reconstructions.
+
+**Provenance limitation:** these are exact replays of the author's checked-in reconstruction files, NOT the original physical #7793168163 fixture. The original cited artifact `224efd9e-4bcb-453d-9163-7382243bae65` returned **artifact unavailable** through this assignment's access. The full public report is retained; no original-fixture replay claimed.
+
+Two already-public out-of-scope controls remain genuinely unequal, not passes:
+- Case-variant binding key reuse (`Guava-bin` after `guava-bin`): native transaction6 phase1 ID948007 logs **pulp=23;juice=23**, Rust logs empty. This precedes RHS expansion; do not attribute it to this fix without additional evidence.
+- Unbound assignment: native completes with empty values; Rust phase2 returns **InvalidSetVar("setvar:resource.juice=%{RESOURCE:pulp}")**, then **PreviousExecutionFailed** in phases3–5. Error retained; no workaround.
+
+Overall **7/9 configurations have equal ordered messages (1,942 rows per engine); 2/9 remain unequal**. All seven equality cases complete every requested phase (native 1 / Rust Ok(Continue)). All **18** first-run stdout transcripts equal fresh-process repetitions byte-for-byte. Normalization preserves record order, transaction/phase, IDs, message/data and duplicates; load/phase errors remain separately retained.
+
+### Checks and durable reproduction
+
+At the actual integrated SHA: native C++17 compilation passed; final `RUSTFLAGS='-D warnings' cargo build --locked -p modsec --example t2132` passed. Normal `cargo run --locked` used, not offline resolution. Existing targeted tests passed: RESOURCE action **23**, selector **2**, transaction binding **1**, collections **16**, §2.1 `three_independent_transactions` **1** (**43 total**). Build/tests are separate observations. Default scratch cache reused; no uncached-build claim. Clippy, formatting, workspace/official/CRS/random/coverage/Safety runs were not performed.
+
+Final source-only evidence artifact **9abf5de3-4249-4f09-9bdb-b62d93d4e189**, SHA-256 **1c13213ba07129bc6b80008af0eb7d46c8a6e7cfd1bb78dbbc6849757e955149**: BOTH final executable sources, all shared rules/inputs, lockfile/hashes, raw outputs/stderr, normalized observations/assertions, allowlisted origin/build/version settings, isolated reproduction commands and detailed scope report. First paired outcomes were immediately preserved separately as **1e2a4cd7-1e42-426d-832a-b2b7eb6a8f9d**.
+
+**Conclusion:** no observed mismatch in the tested ordinary pre-bound scalar RHS scope; the public reported failure is resolved in the available reconstruction on this fixed main. This is finite FAST integration evidence, **not final acceptance or blanket gap closure**. No dynamic selectors, deletion/expiry/restart, wide arithmetic, full audit/error-log equivalence or intervention outcomes were assessed. Unsupported/unbound observations are not counted as compatibility passes.
+
+<!-- kon-swarm:82438d1514867c3d46a919bb7073396328aee347ed7d46bbb3e2194692d893b0 -->
