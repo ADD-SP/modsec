@@ -86,6 +86,44 @@ def adapt_rust_batch(record, manifest):
             "actual": {"stages": projected}}
 
 
+def adapt_rust_batch_strict(record, manifest, source_case):
+    """Strict measured path: bind the row to its supplied source occurrence.
+
+    ``source_case`` must come from the caller's already-read source file, not
+    from the producer row. The legacy adapter remains useful for synthetic
+    caller-authored records and makes no such provenance claim.
+    """
+    if not isinstance(source_case, dict):
+        raise ValueError("source_case_must_be_object")
+    if not isinstance(record, dict) or record.get("original_record") != source_case:
+        raise ValueError("rust_source_case_mismatch")
+    view = adapt_rust_batch(record, manifest)
+    stdout = record.get("stdout")
+    disposition = record.get("disposition")
+    if disposition == "all_phases_observed_incomplete":
+        observation = record.get("observation")
+        view["raw_observation_state"] = ("missing" if "observation" not in record else
+                                         "malformed" if type(observation) is not str or not observation else "present")
+        try:
+            from run_rust_batch import parse_observation
+            parsed = parse_observation(observation) if type(observation) is str else None
+        except (ImportError, ValueError, TypeError):
+            parsed = None
+        if (type(stdout) is not str or not stdout.startswith("observed\t")
+                or stdout.partition("\t")[2] != observation
+                or parsed is None or parsed != record.get("actual")):
+            view["raw_observation_state"] = "malformed" if "observation" in record else "missing"
+            view["reliability"] = "unreliable"
+            view["actual"] = {"stages": []}
+            view["observation"] = {"stages": []}
+    elif disposition in ("rust_rejected", "adapter_error"):
+        # A diagnostic stdout is retained but cannot become an observed stage.
+        view["reliability"] = "unreliable"
+        view["raw_observation_state"] = "unavailable"
+    view["source_case_binding"] = "exact_supplied_occurrence"
+    return view
+
+
 def adapt_native_batch(record, manifest):
     """Attest and project one run_batch.py record using an explicit v1 binding.
 
