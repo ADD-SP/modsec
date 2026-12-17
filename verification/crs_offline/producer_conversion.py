@@ -80,7 +80,7 @@ def bind_rust_receipt_bundle(rows: list[dict[str, Any]], bundle: dict[str, Any])
         raise ValueError("receipt bundle requires exactly one load input and successful load instance")
     inp, load = inputs[0], loads[0]
     if (not isinstance(inp, dict) or inp.get("ordinal") != 0 or
-            not isinstance(inp.get("input_hex"), str) or not inp["input_hex"] or
+            not isinstance(inp.get("input_hex"), str) or
             len(inp["input_hex"]) % 2 or any(c not in "0123456789abcdef" for c in inp["input_hex"]) or
             not isinstance(load, dict) or load.get("ordinal") != 0 or
             load.get("result") != "success" or not isinstance(load.get("instance_id"), str) or

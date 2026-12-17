@@ -509,3 +509,17 @@ observation. These are raw producer observations, not inventory identity or proo
 of profile equivalence. Without independent binding evidence, the report keeps
 actual comparisons unavailable. The integration KAT asserts preservation through
 conversion and reporting.
+
+### Supplied Rust load and transaction receipts (synthetic consumer)
+
+`bind_rust_receipt_bundle(rows, bundle)` binds a caller-supplied
+`modsec-rust-load-receipts-v1` object: one exact load input (hex, where `""`
+means explicitly empty and a missing field is invalid), one successful load
+instance, and one transaction receipt per stage ordinal tied to that instance.
+It preserves these inert supplied values on converted Rust rows and through
+`paired_report`. This is not producer output or a measurement claim. The report
+keeps comparison unavailable unless the independent inventory declaration,
+profile, startup observations, and transaction linkage also validate. Legacy
+rows without receipts retain their former shape and receive no fabricated
+receipt. Synthetic KAT: `python3 -m unittest test_producer_conversion
+test_paired_report` from this directory.

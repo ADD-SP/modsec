@@ -317,3 +317,13 @@ native/Rust 行封套。目前没有经过核验的转换器到准入桥接，�
 ### Native 保留水果报告收据
 
 固定 native retained-fruit 转换路径会将实测加载输入字节、加载返回值、load-instance 标签及事务 ID 保留在每条配对报告观测中。这些只是生产器原始观测，不是清单身份或配置等价性证明。缺少独立绑定证据时，报告仍将实际比较标为不可用。集成 KAT 会断言这些字段经过转换和报告后仍被保留。
+
+### 调用方提供的 Rust 加载与事务回执（合成数据消费者）
+
+`bind_rust_receipt_bundle(rows, bundle)` 将调用方提供的
+`modsec-rust-load-receipts-v1` 对象绑定到转换行：一个精确加载输入（十六进制，`""`
+表示明确为空；缺少字段则无效）、一个成功的加载实例，以及每个阶段序号对应且关联该实例的事务回执。
+这些惰性提供值会保留在 Rust 转换行及 `paired_report` 中。这不是生产器输出，也不声称是测量结果。
+除非独立清单声明、配置、启动观察及事务关联均通过验证，报告仍将比较标记为不可用。
+旧格式行保持原有结构，绝不伪造回执。合成 KAT：在本目录运行
+`python3 -m unittest test_producer_conversion test_paired_report`。
