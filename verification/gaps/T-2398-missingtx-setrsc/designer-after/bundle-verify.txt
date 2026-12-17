@@ -1,0 +1,6 @@
+/tmp/T2398-pairs/after.bundle is okay
+The bundle contains this ref:
+4a00bc06e257ca9eaf64766e4a929343b85a2474 HEAD
+The bundle requires this ref:
+de516a4165b55c4f19f0bf729af8c266124c3e75 
+The bundle uses this hash algorithm: sha1

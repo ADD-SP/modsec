@@ -12,7 +12,7 @@ reconstruction are documented in `before-evidence/REPORT.md`.
 
 The paired designer's BEFORE evidence is preserved under `before-evidence/`
 and `before-raw/`. It is author-side evidence, not an independent review.
-AFTER evidence must name the exact production checkpoint. The original
+AFTER evidence is now retained under `designer-after/` and `after-raw/`, with its exact Rust endpoint `78a178e48b792f10e9f49877d05474a25cf105cd`, source-build logs, raw/normalized paired outputs, assertions, versions, hashes, and reproduction sources. This is participating-designer evidence, not independent verification. It reports 8/8 runtime-empty configs equal after the fix and 16/17 overall; the separate unquoted `setrsc:` load mismatch remains. AFTER evidence names the exact production checkpoint. The original
 publicly fenced case-only control is preserved verbatim and hash-checked; it
 is adjacent scope, not the missing-TX counterexample. Runtime checks use
 synthetic fruit labels, local in-memory state, and no traffic or persistent
@@ -33,6 +33,10 @@ by this runtime fix.
 重建了动作、POST 写入、直接谓词及 937303/937304 观测。未指定的历史字节和
 重建细节均记录在 `before-evidence/REPORT.md`。
 
+AFTER 配对证据现保存在 `designer-after/` 和 `after-raw/`，记录精确 Rust 端点
+`78a178e48b792f10e9f49877d05474a25cf105cd`、源码构建日志、原始及规范化配对
+结果、断言、版本、哈希和复现源码。这是参与设计者证据，并非独立验证；其结果为
+运行时空键配置 8/8 一致，总计 16/17 一致；未加引号的 `setrsc:` 加载差异仍存在。
 Designer 的 BEFORE 配对证据保存在 `before-evidence/` 和 `before-raw/`；这是
 作者侧证据，不是独立审查。AFTER 证据必须注明精确生产检查点。公开评论中
 实际 fenced 的 case-only 控制按原文保存并校验哈希；它是相邻范围，不是缺失
