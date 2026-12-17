@@ -317,6 +317,22 @@ fn plural_metadata_match(matched_values: &[(Vec<u8>, Vec<u8>)]) -> Option<(Vec<u
         .cloned()
 }
 
+fn response_header_pattern_selector(rule: &Rule) -> bool {
+    conditions(&rule.condition).any(|(condition, _, _, _)| {
+        let RuleCondition::RequestVariables { selectors, .. } = condition else {
+            return false;
+        };
+        selectors.len() == 1
+            && selectors.iter().any(|selector| {
+                selector.split_once(':').is_some_and(|(family, key)| {
+                    family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+                        && key.starts_with('/')
+                        && key.ends_with('/')
+                })
+            })
+    })
+}
+
 // Preserve the ordinary same-key query projection independently of appended
 // candidates. Different names keep their ordinary collection ordering.
 fn same_keyed_query_contexts(contexts: &[(Vec<u8>, Vec<u8>)]) -> bool {
@@ -3084,6 +3100,9 @@ pub(super) fn request_headers(
                                     matched
                                         .as_ref()
                                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                    matched
+                                        .as_ref()
+                                        .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                     Some(request.method()),
                                     request,
                                     (
@@ -3624,6 +3643,7 @@ pub(super) fn request_headers(
                                 matched
                                     .as_ref()
                                     .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                None,
                                 Some(request.method()),
                                 request,
                                 (
@@ -4370,8 +4390,22 @@ pub(super) fn request_headers(
                         request,
                         extension_context,
                         |chunk| {
+                            let logdata_match = if !rule.chain
+                                && matched_values.len() > 1
+                                && response_header_pattern_selector(rule)
+                            {
+                                // Native retained logdata for an ordinary patterned
+                                // response-value selector follows the final successful
+                                // value context. The scalar match used for TX and the
+                                // plural metadata projection have separate ordering.
+                                matched_values.last().or(matched.as_ref())
+                            } else {
+                                retained_metadata_match.as_ref().or(matched.as_ref())
+                            };
                             state.expand_logdata_for_rule(
                                 chunk,
+                                logdata_match
+                                    .map(|(value, name)| (value.as_slice(), name.as_slice())),
                                 retained_metadata_match
                                     .as_ref()
                                     .or(matched.as_ref())

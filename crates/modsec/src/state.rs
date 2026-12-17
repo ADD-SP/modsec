@@ -4,6 +4,8 @@
 
 use std::collections::BTreeMap;
 
+type MatchedContext<'a> = Option<(&'a [u8], &'a [u8])>;
+
 fn is_rule_logdata_selector(selector: &[u8]) -> bool {
     let Some(family) = selector.get(..5) else {
         return false;
@@ -479,6 +481,7 @@ impl TransactionState {
         &self,
         input: &[u8],
         matched: Option<(&[u8], &[u8])>,
+        logdata_match: Option<(&[u8], &[u8])>,
         request_method: Option<&[u8]>,
         request: &crate::Request<'_>,
         context: (
@@ -653,15 +656,61 @@ impl TransactionState {
             rest = &after[end + 1..];
         }
         staged.extend_from_slice(rest);
-        self.expand_bytes_with_context_inner(
-            &staged,
-            matched,
-            request_method,
-            Some(request),
-            (true, true),
-            Some((global, scope)),
-            Some((collections, resources, resource_key)),
-        )
+        if logdata_match == matched {
+            return self.expand_bytes_with_context_inner(
+                &staged,
+                matched,
+                request_method,
+                Some(request),
+                (true, true),
+                Some((global, scope)),
+                Some((collections, resources, resource_key)),
+            );
+        }
+        // Keep plural projections and other macros on their original context; only
+        // singular MATCHED_VAR tokens use the retained-logdata context.
+        let expand = |part: &[u8], context| {
+            self.expand_bytes_with_context_inner(
+                part,
+                context,
+                request_method,
+                Some(request),
+                (true, true),
+                Some((global, scope)),
+                Some((collections, resources, resource_key)),
+            )
+        };
+        let mut output = Vec::with_capacity(staged.len());
+        let mut rest = staged.as_slice();
+        while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
+            let after = &rest[start + 2..];
+            let Some(end) = after.iter().position(|b| *b == b'}') else {
+                break;
+            };
+            let token_end = start + 2 + end + 1;
+            let reference = &after[..end];
+            if reference.eq_ignore_ascii_case(b"MATCHED_VAR")
+                || reference.eq_ignore_ascii_case(b"MATCHED_VAR_NAME")
+            {
+                output.extend(expand(&rest[..start], logdata_match)?);
+                output.extend(expand(&rest[start..token_end], matched)?);
+                rest = &rest[token_end..];
+            } else {
+                // Preserve non-matched tokens for ordinary expansion.
+                let next = rest[start + 2 + end + 1..]
+                    .windows(2)
+                    .position(|w| w == b"%{");
+                if let Some(n) = next {
+                    let cut = token_end + n;
+                    output.extend(expand(&rest[..cut], logdata_match)?);
+                    rest = &rest[cut..];
+                } else {
+                    break;
+                }
+            }
+        }
+        output.extend(expand(rest, logdata_match)?);
+        Ok(output)
     }
 
     /// Expand macros using borrowed request fields in addition to transaction state.
@@ -809,6 +858,33 @@ impl TransactionState {
             Option<&str>,
         )>,
     ) -> Result<Vec<u8>, StateError> {
+        self.expand_bytes_with_context_inner_and_plural_fallback(
+            input,
+            (matched, matched),
+            request_method,
+            request,
+            missing_empty,
+            global,
+            resource,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn expand_bytes_with_context_inner_and_plural_fallback(
+        &self,
+        input: &[u8],
+        matched_contexts: (MatchedContext<'_>, MatchedContext<'_>),
+        request_method: Option<&[u8]>,
+        request: Option<&crate::Request<'_>>,
+        missing_empty: (bool, bool),
+        global: Option<(&crate::collections::GlobalBinding, &str)>,
+        resource: Option<(
+            &crate::collections::CollectionStore,
+            &crate::collections::ResourceCollection,
+            Option<&str>,
+        )>,
+    ) -> Result<Vec<u8>, StateError> {
+        let (matched, plural_fallback) = matched_contexts;
         let (missing_tx_is_empty, missing_matched_is_empty) = missing_empty;
         let mut output = Vec::with_capacity(input.len());
         let mut remaining = input;
@@ -830,7 +906,9 @@ impl TransactionState {
                     .then_some(self.plural_matched.as_ref())
                     .flatten()
                     .map(|(value, name)| (value.as_slice(), name.as_slice()));
-                let Some((value, name)) = projected.or(matched) else {
+                let Some((value, name)) =
+                    projected.or(if plural { plural_fallback } else { matched })
+                else {
                     if !missing_matched_is_empty {
                         return Err(StateError::MissingVariable(reference.to_owned()));
                     }
@@ -861,7 +939,7 @@ impl TransactionState {
                     remaining = &after[end + 1..];
                     continue;
                 }
-                let Some((_, value)) = matched else {
+                let Some((_, value)) = plural_fallback else {
                     if !missing_matched_is_empty {
                         return Err(StateError::MissingVariable(reference.to_owned()));
                     }
@@ -2227,6 +2305,7 @@ mod tests {
             state.expand_logdata_for_rule(
                 input,
                 None,
+                None,
                 Some(b"GET"),
                 &request,
                 (
@@ -2272,6 +2351,7 @@ mod tests {
             state.expand_logdata_for_rule(
                 input,
                 None,
+                None,
                 Some(b"GET"),
                 &request,
                 (
@@ -2302,6 +2382,7 @@ mod tests {
         let expand = |input: &[u8]| {
             state.expand_logdata_for_rule(
                 input,
+                None,
                 None,
                 Some(b"GET"),
                 &request,
@@ -2345,5 +2426,53 @@ mod tests {
                 Err(StateError::InvalidMacro(_))
             ));
         }
+    }
+
+    #[test]
+    fn singular_logdata_context_does_not_replace_plural_macro_fallback() {
+        let mut state = TransactionState::default();
+        let selected = (b"final".as_slice(), b"RESPONSE_HEADERS:X-Basket".as_slice());
+        let baseline = (
+            b"baseline".as_slice(),
+            b"RESPONSE_HEADERS:X-Basket".as_slice(),
+        );
+        let expand = |state: &TransactionState| {
+            state.expand_bytes_with_context_inner_and_plural_fallback(
+                b"%{MATCHED_VAR}|%{MATCHED_VARS}|%{MATCHED_VARS_NAMES}",
+                (Some(selected), Some(baseline)),
+                None,
+                None,
+                (true, true),
+                None,
+                None,
+            )
+        };
+
+        assert_eq!(
+            expand(&state).unwrap(),
+            b"final|baseline|RESPONSE_HEADERS:X-Basket"
+        );
+        state.set_plural_matched(Some((b"projected".to_vec(), b"plural-name".to_vec())));
+        assert_eq!(expand(&state).unwrap(), b"final|projected|plural-name");
+        state.set_plural_matched(None);
+        assert_eq!(
+            expand(&state).unwrap(),
+            b"final|baseline|RESPONSE_HEADERS:X-Basket"
+        );
+
+        assert_eq!(
+            state
+                .expand_bytes_with_context_inner_and_plural_fallback(
+                    b"%{MATCHED_VAR}|%{MATCHED_VARS}|%{MATCHED_VARS_NAMES}",
+                    (None, None),
+                    None,
+                    None,
+                    (true, true),
+                    None,
+                    None,
+                )
+                .unwrap(),
+            b"||"
+        );
     }
 }
