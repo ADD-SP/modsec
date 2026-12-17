@@ -29,7 +29,7 @@ def after_records(case, impl, rule=206030):
     return result
 
 # Candidate AFTER checks: exact observed public facts compared with native at
-# corresponding transaction positions, including the review-reported controls.
+# corresponding transaction positions, including empty and missing TX controls.
 for case in ("simple", "decimal_prefix", "expanded_plain_plus", "tx_operand", "absent", "empty", "nonnumeric"):
     rust = after_records(case, "rust-after")
     native = after_records(case, "native")
@@ -39,7 +39,7 @@ assert after_records("absent", "rust-after")[2] == "value=2;missing="
 assert after_records("empty", "rust-after")[2] == "value=2;missing="
 assert after_records("nonnumeric", "rust-after")[2] == "value=2;missing="
 
-print("Control assertions passed; these characterize BEFORE, not compatibility or independent validation.")
+print("AFTER returned-fact/control assertions passed for the listed cases; this is author-run paired evidence, not independent validation.")
 print("tx order: POST GET PUT GET PATCH GET HEAD GET POST GET; HEAD uses isolated pear, others rebind shared apple")
 print("Case\timplementation\tload\tlater phase1 retained values (tx:value)")
 for case in sorted(p.stem for p in Path("cases").glob("*.conf")):
