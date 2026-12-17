@@ -364,6 +364,42 @@ fn mixed_negated_selection_uses_last_qualifying_candidate_for_messages_and_actio
 }
 
 #[test]
+fn negated_selected_candidate_predicate_and_actions_run_in_request_body_phase() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:9288,phase:1,pass,nolog,setvar:TX.label_a=POMELO,setvar:TX.label_m=CITRON,setvar:TX.label_z=TANGELO\"\n",
+            "SecRule TX:/^label_/ \"!@streq CITRON\" \"id:9289,phase:2,pass,log,msg:'phase two',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.n=%{MATCHED_VAR_NAME},setvar:TX.v=%{MATCHED_VAR}\"\n",
+            "SecRule TX:n \"@streq TX:label_z\" \"id:9290,phase:2,pass,log,msg:'phase two name witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+            "SecRule TX:v \"@streq TANGELO\" \"id:9291,phase:2,pass,log,msg:'phase two value witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+            "SecRule TX:/^missing_/ \"!@streq CITRON\" \"id:9292,phase:2,pass,log,msg:'absent control'\"\n",
+            "SecRule TX:/^label_/ \"@streq DRAGONFRUIT\" \"id:9293,phase:2,pass,log,msg:'positive wrong control'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::with_uri(b"UGLI", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(
+        tx.messages().is_empty(),
+        "phase-two rules must not run early"
+    );
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [9289, 9290, 9291]
+    );
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("TX:label_z|TANGELO")
+    );
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("TX:n|TX:label_z"));
+    assert_eq!(tx.messages()[2].logdata.as_deref(), Some("TX:v|TANGELO"));
+}
+
+#[test]
 fn pattern_selected_empty_tx_member_is_distinct_from_absent_selector() {
     let empty = Engine
         .load("SecRuleEngine On\nSecRule TX:/^fruit_empty$/ \"@streq %{TX.not_present}\" \"id:9268,phase:1,deny,status:427\"\n")
