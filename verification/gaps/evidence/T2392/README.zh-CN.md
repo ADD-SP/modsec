@@ -17,11 +17,13 @@ SecRule RESPONSE_HEADERS:/^X-.*$/ "@rx .*" "id:894103,phase:1,pass,log,msg:'p1s3
 
 参与任务的 Designer 修复前报告记录 216 个快照（24 个规则/输入组合 × 3 次新事务 × phase 1/2/3）：171 相同、45 不同。其原生公开最小输入观测到 retained logdata `RESPONSE_HEADERS:X-Other=guava`、`TX.p1s3=guava`、`TX.p1s3n=RESPONSE_HEADERS:X-Other`；此前 Rust 行为使用 apricot。原生端在反序、改变无关标签以及相同拼写对照中也选择 guava。窄锚定、字面选择和 `@streq apricot` 情况一致；全新空输入无消息/TX。公开 #962 最小反例与独立 #923 谓词对照区分；修复前后者一致。
 
-以上为 Designer 修复前观测，不是作者独立对照。原始输出、解码后的规范化结果、fixture、规则、源客户端、比较代码和复现脚本保存在 `before/`。报告明确列出端点、覆盖范围和遗漏。指定 Designer 完成精确 checkpoint 修复后对照后，将填入 `AFTER/`，并保留 source archive 恢复来源说明。两端使用安装的未修改 v3.0.17 和新编译客户端，不运行归档的可执行文件。
+以上为 Designer 修复前观测，不是作者独立对照。随后 Designer 在精确生产 checkpoint `3c9ff79853d712987c59b899a3fa10cb51d0e03b` 执行 Rust 修复后测量；之后仅测试/文档/证据提交改变 head。修复后标准快照216/216与相同保存的原生记录一致，先前45个宽泛选择器差异均解决；原 #923 最小控制继续18/18一致。精确公开混合标签用例的 TX 和 retained logdata 都选中相同原生物理 occurrence。反序、更改最后值、重复相同拼写、修改无关标签、锚定/字面/先前谓词、全新空输入对照保留预期结果。比较有序消息字段/tags 和 TX 存在性/字节。完整端点范围见 `after/AFTER-REPORT.md`。
+
+修复后 source-only archive 哈希为 `22ea3c2db207b530d6bf033c3251c6727434b03d20e2ec95ace676997b1f7f40`；报告确认归档 fixture 哈希一致，但因 scratch 恢复后路径/inode 改变，明确不声称历史 inode/clone 连续性。归档保留原 BEFORE/native 原始观测；为整理证据未重复 BEFORE/native 测量。修复后原始输出、规范化记录、规则、源客户端、比较/校验代码、命令、版本和日志保存在 `after/`。两端均用安装的未修改 v3.0.17 和新编译客户端，不运行归档可执行文件。这些是参与实现者证据，不是独立审查、§6.4 安全结论或验收。
 
 ## 复现
 
-在一次性产品源码检出上运行；脚本仅向该一次性检出复制临时 example consumer。它复用仓库中的规则/输入文件，编译 Rust 源码及新的 C++ 客户端，输出带端点标识的原始及规范化结果。使用 `before/reproduce.sh` 和修复后报告中的端点精确命令。此复现不运行安全测试套件或场景。
+在一次性产品源码检出上运行；脚本仅向该一次性检出复制临时 example consumer。它复用仓库中的规则/输入文件，编译 Rust 源码及新的 C++ 客户端，输出带端点标识的原始及规范化结果。使用 `before/reproduce.sh`、`after/reproduce-after.sh` 及各自报告中的端点精确命令。修复前比较明确检查原差异；修复后比较检查完整有序记录相同。此复现不运行安全测试套件或场景。
 
 ## 实现及验证范围
 
