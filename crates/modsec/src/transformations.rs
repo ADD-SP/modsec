@@ -1561,6 +1561,11 @@ fn url_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
     let mut decoded = Vec::with_capacity(bytes.len());
     let mut index = 0;
     while index < bytes.len() {
+        if bytes[index] == b'+' {
+            decoded.push(b' ');
+            index += 1;
+            continue;
+        }
         if bytes[index] == b'%'
             && index + 2 < bytes.len()
             && let (Some(high), Some(low)) = (hex(bytes[index + 1]), hex(bytes[index + 2]))
@@ -2257,6 +2262,22 @@ mod tests {
         assert_eq!(
             apply_transformations(b"x%Q1%2", &[Transformation::UrlDecode]).as_ref(),
             b"x%Q1%2"
+        );
+    }
+
+    #[test]
+    fn url_decode_maps_plus_to_space_and_preserves_percent_decoding_semantics() {
+        assert_eq!(
+            apply_transformations(b"peach+apple", &[Transformation::UrlDecode]).as_ref(),
+            b"peach apple"
+        );
+        assert_eq!(
+            apply_transformations(b"peach%20apple", &[Transformation::UrlDecode]).as_ref(),
+            b"peach apple"
+        );
+        assert_eq!(
+            apply_transformations(b"peach apple", &[Transformation::UrlDecode]).as_ref(),
+            b"peach apple"
         );
     }
 
