@@ -7,21 +7,25 @@ Publication was confirmed with read_pr.head before measurement.
 
 ## Reproduce
 
-After extracting this source-only archive:
+From a clean checkout of exact Rust source endpoint `3a4f0fc9e66bf7837dad64aa5d5caf4658e92131`, with evidence directory at `verification/evidence/T-2215`:
 
+```sh
+cd /path/to/modsec-checkout
+mkdir -p /tmp/t2215-client/src
+cp verification/evidence/T-2215/rust.rs /tmp/t2215-client/src/main.rs
+printf '[package]\nname="t2215-client"\nversion="0.1.0"\nedition="2024"\n[dependencies]\nmodsec={path="%s/crates/modsec"}\n' "$PWD" > /tmp/t2215-client/Cargo.toml
+cargo generate-lockfile --manifest-path /tmp/t2215-client/Cargo.toml
+RUSTFLAGS='-D warnings' cargo run --locked --manifest-path /tmp/t2215-client/Cargo.toml -- verification/evidence/T-2215
+g++ -std=c++17 -O2 $(pkg-config --cflags modsecurity) \
+  verification/evidence/T-2215/native.cpp \
+  $(pkg-config --libs modsecurity) -o /tmp/t2215-native
+/tmp/t2215-native verification/evidence/T-2215
+(cd verification/evidence/T-2215 && sha256sum -c SHARED.sha256)
 ```
-bash reproduce.sh /workspace 3a4f0fc9e66bf7837dad64aa5d5caf4658e92131 after-3a4f
-```
 
-The script clones a clean disposable local source checkout and asserts its exact
-endpoint, verifies frozen shared input/client hashes, then compiles/runs the Rust
-public-API client with locked dependencies and RUSTFLAGS='-D warnings'. Build and
-execution passed. Adapter sanity assertions passed, separately from comparison.
-No native rebuild/rerun was performed: before/native.raw remains the original
-unmodified installed v3.0.17 measurement at the actual task fork comparison.
-Original BEFORE endpoint: `94ad2be147ed42222551de1524822379c449952c`.
-Earlier endpoint records retain their original provenance and are not relabeled.
+Prerequisites: Rust/cargo 1.100.1, g++ with C++17, pkg-config, locked Rust workspace dependencies, and installed unmodified ModSecurity 3.0.17 development headers/library (`pkg-config modsecurity` must resolve to 3.0.17). The Rust source is the committed public-API client `rust.rs`; the C++ source is `native.cpp`. Commands emit raw observations; they do not regenerate normalized JSON or assert the comparison. Hash verification checks shared rules, cases and inputs.
 
+The stored AFTER run executed only the Rust client. No native rebuild/rerun was performed: `before/native.raw` is the original unmodified installed v3.0.17 measurement at actual task fork comparison endpoint `94ad2be147ed42222551de1524822379c449952c`. Thus the commands are a reproduction route to execute both clients on the same committed fixture, not a claim that native AFTER output was collected. Historical fixture unavailable; reconstruction only. See version/build records in `after-3a4f/versions.txt`; this is participating-author evidence, not independent verification.
 ## Actual observations
 
 All 12 configurations load on both sides. Ten configurations / 30 transactions
