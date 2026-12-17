@@ -61,6 +61,8 @@ engine behavior from verification-adapter faults.
 - [SCALAR-STANDALONE-MULTIMATCH-001](SCALAR-STANDALONE-MULTIMATCH-001.md) — standalone positive scalar URI successful round actions/captures/messages; local correction and permanent ordinary fruit controls, independent integrated confirmation pending.
 
 - [T2525-001](T2525-001.json) — bare numeric metadata consumes physical source before a later quoted message; bounded admission repair, independent integrated verification pending.
-- [T2525-002](T2525-002.json) — quoted-first/bare-second numeric metadata still loses the latter field in Rust; existing projection difference, open.
+- [T2525-002](T2525-002.json) — mixed numeric metadata projection repaired in T-2531; independent integrated verification pending.
+
+- [T2531-001](T2531-001.json) — SecAction bare numeric source framing: consumed suffix/admission controls differ; open.
 
 - [SECRULE-LABEL-INNER-QUOTE-001](SECRULE-LABEL-INNER-QUOTE-001/README.md) — single-quoted msg/tag retain literal double quotes and nested commas; corrected, independent verification pending.

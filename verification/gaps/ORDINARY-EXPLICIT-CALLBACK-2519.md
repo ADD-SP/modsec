@@ -30,3 +30,6 @@
   with structured callback counts. See evidence/comparison.json and bilingual report.
 - Permanent regression: message_logging::ordinary_host_observation::explicit_post.
 - Unmeasured adjacent nolog,auditlog callback delivery is not claimed corrected.
+
+- Adjacent ordinary `nolog,auditlog` delivery is tracked separately in
+  `ORDINARY-COMBINED-LABEL-CALLBACK-2534.md`; #1212 controls are retained there.

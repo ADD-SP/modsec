@@ -1,0 +1,21 @@
+{
+  "id": "T2524-SINGULAR-001",
+  "category": "semantic difference",
+  "status": "fixed-awaiting-independent-reverification",
+  "discovered_sha": "f23f5629d24da2a282ec54f8665e2473288406a8",
+  "source": "PR #1194 comment 7818423044",
+  "task": "T-2526",
+  "scope": "Singular MATCHED_VAR(_NAME) continuation identity with later TX/log readback",
+  "expected": "Current scalar target name MATCHED_VAR or MATCHED_VAR_NAME",
+  "actual_before": "Prior keyed query/header candidate name",
+  "root_cause": "Singular target context reused source identity rather than its own scalar identity",
+  "evidence": "T2524-SINGULAR-001/",
+  "regression": "message_logging::singular_continuation_identity",
+  "related_excluded": [
+    "T2483-001 plural identity",
+    "#1191 slash-selected starter",
+    "MATCHED-VAR-CHAIN-LATEST-001 prior collection context advance",
+    "MATCHED-VAR-NAME-TARGET-001 target value"
+  ],
+  "limits": "Bounded ordinary synthetic public API comparison; independent reverification pending"
+}
