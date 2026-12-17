@@ -1,0 +1,497 @@
+[
+  {
+    "case": "old-original-after",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-minimal-after",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-open-no-outer",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "old-bad-after-text",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "old-tabs",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-mixed",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-bare-cr",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-double-lf",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-crlf-blank",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-closed-next",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-open-next",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-apostrophe",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-percent",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-no-outer",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "old-text",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "old-space-text",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "old-min-cr",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-min-double-lf",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-min-crlf-blank",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-min-space-text",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "old-single-lf",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "old-single-crlf",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-open-cr",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-min-cr",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-open-lf2",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-min-lf2",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-open-crlf2",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-min-crlf2",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-open-crlf-lf-cr",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-min-crlf-lf-cr",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-open-lf-crlf-lf",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-min-lf-crlf-lf",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-open-cr2",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-min-cr2",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-open-lf3",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-min-lf3",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-open-cr-lf-cr",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-min-cr-lf-cr",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-closed-mixed",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-closed-next",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-open-next",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-open-comment",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "new-no-outer",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "new-text",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "new-apostrophe",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-percent",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "kat-method",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "reduce-lf-cr",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "reduce-cr2",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "reduce-lf3",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "reduce-comment",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "reduce-no-outer",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "reduce-text",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "reduce-lf2-control",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "reduce-cr-control",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  }
+]

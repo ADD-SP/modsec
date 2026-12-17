@@ -2956,8 +2956,7 @@ impl Engine {
                 let text = physical
                     .strip_suffix('\n')
                     .unwrap_or(physical)
-                    .strip_suffix('\r')
-                    .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+                    .trim_end_matches('\r');
                 let start = offset;
                 offset += physical.len();
                 sources::SourceLine {
@@ -4021,7 +4020,9 @@ impl Engine {
             // This preserves provenance and cannot consume another declaration.
             let terminal_suffix = |document: &str, end: usize| -> Option<String> {
                 let suffix = document.get(end..)?;
-                matches!(suffix, "" | "\r" | "\n" | "\r\n" | "\n\n" | "\r\n\r\n")
+                suffix
+                    .bytes()
+                    .all(|byte| matches!(byte, b'\r' | b'\n'))
                     .then(|| suffix.to_owned())
             };
             let physical_ending = if let Some(origins) = origins {
@@ -5389,21 +5390,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
             return Err(AuditTextError::IncompleteConnectionFacts);
         };
         let mut bytes = Vec::new();
-        bytes.extend_from_slice(b"--");
+        bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
-        bytes.extend_from_slice(b"--A--\n");
+        bytes.extend_from_slice(b"---A--\n[");
         bytes.extend_from_slice(context.timestamp.as_bytes());
         bytes.push(b' ');
         bytes.extend_from_slice(suffix.as_bytes());
-        bytes.push(b' ');
+        bytes.extend_from_slice(b"] ");
         bytes.extend_from_slice(identity.as_bytes());
         for field in [remote_addr, remote_port, server_addr, server_port] {
             bytes.push(b' ');
             bytes.extend_from_slice(field);
         }
-        bytes.extend_from_slice(b"\n\n--");
+        bytes.extend_from_slice(b"\n\n---");
         bytes.extend_from_slice(context.boundary.as_bytes());
-        bytes.extend_from_slice(b"--Z--\n\n");
+        bytes.extend_from_slice(b"---Z--\n\n");
         Ok(Some(bytes))
     }
 
@@ -6975,6 +6976,41 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             let outcome = self.process_logging_evaluation();
             self.logging_processed = false;
+            outcome
+        };
+        self.observe_result(5, &result);
+        self.observe_phase_call(PhaseCall::Logging, self.logging_call_count, &result);
+        result
+    }
+
+    /// Re-evaluate phase-five rules after logging has been finalized.
+    ///
+    /// Unlike [`process_logging`](Self::process_logging), which intentionally
+    /// finalizes a transaction only once, this explicit opt-in reruns the full
+    /// phase-five evaluator against the transaction's retained inputs and state.
+    /// Matching rules therefore append messages and apply their actions again
+    /// (including transaction-variable updates). The transaction remains
+    /// finalized afterward: this does not reopen request/response attachments or
+    /// recompute audit selection. Finalized audit inspection and serialization
+    /// are observational and do not themselves rerun rules.
+    ///
+    /// This preserves the legacy idempotent behavior of repeated
+    /// `process_logging` calls while making intentional repeated phase execution
+    /// available to ordinary hosts. Each invocation is reported to phase
+    /// observers as phase 5. Evaluator failures retain the usual failed-transaction
+    /// semantics. Calls before the first successful finalization return a typed
+    /// state error.
+    pub fn re_evaluate_logging(&mut self) -> Result<Outcome, TransactionError> {
+        self.logging_call_count = self.logging_call_count.saturating_add(1);
+        self.observe_phase_number(5, PhaseBoundary::Started, None);
+        let result = if !self.logging_processed {
+            Err(TransactionError::State(
+                state::StateError::ConnectionPhaseOutOfOrder,
+            ))
+        } else {
+            self.logging_processed = false;
+            let outcome = self.process_logging_evaluation();
+            self.logging_processed = true;
             outcome
         };
         self.observe_result(5, &result);

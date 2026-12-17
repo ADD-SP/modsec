@@ -1,0 +1,26 @@
+LOAD accepted bytes=670
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RAW 0 headers RuleMessage { rule_id: 208801, message: Some("seed"), logdata: Some("APRICOT|AP"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 208801 seed APRICOT|AP
+RAW 0 headers RuleMessage { rule_id: 208802, message: Some("selected"), logdata: Some("APRICOT|AP"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 208802 selected APRICOT|AP
+RETURN 0 body Continue
+RAW 0 body RuleMessage { rule_id: 208805, message: Some("final-captures"), logdata: Some("APRICOT|AP|RICOT"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 body 208805 final-captures APRICOT|AP|RICOT
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RAW 1 headers RuleMessage { rule_id: 208802, message: Some("selected"), logdata: Some("|"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 headers 208802 selected |
+RETURN 1 body Continue
+RAW 1 body RuleMessage { rule_id: 208805, message: Some("final-captures"), logdata: Some("||"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 1 body 208805 final-captures ||
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RAW 2 headers RuleMessage { rule_id: 208801, message: Some("seed"), logdata: Some("APRICOT|AP"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 208801 seed APRICOT|AP
+RAW 2 headers RuleMessage { rule_id: 208802, message: Some("selected"), logdata: Some("APRICOT|AP"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 208802 selected APRICOT|AP
+RETURN 2 body Continue
+RAW 2 body RuleMessage { rule_id: 208805, message: Some("final-captures"), logdata: Some("APRICOT|AP|RICOT"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 body 208805 final-captures APRICOT|AP|RICOT

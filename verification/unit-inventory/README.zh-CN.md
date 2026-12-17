@@ -46,7 +46,7 @@ python3 verification/unit-inventory/paired_report.py discovery.json native.json 
 
 运行 `python3 verification/unit-inventory/run_paired_smoke.py` 执行有限配对 KAT。它创建两个普通合成果测文件（均名为 `fruit.json`，但路径不同），经 `extract.py` 发现，再对同一批字节运行 native smoke 和真实 Rust 公共 `StringOperator::Contains` producer，并将实测流交给既有 `project_outcomes` 与 `paired_report`。断言双方各四条来源绑定记录、两路径各含 ordinal 0/1，且实际值相等。不读取官方语料，复用既有报告与单元测试入口。
 
-KAT 局限：`fruit_kat.py` 在少量合成 UTF-8 输入上覆盖 `contains`、`streq` 和 `noMatch`。`test_paired_transforms.py` 含正向 producer→projection KAT 及合成 lowercase/identity 等转换的配对报告路径。`test_project_outcomes.py` 覆盖缺失、空、有效、无效及相互矛盾的预期字节 attestations：源预期本身不可断言时保留测量字节；producer attestation 错误时仍单独保留原始测量字节与基于来源预期的测量比较，但将该行标为 unreliable。缺失测量及 adapter 错误仍不可用。这些是工具契约 KAT，不代表完整引擎、上游语料或广泛兼容性证据。
+KAT 局限：`fruit_kat.py` 在少量合成 UTF-8 输入上覆盖 `contains`、`streq` 和 `noMatch`。`test_paired_transforms.py` 包含聚焦实测路径 KAT `test_measured_fixed_fruit_rows_bind_source_occurrence_and_wire_output`：它通过 `paired_report()` 运行实际固定 Rust lowercase/none 水果生产器，覆盖结果相同的重复位置，并检查脱离原始线输出的结果、仅修改 source_case、以及预期值不匹配时不把断言提升为实测值。可运行 `python3 -m unittest verification.unit-inventory.test_paired_transforms.PairedTransformTests.test_measured_fixed_fruit_rows_bind_source_occurrence_and_wire_output`，或模块 `python3 -m unittest verification.unit-inventory.test_paired_transforms`。仅使用已审阅的固定合成水果 smoke，不读取官方夹具，不声称官方套件或兼容性证据。`test_project_outcomes.py` 覆盖缺失、空、有效、无效及相互矛盾的预期字节 attestations：源预期本身不可断言时保留测量字节；producer attestation 错误时仍单独保留原始测量字节与基于来源预期的测量比较，但将该行标为 unreliable。缺失测量及 adapter 错误仍不可用。这些是工具契约 KAT，不代表完整引擎、上游语料或广泛兼容性证据。
 
 
 配对果实冒烟测试可用 `python3 verification/unit-inventory/run_paired_smoke.py --output-dir /tmp/fruit-run` 执行。输出目录保存原始合成夹具、发现清单、native/Rust 原始进程观测、规范化 producer streams 和配对报告。原始 stdout/stderr 由原始进程字节进行 Base64 编码，因此无效 UTF-8 也可精确往返；用于 framing 的解码文本不会替代原始证据。此证据仅涵盖本地合成的 `contains` 输入，不代表上游语料、其他操作符、转换或完整引擎兼容性。
@@ -55,4 +55,4 @@ KAT 局限：`fruit_kat.py` 在少量合成 UTF-8 输入上覆盖 `contains`、`
 # 旧版配对 smoke 传输说明
 
 `run_paired_smoke.py` 使用现有原生四列 UNIT 响应（请求 ID、回显输入十六进制、判定、负载）。构造测量行前校验顺序身份、摘要、请求回显、精确字段数及空操作符负载。无效传输记录为适配器故障；只有有效但不相等的观测才是行为差异。本次有限修复不改 `fruit_operator_batch.py`、生产者或 #643。
-`test_paired_transforms.py` 使用显式内存 lowercase feeder 调用 `replay_entry`，随后不改写来源证据地把结果传给 `paired_report.report`。由于声明的夹具没有可读取来源，replay 返回 `source_sha256=None`，报告必须拒绝将其作为可比较记录；不伪造另一侧 producer。此负向组合 KAT 并未证明经过认证的观测到报告链接。运行 `python3 -m unittest verification/unit-inventory/test_paired_transforms.py verification/unit-inventory/test_paired_report.py`。不使用子进程或外部夹具。
+`test_paired_transforms.py` 使用显式内存 lowercase feeder 调用 `replay_entry`，随后不改写来源证据地把结果传给 `paired_report.report`。由于声明的夹具没有可读取来源，replay 返回 `source_sha256=None`，报告必须拒绝将其作为可比较记录；不伪造另一侧 producer。上述固定水果 producer KAT 另行端到端验证经认证的实测输出路径。运行 `python3 -m unittest verification/unit-inventory/test_paired_transforms.py verification/unit-inventory/test_paired_report.py`。不使用子进程或外部夹具。

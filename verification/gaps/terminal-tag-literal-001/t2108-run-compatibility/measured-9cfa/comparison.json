@@ -1,0 +1,695 @@
+[
+  {
+    "case": "original-after",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "minimal-after",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "open-no-outer",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "bad-after-text",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "tabs",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "mixed",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "bare-cr",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "double-lf",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "crlf-blank",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "closed-next",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "open-next",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "apostrophe",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "percent",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "no-outer",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "text",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "space-text",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "min-cr",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "min-double-lf",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "min-crlf-blank",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "min-space-text",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "single-lf",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "single-crlf",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-cr-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-cr-open-next",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-cr-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-cr-closed-next",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "variant-cr-cr-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-cr-cr-open-next",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-cr-cr-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "variant-cr-cr-closed-next",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "variant-triple-lf-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-triple-lf-open-next",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-triple-lf-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-triple-lf-closed-next",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-triple-crlf-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-triple-crlf-open-next",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-triple-crlf-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-triple-crlf-closed-next",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-lf-crlf-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-lf-crlf-open-next",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-lf-crlf-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-lf-crlf-closed-next",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-crlf-lf-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-crlf-lf-open-next",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-crlf-lf-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-crlf-lf-closed-next",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-crlf-cr-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-crlf-cr-open-next",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-crlf-cr-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "variant-crlf-cr-closed-next",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-4lf-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-4lf-open-middle",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-4lf-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-4lf-closed-middle",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-7cr-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-7cr-open-middle",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-7cr-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "new-7cr-closed-middle",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "new-5crlf-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-5crlf-open-middle",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-5crlf-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-5crlf-closed-middle",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed5-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed5-open-middle",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed5-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed5-closed-middle",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed9-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed9-open-middle",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed9-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed9-closed-middle",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed17-open-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed17-open-middle",
+    "native": "LOAD\tERR",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed17-closed-eof",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed17-closed-middle",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tOK",
+    "rust_file": "LOAD\tOK",
+    "equal": true,
+    "file_equal": true,
+    "origin_equal": true
+  },
+  {
+    "case": "new-mixed5-post-space",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "new-mixed5-post-tab",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  },
+  {
+    "case": "new-mixed5-post-fruit",
+    "native": "LOAD\tOK",
+    "rust": "LOAD\tERR",
+    "rust_file": "LOAD\tERR",
+    "equal": false,
+    "file_equal": false,
+    "origin_equal": false
+  }
+]

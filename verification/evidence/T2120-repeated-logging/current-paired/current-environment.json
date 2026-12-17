@@ -1,0 +1,10 @@
+{
+  "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+  "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+  "reference_pkg_version": "3.0.17",
+  "after_endpoint": "8e752ddfb5d704d3c1d11b349774bc2ef7656559",
+  "checkout_endpoint": "c6665d10d3edf6c120f3db90b3d4a350653d390f",
+  "profile": "dev locked",
+  "RUSTC_WRAPPER": "",
+  "CARGO_TARGET_DIR": "/tmp/logging2120/target-after"
+}

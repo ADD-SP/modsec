@@ -1,0 +1,1 @@
+15/15 recorded-outcome assertions passed; 13 equal cases, 2 explicitly unequal. Native repeats all equal. Not universal compatibility.
