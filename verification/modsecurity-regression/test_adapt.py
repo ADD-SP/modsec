@@ -11,6 +11,39 @@ from adapt import extract, main, stage, CaseFailures
 
 
 class ExtractTests(unittest.TestCase):
+    def test_upstream_header_object_projects_duplicate_members_as_ordered_pairs(self):
+        # YAJL's regression consumer iterates object members into a vector of
+        # pairs, and the runner adds them in that vector order. JSON dicts lose
+        # duplicate names, so exercise the actual upstream shape as raw JSON.
+        raw = ('[{"rules":["SecRuleEngine On"],"request":{"method":"GET",'
+               '"headers":{"Fruit":"apple","fRuIt":"pear",'
+               '"Fruit":"plum","Control":"melon"}},'
+               '"expected":{"http_code":200}}]')
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "synthetic.json"
+            path.write_text(raw, encoding="utf-8")
+            record = extract(path)[0]
+        self.assertEqual(record["input"]["request"]["headers"], [
+            ["Fruit", "apple"], ["fRuIt", "pear"],
+            ["Fruit", "plum"], ["Control", "melon"],
+        ])
+        self.assertEqual(record["metadata"]["request"]["headers"],
+                         record["input"]["request"]["headers"])
+        self.assertEqual(record["actual"], {"status": "not_run"})
+        self.assertEqual(record["assertion"], "not_run")
+
+    def test_duplicate_non_header_keys_and_unsupported_header_values_reject(self):
+        cases = [
+            '[{"rules":[],"rules":[],"expected":{}}]',
+            '[{"request":{"headers":{"Fruit":1}},"expected":{}}]',
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            for index, raw in enumerate(cases):
+                path = Path(directory) / f"bad-{index}.json"
+                path.write_text(raw, encoding="utf-8")
+                with self.subTest(raw=raw), self.assertRaises(ValueError):
+                    extract(path)
+
     def test_header_pair_order_and_duplicates_survive_adapter_projection(self):
         # JSON object members cannot represent repeated header names; the
         # regression schema's ordered pair list can. Exercise only inert labels.
