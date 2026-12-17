@@ -1,0 +1,101 @@
+use modsec::{Engine, LogDeliveryObservation, Observer, Outcome, PhaseEvent, Request};
+use std::sync::{Arc, Mutex};
+
+const SOURCE: &str = include_str!("../../../../verification/ordinary-host-observation/fruit.conf");
+type Delivery = (u64, u8, u64, usize, Option<String>);
+
+#[derive(Debug, Default, Clone)]
+struct Host(Arc<Mutex<Vec<Delivery>>>);
+impl Observer for Host {
+    fn on_phase(&self, _: PhaseEvent) {}
+    fn on_log_delivery(&self, event: LogDeliveryObservation<'_>) {
+        self.0.lock().unwrap().push((
+            event.transaction_id,
+            event.phase,
+            event.rule_id,
+            event.occurrence,
+            event.message.message.clone(),
+        ));
+    }
+}
+
+#[test]
+fn callback_and_retained_streams_preserve_rule_phase_and_transaction_association() {
+    let host = Host::default();
+    let rules = Engine
+        .load(SOURCE)
+        .unwrap()
+        .with_phase_observer(host.clone());
+    let mut previous_id = None;
+    for method in ["GET", "POST", "GET"] {
+        host.0.lock().unwrap().clear();
+        let mut tx = rules.transaction(Request::with_uri(method.as_bytes(), b"/apple"));
+        let mut expected = Vec::new();
+        for phase in [1, 2, 5] {
+            let outcome = match phase {
+                1 => tx.process_request_headers(),
+                2 => tx.process_request_body(),
+                _ => tx.process_logging(),
+            };
+            assert_eq!(outcome.unwrap(), Outcome::Continue);
+            if method == "GET" {
+                expected.push((
+                    match phase {
+                        1 => 248601,
+                        2 => 248603,
+                        _ => 248605,
+                    },
+                    phase,
+                ));
+            }
+            let deliveries = host.0.lock().unwrap();
+            assert_eq!(deliveries.len(), expected.len());
+            assert_eq!(tx.messages().len(), expected.len());
+            assert_eq!(tx.retained_messages().len(), expected.len());
+            for (index, ((id, phase), delivery)) in
+                expected.iter().zip(deliveries.iter()).enumerate()
+            {
+                assert_eq!((delivery.2, delivery.1, delivery.3), (*id, *phase, index));
+                assert_eq!(delivery.4.as_deref(), Some("apple"));
+                let context = &tx.message_contexts()[index];
+                assert_eq!(
+                    (context.transaction_id, context.phase),
+                    (delivery.0, *phase)
+                );
+                assert_eq!(tx.messages()[index].rule_id, *id);
+                assert_eq!(tx.retained_messages()[index], tx.messages()[index]);
+            }
+        }
+        // Repeating finalization must not emit another callback or append records.
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        let deliveries = host.0.lock().unwrap();
+        assert_eq!(deliveries.len(), expected.len());
+        if let Some(first) = deliveries.first() {
+            assert_ne!(previous_id, Some(first.0));
+            previous_id = Some(first.0);
+            assert!(deliveries.iter().all(|entry| entry.0 == first.0));
+        }
+    }
+}
+
+#[test]
+fn matched_nolog_rules_produce_neither_host_warnings_nor_retained_messages() {
+    let host = Host::default();
+    let source = SOURCE.replace(",log,", ",nolog,");
+    let rules = Engine
+        .load(&source)
+        .unwrap()
+        .with_phase_observer(host.clone());
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+    assert!(host.0.lock().unwrap().is_empty());
+    assert!(tx.messages().is_empty());
+    assert!(tx.retained_messages().is_empty());
+}
+
+#[test]
+fn malformed_observation_rule_is_rejected_before_transaction_creation() {
+    assert!(Engine.load(&SOURCE.replace("phase:1", "phase:6")).is_err());
+}
