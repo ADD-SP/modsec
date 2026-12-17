@@ -416,6 +416,7 @@ impl TransactionState {
             Some(request),
             (true, missing_matched_is_empty),
             None,
+            None,
         )
     }
 
@@ -435,6 +436,7 @@ impl TransactionState {
             Some(request),
             (true, true),
             None,
+            None,
         )
     }
 
@@ -447,6 +449,7 @@ impl TransactionState {
         request: &crate::Request<'_>,
         global: &crate::collections::GlobalBinding,
         scope: &str,
+        resource: Option<(&crate::collections::ResourceCollection, &str)>,
     ) -> Result<Vec<u8>, StateError> {
         self.expand_bytes_with_context_inner(
             input,
@@ -455,6 +458,7 @@ impl TransactionState {
             Some(request),
             (true, true),
             Some((global, scope)),
+            resource,
         )
     }
 
@@ -476,6 +480,7 @@ impl TransactionState {
             Some(request),
             (true, true),
             Some((global, scope)),
+            None,
         )
     }
 
@@ -666,6 +671,7 @@ impl TransactionState {
             request,
             (false, false),
             None,
+            None,
         )
     }
 
@@ -763,6 +769,7 @@ impl TransactionState {
             request,
             (true, true),
             Some((global, scope)),
+            None,
         )
     }
 
@@ -774,6 +781,7 @@ impl TransactionState {
         request: Option<&crate::Request<'_>>,
         missing_empty: (bool, bool),
         global: Option<(&crate::collections::GlobalBinding, &str)>,
+        resource: Option<(&crate::collections::ResourceCollection, &str)>,
     ) -> Result<Vec<u8>, StateError> {
         let (missing_tx_is_empty, missing_matched_is_empty) = missing_empty;
         let mut output = Vec::with_capacity(input.len());
@@ -943,6 +951,21 @@ impl TransactionState {
                     .get_for(scope, &name.to_ascii_lowercase())
                     .map_err(StateError::from)?
                 {
+                    output.extend_from_slice(&value);
+                }
+                remaining = &after[end + 1..];
+                continue;
+            }
+            if let Some(member) = reference
+                .get(..9)
+                .filter(|prefix| prefix.eq_ignore_ascii_case("RESOURCE:") || prefix.eq_ignore_ascii_case("RESOURCE."))
+                .map(|_| &reference[9..])
+            {
+                if member.is_empty() || !member.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_') {
+                    return Err(StateError::InvalidMacro(reference.to_owned()));
+                }
+                let (resources, key) = resource.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                if let Some(value) = resources.get_resource(key, &member.to_ascii_lowercase()).map_err(StateError::from)? {
                     output.extend_from_slice(&value);
                 }
                 remaining = &after[end + 1..];
@@ -1608,6 +1631,7 @@ impl TransactionState {
                             request,
                             (true, true),
                             None,
+                            None,
                         )?
                     } else {
                         // Ordinary SecRule logdata metadata is interpolated using
@@ -1622,6 +1646,7 @@ impl TransactionState {
                                 request_method,
                                 request,
                                 (true, false),
+                                None,
                                 None,
                             )?
                         } else {
@@ -1679,6 +1704,7 @@ impl TransactionState {
                         request_method,
                         request,
                         (true, missing_tx_is_empty),
+                        None,
                         None,
                     )?
                 } else {

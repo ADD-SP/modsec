@@ -175,3 +175,22 @@ fn setrsc_binding_is_shared_only_for_same_key_across_rule_generations() {
     different_key.process_request_headers().unwrap();
     assert!(different_key.messages().is_empty());
 }
+
+#[test]
+fn ordinary_message_expands_explicitly_selected_resource_member() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:215120,phase:1,pass,log,setrsc:apple,setvar:RESOURCE.label=pear,msg:'selected=%{RESOURCE.label}'\"\n",
+            "SecAction \"id:215121,phase:1,pass,log,setvar:RESOURCE.label=pear,msg:'later=%{RESOURCE.label}'\"\n",
+        ))
+        .expect("ordinary message rule loads");
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    let messages: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.message.as_deref().unwrap_or(""))
+        .collect();
+    assert_eq!(messages, ["selected=", "later=pear"]);
+}
