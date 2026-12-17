@@ -949,12 +949,19 @@ fn delivery_without_destination_or_finalized_record_never_calls_sink() {
 }
 #[test]
 fn json_audit_is_a_z_only_transaction_bound_and_escaped() {
-    use modsec::{AuditLogFormat, AuditTextContext, Engine, Request};
+    use modsec::{AuditLogFormat, AuditTextContext, Engine, Header, Request};
     let rules = Engine
         .load("SecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts AZ\n")
         .unwrap();
     assert_eq!(rules.audit_log_format(), AuditLogFormat::Json);
-    let request = Request::new("GET")
+    let headers = [Header {
+        name: b"Host",
+        value: b"basket.invalid",
+    }];
+    let request = Request::with_uri(b"GET", b"/fruit")
+        .with_headers(&headers)
+        .with_protocol(b"HTTP/1.1")
+        .with_response_status(200)
         .with_remote_addr(b"192.0.2.1")
         .with_remote_port(b"1234")
         .with_server_addr(b"192.0.2.2")
@@ -979,12 +986,12 @@ fn json_audit_is_a_z_only_transaction_bound_and_escaped() {
         })
         .unwrap()
         .unwrap();
-    assert_eq!(bytes, b"{\"timestamp\":\"20261217-120000\",\"transaction_id\":\"id\\\"fruit\",\"remote_addr\":\"192.0.2.1\",\"remote_port\":\"1234\",\"server_addr\":\"192.0.2.2\",\"server_port\":\"80\"}\n");
+    assert_eq!(bytes, b"{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"time_stamp\":\"20261217-120000\",\"server_id\":\"unused\",\"client_port\":1234,\"host_ip\":\"192.0.2.2\",\"host_port\":80,\"unique_id\":\"id\\\"fruit\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"HTTP/1.1\",\"hostname\":\"basket.invalid\",\"uri\":\"/fruit\"},\"response\":{\"http_code\":200}}}\n");
     let unsupported = Engine
         .load("SecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts ABZ\n")
         .unwrap();
     let mut tx = unsupported.transaction(
-        Request::new("GET")
+        Request::with_uri(b"GET", b"/fruit")
             .with_remote_addr(b"192.0.2.1")
             .with_remote_port(b"1234")
             .with_server_addr(b"192.0.2.2")
@@ -1031,4 +1038,31 @@ fn json_serializer_requires_json_format_selection() {
             Err(modsec::AuditTextError::UnsupportedFormatSelection(format))
         );
     }
+}
+
+#[test]
+fn json_audit_requires_measured_mandatory_a_facts() {
+    use modsec::{AuditTextContext, Engine, Request};
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts AZ\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.serialize_audit_json(AuditTextContext {
+            transaction_id: "fruit",
+            boundary: "edge-a",
+            timestamp: "synthetic-time",
+        }),
+        Err(modsec::AuditTextError::MissingSectionFacts(
+            modsec::AuditLogPart::A
+        ))
+    );
 }
