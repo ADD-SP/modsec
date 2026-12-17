@@ -4894,6 +4894,17 @@ pub(super) fn request_headers(
                                     // Native retained logdata and TX replay follow
                                     // the same patterned response-header order.
                                     native_ordered_values.last().or(matched.as_ref())
+                                } else if !rule.chain
+                                    && matches!(
+                                        &rule.condition,
+                                        RuleCondition::TxSelected { regex: None, .. }
+                                    )
+                                {
+                                    // Whole-TX actions replay each successful candidate,
+                                    // but the single retained log record observes the
+                                    // final candidate. Do not change the scalar match or
+                                    // the action replay list to select this metadata.
+                                    tx_regex_matches.last().or(matched.as_ref())
                                 } else {
                                     retained_metadata_match.as_ref().or(matched.as_ref())
                                 };

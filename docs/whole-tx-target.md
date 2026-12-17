@@ -23,3 +23,8 @@ or omitted-action syntax. Multiple matching values, capture ordering and
 all operators are not exhaustively compared here. No new public Rust API,
 dependency or unsafe code is introduced. Evidence and commands:
 [`verification/whole-tx`](../verification/whole-tx/README.md).
+
+For standalone whole-TX rules with several matching values, retained `logdata`
+uses the final successful candidate context. Actions still replay successful
+values; a later keyed TX read observes their effects. See T2492-001 and the
+ordinary distinct/repeated/empty fruit fixtures in `verification/whole-tx-logdata`.
