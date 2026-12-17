@@ -9683,6 +9683,19 @@ SecRule MATCHED_VAR_NAME "@streq ARGS:color" "id:900098,phase:1,deny,status:462"
     }
 
     #[test]
+    fn matched_vars_regex_selector_filters_chain_snapshot() {
+        let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET:quince \"@streq pear\" \"id:900110,phase:1,pass,nolog,chain\"\nSecRule MATCHED_VARS:/^ARGS_GET:quince$/ \"@streq pear\" \"setvar:TX.regex_selected=yes\"\nSecRule TX:regex_selected \"@streq yes\" \"id:900111,phase:1,deny,status:466\"\n").unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?quince=pear"));
+        assert_eq!(
+            tx.process_request_headers().unwrap(),
+            super::Outcome::Deny {
+                status: 466,
+                rule_id: 900111
+            }
+        );
+    }
+
+    #[test]
     fn matched_var_absence_and_nonmatching_rules_do_not_invent_context() {
         let rules = Engine
             .load(

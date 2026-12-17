@@ -777,10 +777,30 @@ pub(super) fn request_headers(
                                 // Plural values accumulate across successful links
                                 // in this chain; the singular target above continues
                                 // to use only its existing preceding-link context.
-                                let keyed_name = matched_plural.map(|(_, name)| name.as_bytes());
+                                let keyed_name = matched_plural
+                                    .map(|(_, name)| {
+                                        let selector = name.trim_matches(['\'', '"']);
+                                        if selector.starts_with('/') && selector.ends_with('/') {
+                                            crate::regex::Regex::new(
+                                                &selector[1..selector.len() - 1],
+                                            )
+                                            .map(|regex| (None, Some(regex)))
+                                        } else {
+                                            Ok((Some(selector.as_bytes()), None))
+                                        }
+                                    })
+                                    .transpose()
+                                    .map_err(TransactionError::Regex)?;
                                 for (value, name) in &matched_values {
-                                    if keyed_name.is_some_and(|key| !name.eq_ignore_ascii_case(key))
-                                    {
+                                    let name_selected = match keyed_name.as_ref() {
+                                        None => true,
+                                        Some((Some(key), _)) => name.eq_ignore_ascii_case(key),
+                                        Some((None, Some(regex))) => {
+                                            regex.is_match(name).map_err(TransactionError::Regex)?
+                                        }
+                                        Some((None, None)) => false,
+                                    };
+                                    if !name_selected {
                                         continue;
                                     }
                                     let candidate_source = if selector
