@@ -279,43 +279,80 @@ fn parameterized_actions_load_through_include_and_share_across_scoped_threads() 
 
 #[test]
 fn argument_opt_in_and_literal_validation_are_explicit() {
-    let mut actions = ActionRegistry::new();
-    actions
-        .register("mark", Label("ok", Arc::new(AtomicUsize::new(0))))
-        .unwrap();
-    let expected = [
-        ("mark:pear", modsec::LoadErrorKind::Unsupported),
-        ("mark:", modsec::LoadErrorKind::Syntax),
-        ("mark:%{TX.foo}", modsec::LoadErrorKind::Unsupported),
-    ];
-    for (action, kind) in expected {
-        let rule = format!("SecRuleEngine On\nSecAction \"id:8870,phase:1,pass,{action}\"\n");
-        let error = Engine.load_with_actions(&rule, &actions).unwrap_err();
-        assert_eq!(error.kind(), kind, "{action}: {error}");
+    #[derive(Debug)]
+    struct TypedFruit(Arc<std::sync::Mutex<Vec<String>>>, bool);
+    impl Action for TypedFruit {
+        fn execute(&self, _: &mut ActionContext<'_>) -> Result<(), ActionError> {
+            Ok(())
+        }
+        fn supports_arguments(&self) -> bool {
+            self.1
+        }
+        fn execute_with_argument(
+            &self,
+            context: &mut ActionContext<'_>,
+            argument: &str,
+        ) -> Result<(), ActionError> {
+            self.0.lock().unwrap().push(argument.to_owned());
+            context.add_label("dispatched");
+            Ok(())
+        }
     }
 
-    let opted_in = ActionRegistry::new();
-    let mut opted_in = opted_in;
-    opted_in.register("fruit_label", FruitLabel).unwrap();
+    let calls = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut actions = ActionRegistry::new();
+    actions
+        .register("fruit", TypedFruit(Arc::clone(&calls), true))
+        .unwrap();
     let valid = Engine
         .load_with_actions(
-            "SecRuleEngine On\nSecAction \"id:8871,phase:1,pass,fruit_label:pear\"\n",
-            &opted_in,
-        )
-        .unwrap();
-    let mut tx = valid.transaction(Request::new("GET"));
-    tx.process_request_headers().unwrap();
-    assert_eq!(tx.labels(), &["pear"]);
-
-    let bare = Engine
-        .load_with_actions(
-            "SecRuleEngine On\nSecAction \"id:8872,phase:1,pass,mark\"\n",
+            concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:8871,phase:1,pass,fruit:'pear'\"\n",
+            ),
             &actions,
         )
         .unwrap();
-    let mut tx = bare.transaction(Request::new("GET"));
+    let mut tx = valid.transaction(Request::new("POST"));
     tx.process_request_headers().unwrap();
-    assert_eq!(tx.labels(), &["ok"]);
+    assert_eq!(tx.labels(), &["dispatched"]);
+    assert_eq!(
+        calls.lock().unwrap().last().map(String::as_str),
+        Some("pear")
+    );
+    assert_eq!(*calls.lock().unwrap(), ["pear"]);
+
+    let percent = Engine
+        .load_with_actions(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq PUT\" \"id:8873,phase:1,pass,fruit:%\"\n",
+            &actions,
+        )
+        .unwrap_err();
+    assert_eq!(percent.kind(), modsec::LoadErrorKind::Unsupported);
+    assert_eq!(*calls.lock().unwrap(), ["pear"]);
+
+    let empty_quoted = Engine
+        .load_with_actions(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq PATCH\" \"id:8872,phase:1,pass,fruit:''\"\n",
+            &actions,
+        )
+        .unwrap_err();
+    assert_eq!(empty_quoted.kind(), modsec::LoadErrorKind::Syntax);
+    assert_eq!(*calls.lock().unwrap(), ["pear"]);
+
+    let no_opt_in = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let mut actions = ActionRegistry::new();
+    actions
+        .register("fruit", TypedFruit(Arc::clone(&no_opt_in), false))
+        .unwrap();
+    let invalid = Engine
+        .load_with_actions(
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:8874,phase:1,pass,fruit:pear\"\n",
+            &actions,
+        )
+        .unwrap_err();
+    assert_eq!(invalid.kind(), modsec::LoadErrorKind::Unsupported);
+    assert!(no_opt_in.lock().unwrap().is_empty());
 }
 
 #[derive(Debug)]
