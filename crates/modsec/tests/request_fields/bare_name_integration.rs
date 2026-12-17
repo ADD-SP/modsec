@@ -219,3 +219,69 @@ fn bare_name_order_preserves_standalone_uri_rounds_and_cumulative_context() {
         }
     }
 }
+
+#[test]
+fn bare_name_order_preserves_plural_identity_empty_tx_and_terminal_metadata() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/args-names-effects/main-f23f562/combined.conf"
+        ))
+        .unwrap();
+    for positive in [true, false, true] {
+        let (method, uri) = if positive {
+            (
+                b"Salak".as_slice(),
+                b"/grove?Nectarine=pear&nashi=fig&nectarine=plum&basket=Medlar&harvest=Guava"
+                    .as_slice(),
+            )
+        } else {
+            (b"GET".as_slice(), b"/grove?pear=fig".as_slice())
+        };
+        let mut tx = rules.transaction(Request::with_uri(method, uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        if positive {
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                [
+                    239302, 239303, 239304, 239305, 239305, 239307, 239307, 239310, 239310, 239310,
+                    239312, 239313, 239314, 239314, 239316, 239320
+                ]
+            );
+            assert_eq!(
+                tx.messages()[14].logdata.as_deref(),
+                Some("MATCHED_VARS:ARGS_GET:basket|Medlar")
+            );
+            let terminal = &tx.messages()[15];
+            assert_eq!(terminal.accuracy, Some(4));
+            assert_eq!(terminal.logdata.as_deref(), Some("ARGS_NAMES:nashi|nashi"));
+            assert_eq!(tx.tx_get("hits").unwrap(), Some(b"3".as_slice()));
+            assert_eq!(tx.tx_get("echo").unwrap(), Some(b"kiwi".as_slice()));
+            assert_eq!(
+                tx.tx_get("trace").unwrap(),
+                Some(b"seed/ARGS_NAMES:Nectarine/ARGS_NAMES:nectarine/ARGS_NAMES:nashi".as_slice())
+            );
+        } else {
+            assert_eq!(
+                tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                [239307]
+            );
+            for key in ["plural", "echo", "saved"] {
+                assert_eq!(tx.tx_get(key).unwrap(), None, "{key}");
+            }
+        }
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        if positive {
+            assert_eq!(
+                tx.messages().last().unwrap().logdata.as_deref(),
+                Some("TX:plural|MATCHED_VARS:ARGS_GET:basket")
+            );
+        }
+        // The empty negative selector never matches, and the terminal metadata
+        // token owns both its nolog suffix and the later SecAction declaration.
+        assert!(
+            !tx.messages()
+                .iter()
+                .any(|m| [239318, 239321].contains(&m.rule_id))
+        );
+    }
+}
