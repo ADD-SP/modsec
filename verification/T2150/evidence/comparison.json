@@ -1,0 +1,65 @@
+{
+  "before": {
+    "pairs": 99,
+    "equal": 85,
+    "unequal": [
+      [
+        "original",
+        0
+      ],
+      [
+        "original",
+        2
+      ],
+      [
+        "original",
+        3
+      ],
+      [
+        "original",
+        7
+      ],
+      [
+        "cycle",
+        0
+      ],
+      [
+        "cycle",
+        2
+      ],
+      [
+        "cycle",
+        3
+      ],
+      [
+        "cycle",
+        7
+      ],
+      [
+        "mixed_cycle",
+        0
+      ],
+      [
+        "mixed_cycle",
+        2
+      ],
+      [
+        "mixed_cycle",
+        3
+      ],
+      [
+        "mixed_cycle",
+        7
+      ],
+      [
+        "altered_cycle",
+        4
+      ],
+      [
+        "altered_cycle",
+        5
+      ]
+    ],
+    "adapter_and_stage_assertions": "passed"
+  }
+}
