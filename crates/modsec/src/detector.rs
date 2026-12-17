@@ -12,12 +12,13 @@ unsafe extern "C" {
     /// Calls libinjection's length-delimited SQLi detector.
     ///
     /// # Safety
-    /// `input` must point to `input_len` readable bytes and `fingerprint` to
-    /// at least nine writable bytes. The pinned public header documents
+    /// `input` must point to `input_len` readable bytes. The project bridge
+    /// owns the native fingerprint storage, so no output pointer crosses this
+    /// declaration. The pinned public header documents
     /// length-delimited input (which need not be NUL-terminated) and a
-    /// writable fingerprint of "8+ characters". The nine-byte allocation is
-    /// this wrapper's conservative storage choice, not a quoted upstream
-    /// exact-size requirement.
+    /// writable fingerprint of "8+ characters"; the bridge's nine-byte
+    /// buffer accommodates the pinned implementation's eight-byte value and
+    /// terminator without exposing it to Rust.
     ///
     /// The pinned simple entry point uses local SQLi state and returns no
     /// handle. This supports call-duration borrowing, but the public header
@@ -25,19 +26,14 @@ unsafe extern "C" {
     ///
     /// Project-owned caller obligations: provide a non-null readable region
     /// of `input_len` bytes (the wrapper substitutes a live one-byte region
-    /// when the logical length is zero), a non-null writable nine-byte
-    /// fingerprint region, and keep both regions alive for the
-    /// duration of this call. The call site below satisfies these conditions
-    /// with a borrowed input slice and a stack array. The C ABI bridge invokes
-    /// the pinned function synchronously and returns only an integer result;
-    /// it creates no handle and has no project-owned storage beyond the call.
-    /// This does not establish that the pinned implementation never retains
-    /// either pointer, nor any upstream concurrency/reentrancy guarantee.
-    fn modsec_detect_sqli(
-        input: *const c_char,
-        input_len: usize,
-        fingerprint: *mut c_char,
-    ) -> c_int;
+    /// when logical length is zero) and keep it alive through this call. The
+    /// project C bridge invokes synchronously, owns its fingerprint array,
+    /// retains no Rust pointer, creates no handle, and returns only an int.
+    /// The inspected pinned entry path uses invocation-local state and returns
+    /// synchronously; maintaining that behavior for the pinned sources is a
+    /// project obligation, not an upstream blanket warranty. No upstream
+    /// concurrency/reentrancy guarantee is claimed.
+    fn modsec_detect_sqli(input: *const c_char, input_len: usize) -> c_int;
 
     /// Calls libinjection's length-delimited XSS detector.
     ///
@@ -53,8 +49,8 @@ unsafe extern "C" {
     /// synchronous call. The Rust caller uses the input slice, or a live
     /// one-byte local for zero length. The C ABI bridge returns only an
     /// integer and has no project-owned output allocation or handle. The
-    /// pinned public contract does not explicitly guarantee non-retention or
-    /// concurrency/reentrancy; this declaration does not assert either.
+    /// pinned entry path and build are maintained project assumptions, not
+    /// upstream blanket guarantees of non-retention or concurrency/reentrancy.
     fn modsec_detect_xss(input: *const c_char, input_len: usize) -> c_int;
 }
 
@@ -72,18 +68,12 @@ fn classify_result(result: c_int, operator: &'static str) -> Result<bool, crate:
 pub(crate) fn detect_sqli(input: &[u8]) -> Result<bool, crate::TransactionError> {
     let empty = [0u8];
     let bytes = if input.is_empty() { &empty[..] } else { input };
-    let mut fingerprint = [0 as c_char; 9];
     // SAFETY: `bytes` is a live initialized slice of the exact advertised
     // length; for empty input it points at the initialized local `empty` byte.
-    // `fingerprint` is a separate live nine-byte writable array. Pinned API
-    // source declares an eight-byte native fingerprint and copies its
-    // terminated C string to the caller buffer; nine bytes is conservative.
-    // The simple entry point owns local SQLi state and returns synchronously.
-    // These facts support call-duration pointer validity, but upstream does
-    // not explicitly guarantee non-retention on every path or document
-    // reentrancy/thread-safety. No such broader guarantee is asserted here.
-    let result =
-        unsafe { modsec_detect_sqli(bytes.as_ptr().cast(), input.len(), fingerprint.as_mut_ptr()) };
+    // The bridge owns fingerprint storage locally; Rust lends only the
+    // initialized input extent for the synchronous call. The pinned source
+    // assumptions and their maintenance boundary are documented above.
+    let result = unsafe { modsec_detect_sqli(bytes.as_ptr().cast(), input.len()) };
     classify_result(result, "@detectSQLi")
 }
 
