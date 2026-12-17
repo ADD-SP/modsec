@@ -1,0 +1,172 @@
+{
+  "missingtx-reduced": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 13,
+    "rust_messages": 13,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "missing": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 52,
+    "rust_messages": 52,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "computedempty": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 52,
+    "rust_messages": 52,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "unbound": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 52,
+    "rust_messages": 52,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "named": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 52,
+    "rust_messages": 52,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "altered": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 52,
+    "rust_messages": 52,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "initcol": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 52,
+    "rust_messages": 52,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "bound-before": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 59,
+    "rust_messages": 59,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "bound-after-only": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 35,
+    "rust_messages": 35,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "empty-reselect": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 66,
+    "rust_messages": 66,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "bound-after": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 59,
+    "rust_messages": 59,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "bound-computed": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 59,
+    "rust_messages": 59,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "named-reselect": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 59,
+    "rust_messages": 59,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  },
+  "literal-empty": {
+    "equal": false,
+    "native_load": "accepted",
+    "rust_load": "rejected",
+    "native_messages": 0,
+    "rust_messages": 0,
+    "native_phases": 35,
+    "rust_phases": 0,
+    "rust_errors": []
+  },
+  "quoted-empty": {
+    "equal": true,
+    "native_load": "rejected",
+    "rust_load": "rejected",
+    "native_messages": 0,
+    "rust_messages": 0,
+    "native_phases": 0,
+    "rust_phases": 0,
+    "rust_errors": []
+  },
+  "no-argument": {
+    "equal": true,
+    "native_load": "rejected",
+    "rust_load": "rejected",
+    "native_messages": 0,
+    "rust_messages": 0,
+    "native_phases": 0,
+    "rust_phases": 0,
+    "rust_errors": []
+  },
+  "public-case-reduced": {
+    "equal": true,
+    "native_load": "accepted",
+    "rust_load": "accepted",
+    "native_messages": 13,
+    "rust_messages": 13,
+    "native_phases": 35,
+    "rust_phases": 35,
+    "rust_errors": []
+  }
+}

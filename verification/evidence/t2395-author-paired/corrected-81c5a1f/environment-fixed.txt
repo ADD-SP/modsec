@@ -1,0 +1,9 @@
+Rust BEFORE 6e6375f5c77fc0be2dce8cd05a9a1dd97f987b21
+Rust AFTER 81c5a1f3d9b2b64beba01848a30b0a707154d3f0
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+Build: stable debug, offline then --locked; inherited Cargo settings unchanged.

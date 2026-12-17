@@ -1,0 +1,738 @@
+LOAD	missingtx-reduced	accepted
+PHASE	missingtx-reduced	get0	1	Err(State(InvalidCollectionKey))
+HOST	missingtx-reduced	get0	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	missingtx-reduced	post1	1	Err(State(InvalidCollectionKey))
+HOST	missingtx-reduced	post1	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	missingtx-reduced	get2	1	Err(State(InvalidCollectionKey))
+HOST	missingtx-reduced	get2	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	missingtx-reduced	put3	1	Err(State(InvalidCollectionKey))
+HOST	missingtx-reduced	put3	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	missingtx-reduced	get4	1	Err(State(InvalidCollectionKey))
+HOST	missingtx-reduced	get4	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	missingtx-reduced	head5	1	Err(State(InvalidCollectionKey))
+HOST	missingtx-reduced	head5	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	missingtx-reduced	post6	1	Err(State(InvalidCollectionKey))
+HOST	missingtx-reduced	post6	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+LOAD	missing	accepted
+PHASE	missing	get0	1	Err(State(InvalidCollectionKey))
+MSG	missing	get0	948001	uri	/orchard-box?rind=stone|GET
+HOST	missing	get0	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	missing	post1	1	Err(State(InvalidCollectionKey))
+MSG	missing	post1	948001	uri	/orchard-box?RIND=stone&rind=peel|POST
+HOST	missing	post1	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	missing	get2	1	Err(State(InvalidCollectionKey))
+MSG	missing	get2	948001	uri	/orchard-box?rind=stone|GET
+HOST	missing	get2	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	missing	put3	1	Err(State(InvalidCollectionKey))
+MSG	missing	put3	948001	uri	/orchard-box?RIND=stone&rind=peel|PUT
+HOST	missing	put3	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	missing	get4	1	Err(State(InvalidCollectionKey))
+MSG	missing	get4	948001	uri	/orchard-box?rind=stone|GET
+HOST	missing	get4	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	missing	head5	1	Err(State(InvalidCollectionKey))
+MSG	missing	head5	948001	uri	/orchard-box?rind=stone|HEAD
+HOST	missing	head5	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	missing	post6	1	Err(State(InvalidCollectionKey))
+MSG	missing	post6	948001	uri	/orchard-box?rind=stone|POST
+HOST	missing	post6	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+LOAD	computedempty	accepted
+PHASE	computedempty	get0	1	Err(State(InvalidCollectionKey))
+MSG	computedempty	get0	948001	uri	/orchard-box?rind=stone|GET
+HOST	computedempty	get0	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	computedempty	post1	1	Err(State(InvalidCollectionKey))
+MSG	computedempty	post1	948001	uri	/orchard-box?RIND=stone&rind=peel|POST
+HOST	computedempty	post1	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	computedempty	get2	1	Err(State(InvalidCollectionKey))
+MSG	computedempty	get2	948001	uri	/orchard-box?rind=stone|GET
+HOST	computedempty	get2	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	computedempty	put3	1	Err(State(InvalidCollectionKey))
+MSG	computedempty	put3	948001	uri	/orchard-box?RIND=stone&rind=peel|PUT
+HOST	computedempty	put3	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	computedempty	get4	1	Err(State(InvalidCollectionKey))
+MSG	computedempty	get4	948001	uri	/orchard-box?rind=stone|GET
+HOST	computedempty	get4	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	computedempty	head5	1	Err(State(InvalidCollectionKey))
+MSG	computedempty	head5	948001	uri	/orchard-box?rind=stone|HEAD
+HOST	computedempty	head5	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	computedempty	post6	1	Err(State(InvalidCollectionKey))
+MSG	computedempty	post6	948001	uri	/orchard-box?rind=stone|POST
+HOST	computedempty	post6	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+LOAD	unbound	accepted
+PHASE	unbound	get0	1	Ok(Continue)
+PHASE	unbound	get0	2	Ok(Continue)
+PHASE	unbound	get0	3	Ok(Continue)
+PHASE	unbound	get0	4	Ok(Continue)
+PHASE	unbound	get0	5	Ok(Continue)
+MSG	unbound	get0	948001	uri	/orchard-box?rind=stone|GET
+MSG	unbound	get0	948032	readback	||||
+MSG	unbound	get0	948033	readback	||||
+MSG	unbound	get0	948035	readback	||||
+HOST	unbound	get0	key=None	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	unbound	post1	1	Ok(Continue)
+PHASE	unbound	post1	2	Ok(Continue)
+PHASE	unbound	post1	3	Ok(Continue)
+PHASE	unbound	post1	4	Ok(Continue)
+PHASE	unbound	post1	5	Ok(Continue)
+MSG	unbound	post1	948001	uri	/orchard-box?RIND=stone&rind=peel|POST
+MSG	unbound	post1	948020	medlar	RESOURCE:::::rind|medlar|medlar|medlar
+MSG	unbound	post1	948022	salak	RESOURCE:::::kernel|salak|medlar|medlar
+MSG	unbound	post1	948025	savedname	TX:savedname|RESOURCE:::::kernel
+MSG	unbound	post1	948026	savedvalue	TX:savedvalue|salak
+MSG	unbound	post1	948032	readback	medlar|medlar|salak|RESOURCE:::::kernel|salak
+MSG	unbound	post1	948033	readback	medlar|medlar|salak|RESOURCE:::::kernel|salak
+MSG	unbound	post1	948035	readback	medlar|medlar|salak|RESOURCE:::::kernel|salak
+HOST	unbound	post1	key=None	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	unbound	get2	1	Ok(Continue)
+PHASE	unbound	get2	2	Ok(Continue)
+PHASE	unbound	get2	3	Ok(Continue)
+PHASE	unbound	get2	4	Ok(Continue)
+PHASE	unbound	get2	5	Ok(Continue)
+MSG	unbound	get2	948001	uri	/orchard-box?rind=stone|GET
+MSG	unbound	get2	948020	medlar	RESOURCE:::::rind|medlar|medlar|medlar
+MSG	unbound	get2	948022	salak	RESOURCE:::::kernel|salak|medlar|medlar
+MSG	unbound	get2	948025	savedname	TX:savedname|RESOURCE:::::kernel
+MSG	unbound	get2	948026	savedvalue	TX:savedvalue|salak
+MSG	unbound	get2	948032	readback	medlar|medlar|salak|RESOURCE:::::kernel|salak
+MSG	unbound	get2	948033	readback	medlar|medlar|salak|RESOURCE:::::kernel|salak
+MSG	unbound	get2	948035	readback	medlar|medlar|salak|RESOURCE:::::kernel|salak
+HOST	unbound	get2	key=None	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	unbound	put3	1	Ok(Continue)
+PHASE	unbound	put3	2	Ok(Continue)
+PHASE	unbound	put3	3	Ok(Continue)
+PHASE	unbound	put3	4	Ok(Continue)
+PHASE	unbound	put3	5	Ok(Continue)
+MSG	unbound	put3	948001	uri	/orchard-box?RIND=stone&rind=peel|PUT
+MSG	unbound	put3	948021	damson	RESOURCE:::::rind|damson|damson|damson
+MSG	unbound	put3	948022	salak	RESOURCE:::::kernel|salak|damson|damson
+MSG	unbound	put3	948025	savedname	TX:savedname|RESOURCE:::::kernel
+MSG	unbound	put3	948026	savedvalue	TX:savedvalue|salak
+MSG	unbound	put3	948032	readback	damson|damson|salak|RESOURCE:::::kernel|salak
+MSG	unbound	put3	948033	readback	damson|damson|salak|RESOURCE:::::kernel|salak
+MSG	unbound	put3	948035	readback	damson|damson|salak|RESOURCE:::::kernel|salak
+HOST	unbound	put3	key=None	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	unbound	get4	1	Ok(Continue)
+PHASE	unbound	get4	2	Ok(Continue)
+PHASE	unbound	get4	3	Ok(Continue)
+PHASE	unbound	get4	4	Ok(Continue)
+PHASE	unbound	get4	5	Ok(Continue)
+MSG	unbound	get4	948001	uri	/orchard-box?rind=stone|GET
+MSG	unbound	get4	948021	damson	RESOURCE:::::rind|damson|damson|damson
+MSG	unbound	get4	948022	salak	RESOURCE:::::kernel|salak|damson|damson
+MSG	unbound	get4	948025	savedname	TX:savedname|RESOURCE:::::kernel
+MSG	unbound	get4	948026	savedvalue	TX:savedvalue|salak
+MSG	unbound	get4	948032	readback	damson|damson|salak|RESOURCE:::::kernel|salak
+MSG	unbound	get4	948033	readback	damson|damson|salak|RESOURCE:::::kernel|salak
+MSG	unbound	get4	948035	readback	damson|damson|salak|RESOURCE:::::kernel|salak
+HOST	unbound	get4	key=None	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	unbound	head5	1	Ok(Continue)
+PHASE	unbound	head5	2	Ok(Continue)
+PHASE	unbound	head5	3	Ok(Continue)
+PHASE	unbound	head5	4	Ok(Continue)
+PHASE	unbound	head5	5	Ok(Continue)
+MSG	unbound	head5	948001	uri	/orchard-box?rind=stone|HEAD
+MSG	unbound	head5	948021	damson	RESOURCE:::::rind|damson|damson|damson
+MSG	unbound	head5	948022	salak	RESOURCE:::::kernel|salak|damson|damson
+MSG	unbound	head5	948025	savedname	TX:savedname|RESOURCE:::::kernel
+MSG	unbound	head5	948026	savedvalue	TX:savedvalue|salak
+MSG	unbound	head5	948032	readback	damson|damson|salak|RESOURCE:::::kernel|salak
+MSG	unbound	head5	948033	readback	damson|damson|salak|RESOURCE:::::kernel|salak
+MSG	unbound	head5	948035	readback	damson|damson|salak|RESOURCE:::::kernel|salak
+HOST	unbound	head5	key=None	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	unbound	post6	1	Ok(Continue)
+PHASE	unbound	post6	2	Ok(Continue)
+PHASE	unbound	post6	3	Ok(Continue)
+PHASE	unbound	post6	4	Ok(Continue)
+PHASE	unbound	post6	5	Ok(Continue)
+MSG	unbound	post6	948001	uri	/orchard-box?rind=stone|POST
+MSG	unbound	post6	948020	medlar	RESOURCE:::::rind|medlar|medlar|medlar
+MSG	unbound	post6	948022	salak	RESOURCE:::::kernel|salak|medlar|medlar
+MSG	unbound	post6	948025	savedname	TX:savedname|RESOURCE:::::kernel
+MSG	unbound	post6	948026	savedvalue	TX:savedvalue|salak
+MSG	unbound	post6	948032	readback	medlar|medlar|salak|RESOURCE:::::kernel|salak
+MSG	unbound	post6	948033	readback	medlar|medlar|salak|RESOURCE:::::kernel|salak
+MSG	unbound	post6	948035	readback	medlar|medlar|salak|RESOURCE:::::kernel|salak
+HOST	unbound	post6	key=None	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+LOAD	named	accepted
+PHASE	named	get0	1	Ok(Continue)
+PHASE	named	get0	2	Ok(Continue)
+PHASE	named	get0	3	Ok(Continue)
+PHASE	named	get0	4	Ok(Continue)
+PHASE	named	get0	5	Ok(Continue)
+MSG	named	get0	948001	uri	/orchard-box?rind=stone|GET
+MSG	named	get0	948032	readback	||||
+MSG	named	get0	948033	readback	||||
+MSG	named	get0	948035	readback	||||
+HOST	named	get0	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	named	post1	1	Ok(Continue)
+PHASE	named	post1	2	Ok(Continue)
+PHASE	named	post1	3	Ok(Continue)
+PHASE	named	post1	4	Ok(Continue)
+PHASE	named	post1	5	Ok(Continue)
+MSG	named	post1	948001	uri	/orchard-box?RIND=stone&rind=peel|POST
+MSG	named	post1	948020	medlar	RESOURCE:quinceCrate::::rind|medlar|medlar|medlar
+MSG	named	post1	948022	salak	RESOURCE:quinceCrate::::kernel|salak|medlar|medlar
+MSG	named	post1	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	named	post1	948026	savedvalue	TX:savedvalue|salak
+MSG	named	post1	948032	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named	post1	948033	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named	post1	948035	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	named	post1	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	named	get2	1	Ok(Continue)
+PHASE	named	get2	2	Ok(Continue)
+PHASE	named	get2	3	Ok(Continue)
+PHASE	named	get2	4	Ok(Continue)
+PHASE	named	get2	5	Ok(Continue)
+MSG	named	get2	948001	uri	/orchard-box?rind=stone|GET
+MSG	named	get2	948020	medlar	RESOURCE:quinceCrate::::rind|medlar|medlar|medlar
+MSG	named	get2	948022	salak	RESOURCE:quinceCrate::::kernel|salak|medlar|medlar
+MSG	named	get2	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	named	get2	948026	savedvalue	TX:savedvalue|salak
+MSG	named	get2	948032	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named	get2	948033	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named	get2	948035	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	named	get2	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	named	put3	1	Ok(Continue)
+PHASE	named	put3	2	Ok(Continue)
+PHASE	named	put3	3	Ok(Continue)
+PHASE	named	put3	4	Ok(Continue)
+PHASE	named	put3	5	Ok(Continue)
+MSG	named	put3	948001	uri	/orchard-box?RIND=stone&rind=peel|PUT
+MSG	named	put3	948021	damson	RESOURCE:quinceCrate::::rind|damson|damson|damson
+MSG	named	put3	948022	salak	RESOURCE:quinceCrate::::kernel|salak|damson|damson
+MSG	named	put3	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	named	put3	948026	savedvalue	TX:savedvalue|salak
+MSG	named	put3	948032	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named	put3	948033	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named	put3	948035	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	named	put3	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	named	get4	1	Ok(Continue)
+PHASE	named	get4	2	Ok(Continue)
+PHASE	named	get4	3	Ok(Continue)
+PHASE	named	get4	4	Ok(Continue)
+PHASE	named	get4	5	Ok(Continue)
+MSG	named	get4	948001	uri	/orchard-box?rind=stone|GET
+MSG	named	get4	948021	damson	RESOURCE:quinceCrate::::rind|damson|damson|damson
+MSG	named	get4	948022	salak	RESOURCE:quinceCrate::::kernel|salak|damson|damson
+MSG	named	get4	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	named	get4	948026	savedvalue	TX:savedvalue|salak
+MSG	named	get4	948032	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named	get4	948033	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named	get4	948035	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	named	get4	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	named	head5	1	Ok(Continue)
+PHASE	named	head5	2	Ok(Continue)
+PHASE	named	head5	3	Ok(Continue)
+PHASE	named	head5	4	Ok(Continue)
+PHASE	named	head5	5	Ok(Continue)
+MSG	named	head5	948001	uri	/orchard-box?rind=stone|HEAD
+MSG	named	head5	948021	damson	RESOURCE:quinceCrate::::rind|damson|damson|damson
+MSG	named	head5	948022	salak	RESOURCE:quinceCrate::::kernel|salak|damson|damson
+MSG	named	head5	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	named	head5	948026	savedvalue	TX:savedvalue|salak
+MSG	named	head5	948032	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named	head5	948033	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named	head5	948035	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	named	head5	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	named	post6	1	Ok(Continue)
+PHASE	named	post6	2	Ok(Continue)
+PHASE	named	post6	3	Ok(Continue)
+PHASE	named	post6	4	Ok(Continue)
+PHASE	named	post6	5	Ok(Continue)
+MSG	named	post6	948001	uri	/orchard-box?rind=stone|POST
+MSG	named	post6	948020	medlar	RESOURCE:quinceCrate::::rind|medlar|medlar|medlar
+MSG	named	post6	948022	salak	RESOURCE:quinceCrate::::kernel|salak|medlar|medlar
+MSG	named	post6	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	named	post6	948026	savedvalue	TX:savedvalue|salak
+MSG	named	post6	948032	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named	post6	948033	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named	post6	948035	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	named	post6	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+LOAD	altered	accepted
+PHASE	altered	get0	1	Ok(Continue)
+PHASE	altered	get0	2	Ok(Continue)
+PHASE	altered	get0	3	Ok(Continue)
+PHASE	altered	get0	4	Ok(Continue)
+PHASE	altered	get0	5	Ok(Continue)
+MSG	altered	get0	948001	uri	/orchard-box?rind=stone|GET
+MSG	altered	get0	948032	readback	||||
+MSG	altered	get0	948033	readback	||||
+MSG	altered	get0	948035	readback	||||
+HOST	altered	get0	key=Some("mulberryBasket")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	altered	post1	1	Ok(Continue)
+PHASE	altered	post1	2	Ok(Continue)
+PHASE	altered	post1	3	Ok(Continue)
+PHASE	altered	post1	4	Ok(Continue)
+PHASE	altered	post1	5	Ok(Continue)
+MSG	altered	post1	948001	uri	/orchard-box?RIND=stone&rind=peel|POST
+MSG	altered	post1	948020	medlar	RESOURCE:mulberryBasket::::rind|medlar|medlar|medlar
+MSG	altered	post1	948022	salak	RESOURCE:mulberryBasket::::kernel|salak|medlar|medlar
+MSG	altered	post1	948025	savedname	TX:savedname|RESOURCE:mulberryBasket::::kernel
+MSG	altered	post1	948026	savedvalue	TX:savedvalue|salak
+MSG	altered	post1	948032	readback	medlar|medlar|salak|RESOURCE:mulberryBasket::::kernel|salak
+MSG	altered	post1	948033	readback	medlar|medlar|salak|RESOURCE:mulberryBasket::::kernel|salak
+MSG	altered	post1	948035	readback	medlar|medlar|salak|RESOURCE:mulberryBasket::::kernel|salak
+HOST	altered	post1	key=Some("mulberryBasket")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 109, 117, 108, 98, 101, 114, 114, 121, 66, 97, 115, 107, 101, 116, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	altered	get2	1	Ok(Continue)
+PHASE	altered	get2	2	Ok(Continue)
+PHASE	altered	get2	3	Ok(Continue)
+PHASE	altered	get2	4	Ok(Continue)
+PHASE	altered	get2	5	Ok(Continue)
+MSG	altered	get2	948001	uri	/orchard-box?rind=stone|GET
+MSG	altered	get2	948020	medlar	RESOURCE:mulberryBasket::::rind|medlar|medlar|medlar
+MSG	altered	get2	948022	salak	RESOURCE:mulberryBasket::::kernel|salak|medlar|medlar
+MSG	altered	get2	948025	savedname	TX:savedname|RESOURCE:mulberryBasket::::kernel
+MSG	altered	get2	948026	savedvalue	TX:savedvalue|salak
+MSG	altered	get2	948032	readback	medlar|medlar|salak|RESOURCE:mulberryBasket::::kernel|salak
+MSG	altered	get2	948033	readback	medlar|medlar|salak|RESOURCE:mulberryBasket::::kernel|salak
+MSG	altered	get2	948035	readback	medlar|medlar|salak|RESOURCE:mulberryBasket::::kernel|salak
+HOST	altered	get2	key=Some("mulberryBasket")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 109, 117, 108, 98, 101, 114, 114, 121, 66, 97, 115, 107, 101, 116, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	altered	put3	1	Ok(Continue)
+PHASE	altered	put3	2	Ok(Continue)
+PHASE	altered	put3	3	Ok(Continue)
+PHASE	altered	put3	4	Ok(Continue)
+PHASE	altered	put3	5	Ok(Continue)
+MSG	altered	put3	948001	uri	/orchard-box?RIND=stone&rind=peel|PUT
+MSG	altered	put3	948021	damson	RESOURCE:mulberryBasket::::rind|damson|damson|damson
+MSG	altered	put3	948022	salak	RESOURCE:mulberryBasket::::kernel|salak|damson|damson
+MSG	altered	put3	948025	savedname	TX:savedname|RESOURCE:mulberryBasket::::kernel
+MSG	altered	put3	948026	savedvalue	TX:savedvalue|salak
+MSG	altered	put3	948032	readback	damson|damson|salak|RESOURCE:mulberryBasket::::kernel|salak
+MSG	altered	put3	948033	readback	damson|damson|salak|RESOURCE:mulberryBasket::::kernel|salak
+MSG	altered	put3	948035	readback	damson|damson|salak|RESOURCE:mulberryBasket::::kernel|salak
+HOST	altered	put3	key=Some("mulberryBasket")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 109, 117, 108, 98, 101, 114, 114, 121, 66, 97, 115, 107, 101, 116, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	altered	get4	1	Ok(Continue)
+PHASE	altered	get4	2	Ok(Continue)
+PHASE	altered	get4	3	Ok(Continue)
+PHASE	altered	get4	4	Ok(Continue)
+PHASE	altered	get4	5	Ok(Continue)
+MSG	altered	get4	948001	uri	/orchard-box?rind=stone|GET
+MSG	altered	get4	948021	damson	RESOURCE:mulberryBasket::::rind|damson|damson|damson
+MSG	altered	get4	948022	salak	RESOURCE:mulberryBasket::::kernel|salak|damson|damson
+MSG	altered	get4	948025	savedname	TX:savedname|RESOURCE:mulberryBasket::::kernel
+MSG	altered	get4	948026	savedvalue	TX:savedvalue|salak
+MSG	altered	get4	948032	readback	damson|damson|salak|RESOURCE:mulberryBasket::::kernel|salak
+MSG	altered	get4	948033	readback	damson|damson|salak|RESOURCE:mulberryBasket::::kernel|salak
+MSG	altered	get4	948035	readback	damson|damson|salak|RESOURCE:mulberryBasket::::kernel|salak
+HOST	altered	get4	key=Some("mulberryBasket")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 109, 117, 108, 98, 101, 114, 114, 121, 66, 97, 115, 107, 101, 116, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	altered	head5	1	Ok(Continue)
+PHASE	altered	head5	2	Ok(Continue)
+PHASE	altered	head5	3	Ok(Continue)
+PHASE	altered	head5	4	Ok(Continue)
+PHASE	altered	head5	5	Ok(Continue)
+MSG	altered	head5	948001	uri	/orchard-box?rind=stone|HEAD
+MSG	altered	head5	948021	damson	RESOURCE:mulberryBasket::::rind|damson|damson|damson
+MSG	altered	head5	948022	salak	RESOURCE:mulberryBasket::::kernel|salak|damson|damson
+MSG	altered	head5	948025	savedname	TX:savedname|RESOURCE:mulberryBasket::::kernel
+MSG	altered	head5	948026	savedvalue	TX:savedvalue|salak
+MSG	altered	head5	948032	readback	damson|damson|salak|RESOURCE:mulberryBasket::::kernel|salak
+MSG	altered	head5	948033	readback	damson|damson|salak|RESOURCE:mulberryBasket::::kernel|salak
+MSG	altered	head5	948035	readback	damson|damson|salak|RESOURCE:mulberryBasket::::kernel|salak
+HOST	altered	head5	key=Some("mulberryBasket")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 109, 117, 108, 98, 101, 114, 114, 121, 66, 97, 115, 107, 101, 116, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	altered	post6	1	Ok(Continue)
+PHASE	altered	post6	2	Ok(Continue)
+PHASE	altered	post6	3	Ok(Continue)
+PHASE	altered	post6	4	Ok(Continue)
+PHASE	altered	post6	5	Ok(Continue)
+MSG	altered	post6	948001	uri	/orchard-box?rind=stone|POST
+MSG	altered	post6	948020	medlar	RESOURCE:mulberryBasket::::rind|medlar|medlar|medlar
+MSG	altered	post6	948022	salak	RESOURCE:mulberryBasket::::kernel|salak|medlar|medlar
+MSG	altered	post6	948025	savedname	TX:savedname|RESOURCE:mulberryBasket::::kernel
+MSG	altered	post6	948026	savedvalue	TX:savedvalue|salak
+MSG	altered	post6	948032	readback	medlar|medlar|salak|RESOURCE:mulberryBasket::::kernel|salak
+MSG	altered	post6	948033	readback	medlar|medlar|salak|RESOURCE:mulberryBasket::::kernel|salak
+MSG	altered	post6	948035	readback	medlar|medlar|salak|RESOURCE:mulberryBasket::::kernel|salak
+HOST	altered	post6	key=Some("mulberryBasket")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 109, 117, 108, 98, 101, 114, 114, 121, 66, 97, 115, 107, 101, 116, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+LOAD	initcol	accepted
+PHASE	initcol	get0	1	Ok(Continue)
+PHASE	initcol	get0	2	Ok(Continue)
+PHASE	initcol	get0	3	Ok(Continue)
+PHASE	initcol	get0	4	Ok(Continue)
+PHASE	initcol	get0	5	Ok(Continue)
+MSG	initcol	get0	948001	uri	/orchard-box?rind=stone|GET
+MSG	initcol	get0	948032	readback	||||
+MSG	initcol	get0	948033	readback	||||
+MSG	initcol	get0	948035	readback	||||
+HOST	initcol	get0	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	initcol	post1	1	Ok(Continue)
+PHASE	initcol	post1	2	Ok(Continue)
+PHASE	initcol	post1	3	Ok(Continue)
+PHASE	initcol	post1	4	Ok(Continue)
+PHASE	initcol	post1	5	Ok(Continue)
+MSG	initcol	post1	948001	uri	/orchard-box?RIND=stone&rind=peel|POST
+MSG	initcol	post1	948020	medlar	RESOURCE:quinceCrate::::rind|medlar|medlar|medlar
+MSG	initcol	post1	948022	salak	RESOURCE:quinceCrate::::kernel|salak|medlar|medlar
+MSG	initcol	post1	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	initcol	post1	948026	savedvalue	TX:savedvalue|salak
+MSG	initcol	post1	948032	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	initcol	post1	948033	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	initcol	post1	948035	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	initcol	post1	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	initcol	get2	1	Ok(Continue)
+PHASE	initcol	get2	2	Ok(Continue)
+PHASE	initcol	get2	3	Ok(Continue)
+PHASE	initcol	get2	4	Ok(Continue)
+PHASE	initcol	get2	5	Ok(Continue)
+MSG	initcol	get2	948001	uri	/orchard-box?rind=stone|GET
+MSG	initcol	get2	948020	medlar	RESOURCE:quinceCrate::::rind|medlar|medlar|medlar
+MSG	initcol	get2	948022	salak	RESOURCE:quinceCrate::::kernel|salak|medlar|medlar
+MSG	initcol	get2	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	initcol	get2	948026	savedvalue	TX:savedvalue|salak
+MSG	initcol	get2	948032	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	initcol	get2	948033	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	initcol	get2	948035	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	initcol	get2	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	initcol	put3	1	Ok(Continue)
+PHASE	initcol	put3	2	Ok(Continue)
+PHASE	initcol	put3	3	Ok(Continue)
+PHASE	initcol	put3	4	Ok(Continue)
+PHASE	initcol	put3	5	Ok(Continue)
+MSG	initcol	put3	948001	uri	/orchard-box?RIND=stone&rind=peel|PUT
+MSG	initcol	put3	948021	damson	RESOURCE:quinceCrate::::rind|damson|damson|damson
+MSG	initcol	put3	948022	salak	RESOURCE:quinceCrate::::kernel|salak|damson|damson
+MSG	initcol	put3	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	initcol	put3	948026	savedvalue	TX:savedvalue|salak
+MSG	initcol	put3	948032	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	initcol	put3	948033	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	initcol	put3	948035	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	initcol	put3	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	initcol	get4	1	Ok(Continue)
+PHASE	initcol	get4	2	Ok(Continue)
+PHASE	initcol	get4	3	Ok(Continue)
+PHASE	initcol	get4	4	Ok(Continue)
+PHASE	initcol	get4	5	Ok(Continue)
+MSG	initcol	get4	948001	uri	/orchard-box?rind=stone|GET
+MSG	initcol	get4	948021	damson	RESOURCE:quinceCrate::::rind|damson|damson|damson
+MSG	initcol	get4	948022	salak	RESOURCE:quinceCrate::::kernel|salak|damson|damson
+MSG	initcol	get4	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	initcol	get4	948026	savedvalue	TX:savedvalue|salak
+MSG	initcol	get4	948032	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	initcol	get4	948033	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	initcol	get4	948035	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	initcol	get4	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	initcol	head5	1	Ok(Continue)
+PHASE	initcol	head5	2	Ok(Continue)
+PHASE	initcol	head5	3	Ok(Continue)
+PHASE	initcol	head5	4	Ok(Continue)
+PHASE	initcol	head5	5	Ok(Continue)
+MSG	initcol	head5	948001	uri	/orchard-box?rind=stone|HEAD
+MSG	initcol	head5	948021	damson	RESOURCE:quinceCrate::::rind|damson|damson|damson
+MSG	initcol	head5	948022	salak	RESOURCE:quinceCrate::::kernel|salak|damson|damson
+MSG	initcol	head5	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	initcol	head5	948026	savedvalue	TX:savedvalue|salak
+MSG	initcol	head5	948032	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	initcol	head5	948033	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	initcol	head5	948035	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	initcol	head5	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	initcol	post6	1	Ok(Continue)
+PHASE	initcol	post6	2	Ok(Continue)
+PHASE	initcol	post6	3	Ok(Continue)
+PHASE	initcol	post6	4	Ok(Continue)
+PHASE	initcol	post6	5	Ok(Continue)
+MSG	initcol	post6	948001	uri	/orchard-box?rind=stone|POST
+MSG	initcol	post6	948020	medlar	RESOURCE:quinceCrate::::rind|medlar|medlar|medlar
+MSG	initcol	post6	948022	salak	RESOURCE:quinceCrate::::kernel|salak|medlar|medlar
+MSG	initcol	post6	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	initcol	post6	948026	savedvalue	TX:savedvalue|salak
+MSG	initcol	post6	948032	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	initcol	post6	948033	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	initcol	post6	948035	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	initcol	post6	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+LOAD	bound-before	accepted
+PHASE	bound-before	get0	1	Err(State(InvalidCollectionKey))
+MSG	bound-before	get0	948001	uri	/orchard-box?rind=stone|GET
+MSG	bound-before	get0	948004	before-empty	||||
+HOST	bound-before	get0	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-before	post1	1	Err(State(InvalidCollectionKey))
+MSG	bound-before	post1	948001	uri	/orchard-box?RIND=stone&rind=peel|POST
+MSG	bound-before	post1	948004	before-empty	||||
+HOST	bound-before	post1	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-before	get2	1	Err(State(InvalidCollectionKey))
+MSG	bound-before	get2	948001	uri	/orchard-box?rind=stone|GET
+MSG	bound-before	get2	948004	before-empty	||||
+HOST	bound-before	get2	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-before	put3	1	Err(State(InvalidCollectionKey))
+MSG	bound-before	put3	948001	uri	/orchard-box?RIND=stone&rind=peel|PUT
+MSG	bound-before	put3	948004	before-empty	||||
+HOST	bound-before	put3	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-before	get4	1	Err(State(InvalidCollectionKey))
+MSG	bound-before	get4	948001	uri	/orchard-box?rind=stone|GET
+MSG	bound-before	get4	948004	before-empty	||||
+HOST	bound-before	get4	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-before	head5	1	Err(State(InvalidCollectionKey))
+MSG	bound-before	head5	948001	uri	/orchard-box?rind=stone|HEAD
+MSG	bound-before	head5	948004	before-empty	||||
+HOST	bound-before	head5	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-before	post6	1	Err(State(InvalidCollectionKey))
+MSG	bound-before	post6	948001	uri	/orchard-box?rind=stone|POST
+MSG	bound-before	post6	948004	before-empty	||||
+HOST	bound-before	post6	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+LOAD	bound-after-only	accepted
+PHASE	bound-after-only	get0	1	Err(State(InvalidCollectionKey))
+MSG	bound-after-only	get0	948001	uri	/orchard-box?rind=stone|GET
+MSG	bound-after-only	get0	948004	before-empty	||||
+HOST	bound-after-only	get0	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-after-only	post1	1	Err(State(InvalidCollectionKey))
+MSG	bound-after-only	post1	948001	uri	/orchard-box?RIND=stone&rind=peel|POST
+MSG	bound-after-only	post1	948004	before-empty	medlar|medlar|salak||
+HOST	bound-after-only	post1	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-after-only	get2	1	Err(State(InvalidCollectionKey))
+MSG	bound-after-only	get2	948001	uri	/orchard-box?rind=stone|GET
+MSG	bound-after-only	get2	948004	before-empty	medlar|medlar|salak||
+HOST	bound-after-only	get2	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-after-only	put3	1	Err(State(InvalidCollectionKey))
+MSG	bound-after-only	put3	948001	uri	/orchard-box?RIND=stone&rind=peel|PUT
+MSG	bound-after-only	put3	948004	before-empty	damson|damson|salak||
+HOST	bound-after-only	put3	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-after-only	get4	1	Err(State(InvalidCollectionKey))
+MSG	bound-after-only	get4	948001	uri	/orchard-box?rind=stone|GET
+MSG	bound-after-only	get4	948004	before-empty	damson|damson|salak||
+HOST	bound-after-only	get4	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-after-only	head5	1	Err(State(InvalidCollectionKey))
+MSG	bound-after-only	head5	948001	uri	/orchard-box?rind=stone|HEAD
+MSG	bound-after-only	head5	948004	before-empty	damson|damson|salak||
+HOST	bound-after-only	head5	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-after-only	post6	1	Err(State(InvalidCollectionKey))
+MSG	bound-after-only	post6	948001	uri	/orchard-box?rind=stone|POST
+MSG	bound-after-only	post6	948004	before-empty	medlar|medlar|salak||
+HOST	bound-after-only	post6	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+LOAD	empty-reselect	accepted
+PHASE	empty-reselect	get0	1	Err(State(InvalidCollectionKey))
+MSG	empty-reselect	get0	948001	uri	/orchard-box?rind=stone|GET
+HOST	empty-reselect	get0	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	empty-reselect	post1	1	Err(State(InvalidCollectionKey))
+MSG	empty-reselect	post1	948001	uri	/orchard-box?RIND=stone&rind=peel|POST
+HOST	empty-reselect	post1	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	empty-reselect	get2	1	Err(State(InvalidCollectionKey))
+MSG	empty-reselect	get2	948001	uri	/orchard-box?rind=stone|GET
+HOST	empty-reselect	get2	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	empty-reselect	put3	1	Err(State(InvalidCollectionKey))
+MSG	empty-reselect	put3	948001	uri	/orchard-box?RIND=stone&rind=peel|PUT
+HOST	empty-reselect	put3	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	empty-reselect	get4	1	Err(State(InvalidCollectionKey))
+MSG	empty-reselect	get4	948001	uri	/orchard-box?rind=stone|GET
+HOST	empty-reselect	get4	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	empty-reselect	head5	1	Err(State(InvalidCollectionKey))
+MSG	empty-reselect	head5	948001	uri	/orchard-box?rind=stone|HEAD
+HOST	empty-reselect	head5	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	empty-reselect	post6	1	Err(State(InvalidCollectionKey))
+MSG	empty-reselect	post6	948001	uri	/orchard-box?rind=stone|POST
+HOST	empty-reselect	post6	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+LOAD	bound-after	accepted
+PHASE	bound-after	get0	1	Err(State(InvalidCollectionKey))
+MSG	bound-after	get0	948001	uri	/orchard-box?rind=stone|GET
+MSG	bound-after	get0	948004	before-empty	||||
+HOST	bound-after	get0	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-after	post1	1	Err(State(InvalidCollectionKey))
+MSG	bound-after	post1	948001	uri	/orchard-box?RIND=stone&rind=peel|POST
+MSG	bound-after	post1	948004	before-empty	medlar|medlar|salak||
+HOST	bound-after	post1	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-after	get2	1	Err(State(InvalidCollectionKey))
+MSG	bound-after	get2	948001	uri	/orchard-box?rind=stone|GET
+MSG	bound-after	get2	948004	before-empty	medlar|medlar|salak||
+HOST	bound-after	get2	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-after	put3	1	Err(State(InvalidCollectionKey))
+MSG	bound-after	put3	948001	uri	/orchard-box?RIND=stone&rind=peel|PUT
+MSG	bound-after	put3	948004	before-empty	damson|damson|salak||
+HOST	bound-after	put3	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-after	get4	1	Err(State(InvalidCollectionKey))
+MSG	bound-after	get4	948001	uri	/orchard-box?rind=stone|GET
+MSG	bound-after	get4	948004	before-empty	damson|damson|salak||
+HOST	bound-after	get4	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-after	head5	1	Err(State(InvalidCollectionKey))
+MSG	bound-after	head5	948001	uri	/orchard-box?rind=stone|HEAD
+MSG	bound-after	head5	948004	before-empty	damson|damson|salak||
+HOST	bound-after	head5	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-after	post6	1	Err(State(InvalidCollectionKey))
+MSG	bound-after	post6	948001	uri	/orchard-box?rind=stone|POST
+MSG	bound-after	post6	948004	before-empty	medlar|medlar|salak||
+HOST	bound-after	post6	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+LOAD	bound-computed	accepted
+PHASE	bound-computed	get0	1	Err(State(InvalidCollectionKey))
+MSG	bound-computed	get0	948001	uri	/orchard-box?rind=stone|GET
+MSG	bound-computed	get0	948004	before-empty	||||
+HOST	bound-computed	get0	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-computed	post1	1	Err(State(InvalidCollectionKey))
+MSG	bound-computed	post1	948001	uri	/orchard-box?RIND=stone&rind=peel|POST
+MSG	bound-computed	post1	948004	before-empty	medlar|medlar|salak||
+HOST	bound-computed	post1	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-computed	get2	1	Err(State(InvalidCollectionKey))
+MSG	bound-computed	get2	948001	uri	/orchard-box?rind=stone|GET
+MSG	bound-computed	get2	948004	before-empty	medlar|medlar|salak||
+HOST	bound-computed	get2	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-computed	put3	1	Err(State(InvalidCollectionKey))
+MSG	bound-computed	put3	948001	uri	/orchard-box?RIND=stone&rind=peel|PUT
+MSG	bound-computed	put3	948004	before-empty	damson|damson|salak||
+HOST	bound-computed	put3	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-computed	get4	1	Err(State(InvalidCollectionKey))
+MSG	bound-computed	get4	948001	uri	/orchard-box?rind=stone|GET
+MSG	bound-computed	get4	948004	before-empty	damson|damson|salak||
+HOST	bound-computed	get4	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-computed	head5	1	Err(State(InvalidCollectionKey))
+MSG	bound-computed	head5	948001	uri	/orchard-box?rind=stone|HEAD
+MSG	bound-computed	head5	948004	before-empty	damson|damson|salak||
+HOST	bound-computed	head5	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	bound-computed	post6	1	Err(State(InvalidCollectionKey))
+MSG	bound-computed	post6	948001	uri	/orchard-box?rind=stone|POST
+MSG	bound-computed	post6	948004	before-empty	medlar|medlar|salak||
+HOST	bound-computed	post6	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+LOAD	named-reselect	accepted
+PHASE	named-reselect	get0	1	Ok(Continue)
+PHASE	named-reselect	get0	2	Ok(Continue)
+PHASE	named-reselect	get0	3	Ok(Continue)
+PHASE	named-reselect	get0	4	Ok(Continue)
+PHASE	named-reselect	get0	5	Ok(Continue)
+MSG	named-reselect	get0	948001	uri	/orchard-box?rind=stone|GET
+MSG	named-reselect	get0	948004	other-label	||||
+MSG	named-reselect	get0	948032	readback	||||
+MSG	named-reselect	get0	948033	readback	||||
+MSG	named-reselect	get0	948035	readback	||||
+HOST	named-reselect	get0	key=Some("quinceCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	named-reselect	post1	1	Ok(Continue)
+PHASE	named-reselect	post1	2	Ok(Continue)
+PHASE	named-reselect	post1	3	Ok(Continue)
+PHASE	named-reselect	post1	4	Ok(Continue)
+PHASE	named-reselect	post1	5	Ok(Continue)
+MSG	named-reselect	post1	948001	uri	/orchard-box?RIND=stone&rind=peel|POST
+MSG	named-reselect	post1	948004	other-label	||||
+MSG	named-reselect	post1	948020	medlar	RESOURCE:quinceCrate::::rind|medlar|medlar|medlar
+MSG	named-reselect	post1	948022	salak	RESOURCE:quinceCrate::::kernel|salak|medlar|medlar
+MSG	named-reselect	post1	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	named-reselect	post1	948026	savedvalue	TX:savedvalue|salak
+MSG	named-reselect	post1	948032	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named-reselect	post1	948033	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named-reselect	post1	948035	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	named-reselect	post1	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	named-reselect	get2	1	Ok(Continue)
+PHASE	named-reselect	get2	2	Ok(Continue)
+PHASE	named-reselect	get2	3	Ok(Continue)
+PHASE	named-reselect	get2	4	Ok(Continue)
+PHASE	named-reselect	get2	5	Ok(Continue)
+MSG	named-reselect	get2	948001	uri	/orchard-box?rind=stone|GET
+MSG	named-reselect	get2	948004	other-label	salak|salak|||
+MSG	named-reselect	get2	948020	medlar	RESOURCE:quinceCrate::::rind|medlar|medlar|medlar
+MSG	named-reselect	get2	948022	salak	RESOURCE:quinceCrate::::kernel|salak|medlar|medlar
+MSG	named-reselect	get2	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	named-reselect	get2	948026	savedvalue	TX:savedvalue|salak
+MSG	named-reselect	get2	948032	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named-reselect	get2	948033	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named-reselect	get2	948035	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	named-reselect	get2	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	named-reselect	put3	1	Ok(Continue)
+PHASE	named-reselect	put3	2	Ok(Continue)
+PHASE	named-reselect	put3	3	Ok(Continue)
+PHASE	named-reselect	put3	4	Ok(Continue)
+PHASE	named-reselect	put3	5	Ok(Continue)
+MSG	named-reselect	put3	948001	uri	/orchard-box?RIND=stone&rind=peel|PUT
+MSG	named-reselect	put3	948004	other-label	salak|salak|||
+MSG	named-reselect	put3	948021	damson	RESOURCE:quinceCrate::::rind|damson|damson|damson
+MSG	named-reselect	put3	948022	salak	RESOURCE:quinceCrate::::kernel|salak|damson|damson
+MSG	named-reselect	put3	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	named-reselect	put3	948026	savedvalue	TX:savedvalue|salak
+MSG	named-reselect	put3	948032	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named-reselect	put3	948033	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named-reselect	put3	948035	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	named-reselect	put3	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	named-reselect	get4	1	Ok(Continue)
+PHASE	named-reselect	get4	2	Ok(Continue)
+PHASE	named-reselect	get4	3	Ok(Continue)
+PHASE	named-reselect	get4	4	Ok(Continue)
+PHASE	named-reselect	get4	5	Ok(Continue)
+MSG	named-reselect	get4	948001	uri	/orchard-box?rind=stone|GET
+MSG	named-reselect	get4	948004	other-label	salak|salak|||
+MSG	named-reselect	get4	948021	damson	RESOURCE:quinceCrate::::rind|damson|damson|damson
+MSG	named-reselect	get4	948022	salak	RESOURCE:quinceCrate::::kernel|salak|damson|damson
+MSG	named-reselect	get4	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	named-reselect	get4	948026	savedvalue	TX:savedvalue|salak
+MSG	named-reselect	get4	948032	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named-reselect	get4	948033	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named-reselect	get4	948035	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	named-reselect	get4	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	named-reselect	head5	1	Ok(Continue)
+PHASE	named-reselect	head5	2	Ok(Continue)
+PHASE	named-reselect	head5	3	Ok(Continue)
+PHASE	named-reselect	head5	4	Ok(Continue)
+PHASE	named-reselect	head5	5	Ok(Continue)
+MSG	named-reselect	head5	948001	uri	/orchard-box?rind=stone|HEAD
+MSG	named-reselect	head5	948004	other-label	salak|salak|||
+MSG	named-reselect	head5	948021	damson	RESOURCE:quinceCrate::::rind|damson|damson|damson
+MSG	named-reselect	head5	948022	salak	RESOURCE:quinceCrate::::kernel|salak|damson|damson
+MSG	named-reselect	head5	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	named-reselect	head5	948026	savedvalue	TX:savedvalue|salak
+MSG	named-reselect	head5	948032	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named-reselect	head5	948033	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named-reselect	head5	948035	readback	damson|damson|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	named-reselect	head5	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+PHASE	named-reselect	post6	1	Ok(Continue)
+PHASE	named-reselect	post6	2	Ok(Continue)
+PHASE	named-reselect	post6	3	Ok(Continue)
+PHASE	named-reselect	post6	4	Ok(Continue)
+PHASE	named-reselect	post6	5	Ok(Continue)
+MSG	named-reselect	post6	948001	uri	/orchard-box?rind=stone|POST
+MSG	named-reselect	post6	948004	other-label	salak|salak|||
+MSG	named-reselect	post6	948020	medlar	RESOURCE:quinceCrate::::rind|medlar|medlar|medlar
+MSG	named-reselect	post6	948022	salak	RESOURCE:quinceCrate::::kernel|salak|medlar|medlar
+MSG	named-reselect	post6	948025	savedname	TX:savedname|RESOURCE:quinceCrate::::kernel
+MSG	named-reselect	post6	948026	savedvalue	TX:savedvalue|salak
+MSG	named-reselect	post6	948032	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named-reselect	post6	948033	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+MSG	named-reselect	post6	948035	readback	medlar|medlar|salak|RESOURCE:quinceCrate::::kernel|salak
+HOST	named-reselect	post6	key=Some("quinceCrate")	savedname=Ok(Some([82, 69, 83, 79, 85, 82, 67, 69, 58, 113, 117, 105, 110, 99, 101, 67, 114, 97, 116, 101, 58, 58, 58, 58, 107, 101, 114, 110, 101, 108]))	savedvalue=Ok(Some([115, 97, 108, 97, 107]))
+LOAD	literal-empty	rejected	LoadError { line: 2, message: "invalid action list", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
+LOAD	quoted-empty	rejected	LoadError { line: 2, message: "setrsc requires a nonempty resource key", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
+LOAD	no-argument	rejected	LoadError { line: 2, message: "setrsc requires a nonempty resource key", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
+LOAD	public-case-reduced	accepted
+PHASE	public-case-reduced	get0	1	Ok(Continue)
+PHASE	public-case-reduced	get0	2	Ok(Continue)
+PHASE	public-case-reduced	get0	3	Ok(Continue)
+PHASE	public-case-reduced	get0	4	Ok(Continue)
+PHASE	public-case-reduced	get0	5	Ok(Continue)
+MSG	public-case-reduced	get0	937407	field	|
+HOST	public-case-reduced	get0	key=Some("citrusCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	public-case-reduced	post1	1	Ok(Continue)
+PHASE	public-case-reduced	post1	2	Ok(Continue)
+PHASE	public-case-reduced	post1	3	Ok(Continue)
+PHASE	public-case-reduced	post1	4	Ok(Continue)
+PHASE	public-case-reduced	post1	5	Ok(Continue)
+MSG	public-case-reduced	post1	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-case-reduced	post1	937407	field	medlar|medlar
+HOST	public-case-reduced	post1	key=Some("citrusCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	public-case-reduced	get2	1	Ok(Continue)
+PHASE	public-case-reduced	get2	2	Ok(Continue)
+PHASE	public-case-reduced	get2	3	Ok(Continue)
+PHASE	public-case-reduced	get2	4	Ok(Continue)
+PHASE	public-case-reduced	get2	5	Ok(Continue)
+MSG	public-case-reduced	get2	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-case-reduced	get2	937407	field	medlar|medlar
+HOST	public-case-reduced	get2	key=Some("citrusCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	public-case-reduced	put3	1	Ok(Continue)
+PHASE	public-case-reduced	put3	2	Ok(Continue)
+PHASE	public-case-reduced	put3	3	Ok(Continue)
+PHASE	public-case-reduced	put3	4	Ok(Continue)
+PHASE	public-case-reduced	put3	5	Ok(Continue)
+MSG	public-case-reduced	put3	937406	damson	RESOURCE:CitrusCrate::::rind|damson
+MSG	public-case-reduced	put3	937407	field	damson|damson
+HOST	public-case-reduced	put3	key=Some("CitrusCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	public-case-reduced	get4	1	Ok(Continue)
+PHASE	public-case-reduced	get4	2	Ok(Continue)
+PHASE	public-case-reduced	get4	3	Ok(Continue)
+PHASE	public-case-reduced	get4	4	Ok(Continue)
+PHASE	public-case-reduced	get4	5	Ok(Continue)
+MSG	public-case-reduced	get4	937406	damson	RESOURCE:citrusCrate::::rind|damson
+MSG	public-case-reduced	get4	937407	field	damson|damson
+HOST	public-case-reduced	get4	key=Some("citrusCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	public-case-reduced	head5	1	Ok(Continue)
+PHASE	public-case-reduced	head5	2	Ok(Continue)
+PHASE	public-case-reduced	head5	3	Ok(Continue)
+PHASE	public-case-reduced	head5	4	Ok(Continue)
+PHASE	public-case-reduced	head5	5	Ok(Continue)
+MSG	public-case-reduced	head5	937406	damson	RESOURCE:citrusCrate::::rind|damson
+MSG	public-case-reduced	head5	937407	field	damson|damson
+HOST	public-case-reduced	head5	key=Some("citrusCrate")	savedname=Ok(None)	savedvalue=Ok(None)
+PHASE	public-case-reduced	post6	1	Ok(Continue)
+PHASE	public-case-reduced	post6	2	Ok(Continue)
+PHASE	public-case-reduced	post6	3	Ok(Continue)
+PHASE	public-case-reduced	post6	4	Ok(Continue)
+PHASE	public-case-reduced	post6	5	Ok(Continue)
+MSG	public-case-reduced	post6	937405	medlar	RESOURCE:citrusCrate::::rind|medlar
+MSG	public-case-reduced	post6	937407	field	medlar|medlar
+HOST	public-case-reduced	post6	key=Some("citrusCrate")	savedname=Ok(None)	savedvalue=Ok(None)

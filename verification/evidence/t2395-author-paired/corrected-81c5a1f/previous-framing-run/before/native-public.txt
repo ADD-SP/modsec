@@ -1,0 +1,144 @@
+version ModSecurity v3.0.17 (Linux)
+both load 3
+both-0 connection 1
+both-0 uri 1
+both-0 phase1 1
+both-0 appendC 1
+both-0 phase2 1
+both-0 phase3 1
+both-0 appendE 1
+both-0 phase4 1
+both-0 logging 1
+both-0 message 239501 fruit-start
+both-0 message 239502 apple-seen
+both-0 message 239504 mango-seen
+both-1 connection 1
+both-1 uri 1
+both-1 phase1 1
+both-1 appendC 1
+both-1 phase2 1
+both-1 phase3 1
+both-1 appendE 1
+both-1 phase4 1
+both-1 logging 1
+both-1 message 239501 fruit-start
+empty load 3
+empty-0 connection 1
+empty-0 uri 1
+empty-0 phase1 1
+empty-0 appendC 1
+empty-0 phase2 1
+empty-0 phase3 1
+empty-0 appendE 1
+empty-0 phase4 1
+empty-0 logging 1
+empty-0 message 239501 fruit-start
+absent load 3
+absent-0 connection 1
+absent-0 uri 1
+absent-0 phase1 1
+absent-0 phase2 1
+absent-0 phase3 1
+absent-0 phase4 1
+absent-0 logging 1
+absent-0 message 239501 fruit-start
+request load 3
+request-0 connection 1
+request-0 uri 1
+request-0 phase1 1
+request-0 appendC 1
+request-0 phase2 1
+request-0 phase3 1
+request-0 appendE 1
+request-0 phase4 1
+request-0 logging 1
+request-0 message 239501 fruit-start
+request-0 message 239502 apple-seen
+request-0 message 239504 mango-seen
+response load 3
+response-0 connection 1
+response-0 uri 1
+response-0 phase1 1
+response-0 appendC 1
+response-0 phase2 1
+response-0 phase3 1
+response-0 appendE 1
+response-0 phase4 1
+response-0 logging 1
+response-0 message 239501 fruit-start
+response-0 message 239502 apple-seen
+response-0 message 239504 mango-seen
+neither load 3
+neither-0 connection 1
+neither-0 uri 1
+neither-0 phase1 1
+neither-0 appendC 1
+neither-0 phase2 1
+neither-0 phase3 1
+neither-0 appendE 1
+neither-0 phase4 1
+neither-0 logging 1
+neither-0 message 239501 fruit-start
+neither-0 message 239502 apple-seen
+neither-0 message 239504 mango-seen
+off load 3
+off-0 connection 1
+off-0 uri 1
+off-0 phase1 1
+off-0 appendC 1
+off-0 phase2 1
+off-0 phase3 1
+off-0 appendE 1
+off-0 phase4 1
+off-0 logging 1
+off-0 message 239501 fruit-start
+reqoff load 3
+reqoff-0 connection 1
+reqoff-0 uri 1
+reqoff-0 phase1 1
+reqoff-0 appendC 1
+reqoff-0 phase2 1
+reqoff-0 phase3 1
+reqoff-0 appendE 1
+reqoff-0 phase4 1
+reqoff-0 logging 1
+reqoff-0 message 239501 fruit-start
+reqoff-0 message 239504 mango-seen
+rspoff load 3
+rspoff-0 connection 1
+rspoff-0 uri 1
+rspoff-0 phase1 1
+rspoff-0 appendC 1
+rspoff-0 phase2 1
+rspoff-0 phase3 1
+rspoff-0 appendE 1
+rspoff-0 phase4 1
+rspoff-0 logging 1
+rspoff-0 message 239501 fruit-start
+rspoff-0 message 239502 apple-seen
+partial load 3
+partial-0 connection 1
+partial-0 uri 1
+partial-0 phase1 1
+partial-0 appendC 0
+partial-0 phase2 1
+partial-0 phase3 1
+partial-0 appendE 0
+partial-0 phase4 1
+partial-0 logging 1
+partial-0 message 239501 fruit-start
+partial-0 message 239502 apple-seen
+partial-0 message 239504 mango-seen
+canonical load 3
+canonical-0 connection 1
+canonical-0 uri 1
+canonical-0 phase1 1
+canonical-0 appendC 1
+canonical-0 phase2 1
+canonical-0 phase3 1
+canonical-0 appendE 1
+canonical-0 phase4 1
+canonical-0 logging 1
+canonical-0 message 239501 fruit-start
+canonical-0 message 239502 apple-seen
+canonical-0 message 239504 mango-seen

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/tmp/t2395-author-pair.Jq0wJH/assert_after.py", line 7, in <module>
+    assert x['serial_observation_equal'],x
+           ~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'transaction': 'both-0', 'native_parts': ['A', 'C', 'E', 'Z'], 'rust_receipt': 'both-0 serial bytes 161', 'messages_native': [['239501', 'fruit-start'], ['239502', 'apple-seen'], ['239504', 'mango-seen']], 'messages_rust': [['239501', 'fruit-start'], ['239502', 'apple-seen'], ['239504', 'mango-seen']], 'message_observation_equal': True, 'serial_observation_equal': False}

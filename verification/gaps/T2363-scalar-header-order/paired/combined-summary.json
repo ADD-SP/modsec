@@ -1,0 +1,82 @@
+{
+  "before": {
+    "equal": 228,
+    "total": 288,
+    "configs": {
+      "both": {
+        "equal": 26,
+        "total": 36
+      },
+      "header-order-minimal": {
+        "equal": 26,
+        "total": 36
+      },
+      "nonmatch-label": {
+        "equal": 36,
+        "total": 36
+      },
+      "original-only": {
+        "equal": 36,
+        "total": 36
+      },
+      "peach": {
+        "equal": 26,
+        "total": 36
+      },
+      "plum-quoted": {
+        "equal": 26,
+        "total": 36
+      },
+      "quince-quoted": {
+        "equal": 26,
+        "total": 36
+      },
+      "quince": {
+        "equal": 26,
+        "total": 36
+      }
+    }
+  },
+  "after": {
+    "equal": 288,
+    "total": 288,
+    "configs": {
+      "both": {
+        "equal": 36,
+        "total": 36
+      },
+      "header-order-minimal": {
+        "equal": 36,
+        "total": 36
+      },
+      "nonmatch-label": {
+        "equal": 36,
+        "total": 36
+      },
+      "original-only": {
+        "equal": 36,
+        "total": 36
+      },
+      "peach": {
+        "equal": 36,
+        "total": 36
+      },
+      "plum-quoted": {
+        "equal": 36,
+        "total": 36
+      },
+      "quince-quoted": {
+        "equal": 36,
+        "total": 36
+      },
+      "quince": {
+        "equal": 36,
+        "total": 36
+      }
+    }
+  },
+  "native_raw_unchanged": true,
+  "input_bytes_unchanged": true,
+  "cross_turn_inode_continuity": "not preserved: restored immutable archive after workspace replacement",
+  "within_stage_shared_physical_files": true
+}

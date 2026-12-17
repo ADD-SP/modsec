@@ -1,0 +1,173 @@
+LOAD accepted bytes=904
+INPUT 0 GET /market?HaMpEr=APRICOT
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RAW 0 headers RuleMessage { rule_id: 225500, message: Some("known-method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	headers	225500	known-method	
+RAW 0 headers RuleMessage { rule_id: 225501, message: Some("known-uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	headers	225501	known-uri	
+RAW 0 headers RuleMessage { rule_id: 225503, message: Some("count"), logdata: Some("1|ARGS_GET_NAMES:regex(^hamper$)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	headers	225503	count	1|ARGS_GET_NAMES:regex(^hamper$)
+RAW 0 headers RuleMessage { rule_id: 225505, message: Some("fruit"), logdata: Some("HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 0 body Continue
+RAW 0 body RuleMessage { rule_id: 225506, message: Some("later"), logdata: Some("1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	0	body	225506	later	1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 1 GET /market?hamper=APRICOT
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RAW 1 headers RuleMessage { rule_id: 225500, message: Some("known-method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	headers	225500	known-method	
+RAW 1 headers RuleMessage { rule_id: 225501, message: Some("known-uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	headers	225501	known-uri	
+RAW 1 headers RuleMessage { rule_id: 225503, message: Some("count"), logdata: Some("1|ARGS_GET_NAMES:regex(^hamper$)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	headers	225503	count	1|ARGS_GET_NAMES:regex(^hamper$)
+RAW 1 headers RuleMessage { rule_id: 225505, message: Some("fruit"), logdata: Some("hamper|ARGS_GET_NAMES:hamper"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	headers	225505	fruit	hamper|ARGS_GET_NAMES:hamper
+RETURN 1 body Continue
+RAW 1 body RuleMessage { rule_id: 225506, message: Some("later"), logdata: Some("1|1|hamper|ARGS_GET_NAMES:hamper"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	1	body	225506	later	1|1|hamper|ARGS_GET_NAMES:hamper
+INPUT 2 GET /market?HAMPER=APRICOT
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RAW 2 headers RuleMessage { rule_id: 225500, message: Some("known-method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	headers	225500	known-method	
+RAW 2 headers RuleMessage { rule_id: 225501, message: Some("known-uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	headers	225501	known-uri	
+RAW 2 headers RuleMessage { rule_id: 225503, message: Some("count"), logdata: Some("1|ARGS_GET_NAMES:regex(^hamper$)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	headers	225503	count	1|ARGS_GET_NAMES:regex(^hamper$)
+RAW 2 headers RuleMessage { rule_id: 225505, message: Some("fruit"), logdata: Some("HAMPER|ARGS_GET_NAMES:HAMPER"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	headers	225505	fruit	HAMPER|ARGS_GET_NAMES:HAMPER
+RETURN 2 body Continue
+RAW 2 body RuleMessage { rule_id: 225506, message: Some("later"), logdata: Some("1|1|HAMPER|ARGS_GET_NAMES:HAMPER"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	2	body	225506	later	1|1|HAMPER|ARGS_GET_NAMES:HAMPER
+INPUT 3 GET /market?HaMpEr=PLUM
+RETURN 3 connection Continue
+RETURN 3 headers Continue
+RAW 3 headers RuleMessage { rule_id: 225500, message: Some("known-method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	headers	225500	known-method	
+RAW 3 headers RuleMessage { rule_id: 225501, message: Some("known-uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	headers	225501	known-uri	
+RAW 3 headers RuleMessage { rule_id: 225503, message: Some("count"), logdata: Some("1|ARGS_GET_NAMES:regex(^hamper$)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	headers	225503	count	1|ARGS_GET_NAMES:regex(^hamper$)
+RAW 3 headers RuleMessage { rule_id: 225505, message: Some("fruit"), logdata: Some("HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 3 body Continue
+RAW 3 body RuleMessage { rule_id: 225506, message: Some("later"), logdata: Some("1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	3	body	225506	later	1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 4 GET /market?other=APRICOT
+RETURN 4 connection Continue
+RETURN 4 headers Continue
+RAW 4 headers RuleMessage { rule_id: 225500, message: Some("known-method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	headers	225500	known-method	
+RAW 4 headers RuleMessage { rule_id: 225501, message: Some("known-uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	headers	225501	known-uri	
+RAW 4 headers RuleMessage { rule_id: 225503, message: Some("count"), logdata: Some("0|ARGS_GET_NAMES:regex(^hamper$)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	headers	225503	count	0|ARGS_GET_NAMES:regex(^hamper$)
+RETURN 4 body Continue
+RAW 4 body RuleMessage { rule_id: 225506, message: Some("later"), logdata: Some("0|0|empty|empty"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	4	body	225506	later	0|0|empty|empty
+INPUT 5 GET /market?HaMpEr=APRICOT&HaMpEr=APRICOT
+RETURN 5 connection Continue
+RETURN 5 headers Continue
+RAW 5 headers RuleMessage { rule_id: 225500, message: Some("known-method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	headers	225500	known-method	
+RAW 5 headers RuleMessage { rule_id: 225501, message: Some("known-uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	headers	225501	known-uri	
+RAW 5 headers RuleMessage { rule_id: 225503, message: Some("count"), logdata: Some("2|ARGS_GET_NAMES:regex(^hamper$)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	headers	225503	count	2|ARGS_GET_NAMES:regex(^hamper$)
+RAW 5 headers RuleMessage { rule_id: 225504, message: Some("count-two"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	headers	225504	count-two	
+RAW 5 headers RuleMessage { rule_id: 225505, message: Some("fruit"), logdata: Some("HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 5 body Continue
+RAW 5 body RuleMessage { rule_id: 225506, message: Some("later"), logdata: Some("2|2|HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	5	body	225506	later	2|2|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 6 GET /market?HaMpEr=PLUM&HaMpEr=APRICOT
+RETURN 6 connection Continue
+RETURN 6 headers Continue
+RAW 6 headers RuleMessage { rule_id: 225500, message: Some("known-method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	headers	225500	known-method	
+RAW 6 headers RuleMessage { rule_id: 225501, message: Some("known-uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	headers	225501	known-uri	
+RAW 6 headers RuleMessage { rule_id: 225503, message: Some("count"), logdata: Some("2|ARGS_GET_NAMES:regex(^hamper$)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	headers	225503	count	2|ARGS_GET_NAMES:regex(^hamper$)
+RAW 6 headers RuleMessage { rule_id: 225504, message: Some("count-two"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	headers	225504	count-two	
+RAW 6 headers RuleMessage { rule_id: 225505, message: Some("fruit"), logdata: Some("HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 6 body Continue
+RAW 6 body RuleMessage { rule_id: 225506, message: Some("later"), logdata: Some("2|2|HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	6	body	225506	later	2|2|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 7 GET /market?HaMpEr=APRICOT&HaMpEr=PLUM
+RETURN 7 connection Continue
+RETURN 7 headers Continue
+RAW 7 headers RuleMessage { rule_id: 225500, message: Some("known-method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	225500	known-method	
+RAW 7 headers RuleMessage { rule_id: 225501, message: Some("known-uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	225501	known-uri	
+RAW 7 headers RuleMessage { rule_id: 225503, message: Some("count"), logdata: Some("2|ARGS_GET_NAMES:regex(^hamper$)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	225503	count	2|ARGS_GET_NAMES:regex(^hamper$)
+RAW 7 headers RuleMessage { rule_id: 225504, message: Some("count-two"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	225504	count-two	
+RAW 7 headers RuleMessage { rule_id: 225505, message: Some("fruit"), logdata: Some("HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 7 body Continue
+RAW 7 body RuleMessage { rule_id: 225506, message: Some("later"), logdata: Some("2|2|HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	7	body	225506	later	2|2|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 8 GET /market?hamper=APRICOT&HAMPER=APRICOT
+RETURN 8 connection Continue
+RETURN 8 headers Continue
+RAW 8 headers RuleMessage { rule_id: 225500, message: Some("known-method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	225500	known-method	
+RAW 8 headers RuleMessage { rule_id: 225501, message: Some("known-uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	225501	known-uri	
+RAW 8 headers RuleMessage { rule_id: 225503, message: Some("count"), logdata: Some("2|ARGS_GET_NAMES:regex(^hamper$)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	225503	count	2|ARGS_GET_NAMES:regex(^hamper$)
+RAW 8 headers RuleMessage { rule_id: 225504, message: Some("count-two"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	225504	count-two	
+RAW 8 headers RuleMessage { rule_id: 225505, message: Some("fruit"), logdata: Some("hamper|ARGS_GET_NAMES:hamper"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	headers	225505	fruit	hamper|ARGS_GET_NAMES:hamper
+RETURN 8 body Continue
+RAW 8 body RuleMessage { rule_id: 225506, message: Some("later"), logdata: Some("2|2|HAMPER|ARGS_GET_NAMES:HAMPER"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	8	body	225506	later	2|2|HAMPER|ARGS_GET_NAMES:HAMPER
+INPUT 9 GET /market?HaMpEr=APRICOT&other=PLUM
+RETURN 9 connection Continue
+RETURN 9 headers Continue
+RAW 9 headers RuleMessage { rule_id: 225500, message: Some("known-method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	9	headers	225500	known-method	
+RAW 9 headers RuleMessage { rule_id: 225501, message: Some("known-uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	9	headers	225501	known-uri	
+RAW 9 headers RuleMessage { rule_id: 225503, message: Some("count"), logdata: Some("1|ARGS_GET_NAMES:regex(^hamper$)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	9	headers	225503	count	1|ARGS_GET_NAMES:regex(^hamper$)
+RAW 9 headers RuleMessage { rule_id: 225505, message: Some("fruit"), logdata: Some("HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	9	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 9 body Continue
+RAW 9 body RuleMessage { rule_id: 225506, message: Some("later"), logdata: Some("1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	9	body	225506	later	1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 10 GET /market?other=PLUM
+RETURN 10 connection Continue
+RETURN 10 headers Continue
+RAW 10 headers RuleMessage { rule_id: 225500, message: Some("known-method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	10	headers	225500	known-method	
+RAW 10 headers RuleMessage { rule_id: 225501, message: Some("known-uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	10	headers	225501	known-uri	
+RAW 10 headers RuleMessage { rule_id: 225503, message: Some("count"), logdata: Some("0|ARGS_GET_NAMES:regex(^hamper$)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	10	headers	225503	count	0|ARGS_GET_NAMES:regex(^hamper$)
+RETURN 10 body Continue
+RAW 10 body RuleMessage { rule_id: 225506, message: Some("later"), logdata: Some("0|0|empty|empty"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	10	body	225506	later	0|0|empty|empty
+INPUT 11 GET /market?HaMpEr=APRICOT
+RETURN 11 connection Continue
+RETURN 11 headers Continue
+RAW 11 headers RuleMessage { rule_id: 225500, message: Some("known-method"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	11	headers	225500	known-method	
+RAW 11 headers RuleMessage { rule_id: 225501, message: Some("known-uri"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	11	headers	225501	known-uri	
+RAW 11 headers RuleMessage { rule_id: 225503, message: Some("count"), logdata: Some("1|ARGS_GET_NAMES:regex(^hamper$)"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	11	headers	225503	count	1|ARGS_GET_NAMES:regex(^hamper$)
+RAW 11 headers RuleMessage { rule_id: 225505, message: Some("fruit"), logdata: Some("HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	11	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 11 body Continue
+RAW 11 body RuleMessage { rule_id: 225506, message: Some("later"), logdata: Some("1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS	11	body	225506	later	1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr

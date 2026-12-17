@@ -1,0 +1,14 @@
+[
+  {
+    "key": "trace",
+    "transactions": 8,
+    "equal": 8,
+    "differences": 0
+  },
+  {
+    "key": "labels",
+    "transactions": 8,
+    "equal": 8,
+    "differences": 0
+  }
+]
