@@ -1,0 +1,22 @@
+LOAD ACCEPT
+TX 0 GET /apple HEADERS Err(State(InvalidMacro("RESOURCE")))
+MSG label-apple DATA 
+MSG bind-apple DATA 
+MSG write DATA 
+MSG label-quince DATA 
+MSG bind-quince DATA 
+MSG quince-fruit DATA 
+TX 1 POST /pear HEADERS Err(State(InvalidMacro("RESOURCE")))
+MSG label-apple DATA 
+MSG bind-apple DATA 
+MSG write DATA 
+MSG label-quince DATA 
+MSG bind-quince DATA 
+MSG quince-fruit DATA 
+TX 2 GET /apple HEADERS Err(State(InvalidMacro("RESOURCE")))
+MSG label-apple DATA 
+MSG bind-apple DATA 
+MSG write DATA 
+MSG label-quince DATA 
+MSG bind-quince DATA 
+MSG quince-fruit DATA 

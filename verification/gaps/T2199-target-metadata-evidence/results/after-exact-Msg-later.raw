@@ -1,0 +1,18 @@
+LOAD	OK
+TX	both	Ok(Continue)	Ok(Continue)	2
+MSG	32020	fruit-message	ARGS:added=apple	fruit-tag
+MSG	32021	later-fruit	ARGS:added	
+TX	original-only	Ok(Continue)	Ok(Continue)	2
+MSG	32020	fruit-message	ARGS_GET:original=apple	fruit-tag
+MSG	32021	later-fruit	ARGS_GET:original	
+TX	added-only	Ok(Continue)	Ok(Continue)	2
+MSG	32020	fruit-message	ARGS:added=apple	fruit-tag
+MSG	32021	later-fruit	ARGS:added	
+TX	neither	Ok(Continue)	Ok(Continue)	0
+TX	added-absent	Ok(Continue)	Ok(Continue)	2
+MSG	32020	fruit-message	ARGS_GET:original=apple	fruit-tag
+MSG	32021	later-fruit	ARGS_GET:original	
+TX	original-absent	Ok(Continue)	Ok(Continue)	2
+MSG	32020	fruit-message	ARGS:added=apple	fruit-tag
+MSG	32021	later-fruit	ARGS:added	
+TX	fresh-empty	Ok(Continue)	Ok(Continue)	0

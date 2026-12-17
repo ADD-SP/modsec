@@ -1,0 +1,2954 @@
+{
+  "rust_endpoint": "after",
+  "configs": {
+    "altered-Id-later": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:basket",
+                ""
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:basket",
+                ""
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:basket",
+                ""
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:basket",
+                ""
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "altered-Id": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "altered-Msg-later": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS_GET:basket",
+                ""
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS_GET:basket",
+                ""
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS_GET:basket",
+                ""
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS_GET:basket",
+                ""
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "altered-Msg": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "altered-MsgMiss": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "altered-None": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "altered-Tag-later": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:basket",
+                ""
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:basket",
+                ""
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:basket",
+                ""
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:basket",
+                ""
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:addon",
+                ""
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "altered-Tag": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS:addon=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "altered-TagMiss": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "orchard-message",
+                "ARGS_GET:basket=quince",
+                "orchard-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "exact-Id-later": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:original",
+                ""
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:original",
+                ""
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:original",
+                ""
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:original",
+                ""
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "exact-Id": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "exact-Msg-later": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS_GET:original",
+                ""
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS_GET:original",
+                ""
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS_GET:original",
+                ""
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS_GET:original",
+                ""
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32021",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "exact-Msg": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32022",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32022",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32022",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32022",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32022",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32022",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32022",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32022",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32022",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32022",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "exact-MsgMiss": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "exact-None": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "exact-Tag-later": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:original",
+                ""
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:original",
+                ""
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:original",
+                ""
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS_GET:original",
+                ""
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 2,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ],
+              [
+                "32025",
+                "later-fruit",
+                "ARGS:added",
+                ""
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "exact-Tag": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32021",
+                "fruit-message",
+                "ARGS:added=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    },
+    "exact-TagMiss": {
+      "native": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "rust": {
+        "load_accepted": true,
+        "transactions": {
+          "both": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-only": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "added-only": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "neither": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "added-absent": {
+            "phases_completed": true,
+            "message_count": 1,
+            "messages": [
+              [
+                "32020",
+                "fruit-message",
+                "ARGS_GET:original=apple",
+                "fruit-tag"
+              ]
+            ]
+          },
+          "original-absent": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          },
+          "fresh-empty": {
+            "phases_completed": true,
+            "message_count": 0,
+            "messages": []
+          }
+        }
+      },
+      "differences": []
+    }
+  },
+  "equal": 126,
+  "different": 0,
+  "completed": 126
+}

@@ -3611,6 +3611,19 @@ pub(super) fn request_headers(
                                 .map_err(|_| StateError::InvalidCollectionKey)?,
                         );
                     }
+                    RuleAction::SetResourceKey { key } => {
+                        let expanded = state.expand_resource_key(
+                            key,
+                            Some(request.method()),
+                            Some(request),
+                        )?;
+                        let key = String::from_utf8(expanded)
+                            .map_err(|_| StateError::InvalidCollectionKey)?;
+                        if key.is_empty() {
+                            return Err(StateError::InvalidCollectionKey.into());
+                        }
+                        pending_resource_key = Some(key);
+                    }
                     RuleAction::Deny { status } => {
                         if *mode == RuleEngineMode::On {
                             if let Some(observer) = observer {

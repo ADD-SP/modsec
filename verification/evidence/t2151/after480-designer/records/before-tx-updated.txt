@@ -1,0 +1,2 @@
+LOAD REJECT
+ERROR LoadError { line: 4, message: "unsupported action `setrsc`", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }

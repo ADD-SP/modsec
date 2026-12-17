@@ -1,0 +1,40 @@
+LOAD ACCEPT
+TX 0 GET /apple URI 1 HEADERS 1
+MSG earlier-fruit DATA 
+MSG earlier-collection DATA 
+MSG earlier-KEY DATA 
+MSG bind DATA 
+MSG bound-fruit DATA 
+MSG bound-collection DATA 
+MSG bound-KEY DATA 
+MSG write DATA 
+MSG later-fruit DATA pear
+MSG later-collection DATA 
+MSG later-KEY DATA 
+MSG predicate-pear DATA 
+TX 1 POST /pear URI 1 HEADERS 1
+MSG earlier-fruit DATA 
+MSG earlier-collection DATA 
+MSG earlier-KEY DATA 
+MSG bind DATA 
+MSG bound-fruit DATA pear
+MSG bound-collection DATA 
+MSG bound-KEY DATA 
+MSG write DATA 
+MSG later-fruit DATA pear
+MSG later-collection DATA 
+MSG later-KEY DATA 
+MSG predicate-pear DATA 
+TX 2 GET /apple URI 1 HEADERS 1
+MSG earlier-fruit DATA 
+MSG earlier-collection DATA 
+MSG earlier-KEY DATA 
+MSG bind DATA 
+MSG bound-fruit DATA pear
+MSG bound-collection DATA 
+MSG bound-KEY DATA 
+MSG write DATA 
+MSG later-fruit DATA pear
+MSG later-collection DATA 
+MSG later-KEY DATA 
+MSG predicate-pear DATA 
