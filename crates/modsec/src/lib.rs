@@ -6470,7 +6470,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 && !self.request.has_legacy_arguments()
                 && let Some(host_values) = RequestVariables::resolve(&self.request, selector)
             {
-                values = Some(host_values);
+                values.get_or_insert_with(Vec::new).extend(host_values);
             }
         }
         Ok(values)
