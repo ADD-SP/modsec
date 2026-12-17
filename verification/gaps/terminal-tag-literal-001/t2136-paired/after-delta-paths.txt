@@ -1,0 +1,3 @@
+crates/modsec/src/source_map.rs
+crates/modsec/tests/rule_origin.rs
+crates/modsec/tests/rule_origin/closed_tag_cr.rs
