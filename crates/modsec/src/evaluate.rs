@@ -1082,7 +1082,22 @@ pub(super) fn request_headers(
                                     ]
                                 };
                                 let mut previous_candidate: Option<&[u8]> = None;
+                                let mut seen_method_rounds: Vec<&[u8]> = Vec::new();
                                 for candidate in &candidates {
+                                    // A scalar method is transformed once, not once per
+                                    // identical intermediate value. Query candidates remain
+                                    // distinct (including physically repeated parameters).
+                                    if multi_match
+                                        && selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                                        && seen_method_rounds.contains(&candidate.as_slice())
+                                    {
+                                        continue;
+                                    }
+                                    if multi_match
+                                        && selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                                    {
+                                        seen_method_rounds.push(candidate);
+                                    }
                                     let matched = match operator {
                                         MethodOperator::Custom(op) => op
                                             .try_evaluate(candidate, operator_parameter)
@@ -1131,7 +1146,8 @@ pub(super) fn request_headers(
                                                     || captures.is_none()
                                                     || (multi_match
                                                         && selectors.iter().all(|selector| {
-                                                            selector.eq_ignore_ascii_case("ARGS_GET")
+                                                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                                                                || selector.eq_ignore_ascii_case("ARGS_GET")
                                                                 || selector
                                                                     .split_once(':')
                                                                     .is_some_and(|(family, key)| {
@@ -2436,7 +2452,8 @@ pub(super) fn request_headers(
             && rule.multi_match
             && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
             if selectors.iter().all(|selector| {
-                selector.eq_ignore_ascii_case("ARGS_GET")
+                selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                    || selector.eq_ignore_ascii_case("ARGS_GET")
                     || selector.split_once(':').is_some_and(|(family, key)| {
                         family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                     })
@@ -2621,6 +2638,8 @@ pub(super) fn request_headers(
             if execute_count_rounds
                 && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
                 if selectors.iter().all(|selector| {
+                    selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                        ||
                     selector.eq_ignore_ascii_case("ARGS_GET")
                         || selector.split_once(':').is_some_and(|(family, key)| {
                             family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
@@ -2658,6 +2677,8 @@ pub(super) fn request_headers(
             ) || (rule.multi_match
                 && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
                 if selectors.iter().all(|selector| {
+                    selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                        ||
                     selector.eq_ignore_ascii_case("ARGS_GET")
                         || selector.split_once(':').is_some_and(|(family, key)| {
                             family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
