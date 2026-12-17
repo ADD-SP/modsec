@@ -58,6 +58,56 @@ fn message_target_addition_retains_original_regex_candidate() {
 }
 
 #[test]
+fn message_target_pattern_addition_preserves_metadata_order_and_later_tx_effects() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:31980,phase:1,pass,nolog,setvar:TX.hits=0,setvar:TX.saved=empty\"\n",
+            "SecRule ARGS_GET:/^fruit_/ \"@streq PEAR\" \"id:31981,phase:1,pass,log,msg:'fruit-label',setvar:TX.hits=+1,setvar:TX.saved=%{MATCHED_VAR}\"\n",
+            "SecRule TX:saved \"@rx .+\" \"id:31982,phase:2,pass,log,msg:'later-witness',logdata:'%{TX.hits}|%{TX.saved}'\"\n",
+            "SecRuleUpdateTargetByMsg 'fruit-label' \"ARGS_GET:extra\"\n",
+        ))
+        .unwrap();
+
+    for (uri, expected_hits, should_match) in [
+        (b"/orchard?fruit_7=PEAR".as_slice(), b"1".as_slice(), true),
+        (b"/orchard?extra=PEAR".as_slice(), b"1".as_slice(), true),
+        (
+            b"/orchard?fruit_7=PEAR&extra=PEAR".as_slice(),
+            b"2".as_slice(),
+            true,
+        ),
+        (b"/orchard?fruit_7=FIG&extra=FIG".as_slice(), b"0".as_slice(), false),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let header_messages = tx.messages();
+        assert_eq!(header_messages.len(), usize::from(should_match));
+        if should_match {
+            assert_eq!(header_messages[0].rule_id, 31981);
+            assert_eq!(header_messages[0].message.as_deref(), Some("fruit-label"));
+            assert_eq!(tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(), b"PEAR");
+        }
+
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        let all_messages = tx.messages();
+        if should_match {
+            assert_eq!(all_messages.len(), 2);
+            assert_eq!(all_messages[1].rule_id, 31982);
+            assert_eq!(all_messages[1].message.as_deref(), Some("later-witness"));
+            assert_eq!(
+                all_messages[1].logdata.as_deref(),
+                Some(format!("{}|PEAR", std::str::from_utf8(expected_hits).unwrap()).as_str())
+            );
+        } else {
+            assert_eq!(all_messages.len(), 1);
+            assert_eq!(all_messages[0].rule_id, 31982);
+            assert_eq!(all_messages[0].logdata.as_deref(), Some("0|empty"));
+        }
+    }
+}
+
+#[test]
 fn response_header_count_alias_is_not_a_rule_target_or_update_target() {
     assert!(Engine
         .load("SecRuleEngine On\nSecRule RESPONSE_HEADERS_COUNT \"@eq 0\" \"id:31990,phase:3,pass\"\n")
