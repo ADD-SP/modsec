@@ -1,0 +1,15 @@
+[179753219440.166526] [] [4] Initializing transaction
+[179753219440.166526] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179753219440.166526] [/fruit/apple] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179753219440.166526] [/fruit/apple] [4] (Rule: 732001) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[179753219440.166526] [/fruit/apple] [4] Rule returned 1.
+[179753219440.166526] [/fruit/apple] [4] Running (disruptive)     action: pass.
+[179753219440.166526] [/fruit/apple] [4] Starting phase LOGGING. (SecRules 5)
+[179753219485.846013] [] [4] Initializing transaction
+[179753219485.846013] [] [4] Starting phase URI. (SecRules 0 + 1/2)
+[179753219485.846013] [/fruit/apple] [4] Starting phase REQUEST_HEADERS.  (SecRules 1)
+[179753219485.846013] [/fruit/apple] [4] (Rule: 732001) Executing operator "StrEq" with param "POST" against REQUEST_METHOD.
+[179753219485.846013] [/fruit/apple] [4] Rule returned 1.
+[179753219485.846013] [/fruit/apple] [4] Running (disruptive)     action: pass.
+[179753219485.846013] [/fruit/apple] [4] Starting phase LOGGING. (SecRules 5)
+[179753219485.846013] [/fruit/apple] [5] Audit log engine was not set.

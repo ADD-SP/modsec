@@ -66,6 +66,12 @@ peg::parser! {
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()
         pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
 
+        // Diagnostic-only recovery: consume complete entries, then identify
+        // the name before a value separator at the first incomplete entry.
+        // This does not admit any additional action syntax.
+        pub rule incomplete_action() -> &'input str =
+            (item() ",")* ws() name:$(name()) ":" [_]* { name.trim() }
+
         // Match the bounded, observed unterminated terminal spelling. The
         // repeated prefix is deliberately greedy, so the separator is the
         // final comma exactly as in the former split-at-last-comma recognizer.
@@ -92,6 +98,10 @@ peg::parser! {
             ![_]
             { (label_start, label_start + label.len(), prefix.len()) }
     }
+}
+
+pub(crate) fn incomplete_action(source: &str) -> Option<&str> {
+    actions::incomplete_action(source).ok()
 }
 
 /// Parse ordered, repeated actions. Commas delimit actions, including in setvar.

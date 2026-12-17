@@ -1220,7 +1220,7 @@ pub(super) fn compile(
                 let mut unquoted_metadata_first_was_accuracy = None;
                 let mut compiled = Vec::new();
                 let parsed = crate::action_list::parse(&actions)
-                    .map_err(|_| LoadError::new(line, "invalid action list"))?;
+                    .map_err(|cause| LoadError::action_list(line, &actions, cause))?;
                 for entry in parsed {
                     let action = entry.name;
                     let raw_argument = entry.argument;
@@ -1229,7 +1229,7 @@ pub(super) fn compile(
                         let v = argument.unwrap_or("");
                         id = Some(
                             v.parse::<crate::RuleId>()
-                                .map_err(|_| LoadError::new(line, "invalid id"))?,
+                                .map_err(|cause| LoadError::invalid_rule_id(line, cause))?,
                         );
                     } else if action.eq_ignore_ascii_case("phase") {
                         let v = argument.unwrap_or("");
@@ -1695,12 +1695,12 @@ pub(super) fn compile(
                 } else {
                     match crate::action_list::parse(&actions) {
                         Ok(parsed) => parsed,
-                        Err(_) if terminal_action_eof => {
+                        Err(cause) if terminal_action_eof => {
                             match crate::action_list::parse_terminal_message(
                                 &actions,
                                 &terminal_physical_ending,
                             )
-                            .map_err(|_| LoadError::new(line, "invalid action list"))?
+                            .map_err(|cause| LoadError::action_list(line, &actions, cause))?
                             {
                                 Some((parsed, message)) => {
                                     terminal_message = Some(message);
@@ -1711,19 +1711,19 @@ pub(super) fn compile(
                                     &terminal_action_padding,
                                     &terminal_physical_ending,
                                 )
-                                .map_err(|_| LoadError::new(line, "invalid action list"))?
+                                .map_err(|cause| LoadError::action_list(line, &actions, cause))?
                                 {
                                     Some((parsed, tag)) => {
                                         terminal_tag = Some(tag);
                                         parsed
                                     }
                                     None => {
-                                        return Err(LoadError::new(line, "invalid action list"));
+                                        return Err(LoadError::action_list(line, &actions, cause));
                                     }
                                 },
                             }
                         }
-                        Err(_) => return Err(LoadError::new(line, "invalid action list")),
+                        Err(cause) => return Err(LoadError::action_list(line, &actions, cause)),
                     }
                 };
                 // Transformation actions are executable rule work even when
@@ -2079,7 +2079,7 @@ pub(super) fn compile(
                         let v = value.unwrap_or("");
                         id = Some(
                             v.parse::<crate::RuleId>()
-                                .map_err(|_| LoadError::new(line, "invalid id"))?,
+                                .map_err(|cause| LoadError::invalid_rule_id(line, cause))?,
                         );
                     } else if action == "status" {
                         let v = value.unwrap_or("");

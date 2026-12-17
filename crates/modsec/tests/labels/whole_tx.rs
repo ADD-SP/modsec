@@ -72,3 +72,65 @@ fn whole_tx_does_not_admit_invalid_selectors_or_actions() {
             .is_err()
     );
 }
+
+#[test]
+fn whole_tx_multiple_matches_retain_final_logdata_without_changing_action_replay() {
+    for (label, input, expected) in [
+        (
+            "multiple",
+            include_str!("../../../../verification/whole-tx-logdata/multiple.conf"),
+            "apricot",
+        ),
+        (
+            "repeated",
+            include_str!("../../../../verification/whole-tx-logdata/repeated.conf"),
+            "pear",
+        ),
+        (
+            "single",
+            include_str!("../../../../verification/whole-tx-logdata/single.conf"),
+            "apricot",
+        ),
+        (
+            "empty",
+            include_str!("../../../../verification/whole-tx-logdata/empty.conf"),
+            "",
+        ),
+    ] {
+        let rules = Engine.load(input).unwrap();
+        for method in [b"POST".as_slice(), b"GET", b"POST"] {
+            let mut tx = rules.transaction(Request::with_uri(method, b"/fruit"));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            println!(
+                "case={label} method={} messages={:?} echo={:?}",
+                String::from_utf8_lossy(method),
+                tx.messages(),
+                tx.tx_get("echo").unwrap()
+            );
+            if method == b"POST" {
+                assert_eq!(
+                    tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+                    [249602, 249603]
+                );
+                assert_eq!(
+                    tx.messages()[0].logdata.as_deref(),
+                    Some(format!("TX:fig|{expected}").as_str()),
+                    "{label}"
+                );
+                assert_eq!(
+                    tx.messages()[1].logdata.as_deref(),
+                    Some(format!("TX:echo|{expected}").as_str()),
+                    "{label}"
+                );
+                assert_eq!(
+                    tx.tx_get("echo").unwrap(),
+                    Some(expected.as_bytes()),
+                    "{label}"
+                );
+            } else {
+                assert!(tx.messages().is_empty());
+                assert!(tx.readback(b"TX").unwrap().unwrap().is_empty());
+            }
+        }
+    }
+}

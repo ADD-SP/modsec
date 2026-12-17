@@ -494,6 +494,23 @@ fn named_query_multi_match_orders_physical_occurrences_before_transform_rounds()
 }
 
 #[test]
+fn named_query_multi_match_chain_starter_replays_occurrences_before_later_gate() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule ARGS_GET:fruit \"@rx ^(Mango|Kiwi)$\" \"id:290,phase:1,pass,log,multiMatch,t:none,msg:starter,logdata:'%{TX.path}',setvar:TX.path=%{TX.path}/%{MATCHED_VAR},chain\"\n",
+        "SecRule REQUEST_METHOD \"@streq GET\" \"id:291,phase:1,t:none\"\n",
+        "SecRule TX:path \"@contains /Mango\" \"id:292,phase:1,t:none\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/?fruit=Mango&fruit=Kiwi"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.tx_get("TX.path").unwrap(),
+        Some(b"/Kiwi/Mango".as_slice())
+    );
+    assert_eq!(tx.messages().iter().filter(|m| m.rule_id == 290).count(), 2);
+}
+
+#[test]
 fn mixed_query_method_multi_match_replays_successful_rounds() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -556,4 +573,61 @@ fn scalar_method_identity_multi_match_does_not_duplicate_success_effects() {
             .collect::<Vec<_>>(),
         vec![Some("n=1;capture=GET")]
     );
+}
+
+#[test]
+fn scalar_uri_multi_match_starter_commits_before_open_or_closed_gate() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/gaps/SCALAR-STARTER-MULTIMATCH-001/rules.conf"
+        ))
+        .unwrap();
+    for (uri, count, child) in [
+        ("/basket?fruit=Damson&gate=ripe", 2, 1),
+        ("/basket?fruit=Damson&gate=green", 2, 0),
+        ("/basket?fruit=damson&gate=ripe", 1, 1),
+        ("/basket?fruit=DAMSON", 2, 0),
+        ("/BASKET?fruit=Damson&gate=ripe", 1, 1),
+        ("/plum?gate=ripe", 0, 0),
+        ("/basket?fruit=Damson&gate=ripe", 2, 1),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let mut path = String::from("garden");
+        let mut expected = Vec::new();
+        for n in 1..=count {
+            path.push_str(">/basket");
+            expected.push((249801, "fruit".to_owned(), format!("{n}:{path}:0")));
+        }
+        let capture = if count == 0 { "" } else { "/basket" };
+        expected.push((
+            249802,
+            "readback".to_owned(),
+            format!("{count}:{path}:{child}:{capture}:{capture}"),
+        ));
+        let actual = tx
+            .messages()
+            .iter()
+            .map(|m| {
+                (
+                    m.rule_id,
+                    m.message.clone().unwrap_or_default(),
+                    m.logdata.clone().unwrap_or_default(),
+                )
+            })
+            .collect::<Vec<_>>();
+        println!("{uri}: {actual:?}");
+        assert_eq!(actual, expected, "{uri}");
+        assert_eq!(tx.tx_get("n").unwrap(), Some(count.to_string().as_bytes()));
+        assert_eq!(tx.tx_get("path").unwrap(), Some(path.as_bytes()));
+        assert_eq!(
+            tx.tx_get("child").unwrap(),
+            Some(child.to_string().as_bytes())
+        );
+        assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_headers().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_response_body().unwrap(), Outcome::Continue);
+        assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
+        assert_eq!(tx.tx_get("path").unwrap(), Some(path.as_bytes()));
+    }
 }

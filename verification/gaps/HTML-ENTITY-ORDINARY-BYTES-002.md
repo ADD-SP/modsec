@@ -1,0 +1,12 @@
+# HTML-ENTITY-ORDINARY-BYTES-002
+
+- Category/status: semantic difference; fixed locally, independent verification pending.
+- Discovered revision: `cf79ced3b9015d8bc4369a1570d68e728172d300` (T-2489).
+- Scope: ordinary synthetic fruit-label bytes via public transformation APIs, without markup, detector predicates, or filter-behavior tests.
+- Evidence: [`T-2489/README.md`](T-2489/README.md), complete input/expected bytes in `T-2489/cases.tsv`, original observations in `T-2489/native.txt` and `T-2489/rust-before.txt`, corrected observations in `T-2489/rust-after.txt`.
+- Observations: 25 inputs; native changed 16, original Rust changed 10. Seven outputs differed. Native and corrected Rust both change 16 inputs and agree on all 25 output widths and bytes. Rust's API returns bytes, not a native-style change flag; its reported change count is computed by byte comparison. Native reports the transformation's actual boolean return. There is no engine transaction-counter claim.
+- Root causes: Rust required a semicolon for named/hexadecimal references, and rejected numeric values above 255 instead of narrowing to one byte. Named recognition must consume the entire alphanumeric token. The installed release's 44-entry name table agrees with Rust's existing table by source comparison; no names were added.
+- Original/minimal discriminators retained: `fruit:pear&period` -> `fruit:pear.`, `fruit:&#x50pear` -> `fruit:Ppear`, `fruit:&#336;ear` -> `fruit:Pear`. Equivalent terminated forms, case variants, decimal/hex width variants, unknown names, digitless references, empty and truncated tails are permanent regressions.
+- Related history: `UNIT-TRANSFORM-001` contains historical adapter observations, not confirmed reference incompatibilities. It was consulted, but no official fixtures were executed or changed. This ordinary matrix does not close those historical rows. `HTML-ENTITY-ORDINARY-FRUIT-001` is earlier public rule-path coverage; its existing assertions remain intact.
+- Main check before implementation: refresh_head returned `abbd6b7a815a64c21fc8f2d492afd6270aaac71b`; that object is absent from this separate local Git store. Driver confirmed assigned base was main at assignment and intervening PR #1192 is whole-TX targets, unrelated to this transformation. No branch synchronization was performed; Merger must check current integration impact.
+- Fix version: the commit introducing this record. Closure requires independent verification on the published revision and integration confirmation under §5.5.

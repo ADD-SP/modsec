@@ -20,3 +20,7 @@ TX 回读保持不变。不实现整个 TX 的目标联合、排除、计数、�
 省略动作语法。本次未穷尽对照多个值同时匹配、捕获顺序及所有操作符。
 没有新增公开 Rust API、依赖或 unsafe 代码。证据与命令见
 [`verification/whole-tx`](../verification/whole-tx/README.md)。
+
+独立的 whole-TX 规则有多个匹配值时，保留的 `logdata` 使用最后一个成功候选的
+上下文。动作仍依次处理成功值；后续按键读取 TX 可观察动作效果。参见 T2492-001
+及 `verification/whole-tx-logdata` 中普通的不同值、重复值和空值水果用例。

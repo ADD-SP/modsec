@@ -1,0 +1,16 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 3.61s
+     Running tests/chained_rules.rs (target/debug/build/modsec/eb798566e77213df/out/chained_rules-eb798566e77213df)
+
+running 1 test
+/basket?fruit=Damson&gate=ripe: [(249801, "fruit", "1:garden>/basket:0"), (249801, "fruit", "2:garden>/basket>/basket:0"), (249802, "readback", "2:garden>/basket>/basket:1:/basket:/basket")]
+/basket?fruit=Damson&gate=green: [(249801, "fruit", "1:garden>/basket:0"), (249801, "fruit", "2:garden>/basket>/basket:0"), (249802, "readback", "2:garden>/basket>/basket:0:/basket:/basket")]
+/basket?fruit=damson&gate=ripe: [(249801, "fruit", "1:garden>/basket:0"), (249802, "readback", "1:garden>/basket:1:/basket:/basket")]
+/basket?fruit=DAMSON: [(249801, "fruit", "1:garden>/basket:0"), (249801, "fruit", "2:garden>/basket>/basket:0"), (249802, "readback", "2:garden>/basket>/basket:0:/basket:/basket")]
+/BASKET?fruit=Damson&gate=ripe: [(249801, "fruit", "1:garden>/basket:0"), (249802, "readback", "1:garden>/basket:1:/basket:/basket")]
+/plum?gate=ripe: [(249802, "readback", "0:garden:0::")]
+/basket?fruit=Damson&gate=ripe: [(249801, "fruit", "1:garden>/basket:0"), (249801, "fruit", "2:garden>/basket>/basket:0"), (249802, "readback", "2:garden>/basket>/basket:1:/basket:/basket")]
+test multi_match::scalar_uri_multi_match_starter_commits_before_open_or_closed_gate ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 72 filtered out; finished in 0.01s
+
