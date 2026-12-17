@@ -698,12 +698,62 @@ pub struct PhaseObservation {
     pub phase: PhaseEvent,
 }
 
+/// Extension category reported at an actual failing dispatch site.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ExtensionFailureKind {
+    /// A registered variable provider failed while resolving a rule target.
+    Variable,
+}
+
+/// A synchronous diagnostic for one actual failed extension call.
+///
+/// The error is borrowed, not wrapped or replaced. Hosts may inspect its typed
+/// source chain during the callback. No provider is called again for diagnosis.
+/// Currently covers registered variable target and count-target resolution only;
+/// assignment and logdata expansion are not covered.
+#[derive(Debug)]
+pub struct ExtensionFailureObservation<'a> {
+    /// Opaque process-local transaction token used by other observations.
+    pub transaction_id: u64,
+    /// Phase containing the failed call.
+    pub phase: u8,
+    /// Actual rule or chain-member ID, not the last successfully observed rule.
+    pub rule_id: RuleId,
+    /// Failed extension category.
+    pub kind: ExtensionFailureKind,
+    /// Complete target selector passed to the provider, borrowed for this call.
+    pub selector: &'a [u8],
+    /// Original transaction error returned to the caller after this callback.
+    pub error: &'a TransactionError,
+}
+
 /// Synchronous, read-only recipient of transaction phase and rule events.
 /// Implementations are shared across transactions and must support concurrent calls.
 /// Panics raised by callbacks during Rust unwinding are contained and ignored, so
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe an actual failed registered variable target dispatch.
+    ///
+    /// Emitted before phase completion; never emitted on success or a miss.
+    /// This additive callback leaves existing event order unchanged. Panics are
+    /// contained as for `on_phase`. All references expire on return.
+    ///
+    /// ```
+    /// use modsec::{ExtensionFailureKind, ExtensionFailureObservation, Observer, PhaseEvent};
+    /// #[derive(Debug)] struct FruitDiagnostics;
+    /// impl Observer for FruitDiagnostics {
+    ///     fn on_phase(&self, _: PhaseEvent) {}
+    ///     fn on_extension_failure(&self, event: ExtensionFailureObservation<'_>) {
+    ///         assert_eq!(event.kind, ExtensionFailureKind::Variable);
+    ///         let _occurrence = (event.transaction_id, event.phase, event.rule_id);
+    ///         // Inspect event.error and its typed sources synchronously here.
+    ///     }
+    /// }
+    /// ```
+    fn on_extension_failure(&self, _event: ExtensionFailureObservation<'_>) {}
+
     /// Observe values committed by a custom action through `ActionContext::set_extension_values`.
     ///
     /// ```
