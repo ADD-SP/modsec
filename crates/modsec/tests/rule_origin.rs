@@ -351,7 +351,17 @@ mod terminal_tag_text_matrix {
 
     #[test]
     fn terminal_tag_retains_bare_cr_and_extra_physical_blank_endings() {
-        for (id, ending) in [(98101, "\r"), (98102, "\n\n"), (98103, "\r\n\r\n")] {
+        for (id, ending) in [
+            (98101, "\r"),
+            (98102, "\n\n"),
+            (98103, "\r\n\r\n"),
+            (98104, "\r\r"),
+            (98105, "\n\n\n"),
+            (98106, "\r\n\r\n\r\n"),
+            (98107, "\n\r\n"),
+            (98108, "\r\n\n\r"),
+            (98109, "\n\r\n\r\n\r\r\n"),
+        ] {
             let source = format!(
                 "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:{id},phase:1,pass,log,tag:'pear\"\t{ending}"
             );

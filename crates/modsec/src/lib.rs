@@ -2956,8 +2956,7 @@ impl Engine {
                 let text = physical
                     .strip_suffix('\n')
                     .unwrap_or(physical)
-                    .strip_suffix('\r')
-                    .unwrap_or_else(|| physical.strip_suffix('\n').unwrap_or(physical));
+                    .trim_end_matches('\r');
                 let start = offset;
                 offset += physical.len();
                 sources::SourceLine {
@@ -4021,7 +4020,9 @@ impl Engine {
             // This preserves provenance and cannot consume another declaration.
             let terminal_suffix = |document: &str, end: usize| -> Option<String> {
                 let suffix = document.get(end..)?;
-                matches!(suffix, "" | "\r" | "\n" | "\r\n" | "\n\n" | "\r\n\r\n")
+                suffix
+                    .bytes()
+                    .all(|byte| matches!(byte, b'\r' | b'\n'))
                     .then(|| suffix.to_owned())
             };
             let physical_ending = if let Some(origins) = origins {
