@@ -19,3 +19,7 @@ Participating designer agent `agent-5773` supplied author-side results, source e
 ## Follow-up
 
 No compatible component mapping is implemented or claimed. Independent verification should confirm the native rejection/factory fallback using the recorded benign measurements. If later work establishes legitimate dispatch through a compatible production path, scope it narrowly and test that path; do not register this name generically or fabricate UNIT results.
+
+## PR #1169 metadata erratum
+
+The historical PR title (`Implement phpArgsNames transformation`) and body still describe the superseded implementation and must not be used to characterize this published head. The earlier body statement that `cargo test -p modsec --lib php_args_names --locked` passed refers to a test removed by the correction; it is not a test result for the current implementation. At `d0b6038bc2e5d3d0cd6d3626d7f22f8bf30efad6`, the production transformation and UNIT mapping are removed; the scoped result is native rejection plus the author-attributed factory identity observation above. The superseding PR comment #7810569186 and this Git record control over the stale title/body. The available GitHub write tools expose comments and PR creation/reuse, but no operation to edit an existing PR title or body; reusing `create_pr` leaves existing metadata intact. This limitation was checked while responding to review #6394145021.
