@@ -77,7 +77,11 @@ fn message_target_pattern_addition_preserves_metadata_order_and_later_tx_effects
             b"2".as_slice(),
             true,
         ),
-        (b"/orchard?fruit_7=FIG&extra=FIG".as_slice(), b"0".as_slice(), false),
+        (
+            b"/orchard?fruit_7=FIG&extra=FIG".as_slice(),
+            b"0".as_slice(),
+            false,
+        ),
     ] {
         let mut tx = rules.transaction(Request::with_uri(b"GET", uri));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
@@ -86,7 +90,10 @@ fn message_target_pattern_addition_preserves_metadata_order_and_later_tx_effects
         if should_match {
             assert_eq!(header_messages[0].rule_id, 31981);
             assert_eq!(header_messages[0].message.as_deref(), Some("fruit-label"));
-            assert_eq!(tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(), b"PEAR");
+            assert_eq!(
+                tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(),
+                b"PEAR"
+            );
         }
 
         assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
