@@ -918,12 +918,17 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// deliver host warnings and have a retained record. A retained record alone does
     /// not imply delivery: disruptive matches are reported by `on_message` (when
     /// retained) and the transaction outcome, not this warning channel. The delivery
-    /// carries its retained occurrence and record. This callback is synchronous and
-    /// infallible; borrowed data is valid only during the call, and panics are
-    /// contained like other observer callbacks.
+    /// carries its retained occurrence and record. This is a structured delivery
+    /// notification, not a rendered error-log line: it does not synthesize host
+    /// formatting, quoting, escaping, or fields that the rule did not provide.
+    /// Implementations can synchronously copy the associated message and byte
+    /// metadata into their own host log sink. This callback is infallible; borrowed
+    /// data is valid only during the call, and panics are contained like other
+    /// observer callbacks.
     fn on_log_delivery(&self, _event: LogDeliveryObservation<'_>) {}
-    /// Observe log delivery with borrowed original byte metadata. The default
-    /// forwards exactly once to [`Observer::on_log_delivery`].
+    /// Observe log delivery with borrowed original message and logdata bytes. This
+    /// preserves their values without applying host-log escaping or formatting. The
+    /// default forwards exactly once to [`Observer::on_log_delivery`].
     fn on_log_delivery_with_metadata<'a>(
         &self,
         event: LogDeliveryObservation<'a>,
@@ -1098,6 +1103,86 @@ impl<'a> MessageByteMetadata<'a> {
     /// Ordered original expanded tag bytes, if available.
     pub fn tag_bytes(self) -> Option<&'a [Vec<u8>]> {
         self.tags
+    }
+
+    /// Render the measured native ordinary error-log `[msg "…"]` field from
+    /// the original expanded message bytes. Returns `None` when the message
+    /// was unavailable; an explicitly empty message renders as `[msg ""]`.
+    /// Controls and non-ASCII bytes use native `\\xNN` escaping; printable
+    /// quotes and backslashes remain literal in this field. This allocates
+    /// only when explicitly requested.
+    pub fn rendered_message_field(self) -> Option<Vec<u8>> {
+        self.message
+            .map(|bytes| render_native_log_field(b"msg", bytes, false))
+    }
+
+    /// Render the measured native ordinary error-log `[data "…"]` field.
+    /// Native output limits the data value to 200 bytes and appends its
+    /// omitted-byte count; unavailable and empty data remain distinct. This
+    /// renders only the field and does not claim whole-line parity.
+    pub fn rendered_data_field(self) -> Option<Vec<u8>> {
+        self.logdata.map(|bytes| {
+            let mut value = Vec::new();
+            let visible = bytes.len().min(200);
+            value.extend_from_slice(&bytes[..visible]);
+            if bytes.len() > visible {
+                value.extend_from_slice(
+                    format!(" ({} characters omitted)", bytes.len() - visible).as_bytes(),
+                );
+            }
+            render_native_log_field(b"data", &value, true)
+        })
+    }
+}
+
+fn render_native_log_field(name: &[u8], value: &[u8], escape_special: bool) -> Vec<u8> {
+    let mut output = Vec::with_capacity(name.len() + value.len() + 4);
+    output.push(b'[');
+    output.extend_from_slice(name);
+    output.extend_from_slice(b" \"");
+    const HEX: &[u8; 16] = b"0123456789abcdef";
+    for &byte in value {
+        if !(32..=126).contains(&byte) || (escape_special && (byte == b'"' || byte == b'\\')) {
+            output.extend_from_slice(b"\\x");
+            output.push(HEX[(byte >> 4) as usize]);
+            output.push(HEX[(byte & 0x0f) as usize]);
+        } else {
+            output.push(byte);
+        }
+    }
+    output.extend_from_slice(b"\"]");
+    output
+}
+
+#[cfg(test)]
+mod native_log_field_tests {
+    use super::render_native_log_field;
+
+    #[test]
+    fn escapes_quotes_backslashes_controls_and_non_ascii_bytes() {
+        assert_eq!(
+            render_native_log_field(b"msg", b"a\"\\\n\xff", false),
+            br#"[msg "a"\\x0a\xff"]"#
+        );
+        assert_eq!(
+            render_native_log_field(b"data", b"a\"\\\n\xff", true),
+            br#"[data "a\x22\x5c\x0a\xff"]"#
+        );
+    }
+
+    #[test]
+    fn truncates_data_by_native_byte_limit_before_escaping() {
+        let mut value = vec![b'a'; 201];
+        value[199] = b'"';
+        let metadata = super::MessageByteMetadata {
+            message: None,
+            logdata: Some(&value),
+            tags: None,
+        };
+        let rendered = metadata.rendered_data_field().unwrap();
+        assert!(rendered.starts_with(b"[data \""));
+        assert!(rendered.ends_with(br#"\x22 (1 characters omitted)"]"#));
+        assert!(rendered[7..206].iter().all(|&byte| byte == b'a'));
     }
 }
 
@@ -5847,8 +5932,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize a finalized ordinary transaction as a compact native-shaped JSON object in memory.
-    /// This explicitly bounded API currently supports only selected A and Z parts;
-    /// any additional selected part returns `UnsupportedSection`. No destination
+    /// This explicitly bounded API supports selected A, C, E and Z parts;
+    /// any other selected part returns `UnsupportedSection`. No destination
     /// is opened and no sink is called. `transaction_id` supplies `unique_id`,
     /// `boundary` supplies deployment `server_id`, and `timestamp` supplies
     /// `time_stamp`; mandatory request/response and connection facts come from
@@ -5890,12 +5975,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let Some(facts) = self.finalized_audit_record() else {
             return Ok(None);
         };
-        if let Some(part) = facts
-            .sections
-            .iter()
-            .map(|s| s.part)
-            .find(|p| !matches!(p, AuditLogPart::A | AuditLogPart::Z))
-        {
+        if let Some(part) = facts.sections.iter().map(|s| s.part).find(|p| {
+            !matches!(
+                p,
+                AuditLogPart::A | AuditLogPart::C | AuditLogPart::E | AuditLogPart::Z
+            )
+        }) {
             return Err(AuditTextError::UnsupportedSection(part));
         }
         let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
@@ -5979,8 +6064,54 @@ impl<'s, 'r> Transaction<'s, 'r> {
         quoted(&mut out, hostname);
         out.push_str(",\"uri\":");
         quoted(&mut out, uri);
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::C) {
+            let body = facts
+                .sections
+                .iter()
+                .find(|s| s.part == AuditLogPart::C)
+                .and_then(|s| s.request_body)
+                .unwrap_or_default();
+            let body = self
+                .request_body_decision
+                .filter(|decision| {
+                    decision.inspection_enabled()
+                        && decision.exceeds_limit()
+                        && self.ruleset.request_body_policy.action
+                            == request_body::BodyLimitAction::ProcessPartial
+                })
+                .map_or(body, |decision| decision.inspected_body());
+            let body = std::str::from_utf8(body).map_err(|_| AuditTextError::InvalidContext)?;
+            // Native JSON decodes request bodies as text and writes line breaks
+            // using visible hexadecimal escapes, unlike response bodies.
+            let body = body.replace("\r", "\\x0d").replace("\n", "\\x0a");
+            out.push_str(",\"body\":");
+            quoted(&mut out, &body);
+        }
         out.push_str("},\"response\":{\"http_code\":");
         out.push_str(&status.to_string());
+        if facts.sections.iter().any(|s| s.part == AuditLogPart::E) {
+            let body = facts
+                .sections
+                .iter()
+                .find(|s| s.part == AuditLogPart::E)
+                .and_then(|s| s.response_body)
+                .unwrap_or_default();
+            let body = if self.ruleset.response_body_access
+                && self.ruleset.response_body_limit > 0
+                && body.len() > self.ruleset.response_body_limit
+                && self.ruleset.response_body_limit_action
+                    == request_body::BodyLimitAction::ProcessPartial
+            {
+                self.retained_response_body()
+                    .filter(|retained| retained.len() < body.len())
+                    .unwrap_or(body)
+            } else {
+                body
+            };
+            let body = std::str::from_utf8(body).map_err(|_| AuditTextError::InvalidContext)?;
+            out.push_str(",\"body\":");
+            quoted(&mut out, body);
+        }
         out.push_str("}}}\n");
         Ok(Some(out.into_bytes()))
     }
