@@ -1,0 +1,3 @@
+version ModSecurity v3.0.17 (Linux)
+load -1
+Rules error. File: verification/tx-label-spelling/single-pattern.conf. Line: 3. Column: 189. Expecting a variable, got:  :  mint|sore)$/ "@streq petal" "id:256311,phase:1,pass,log,msg:'garden selected',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}',setvar:tx.path=%{tx.path}>%{MATCHED_VAR_NAME}"

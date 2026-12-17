@@ -1,0 +1,65 @@
+bare-pattern: DIFFER; native=4 rust=2 messages
+native=[('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal'), ('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal')]
+rust=[('256312', 'garden path', 'stem|petal|petal'), ('256312', 'garden path', 'stem|petal|petal')]
+bare-whole: DIFFER; native=4 rust=4 messages
+native=[('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal'), ('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal')]
+rust=[('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal'), ('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal')]
+case-pattern: DIFFER; native=4 rust=2 messages
+native=[('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal'), ('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal')]
+rust=[('256312', 'garden path', 'stem|petal|petal'), ('256312', 'garden path', 'stem|petal|petal')]
+case-whole: DIFFER; native=4 rust=4 messages
+native=[('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal'), ('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal')]
+rust=[('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal'), ('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal')]
+collision-pattern: DIFFER; native=4 rust=2 messages
+native=[('256311', 'garden selected', 'TX:mint=petal'), ('256312', 'garden path', 'stem>TX:Rose>TX:sore>TX:mint|petal|petal'), ('256311', 'garden selected', 'TX:mint=petal'), ('256312', 'garden path', 'stem>TX:Rose>TX:sore>TX:mint|petal|petal')]
+rust=[('256312', 'garden path', 'stem|petal|petal'), ('256312', 'garden path', 'stem|petal|petal')]
+collision-whole: DIFFER; native=4 rust=4 messages
+native=[('256311', 'garden selected', 'TX:mint=petal'), ('256312', 'garden path', 'stem>TX:Rose>TX:sore>TX:mint|petal|petal'), ('256311', 'garden selected', 'TX:mint=petal'), ('256312', 'garden path', 'stem>TX:Rose>TX:sore>TX:mint|petal|petal')]
+rust=[('256311', 'garden selected', 'TX:mint=petal'), ('256312', 'garden path', 'stem>TX:rose>TX:sore>TX:mint|petal|petal'), ('256311', 'garden selected', 'TX:mint=petal'), ('256312', 'garden path', 'stem>TX:rose>TX:sore>TX:mint|petal|petal')]
+garden: DIFFER; native=15 rust=15 messages
+native=[('256302', 'garden initial', 'TX:mint=leaf'), ('256304', 'garden updated', 'TX:mint=leaf'), ('256305', 'garden pattern', 'TX:Rose=bloom'), ('256306', 'garden literal', 'TX:ROSE=bloom'), ('256307', 'garden read', 'bloom|bloom|leaf'), ('256302', 'garden initial', 'TX:mint=leaf'), ('256304', 'garden updated', 'TX:mint=leaf'), ('256305', 'garden pattern', 'TX:Rose=bloom'), ('256306', 'garden literal', 'TX:ROSE=bloom'), ('256307', 'garden read', 'bloom|bloom|leaf'), ('256302', 'garden initial', 'TX:mint=leaf'), ('256304', 'garden updated', 'TX:mint=leaf'), ('256305', 'garden pattern', 'TX:Rose=bloom'), ('256306', 'garden literal', 'TX:ROSE=bloom'), ('256307', 'garden read', 'bloom|bloom|leaf')]
+rust=[('256302', 'garden initial', 'TX:mint=leaf'), ('256304', 'garden updated', 'TX:mint=leaf'), ('256305', 'garden pattern', 'TX:rose=bloom'), ('256306', 'garden literal', 'TX:ROSE=bloom'), ('256307', 'garden read', 'bloom|bloom|leaf'), ('256302', 'garden initial', 'TX:mint=leaf'), ('256304', 'garden updated', 'TX:mint=leaf'), ('256305', 'garden pattern', 'TX:rose=bloom'), ('256306', 'garden literal', 'TX:ROSE=bloom'), ('256307', 'garden read', 'bloom|bloom|leaf'), ('256302', 'garden initial', 'TX:mint=leaf'), ('256304', 'garden updated', 'TX:mint=leaf'), ('256305', 'garden pattern', 'TX:rose=bloom'), ('256306', 'garden literal', 'TX:ROSE=bloom'), ('256307', 'garden read', 'bloom|bloom|leaf')]
+lower-pattern: DIFFER; native=4 rust=2 messages
+native=[('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal'), ('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal')]
+rust=[('256312', 'garden path', 'stem|petal|petal'), ('256312', 'garden path', 'stem|petal|petal')]
+lower-whole: agree; native=4 rust=4 messages
+minimal: DIFFER; native=3 rust=3 messages
+native=[('256321', 'garden minimal', 'TX:Rose'), ('256321', 'garden minimal', 'TX:Rose'), ('256321', 'garden minimal', 'TX:Rose')]
+rust=[('256321', 'garden minimal', 'TX:rose'), ('256321', 'garden minimal', 'TX:rose'), ('256321', 'garden minimal', 'TX:rose')]
+pair-pattern: DIFFER; native=4 rust=2 messages
+native=[('256311', 'garden selected', 'TX:mint=petal'), ('256312', 'garden path', 'stem>TX:Rose>TX:mint|petal|petal'), ('256311', 'garden selected', 'TX:mint=petal'), ('256312', 'garden path', 'stem>TX:Rose>TX:mint|petal|petal')]
+rust=[('256312', 'garden path', 'stem|petal|petal'), ('256312', 'garden path', 'stem|petal|petal')]
+pair-whole: DIFFER; native=4 rust=4 messages
+native=[('256311', 'garden selected', 'TX:mint=petal'), ('256312', 'garden path', 'stem>TX:Rose>TX:mint|petal|petal'), ('256311', 'garden selected', 'TX:mint=petal'), ('256312', 'garden path', 'stem>TX:Rose>TX:mint|petal|petal')]
+rust=[('256311', 'garden selected', 'TX:mint=petal'), ('256312', 'garden path', 'stem>TX:rose>TX:mint|petal|petal'), ('256311', 'garden selected', 'TX:mint=petal'), ('256312', 'garden path', 'stem>TX:rose>TX:mint|petal|petal')]
+recreate-pattern: DIFFER; native=4 rust=2 messages
+native=[('256311', 'garden selected', 'TX:rOSE=petal'), ('256312', 'garden path', 'stem>TX:rOSE|petal|petal'), ('256311', 'garden selected', 'TX:rOSE=petal'), ('256312', 'garden path', 'stem>TX:rOSE|petal|petal')]
+rust=[('256312', 'garden path', 'stem|petal|petal'), ('256312', 'garden path', 'stem|petal|petal')]
+recreate-whole: DIFFER; native=4 rust=4 messages
+native=[('256311', 'garden selected', 'TX:rOSE=petal'), ('256312', 'garden path', 'stem>TX:rOSE|petal|petal'), ('256311', 'garden selected', 'TX:rOSE=petal'), ('256312', 'garden path', 'stem>TX:rOSE|petal|petal')]
+rust=[('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal'), ('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal')]
+relative-pattern: DIFFER; native=4 rust=2 messages
+native=[('256311', 'garden selected', 'TX:Rose=2'), ('256312', 'garden path', 'stem>TX:Rose|2|2'), ('256311', 'garden selected', 'TX:Rose=2'), ('256312', 'garden path', 'stem>TX:Rose|2|2')]
+rust=[('256312', 'garden path', 'stem|2|2'), ('256312', 'garden path', 'stem|2|2')]
+relative-whole: DIFFER; native=4 rust=4 messages
+native=[('256311', 'garden selected', 'TX:Rose=2'), ('256312', 'garden path', 'stem>TX:Rose|2|2'), ('256311', 'garden selected', 'TX:Rose=2'), ('256312', 'garden path', 'stem>TX:Rose|2|2')]
+rust=[('256311', 'garden selected', 'TX:rose=2'), ('256312', 'garden path', 'stem>TX:rose|2|2'), ('256311', 'garden selected', 'TX:rose=2'), ('256312', 'garden path', 'stem>TX:rose|2|2')]
+reverse-pattern: DIFFER; native=4 rust=2 messages
+native=[('256311', 'garden selected', 'TX:rOSE=petal'), ('256312', 'garden path', 'stem>TX:rOSE|petal|petal'), ('256311', 'garden selected', 'TX:rOSE=petal'), ('256312', 'garden path', 'stem>TX:rOSE|petal|petal')]
+rust=[('256312', 'garden path', 'stem|petal|petal'), ('256312', 'garden path', 'stem|petal|petal')]
+reverse-whole: DIFFER; native=4 rust=4 messages
+native=[('256311', 'garden selected', 'TX:rOSE=petal'), ('256312', 'garden path', 'stem>TX:rOSE|petal|petal'), ('256311', 'garden selected', 'TX:rOSE=petal'), ('256312', 'garden path', 'stem>TX:rOSE|petal|petal')]
+rust=[('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal'), ('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal')]
+single-pattern: DIFFER; native=4 rust=2 messages
+native=[('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal'), ('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal')]
+rust=[('256312', 'garden path', 'stem|petal|petal'), ('256312', 'garden path', 'stem|petal|petal')]
+single-whole: DIFFER; native=4 rust=4 messages
+native=[('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal'), ('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal')]
+rust=[('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal'), ('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal')]
+update-pattern: DIFFER; native=4 rust=2 messages
+native=[('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal'), ('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal')]
+rust=[('256312', 'garden path', 'stem|petal|petal'), ('256312', 'garden path', 'stem|petal|petal')]
+update-whole: DIFFER; native=4 rust=4 messages
+native=[('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal'), ('256311', 'garden selected', 'TX:Rose=petal'), ('256312', 'garden path', 'stem>TX:Rose|petal|petal')]
+rust=[('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal'), ('256311', 'garden selected', 'TX:rose=petal'), ('256312', 'garden path', 'stem>TX:rose|petal|petal')]
+22 configurations, 66 fresh transactions per engine; 21 differing message sequences
