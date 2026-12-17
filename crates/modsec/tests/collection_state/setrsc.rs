@@ -68,7 +68,16 @@ fn absent_tx_macro_in_setrsc_selects_empty_resource_key_and_continues() {
 #[test]
 fn terminal_unquoted_setrsc_preserves_physical_label_and_later_readback() {
     for form in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
-        for ending in ["\n", "\r\n", " \t\n", " \t", "\n\n"] {
+        for ending in [
+            "\n",
+            "\r\n",
+            " \t\n",
+            " \t",
+            "\n\n",
+            "\n# garden\n",
+            "\ngarden\n",
+            "\nSecRuleEngine On\n",
+        ] {
             let source = format!(
                 "SecRuleEngine On\n\
                  SecAction \"id:98210,phase:1,pass,setrsc:GardenTray,setvar:RESOURCE.petal=iris\"\n\
@@ -114,6 +123,7 @@ fn unquoted_setrsc_requires_terminal_physical_predicate_bytes() {
             "\"",
             ",log\"\n",
             ", log\"\n",
+            "\"\n# garden\nSecAction \"id:98222,phase:1,pass\"\n",
             "\"\nSecAction \"id:98222,phase:1,pass\"\n",
             "\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:98222,phase:1,pass\"\n",
         ] {

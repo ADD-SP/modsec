@@ -72,12 +72,18 @@ peg::parser! {
         rule ordinary_item() -> (usize, usize) = message_item() / logdata_item() / (ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) })
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()
         // At physical EOF the released scanner treats the outer quote after
-        // setrsc: as an opening predicate quote. Only the following physical
-        // line ending supplies the resource label; this is not an empty key.
+        // setrsc: as an opening predicate quote. The following physical text
+        // supplies the resource label; this is not an empty key.
         pub rule terminal_resource_prefix() -> usize =
             (item() ",")* ws() start:position!()
             ['s' | 'S'] ['e' | 'E'] ['t' | 'T'] ['r' | 'R'] ['s' | 'S'] ['c' | 'C'] ":" ![_]
             { start }
+
+        // Plain terminal text stays in the native double-quoted predicate,
+        // including apparent comments and unquoted directive words. Escapes,
+        // nested quotes and macro-bearing suffixes need separate lowering.
+        pub rule terminal_resource_text() =
+            (!['"' | '\'' | '\\' | '%' | '\0'] [_])+ ![_]
 
         pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
 
@@ -142,13 +148,7 @@ peg::parser! {
 
 /// Lower only the released terminal predicate-quote spelling, preserving bytes.
 pub(crate) fn recover_terminal_resource(source: &str, ending: &str) -> Option<String> {
-    if ending.is_empty()
-        || !ending
-            .bytes()
-            .all(|byte| matches!(byte, b' ' | b'\t' | b'\r' | b'\n'))
-    {
-        return None;
-    }
+    actions::terminal_resource_text(ending).ok()?;
     actions::terminal_resource_prefix(source).ok()?;
     Some(format!("{source}'{ending}'"))
 }

@@ -4526,22 +4526,33 @@ impl Engine {
             } else {
                 terminal_suffix(source, logical.content_end_byte())
             };
+            // Resource predicates can own plain physical text through EOF,
+            // not just line endings. Keep this separate from the more restrictive
+            // metadata recovery envelope and do not cross expanded file origins.
+            let resource_ending = if origins.is_none() {
+                source.get(logical.content_end_byte()..)
+            } else {
+                physical_ending.as_deref()
+            };
             if let Ok(action) = statement::parse_action(text) {
+                let recovered = resource_ending.and_then(|ending| {
+                    action_list::recover_terminal_resource(
+                        action.actions.trim_matches('"'),
+                        &format!(
+                            "{}{ending}",
+                            &text[text.trim_end_matches([' ', '\t']).len()..]
+                        ),
+                    )
+                });
+                let resource_tail = recovered.is_some();
                 statements.push(compile::Statement::Action {
-                    actions: physical_ending
-                        .as_deref()
-                        .and_then(|ending| {
-                            action_list::recover_terminal_resource(
-                                action.actions.trim_matches('"'),
-                                &format!(
-                                    "{}{ending}",
-                                    &text[text.trim_end_matches([' ', '\t']).len()..]
-                                ),
-                            )
-                        })
+                    actions: recovered
                         .unwrap_or_else(|| action.actions.trim_matches('"').to_owned()),
                     line,
                 });
+                if resource_tail {
+                    break;
+                }
                 continue;
             }
             if let Ok(directive) = statement::parse_directive(text)
@@ -4661,8 +4672,9 @@ impl Engine {
             // accept only the exact empty/LF/CRLF suffix through physical EOF.
             // This preserves provenance and cannot consume another declaration.
             let terminal_action_eof = parsed.actions_closed && physical_ending.is_some();
+            let mut resource_tail = false;
             if parsed.actions_closed
-                && let Some(recovered) = physical_ending.as_deref().and_then(|ending| {
+                && let Some(recovered) = resource_ending.and_then(|ending| {
                     action_list::recover_terminal_resource(
                         &actions,
                         &format!("{}{ending}", &text[parsed.actions_padding.clone()]),
@@ -4670,6 +4682,7 @@ impl Engine {
                 })
             {
                 actions = recovered;
+                resource_tail = true;
             }
             let terminal_physical_ending = physical_ending.unwrap_or_default();
             let terminal_action_padding =
@@ -4690,7 +4703,7 @@ impl Engine {
                 line,
                 source_path: rule_source_path,
             });
-            if numeric_tail.is_some() {
+            if numeric_tail.is_some() || resource_tail {
                 break;
             }
         }
