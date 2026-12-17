@@ -476,3 +476,21 @@ establishes identity linkage only: it does not prove dispatch, execution, or
 attestation. Existing producer provenance, source digest, runtime and scope
 checks remain mandatory before a paired comparison. KATs use synthetic fruit
 labels only; no producer or engine is run.
+
+Supplied Rust stage projections preserve explicitly measured `outcome`,
+`host_effect`, `message_count`, ordinary message text, `logdata`, and ordered
+`tags` when the producer row actually contains them. Absence stays absent;
+these values are never reconstructed from expected assertions. `messages` is
+retained as an explicitly supplied list only. This does not establish native
+producer meanings or a cross-producer mapping for message fields; unsupported
+comparisons remain unavailable. Typed action-result status extraction remains
+limited to the documented action variants.
+
+The data-only composition KAT sends hand-authored native and Rust batch rows
+through their ordinary adapters and `project_pair`. It confirms Rust supplied
+fields and repeated tag/message order survive normalization, while native
+message semantics remain unavailable: the native adapter does not assert those
+fields. Nested message entries are compared only when every present key has a
+recognized shape (`message`/`logdata` text, `tags` string list); malformed
+entries are invalid rather than equal. Missing or malformed values never become
+empty values. These KATs do not establish producer semantics.
