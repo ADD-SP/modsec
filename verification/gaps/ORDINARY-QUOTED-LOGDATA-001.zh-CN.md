@@ -1,6 +1,6 @@
 # ORDINARY-QUOTED-LOGDATA-001（普通双引号 logdata）
 
-- 类别/状态：解析器兼容性差异；T-2445 分支已有实现。公开端点的精确保留证据有限，问题仍保持开放。
+- 类别/状态：解析器兼容性差异；T-2445 分支已有语法实现。当前 #1171 后分支的读回结果与原生完全逐字节一致；独立增量审查/处置仍待完成，因此记录保持开放。
 - 初始版本：T-2429 作者证据归档中的原始用例（SHA-256 `bf3600a6f70ebf02d3b63d3073ec7e38a5df580dc7a967348953a9d8067ced0b`）；实现分支起点 `88a6042fe69c2098a26ba3b8d2810babcd653547`。
 - 范围：普通指令语法中双引号 `logdata` 动作值的解析；与 #1171 / RULE-MSG-RETAINED-LOGDATA-001 已接受值的截断问题分开。
 - 原始用例：仅使用两个无副作用 GET/pass/log 标签，ID 10004（索引 1）与 10006（索引 3），见 `crates/modsec/tests/message_logging/quoted_logdata.rs`。历史 Rust `b89299c` 和 #1170 后 `89b658beabf699386e545f77e5a2d2a0231f82be` 均在指令语法处拒绝；原生 v3.0.17 接受。未使用其他原始规则或语料。
@@ -24,3 +24,13 @@
 这些是作者自测，不是独立审查或差分验证。索引 1 的保留末字节丢失及范围外嵌套 `msg` 语法仍明确开放；上述检查不构成修复或兼容性声明。
 
 在作者头 `dec07a2cf60fb5491b960179da1be32926288622`，分组原始用例回归现在断言 ID 10004 和 10006 实际保留的 `logdata` 字符串（包括测得的末字节差异），而非仅断言规则匹配。上述定向测试、§2.1 集成测试、workspace 锁定构建、Clippy 和 nightly fmt 均已在此头重跑并通过。这仍是作者侧分支测量；可访问的干净主线检出 `359c99e6a0db4ef649176d9dbb502acbb4bd39a6` 及 #1171 后主线端点 `2087e611f079c0377367fbfb8969befabb0a4a54` 均在事务前拒绝这些声明，因此不声称主线保留字节结果。精确原始分支/主线/组合输出和客户端命令仍见 artifact `e8b6c58c-1d32-4c83-972f-10d0e97dc812`。
+
+## 当前分支 #1171 后的最新测量
+
+本节仅就当前分支取代上文旧分支的保留结果；较早的 `9d9...` 测量早于当前 #1171 基线。在 PR 分支头 `44d2d8a75f9ab7b69a3592e2bec09fe6b55ea806`，包含 #1171 的目标 `cf12c15271074db8283c3c12b6b9bc0f8db34a86` 是其祖先。使用独立公开 API 客户端分别测量当前分支和干净 `T-2461` 公共主线检出 `359c99e6a0db4ef649176d9dbb502acbb4bd39a6`（已核对 `git -C /opt/tasks/T-2461 rev-parse HEAD`）。客户端断言分支接受并保留两值，也断言干净主线拒绝；源文件、清单/锁文件及两份完整 stdout 位于 artifact `54e82a78-53b2-46a8-ad93-919a6c8c1a2a`，SHA-256 `82e92999fb27e74c9227463956bcd82ec2cba27393efbdc010f898fcfb6ec9aa`。
+
+只使用同样两个已提供的无副作用 GET/pass/log 声明（ID 10004/10006），请求为 GET、HTTP/1.1。命令：`EXPECT_ACCEPT=1 cargo test --manifest-path /tmp/t2445-assertions/Cargo.toml --locked --offline --test readback -- --nocapture` (branch) and `EXPECT_ACCEPT=0 cargo test --manifest-path /tmp/t2445-assertions/Cargo.toml --locked --offline --test readback -- --nocapture` (clean main)；分支清单使用 `EXPECT_ACCEPT=1`，干净主线清单使用 `EXPECT_ACCEPT=0`；本地依赖分别指向 `/workspace/crates/modsec` 和 `/opt/tasks/T-2461/crates/modsec`。当前分支公开 `RuleMessage.logdata` 字节为：ID 10004 `5c224d6574686f645c22203a205c224745545c222c205c2250726f746f636f6c5c22203a205c22485454502f312e315c22`；ID 10006 `76616c75653d4745545c5c5c22656e64`。与此前归档的原生 v3.0.17 原始字节相同（artifact `d240ef3a-277e-4188-9585-9a3814e46acc`，SHA-256 `d3b1cc86fbedbb7a2a1f2848fa4cbcd882c845aa89b0899bcca5bf81a2bbbdd0` 中的 `archived-originals-native-1.stdout` / `archived-originals-native-3.stdout`）。本次未重跑原生；这是分支作者测量并复用原生作者证据，不是独立差分验证。
+
+干净公共主线 `T-2461` 的 `359c99e6a0db4ef649176d9dbb502acbb4bd39a6` 在事务前拒绝两条声明（ID 10004 诊断字节 109、第二行第 93 列；ID 10006 字节 104、第二行第 88 列），因此不声称此端点的保留字节。该端点不是 PR 目标。较早记录的 #1171 后主线测量同样在事务前拒绝。当前分支结果证明 ID 10004 先前缺失的末尾 `22` 现已在 #1171 后分支保留；ID 10006 仍完全相同。范围和局限仍仅限这两个输入及上述端点；不宣称普遍引号兼容。嵌套 `msg` 和不完整声明残余仍开放，独立增量审查/处置也尚待完成。
+
+精确当前头 `44d2d8a75f9ab7b69a3592e2bec09fe6b55ea806` 的检查（作者环境，继承 Cargo 设置，x86_64 Linux；未覆盖特殊 RUSTFLAGS）：`cargo test -p modsec --test message_logging quoted_logdata --locked`：3 项通过、190 项过滤；`cargo test -p modsec --test phase1 --locked`：103 项通过，含 §2.1；`cargo build --workspace --locked`：通过；`cargo clippy --workspace --locked -- -D warnings`：通过；`cargo +nightly fmt --all -- --check`：通过。独立端点比较命令及原始日志另存于上述 artifact。
