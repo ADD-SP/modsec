@@ -1,0 +1,229 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 7 bytes=904 errors=
+INPUT 0 GET /market?HaMpEr=APRICOT
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840544.425595"] [ref "v0,3"]
+OBS	0	headers	225500	known-method	
+RAW 0 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?HaMpEr=APRICOT' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840544.425595"] [ref "o0,8v4,22"]
+OBS	0	headers	225501	known-uri	
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `1' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840544.425595"] [ref ""]
+OBS	0	headers	225503	count	1|ARGS_GET_NAMES:regex(^HaMpEr$)
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^hamper$' against variable `ARGS_GET_NAMES:HaMpEr' (Value: `HaMpEr' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "7"] [id "225505"] [rev ""] [msg "fruit"] [data "HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840544.425595"] [ref "o0,6v12,6"]
+OBS	0	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840544.425595"] [ref ""]
+OBS	0	body	225506	later	1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 1 GET /market?hamper=APRICOT
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840543.482755"] [ref "v0,3"]
+OBS	1	headers	225500	known-method	
+RAW 1 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?hamper=APRICOT' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840543.482755"] [ref "o0,8v4,22"]
+OBS	1	headers	225501	known-uri	
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `1' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840543.482755"] [ref ""]
+OBS	1	headers	225503	count	1|ARGS_GET_NAMES:regex(^HaMpEr$)
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^hamper$' against variable `ARGS_GET_NAMES:hamper' (Value: `hamper' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "7"] [id "225505"] [rev ""] [msg "fruit"] [data "hamper|ARGS_GET_NAMES:hamper"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840543.482755"] [ref "o0,6v12,6"]
+OBS	1	headers	225505	fruit	hamper|ARGS_GET_NAMES:hamper
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "1|1|hamper|ARGS_GET_NAMES:hamper"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840543.482755"] [ref ""]
+OBS	1	body	225506	later	1|1|hamper|ARGS_GET_NAMES:hamper
+INPUT 2 GET /market?HAMPER=APRICOT
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840588.863315"] [ref "v0,3"]
+OBS	2	headers	225500	known-method	
+RAW 2 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?HAMPER=APRICOT' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840588.863315"] [ref "o0,8v4,22"]
+OBS	2	headers	225501	known-uri	
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `1' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840588.863315"] [ref ""]
+OBS	2	headers	225503	count	1|ARGS_GET_NAMES:regex(^HaMpEr$)
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^hamper$' against variable `ARGS_GET_NAMES:HAMPER' (Value: `HAMPER' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "7"] [id "225505"] [rev ""] [msg "fruit"] [data "HAMPER|ARGS_GET_NAMES:HAMPER"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840588.863315"] [ref "o0,6v12,6"]
+OBS	2	headers	225505	fruit	HAMPER|ARGS_GET_NAMES:HAMPER
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "1|1|HAMPER|ARGS_GET_NAMES:HAMPER"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840588.863315"] [ref ""]
+OBS	2	body	225506	later	1|1|HAMPER|ARGS_GET_NAMES:HAMPER
+INPUT 3 GET /market?HaMpEr=PLUM
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840557.731618"] [ref "v0,3"]
+OBS	3	headers	225500	known-method	
+RAW 3 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?HaMpEr=PLUM' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840557.731618"] [ref "o0,8v4,19"]
+OBS	3	headers	225501	known-uri	
+RAW 3 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `1' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840557.731618"] [ref ""]
+OBS	3	headers	225503	count	1|ARGS_GET_NAMES:regex(^HaMpEr$)
+RAW 3 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^hamper$' against variable `ARGS_GET_NAMES:HaMpEr' (Value: `HaMpEr' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "7"] [id "225505"] [rev ""] [msg "fruit"] [data "HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840557.731618"] [ref "o0,6v12,6"]
+OBS	3	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840557.731618"] [ref ""]
+OBS	3	body	225506	later	1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 4 GET /market?other=APRICOT
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RAW 4 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840560.447580"] [ref "v0,3"]
+OBS	4	headers	225500	known-method	
+RAW 4 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?other=APRICOT' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840560.447580"] [ref "o0,8v4,21"]
+OBS	4	headers	225501	known-uri	
+RAW 4 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `0' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "0|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840560.447580"] [ref ""]
+OBS	4	headers	225503	count	0|ARGS_GET_NAMES:regex(^HaMpEr$)
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `0' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "0|0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840560.447580"] [ref ""]
+OBS	4	body	225506	later	0|0|empty|empty
+INPUT 5 GET /market?HaMpEr=APRICOT&HaMpEr=APRICOT
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RAW 5 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840581.772687"] [ref "v0,3"]
+OBS	5	headers	225500	known-method	
+RAW 5 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?HaMpEr=APRICOT&HaMpEr=APRICOT' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840581.772687"] [ref "o0,8v4,37"]
+OBS	5	headers	225501	known-uri	
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "2|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840581.772687"] [ref ""]
+OBS	5	headers	225503	count	2|ARGS_GET_NAMES:regex(^HaMpEr$)
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "6"] [id "225504"] [rev ""] [msg "count-two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840581.772687"] [ref ""]
+OBS	5	headers	225504	count-two	
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^hamper$' against variable `ARGS_GET_NAMES:HaMpEr' (Value: `HaMpEr' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "7"] [id "225505"] [rev ""] [msg "fruit"] [data "HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840581.772687"] [ref "o0,6v12,6o0,6v27,6"]
+OBS	5	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "2|2|HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840581.772687"] [ref ""]
+OBS	5	body	225506	later	2|2|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 6 GET /market?HaMpEr=PLUM&HaMpEr=APRICOT
+RETURN 6 connection 1
+RETURN 6 uri 1
+RETURN 6 headers 1
+RAW 6 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840565.166503"] [ref "v0,3"]
+OBS	6	headers	225500	known-method	
+RAW 6 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?HaMpEr=PLUM&HaMpEr=APRICOT' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840565.166503"] [ref "o0,8v4,34"]
+OBS	6	headers	225501	known-uri	
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "2|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840565.166503"] [ref ""]
+OBS	6	headers	225503	count	2|ARGS_GET_NAMES:regex(^HaMpEr$)
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "6"] [id "225504"] [rev ""] [msg "count-two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840565.166503"] [ref ""]
+OBS	6	headers	225504	count-two	
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^hamper$' against variable `ARGS_GET_NAMES:HaMpEr' (Value: `HaMpEr' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "7"] [id "225505"] [rev ""] [msg "fruit"] [data "HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840565.166503"] [ref "o0,6v12,6o0,6v24,6"]
+OBS	6	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 6 body 1
+RAW 6 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "2|2|HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840565.166503"] [ref ""]
+OBS	6	body	225506	later	2|2|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 7 GET /market?HaMpEr=APRICOT&HaMpEr=PLUM
+RETURN 7 connection 1
+RETURN 7 uri 1
+RETURN 7 headers 1
+RAW 7 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840568.140953"] [ref "v0,3"]
+OBS	7	headers	225500	known-method	
+RAW 7 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?HaMpEr=APRICOT&HaMpEr=PLUM' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840568.140953"] [ref "o0,8v4,34"]
+OBS	7	headers	225501	known-uri	
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "2|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840568.140953"] [ref ""]
+OBS	7	headers	225503	count	2|ARGS_GET_NAMES:regex(^HaMpEr$)
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "6"] [id "225504"] [rev ""] [msg "count-two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840568.140953"] [ref ""]
+OBS	7	headers	225504	count-two	
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^hamper$' against variable `ARGS_GET_NAMES:HaMpEr' (Value: `HaMpEr' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "7"] [id "225505"] [rev ""] [msg "fruit"] [data "HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840568.140953"] [ref "o0,6v12,6o0,6v27,6"]
+OBS	7	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 7 body 1
+RAW 7 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "2|2|HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840568.140953"] [ref ""]
+OBS	7	body	225506	later	2|2|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 8 GET /market?hamper=APRICOT&HAMPER=APRICOT
+RETURN 8 connection 1
+RETURN 8 uri 1
+RETURN 8 headers 1
+RAW 8 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840546.161626"] [ref "v0,3"]
+OBS	8	headers	225500	known-method	
+RAW 8 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?hamper=APRICOT&HAMPER=APRICOT' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840546.161626"] [ref "o0,8v4,37"]
+OBS	8	headers	225501	known-uri	
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "2|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840546.161626"] [ref ""]
+OBS	8	headers	225503	count	2|ARGS_GET_NAMES:regex(^HaMpEr$)
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Eq' with parameter `2' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `2' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "6"] [id "225504"] [rev ""] [msg "count-two"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840546.161626"] [ref ""]
+OBS	8	headers	225504	count-two	
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^hamper$' against variable `ARGS_GET_NAMES:HAMPER' (Value: `HAMPER' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "7"] [id "225505"] [rev ""] [msg "fruit"] [data "HAMPER|ARGS_GET_NAMES:HAMPER"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840546.161626"] [ref "o0,6v12,6o0,6v27,6"]
+OBS	8	headers	225505	fruit	HAMPER|ARGS_GET_NAMES:HAMPER
+RETURN 8 body 1
+RAW 8 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `2' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "2|2|HAMPER|ARGS_GET_NAMES:HAMPER"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840546.161626"] [ref ""]
+OBS	8	body	225506	later	2|2|HAMPER|ARGS_GET_NAMES:HAMPER
+INPUT 9 GET /market?HaMpEr=APRICOT&other=PLUM
+RETURN 9 connection 1
+RETURN 9 uri 1
+RETURN 9 headers 1
+RAW 9 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840565.549257"] [ref "v0,3"]
+OBS	9	headers	225500	known-method	
+RAW 9 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?HaMpEr=APRICOT&other=PLUM' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840565.549257"] [ref "o0,8v4,33"]
+OBS	9	headers	225501	known-uri	
+RAW 9 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `1' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840565.549257"] [ref ""]
+OBS	9	headers	225503	count	1|ARGS_GET_NAMES:regex(^HaMpEr$)
+RAW 9 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^hamper$' against variable `ARGS_GET_NAMES:HaMpEr' (Value: `HaMpEr' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "7"] [id "225505"] [rev ""] [msg "fruit"] [data "HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840565.549257"] [ref "o0,6v12,6"]
+OBS	9	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 9 body 1
+RAW 9 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840565.549257"] [ref ""]
+OBS	9	body	225506	later	1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 10 GET /market?other=PLUM
+RETURN 10 connection 1
+RETURN 10 uri 1
+RETURN 10 headers 1
+RAW 10 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840554.609828"] [ref "v0,3"]
+OBS	10	headers	225500	known-method	
+RAW 10 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?other=PLUM' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840554.609828"] [ref "o0,8v4,18"]
+OBS	10	headers	225501	known-uri	
+RAW 10 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `0' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "0|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840554.609828"] [ref ""]
+OBS	10	headers	225503	count	0|ARGS_GET_NAMES:regex(^HaMpEr$)
+RETURN 10 body 1
+RAW 10 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `0' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "0|0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840554.609828"] [ref ""]
+OBS	10	body	225506	later	0|0|empty|empty
+INPUT 11 GET /market?HaMpEr=APRICOT
+RETURN 11 connection 1
+RETURN 11 uri 1
+RETURN 11 headers 1
+RAW 11 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840552.248875"] [ref "v0,3"]
+OBS	11	headers	225500	known-method	
+RAW 11 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?HaMpEr=APRICOT' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840552.248875"] [ref "o0,8v4,22"]
+OBS	11	headers	225501	known-uri	
+RAW 11 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `1' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "1|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840552.248875"] [ref ""]
+OBS	11	headers	225503	count	1|ARGS_GET_NAMES:regex(^HaMpEr$)
+RAW 11 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^hamper$' against variable `ARGS_GET_NAMES:HaMpEr' (Value: `HaMpEr' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "7"] [id "225505"] [rev ""] [msg "fruit"] [data "HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840552.248875"] [ref "o0,6v12,6"]
+OBS	11	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 11 body 1
+RAW 11 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `1' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840552.248875"] [ref ""]
+OBS	11	body	225506	later	1|1|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 12 GET /market?HAMPER=PLUM&hamper=PEACH&HaMpEr=APRICOT
+RETURN 12 connection 1
+RETURN 12 uri 1
+RETURN 12 headers 1
+RAW 12 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840553.587937"] [ref "v0,3"]
+OBS	12	headers	225500	known-method	
+RAW 12 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?HAMPER=PLUM&hamper=PEACH&HaMpEr=APRICOT' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840553.587937"] [ref "o0,8v4,47"]
+OBS	12	headers	225501	known-uri	
+RAW 12 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `3' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "3|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840553.587937"] [ref ""]
+OBS	12	headers	225503	count	3|ARGS_GET_NAMES:regex(^HaMpEr$)
+RAW 12 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^hamper$' against variable `ARGS_GET_NAMES:HaMpEr' (Value: `HaMpEr' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "7"] [id "225505"] [rev ""] [msg "fruit"] [data "HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840553.587937"] [ref "o0,6v12,6o0,6v24,6o0,6v37,6"]
+OBS	12	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 12 body 1
+RAW 12 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `3' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "3|3|HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840553.587937"] [ref ""]
+OBS	12	body	225506	later	3|3|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 13 GET /market?HaMpEr=APRICOT&hamper=PLUM&HaMpEr=PEACH
+RETURN 13 connection 1
+RETURN 13 uri 1
+RETURN 13 headers 1
+RAW 13 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840593.839396"] [ref "v0,3"]
+OBS	13	headers	225500	known-method	
+RAW 13 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?HaMpEr=APRICOT&hamper=PLUM&HaMpEr=PEACH' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840593.839396"] [ref "o0,8v4,47"]
+OBS	13	headers	225501	known-uri	
+RAW 13 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `3' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "3|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840593.839396"] [ref ""]
+OBS	13	headers	225503	count	3|ARGS_GET_NAMES:regex(^HaMpEr$)
+RAW 13 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `(?i)^hamper$' against variable `ARGS_GET_NAMES:HaMpEr' (Value: `HaMpEr' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "7"] [id "225505"] [rev ""] [msg "fruit"] [data "HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840593.839396"] [ref "o0,6v12,6o0,6v27,6o0,6v39,6"]
+OBS	13	headers	225505	fruit	HaMpEr|ARGS_GET_NAMES:HaMpEr
+RETURN 13 body 1
+RAW 13 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `3' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "3|3|HaMpEr|ARGS_GET_NAMES:HaMpEr"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "179749840593.839396"] [ref ""]
+OBS	13	body	225506	later	3|3|HaMpEr|ARGS_GET_NAMES:HaMpEr
+INPUT 14 GET /market?other=PLUM&other=PEACH
+RETURN 14 connection 1
+RETURN 14 uri 1
+RETURN 14 headers 1
+RAW 14 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `GET' against variable `REQUEST_METHOD' (Value: `GET' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "2"] [id "225500"] [rev ""] [msg "known-method"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984054.060727"] [ref "v0,3"]
+OBS	14	headers	225500	known-method	
+RAW 14 headers ModSecurity: Warning. Matched "Operator `BeginsWith' with parameter `/market?' against variable `REQUEST_URI' (Value: `/market?other=PLUM&other=PEACH' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "3"] [id "225501"] [rev ""] [msg "known-uri"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984054.060727"] [ref "o0,8v4,30"]
+OBS	14	headers	225501	known-uri	
+RAW 14 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET_NAMES:regex(^HaMpEr$)' (Value: `0' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "5"] [id "225503"] [rev ""] [msg "count"] [data "0|ARGS_GET_NAMES:regex(^HaMpEr$)"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984054.060727"] [ref ""]
+OBS	14	headers	225503	count	0|ARGS_GET_NAMES:regex(^HaMpEr$)
+RETURN 14 body 1
+RAW 14 body ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `TX:hits' (Value: `0' ) [file "/tmp/t2268-pair/evidence/mixed.conf"] [line "8"] [id "225506"] [rev ""] [msg "later"] [data "0|0|empty|empty"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/market"] [unique_id "17974984054.060727"] [ref ""]
+OBS	14	body	225506	later	0|0|empty|empty
