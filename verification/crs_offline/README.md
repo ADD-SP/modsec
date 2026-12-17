@@ -560,3 +560,25 @@ rejects a swapped ID before reporting. The smoke demonstrates observer IDs and
 receipt emission for this run only: IDs are process-local, repeated runs may
 reuse them, and the sidecar is neither authenticated nor proof of filesystem
 identity or engine compatibility.
+# Ordinary-request construction authority boundary
+
+For the supplied CRS v4.31 tree, the regression runner is **go-ftw 2.3.0**:
+`.github/workflows/test.yml` sets `GO_FTW_VERSION: '2.3.0'`, downloads the
+`coreruleset/go-ftw` release binary, and invokes `ftw check` and `ftw run`.
+That workflow runs the modsec2-apache, modsec3-nginx, and coraza-caddy jobs.
+The separate `quantitative.yaml` workflow pins go-ftw 2.5.0; it is not the
+regression runner. `tests/regression/requirements.txt` pins Python `ftw==1.3.0`
+and `CRS_Tests.py` imports it, but these are the legacy Python harness, not the
+CI regression consumer. Repository docs and schema describe inputs, not the
+runner's implementation semantics.
+
+The pinned go-ftw 2.3.0 implementation is not available in this offline
+environment (no local binary or source). Consequently this adapter intentionally
+does not infer whether ordinary request construction adds headers, how it
+chooses `Content-Length`, or how method/body variants are serialized. The
+existing fixture parser preserves explicitly supplied values and distinguishes
+absent keys; this is not evidence of effective wire fields. Until trusted,
+version-matched go-ftw 2.3.0 source is supplied locally, these effective-field
+variants are unresolved and must not be materialized into engine requests as
+defaults. Python ftw 1.3.0 is not a substitute because it is not the pinned CI
+consumer. No request is dispatched or network activity performed here.
