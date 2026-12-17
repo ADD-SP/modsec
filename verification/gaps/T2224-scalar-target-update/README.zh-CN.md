@@ -16,7 +16,11 @@
 
 Designer 报告 `designer-paired-5c361c2/REPORT.md`（artifact `ad4a19e0-497c-4d82-a3e4-a81d711ce069`，SHA256 `6a04587b04c65775d06952c8e2bf096e70f23e70970593c9605804526f27970b`）在 BEFORE `42f2c8a8056f3a69dced3375b68fd8c13b395bfe` 与 AFTER `5c361c2e76ebc9dcb44ab5af063b9a175c7b71b6` 使用相同无空格标签物理夹具。Native v3.0.17 接受两组规则；BEFORE Rust 两组均拒绝；AFTER Rust 接受普通规则并明确拒绝 multiMatch。普通用例中 7 项有 6 项投影一致。`both` 两端均发出一条消息，但 logdata 不同：native `ARGS_GET:added=pear|TX:fruit=pear`，Rust `ARGS_GET:added=pear|ARGS_GET:added=pear`。raw 与规范化记录保存在 `designer-paired-5c361c2/`；这是宿主可见差异。
 
-我已修复该路径：保留匹配的原标量作为复数元数据，同时将 added 候选作为 singular `MATCHED_VAR`。`scalar_tx_added_candidate_metadata_round_trips_in_ordered_messages` 断言 native 实测有序 logdata 字节。当前共享夹具另加 TX 回读规则 31990，此规则是在 5c 配对测量之后加入，因此尚不声称 native TX 回读结果。修复检查点须重新精确配对测量。
+我已修复该路径：保留匹配的原标量作为复数元数据，同时将 added 候选作为 singular `MATCHED_VAR`。`scalar_tx_added_candidate_metadata_round_trips_in_ordered_messages` 断言 native 实测有序 logdata 字节。当前夹具含 TX 回读规则 31990。
+
+参与设计者随后在准确任务基线 `42f2c8a8056f3a69dced3375b68fd8c13b395bfe` 和修正检查点 `10b9f1a7fc8820a646dab89879c9b51a74e55138` 上，使用相同物理 `rules.conf`/`cases.tsv` 配对，并运行安装的未修改 native v3.0.17。Native 接受；基线 Rust 报 Unsupported；修正后的 Rust 接受。七项普通有序消息/计数/元数据/logdata 投影均一致，覆盖 original-only、added-only、both、neither、缺失 added 的重复输入、多命中、标签变化和无关计数控制。Both-hit logdata 为 `ARGS_GET:added=pear|TX:fruit=pear`；后续 TX 回读两端均观察到 `ARGS_GET:added/pear`。Native phase 返回 1 与 Rust Continue 是不同 API 表示，不声称文本相同。这是参与实现团队的证据，不是独立验证；未重新测量未变化的 multiMatch 差异。
+
+Source-only 配对材料由参与者提交为 artifact `7653c28a-8a42-4339-84dd-1a970e4dc510`（SHA256 `17ebb8d6f6a83ecc491ccae38bb328bda2c83b4e9c629f2da04d3b475043884e`），包含共享输入、客户端、版本、原始结果、规范化断言和复现报告。当前 workspace 的 artifact 下载工具无法访问该 artifact，故尚未将这些新材料纳入仓库。参与者称此前 artifact 不可用后从准确检查点获取文件；不主张物理 inode 连续性。本地 `rust-after-10b9f1a.txt` 是该准确检查点的 Rust 有序原始输出。
 
 ## 夹具与复现
 
@@ -38,4 +42,4 @@ g++ -std=c++17 verification/gaps/T2224-scalar-target-update/native_measure.cpp \
 
 ## 检查
 
-在 `8378c884edd28e71f58bdd5e943d46a8fd430757`（复数修正前）：target_update 45、multi_match 15、modsec lib 281 及 workspace tests 通过；全目标 Clippy `RUSTFLAGS='-D warnings'` 和 nightly fmt 通过。带 `-D warnings` 的锁定 workspace build 在 `5c361c2e76ebc9dcb44ab5af063b9a175c7b71b6` 通过，8378 时生产 Rust 源未变。复数修正之后，聚焦回归和 `target_update` 45 项本地通过；须在新检查点重跑 workspace build/tests、Clippy/fmt 和 exact-head native 配对。
+在 `10b9f1a7fc8820a646dab89879c9b51a74e55138`：锁定 workspace build（`RUSTFLAGS='-D warnings'`）、target_update（45）、multi_match（15）、modsec lib（281）、锁定 workspace tests、全目标 workspace Clippy（`-D warnings`）及 nightly fmt 检查通过。上方 native 配对由参与设计者完成，并非独立验证。
