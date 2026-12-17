@@ -3349,6 +3349,7 @@ pub(super) fn request_headers(
                                         rule_logdata: rule.logdata.as_deref().map(str::as_bytes),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
+                                        rule_severity: rule.severity.as_ref(),
                                         duration_start: Some(process_cpu_start),
                                     },
                                 )?;
@@ -3625,6 +3626,7 @@ pub(super) fn request_headers(
                                     .flatten(),
                                     rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                     rule_id: Some(rule.id),
+                                    rule_severity: rule.severity.as_ref(),
                                     duration_start: Some(process_cpu_start),
                                 },
                             )?;
@@ -3657,6 +3659,7 @@ pub(super) fn request_headers(
                                         .flatten(),
                                         rule_revision: rule.revision.as_deref().map(str::as_bytes),
                                         rule_id: Some(rule.id),
+                                        rule_severity: rule.severity.as_ref(),
                                         duration_start: Some(process_cpu_start),
                                     },
                                 )?;
@@ -4760,6 +4763,7 @@ pub(super) fn request_headers(
                                                 .as_deref()
                                                 .map(str::as_bytes),
                                             rule_id: Some(rule.id),
+                                            rule_severity: rule.severity.as_ref(),
                                             duration_start: Some(process_cpu_start),
                                         },
                                     )?;
@@ -4986,6 +4990,7 @@ pub(super) fn request_headers(
                                                     .as_deref()
                                                     .map(str::as_bytes),
                                                 rule_id: Some(rule.id),
+                                                rule_severity: rule.severity.as_ref(),
                                                 duration_start: Some(process_cpu_start),
                                             },
                                         )?;
@@ -5024,6 +5029,7 @@ pub(super) fn request_headers(
                                                         .as_deref()
                                                         .map(str::as_bytes),
                                                     rule_id: Some(rule.id),
+                                                    rule_severity: rule.severity.as_ref(),
                                                     duration_start: Some(process_cpu_start),
                                                 },
                                             )?;
