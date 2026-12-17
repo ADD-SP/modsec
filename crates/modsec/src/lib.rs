@@ -7585,10 +7585,8 @@ mod persistent_collection_integration_tests {
             None
         );
 
-        // Native v3.0.17 persists absent and explicitly empty values under an
-        // empty RESOURCE key (see the paired §5.5 evidence). Rust currently
-        // selects that key but its existing ResourceCollection binding rejects
-        // it; preserve this known storage discrepancy as an explicit regression.
+        // Empty expansions are valid rule-selected RESOURCE keys. The public
+        // host bind API remains strict about empty literal keys.
         for headers in [
             &[][..],
             &[Header {
@@ -7597,17 +7595,17 @@ mod persistent_collection_integration_tests {
             }][..],
         ] {
             let mut tx = rules.transaction(Request::new("GET").with_headers(headers));
-            assert!(matches!(
-                tx.process_request_headers(),
-                Err(super::TransactionError::State(_))
-            ));
+            assert_eq!(
+                tx.process_request_headers().unwrap(),
+                super::Outcome::Continue
+            );
             assert_eq!(tx.resource_collection_key(), Some(""));
         }
         let mut later_absent = rules.transaction(Request::new("GET"));
-        assert!(matches!(
-            later_absent.process_request_headers(),
-            Err(super::TransactionError::State(_))
-        ));
+        assert_eq!(
+            later_absent.process_request_headers().unwrap(),
+            super::Outcome::Continue
+        );
         assert_eq!(later_absent.resource_collection_key(), Some(""));
 
         for reference in ["request_headers:x-bucket", "REQUEST_HEADERS.X-Bucket"] {

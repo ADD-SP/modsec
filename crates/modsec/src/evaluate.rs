@@ -2914,12 +2914,7 @@ pub(super) fn request_headers(
                                 Some(request.method()),
                             )?;
                             crate::collections::ResourceCollection::from_store(collections.clone())
-                                .bind(key)
-                                .map_err(|_| {
-                                    StateError::InvalidSetVar(
-                                        String::from_utf8_lossy(expression).into_owned(),
-                                    )
-                                })?
+                                .bind_rule_key(key)
                                 .set(name.to_ascii_lowercase(), value)
                                 .map_err(StateError::from)?;
                             continue;
@@ -3342,8 +3337,7 @@ pub(super) fn request_headers(
                                 crate::collections::ResourceCollection::from_store(
                                     collections.clone(),
                                 )
-                                .bind(key)
-                                .map_err(|_| invalid())?
+                                .bind_rule_key(key)
                                 .set_rule_expiry_after(&member, now, ttl)
                                 .map_err(StateError::from)?;
                             }
