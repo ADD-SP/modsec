@@ -1103,11 +1103,12 @@ impl<'a> MessageByteMetadata<'a> {
     /// Render the measured native ordinary error-log `[msg "…"]` field from
     /// the original expanded message bytes. Returns `None` when the message
     /// was unavailable; an explicitly empty message renders as `[msg ""]`.
-    /// Quotes, backslashes, controls and non-ASCII bytes use native `\\xNN`
-    /// escaping. This allocates only when explicitly requested.
+    /// Controls and non-ASCII bytes use native `\\xNN` escaping; printable
+    /// quotes and backslashes remain literal in this field. This allocates
+    /// only when explicitly requested.
     pub fn rendered_message_field(self) -> Option<Vec<u8>> {
         self.message
-            .map(|bytes| render_native_log_field(b"msg", bytes))
+            .map(|bytes| render_native_log_field(b"msg", bytes, false))
     }
 
     /// Render the measured native ordinary error-log `[data "…"]` field.
@@ -1124,19 +1125,19 @@ impl<'a> MessageByteMetadata<'a> {
                     format!(" ({} characters omitted)", bytes.len() - visible).as_bytes(),
                 );
             }
-            render_native_log_field(b"data", &value)
+            render_native_log_field(b"data", &value, true)
         })
     }
 }
 
-fn render_native_log_field(name: &[u8], value: &[u8]) -> Vec<u8> {
+fn render_native_log_field(name: &[u8], value: &[u8], escape_special: bool) -> Vec<u8> {
     let mut output = Vec::with_capacity(name.len() + value.len() + 4);
     output.push(b'[');
     output.extend_from_slice(name);
     output.extend_from_slice(b" \"");
     const HEX: &[u8; 16] = b"0123456789abcdef";
     for &byte in value {
-        if !(32..=126).contains(&byte) || byte == b'"' || byte == b'\\' {
+        if !(32..=126).contains(&byte) || (escape_special && (byte == b'"' || byte == b'\\')) {
             output.extend_from_slice(b"\\x");
             output.push(HEX[(byte >> 4) as usize]);
             output.push(HEX[(byte & 0x0f) as usize]);
@@ -1155,8 +1156,12 @@ mod native_log_field_tests {
     #[test]
     fn escapes_quotes_backslashes_controls_and_non_ascii_bytes() {
         assert_eq!(
-            render_native_log_field(b"msg", b"a\"\\\n\xff"),
-            br#"[msg "a\x22\x5c\x0a\xff"]"#
+            render_native_log_field(b"msg", b"a\"\\\n\xff", false),
+            br#"[msg "a"\\x0a\xff"]"#
+        );
+        assert_eq!(
+            render_native_log_field(b"data", b"a\"\\\n\xff", true),
+            br#"[data "a\x22\x5c\x0a\xff"]"#
         );
     }
 

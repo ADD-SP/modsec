@@ -105,6 +105,7 @@ fn callbacks_deliver_retained_bytes_for_phase_one_and_response_rules() {
     assert!(a_records.iter().any(|e| e.1 == 3
         && e.4.as_deref() == Some(expected_response.as_slice())
         && e.5.as_deref() == Some(&[][..])
+        && e.8.as_deref() == Some(b"[data \"\"]".as_slice())
         && e.6.as_deref() == Some(&[b"fruit".to_vec()][..])));
     assert_eq!(
         got.iter().map(|e| (e.0, e.1, e.2, e.3)).collect::<Vec<_>>(),
