@@ -11,10 +11,42 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from paired_transforms import CASES, paired_report, run_adapter
 import project_outcomes
 import paired_report as report_module
-from replay_transformations import replay_entry
+from replay_transformations import replay_entry, replay_bound_entry
 
 
 class PairedTransformTests(unittest.TestCase):
+    def test_source_bound_transform_replay_and_detached_inputs(self):
+        cases = [
+            {"name": "lowercase", "input": "ApPlE", "output": "apple"},
+            {"name": "lowercase", "input": "ApPlE", "output": "apple"},
+            {"name": "none", "input": "PeAr", "output": "PeAr"},
+        ]
+        source_bytes = json.dumps(cases, separators=(",", ":")).encode()
+        source = "synthetic/ordinal-binding.json"
+        def feeder(request):
+            operation, encoded = request.decode("ascii").strip().split("\t")
+            raw = bytes.fromhex(encoded)
+            return {"stdout": (raw.lower() if operation == "transform-lowercase" else raw).hex().encode()+b"\n",
+                    "stderr": b"", "returncode": 0}
+        rows = [replay_bound_entry(source_bytes, source, i, case, feeder)
+                for i, case in enumerate(cases)]
+        self.assertEqual([r["ordinal"] for r in rows], [0, 1, 2])
+        self.assertEqual([r["source_sha256"] for r in rows],
+                         [hashlib.sha256(source_bytes).hexdigest()] * 3)
+        self.assertEqual([r["actual_output_hex"] for r in rows],
+                         [b"apple".hex(), b"apple".hex(), b"PeAr".hex()])
+        discovery = {"cases": [{"category": "transformations", "source": source,
+            "ordinal": i, "sha256": rows[i]["source_sha256"], "case": case}
+            for i, case in enumerate(cases)]}
+        projected = project_outcomes.project(discovery, rows)
+        self.assertTrue(all(r["measurement_valid"] for r in projected))
+        with self.assertRaisesRegex(ValueError, "does not match source occurrence"):
+            replay_bound_entry(source_bytes, source, 0, cases[1] | {"input": "Pear"}, feeder)
+        with self.assertRaisesRegex(ValueError, "does not match source occurrence"):
+            replay_bound_entry(source_bytes, source, 0, {**cases[0], "output": True}, feeder)
+        with self.assertRaisesRegex(ValueError, "ordinal"):
+            replay_bound_entry(source_bytes, source, True, cases[0], feeder)
+
     def test_invalid_expectation_echo_types_and_unassertable_equality_fail_closed(self):
         # Exact minimal regression: JSON false must not echo source 0, and
         # producer-declared equality must not become fixture equality absent bytes.

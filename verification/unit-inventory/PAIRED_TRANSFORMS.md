@@ -51,3 +51,6 @@ sibling is absent and the paired comparison remains unavailable. The detached-di
 negative case retains Rust producer attribution while its per-case observations are
 unavailable; no native measurement is supplied or inferred. This is a synthetic tool KAT,
 not a compatibility or suite claim.
+# Source-occurrence binding
+
+`replay_bound_entry(source_bytes, source_identity, ordinal, declared_case, feeder)` checks the supplied JSON bytes at the exact zero-based position using JSON type-preserving structural equality before calling the existing replay path. Repeated equal cases remain distinct positions. This establishes caller association only; bytes and identity are caller supplied, not authenticated. The older `replay_entry` and digest-only behavior remain available and do not themselves bind a declared case to an ordinal.

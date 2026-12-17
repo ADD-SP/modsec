@@ -33,3 +33,6 @@ CLI、库存脚本或官方夹具。这些固定 KAT 仅验证传输、期望及
 source、ordinal 与 case 身份。adapter 是内存中的 lowercase feeder，不启动子进程。
 正向用例包含经认证的 Rust replay 测量；native 兄弟侧缺失，因此配对比较仍不可用。摘要脱离的负向用例仍如实标记 Rust producer，但逐例观测不可用；未提供或推断 native 测量。这是合成工具 KAT，不代表兼容性
 或测试套件结论。
+# 来源出现位置绑定
+
+`replay_bound_entry(source_bytes, source_identity, ordinal, declared_case, feeder)` 在调用现有重放路径前，按精确的从零开始位置检查所提供 JSON 字节，并使用保留 JSON 类型的结构相等比较。重复的相同用例仍是不同位置。这仅建立调用方关联；字节和身份由调用方提供，并非真实性认证。旧 `replay_entry` 和仅摘要行为仍可用，但本身不会把声明用例绑定到序号。
