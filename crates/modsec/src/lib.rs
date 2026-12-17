@@ -999,7 +999,10 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// it is called for the measured effective non-disruptive logged matches that
     /// deliver host warnings and have a retained record. For ordinary unchained
     /// matches, a final ordered action disabling delivery also disables this callback,
-    /// without removing the legacy `messages()` record. A retained record alone does
+    /// without removing the legacy `messages()` record. Conversely, ordered
+    /// `nolog,auditlog` delivers an ordinary warning while leaving that legacy view
+    /// empty; the delivered record remains available through `retained_messages()`.
+    /// A retained record alone does
     /// not imply delivery: disruptive matches are reported by `on_message` (when
     /// retained) and the transaction outcome, not this warning channel. The delivery
     /// carries its retained occurrence and record. This is a structured delivery
@@ -1283,7 +1286,7 @@ mod native_log_field_tests {
 }
 
 /// A measured host-facing warning delivery for an effective non-disruptive rule
-/// `log` action. The current public mapping emits this event only when the callback
+/// ordered logging actions. The current public mapping emits this event only when the callback
 /// delivery has a corresponding retained message; a retained message alone does not
 /// imply delivery. Disruptive rule logging is represented by the transaction
 /// intervention rather than this warning callback. Fields are borrowed only during
@@ -1296,7 +1299,9 @@ pub struct LogDeliveryObservation<'a> {
     pub phase: u8,
     /// Matched rule identifier, when present.
     pub rule_id: RuleId,
-    /// Position in retained `messages()` for this delivery.
+    /// Position in the legacy `messages()` view when it contains this record.
+    /// For ordinary delivery restored by `auditlog` after `nolog`, which does not
+    /// populate that legacy view, the position is in `retained_messages()` instead.
     pub occurrence: usize,
     /// Effective outcome of this logged rule.
     pub decision: RuleMessageDecision,
