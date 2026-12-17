@@ -254,12 +254,13 @@ fn later_action_assignment_remains_visible_in_two_transactions() {
 }
 
 #[test]
-fn unbound_resource_assignments_persist_separately_from_later_bound_collection() {
+fn unbound_resource_assignments_complete_without_creating_values() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
         "SecAction \"id:79300,phase:1,pass,log,msg:'unbound snapshot',logdata:'fruit=%{RESOURCE:fruit};juice=%{RESOURCE:juice}'\"\n",
         "SecAction \"id:79301,phase:1,pass,nolog,setvar:RESOURCE.fruit=plum\"\n",
         "SecAction \"id:79302,phase:2,pass,nolog,setvar:RESOURCE.juice=%{RESOURCE:fruit},setvar:RESOURCE.juice_dot=%{RESOURCE.fruit}\"\n",
+        "SecAction \"id:79306,phase:2,pass,log,msg:'after unbound writes',logdata:'fruit=%{RESOURCE:fruit};juice=%{RESOURCE:juice}'\"\n",
         "SecAction \"id:79303,phase:3,initcol:resource=fruit-box,pass,nolog\"\n",
         "SecAction \"id:79304,phase:3,setvar:TX.literal=pear,setvar:TX.copy=%{TX.literal},setvar:RESOURCE.fruit=peach,pass,nolog\"\n",
         "SecRule RESOURCE:fruit \"@streq peach\" \"id:79305,phase:3,pass,log,msg:'fruit visible'\"\n",
@@ -276,6 +277,12 @@ fn unbound_resource_assignments_persist_separately_from_later_bound_collection()
         .find(|m| m.rule_id.to_string() == "79300")
         .unwrap();
     assert_eq!(hidden.logdata.as_deref(), Some("fruit=;juice="));
+    let after_writes = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id.to_string() == "79306")
+        .unwrap();
+    assert_eq!(after_writes.logdata.as_deref(), Some("fruit=;juice="));
     assert!(
         tx.messages()
             .iter()
@@ -296,7 +303,7 @@ fn unbound_resource_assignments_persist_separately_from_later_bound_collection()
         .iter()
         .find(|m| m.rule_id.to_string() == "79300")
         .unwrap();
-    assert_eq!(snapshot.logdata.as_deref(), Some("fruit=plum;juice=plum"));
+    assert_eq!(snapshot.logdata.as_deref(), Some("fruit=;juice="));
     assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
     assert_eq!(fresh.process_response_headers().unwrap(), Outcome::Continue);
     let malformed=Engine.load("SecRuleEngine On\nSecAction \"id:79302,phase:1,pass,log,initcol:resource=fruit,setvar:resource.bad-name=plum\"\n").unwrap();
