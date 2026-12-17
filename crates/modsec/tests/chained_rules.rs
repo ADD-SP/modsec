@@ -1107,11 +1107,13 @@ mod query_candidate_effects;
 // Keep related chain and repeated-match regressions in this shared test binary.
 #[path = "chained_rules/chain_dynamic_metadata.rs"]
 mod chain_dynamic_metadata;
-#[path = "chained_rules/tx_chain_operand.rs"]
-mod tx_chain_operand;
 #[path = "chained_rules/multi_match.rs"]
 mod multi_match;
 #[path = "chained_rules/multi_match_method_return.rs"]
+#[allow(clippy::duplicate_mod)]
+// Preserve its former standalone registration as well as multi_match's nested registration.
 mod multi_match_method_return;
 #[path = "chained_rules/replay_design_trial.rs"]
 mod replay_design_trial;
+#[path = "chained_rules/tx_chain_operand.rs"]
+mod tx_chain_operand;
