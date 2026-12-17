@@ -141,15 +141,30 @@ class MeasuredPair(unittest.TestCase):
                 self.assertEqual(failed['reason'], reason)
                 self.assertEqual(failed['paired_comparisons'], [])
 
-        # Missing/short phase observations remain a different protocol error,
-        # never two equal nulls or a successful continuation.
+        # A truncated native call list explicitly leaves the request-header
+        # phase unavailable; it is not an observed failing API return.
         args = copy.deepcopy(self.args)
         args[1][0]['stdout'] = args[1][0]['stdout'].replace(
             'TX\t0\tGET\tpear\t1,1,1,1\t0', 'TX\t0\tGET\tpear\t1,1,1\t0')
+        args[1][0]['stages'] = fixed.parse('native', args[1][0]['stdout'])[0]
         missing = self.call(args)
-        self.assertEqual(missing['disposition'], 'invalid_binding_or_evidence')
-        self.assertEqual(missing['reason'], 'native_call_failure')
-        self.assertNotEqual(missing['reason'], 'rust_call_failure')
+        self.assertEqual(missing['disposition'], 'compared')
+        phase = missing['paired_comparisons'][0]['phase_observations']
+        self.assertEqual(phase['native'], {'availability': 'unavailable', 'value': None})
+        self.assertEqual(phase['rust'], {'availability': 'available', 'value': 'Ok(Continue)'})
+        self.assertEqual(missing['native_raw'][0]['stages'][0]['native_phase_return'], None)
+
+        # Rust's explicit unavailable marker is likewise not an observed Err.
+        args = copy.deepcopy(self.args)
+        args[2][0]['stdout'] = args[2][0]['stdout'].replace(
+            'TX\t0\tGET\tpear\tOk(Continue)\t0', 'TX\t0\tGET\tpear\t-\t0')
+        args[2][0]['stages'] = fixed.parse('rust', args[2][0]['stdout'])[0]
+        missing = self.call(args)
+        self.assertEqual(missing['disposition'], 'compared')
+        phase = missing['paired_comparisons'][0]['phase_observations']
+        self.assertEqual(phase['native'], {'availability': 'available', 'value': 1})
+        self.assertEqual(phase['rust'], {'availability': 'unavailable', 'value': None})
+        self.assertIsNone(missing['rust_raw'][0]['stages'][0]['rust_result'])
 
     def test_strict_flag_is_mandatory(self):
         self.assertEqual(report(*self.args)['reason'], 'strict_flag_required')

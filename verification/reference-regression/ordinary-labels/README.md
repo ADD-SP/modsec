@@ -2,7 +2,7 @@
 
 These fixed standalone consumers use the same `fixtures.rules` and synthetic requests only; there is no runtime input, external traffic, CRS, or cross-language FFI. The shared rule matches `REQUEST_METHOD` equal to `POST`, with `pass,log`, ID 6501, message, logdata, and two ordered tags. Four fresh transactions use the same URI and synthetic fruit header: GET/pear (negative method control), POST/pear (match), GET/pear (ruleset reuse after the different method), and GET/apple (negative method and fruit control). Each API client reads the exact same fixture bytes from the shared file. Phase 1 is invoked once per transaction; output retains the Rust outcome and native phase return, and match assertions require non-disruption. The invalid-engine control separately checks load rejection and creates no transaction.
 
-The strict fixed report now includes `phase_observations` for each paired occurrence: the actual native integer return and Rust `Result` debug value are independently shown with availability. They deliberately have no equality verdict: native integer completion and Rust typed continuation/error have different API contracts. A missing value is unavailable, never inferred from a message count, expected assertion, intervention, or HTTP status. Existing raw receipt/source/version/order/digest checks remain prerequisites. This is a narrowly scoped fixed consumer report, not general semantic alignment or compatibility evidence.
+The strict fixed report now includes `phase_observations` for each paired occurrence: the actual native integer return and Rust `Result` debug value are independently shown with availability. They deliberately have no equality verdict: native integer completion and Rust typed continuation/error have different API contracts. An observed negative native return or Rust `Err` is a call failure; a short native call list or explicit Rust `-` marker is unavailable, and is not failure or success. Missing values are never inferred from message count, expected assertion, intervention, or HTTP status. Existing raw receipt/source/version/order/digest checks remain prerequisites; legacy receipts without a phase value must not be backfilled from expectations. This is a narrowly scoped fixed consumer report, not general semantic alignment or compatibility evidence.
 
 From a clean checkout at the repository root, with the local unmodified reference library installed:
 
@@ -28,6 +28,8 @@ Native host-effect output is now explicitly `continue` versus `intervention`, so
 两端均断言（或检查并以非零状态退出）POST 匹配有一条消息，两个 GET 控制均为零条；匹配项必须具有精确 ID、内容、tag 顺序，并保持 `Continue`/非干预行为。`LOAD_ERROR` / Rust `Error: LoadError` 表示规则加载失败；`INVOCATION_ERROR` / Rust 处理错误表示事务 API 调用失败，二者都不代表“没有消息”。有效运行会对负事务明确打印 `messages=0`。无效规则控制必须报告 parser/load 错误并显示 `transaction=not-created`，它不是负事务。未配置服务器日志回调时，原生 ModSecurity 可能输出服务器日志警告；该警告不是调用错误。Rust 使用 `RuleMessage::logdata`，原生 C++ 公共 API 使用 `RuleMessage::m_data`；示例分别读取各自实际公开类型字段，而非臆测字段名。
 
 本地观测为 POST 匹配 ID 6501、`fruit method`、`method-data`，tag 依次为 `fruit:synthetic`、`fruit:ordered`；两个 GET 控制均无消息。两端均加载同一夹具并拒绝无效 mode。这些固定观测不构成一般性等价声明。原生 phase 原始返回值会打印，但不与 Rust `Outcome` 直接等同；结论仅限实际捕获字段。
+
+严格固定报告在每个配对 occurrence 中增加 `phase_observations`：分别展示实测原生整数返回值和 Rust `Result` 调试值及其可用性。二者 API 契约不同，因此不作相等判定。实测负原生返回值或 Rust `Err` 属于调用失败；原生调用列表较短或 Rust 显式 `-` 标记表示不可用，不是失败，也不是成功。缺失值绝不从消息数、预期断言、干预或 HTTP 状态推断。既有原始收据、源码/版本/顺序/摘要检查仍是前置条件；旧收据没有 phase 值时不得从预期回填。本报告仅限此固定消费者，不代表一般语义对齐或兼容性证据。
 
 ### Explicit paired file KAT
 

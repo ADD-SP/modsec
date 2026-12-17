@@ -68,14 +68,19 @@ def parse(side, stdout):
         if stage['message_count'] < 0:
             raise ValueError('negative_message_count')
         if side == 'native':
-            calls = [int(x) for x in fields[4].split(',')]
-            if len(calls) != 4 or min(calls) < 0:
+            tokens = fields[4].split(',')
+            if not 1 <= len(tokens) <= 4:
+                raise ValueError('native_call_record_malformed')
+            calls = [int(x) for x in tokens]
+            if min(calls) < 0:
                 raise ValueError('native_call_failure')
-            stage['native_phase_return'] = calls[-1]
-            stage['calls'] = dict(zip(('connection', 'uri', 'header', 'request_headers'), calls))
+            call_names = ('connection', 'uri', 'header', 'request_headers')
+            observed = dict(zip(call_names, calls))
+            stage['native_phase_return'] = observed.get('request_headers')
+            stage['calls'] = observed
         else:
-            stage['rust_result'] = fields[4]
-            if not fields[4].startswith('Ok('):
+            stage['rust_result'] = None if fields[4] == '-' else fields[4]
+            if fields[4] != '-' and not fields[4].startswith('Ok('):
                 raise ValueError('rust_call_failure')
             # The only debug result interpreted in this closed consumer.
             if fields[4] == 'Ok(Continue)':
