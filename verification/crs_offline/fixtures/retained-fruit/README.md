@@ -32,6 +32,8 @@ Tab-separated. Hex fields are lowercase exact bytes; an empty hex field is avail
 
 The source-built producer now additionally emits `LOAD_INPUT` with the exact bytes read from `fruit.conf` immediately before loading. After the successful `RulesSet::load` return it creates `LOAD_INSTANCE` ordinal 0; each TX record carries that ordinal together with the actual transaction ID. The ordinal denotes this producer's one load call, not a native library-issued identifier. Thus the record establishes a measured source-bytes → load-call → transaction association without claiming a native profile ID or stable identity across runs. The TX columns are ordinal, load-instance ordinal, actual tx.m_id hex, URI hex, method hex and protocol argument hex.
 
+The conversion KAT rejects an out-of-range/missing load ordinal, absent load-instance receipt, empty or duplicated transaction ID, and incomplete transaction records. Producer-local transaction IDs are association evidence only; native and Rust IDs are not cross-producer join keys. Input bytes and native load-call association are observed for this native producer. Inventory declaration/profile equivalence across producers, callback registration, action-presence semantics, and any general compatibility claim are not established by this fixture. The paired-report gate remains unavailable unless each side supplies matching explicit inventory-bound load observations; a matching label alone is insufficient.
+
 记录以制表符分隔，hex 为精确原始字节；空字段是可读取的空字节，而非不可用或缺少 action 的证明。MESSAGE 中保留事件顺序、规则 ID、公开阶段、消息及数据和重复标签。HEADERS 与 LOGGING 是同一保留列表的两次快照，不能重复计数；阶段消费者只取 LOGGING。
 
 ## Measured outcomes / 实测结果

@@ -13,3 +13,5 @@
 `native.stdout` 和 `rust.stdout` 分别保留原始标准输出；stderr 单独保留且不用于推断日志。原生 v3.0.17 的 LOGGING 快照：第一事务有位置 0/1，规则 73021/73022；第二事务列表为空。规则 73021 的 message 为 UTF-8 `apple-label`、data 为零字节、有序重复 tags `fruit`,`fruit`；规则 73022 的 message/data 是零字节且无 tags。空原生字符串只证明测得的空字节，不证明动作缺失。73022 的规则源文本未声明 `msg` 或 `logdata`。只使用 LOGGING 快照一次；HEADERS 和 LOGGING 是同一列表的两次快照，不重复计数。
 
 Rust KAT 在本地真实运行当前 `modsec-unit-replay --stage --retain-v1`，通过既有 `convert_rust` 转换及 `paired_report`。该报告如实保留数据，但没有伪造 producer load/transaction association 收据，所以 actual 判断及两端比较为 unavailable。负例更改顺序或缺失 native side 时也保持 unavailable。结果不是状态相等、来源真实性或兼容性结论。
+
+转换回归 KAT 会拒绝越界或缺失的 load ordinal、缺少 load-instance 回执、空或重复事务 ID，以及不完整事务记录。生产者本地事务 ID 仅用于关联，不能作为 native/Rust 两端的连接键。此原生生产者实际观测了输入字节与 load 调用关联；本夹具不能证明两端 inventory 声明或 profile 等价、回调注册、动作是否存在，也不能支持一般兼容性结论。只有两端都提供与 inventory 绑定且匹配的显式 load observations，paired-report gate 才可能判定；仅标签一致并不足够。

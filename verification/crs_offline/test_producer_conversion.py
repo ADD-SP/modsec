@@ -283,6 +283,23 @@ class ProducerConversionTests(unittest.TestCase):
                        raw.replace("RETURN\t1\tLOGGING\t1", "RETURN\t1\tLOGGING\t-1")):
             with self.subTest(broken=broken[-80:]), self.assertRaises(ValueError):
                 convert_native(broken, SOURCE)
+
+    def test_native_fixture_load_transaction_associations_fail_closed(self):
+        from pathlib import Path
+        raw = (Path(__file__).with_name("fixtures") / "retained-fruit" / "native.stdout").read_text()
+        tx_lines = [line for line in raw.splitlines() if line.startswith("TX\t")]
+        self.assertEqual(len(tx_lines), 2)
+        # The producer-local load ordinal must resolve to the observed load;
+        # every transaction needs a unique, nonempty actual transaction ID.
+        for bad in (
+            raw.replace(tx_lines[0], tx_lines[0].replace("TX\t0\t0\t", "TX\t0\t1\t", 1)),
+            raw.replace(tx_lines[0], tx_lines[0].replace("TX\t0\t0\t", "TX\t0\t\t", 1)),
+            raw.replace(tx_lines[1], tx_lines[1].replace(tx_lines[1].split("\t")[3],
+                                                        tx_lines[0].split("\t")[3], 1)),
+            raw.replace("LOAD_INSTANCE\t0\treturn=2\n", ""),
+        ):
+            with self.subTest(bad=bad[:80]), self.assertRaises(ValueError):
+                convert_native(bad, SOURCE)
     def test_legacy_rust_report_schema_is_unchanged_without_opt_in_channel(self):
         inv = inventory()
         inv["files"][0]["sha256"] = SOURCE["sha256"]
