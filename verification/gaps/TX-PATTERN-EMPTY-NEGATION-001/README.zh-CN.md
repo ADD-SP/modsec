@@ -19,3 +19,11 @@
 - **保留的主线行为：** 已集成主线实现区分整组 TX 聚合、模式选择的否定字符串谓词，以及 `UnconditionalMatch` / `NoMatch` 原有空选择处理；其他操作符仍使用既有 `negate(matched, negated)`。本次协调保留这些区别，不再把所有操作符的空选择一律改为 false。源代码沿革为本分支的实际集成提交 `02d90738b8513ed500ef37b7b68fdd0691651a92`（父提交为 `9ded5a080a0ebf97319c6bbcdb70bceaa75effc7` 和 `ee9369741b8fadff87a0c8de084e31a27372a552`）；较早获准主线快照为 `0b3f086930d544821b1391e8b4a2c5b409ed50e8`。`get_task` 记录的任务实际分叉点为 `6907992099217c43808b291374b9a6d70a0b0ede`；PR 沿革另确认集成父提交 `6fab4c29644c22ef87d93ae305dfe3add57f2f9f`。
 - **影响与检查：** 现在的实现只改变模式选择的否定字符串谓词在空选择时的行为，并保留主线对其他操作符的结果。新增合成、惰性回归 `empty_pattern_selection_keeps_non_string_negation_semantics`，并分别运行该测试、既有否定字符串逐候选测试和“存在空值与缺失选择”的测试，命令均为 `cargo test -p modsec --test label_semantics <test-name> --locked`；各实际运行 1 项且通过。这些控制不是 CRS 用例。
 - **独立且未修改的正向控制证据：** 支持本结论的主线集成后 Native/Rust 重放见 PR 讨论证据 [#7815746332](https://github.com/ADD-SP/modsec/pull/1167#issuecomment-7815746332)，仅限获准的原始用例，且不构成完整 harness 证明。作者侧证据及测量边界保存在 `evidence/after-main-integration/`；本次协调未使用新的 CRS 输入。
+
+## 主线集成审查后续 — PR #1167，`30365462180eb40c2dcdbe8163ef06d20d2def67`
+
+审查 #6398074349 指出，`@rx` 的表示是 `MethodOperator::Regex`，而非 `MethodOperator::String`；因此此前缩窄逻辑遗漏了触发已确认空选择回归的操作符。在通用 `TxSelected` 求值器中，pattern-selected negated regex 现与 negated string predicate 共用“必须有实际选中操作数”的保护及合格候选上下文投影。whole-TX 聚合及非字符串操作符既有的空选择语义仍保持独立；不是针对夹具的逻辑。
+
+回归清单包含保留的负向用例 `negated_pattern_selected_tx_regex_does_not_match_an_empty_selection`，以及具体候选正向控制 `negated_pattern_selected_tx_regex_matches_a_concrete_nonmatching_value`；惰性非字符串控制 `empty_pattern_selection_keeps_non_string_negation_semantics` 确保集成主线语义未变。每项均在检查点单独运行。该检查点的其他精确结果：`tx_regex`（21 项通过）、`whole_tx`（3 项通过）及 §2.1 精确公共 API GET/POST/GET 回归（1 项通过）。该检查点的成对原始用例复测保存在 `evidence/current-head-303654621/README{,.zh-CN}.md`：Rust 与 native 在所列阶段、`test=value`、消息关联、无干预和原始判据上相符。此前受支持的同一未修改用例证据见 [PR 评论 #7815746332](https://github.com/ADD-SP/modsec/pull/1167#issuecomment-7815746332)；它不替代当前检查点的新复测。报告亦指出 `a870cd4…` 作者复测发现的中间 body 阶段差异。没有检查其他 CRS 事务。
+
+本次不改生产 FFI/unsafe 对象；这是作者清单，不是 §6.4 Safety 证据。准确发现及解决方式见审查 #6398074349。
