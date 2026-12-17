@@ -1687,11 +1687,17 @@ pub(super) fn request_headers(
                                 successful_context = Some(context.clone());
                                 if has_target_updates {
                                     if candidate_index < original_candidate_count {
-                                        original_target_contexts.push(context);
+                                        original_target_contexts.push(context.clone());
                                     } else {
-                                        updated_target_context = Some(context);
+                                        updated_target_context = Some(context.clone());
                                     }
                                 }
+                                // Scalar TX rules with named target additions still
+                                // run ordinary TX setvar effects once per successful
+                                // target candidate. Keep each context for the action
+                                // scheduler while retaining `successful_context` as
+                                // the singular match projection.
+                                leaf_matched_contexts.push(context);
                             }
                         }
                         let yes = if matches!(operator, MethodOperator::Regex { .. }) {
@@ -2984,7 +2990,10 @@ pub(super) fn request_headers(
                                     && selectors.iter().any(|selector| selector.split_once(':')
                                         .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
                                             && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
-                        )));
+                        ))
+                    || (!rule.multi_match
+                        && matches!(&rule.condition, RuleCondition::TxValue { updated_targets, .. }
+                            if !updated_targets.is_empty())));
             let replayable = |action: &RuleAction| matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression));
             let mut schedule = Vec::new();
             let mut action_index = 0;
