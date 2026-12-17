@@ -2329,13 +2329,12 @@ pub(super) fn request_headers(
                                 }
                             }
                         }
-                        // An empty TX collection has no operand for any operator,
-                        // including negated operators. For non-empty whole-TX
-                        // selections, retain the per-candidate aggregate above;
-                        // pattern-selected negation uses its own candidate context.
-                        let yes = if !has_candidate {
-                            false
-                        } else if regex.is_none() {
+                        // Whole-TX collection selection uses its per-candidate
+                        // aggregate. Pattern-selected string negation also needs an
+                        // actual selected operand: an empty selection is not a
+                        // successful negative string predicate. Preserve the
+                        // established empty-selection handling for other operators.
+                        let yes = if regex.is_none() {
                             matched
                         } else if *negated && matches!(operator, MethodOperator::String(_)) {
                             // Pattern-selected TX conditions apply negation to each
@@ -2343,6 +2342,12 @@ pub(super) fn request_headers(
                             // available candidate may satisfy the negated predicate.
                             // An empty selection is not a successful match.
                             has_candidate && has_nonmatching_candidate
+                        } else if matches!(
+                            operator,
+                            MethodOperator::UnconditionalMatch | MethodOperator::NoMatch
+                        ) && !has_candidate
+                        {
+                            false
                         } else {
                             crate::operators::negate(matched, *negated)
                         };

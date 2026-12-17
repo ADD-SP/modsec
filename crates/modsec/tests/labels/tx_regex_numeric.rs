@@ -460,6 +460,19 @@ fn pattern_selected_empty_tx_member_is_distinct_from_absent_selector() {
 }
 
 #[test]
+fn empty_pattern_selection_keeps_non_string_negation_semantics() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRule TX:/^fruit_missing$/ \"!@gt 0\" \"id:9267,phase:1,pass,log,msg:'existing numeric negation'\"\n",
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.messages()[0].rule_id, 9267);
+}
+
+#[test]
 fn pattern_selected_tx_regex_without_capture_preserves_previous_capture() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
