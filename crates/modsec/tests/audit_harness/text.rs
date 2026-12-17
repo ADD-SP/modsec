@@ -1320,9 +1320,11 @@ fn json_audit_omits_response_bytes_when_response_mime_is_unselected() {
         })
         .unwrap()
         .unwrap();
-    assert!(String::from_utf8(json)
-        .unwrap()
-        .contains("\"response\":{\"http_code\":203,\"body\":\"\"}"));
+    assert!(
+        String::from_utf8(json)
+            .unwrap()
+            .contains("\"response\":{\"http_code\":203,\"body\":\"\"}")
+    );
 }
 
 #[test]
