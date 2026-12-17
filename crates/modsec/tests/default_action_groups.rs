@@ -17,3 +17,6 @@ mod implicit_transform_action;
 
 #[path = "default_action_groups/implicit_metadata.rs"]
 mod implicit_metadata;
+
+#[path = "default_action_groups/terminal_numeric_metadata.rs"]
+mod terminal_numeric_metadata;

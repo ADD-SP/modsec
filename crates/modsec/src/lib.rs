@@ -4502,7 +4502,7 @@ impl Engine {
                         .map(|cwd| cwd.join("memory.conf"));
                 }
             }
-            let actions = parsed
+            let mut actions = parsed
                 .actions
                 .strip_prefix('"')
                 .map(|s| {
@@ -4514,6 +4514,22 @@ impl Engine {
                     s.to_owned()
                 })
                 .unwrap_or_default();
+            // The released scanner's bare accuracy/maturity token consumes
+            // commas, outer double quotes and newlines up to an apostrophe or
+            // physical EOF. On the terminal apostrophe-free path, suffix log
+            // actions and later defaults are operand text, not declarations.
+            // Keep the existing quoted/nonterminal paths unchanged.
+            let numeric_tail = action_list::terminal_numeric_end(&actions).filter(|end| {
+                let offset = parsed.actions_span.start + 1 + end;
+                logical
+                    .map_span(offset..offset, &source_map)
+                    .ok()
+                    .and_then(|range| source.get(range.start.byte..))
+                    .is_some_and(|suffix| !suffix.contains('\''))
+            });
+            if let Some(end) = numeric_tail {
+                actions.truncate(end);
+            }
             // A logical-line boundary is not necessarily the end of the
             // complete source document: it may be a physical newline, a
             // continuation, or an expanded Include boundary. Keep EOF
@@ -4618,6 +4634,9 @@ impl Engine {
                 line,
                 source_path: rule_source_path,
             });
+            if numeric_tail.is_some() {
+                break;
+            }
         }
 
         let mut compiled = compile::compile(

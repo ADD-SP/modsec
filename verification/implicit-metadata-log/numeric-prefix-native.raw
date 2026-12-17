@@ -1,0 +1,6 @@
+source=SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:886,phase:1,pass,accuracy:12x,maturity:-7tail"
+SecRule REQUEST_METHOD "@streq POST" "id:887,phase:1,pass,accuracy:+9.ignored,maturity:0x"
+load=1
+headers=log=ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "numeric-prefix"] [line "2"] [id "886"] [rev ""] [msg ""] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "12"] [hostname ""] [uri "/fruit"] [unique_id "179753491550.075747"] [ref "v0,4"]
+1

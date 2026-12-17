@@ -1,0 +1,314 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 1.70s
+     Running tests/message_logging.rs (target/debug/build/modsec/4db08a0fe4960cdd/out/message_logging-4db08a0fe4960cdd)
+
+running 2 tests
+test plural_selector_identity::plural_selector_identity_keeps_invalid_regex_transaction_error ... ok
+header-matched_vars-key/0 TX picked=mango
+header-matched_vars-key/0 TX name=MATCHED_VARS:REQUEST_HEADERS:X-Fruit
+header-matched_vars-key/0 TX value=persimmon
+header-matched_vars-key/0 TX tail=guava
+header-matched_vars-key/0 LOG 248301 Some("selected-fruit") None
+header-matched_vars-key/0 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava")
+header-matched_vars-key/0 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava")
+header-matched_vars-key/1 TX picked=<absent>
+header-matched_vars-key/1 TX name=<absent>
+header-matched_vars-key/1 TX value=<absent>
+header-matched_vars-key/1 TX tail=<absent>
+header-matched_vars-key/1 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars-key/1 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars-key/2 TX picked=<absent>
+header-matched_vars-key/2 TX name=<absent>
+header-matched_vars-key/2 TX value=<absent>
+header-matched_vars-key/2 TX tail=<absent>
+header-matched_vars-key/2 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars-key/2 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars-key/3 TX picked=mango
+header-matched_vars-key/3 TX name=MATCHED_VARS:REQUEST_HEADERS:X-Fruit
+header-matched_vars-key/3 TX value=persimmon
+header-matched_vars-key/3 TX tail=guava
+header-matched_vars-key/3 LOG 248301 Some("selected-fruit") None
+header-matched_vars-key/3 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava")
+header-matched_vars-key/3 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava")
+header-matched_vars-miss/0 TX picked=<absent>
+header-matched_vars-miss/0 TX name=<absent>
+header-matched_vars-miss/0 TX value=<absent>
+header-matched_vars-miss/0 TX tail=<absent>
+header-matched_vars-miss/0 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars-miss/0 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars-miss/1 TX picked=<absent>
+header-matched_vars-miss/1 TX name=<absent>
+header-matched_vars-miss/1 TX value=<absent>
+header-matched_vars-miss/1 TX tail=<absent>
+header-matched_vars-miss/1 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars-miss/1 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars-miss/2 TX picked=<absent>
+header-matched_vars-miss/2 TX name=<absent>
+header-matched_vars-miss/2 TX value=<absent>
+header-matched_vars-miss/2 TX tail=<absent>
+header-matched_vars-miss/2 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars-miss/2 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars-miss/3 TX picked=<absent>
+header-matched_vars-miss/3 TX name=<absent>
+header-matched_vars-miss/3 TX value=<absent>
+header-matched_vars-miss/3 TX tail=<absent>
+header-matched_vars-miss/3 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars-miss/3 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars-regex/0 TX picked=mango
+header-matched_vars-regex/0 TX name=MATCHED_VARS:REQUEST_HEADERS:X-Fruit
+header-matched_vars-regex/0 TX value=persimmon
+header-matched_vars-regex/0 TX tail=guava
+header-matched_vars-regex/0 LOG 248301 Some("selected-fruit") None
+header-matched_vars-regex/0 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava")
+header-matched_vars-regex/0 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava")
+header-matched_vars-regex/1 TX picked=<absent>
+header-matched_vars-regex/1 TX name=<absent>
+header-matched_vars-regex/1 TX value=<absent>
+header-matched_vars-regex/1 TX tail=<absent>
+header-matched_vars-regex/1 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars-regex/1 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars-regex/2 TX picked=<absent>
+header-matched_vars-regex/2 TX name=<absent>
+header-matched_vars-regex/2 TX value=<absent>
+header-matched_vars-regex/2 TX tail=<absent>
+header-matched_vars-regex/2 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars-regex/2 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars-regex/3 TX picked=mango
+header-matched_vars-regex/3 TX name=MATCHED_VARS:REQUEST_HEADERS:X-Fruit
+header-matched_vars-regex/3 TX value=persimmon
+header-matched_vars-regex/3 TX tail=guava
+header-matched_vars-regex/3 LOG 248301 Some("selected-fruit") None
+header-matched_vars-regex/3 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava")
+header-matched_vars-regex/3 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS:REQUEST_HEADERS:X-Fruit|persimmon|guava")
+header-matched_vars_names-key/0 TX picked=mango
+header-matched_vars_names-key/0 TX name=MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit
+header-matched_vars_names-key/0 TX value=REQUEST_HEADERS:X-Fruit
+header-matched_vars_names-key/0 TX tail=guava
+header-matched_vars_names-key/0 LOG 248301 Some("selected-fruit") None
+header-matched_vars_names-key/0 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava")
+header-matched_vars_names-key/0 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava")
+header-matched_vars_names-key/1 TX picked=<absent>
+header-matched_vars_names-key/1 TX name=<absent>
+header-matched_vars_names-key/1 TX value=<absent>
+header-matched_vars_names-key/1 TX tail=<absent>
+header-matched_vars_names-key/1 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars_names-key/1 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars_names-key/2 TX picked=<absent>
+header-matched_vars_names-key/2 TX name=<absent>
+header-matched_vars_names-key/2 TX value=<absent>
+header-matched_vars_names-key/2 TX tail=<absent>
+header-matched_vars_names-key/2 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars_names-key/2 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars_names-key/3 TX picked=mango
+header-matched_vars_names-key/3 TX name=MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit
+header-matched_vars_names-key/3 TX value=REQUEST_HEADERS:X-Fruit
+header-matched_vars_names-key/3 TX tail=guava
+header-matched_vars_names-key/3 LOG 248301 Some("selected-fruit") None
+header-matched_vars_names-key/3 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava")
+header-matched_vars_names-key/3 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava")
+header-matched_vars_names-miss/0 TX picked=<absent>
+header-matched_vars_names-miss/0 TX name=<absent>
+header-matched_vars_names-miss/0 TX value=<absent>
+header-matched_vars_names-miss/0 TX tail=<absent>
+header-matched_vars_names-miss/0 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars_names-miss/0 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars_names-miss/1 TX picked=<absent>
+header-matched_vars_names-miss/1 TX name=<absent>
+header-matched_vars_names-miss/1 TX value=<absent>
+header-matched_vars_names-miss/1 TX tail=<absent>
+header-matched_vars_names-miss/1 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars_names-miss/1 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars_names-miss/2 TX picked=<absent>
+header-matched_vars_names-miss/2 TX name=<absent>
+header-matched_vars_names-miss/2 TX value=<absent>
+header-matched_vars_names-miss/2 TX tail=<absent>
+header-matched_vars_names-miss/2 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars_names-miss/2 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars_names-miss/3 TX picked=<absent>
+header-matched_vars_names-miss/3 TX name=<absent>
+header-matched_vars_names-miss/3 TX value=<absent>
+header-matched_vars_names-miss/3 TX tail=<absent>
+header-matched_vars_names-miss/3 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars_names-miss/3 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars_names-regex/0 TX picked=mango
+header-matched_vars_names-regex/0 TX name=MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit
+header-matched_vars_names-regex/0 TX value=REQUEST_HEADERS:X-Fruit
+header-matched_vars_names-regex/0 TX tail=guava
+header-matched_vars_names-regex/0 LOG 248301 Some("selected-fruit") None
+header-matched_vars_names-regex/0 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava")
+header-matched_vars_names-regex/0 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava")
+header-matched_vars_names-regex/1 TX picked=<absent>
+header-matched_vars_names-regex/1 TX name=<absent>
+header-matched_vars_names-regex/1 TX value=<absent>
+header-matched_vars_names-regex/1 TX tail=<absent>
+header-matched_vars_names-regex/1 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars_names-regex/1 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars_names-regex/2 TX picked=<absent>
+header-matched_vars_names-regex/2 TX name=<absent>
+header-matched_vars_names-regex/2 TX value=<absent>
+header-matched_vars_names-regex/2 TX tail=<absent>
+header-matched_vars_names-regex/2 LOG 248303 Some("later-fruit") Some("|||")
+header-matched_vars_names-regex/2 LOG 248305 Some("logging-fruit") Some("|||")
+header-matched_vars_names-regex/3 TX picked=mango
+header-matched_vars_names-regex/3 TX name=MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit
+header-matched_vars_names-regex/3 TX value=REQUEST_HEADERS:X-Fruit
+header-matched_vars_names-regex/3 TX tail=guava
+header-matched_vars_names-regex/3 LOG 248301 Some("selected-fruit") None
+header-matched_vars_names-regex/3 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava")
+header-matched_vars_names-regex/3 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS_NAMES:REQUEST_HEADERS:X-Fruit|REQUEST_HEADERS:X-Fruit|guava")
+query-matched_vars-key/0 TX picked=mango
+query-matched_vars-key/0 TX name=MATCHED_VARS:ARGS_GET:quince
+query-matched_vars-key/0 TX value=pear
+query-matched_vars-key/0 TX tail=guava
+query-matched_vars-key/0 LOG 248301 Some("selected-fruit") None
+query-matched_vars-key/0 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS:ARGS_GET:quince|pear|guava")
+query-matched_vars-key/0 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS:ARGS_GET:quince|pear|guava")
+query-matched_vars-key/1 TX picked=<absent>
+query-matched_vars-key/1 TX name=<absent>
+query-matched_vars-key/1 TX value=<absent>
+query-matched_vars-key/1 TX tail=<absent>
+query-matched_vars-key/1 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars-key/1 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars-key/2 TX picked=<absent>
+query-matched_vars-key/2 TX name=<absent>
+query-matched_vars-key/2 TX value=<absent>
+query-matched_vars-key/2 TX tail=<absent>
+query-matched_vars-key/2 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars-key/2 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars-key/3 TX picked=mango
+query-matched_vars-key/3 TX name=MATCHED_VARS:ARGS_GET:quince
+query-matched_vars-key/3 TX value=pear
+query-matched_vars-key/3 TX tail=guava
+query-matched_vars-key/3 LOG 248301 Some("selected-fruit") None
+query-matched_vars-key/3 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS:ARGS_GET:quince|pear|guava")
+query-matched_vars-key/3 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS:ARGS_GET:quince|pear|guava")
+query-matched_vars-miss/0 TX picked=<absent>
+query-matched_vars-miss/0 TX name=<absent>
+query-matched_vars-miss/0 TX value=<absent>
+query-matched_vars-miss/0 TX tail=<absent>
+query-matched_vars-miss/0 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars-miss/0 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars-miss/1 TX picked=<absent>
+query-matched_vars-miss/1 TX name=<absent>
+query-matched_vars-miss/1 TX value=<absent>
+query-matched_vars-miss/1 TX tail=<absent>
+query-matched_vars-miss/1 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars-miss/1 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars-miss/2 TX picked=<absent>
+query-matched_vars-miss/2 TX name=<absent>
+query-matched_vars-miss/2 TX value=<absent>
+query-matched_vars-miss/2 TX tail=<absent>
+query-matched_vars-miss/2 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars-miss/2 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars-miss/3 TX picked=<absent>
+query-matched_vars-miss/3 TX name=<absent>
+query-matched_vars-miss/3 TX value=<absent>
+query-matched_vars-miss/3 TX tail=<absent>
+query-matched_vars-miss/3 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars-miss/3 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars-regex/0 TX picked=mango
+query-matched_vars-regex/0 TX name=MATCHED_VARS:ARGS_GET:quince
+query-matched_vars-regex/0 TX value=pear
+query-matched_vars-regex/0 TX tail=guava
+query-matched_vars-regex/0 LOG 248301 Some("selected-fruit") None
+query-matched_vars-regex/0 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS:ARGS_GET:quince|pear|guava")
+query-matched_vars-regex/0 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS:ARGS_GET:quince|pear|guava")
+query-matched_vars-regex/1 TX picked=<absent>
+query-matched_vars-regex/1 TX name=<absent>
+query-matched_vars-regex/1 TX value=<absent>
+query-matched_vars-regex/1 TX tail=<absent>
+query-matched_vars-regex/1 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars-regex/1 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars-regex/2 TX picked=<absent>
+query-matched_vars-regex/2 TX name=<absent>
+query-matched_vars-regex/2 TX value=<absent>
+query-matched_vars-regex/2 TX tail=<absent>
+query-matched_vars-regex/2 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars-regex/2 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars-regex/3 TX picked=mango
+query-matched_vars-regex/3 TX name=MATCHED_VARS:ARGS_GET:quince
+query-matched_vars-regex/3 TX value=pear
+query-matched_vars-regex/3 TX tail=guava
+query-matched_vars-regex/3 LOG 248301 Some("selected-fruit") None
+query-matched_vars-regex/3 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS:ARGS_GET:quince|pear|guava")
+query-matched_vars-regex/3 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS:ARGS_GET:quince|pear|guava")
+query-matched_vars_names-key/0 TX picked=mango
+query-matched_vars_names-key/0 TX name=MATCHED_VARS_NAMES:ARGS_GET:quince
+query-matched_vars_names-key/0 TX value=ARGS_GET:quince
+query-matched_vars_names-key/0 TX tail=guava
+query-matched_vars_names-key/0 LOG 248301 Some("selected-fruit") None
+query-matched_vars_names-key/0 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava")
+query-matched_vars_names-key/0 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava")
+query-matched_vars_names-key/1 TX picked=<absent>
+query-matched_vars_names-key/1 TX name=<absent>
+query-matched_vars_names-key/1 TX value=<absent>
+query-matched_vars_names-key/1 TX tail=<absent>
+query-matched_vars_names-key/1 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars_names-key/1 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars_names-key/2 TX picked=<absent>
+query-matched_vars_names-key/2 TX name=<absent>
+query-matched_vars_names-key/2 TX value=<absent>
+query-matched_vars_names-key/2 TX tail=<absent>
+query-matched_vars_names-key/2 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars_names-key/2 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars_names-key/3 TX picked=mango
+query-matched_vars_names-key/3 TX name=MATCHED_VARS_NAMES:ARGS_GET:quince
+query-matched_vars_names-key/3 TX value=ARGS_GET:quince
+query-matched_vars_names-key/3 TX tail=guava
+query-matched_vars_names-key/3 LOG 248301 Some("selected-fruit") None
+query-matched_vars_names-key/3 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava")
+query-matched_vars_names-key/3 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava")
+query-matched_vars_names-miss/0 TX picked=<absent>
+query-matched_vars_names-miss/0 TX name=<absent>
+query-matched_vars_names-miss/0 TX value=<absent>
+query-matched_vars_names-miss/0 TX tail=<absent>
+query-matched_vars_names-miss/0 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars_names-miss/0 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars_names-miss/1 TX picked=<absent>
+query-matched_vars_names-miss/1 TX name=<absent>
+query-matched_vars_names-miss/1 TX value=<absent>
+query-matched_vars_names-miss/1 TX tail=<absent>
+query-matched_vars_names-miss/1 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars_names-miss/1 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars_names-miss/2 TX picked=<absent>
+query-matched_vars_names-miss/2 TX name=<absent>
+query-matched_vars_names-miss/2 TX value=<absent>
+query-matched_vars_names-miss/2 TX tail=<absent>
+query-matched_vars_names-miss/2 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars_names-miss/2 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars_names-miss/3 TX picked=<absent>
+query-matched_vars_names-miss/3 TX name=<absent>
+query-matched_vars_names-miss/3 TX value=<absent>
+query-matched_vars_names-miss/3 TX tail=<absent>
+query-matched_vars_names-miss/3 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars_names-miss/3 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars_names-regex/0 TX picked=mango
+query-matched_vars_names-regex/0 TX name=MATCHED_VARS_NAMES:ARGS_GET:quince
+query-matched_vars_names-regex/0 TX value=ARGS_GET:quince
+query-matched_vars_names-regex/0 TX tail=guava
+query-matched_vars_names-regex/0 LOG 248301 Some("selected-fruit") None
+query-matched_vars_names-regex/0 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava")
+query-matched_vars_names-regex/0 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava")
+query-matched_vars_names-regex/1 TX picked=<absent>
+query-matched_vars_names-regex/1 TX name=<absent>
+query-matched_vars_names-regex/1 TX value=<absent>
+query-matched_vars_names-regex/1 TX tail=<absent>
+query-matched_vars_names-regex/1 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars_names-regex/1 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars_names-regex/2 TX picked=<absent>
+query-matched_vars_names-regex/2 TX name=<absent>
+query-matched_vars_names-regex/2 TX value=<absent>
+query-matched_vars_names-regex/2 TX tail=<absent>
+query-matched_vars_names-regex/2 LOG 248303 Some("later-fruit") Some("|||")
+query-matched_vars_names-regex/2 LOG 248305 Some("logging-fruit") Some("|||")
+query-matched_vars_names-regex/3 TX picked=mango
+query-matched_vars_names-regex/3 TX name=MATCHED_VARS_NAMES:ARGS_GET:quince
+query-matched_vars_names-regex/3 TX value=ARGS_GET:quince
+query-matched_vars_names-regex/3 TX tail=guava
+query-matched_vars_names-regex/3 LOG 248301 Some("selected-fruit") None
+query-matched_vars_names-regex/3 LOG 248303 Some("later-fruit") Some("mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava")
+query-matched_vars_names-regex/3 LOG 248305 Some("logging-fruit") Some("mango|MATCHED_VARS_NAMES:ARGS_GET:quince|ARGS_GET:quince|guava")
+test plural_selector_identity::plural_selector_identity_survives_later_tx_and_logging_readback ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 190 filtered out; finished in 0.02s
+
