@@ -103,21 +103,44 @@ fn plural_header_match_metadata_survives_tx_assignment_for_later_rule() {
         "SecAction \"id:894002,phase:2,pass,log,msg:'later',logdata:'%{tx.trace}'\"\n",
     );
     let rules = Engine.load(RULES).unwrap();
-    let matched = run_trace(&rules, &[(b"X-Fruit-Kiwi", b"PEAR"), (b"x-fruit-kiwi", b"PlUm")]);
-    assert_eq!(matched, [
-        (894001, "PlUm|REQUEST_HEADERS:x-fruit-kiwi|PEAR|REQUEST_HEADERS:X-Fruit-Kiwi".into()),
-        (894002, "PlUm|REQUEST_HEADERS:x-fruit-kiwi|PEAR|REQUEST_HEADERS:X-Fruit-Kiwi".into()),
-    ]);
+    let matched = run_trace(
+        &rules,
+        &[(b"X-Fruit-Kiwi", b"PEAR"), (b"x-fruit-kiwi", b"PlUm")],
+    );
+    assert_eq!(
+        matched,
+        [
+            (
+                894001,
+                "PlUm|REQUEST_HEADERS:x-fruit-kiwi|PEAR|REQUEST_HEADERS:X-Fruit-Kiwi".into()
+            ),
+            (
+                894002,
+                "PlUm|REQUEST_HEADERS:x-fruit-kiwi|PEAR|REQUEST_HEADERS:X-Fruit-Kiwi".into()
+            ),
+        ]
+    );
     let nohit = run_trace(&rules, &[(b"X-Fruit-Other", b"X-Fruit-Kiwi")]);
     assert_eq!(nohit, [(894002, String::new())]);
 }
 
 fn run_trace(rules: &modsec::RuleSet, fields: &[(&[u8], &[u8])]) -> Vec<(u64, String)> {
-    let headers: Vec<_> = fields.iter().map(|(name, value)| Header { name, value }).collect();
+    let headers: Vec<_> = fields
+        .iter()
+        .map(|(name, value)| Header { name, value })
+        .collect();
     let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
     tx.process_request_headers().unwrap();
-    let mut messages = tx.messages().iter().map(|m| (m.rule_id, m.logdata.clone().unwrap_or_default())).collect::<Vec<_>>();
+    let mut messages = tx
+        .messages()
+        .iter()
+        .map(|m| (m.rule_id, m.logdata.clone().unwrap_or_default()))
+        .collect::<Vec<_>>();
     tx.process_request_body().unwrap();
-    messages.extend(tx.messages()[messages.len()..].iter().map(|m| (m.rule_id, m.logdata.clone().unwrap_or_default())));
+    messages.extend(
+        tx.messages()[messages.len()..]
+            .iter()
+            .map(|m| (m.rule_id, m.logdata.clone().unwrap_or_default())),
+    );
     messages
 }
