@@ -185,12 +185,22 @@ fn message_target_update_accepts_ascii_case_keyword_and_bare_named_target() {
         ))
         .expect("ASCII-insensitive directive keyword and bare target load");
     let args = [
-        Argument { name: b"seed", value: b"pear" },
-        Argument { name: b"basket", value: b"pear" },
+        Argument {
+            name: b"seed",
+            value: b"pear",
+        },
+        Argument {
+            name: b"basket",
+            value: b"pear",
+        },
     ];
     let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-    let ids: Vec<_> = tx.messages().iter().map(|message| message.rule_id).collect();
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
     assert_eq!(ids, [31996, 31997, 31998]);
 }
 
