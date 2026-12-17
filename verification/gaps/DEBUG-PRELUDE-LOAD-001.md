@@ -1,6 +1,7 @@
 # DEBUG-PRELUDE-LOAD-001 — ordinary memory-only debug prelude
 
 - Category: missing functionality; bounded load-time fix.
+- Status: bounded ordinary numeric load-time discrepancy fixed; broader debug-level range and diagnostic-event semantics remain open.
 - Found at: `b50b3170c47859566b08ae316c34e90c803b141e`, task T-2611.
 - Root cause: the directive compiler rejected ordinary numeric spellings outside a fixed single-digit whitelist; it also required a file destination for accepted nonzero levels. Neither restriction models native memory-only ingestion.
 - Fix: accept and retain observed ordinary integer values through 12 without requiring a destination; decimal parsing accepts leading zeroes (for example `03`, retained as 3). Explicit destinations still open and fail normally; existing defaults and host debug policy remain unchanged. No production dependency, FFI, unsafe code or object invariants change (directly or indirectly). This does not implement missing native diagnostic event contents.
