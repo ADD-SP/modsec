@@ -1,0 +1,13 @@
+SecRuleEngine On
+SecRule &REQUEST_METHOD "@eq 1" "id:210011,phase:1,pass,log,t:none,msg:'REQUEST_METHOD-count-1-p1',logdata:'%{REQUEST_METHOD}'"
+SecRule &REQUEST_METHOD "@eq 0" "id:210010,phase:1,pass,log,t:none,msg:'REQUEST_METHOD-count-0-p1',logdata:'%{REQUEST_METHOD}'"
+SecRule &REQUEST_METHOD "@eq 2" "id:210012,phase:1,pass,log,t:none,msg:'REQUEST_METHOD-count-2-p1',logdata:'%{REQUEST_METHOD}'"
+SecRule REQUEST_METHOD "@rx ^.*$" "id:220010,phase:1,pass,log,t:none,msg:'REQUEST_METHOD-value-p1',logdata:'%{REQUEST_METHOD}'"
+SecRule &REQUEST_METHOD "@eq 1" "id:210021,phase:2,pass,log,t:none,msg:'REQUEST_METHOD-count-1-p2',logdata:'%{REQUEST_METHOD}'"
+SecRule &REQUEST_METHOD "@eq 0" "id:210020,phase:2,pass,log,t:none,msg:'REQUEST_METHOD-count-0-p2',logdata:'%{REQUEST_METHOD}'"
+SecRule &REQUEST_METHOD "@eq 2" "id:210022,phase:2,pass,log,t:none,msg:'REQUEST_METHOD-count-2-p2',logdata:'%{REQUEST_METHOD}'"
+SecRule REQUEST_METHOD "@rx ^.*$" "id:220020,phase:2,pass,log,t:none,msg:'REQUEST_METHOD-value-p2',logdata:'%{REQUEST_METHOD}'"
+SecRule &REQUEST_METHOD "@eq 1" "id:210051,phase:5,pass,log,t:none,msg:'REQUEST_METHOD-count-1-p5',logdata:'%{REQUEST_METHOD}'"
+SecRule &REQUEST_METHOD "@eq 0" "id:210050,phase:5,pass,log,t:none,msg:'REQUEST_METHOD-count-0-p5',logdata:'%{REQUEST_METHOD}'"
+SecRule &REQUEST_METHOD "@eq 2" "id:210052,phase:5,pass,log,t:none,msg:'REQUEST_METHOD-count-2-p5',logdata:'%{REQUEST_METHOD}'"
+SecRule REQUEST_METHOD "@rx ^.*$" "id:220050,phase:5,pass,log,t:none,msg:'REQUEST_METHOD-value-p5',logdata:'%{REQUEST_METHOD}'"

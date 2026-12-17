@@ -1,0 +1,13 @@
+original: before-rust=ERROR after-rust=OK native=OK after-paired=MATCH rust/native-messages=6/6
+request_method: before-rust=ERROR after-rust=OK native=OK after-paired=MATCH rust/native-messages=36/36
+request_uri: before-rust=ERROR after-rust=OK native=OK after-paired=MATCH rust/native-messages=36/36
+request_uri_raw: before-rust=ERROR after-rust=OK native=OK after-paired=MATCH rust/native-messages=36/36
+query_string: before-rust=ERROR after-rust=OK native=OK after-paired=MATCH rust/native-messages=36/36
+ordinary: before-rust=OK after-rust=OK native=OK after-paired=MATCH rust/native-messages=72/72
+protocol-control: before-rust=ERROR after-rust=ERROR native=OK after-paired=DIFFER rust/native-messages=0/6
+key-request_method: before-rust=ERROR after-rust=ERROR native=ERROR after-paired=MATCH rust/native-messages=0/0
+key-request_uri: before-rust=ERROR after-rust=ERROR native=ERROR after-paired=MATCH rust/native-messages=0/0
+key-request_uri_raw: before-rust=ERROR after-rust=ERROR native=ERROR after-paired=MATCH rust/native-messages=0/0
+key-query_string: before-rust=ERROR after-rust=ERROR native=ERROR after-paired=MATCH rust/native-messages=0/0
+dotted-error: before-rust=ERROR after-rust=ERROR native=ERROR after-paired=MATCH rust/native-messages=0/0
+Native before/after stable: True

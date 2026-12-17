@@ -48,6 +48,10 @@ fn is_plain_string_count_family(selector: &str) -> bool {
         "RESPONSE_HEADERS",
         "RESPONSE_HEADERS_NAMES",
         "RESPONSE_CONTENT_TYPE",
+        "REQUEST_METHOD",
+        "REQUEST_URI",
+        "REQUEST_URI_RAW",
+        "QUERY_STRING",
     ]
     .iter()
     .any(|name| family.eq_ignore_ascii_case(name))
@@ -1762,6 +1766,10 @@ pub(super) fn compile(
                         "FILES_NAMES",
                         "FILES_SIZES",
                         "GLOBAL",
+                        "REQUEST_METHOD",
+                        "REQUEST_URI",
+                        "REQUEST_URI_RAW",
+                        "QUERY_STRING",
                     ]
                     .iter()
                     .any(|supported| family.eq_ignore_ascii_case(supported))
@@ -1770,6 +1778,26 @@ pub(super) fn compile(
                             .iter()
                             .any(|name| selector.eq_ignore_ascii_case(name))
                 });
+                if let Some(selector) = variable.strip_prefix('&')
+                    && [
+                        "REQUEST_METHOD",
+                        "REQUEST_URI",
+                        "REQUEST_URI_RAW",
+                        "QUERY_STRING",
+                    ]
+                    .iter()
+                    .any(|scalar| {
+                        selector
+                            .split_once(':')
+                            .or_else(|| selector.split_once('.'))
+                            .is_some_and(|(family, _)| family.eq_ignore_ascii_case(scalar))
+                    })
+                {
+                    return Err(LoadError::unsupported(
+                        line,
+                        "scalar request counts do not accept keys",
+                    ));
+                }
                 if let Some(selector) = variable.strip_prefix('&')
                     && selector
                         .split_once(':')
