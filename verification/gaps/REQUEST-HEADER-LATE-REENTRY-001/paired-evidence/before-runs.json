@@ -1,0 +1,458 @@
+[
+  {
+    "scheme": "native",
+    "config": "public",
+    "schedule": "normal",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/native",
+      "fixtures/public.conf",
+      "inputs.tsv",
+      "normal"
+    ]
+  },
+  {
+    "scheme": "rust-default",
+    "config": "public",
+    "schedule": "normal",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/public.conf",
+      "inputs.tsv",
+      "normal",
+      "default"
+    ]
+  },
+  {
+    "scheme": "rust-opt",
+    "config": "public",
+    "schedule": "normal",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/public.conf",
+      "inputs.tsv",
+      "normal",
+      "opt"
+    ]
+  },
+  {
+    "scheme": "native",
+    "config": "public",
+    "schedule": "early",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/native",
+      "fixtures/public.conf",
+      "inputs.tsv",
+      "early"
+    ]
+  },
+  {
+    "scheme": "rust-default",
+    "config": "public",
+    "schedule": "early",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/public.conf",
+      "inputs.tsv",
+      "early",
+      "default"
+    ]
+  },
+  {
+    "scheme": "rust-opt",
+    "config": "public",
+    "schedule": "early",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/public.conf",
+      "inputs.tsv",
+      "early",
+      "opt"
+    ]
+  },
+  {
+    "scheme": "native",
+    "config": "public",
+    "schedule": "late",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/native",
+      "fixtures/public.conf",
+      "inputs.tsv",
+      "late"
+    ]
+  },
+  {
+    "scheme": "rust-default",
+    "config": "public",
+    "schedule": "late",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/public.conf",
+      "inputs.tsv",
+      "late",
+      "default"
+    ]
+  },
+  {
+    "scheme": "rust-opt",
+    "config": "public",
+    "schedule": "late",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/public.conf",
+      "inputs.tsv",
+      "late",
+      "opt"
+    ]
+  },
+  {
+    "scheme": "native",
+    "config": "public",
+    "schedule": "twice",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/native",
+      "fixtures/public.conf",
+      "inputs.tsv",
+      "twice"
+    ]
+  },
+  {
+    "scheme": "rust-default",
+    "config": "public",
+    "schedule": "twice",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/public.conf",
+      "inputs.tsv",
+      "twice",
+      "default"
+    ]
+  },
+  {
+    "scheme": "rust-opt",
+    "config": "public",
+    "schedule": "twice",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/public.conf",
+      "inputs.tsv",
+      "twice",
+      "opt"
+    ]
+  },
+  {
+    "scheme": "native",
+    "config": "counter",
+    "schedule": "normal",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/native",
+      "fixtures/counter.conf",
+      "inputs.tsv",
+      "normal"
+    ]
+  },
+  {
+    "scheme": "rust-default",
+    "config": "counter",
+    "schedule": "normal",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/counter.conf",
+      "inputs.tsv",
+      "normal",
+      "default"
+    ]
+  },
+  {
+    "scheme": "rust-opt",
+    "config": "counter",
+    "schedule": "normal",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/counter.conf",
+      "inputs.tsv",
+      "normal",
+      "opt"
+    ]
+  },
+  {
+    "scheme": "native",
+    "config": "counter",
+    "schedule": "early",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/native",
+      "fixtures/counter.conf",
+      "inputs.tsv",
+      "early"
+    ]
+  },
+  {
+    "scheme": "rust-default",
+    "config": "counter",
+    "schedule": "early",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/counter.conf",
+      "inputs.tsv",
+      "early",
+      "default"
+    ]
+  },
+  {
+    "scheme": "rust-opt",
+    "config": "counter",
+    "schedule": "early",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/counter.conf",
+      "inputs.tsv",
+      "early",
+      "opt"
+    ]
+  },
+  {
+    "scheme": "native",
+    "config": "counter",
+    "schedule": "late",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/native",
+      "fixtures/counter.conf",
+      "inputs.tsv",
+      "late"
+    ]
+  },
+  {
+    "scheme": "rust-default",
+    "config": "counter",
+    "schedule": "late",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/counter.conf",
+      "inputs.tsv",
+      "late",
+      "default"
+    ]
+  },
+  {
+    "scheme": "rust-opt",
+    "config": "counter",
+    "schedule": "late",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/counter.conf",
+      "inputs.tsv",
+      "late",
+      "opt"
+    ]
+  },
+  {
+    "scheme": "native",
+    "config": "counter",
+    "schedule": "twice",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/native",
+      "fixtures/counter.conf",
+      "inputs.tsv",
+      "twice"
+    ]
+  },
+  {
+    "scheme": "rust-default",
+    "config": "counter",
+    "schedule": "twice",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/counter.conf",
+      "inputs.tsv",
+      "twice",
+      "default"
+    ]
+  },
+  {
+    "scheme": "rust-opt",
+    "config": "counter",
+    "schedule": "twice",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/counter.conf",
+      "inputs.tsv",
+      "twice",
+      "opt"
+    ]
+  },
+  {
+    "scheme": "native",
+    "config": "known",
+    "schedule": "normal",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/native",
+      "fixtures/known.conf",
+      "inputs.tsv",
+      "normal"
+    ]
+  },
+  {
+    "scheme": "rust-default",
+    "config": "known",
+    "schedule": "normal",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/known.conf",
+      "inputs.tsv",
+      "normal",
+      "default"
+    ]
+  },
+  {
+    "scheme": "rust-opt",
+    "config": "known",
+    "schedule": "normal",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/known.conf",
+      "inputs.tsv",
+      "normal",
+      "opt"
+    ]
+  },
+  {
+    "scheme": "native",
+    "config": "known",
+    "schedule": "early",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/native",
+      "fixtures/known.conf",
+      "inputs.tsv",
+      "early"
+    ]
+  },
+  {
+    "scheme": "rust-default",
+    "config": "known",
+    "schedule": "early",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/known.conf",
+      "inputs.tsv",
+      "early",
+      "default"
+    ]
+  },
+  {
+    "scheme": "rust-opt",
+    "config": "known",
+    "schedule": "early",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/known.conf",
+      "inputs.tsv",
+      "early",
+      "opt"
+    ]
+  },
+  {
+    "scheme": "native",
+    "config": "known",
+    "schedule": "late",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/native",
+      "fixtures/known.conf",
+      "inputs.tsv",
+      "late"
+    ]
+  },
+  {
+    "scheme": "rust-default",
+    "config": "known",
+    "schedule": "late",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/known.conf",
+      "inputs.tsv",
+      "late",
+      "default"
+    ]
+  },
+  {
+    "scheme": "rust-opt",
+    "config": "known",
+    "schedule": "late",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/known.conf",
+      "inputs.tsv",
+      "late",
+      "opt"
+    ]
+  },
+  {
+    "scheme": "native",
+    "config": "known",
+    "schedule": "twice",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/native",
+      "fixtures/known.conf",
+      "inputs.tsv",
+      "twice"
+    ]
+  },
+  {
+    "scheme": "rust-default",
+    "config": "known",
+    "schedule": "twice",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/known.conf",
+      "inputs.tsv",
+      "twice",
+      "default"
+    ]
+  },
+  {
+    "scheme": "rust-opt",
+    "config": "known",
+    "schedule": "twice",
+    "exit": 0,
+    "command": [
+      "/tmp/headerpairs2144/before/target/debug/examples/headerpairs2144",
+      "fixtures/known.conf",
+      "inputs.tsv",
+      "twice",
+      "opt"
+    ]
+  }
+]

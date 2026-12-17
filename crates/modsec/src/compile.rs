@@ -843,6 +843,7 @@ pub(super) fn compile(
                     match &mut rules[index].condition {
                         RuleCondition::RequestVariables {
                             selectors,
+                            updated_target_indices,
                             compiled_targets,
                             ..
                         } => {
@@ -862,6 +863,8 @@ pub(super) fn compile(
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
+                                                | "ARGS_GET"
+                                                | "ARGS_POST"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
                                                 | "ARGS_POST_NAMES"
@@ -886,6 +889,8 @@ pub(super) fn compile(
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
+                                                | "ARGS_GET"
+                                                | "ARGS_POST"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
                                                 | "ARGS_POST_NAMES"
@@ -918,6 +923,8 @@ pub(super) fn compile(
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
+                                                | "ARGS_GET"
+                                                | "ARGS_POST"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
                                                 | "ARGS_POST_NAMES"
@@ -937,6 +944,11 @@ pub(super) fn compile(
                                         .map_err(|e| LoadError::new(line, e.to_string()))?;
                                 }
                             }
+                            // Keep provenance alongside the appended selectors. The
+                            // evaluator uses these positions to distinguish original
+                            // match metadata from a candidate supplied by an update.
+                            updated_target_indices
+                                .extend(selectors.len()..selectors.len() + additions.len());
                             selectors.extend(additions);
                             // A scalar-only rule has no compiled collection IR yet. Build
                             // it from the post-update selector list so exclusions can
@@ -956,6 +968,8 @@ pub(super) fn compile(
                                                 | "REQUEST_HEADERS_NAMES"
                                                 | "RESPONSE_HEADERS_NAMES"
                                                 | "ARGS"
+                                                | "ARGS_GET"
+                                                | "ARGS_POST"
                                                 | "ARGS_NAMES"
                                                 | "ARGS_GET_NAMES"
                                                 | "ARGS_POST_NAMES"
@@ -1490,6 +1504,17 @@ pub(super) fn compile(
                                 "only initcol:ip=..., initcol:global=..., and initcol:resource=... are supported",
                             ));
                         }
+                    } else if action == "setrsc" {
+                        let key = argument.unwrap_or("").trim_matches(['\'', '"']);
+                        if key.is_empty() {
+                            return Err(LoadError::new(
+                                line,
+                                "setrsc requires a nonempty resource key",
+                            ));
+                        }
+                        compiled.push(RuleAction::SetResourceKey {
+                            key: key.as_bytes().to_vec(),
+                        });
                     } else {
                         if let Some(custom) = action_registry.get(entry.name) {
                             if let Some(value) = argument {
@@ -2344,6 +2369,17 @@ pub(super) fn compile(
                                 "only initcol:ip=..., literal initcol:global=..., and literal initcol:resource=... are supported",
                             ));
                         }
+                    } else if action == "setrsc" {
+                        let key = value.unwrap_or("").trim_matches(['\'', '"']);
+                        if key.is_empty() {
+                            return Err(LoadError::new(
+                                line,
+                                "setrsc requires a nonempty resource key",
+                            ));
+                        }
+                        compiled_actions.push(RuleAction::SetResourceKey {
+                            key: key.as_bytes().to_vec(),
+                        });
                     } else {
                         if let Some(custom) = action_registry.get(entry.name) {
                             if let Some(value) = raw_value {
@@ -2629,13 +2665,15 @@ pub(super) fn compile(
                     let targets = crate::target_list::parse(&variable)
                         .map_err(|_| LoadError::new(line, "invalid variable target list"))?;
                     let has_exclusions = targets.iter().any(|t| t.excluded);
-                    // Response selectors use the compiled matcher; malformed
-                    // request-name regexes historically remain ordinary literal
-                    // selectors and must not become load errors as a side effect.
+                    // Response-header and named query/form selectors use the
+                    // compiled matcher for slash-delimited member-name patterns.
                     let has_regex_selector = targets.iter().any(|target| {
                         if matches!(
                             target.variable.to_ascii_uppercase().as_str(),
-                            "RESPONSE_HEADERS" | "RESPONSE_HEADERS_NAMES"
+                            "RESPONSE_HEADERS"
+                                | "RESPONSE_HEADERS_NAMES"
+                                | "ARGS_GET"
+                                | "ARGS_POST"
                         ) {
                             target.selector.is_some_and(|selector| {
                                 let selector = selector.trim_matches(['\'', '"']);
@@ -2877,6 +2915,7 @@ pub(super) fn compile(
                         }
                     }
                     RuleCondition::RequestVariables {
+                        updated_target_indices: Vec::new(),
                         custom_variables: targets
                             .iter()
                             .map(|target| variables.get(&target.variable.to_ascii_uppercase()))
@@ -3385,9 +3424,11 @@ pub(super) fn compile(
             match &mut rule.condition {
                 RuleCondition::RequestVariables {
                     selectors,
+                    updated_target_indices,
                     compiled_targets,
                     ..
                 } => {
+                    updated_target_indices.push(selectors.len());
                     selectors.push(addition.clone());
                     *compiled_targets = None;
                 }
@@ -3408,12 +3449,12 @@ pub(super) fn compile(
             || parsed[0].selector.is_none()
             || !matches!(
                 parsed[0].variable.to_ascii_uppercase().as_str(),
-                "REQUEST_HEADERS"
+                "REQUEST_HEADERS" | "ARGS" | "ARGS_GET" | "ARGS_POST"
             )
         {
             return Err(LoadError::unsupported(
                 line,
-                "only one positive REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg",
+                "only one positive named argument or REQUEST_HEADERS selector is supported for SecRuleUpdateTargetByMsg",
             ));
         }
         let addition = format!(
@@ -3428,9 +3469,11 @@ pub(super) fn compile(
             match &mut rule.condition {
                 RuleCondition::RequestVariables {
                     selectors,
+                    updated_target_indices,
                     compiled_targets,
                     ..
                 } => {
+                    updated_target_indices.push(selectors.len());
                     selectors.push(addition.clone());
                     *compiled_targets = None;
                 }

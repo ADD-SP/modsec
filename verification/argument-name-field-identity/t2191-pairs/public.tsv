@@ -1,0 +1,2 @@
+positive	POST	/orchard?guava=gold	guava=ripe
+negative	POST	/orchard?plum=guava	melon=guava

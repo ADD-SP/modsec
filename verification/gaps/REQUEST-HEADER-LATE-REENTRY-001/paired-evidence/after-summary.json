@@ -1,0 +1,7 @@
+{
+  "observed_snapshots": 1200,
+  "comparisons": 768,
+  "equal": 705,
+  "different": 63,
+  "assertions": "passed (scoped expectations; NOT general parity)"
+}

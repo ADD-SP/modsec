@@ -1,0 +1,2137 @@
+{
+  "bare": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"quince\")"
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fig\")"
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"quince\")"
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"\")"
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"\")"
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"\")"
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fig\")"
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"quince\")"
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fig\")"
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"quince\")"
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fig\")"
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"\")"
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  },
+  "prefix": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-fig\")"
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-\")"
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-\")"
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-\")"
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-fig\")"
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-fig\")"
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-fig\")"
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-\")"
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  },
+  "mixed": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-fig\")"
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-\")"
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-\")"
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-\")"
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-fig\")"
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-fig\")"
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label="
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-fig\")"
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-\")"
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  },
+  "literal": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  },
+  "tx": {
+    "transactions": {
+      "quince-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "fig-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "quince-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-write": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "absent-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-read": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "repeat-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "repeat-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "mixed-qf": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "mixed-fq": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-first": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      },
+      "empty-last": {
+        "returns": {
+          "connection": "Ok(Continue)",
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
+        },
+        "messages": [
+          {
+            "id": 921001,
+            "message": "method-get",
+            "logdata": ""
+          },
+          {
+            "id": 921002,
+            "message": "bind",
+            "logdata": ""
+          },
+          {
+            "id": 921003,
+            "message": "before",
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
+          }
+        ],
+        "header_returns": [],
+        "rust_only_key": "Some(\"fruit-quince\")"
+      }
+    },
+    "load": [
+      "OK"
+    ]
+  }
+}

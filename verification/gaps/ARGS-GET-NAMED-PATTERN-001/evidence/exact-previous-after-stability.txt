@@ -1,0 +1,2 @@
+Current 80d0f862 normalized observations and exit statuses equal previous 1f7f136 for all 28 configurations: PASS
+This is additional stability evidence; both current endpoints were freshly executed.

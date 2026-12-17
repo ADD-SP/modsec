@@ -1,0 +1,7 @@
+both	/fruit?basket=quince&addon=quince
+original-only	/fruit?basket=quince&addon=pear
+added-only	/fruit?basket=pear&addon=quince
+neither	/fruit?basket=pear&addon=plum
+added-absent	/fruit?basket=quince
+original-absent	/fruit?addon=quince
+fresh-empty	/fruit?

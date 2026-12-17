@@ -159,6 +159,14 @@ impl ResourceCollection {
         Self { store }
     }
 
+    pub(crate) fn get_resource(
+        &self,
+        key: &str,
+        member: &str,
+    ) -> Result<Option<Vec<u8>>, CollectionError> {
+        self.store.get_resource(key, member)
+    }
+
     /// Bind a transaction to an exact, non-empty literal resource key.
     pub fn bind(&self, key: impl Into<String>) -> Result<ResourceBinding, ResourceBindingError> {
         let key = key.into();
@@ -169,6 +177,15 @@ impl ResourceCollection {
             store: self.store.clone(),
             key,
         })
+    }
+
+    /// Bind a rule-selected RESOURCE key. SecLang permits an empty expansion;
+    /// the public host API intentionally continues to reject empty literals.
+    pub(crate) fn bind_rule_key(&self, key: impl Into<String>) -> ResourceBinding {
+        ResourceBinding {
+            store: self.store.clone(),
+            key: key.into(),
+        }
     }
 }
 

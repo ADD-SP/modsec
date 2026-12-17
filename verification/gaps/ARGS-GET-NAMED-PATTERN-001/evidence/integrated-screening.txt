@@ -1,0 +1,1 @@
+Screened 2159 UTF-8 source/evidence files; no ELF, symlink or private-key marker. Reviewed new commands/output/report: only synthetic fruit rules, local paths, allowlisted identity/version data and public source bodies. No full environment collected. Historical records remain separately scoped.

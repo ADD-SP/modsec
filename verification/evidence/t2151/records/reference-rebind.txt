@@ -1,0 +1,28 @@
+LOAD ACCEPT
+TX 0 GET /apple URI 1 HEADERS 1
+MSG apple-write DATA 
+MSG apple-read DATA key=
+MSG quince-bind DATA 
+MSG quince-read DATA key=
+MSG write-before-rebind DATA 
+MSG apple-again DATA key=
+MSG quince-again DATA 
+MSG quince-again-read DATA key=
+TX 1 POST /pear URI 1 HEADERS 1
+MSG apple-write DATA 
+MSG apple-read DATA key=
+MSG quince-bind DATA 
+MSG quince-read DATA key=
+MSG write-before-rebind DATA 
+MSG apple-again DATA key=
+MSG quince-again DATA 
+MSG quince-again-read DATA key=
+TX 2 GET /apple URI 1 HEADERS 1
+MSG apple-write DATA 
+MSG apple-read DATA key=
+MSG quince-bind DATA 
+MSG quince-read DATA key=
+MSG write-before-rebind DATA 
+MSG apple-again DATA key=
+MSG quince-again DATA 
+MSG quince-again-read DATA key=

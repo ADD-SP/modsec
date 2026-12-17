@@ -1,0 +1,40 @@
+LOAD ACCEPT
+TX 0 GET /apple URI 1 HEADERS 1
+MSG label-apple DATA 
+MSG bind-apple DATA 
+MSG write DATA 
+MSG label-quince DATA 
+MSG bind-quince DATA 
+MSG quince-fruit DATA 
+MSG quince-collection DATA 
+MSG quince-KEY DATA 
+MSG return DATA 
+MSG apple-return-fruit DATA pear
+MSG apple-return-collection DATA 
+MSG apple-return-KEY DATA 
+TX 1 POST /pear URI 1 HEADERS 1
+MSG label-apple DATA 
+MSG bind-apple DATA 
+MSG write DATA 
+MSG label-quince DATA 
+MSG bind-quince DATA 
+MSG quince-fruit DATA 
+MSG quince-collection DATA 
+MSG quince-KEY DATA 
+MSG return DATA 
+MSG apple-return-fruit DATA pear
+MSG apple-return-collection DATA 
+MSG apple-return-KEY DATA 
+TX 2 GET /apple URI 1 HEADERS 1
+MSG label-apple DATA 
+MSG bind-apple DATA 
+MSG write DATA 
+MSG label-quince DATA 
+MSG bind-quince DATA 
+MSG quince-fruit DATA 
+MSG quince-collection DATA 
+MSG quince-KEY DATA 
+MSG return DATA 
+MSG apple-return-fruit DATA pear
+MSG apple-return-collection DATA 
+MSG apple-return-KEY DATA 

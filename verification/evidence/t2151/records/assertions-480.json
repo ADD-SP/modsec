@@ -1,0 +1,42 @@
+[
+  {
+    "assertion": "core-deferred-write all three ordered transactions equal reference",
+    "pass": true
+  },
+  {
+    "assertion": "core-fresh-control all three ordered transactions equal reference",
+    "pass": true
+  },
+  {
+    "assertion": "core-positive-control all three ordered transactions equal reference",
+    "pass": true
+  },
+  {
+    "assertion": "core-separate-apple all three ordered transactions equal reference",
+    "pass": true
+  },
+  {
+    "assertion": "core-separate-condition all three ordered transactions equal reference",
+    "pass": true
+  },
+  {
+    "assertion": "core-separate-quince all three ordered transactions equal reference",
+    "pass": true
+  },
+  {
+    "assertion": "core-separate-rebind all three ordered transactions equal reference",
+    "pass": true
+  },
+  {
+    "assertion": "core-separate-tx all three ordered transactions equal reference",
+    "pass": true
+  },
+  {
+    "assertion": "equals grammar acceptance now matches reference",
+    "pass": true
+  },
+  {
+    "assertion": "all 28 updated AFTER observations present",
+    "pass": true
+  }
+]

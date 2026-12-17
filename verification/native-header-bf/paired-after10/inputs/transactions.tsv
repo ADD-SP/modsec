@@ -1,0 +1,5 @@
+apple	GET	/fruit/apple?kind=pear	1.1	200	HTTP/1.1	ordered
+pear	GET	/fruit/apple?kind=pear	1.1	200	HTTP/1.1	empty
+plum	GET	/fruit/apple?kind=pear	1.1	200	HTTP/1.1	missing
+peach	POST	/fruit/peach	1.0	201	HTTP/1.0	changed
+apple-fresh	GET	/fruit/apple?kind=pear	1.1	200	HTTP/1.1	ordered

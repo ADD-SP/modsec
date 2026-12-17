@@ -590,6 +590,103 @@ fn readback_exposes_phase_one_parsed_query_source_without_parsing_implicitly() {
 }
 
 #[test]
+fn argument_name_readback_projects_effective_sources_without_parsing_or_losing_duplicates() {
+    let rules = Engine.load("SecRuleEngine On\n").unwrap();
+    let mut query = rules.transaction(Request::with_uri(
+        b"GET",
+        b"/x?fruit=pear&berry=lime&fruit=plum&empty=",
+    ));
+    assert_eq!(query.readback(b"ARGS_GET_NAMES").unwrap(), None);
+    query.process_request_headers().unwrap();
+    let names = query.readback(b"ARGS_GET_NAMES").unwrap().unwrap();
+    assert_eq!(
+        names.iter().map(|v| v.bytes.as_ref()).collect::<Vec<_>>(),
+        [b"fruit".as_slice(), b"fruit", b"berry", b"empty"]
+    );
+    let named = query.readback(b"ARGS_GET_NAMES:fruit").unwrap().unwrap();
+    assert_eq!(named.len(), 2);
+    assert!(named.iter().all(|v| v.bytes.as_ref() == b"fruit"));
+    assert_eq!(query.readback(b"ARGS_NAMES:missing").unwrap(), Some(vec![]));
+    assert!(
+        query.readback(b"ARGS_GET_NAMES:fruit").unwrap().unwrap()[0]
+            .key
+            .is_none()
+    );
+
+    let supplied = [
+        Argument {
+            name: b"HostCase",
+            value: b"a",
+        },
+        Argument {
+            name: b"HostCase",
+            value: b"b",
+        },
+    ];
+    let mut explicit =
+        rules.transaction(Request::new("GET").with_argument_sources(Some(&supplied), None));
+    explicit.process_request_headers().unwrap();
+    assert_eq!(
+        explicit.readback(b"ARGS_GET_NAMES").unwrap().unwrap().len(),
+        2
+    );
+    assert!(
+        explicit
+            .readback(b"ARGS_GET_NAMES:hostcase")
+            .unwrap()
+            .unwrap()
+            .iter()
+            .all(|v| v.bytes.as_ref() == b"HostCase")
+    );
+
+    let no_query = rules.transaction(Request::with_uri(b"GET", b"/x"));
+    assert_eq!(no_query.readback(b"ARGS_GET_NAMES").unwrap(), None);
+    assert_eq!(no_query.readback(b"ARGS_NAMES").unwrap(), None);
+    assert_eq!(
+        query
+            .readback(b"ARGS_GET_NAMES:fruit")
+            .unwrap()
+            .unwrap()
+            .len(),
+        2
+    );
+}
+
+#[test]
+fn argument_name_readback_tracks_retained_rule_state_and_explicit_form_source() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule ARGS_POST_NAMES:fruit \"@streq fruit\" \"id:217500,phase:2,pass,setvar:tx.fruit_seen=pear\"\n")
+        .unwrap();
+    let forms = [Argument {
+        name: b"fruit",
+        value: b"plum",
+    }];
+    let mut tx = rules.transaction(Request::new("POST").with_argument_sources(None, Some(&forms)));
+    assert_eq!(
+        tx.readback(b"ARGS_POST_NAMES:fruit").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"fruit"
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(tx.tx_get("fruit_seen").unwrap(), Some(&b"pear"[..]));
+    assert_eq!(
+        tx.readback(b"ARGS_POST_NAMES:fruit").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"fruit"
+    );
+    let fresh = rules.transaction(Request::new("POST"));
+    assert_eq!(fresh.tx_get("fruit_seen").unwrap(), None);
+    assert_eq!(fresh.readback(b"ARGS_POST_NAMES").unwrap(), Some(vec![]));
+    assert!(matches!(
+        fresh.readback(b"NOT_A_SELECTOR"),
+        Err(modsec::TransactionReadError::UnsupportedSelector(_))
+    ));
+}
+
+#[test]
 fn bare_query_readback_groups_repeated_keys_at_first_occurrence() {
     let rules = Engine.load("SecRuleEngine On\n").unwrap();
     let uri = b"/x?fruit=pear&berry=lime&fruit=plum&apple=kiwi&berry=lemon";

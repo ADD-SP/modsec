@@ -1,0 +1,4 @@
+restored-before configs 28 equal 17 rust_records 108 native_records 168
+after configs 28 equal 24 rust_records 153 native_records 168
+historical BEFORE semantic replay, native stability, exit statuses, restored physical identity: PASS
+remaining differences: pattern_candidates, pattern_candidates_reverse, pattern_repeat_mixed, count_pattern

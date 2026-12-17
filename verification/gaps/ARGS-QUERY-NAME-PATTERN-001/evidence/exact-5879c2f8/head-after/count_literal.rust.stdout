@@ -1,0 +1,22 @@
+LOAD accepted bytes=484
+RETURN 0 connection Continue
+RETURN 0 headers Continue
+RAW 0 headers RuleMessage { rule_id: 211530, message: Some("query-chain"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 211530 query-chain 
+RAW 0 headers RuleMessage { rule_id: 211531, message: Some("query-immediate"), logdata: Some("|||TX:query_seen|NECTARINE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 headers 211531 query-immediate |||TX:query_seen|NECTARINE
+RETURN 0 body Continue
+RAW 0 body RuleMessage { rule_id: 211532, message: Some("query-later"), logdata: Some("|||TX:query_seen|NECTARINE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 0 body 211532 query-later |||TX:query_seen|NECTARINE
+RETURN 1 connection Continue
+RETURN 1 headers Continue
+RETURN 1 body Continue
+RETURN 2 connection Continue
+RETURN 2 headers Continue
+RAW 2 headers RuleMessage { rule_id: 211530, message: Some("query-chain"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 211530 query-chain 
+RAW 2 headers RuleMessage { rule_id: 211531, message: Some("query-immediate"), logdata: Some("|||TX:query_seen|NECTARINE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 headers 211531 query-immediate |||TX:query_seen|NECTARINE
+RETURN 2 body Continue
+RAW 2 body RuleMessage { rule_id: 211532, message: Some("query-later"), logdata: Some("|||TX:query_seen|NECTARINE"), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+OBS 2 body 211532 query-later |||TX:query_seen|NECTARINE

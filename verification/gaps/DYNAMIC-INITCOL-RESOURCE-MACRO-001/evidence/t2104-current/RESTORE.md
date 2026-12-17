@@ -1,0 +1,3 @@
+# Restored exact-head evidence archive
+
+Restored from artifact `3d5513bd-87e3-4705-bca6-503c6a5e5ceb` (`T2104-ee42bfbe-source-inputs-raw-evidence.tar.gz`), SHA-256 `433eff2b362fb87c3a8dd07d8ca11c301ac5e07275fac076eddf216d1124b4f7`, without modification. The archive contains 96 source, fixture, command/version, raw ordered observation, normalized comparison, and English/Chinese report files under this directory. Its `EXACT-ee42bfbe.md` describes the intended fixed-head scope; before/after subdirectories retain the measured controls and current rerun records. Data are finite synthetic fruit-label cases only.

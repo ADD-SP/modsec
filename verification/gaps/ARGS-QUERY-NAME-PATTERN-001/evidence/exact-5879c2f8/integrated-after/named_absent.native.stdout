@@ -1,0 +1,26 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 4 bytes=663 error=
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2122-evidence/fixtures/named_absent.conf"] [line "5"] [id "211542"] [rev ""] [msg "named-immediate"] [data "0|0|seed||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17974845946.514779"] [ref "o0,4"]
+OBS 0 headers 211542 named-immediate 0|0|seed||
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2122-evidence/fixtures/named_absent.conf"] [line "6"] [id "211543"] [rev ""] [msg "named-later"] [data "0|0|seed||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "17974845946.514779"] [ref "o0,4"]
+OBS 0 body 211543 named-later 0|0|seed||
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2122-evidence/fixtures/named_absent.conf"] [line "5"] [id "211542"] [rev ""] [msg "named-immediate"] [data "0|0|seed||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179748459429.422686"] [ref "o0,4"]
+OBS 1 headers 211542 named-immediate 0|0|seed||
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2122-evidence/fixtures/named_absent.conf"] [line "6"] [id "211543"] [rev ""] [msg "named-later"] [data "0|0|seed||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179748459429.422686"] [ref "o0,4"]
+OBS 1 body 211543 named-later 0|0|seed||
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2122-evidence/fixtures/named_absent.conf"] [line "5"] [id "211542"] [rev ""] [msg "named-immediate"] [data "0|0|seed||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179748459432.086425"] [ref "o0,4"]
+OBS 2 headers 211542 named-immediate 0|0|seed||
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:labels' (Value: `seed' ) [file "/tmp/t2122-evidence/fixtures/named_absent.conf"] [line "6"] [id "211543"] [rev ""] [msg "named-later"] [data "0|0|seed||"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179748459432.086425"] [ref "o0,4"]
+OBS 2 body 211543 named-later 0|0|seed||

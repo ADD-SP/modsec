@@ -492,11 +492,12 @@ impl TransactionState {
             &str,
             Option<&str>,
             &crate::collections::CollectionStore,
+            &crate::collections::ResourceCollection,
             Option<&str>,
             Option<&str>,
         ),
     ) -> Result<Vec<u8>, StateError> {
-        let (global, scope, _revision, collections, ip_key, resource_key) = context;
+        let (global, scope, _revision, collections, resources, ip_key, resource_key) = context;
         let mut staged = Vec::with_capacity(input.len());
         let mut rest = input;
         while let Some(start) = rest.windows(2).position(|w| w == b"%{") {
@@ -635,7 +636,7 @@ impl TransactionState {
                     StateError::InvalidMacro("non-UTF-8 RESOURCE member".to_owned())
                 })?;
                 if let Some(key) = resource_key
-                    && let Some(value) = collections
+                    && let Some(value) = resources
                         .get_resource(key, &member.to_ascii_lowercase())
                         .map_err(StateError::from)?
                 {
@@ -687,19 +688,61 @@ impl TransactionState {
                 .get(..3)
                 .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
                 .map(|_| &reference[3..]);
-            if !name.is_some_and(|name| {
+            let tx_name = name.is_some_and(|name| {
                 !name.is_empty()
                     && name
                         .bytes()
                         .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
                     && !name.starts_with('-')
                     && !name.ends_with('-')
-            }) {
+            });
+            let header_name = reference.find([':', '.']).is_some_and(|separator| {
+                reference[..separator].eq_ignore_ascii_case("REQUEST_HEADERS")
+                    && reference[separator + 1..]
+                        .bytes()
+                        .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+                    && separator + 1 < reference.len()
+            });
+            if !tx_name && !header_name {
                 return Err(StateError::InvalidMacro(reference.to_owned()));
             }
             rest = &after[end + 1..];
         }
-        self.expand_bytes_with_request(input, None, request_method, request)
+        let mut substituted = Vec::with_capacity(input.len());
+        let mut remaining = input;
+        while let Some(start) = remaining.windows(2).position(|pair| pair == b"%{") {
+            substituted.extend_from_slice(&remaining[..start]);
+            let after = &remaining[start + 2..];
+            let end = after.iter().position(|byte| *byte == b'}').ok_or_else(|| {
+                StateError::InvalidMacro(String::from_utf8_lossy(&remaining[start..]).into_owned())
+            })?;
+            let reference = std::str::from_utf8(&after[..end])
+                .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+            let keyed_header = reference.find([':', '.']).filter(|separator| {
+                reference[..*separator].eq_ignore_ascii_case("REQUEST_HEADERS")
+            });
+            if let Some(separator) = keyed_header {
+                let label = &reference[separator + 1..];
+                let request =
+                    request.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                let mut selector = b"REQUEST_HEADERS:".to_vec();
+                selector.extend_from_slice(label.as_bytes());
+                if let Some(value) = crate::RequestVariables::try_resolve(request, &selector)
+                    .map_err(|source| StateError::VariableResolution {
+                        reference: reference.to_owned(),
+                        source: std::sync::Arc::new(source),
+                    })?
+                    .and_then(|values| values.into_iter().last())
+                {
+                    substituted.extend_from_slice(&value.bytes);
+                }
+            } else {
+                substituted.extend_from_slice(&remaining[start..start + end + 3]);
+            }
+            remaining = &after[end + 1..];
+        }
+        substituted.extend_from_slice(remaining);
+        self.expand_bytes_with_request(&substituted, None, request_method, request)
     }
 
     /// Expand a GLOBAL assignment value against the rule's selected GLOBAL
@@ -2111,7 +2154,15 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
-                (&globals.bind(), "", None, &collections, Some("melon"), None),
+                (
+                    &globals.bind(),
+                    "",
+                    None,
+                    &collections,
+                    &crate::collections::ResourceCollection::from_store(collections.clone()),
+                    Some("melon"),
+                    None,
+                ),
             )
         };
         assert_eq!(expand(b"%{IP:color}").unwrap(), b"");
@@ -2148,7 +2199,15 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
-                (&globals.bind(), "", None, &collections, None, Some("fruit")),
+                (
+                    &globals.bind(),
+                    "",
+                    None,
+                    &collections,
+                    &crate::collections::ResourceCollection::from_store(collections.clone()),
+                    None,
+                    Some("fruit"),
+                ),
             )
         };
         assert_eq!(expand(b"%{RESOURCE:plum}").unwrap(), b"");
@@ -2171,7 +2230,15 @@ mod tests {
                 None,
                 Some(b"GET"),
                 &request,
-                (&globals.bind(), "", None, &collections, Some("mango"), None),
+                (
+                    &globals.bind(),
+                    "",
+                    None,
+                    &collections,
+                    &crate::collections::ResourceCollection::from_store(collections.clone()),
+                    Some("mango"),
+                    None,
+                ),
             )
         };
         for template in [

@@ -176,4 +176,106 @@ mod tests {
         let error = read_rules(concat!(env!("CARGO_MANIFEST_DIR"), "/missing.rules")).unwrap_err();
         assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
     }
+
+    #[test]
+    fn ordered_fresh_transactions_distinguish_match_miss_and_reuse() {
+        let rules = Engine.load(&read_rules(RULES_PATH).unwrap()).unwrap();
+        for (method, fruit, expected_id) in [
+            (b"GET".as_slice(), b"pear".as_slice(), None),
+            (b"POST", b"pear", Some(6501)),
+            (b"GET", b"pear", None),
+            (b"GET", b"apple", None),
+        ] {
+            let headers = [Header {
+                name: b"X-Fruit",
+                value: fruit,
+            }];
+            let mut tx =
+                rules.transaction(Request::with_uri(method, b"/fruit/item").with_headers(&headers));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            let messages = tx.messages();
+            assert_eq!(messages.len(), usize::from(expected_id.is_some()));
+            if let Some(id) = expected_id {
+                assert_eq!(messages[0].rule_id, id);
+                assert_eq!(messages[0].tags, ["fruit:synthetic", "fruit:ordered"]);
+            }
+        }
+    }
+
+    #[test]
+    fn byte_fields_and_repeated_headers_are_observed_without_utf8_coercion() {
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_URI \"@streq /fruit/item\" \"id:6510,phase:1,pass,log,msg:'uri-observed'\"\n",
+                "SecRule REQUEST_HEADERS:X-Fruit \"@streq apple\" \"id:6511,phase:1,pass,log,msg:'header-observed'\"\n",
+            ))
+            .unwrap();
+        let headers = [
+            Header {
+                name: b"X-Fruit",
+                value: b"pear",
+            },
+            Header {
+                name: b"X-Fruit",
+                value: b"apple",
+            },
+        ];
+        let mut tx = rules
+            .transaction(Request::with_uri(b"POST", b"/fruit/item\xff").with_headers(&headers));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let messages = tx.messages();
+        assert_eq!(messages.len(), 1, "only repeated-header value should match");
+        assert_eq!(messages[0].rule_id, 6511);
+        assert_eq!(messages[0].message.as_deref(), Some("header-observed"));
+
+        // Positive control: changing only the URI makes its exact-match record observable.
+        let mut uri_control =
+            rules.transaction(Request::with_uri(b"POST", b"/fruit/item").with_headers(&headers));
+        assert_eq!(
+            uri_control.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert_eq!(uri_control.messages().len(), 2);
+        assert_eq!(uri_control.messages()[0].rule_id, 6510);
+
+        // Altered repeated-header control: neither value is apple, so no header record.
+        let pears = [
+            Header {
+                name: b"X-Fruit",
+                value: b"pear",
+            },
+            Header {
+                name: b"X-Fruit",
+                value: b"pear",
+            },
+        ];
+        let mut header_control =
+            rules.transaction(Request::with_uri(b"POST", b"/fruit/item\xff").with_headers(&pears));
+        assert_eq!(
+            header_control.process_request_headers().unwrap(),
+            Outcome::Continue
+        );
+        assert!(header_control.messages().is_empty());
+    }
+
+    #[test]
+    fn malformed_rule_and_unsupported_option_are_load_errors_not_empty_results() {
+        for invalid in [
+            "SecRuleEngine On\nnot a rule\n",
+            "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:6511,phase:1,unknown_option\"\n",
+        ] {
+            assert!(
+                Engine.load(invalid).is_err(),
+                "accepted invalid input: {invalid}"
+            );
+        }
+        let rules = Engine.load("SecRuleEngine On\n").unwrap();
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/fruit/item"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert!(
+            tx.messages().is_empty(),
+            "valid miss is a successful empty result"
+        );
+    }
 }
