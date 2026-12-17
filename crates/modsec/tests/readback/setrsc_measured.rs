@@ -212,8 +212,7 @@ fn ordinary_message_and_logdata_distinguish_unbound_from_selected_empty_key() {
         name: b"X-Bucket",
         value: b"",
     }];
-    let mut write = writer
-        .transaction(Request::new("GET").with_headers(&empty_bucket));
+    let mut write = writer.transaction(Request::new("GET").with_headers(&empty_bucket));
     write.process_request_headers().unwrap();
     assert_eq!(write.resource_collection_key(), Some(""));
 
@@ -226,8 +225,7 @@ fn ordinary_message_and_logdata_distinguish_unbound_from_selected_empty_key() {
         ))
         .expect("empty-key readback rules load")
         .with_resource_state(&shared);
-    let mut read = reader
-        .transaction(Request::new("GET").with_headers(&empty_bucket));
+    let mut read = reader.transaction(Request::new("GET").with_headers(&empty_bucket));
     read.process_request_headers().unwrap();
     assert_eq!(
         read.messages()
@@ -237,9 +235,6 @@ fn ordinary_message_and_logdata_distinguish_unbound_from_selected_empty_key() {
                 message.logdata.as_deref().unwrap_or(""),
             ))
             .collect::<Vec<_>>(),
-        [
-            ("unbound=", "unbound="),
-            ("selected=plum", "selected=plum"),
-        ]
+        [("unbound=", "unbound="), ("selected=plum", "selected=plum"),]
     );
 }

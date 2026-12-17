@@ -961,13 +961,12 @@ impl TransactionState {
                 }
                 let (resources, key) =
                     resource.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
-                if let Some(key) = key {
-                    if let Some(value) = resources
+                if let Some(key) = key
+                    && let Some(value) = resources
                         .get_resource(key, &member.to_ascii_lowercase())
                         .map_err(StateError::from)?
-                    {
-                        output.extend_from_slice(&value);
-                    }
+                {
+                    output.extend_from_slice(&value);
                 }
                 remaining = &after[end + 1..];
                 continue;
