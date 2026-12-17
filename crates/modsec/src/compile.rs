@@ -1898,11 +1898,47 @@ pub(super) fn compile(
                     .strip_prefix("IP:")
                     .or_else(|| variable.strip_prefix("ip:"));
                 let resource_value = variable.strip_prefix("RESOURCE:");
-                let tx_regex = variable
-                    .get(..3)
-                    .filter(|prefix| prefix.eq_ignore_ascii_case("TX:"))
-                    .and_then(|_| variable.get(3..))
-                    .and_then(|tail| tail.strip_prefix('/').and_then(|s| s.strip_suffix('/')));
+                // Reuse the generated target grammar so alternation inside a
+                // slash selector is not mistaken for a target separator. Lower
+                // one positive TX pattern plus literal TX exclusions through the
+                // same ordered candidate path as a standalone TX pattern.
+                let tx_targets = crate::target_list::parse(&variable).ok();
+                let tx_pattern_targets = tx_targets.as_ref().filter(|targets| {
+                    targets.iter().all(|target| {
+                        target.variable.eq_ignore_ascii_case("TX")
+                            && target.selector.is_some_and(|selector| {
+                                if target.excluded {
+                                    crate::state::TxReference::parse_rule(&format!(
+                                        "TX:{}",
+                                        selector.trim_matches(['\'', '"'])
+                                    ))
+                                    .is_ok()
+                                } else {
+                                    selector.starts_with('/')
+                                        && selector.ends_with('/')
+                                        // Native's compound scanner treats an interior
+                                        // pipe as a target separator, not alternation.
+                                        && (targets.len() == 1 || !selector.contains('|'))
+                                }
+                            })
+                    }) && targets.iter().filter(|target| !target.excluded).count() == 1
+                });
+                let tx_regex = tx_pattern_targets.and_then(|targets| {
+                    targets
+                        .iter()
+                        .find(|target| !target.excluded)
+                        .and_then(|target| target.selector)
+                        .and_then(|selector| selector.strip_prefix('/')?.strip_suffix('/'))
+                });
+                let tx_exclusions = tx_pattern_targets.map_or_else(Vec::new, |targets| {
+                    targets
+                        .iter()
+                        .filter(|target| target.excluded)
+                        .filter_map(|target| target.selector)
+                        // Native keeps quote bytes in literal TX exclusion keys.
+                        .map(str::to_owned)
+                        .collect()
+                });
                 // ModSecurity's quoted SecRule operand is an implicit @rx pattern
                 // unless it names an explicit operator. Keep explicit operator
                 // parsing unchanged, and lower shorthand to the same safe matcher.
@@ -2654,6 +2690,7 @@ pub(super) fn compile(
                     }
                 } else if variable.eq_ignore_ascii_case("TX") || tx_regex.is_some() {
                     RuleCondition::TxSelected {
+                        exclusions: tx_exclusions,
                         regex: tx_regex.map(|pattern| {
                             crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
                                 .map_err(|error| error.to_string())
