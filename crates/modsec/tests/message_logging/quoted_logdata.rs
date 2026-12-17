@@ -47,6 +47,16 @@ fn supplied_original_quoted_logdata_records_load_and_match_locally() {
             .expect("supplied ordinary label record loads");
         let mut tx = rules.transaction(Request::new("GET").with_protocol(b"HTTP/1.1"));
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
-        assert!(tx.messages().iter().any(|message| message.rule_id == id));
+        let message = tx
+            .messages()
+            .iter()
+            .find(|message| message.rule_id == id)
+            .expect("supplied ordinary label record matches");
+        let expected = match id {
+            10004 => r#"\"Method\" : \"GET\", \"Protocol\" : \"HTTP/1.1\""#,
+            10006 => r#"value=GET\\\"end"#,
+            _ => unreachable!("only the two supplied IDs are used"),
+        };
+        assert_eq!(message.logdata.as_deref(), Some(expected));
     }
 }
