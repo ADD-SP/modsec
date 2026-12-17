@@ -8,7 +8,7 @@
 pub struct Target<'a> {
     /// Variable name, such as `ARGS` or `REQUEST_HEADERS`.
     pub variable: &'a str,
-    /// Optional collection key or selector following `:`.
+    /// Optional collection key or selector following `:` (or `.` for TX exclusions).
     pub selector: Option<&'a str>,
     /// Whether this target is excluded with a leading `!`.
     pub excluded: bool,
@@ -58,6 +58,15 @@ pub fn parse(source: &str) -> Result<Vec<Target<'_>>, ParseError> {
             let (excluded, body) = text.strip_prefix('!').map_or((false, text), |s| (true, s));
             let (variable, selector) = body
                 .split_once(':')
+                // The generated grammar already admits a dotted bare word.
+                // Interpret only TX exclusions here; other families and positive
+                // targets retain their existing parsing/lowering boundaries.
+                .or_else(|| {
+                    excluded
+                        .then(|| body.split_once('.'))
+                        .flatten()
+                        .filter(|(family, _)| family.eq_ignore_ascii_case("TX"))
+                })
                 .map_or((body, None), |(a, b)| (a, Some(b)));
             if variable.is_empty() || selector.is_some_and(str::is_empty) {
                 return Err(ParseError { offset });
