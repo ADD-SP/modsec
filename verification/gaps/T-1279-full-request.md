@@ -45,3 +45,42 @@
 私有阶段快照提示将公布时机与宿主附加数据分离，第二阶段及之后保留公布状态。
 修复后 36 条聚合观察一致。证据目录包含合成输入、双方原始输出、客户端及复现
 命令。未涉及流量、安全检测、官方用例、依赖、FFI 或 unsafe；独立复验仍待完成。
+
+## T-2602 extension — aggregate dictionary byte order
+
+- Category/status: semantic difference; repaired locally, independent
+  confirmation pending. Original gap remains open.
+- Public discovery: PR #1248 comment 7823337772 at integrated SHA
+  `6e371ff253010e67ac61b2b23f8cb6279dc41599`; reproduced at task fork
+  `4e14aaa924e676723ae29ed6d31478300bbbed3e`.
+- Original sufficient counterexample: POST /garden HTTP/1.1; body `x`;
+  ordered Host: garden.test, X-Garden: x, Content-Type: text/plain,
+  Content-Length: 1. Native serializes Host, X-Garden, Content-Length,
+  Content-Type; baseline Rust serializes insertion order. Both lengths 76.
+  Removing X-Garden yields agreement, not a claim of global minimality.
+- Root cause: released transaction.cc builds FULL_REQUEST from
+  AnchoredSetVariable::resolve, which reverses reserved unordered_multimap
+  traversal. Host insertion order is not generally the same.
+- Repair: reuse existing safe byte-oriented GNU collection-order model only
+  for FULL_REQUEST. No name-specific swaps, host reordering, selection changes,
+  publication/length changes, dependency or unsafe edits. Indirect operator/
+  transformation consumer inventory referred to Driver under §6.4.
+- Evidence and permanent inputs: `verification/evidence/full-request-order/`.
+  Native/baseline/fixed records cover 32 ordinary labelled transactions,
+  24 permutations, smaller control, fresh 12-header growth variants, repeated
+  ordinary header and empty/single-header boundaries. 64/288 baseline
+  records differ; fixed 288/288 agree. Test:
+  `request_body_contracts::full_request_order::ordinary_aggregate_order_matches_released_reference`.
+  README records exact commands, source/runtime provenance, limitations and
+  separate check handling. Current patch does not close broader gap scope.
+- Fixed commit: the Git commit introducing this T-2602 section (resolvable from
+  its file history); exact validation/review head recorded on the associated PR.
+
+### 中文补充：请求聚合字节顺序
+
+公开原反例在任务基线复现：四个合法请求头的聚合顺序不同，长度仍为
+76。删除 X-Garden 后一致。根因是原版聚合使用哈希字典 resolve 的
+逆遍历，不是宿主输入顺序。修复仅复用已有字节顺序模型，保留借用、
+选择、阶段公布和长度。32 个普通标签事务的 288 条记录中，基线
+64 条不同，修复后全部一致；证据目录保留输入、双方输出、命令及限制。
+独立复验尚待完成，原 Gap 不关闭，也不构成安全或全面兼容证明。

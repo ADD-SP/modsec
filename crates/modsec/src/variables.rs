@@ -722,7 +722,15 @@ impl RequestVariables {
                     }])
                 } else {
                     let mut bytes = Vec::with_capacity(length);
-                    for header in request.headers() {
+                    // transaction.cc assembles from AnchoredSetVariable::resolve:
+                    // reverse traversal of its reserved unordered multimap, not
+                    // the host's insertion order. Reuse the same safe policy as
+                    // header collections without moving caller-owned entries.
+                    let headers = request.headers();
+                    let order =
+                        header_indices(headers).unwrap_or_else(|| (0..headers.len()).collect());
+                    for index in order {
+                        let header = &headers[index];
                         bytes.extend_from_slice(header.name);
                         bytes.extend_from_slice(b": ");
                         bytes.extend_from_slice(header.value);

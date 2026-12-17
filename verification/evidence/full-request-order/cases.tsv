@@ -1,0 +1,32 @@
+original	x	Host:garden.test|X-Garden:x|Content-Type:text/plain|Content-Length:1
+smaller	x	Host:garden.test|Content-Type:text/plain|Content-Length:1
+order-0	x	Host:garden.test|X-Garden:x|Content-Type:text/plain|Content-Length:1
+order-1	x	Host:garden.test|X-Garden:x|Content-Length:1|Content-Type:text/plain
+order-2	x	Host:garden.test|Content-Type:text/plain|X-Garden:x|Content-Length:1
+order-3	x	Host:garden.test|Content-Type:text/plain|Content-Length:1|X-Garden:x
+order-4	x	Host:garden.test|Content-Length:1|X-Garden:x|Content-Type:text/plain
+order-5	x	Host:garden.test|Content-Length:1|Content-Type:text/plain|X-Garden:x
+order-6	x	X-Garden:x|Host:garden.test|Content-Type:text/plain|Content-Length:1
+order-7	x	X-Garden:x|Host:garden.test|Content-Length:1|Content-Type:text/plain
+order-8	x	X-Garden:x|Content-Type:text/plain|Host:garden.test|Content-Length:1
+order-9	x	X-Garden:x|Content-Type:text/plain|Content-Length:1|Host:garden.test
+order-10	x	X-Garden:x|Content-Length:1|Host:garden.test|Content-Type:text/plain
+order-11	x	X-Garden:x|Content-Length:1|Content-Type:text/plain|Host:garden.test
+order-12	x	Content-Type:text/plain|Host:garden.test|X-Garden:x|Content-Length:1
+order-13	x	Content-Type:text/plain|Host:garden.test|Content-Length:1|X-Garden:x
+order-14	x	Content-Type:text/plain|X-Garden:x|Host:garden.test|Content-Length:1
+order-15	x	Content-Type:text/plain|X-Garden:x|Content-Length:1|Host:garden.test
+order-16	x	Content-Type:text/plain|Content-Length:1|Host:garden.test|X-Garden:x
+order-17	x	Content-Type:text/plain|Content-Length:1|X-Garden:x|Host:garden.test
+order-18	x	Content-Length:1|Host:garden.test|X-Garden:x|Content-Type:text/plain
+order-19	x	Content-Length:1|Host:garden.test|Content-Type:text/plain|X-Garden:x
+order-20	x	Content-Length:1|X-Garden:x|Host:garden.test|Content-Type:text/plain
+order-21	x	Content-Length:1|X-Garden:x|Content-Type:text/plain|Host:garden.test
+order-22	x	Content-Length:1|Content-Type:text/plain|Host:garden.test|X-Garden:x
+order-23	x	Content-Length:1|Content-Type:text/plain|X-Garden:x|Host:garden.test
+iris	pear	Host:orchard.test|Accept:text/plain|Content-Language:en|Content-Type:text/plain|Content-Length:4|Cache-Control:no-cache|Accept-Language:en|User-Agent:Garden|X-Flower:iris|X-Fruit:pear|X-Tree:apple|X-Herb:mint
+pear	pear	X-Herb:mint|X-Tree:apple|X-Fruit:pear|X-Flower:iris|User-Agent:Garden|Accept-Language:en|Cache-Control:no-cache|Content-Length:4|Content-Type:text/plain|Content-Language:en|Accept:text/plain|Host:orchard.test
+mint	pear	Host:orchard.test|Accept:text/plain|Content-Language:en|Content-Type:text/plain|Cache-Control:no-cache|Accept-Language:en|User-Agent:Garden|X-Flower:iris|X-Fruit:pear|X-Tree:apple|X-Herb:mint|Content-Length:4
+empty		
+single		Content-Length:0
+repeated	rose	Host:garden.test|X-Flower:rose|X-Flower:iris|Content-Type:text/plain|Content-Length:4
