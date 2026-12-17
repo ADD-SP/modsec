@@ -1,0 +1,1134 @@
+CASE	original
+LOAD	OK
+TX	0	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince
+MSG	fruit	n=2;capture=QUINCE
+MSG	fruit	n=3;capture=quince
+MSG	final	n=3;capture=quince
+TX	1	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	final	n=0;capture=
+TX	2	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince
+MSG	fruit	n=2;capture=QUINCE
+MSG	fruit	n=3;capture=quince
+MSG	final	n=3;capture=quince
+TX	3	Quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince
+MSG	fruit	n=2;capture=QUINCE
+MSG	fruit	n=3;capture=quince
+MSG	final	n=3;capture=quince
+TX	4	lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	final	n=0;capture=
+TX	5	Lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	final	n=0;capture=
+TX	6	plum	/fruit?harvest=Quince
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	final	n=0;capture=
+TX	7	quince	/fruit?harvest=plum
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince
+MSG	fruit	n=2;capture=QUINCE
+MSG	fruit	n=3;capture=quince
+MSG	final	n=3;capture=quince
+TX	8	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	final	n=0;capture=
+CASE	cycle
+LOAD	OK
+TX	0	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	fruit	n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'
+MSG	fruit	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase1	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase2	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase3	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase5	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+TX	1	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	2	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	fruit	n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'
+MSG	fruit	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase1	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase2	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase3	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase5	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+TX	3	Quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	fruit	n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'
+MSG	fruit	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase1	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase2	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase3	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase5	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+TX	4	lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	5	Lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	6	plum	/fruit?harvest=Quince
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	7	quince	/fruit?harvest=plum
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	fruit	n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'
+MSG	fruit	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase1	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase2	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase3	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase5	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+TX	8	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+CASE	mixed_cycle
+LOAD	OK
+TX	0	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	fruit	n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'
+MSG	fruit	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase1	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase2	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase3	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase5	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+TX	1	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	2	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	fruit	n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'
+MSG	fruit	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase1	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase2	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase3	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase5	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+TX	3	Quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	fruit	n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'
+MSG	fruit	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase1	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase2	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase3	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase5	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+TX	4	lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	5	Lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	6	plum	/fruit?harvest=Quince
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	fruit	n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'
+MSG	fruit	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase1	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase2	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase3	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase5	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+TX	7	quince	/fruit?harvest=plum
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	fruit	n=2;capture=QUINCE;path=''seed>quince'>QUINCE';rhs=''start[seed/quince]'['seed>quince'/QUINCE]'
+MSG	fruit	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase1	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase2	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase3	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+MSG	phase5	n=3;capture=quince;path='''seed>quince'>QUINCE'>quince';rhs='''start[seed/quince]'['seed>quince'/QUINCE]'[''seed>quince'>QUINCE'/quince]'
+TX	8	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+CASE	lower
+LOAD	OK
+TX	0	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	1	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	2	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	3	Quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	4	lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	5	Lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	6	plum	/fruit?harvest=Quince
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	7	quince	/fruit?harvest=plum
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	8	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+CASE	repeated_lower
+LOAD	OK
+TX	0	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	1	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	2	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	3	Quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	4	lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	5	Lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	6	plum	/fruit?harvest=Quince
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	7	quince	/fruit?harvest=plum
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	8	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+CASE	identity
+LOAD	OK
+TX	0	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	1	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	2	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	3	Quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	4	lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	5	Lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	6	plum	/fruit?harvest=Quince
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	7	quince	/fruit?harvest=plum
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	8	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+CASE	unchanged
+LOAD	OK
+TX	0	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	1	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	2	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	3	Quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	4	lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	5	Lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	6	plum	/fruit?harvest=Quince
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	7	quince	/fruit?harvest=plum
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	8	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+CASE	final_only
+LOAD	OK
+TX	0	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	1	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	2	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	3	Quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	4	lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	5	Lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	6	plum	/fruit?harvest=Quince
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	7	quince	/fruit?harvest=plum
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	8	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+CASE	failed_upper
+LOAD	OK
+TX	0	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	1	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	2	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	3	Quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	4	lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	5	Lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	6	plum	/fruit?harvest=Quince
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	7	quince	/fruit?harvest=plum
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase1	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase2	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase3	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+MSG	phase5	n=1;capture=quince;path='seed>quince';rhs='start[seed/quince]'
+TX	8	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+CASE	altered_cycle
+LOAD	OK
+TX	0	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	1	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	2	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	3	Quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	4	lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=lychee;path='seed>lychee';rhs='start[seed/lychee]'
+MSG	fruit	n=2;capture=LYCHEE;path=''seed>lychee'>LYCHEE';rhs=''start[seed/lychee]'['seed>lychee'/LYCHEE]'
+MSG	fruit	n=3;capture=lychee;path='''seed>lychee'>LYCHEE'>lychee';rhs='''start[seed/lychee]'['seed>lychee'/LYCHEE]'[''seed>lychee'>LYCHEE'/lychee]'
+MSG	phase1	n=3;capture=lychee;path='''seed>lychee'>LYCHEE'>lychee';rhs='''start[seed/lychee]'['seed>lychee'/LYCHEE]'[''seed>lychee'>LYCHEE'/lychee]'
+MSG	phase2	n=3;capture=lychee;path='''seed>lychee'>LYCHEE'>lychee';rhs='''start[seed/lychee]'['seed>lychee'/LYCHEE]'[''seed>lychee'>LYCHEE'/lychee]'
+MSG	phase3	n=3;capture=lychee;path='''seed>lychee'>LYCHEE'>lychee';rhs='''start[seed/lychee]'['seed>lychee'/LYCHEE]'[''seed>lychee'>LYCHEE'/lychee]'
+MSG	phase5	n=3;capture=lychee;path='''seed>lychee'>LYCHEE'>lychee';rhs='''start[seed/lychee]'['seed>lychee'/LYCHEE]'[''seed>lychee'>LYCHEE'/lychee]'
+TX	5	Lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	fruit	n=1;capture=lychee;path='seed>lychee';rhs='start[seed/lychee]'
+MSG	fruit	n=2;capture=LYCHEE;path=''seed>lychee'>LYCHEE';rhs=''start[seed/lychee]'['seed>lychee'/LYCHEE]'
+MSG	fruit	n=3;capture=lychee;path='''seed>lychee'>LYCHEE'>lychee';rhs='''start[seed/lychee]'['seed>lychee'/LYCHEE]'[''seed>lychee'>LYCHEE'/lychee]'
+MSG	phase1	n=3;capture=lychee;path='''seed>lychee'>LYCHEE'>lychee';rhs='''start[seed/lychee]'['seed>lychee'/LYCHEE]'[''seed>lychee'>LYCHEE'/lychee]'
+MSG	phase2	n=3;capture=lychee;path='''seed>lychee'>LYCHEE'>lychee';rhs='''start[seed/lychee]'['seed>lychee'/LYCHEE]'[''seed>lychee'>LYCHEE'/lychee]'
+MSG	phase3	n=3;capture=lychee;path='''seed>lychee'>LYCHEE'>lychee';rhs='''start[seed/lychee]'['seed>lychee'/LYCHEE]'[''seed>lychee'>LYCHEE'/lychee]'
+MSG	phase5	n=3;capture=lychee;path='''seed>lychee'>LYCHEE'>lychee';rhs='''start[seed/lychee]'['seed>lychee'/LYCHEE]'[''seed>lychee'>LYCHEE'/lychee]'
+TX	6	plum	/fruit?harvest=Quince
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	7	quince	/fruit?harvest=plum
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+TX	8	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	phase1	n=0;capture=;path=seed;rhs=start
+MSG	phase2	n=0;capture=;path=seed;rhs=start
+MSG	phase3	n=0;capture=;path=seed;rhs=start
+MSG	phase5	n=0;capture=;path=seed;rhs=start
+CASE	adapter
+LOAD	OK
+TX	0	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	uri	
+MSG	method	
+MSG	status	
+TX	1	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	uri	
+MSG	status	
+TX	2	quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	uri	
+MSG	method	
+MSG	status	
+TX	3	Quince	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	uri	
+MSG	status	
+TX	4	lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	uri	
+MSG	status	
+TX	5	Lychee	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	uri	
+MSG	status	
+TX	6	plum	/fruit?harvest=Quince
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	status	
+TX	7	quince	/fruit?harvest=plum
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	method	
+MSG	status	
+TX	8	plum	/fruit
+RETURN	connection	Continue
+RETURN	request_headers	Continue
+RETURN	request_body	Continue
+RETURN	response_headers	Continue
+RETURN	response_body	Continue
+RETURN	logging	Continue
+MSG	uri	
+MSG	status	
