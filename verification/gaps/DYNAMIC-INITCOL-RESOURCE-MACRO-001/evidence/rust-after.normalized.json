@@ -107,8 +107,8 @@
       "empty-write": {
         "returns": {
           "connection": "Ok(Continue)",
-          "headers": "Err(State(InvalidSetVar(\"setvar:resource.label=plum\")))",
-          "body": "Err(State(PreviousExecutionFailed))"
+          "headers": "Ok(Continue)",
+          "body": "Ok(Continue)"
         },
         "messages": [
           {
@@ -120,6 +120,21 @@
             "id": 921003,
             "message": "before",
             "logdata": "label="
+          },
+          {
+            "id": 921004,
+            "message": "write",
+            "logdata": ""
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
+          },
+          {
+            "id": 921006,
+            "message": "later",
+            "logdata": "label=plum"
           }
         ],
         "header_returns": [],
@@ -145,12 +160,17 @@
           {
             "id": 921003,
             "message": "before",
-            "logdata": "label="
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
           },
           {
             "id": 921006,
             "message": "later",
-            "logdata": "label="
+            "logdata": "label=plum"
           }
         ],
         "header_returns": [],
@@ -176,12 +196,17 @@
           {
             "id": 921003,
             "message": "before",
-            "logdata": "label="
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
           },
           {
             "id": 921006,
             "message": "later",
-            "logdata": "label="
+            "logdata": "label=plum"
           }
         ],
         "header_returns": [],
@@ -372,12 +397,17 @@
           {
             "id": 921003,
             "message": "before",
-            "logdata": "label="
+            "logdata": "label=plum"
+          },
+          {
+            "id": 921005,
+            "message": "visible-plum",
+            "logdata": ""
           },
           {
             "id": 921006,
             "message": "later",
-            "logdata": "label="
+            "logdata": "label=plum"
           }
         ],
         "header_returns": [],

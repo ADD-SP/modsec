@@ -1,6 +1,6 @@
 Cloning into '/tmp/t2104-reproduction.AKA8Gm/source'...
 done.
-HEAD is now at 86741c18 Cover RESOURCE header macro variants
+HEAD is now at 39424ded Cover RESOURCE header macro variants
    Compiling libc v0.2.191
    Compiling shlex v1.3.0
    Compiling find-msvc-tools v0.1.5

@@ -31,11 +31,14 @@ MSG	921005	visible-plum
 MSG	921006	later	label=plum
 TX	empty-write
 RETURN	connection	Ok(Continue)
-RETURN	headers	Err(State(InvalidSetVar("setvar:resource.label=plum")))
+RETURN	headers	Ok(Continue)
 KEY	Some("")
-RETURN	body	Err(State(PreviousExecutionFailed))
+RETURN	body	Ok(Continue)
 MSG	921002	bind	
 MSG	921003	before	label=
+MSG	921004	write	
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
 TX	absent-read
 RETURN	connection	Ok(Continue)
 RETURN	headers	Ok(Continue)
@@ -43,8 +46,9 @@ KEY	Some("")
 RETURN	body	Ok(Continue)
 MSG	921001	method-get	
 MSG	921002	bind	
-MSG	921003	before	label=
-MSG	921006	later	label=
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
 TX	empty-read
 RETURN	connection	Ok(Continue)
 RETURN	headers	Ok(Continue)
@@ -52,8 +56,9 @@ KEY	Some("")
 RETURN	body	Ok(Continue)
 MSG	921001	method-get	
 MSG	921002	bind	
-MSG	921003	before	label=
-MSG	921006	later	label=
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
 TX	repeat-qf
 RETURN	connection	Ok(Continue)
 RETURN	headers	Ok(Continue)
@@ -108,8 +113,9 @@ KEY	Some("")
 RETURN	body	Ok(Continue)
 MSG	921001	method-get	
 MSG	921002	bind	
-MSG	921003	before	label=
-MSG	921006	later	label=
+MSG	921003	before	label=plum
+MSG	921005	visible-plum	
+MSG	921006	later	label=plum
 CASE	prefix
 LOAD	OK
 TX	quince-write

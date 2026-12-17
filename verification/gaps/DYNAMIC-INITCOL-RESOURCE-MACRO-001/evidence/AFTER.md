@@ -1,6 +1,6 @@
 # Author matched AFTER evidence (not independent)
 
-Exact measured production checkpoint: 86741c1813c572cf34d35ecbe47a3fd19ffbc234.
+Exact measured production checkpoint: 39424dedb67fb011ae4f9d98b879d0726a6c34c6.
 Fresh disposable source /tmp/t2104-reproduction.AKA8Gm/source and empty isolated target.
 BEFORE base b23289e6502afcd9ecd9aa56220e2dfe5964bd8d. Product untouched.
 
@@ -10,27 +10,22 @@ Public runtime version ModSecurity v3.0.17 (Linux).
 
 | Configuration | Equal ordered messages | Paired successful header/body phases |
 |---|---:|---:|
-| bare | 8/12 | 11/12 |
+| bare | 12/12 | 12/12 |
 | prefix | 12/12 | 12/12 |
 | mixed selector spelling | 12/12 | 12/12 |
 | literal | 12/12 | 12/12 |
 | TX | 12/12 | 12/12 |
 
-All 36 BEFORE InvalidMacro failures disappear. Remaining bare empty-write:
-Rust binds Some("") then header phase Err(State(InvalidSetVar("setvar:resource.label=plum"))),
-body Err(State(PreviousExecutionFailed)); native both return 1 and stores plum.
-Later absent-read, empty-read, empty-last have Rust label= versus native label=plum.
-Full ordered raw/normalized records and differences in comparison-after.json.
-This is a remaining observable gap, NOT complete compatibility.
-Initial AFTER all-equal assertion actually failed; comparison now enumerates all
-mismatches without early termination. JSON after_compatibility_assertion is FAILED;
-script success means report generation only. BEFORE assertions and native
-BEFORE/AFTER normalized equality assertions passed.
+The exact-current-head paired rerun matched ordered messages and successful
+header/body phases for all 60 transactions. Empty-key write/read visibility
+matched in this finite fixture set. This is scoped evidence, not complete
+compatibility proof. Raw ordered observations and comparison results are in
+`rust-after.raw.tsv`, `native.raw.tsv`, and `comparison-after.json`.
 
 ## Reproduction
 
-bash t2104-evidence/reproduce.sh /workspace 86741c1813c572cf34d35ecbe47a3fd19ffbc234 after
-python3 t2104-evidence/compare-after.py
+bash verification/gaps/DYNAMIC-INITCOL-RESOURCE-MACRO-001/evidence/reproduce.sh /workspace 39424dedb67fb011ae4f9d98b879d0726a6c34c6 after
+python3 verification/gaps/DYNAMIC-INITCOL-RESOURCE-MACRO-001/evidence/compare-after.py
 
 Use local repository containing exact SHA. Source-built unchanged public clients,
 no archived executables. --locked dev build succeeded; all sixty transactions ran.
