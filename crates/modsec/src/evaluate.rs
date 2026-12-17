@@ -427,8 +427,9 @@ pub(super) fn request_headers(
                 && chain_member
                 && !multi_match
                 && matches!(condition,
-                    RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
+                    RuleCondition::RequestVariables { selectors, operator, negated, .. }
                     if selectors.len() == 1
+                        && (!*negated || matches!(operator, MethodOperator::String(_)))
                         && !matches!(operator, MethodOperator::Regex { negated: true, .. })
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
