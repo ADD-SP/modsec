@@ -184,7 +184,10 @@ SecRule RESOURCE:rind "@streq plum" "id:51168,phase:1,pass,log,msg:'other label'
         let expected = expected.expect("reader transaction has expected fruit");
         assert_eq!(tx.messages()[0].logdata.as_deref(), Some(expected));
         if method == "GET" && expected.ends_with("damson") {
-            assert_eq!(tx.messages()[1].logdata.as_deref(), Some("RESOURCE:citrusCrate::::seed|lychee"));
+            assert_eq!(
+                tx.messages()[1].logdata.as_deref(),
+                Some("RESOURCE:citrusCrate::::seed|lychee")
+            );
         }
     }
 }
