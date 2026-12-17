@@ -864,6 +864,10 @@ pub trait Observer: Send + Sync + fmt::Debug {
     fn on_rule_context(&self, event: RuleObservation) {
         self.on_rule(event.rule);
     }
+    /// Observe the real input and result for the narrowly supported scalar
+    /// `REQUEST_METHOD @streq` evaluation. Bytes are borrowed for this call.
+    /// Other selectors/operators and chains are intentionally excluded.
+    fn on_method_streq(&self, _event: MethodStreqObservation<'_>) {}
     /// Observe a typed custom Action failure at its ordinary top-level rule boundary.
     /// Called synchronously once before the original typed error is returned; callback
     /// panics are contained. This is opt-in and does not replace rule or phase events.
@@ -1306,6 +1310,22 @@ pub struct RuleEvent {
     pub matched: bool,
     /// Status code when this matching rule denied the transaction.
     pub intervention: Option<u16>,
+}
+
+/// Actual facts from one ordinary scalar method string-equality candidate.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct MethodStreqObservation<'a> {
+    pub transaction_id: u64,
+    pub phase: u8,
+    pub rule_id: RuleId,
+    /// Original request method bytes, before transformations.
+    pub input: &'a [u8],
+    /// Candidate bytes actually passed to `@streq` after transformations.
+    pub candidate: &'a [u8],
+    /// Expanded operand actually passed to the operator.
+    pub operand: &'a [u8],
+    pub matched: bool,
+    pub effective_match: bool,
 }
 
 /// Boundary state.
@@ -6096,7 +6116,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                 .find(|s| s.part == AuditLogPart::E)
                 .and_then(|s| s.response_body)
                 .unwrap_or_default();
-            let body = if self.ruleset.response_body_access
+            // Native audit JSON reflects ModSecurity's selected response-media
+            // projection, not the host's complete response bytes. An unselected
+            // Content-Type still serializes the response body field as empty.
+            let body = if !self.response_body_is_selected() {
+                &body[..0]
+            } else if self.ruleset.response_body_access
                 && self.ruleset.response_body_limit > 0
                 && body.len() > self.ruleset.response_body_limit
                 && self.ruleset.response_body_limit_action
@@ -10111,6 +10136,108 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
         fn on_phase(&self, event: PhaseEvent) {
             self.0.lock().unwrap().push(event);
         }
+    }
+
+    type MethodFact = (u64, u8, u64, Vec<u8>, Vec<u8>, Vec<u8>, bool, bool);
+    #[derive(Clone, Debug, Default)]
+    struct MethodFacts(std::sync::Arc<std::sync::Mutex<Vec<MethodFact>>>);
+    impl Observer for MethodFacts {
+        fn on_phase(&self, _: PhaseEvent) {}
+        fn on_method_streq(&self, e: super::MethodStreqObservation<'_>) {
+            self.0.lock().unwrap().push((
+                e.transaction_id,
+                e.phase,
+                e.rule_id,
+                e.input.to_vec(),
+                e.candidate.to_vec(),
+                e.operand.to_vec(),
+                e.matched,
+                e.effective_match,
+            ));
+        }
+    }
+
+    #[test]
+    fn method_streq_observation_reports_real_scalar_facts_and_excludes_others() {
+        let seen = MethodFacts::default();
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,pass,nolog\"\n",
+                "SecRule REQUEST_METHOD \"@streq GET\" \"id:992,phase:1,pass,nolog\"\n",
+                "SecRule REQUEST_URI \"@streq /x\" \"id:993,phase:1,pass,nolog\"\n",
+            ))
+            .unwrap()
+            .with_phase_observer(seen.clone());
+        let mut tx = rules.transaction(Request::with_uri(b"POST", b"/x"));
+        tx.process_request_headers().unwrap();
+        let facts = seen.0.lock().unwrap();
+        assert_eq!(facts.len(), 2);
+        assert_eq!(
+            (
+                facts[0].2,
+                facts[0].3.as_slice(),
+                facts[0].4.as_slice(),
+                facts[0].5.as_slice(),
+                facts[0].6,
+                facts[0].7
+            ),
+            (
+                991,
+                b"POST".as_slice(),
+                b"POST".as_slice(),
+                b"POST".as_slice(),
+                true,
+                true
+            )
+        );
+        assert_eq!((facts[1].2, facts[1].6, facts[1].7), (992, false, false));
+        assert!(
+            facts
+                .iter()
+                .all(|e| e.0 == tx.observer_transaction_id() && e.1 == 1)
+        );
+    }
+
+    #[test]
+    fn method_fact_observation_preserves_the_phase_one_example_across_transactions() {
+        let seen = MethodFacts::default();
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n",
+            ))
+            .unwrap()
+            .with_phase_observer(seen.clone());
+        let mut outcomes = Vec::new();
+        let mut transaction_ids = Vec::new();
+        for method in [b"GET".as_slice(), b"POST", b"GET"] {
+            let mut tx = rules.transaction(Request::with_uri(method, b"/example"));
+            transaction_ids.push(tx.observer_transaction_id());
+            outcomes.push(tx.process_request_headers().unwrap());
+        }
+        assert_eq!(outcomes[0], Outcome::Continue);
+        assert_eq!(
+            outcomes[1],
+            Outcome::Deny {
+                status: 403,
+                rule_id: 1001
+            }
+        );
+        assert_eq!(outcomes[2], Outcome::Continue);
+        assert_ne!(transaction_ids[0], transaction_ids[1]);
+        assert_ne!(transaction_ids[1], transaction_ids[2]);
+        let facts = seen.0.lock().unwrap();
+        assert_eq!(facts.len(), 3);
+        assert_eq!(
+            facts.iter().map(|fact| fact.0).collect::<Vec<_>>(),
+            transaction_ids
+        );
+        assert_eq!(
+            facts.iter().map(|fact| fact.6).collect::<Vec<_>>(),
+            [false, true, false]
+        );
+        assert!(facts.iter().all(|fact| fact.2 == 1001 && fact.1 == 1));
     }
 
     #[test]

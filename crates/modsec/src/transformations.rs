@@ -1377,11 +1377,13 @@ fn css_decode(value: Cow<'_, [u8]>) -> Cow<'_, [u8]> {
 }
 
 fn hex_digit(byte: u8) -> u8 {
-    match byte {
-        b'0'..=b'9' => byte - b'0',
-        b'a'..=b'f' => byte - b'a' + 10,
-        b'A'..=b'F' => byte - b'A' + 10,
-        _ => 0,
+    // ModSecurity v3.0.17's xsingle2c uses this ASCII bit-folding formula
+    // without validating the digit alphabet. Preserve its byte-wrapping result
+    // for non-hex bytes as well as its ordinary hexadecimal conversion.
+    if byte >= b'A' {
+        (byte & 0xdf).wrapping_sub(b'A').wrapping_add(10)
+    } else {
+        byte.wrapping_sub(b'0')
     }
 }
 
@@ -1829,7 +1831,14 @@ mod tests {
         );
         assert_eq!(
             apply_transformations(b"4x", &[Transformation::HexDecode]).as_ref(),
-            &[0x40]
+            &[0x61]
+        );
+        assert_eq!(
+            apply_transformations(b"01234567890a0z01234567890a", &[Transformation::HexDecode])
+                .as_ref(),
+            &[
+                0x01, 0x23, 0x45, 0x67, 0x89, 0x0a, b'#', 0x01, 0x23, 0x45, 0x67, 0x89, 0x0a
+            ]
         );
         assert_eq!(
             apply_transformations(&[b'a', b' ', 0xff], &[Transformation::UrlEncode]).as_ref(),
