@@ -7,17 +7,20 @@ fn ordinary_named_query_and_method_replay_successes_in_selector_order() {
         "SecRule ARGS_GET:fruit|REQUEST_METHOD \"@rx ^(Pear|Plum)$\" \"id:301,phase:1,pass,log,capture,t:none,msg:fruit,logdata:'n=%{TX.n};path=%{TX.path};cap=%{TX.1}',setvar:TX.n=+1,setvar:TX.path=%{TX.path}/%{MATCHED_VAR}\"\n",
         "SecRule TX:n \"@streq 3\" \"id:302,phase:1,pass,setvar:TX.witness=yes\"\n",
     )).unwrap();
-    let mut tx = rules.transaction(Request::with_uri(
-        b"Plum",
-        b"/fruit?fruit=Pear&fruit=Plum",
-    ));
+    let mut tx = rules.transaction(Request::with_uri(b"Plum", b"/fruit?fruit=Pear&fruit=Plum"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("TX.n").unwrap(), Some(&b"3"[..]));
     assert_eq!(tx.tx_get("TX.path").unwrap(), Some(&b"/Pear/Plum/Plum"[..]));
     assert_eq!(tx.tx_get("TX.1").unwrap(), Some(&b"Plum"[..]));
     assert_eq!(tx.tx_get("TX.witness").unwrap(), Some(&b"yes"[..]));
     let messages = tx.messages();
-    assert_eq!(messages.iter().filter(|message| message.rule_id == 301).count(), 1);
+    assert_eq!(
+        messages
+            .iter()
+            .filter(|message| message.rule_id == 301)
+            .count(),
+        1
+    );
     assert!(messages.iter().any(|message| message.rule_id == 301
         && message.logdata.as_deref() == Some("n=3;path=/Pear/Plum/Plum;cap=Plum")));
 }
@@ -28,13 +31,16 @@ fn ordinary_mixed_query_method_without_capture_keeps_single_retained_message() {
         "SecRuleEngine On\n",
         "SecRule REQUEST_METHOD|ARGS_GET:fruit \"@streq Plum\" \"id:303,phase:1,pass,log,msg:fruit,logdata:'n=%{TX.n}',setvar:TX.n=+1\"\n",
     )).unwrap();
-    let mut tx = rules.transaction(Request::with_uri(
-        b"Plum",
-        b"/fruit?fruit=Pear&fruit=Plum",
-    ));
+    let mut tx = rules.transaction(Request::with_uri(b"Plum", b"/fruit?fruit=Pear&fruit=Plum"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.tx_get("TX.n").unwrap(), Some(&b"2"[..]));
-    assert_eq!(tx.messages().iter().filter(|message| message.rule_id == 303).count(), 1);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .filter(|message| message.rule_id == 303)
+            .count(),
+        1
+    );
 }
 
 #[test]
@@ -44,19 +50,24 @@ fn ordinary_mixed_query_method_reversed_order_and_misses_are_isolated() {
         "SecRule REQUEST_METHOD|ARGS_GET:fruit \"@streq Plum\" \"id:304,phase:1,pass,log,msg:fruit,logdata:'n=%{TX.n}',setvar:TX.n=+1\"\n",
         "SecRule TX:n \"@streq 2\" \"id:305,phase:1,pass,setvar:TX.witness=yes\"\n",
     )).unwrap();
-    let mut positive = rules.transaction(Request::with_uri(
-        b"Plum",
-        b"/fruit?fruit=Pear&fruit=Plum",
-    ));
-    assert_eq!(positive.process_request_headers().unwrap(), Outcome::Continue);
+    let mut positive =
+        rules.transaction(Request::with_uri(b"Plum", b"/fruit?fruit=Pear&fruit=Plum"));
+    assert_eq!(
+        positive.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(positive.tx_get("TX.n").unwrap(), Some(&b"2"[..]));
     assert_eq!(positive.tx_get("TX.witness").unwrap(), Some(&b"yes"[..]));
-    assert_eq!(positive.messages().iter().filter(|m| m.rule_id == 304).count(), 1);
+    assert_eq!(
+        positive
+            .messages()
+            .iter()
+            .filter(|m| m.rule_id == 304)
+            .count(),
+        1
+    );
 
-    let mut miss = rules.transaction(Request::with_uri(
-        b"Mango",
-        b"/fruit?fruit=Pear&other=Plum",
-    ));
+    let mut miss = rules.transaction(Request::with_uri(b"Mango", b"/fruit?fruit=Pear&other=Plum"));
     assert_eq!(miss.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(miss.tx_get("TX.n").unwrap(), None);
     assert_eq!(miss.tx_get("TX.witness").unwrap(), None);

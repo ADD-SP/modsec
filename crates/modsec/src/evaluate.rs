@@ -2847,14 +2847,15 @@ pub(super) fn request_headers(
                                 })
                             })
                     )
-                    || (!rule.multi_match && matches!(rule.condition,
-                        RuleCondition::RequestVariables { ref selectors, .. }
-                            if selectors.len() == 2
-                                && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
-                                && selectors.iter().any(|selector| selector.split_once(':')
-                                    .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
-                                        && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
-                    )));
+                    || (!rule.multi_match
+                        && matches!(rule.condition,
+                            RuleCondition::RequestVariables { ref selectors, .. }
+                                if selectors.len() == 2
+                                    && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
+                                    && selectors.iter().any(|selector| selector.split_once(':')
+                                        .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                                            && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
+                        )));
             let replayable = |action: &RuleAction| matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression));
             let mut schedule = Vec::new();
             let mut action_index = 0;
