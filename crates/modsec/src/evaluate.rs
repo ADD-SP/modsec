@@ -1713,15 +1713,13 @@ pub(super) fn request_headers(
                                 "invalid RESOURCE selector: {selector}"
                             )));
                         }
-                        match resource_collection_key.as_deref() {
-                            Some(key) => usize::from(
-                                collections
-                                    .get_resource(key, member)
-                                    .map_err(StateError::from)?
-                                    .is_some(),
-                            ),
-                            None => 0,
+                        let present = match resource_collection_key.as_deref() {
+                            Some(key) => collections.get_resource(key, member),
+                            None => collections.get_unbound_resource(member),
                         }
+                        .map_err(StateError::from)?
+                        .is_some();
+                        usize::from(present)
                     } else if selector
                         .get(..6)
                         .is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))

@@ -425,6 +425,38 @@ fn resource_member_count_tracks_bound_member_presence_not_value_bytes() {
 }
 
 #[test]
+fn resource_member_count_tracks_unbound_values_without_crossing_bound_buckets() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:79411,phase:1,setvar:resource.juice=plum,pass,nolog\"\n",
+        "SecRule &RESOURCE:juice \"@eq 1\" \"id:79412,phase:1,pass,log,msg:'unbound-present'\"\n",
+        "SecAction \"id:79413,phase:1,initcol:resource=fruit,pass,nolog\"\n",
+        "SecRule &RESOURCE:juice \"@eq 0\" \"id:79414,phase:1,pass,log,msg:'selected-bucket-empty'\"\n",
+        "SecAction \"id:79415,phase:1,setvar:resource.juice=pear,pass,nolog\"\n",
+        "SecRule &RESOURCE:juice \"@eq 1\" \"id:79416,phase:1,pass,log,msg:'selected-bucket-present'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids = tx
+        .messages()
+        .iter()
+        .map(|m| m.rule_id.to_string())
+        .collect::<Vec<_>>();
+    assert_eq!(ids, ["79412", "79414", "79416"]);
+
+    // A new transaction starts unbound and reads the retained unbound member,
+    // not the separately selected `fruit` bucket.
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    let ids = fresh
+        .messages()
+        .iter()
+        .map(|m| m.rule_id.to_string())
+        .collect::<Vec<_>>();
+    assert_eq!(ids, ["79412", "79416"]);
+}
+
+#[test]
 fn resource_count_observes_overwrite_distinct_bucket_and_later_phase_state() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
