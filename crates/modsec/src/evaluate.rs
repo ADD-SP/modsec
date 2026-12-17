@@ -3313,10 +3313,16 @@ pub(super) fn request_headers(
                             let Some(key) = resource_collection_key.as_deref() else {
                                 continue;
                             };
+                            let member = name.to_ascii_lowercase();
                             resources
                                 .bind_rule_key(key)
-                                .unset(&name.to_ascii_lowercase())
+                                .unset(&member)
                                 .map_err(StateError::from)?;
+                            if key.is_empty() {
+                                collections
+                                    .unset_unbound_resource(&member)
+                                    .map_err(StateError::from)?;
+                            }
                             continue;
                         }
                         // RESOURCE is keyed by the transaction's retained initcol
