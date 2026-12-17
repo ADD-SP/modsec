@@ -55,5 +55,11 @@ mod ordinary_host_observation;
 #[path = "phase_diagnostics/host_debug.rs"]
 mod host_debug;
 
+#[path = "message_logging/singular_continuation_identity.rs"]
+mod singular_continuation_identity;
+
 #[path = "message_logging/numeric_following_message.rs"]
 mod numeric_following_message;
+
+#[path = "message_logging/quoted_labels.rs"]
+mod quoted_labels;

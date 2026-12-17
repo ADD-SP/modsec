@@ -1345,9 +1345,10 @@ pub(super) fn compile(
                         })?;
                         let parsed = parse_stoi_prefix(v)
                             .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
-                        // Unquoted accuracy/maturity operands share the native
-                        // first-metadata slot. Quoted operands are distinct
-                        // fields and may independently initialize each value.
+                        // The first bare numeric token owns the remaining
+                        // source text. It updates its own field, independently
+                        // of preceding quoted metadata (including that field).
+                        // Later bare entries are operand text, not actions.
                         let quoted = entry.argument.is_some_and(|raw| {
                             raw.starts_with(['\'', '"']) && raw.ends_with(['\'', '"'])
                         });
@@ -1369,10 +1370,8 @@ pub(super) fn compile(
                             let first_is_accuracy = action.eq_ignore_ascii_case("accuracy");
                             unquoted_metadata_first_was_accuracy = Some(first_is_accuracy);
                             if first_is_accuracy {
-                                if maturity.is_none() {
-                                    accuracy = Some(parsed);
-                                }
-                            } else if accuracy.is_none() && maturity.is_none() {
+                                accuracy = Some(parsed);
+                            } else {
                                 maturity = Some(parsed);
                             }
                         } else if unquoted_metadata_first_was_accuracy == Some(false) {
@@ -2266,9 +2265,10 @@ pub(super) fn compile(
                         })?;
                         let parsed = parse_stoi_prefix(v)
                             .ok_or_else(|| LoadError::new(line, format!("invalid {action}")))?;
-                        // Unquoted accuracy/maturity operands share the native
-                        // first-metadata slot. Quoted operands are distinct
-                        // fields and may independently initialize each value.
+                        // The first bare numeric token owns the remaining
+                        // source text. It updates its own field, independently
+                        // of preceding quoted metadata (including that field).
+                        // Later bare entries are operand text, not actions.
                         let quoted = entry.argument.is_some_and(|raw| {
                             raw.starts_with(['\'', '"']) && raw.ends_with(['\'', '"'])
                         });
@@ -2290,10 +2290,8 @@ pub(super) fn compile(
                             let first_is_accuracy = action.eq_ignore_ascii_case("accuracy");
                             unquoted_metadata_first_was_accuracy = Some(first_is_accuracy);
                             if first_is_accuracy {
-                                if maturity.is_none() {
-                                    accuracy = Some(parsed);
-                                }
-                            } else if accuracy.is_none() && maturity.is_none() {
+                                accuracy = Some(parsed);
+                            } else {
                                 maturity = Some(parsed);
                             }
                         } else if unquoted_metadata_first_was_accuracy == Some(false) {

@@ -2019,7 +2019,7 @@ fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
         ("maturity:8,accuracy:7,maturity:9", Some(0), Some(8)),
         ("accuracy:1,accuracy:2,maturity:3", Some(1), Some(0)),
         ("maturity:1,maturity:2,accuracy:3", Some(0), Some(1)),
-        ("accuracy:'7',maturity:8", Some(7), Some(0)),
+        ("accuracy:'7',maturity:8", Some(7), Some(8)),
         ("accuracy:'7'", Some(7), Some(0)),
         ("maturity:'8'", Some(0), Some(8)),
     ];
@@ -2050,7 +2050,7 @@ fn quoted_accuracy_and_maturity_are_independent_metadata_fields() {
 
     // The public v3.0.17 loader rejects an unquoted accuracy followed by a
     // quoted maturity for either directive (the opposite mixed orientation
-    // above loads and projects 7/0). Keep that load asymmetry observable.
+    // above loads and projects 7/8). Keep that load asymmetry observable.
     for directive in ["SecAction", "SecRule REQUEST_METHOD \"@streq POST\""] {
         let source = format!(
             "SecRuleEngine On\n{directive} \"id:9910,phase:1,pass,accuracy:7,maturity:'8'\"\n"

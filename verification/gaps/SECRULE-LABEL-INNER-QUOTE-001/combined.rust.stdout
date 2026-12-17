@@ -1,0 +1,12 @@
+load=accepted
+method=PATCH outcome=Continue messages=2
+id=826441 message=Some("quince, \"note\"") data=Some("plum, \"crate\"") severity=Numeric(5) accuracy=Some(7) maturity=Some(3)
+tag="pear, \"stamp\""
+id=826442 message=Some("a") data=Some("apricot") severity=Numeric(0) accuracy=Some(0) maturity=Some(0)
+tag="b"
+method=GET outcome=Continue messages=0
+method=PATCH outcome=Continue messages=2
+id=826441 message=Some("quince, \"note\"") data=Some("plum, \"crate\"") severity=Numeric(5) accuracy=Some(7) maturity=Some(3)
+tag="pear, \"stamp\""
+id=826442 message=Some("a") data=Some("apricot") severity=Numeric(0) accuracy=Some(0) maturity=Some(0)
+tag="b"
