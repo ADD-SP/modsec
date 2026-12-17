@@ -1,0 +1,8 @@
+base=d0797e29701d72374e6b1fddef128191574164eb
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+c++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x000074d744d09000)

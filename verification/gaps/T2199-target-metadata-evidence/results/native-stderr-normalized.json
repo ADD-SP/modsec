@@ -1,0 +1,620 @@
+{
+  "altered-Id-later": {
+    "unique_id_mapping": {
+      "179749004990.341579": "altered-Id-later/both",
+      "179749004965.653424": "altered-Id-later/original-only",
+      "179749004949.327187": "altered-Id-later/added-only",
+      "179749004950.512091": "altered-Id-later/added-absent",
+      "179749004924.281806": "altered-Id-later/original-absent"
+    },
+    "records": [
+      {
+        "transaction": "altered-Id-later/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/both\"] [ref \"v18,6v31,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/both\"]"
+      },
+      {
+        "transaction": "altered-Id-later/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:addon' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:addon\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/both\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/both\"]"
+      },
+      {
+        "transaction": "altered-Id-later/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/original-only\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/original-only\"]"
+      },
+      {
+        "transaction": "altered-Id-later/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS_GET:basket' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS_GET:basket\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/original-only\"] [ref \"o0,15\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/original-only\"]"
+      },
+      {
+        "transaction": "altered-Id-later/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/added-only\"] [ref \"v29,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/added-only\"]"
+      },
+      {
+        "transaction": "altered-Id-later/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:addon' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:addon\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/added-only\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/added-only\"]"
+      },
+      {
+        "transaction": "altered-Id-later/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/added-absent\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/added-absent\"]"
+      },
+      {
+        "transaction": "altered-Id-later/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS_GET:basket' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS_GET:basket\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/added-absent\"] [ref \"o0,15\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/added-absent\"]"
+      },
+      {
+        "transaction": "altered-Id-later/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/original-absent\"] [ref \"v17,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/original-absent\"]"
+      },
+      {
+        "transaction": "altered-Id-later/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:addon' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:addon\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/original-absent\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id-later/original-absent\"]"
+      }
+    ]
+  },
+  "altered-Id": {
+    "unique_id_mapping": {
+      "179749000515.622283": "altered-Id/both",
+      "179749000575.577547": "altered-Id/original-only",
+      "179749000524.091417": "altered-Id/added-only",
+      "179749000554.540673": "altered-Id/added-absent",
+      "179749000591.173149": "altered-Id/original-absent"
+    },
+    "records": [
+      {
+        "transaction": "altered-Id/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id/both\"] [ref \"v18,6v31,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id/both\"]"
+      },
+      {
+        "transaction": "altered-Id/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id/original-only\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id/original-only\"]"
+      },
+      {
+        "transaction": "altered-Id/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id/added-only\"] [ref \"v29,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id/added-only\"]"
+      },
+      {
+        "transaction": "altered-Id/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id/added-absent\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id/added-absent\"]"
+      },
+      {
+        "transaction": "altered-Id/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id/original-absent\"] [ref \"v17,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Id/original-absent\"]"
+      }
+    ]
+  },
+  "altered-Msg-later": {
+    "unique_id_mapping": {
+      "179749000569.051607": "altered-Msg-later/both",
+      "179749000575.413716": "altered-Msg-later/original-only",
+      "17974900055.368758": "altered-Msg-later/added-only",
+      "179749000519.795575": "altered-Msg-later/added-absent",
+      "179749000554.833856": "altered-Msg-later/original-absent"
+    },
+    "records": [
+      {
+        "transaction": "altered-Msg-later/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/both\"] [ref \"v18,6v31,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/both\"]"
+      },
+      {
+        "transaction": "altered-Msg-later/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:addon' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32021\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:addon\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/both\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/both\"]"
+      },
+      {
+        "transaction": "altered-Msg-later/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/original-only\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/original-only\"]"
+      },
+      {
+        "transaction": "altered-Msg-later/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS_GET:basket' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32021\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS_GET:basket\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/original-only\"] [ref \"o0,15\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/original-only\"]"
+      },
+      {
+        "transaction": "altered-Msg-later/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/added-only\"] [ref \"v29,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/added-only\"]"
+      },
+      {
+        "transaction": "altered-Msg-later/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:addon' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32021\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:addon\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/added-only\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/added-only\"]"
+      },
+      {
+        "transaction": "altered-Msg-later/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/added-absent\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/added-absent\"]"
+      },
+      {
+        "transaction": "altered-Msg-later/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS_GET:basket' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32021\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS_GET:basket\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/added-absent\"] [ref \"o0,15\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/added-absent\"]"
+      },
+      {
+        "transaction": "altered-Msg-later/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/original-absent\"] [ref \"v17,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/original-absent\"]"
+      },
+      {
+        "transaction": "altered-Msg-later/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:addon' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32021\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:addon\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/original-absent\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg-later/original-absent\"]"
+      }
+    ]
+  },
+  "altered-Msg": {
+    "unique_id_mapping": {
+      "17974900058.190289": "altered-Msg/both",
+      "179749000561.666640": "altered-Msg/original-only",
+      "179749000594.918773": "altered-Msg/added-only",
+      "179749000595.024563": "altered-Msg/added-absent",
+      "179749000581.597844": "altered-Msg/original-absent"
+    },
+    "records": [
+      {
+        "transaction": "altered-Msg/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg/both\"] [ref \"v18,6v31,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg/both\"]"
+      },
+      {
+        "transaction": "altered-Msg/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg/original-only\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg/original-only\"]"
+      },
+      {
+        "transaction": "altered-Msg/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg/added-only\"] [ref \"v29,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg/added-only\"]"
+      },
+      {
+        "transaction": "altered-Msg/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg/added-absent\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg/added-absent\"]"
+      },
+      {
+        "transaction": "altered-Msg/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg/original-absent\"] [ref \"v17,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Msg/original-absent\"]"
+      }
+    ]
+  },
+  "altered-MsgMiss": {
+    "unique_id_mapping": {
+      "17974900053.200616": "altered-MsgMiss/both",
+      "179749000534.105774": "altered-MsgMiss/original-only",
+      "179749000583.153174": "altered-MsgMiss/added-absent"
+    },
+    "records": [
+      {
+        "transaction": "altered-MsgMiss/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-MsgMiss/both\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-MsgMiss/both\"]"
+      },
+      {
+        "transaction": "altered-MsgMiss/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-MsgMiss/original-only\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-MsgMiss/original-only\"]"
+      },
+      {
+        "transaction": "altered-MsgMiss/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-MsgMiss/added-absent\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-MsgMiss/added-absent\"]"
+      }
+    ]
+  },
+  "altered-None": {
+    "unique_id_mapping": {
+      "17974900055.576370": "altered-None/both",
+      "179749000583.959221": "altered-None/original-only",
+      "179749000530.718599": "altered-None/added-absent"
+    },
+    "records": [
+      {
+        "transaction": "altered-None/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-None/both\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-None/both\"]"
+      },
+      {
+        "transaction": "altered-None/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-None/original-only\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-None/original-only\"]"
+      },
+      {
+        "transaction": "altered-None/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-None/added-absent\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-None/added-absent\"]"
+      }
+    ]
+  },
+  "altered-Tag-later": {
+    "unique_id_mapping": {
+      "179749004920.083373": "altered-Tag-later/both",
+      "179749004994.225312": "altered-Tag-later/original-only",
+      "17974900492.681176": "altered-Tag-later/added-only",
+      "179749004910.461532": "altered-Tag-later/added-absent",
+      "179749004996.328594": "altered-Tag-later/original-absent"
+    },
+    "records": [
+      {
+        "transaction": "altered-Tag-later/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/both\"] [ref \"v18,6v31,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/both\"]"
+      },
+      {
+        "transaction": "altered-Tag-later/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:addon' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:addon\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/both\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/both\"]"
+      },
+      {
+        "transaction": "altered-Tag-later/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/original-only\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/original-only\"]"
+      },
+      {
+        "transaction": "altered-Tag-later/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS_GET:basket' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS_GET:basket\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/original-only\"] [ref \"o0,15\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/original-only\"]"
+      },
+      {
+        "transaction": "altered-Tag-later/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/added-only\"] [ref \"v29,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/added-only\"]"
+      },
+      {
+        "transaction": "altered-Tag-later/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:addon' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:addon\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/added-only\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/added-only\"]"
+      },
+      {
+        "transaction": "altered-Tag-later/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/added-absent\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/added-absent\"]"
+      },
+      {
+        "transaction": "altered-Tag-later/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS_GET:basket' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS_GET:basket\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/added-absent\"] [ref \"o0,15\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/added-absent\"]"
+      },
+      {
+        "transaction": "altered-Tag-later/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/original-absent\"] [ref \"v17,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/original-absent\"]"
+      },
+      {
+        "transaction": "altered-Tag-later/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:addon' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:addon\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/original-absent\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag-later/original-absent\"]"
+      }
+    ]
+  },
+  "altered-Tag": {
+    "unique_id_mapping": {
+      "179749000562.023637": "altered-Tag/both",
+      "179749000595.715297": "altered-Tag/original-only",
+      "179749000590.302342": "altered-Tag/added-only",
+      "179749000595.636660": "altered-Tag/added-absent",
+      "179749000516.258339": "altered-Tag/original-absent"
+    },
+    "records": [
+      {
+        "transaction": "altered-Tag/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag/both\"] [ref \"v18,6v31,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag/both\"]"
+      },
+      {
+        "transaction": "altered-Tag/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag/original-only\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag/original-only\"]"
+      },
+      {
+        "transaction": "altered-Tag/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag/added-only\"] [ref \"v29,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag/added-only\"]"
+      },
+      {
+        "transaction": "altered-Tag/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag/added-absent\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag/added-absent\"]"
+      },
+      {
+        "transaction": "altered-Tag/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS:addon' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS:addon=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag/original-absent\"] [ref \"v17,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-Tag/original-absent\"]"
+      }
+    ]
+  },
+  "altered-TagMiss": {
+    "unique_id_mapping": {
+      "179749000580.008650": "altered-TagMiss/both",
+      "179749000550.424122": "altered-TagMiss/original-only",
+      "179749000571.640663": "altered-TagMiss/added-absent"
+    },
+    "records": [
+      {
+        "transaction": "altered-TagMiss/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-TagMiss/both\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-TagMiss/both\"]"
+      },
+      {
+        "transaction": "altered-TagMiss/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-TagMiss/original-only\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-TagMiss/original-only\"]"
+      },
+      {
+        "transaction": "altered-TagMiss/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `quince' against variable `ARGS_GET:basket' (Value: `quince' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"orchard-message\"] [data \"ARGS_GET:basket=quince\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"orchard-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-TagMiss/added-absent\"] [ref \"v18,6\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"altered-TagMiss/added-absent\"]"
+      }
+    ]
+  },
+  "exact-Id-later": {
+    "unique_id_mapping": {
+      "179749004981.149740": "exact-Id-later/both",
+      "179749004970.122316": "exact-Id-later/original-only",
+      "179749004918.164165": "exact-Id-later/added-only",
+      "179749004974.647957": "exact-Id-later/added-absent",
+      "179749004917.534772": "exact-Id-later/original-absent"
+    },
+    "records": [
+      {
+        "transaction": "exact-Id-later/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/both\"] [ref \"v20,5v32,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/both\"]"
+      },
+      {
+        "transaction": "exact-Id-later/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:added' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:added\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/both\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/both\"]"
+      },
+      {
+        "transaction": "exact-Id-later/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/original-only\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/original-only\"]"
+      },
+      {
+        "transaction": "exact-Id-later/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS_GET:original' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS_GET:original\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/original-only\"] [ref \"o0,17\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/original-only\"]"
+      },
+      {
+        "transaction": "exact-Id-later/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/added-only\"] [ref \"v31,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/added-only\"]"
+      },
+      {
+        "transaction": "exact-Id-later/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:added' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:added\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/added-only\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/added-only\"]"
+      },
+      {
+        "transaction": "exact-Id-later/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/added-absent\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/added-absent\"]"
+      },
+      {
+        "transaction": "exact-Id-later/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS_GET:original' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS_GET:original\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/added-absent\"] [ref \"o0,17\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/added-absent\"]"
+      },
+      {
+        "transaction": "exact-Id-later/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/original-absent\"] [ref \"v17,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/original-absent\"]"
+      },
+      {
+        "transaction": "exact-Id-later/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:added' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:added\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/original-absent\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id-later/original-absent\"]"
+      }
+    ]
+  },
+  "exact-Id": {
+    "unique_id_mapping": {
+      "179749000593.812909": "exact-Id/both",
+      "179749000520.450009": "exact-Id/original-only",
+      "179749000523.678374": "exact-Id/added-only",
+      "179749000547.922326": "exact-Id/added-absent",
+      "179749000523.237729": "exact-Id/original-absent"
+    },
+    "records": [
+      {
+        "transaction": "exact-Id/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id/both\"] [ref \"v20,5v32,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id/both\"]"
+      },
+      {
+        "transaction": "exact-Id/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id/original-only\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id/original-only\"]"
+      },
+      {
+        "transaction": "exact-Id/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id/added-only\"] [ref \"v31,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id/added-only\"]"
+      },
+      {
+        "transaction": "exact-Id/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id/added-absent\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id/added-absent\"]"
+      },
+      {
+        "transaction": "exact-Id/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id/original-absent\"] [ref \"v17,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Id/original-absent\"]"
+      }
+    ]
+  },
+  "exact-Msg-later": {
+    "unique_id_mapping": {
+      "179749000645.069419": "exact-Msg-later/both",
+      "179749000613.596578": "exact-Msg-later/original-only",
+      "179749000645.753348": "exact-Msg-later/added-only",
+      "179749000691.001381": "exact-Msg-later/added-absent",
+      "179749000692.732449": "exact-Msg-later/original-absent"
+    },
+    "records": [
+      {
+        "transaction": "exact-Msg-later/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/both\"] [ref \"v20,5v32,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/both\"]"
+      },
+      {
+        "transaction": "exact-Msg-later/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:added' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32021\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:added\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/both\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/both\"]"
+      },
+      {
+        "transaction": "exact-Msg-later/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/original-only\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/original-only\"]"
+      },
+      {
+        "transaction": "exact-Msg-later/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS_GET:original' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32021\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS_GET:original\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/original-only\"] [ref \"o0,17\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/original-only\"]"
+      },
+      {
+        "transaction": "exact-Msg-later/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/added-only\"] [ref \"v31,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/added-only\"]"
+      },
+      {
+        "transaction": "exact-Msg-later/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:added' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32021\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:added\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/added-only\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/added-only\"]"
+      },
+      {
+        "transaction": "exact-Msg-later/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/added-absent\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/added-absent\"]"
+      },
+      {
+        "transaction": "exact-Msg-later/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS_GET:original' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32021\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS_GET:original\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/added-absent\"] [ref \"o0,17\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/added-absent\"]"
+      },
+      {
+        "transaction": "exact-Msg-later/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/original-absent\"] [ref \"v17,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/original-absent\"]"
+      },
+      {
+        "transaction": "exact-Msg-later/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:added' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32021\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:added\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/original-absent\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg-later/original-absent\"]"
+      }
+    ]
+  },
+  "exact-Msg": {
+    "unique_id_mapping": {
+      "179749000621.586236": "exact-Msg/both",
+      "179749000661.628146": "exact-Msg/original-only",
+      "179749000614.738776": "exact-Msg/added-only",
+      "179749000658.820498": "exact-Msg/added-absent",
+      "179749000666.820459": "exact-Msg/original-absent"
+    },
+    "records": [
+      {
+        "transaction": "exact-Msg/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32022\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg/both\"] [ref \"v20,5v32,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg/both\"]"
+      },
+      {
+        "transaction": "exact-Msg/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32022\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg/original-only\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg/original-only\"]"
+      },
+      {
+        "transaction": "exact-Msg/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32022\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg/added-only\"] [ref \"v31,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg/added-only\"]"
+      },
+      {
+        "transaction": "exact-Msg/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32022\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg/added-absent\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg/added-absent\"]"
+      },
+      {
+        "transaction": "exact-Msg/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32022\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg/original-absent\"] [ref \"v17,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Msg/original-absent\"]"
+      }
+    ]
+  },
+  "exact-MsgMiss": {
+    "unique_id_mapping": {
+      "17974900062.993806": "exact-MsgMiss/both",
+      "17974900066.101016": "exact-MsgMiss/original-only",
+      "179749000666.180626": "exact-MsgMiss/added-absent"
+    },
+    "records": [
+      {
+        "transaction": "exact-MsgMiss/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-MsgMiss/both\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-MsgMiss/both\"]"
+      },
+      {
+        "transaction": "exact-MsgMiss/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-MsgMiss/original-only\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-MsgMiss/original-only\"]"
+      },
+      {
+        "transaction": "exact-MsgMiss/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-MsgMiss/added-absent\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-MsgMiss/added-absent\"]"
+      }
+    ]
+  },
+  "exact-None": {
+    "unique_id_mapping": {
+      "179749000691.069405": "exact-None/both",
+      "179749000644.854297": "exact-None/original-only",
+      "179749000693.583135": "exact-None/added-absent"
+    },
+    "records": [
+      {
+        "transaction": "exact-None/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-None/both\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-None/both\"]"
+      },
+      {
+        "transaction": "exact-None/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-None/original-only\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-None/original-only\"]"
+      },
+      {
+        "transaction": "exact-None/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-None/added-absent\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-None/added-absent\"]"
+      }
+    ]
+  },
+  "exact-Tag-later": {
+    "unique_id_mapping": {
+      "17974900495.795360": "exact-Tag-later/both",
+      "179749004954.061340": "exact-Tag-later/original-only",
+      "179749004937.786938": "exact-Tag-later/added-only",
+      "179749004914.675493": "exact-Tag-later/added-absent",
+      "17974900496.703151": "exact-Tag-later/original-absent"
+    },
+    "records": [
+      {
+        "transaction": "exact-Tag-later/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32021\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/both\"] [ref \"v20,5v32,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/both\"]"
+      },
+      {
+        "transaction": "exact-Tag-later/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:added' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:added\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/both\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/both\"]"
+      },
+      {
+        "transaction": "exact-Tag-later/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32021\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/original-only\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/original-only\"]"
+      },
+      {
+        "transaction": "exact-Tag-later/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS_GET:original' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS_GET:original\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/original-only\"] [ref \"o0,17\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/original-only\"]"
+      },
+      {
+        "transaction": "exact-Tag-later/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32021\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/added-only\"] [ref \"v31,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/added-only\"]"
+      },
+      {
+        "transaction": "exact-Tag-later/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:added' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:added\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/added-only\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/added-only\"]"
+      },
+      {
+        "transaction": "exact-Tag-later/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32021\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/added-absent\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/added-absent\"]"
+      },
+      {
+        "transaction": "exact-Tag-later/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS_GET:original' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS_GET:original\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/added-absent\"] [ref \"o0,17\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/added-absent\"]"
+      },
+      {
+        "transaction": "exact-Tag-later/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32021\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/original-absent\"] [ref \"v17,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/original-absent\"]"
+      },
+      {
+        "transaction": "exact-Tag-later/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `Rx' with parameter `.+' against variable `TX:fruit' (Value: `ARGS:added' ) [file \"<<reference missing or not informed>>\"] [line \"3\"] [id \"32025\"] [rev \"\"] [msg \"later-fruit\"] [data \"ARGS:added\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/original-absent\"] [ref \"o0,10\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag-later/original-absent\"]"
+      }
+    ]
+  },
+  "exact-Tag": {
+    "unique_id_mapping": {
+      "179749000679.979412": "exact-Tag/both",
+      "179749000699.237808": "exact-Tag/original-only",
+      "179749000671.078776": "exact-Tag/added-only",
+      "179749000644.168537": "exact-Tag/added-absent",
+      "179749000622.146468": "exact-Tag/original-absent"
+    },
+    "records": [
+      {
+        "transaction": "exact-Tag/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32021\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag/both\"] [ref \"v20,5v32,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag/both\"]"
+      },
+      {
+        "transaction": "exact-Tag/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32021\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag/original-only\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag/original-only\"]"
+      },
+      {
+        "transaction": "exact-Tag/added-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32021\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag/added-only\"] [ref \"v31,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag/added-only\"]"
+      },
+      {
+        "transaction": "exact-Tag/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32021\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag/added-absent\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag/added-absent\"]"
+      },
+      {
+        "transaction": "exact-Tag/original-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS:added' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32021\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS:added=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag/original-absent\"] [ref \"v17,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-Tag/original-absent\"]"
+      }
+    ]
+  },
+  "exact-TagMiss": {
+    "unique_id_mapping": {
+      "179749000662.382151": "exact-TagMiss/both",
+      "179749000624.156739": "exact-TagMiss/original-only",
+      "179749000675.437209": "exact-TagMiss/added-absent"
+    },
+    "records": [
+      {
+        "transaction": "exact-TagMiss/both",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-TagMiss/both\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-TagMiss/both\"]"
+      },
+      {
+        "transaction": "exact-TagMiss/original-only",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-TagMiss/original-only\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-TagMiss/original-only\"]"
+      },
+      {
+        "transaction": "exact-TagMiss/added-absent",
+        "normalized_log": "Server log callback is not set -- [client ] ModSecurity: Warning. Matched \"Operator `StrEq' with parameter `apple' against variable `ARGS_GET:original' (Value: `apple' ) [file \"<<reference missing or not informed>>\"] [line \"2\"] [id \"32020\"] [rev \"\"] [msg \"fruit-message\"] [data \"ARGS_GET:original=apple\"] [severity \"0\"] [ver \"\"] [maturity \"0\"] [accuracy \"0\"] [tag \"fruit-tag\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-TagMiss/added-absent\"] [ref \"v20,5\"] [hostname \"\"] [uri \"/fruit\"] [unique_id \"exact-TagMiss/added-absent\"]"
+      }
+    ]
+  }
+}

@@ -179,6 +179,15 @@ impl ResourceCollection {
             key,
         })
     }
+
+    /// Bind a rule-selected RESOURCE key. SecLang permits an empty expansion;
+    /// the public host API intentionally continues to reject empty literals.
+    pub(crate) fn bind_rule_key(&self, key: impl Into<String>) -> ResourceBinding {
+        ResourceBinding {
+            store: self.store.clone(),
+            key: key.into(),
+        }
+    }
 }
 
 /// Invalid RESOURCE binding request.

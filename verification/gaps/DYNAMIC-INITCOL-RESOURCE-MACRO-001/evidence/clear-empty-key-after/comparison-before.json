@@ -1,0 +1,46 @@
+{
+  "bare": {
+    "transactions": 14,
+    "messages_equal": 8,
+    "successful_phase_pairs": 11,
+    "differing_transactions": [
+      "absent-clear",
+      "absent-after-clear",
+      "empty-clear",
+      "empty-after-clear",
+      "repeated-clear",
+      "repeated-after-clear"
+    ]
+  },
+  "prefix": {
+    "transactions": 14,
+    "messages_equal": 14,
+    "successful_phase_pairs": 14,
+    "differing_transactions": []
+  },
+  "mixed": {
+    "transactions": 14,
+    "messages_equal": 8,
+    "successful_phase_pairs": 11,
+    "differing_transactions": [
+      "absent-clear",
+      "absent-after-clear",
+      "empty-clear",
+      "empty-after-clear",
+      "repeated-clear",
+      "repeated-after-clear"
+    ]
+  },
+  "literal": {
+    "transactions": 14,
+    "messages_equal": 14,
+    "successful_phase_pairs": 14,
+    "differing_transactions": []
+  },
+  "tx": {
+    "transactions": 14,
+    "messages_equal": 14,
+    "successful_phase_pairs": 14,
+    "differing_transactions": []
+  }
+}

@@ -1,0 +1,18 @@
+LOAD	2	
+TX	both	1	1	1	2
+MSG	32020	orchard-message	ARGS:addon=quince	orchard-tag
+MSG	32021	later-fruit	ARGS:addon	
+TX	original-only	1	1	1	2
+MSG	32020	orchard-message	ARGS_GET:basket=quince	orchard-tag
+MSG	32021	later-fruit	ARGS_GET:basket	
+TX	added-only	1	1	1	2
+MSG	32020	orchard-message	ARGS:addon=quince	orchard-tag
+MSG	32021	later-fruit	ARGS:addon	
+TX	neither	1	1	1	0
+TX	added-absent	1	1	1	2
+MSG	32020	orchard-message	ARGS_GET:basket=quince	orchard-tag
+MSG	32021	later-fruit	ARGS_GET:basket	
+TX	original-absent	1	1	1	2
+MSG	32020	orchard-message	ARGS:addon=quince	orchard-tag
+MSG	32021	later-fruit	ARGS:addon	
+TX	fresh-empty	1	1	1	0

@@ -1,0 +1,12 @@
+LOAD ACCEPT
+TX 0 GET /apple HEADERS Ok(Continue)
+MSG before-write-fruit DATA 
+MSG after-write-fruit DATA 
+TX 1 POST /pear HEADERS Ok(Continue)
+MSG post-bind DATA 
+MSG before-write-fruit DATA 
+MSG post-write DATA 
+MSG after-write-fruit DATA pear
+TX 2 GET /apple HEADERS Ok(Continue)
+MSG before-write-fruit DATA 
+MSG after-write-fruit DATA 
