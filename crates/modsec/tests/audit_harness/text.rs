@@ -140,6 +140,47 @@ fn native_serial_emits_selected_request_and_response_bodies() {
 }
 
 #[test]
+fn native_serial_escapes_cr_and_lf_only_in_selected_response_body_text() {
+    let rules = Engine
+        .load(concat!(
+            "SecAuditEngine On\nSecAuditLogParts AZE\n",
+            "SecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/fruit")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_response_headers(&headers)
+            .with_unique_id(b"fruit-id"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.attach_response_body(b"guava\r\nquince\rplum").unwrap();
+    tx.process_logging().unwrap();
+    let record = tx
+        .serialize_audit_serial(serial_context())
+        .unwrap()
+        .unwrap();
+
+    assert!(
+        record
+            .windows(27)
+            .any(|part| part == b"guava\\x0d\\x0aquince\\x0dplum")
+    );
+    assert!(
+        !record
+            .windows(b"guava\r\nquince\rplum".len())
+            .any(|part| part == b"guava\r\nquince\rplum")
+    );
+}
+
+#[test]
 fn native_serial_uses_processed_partial_body_prefixes() {
     let rules = Engine
         .load(concat!(

@@ -333,3 +333,20 @@ native/Rust 行封套。目前没有经过核验的转换器到准入桥接，�
 `bind_measured_rust_receipts(rows, bundle, load_bytes)` 是可选的严格消费者：除旧回执结构外，还要求独立提供的精确 LOAD 字节，并要求每个回执事务 ID 与已解析的观察者 ID 一致。阶段序号须唯一对应；回执数组重排不影响结果。缺少观察者 ID、交换或重复 ID、阶段/加载脱离、字节缺失或不相等均拒绝。已存在的空字节与缺失字节不同。旧 `bind_rust_receipt_bundle` 仍仅表示调用方提供的关联，保持原行为，不会被静默升级。两个 API 均不认证 sidecar 来源，也不证明文件系统身份。固定 Rust smoke 命令及完整转换器/绑定器/报告 KAT 只使用仓库内合成 retained-fruit 输入和内存中的惰性回执变体：执行 `cargo build -p modsec-unit-replay --locked`，再于本目录执行 `python3 -m unittest test_producer_conversion test_paired_report`。不运行原生 runner、通用套件、策略、网络或干预。此检查不证明原生等价或广泛兼容性。
 
 实际 producer smoke 命令为 `target/debug/modsec-unit-replay --stage --retain-v1 --load-receipts-v1 < verification/crs_offline/fixtures/retained-fruit/rust-input.txt`。它仅执行仓库内固定规则和两个合成 GET 阶段；消费者 KAT 还将实测行传给 `paired_report`，并在报告前拒绝交换的 ID。该 smoke 只证明本次运行产生了观察者 ID 和回执：ID 是进程内的，重复运行可能重用；sidecar 未经认证，也不证明文件系统身份或引擎兼容性。
+# 普通请求构造的权威边界
+
+检查挂载的 `/opt/owasp-crs-4.31.0` 导出时发现，其 `.github/workflows/test.yml`
+声明 `GO_FTW_VERSION: '2.3.0'`，下载 `coreruleset/go-ftw` 发布包，并在三个回归目标中调用
+`ftw check` 与 `ftw run`。其 `quantitative.yaml` 单独声明 2.5.0 并调用
+`ftw quantitative`。该导出没有 `.git` 元数据，因此这些观察**不能**证明它就是
+`af4996c059bb1bdfc269f685b5c816d33027f242`；该提交的工作流内容仍未经核实。同一导出中的
+`tests/regression/requirements.txt` 固定 Python `ftw==1.3.0`，而 `CRS_Tests.py`
+导入该包并使用 `TestRunner.run_stage`。这证明导出中存在单独的 Python harness，不能证明
+CI 的 go-ftw 如何构造请求。工作流和 Python 入口均不能确定有效请求字节。
+
+本地没有 go-ftw 2.3.0 可执行文件或版本匹配的实现源码。因此普通请求补全仍未解决：本适配器
+不推断自动添加的头、`Content-Length` 行为，或方法与正文的序列化。它保留夹具中明确提供的值，
+并区分字段缺失；但不把这些当作有效传输字段。实现有效请求语义至少需要：(1) 可在本地验证为
+固定提交的 CRS 导出（或可信的固定版本工作流源码）；(2) go-ftw 2.3.0 实现源码或二进制及可信
+来源/版本证据。Python ftw 1.3.0 不能替代该消费者。在此之前不物化默认值、不派发请求，也不进行
+网络活动。

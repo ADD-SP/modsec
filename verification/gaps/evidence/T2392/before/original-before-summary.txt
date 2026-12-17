@@ -1,0 +1,1 @@
+18/18 snapshots agree; all ordered MSG/TX records equal; native/Rust original reduced logdata RESPONSE_HEADERS:X-Basket=nectarine; TX.p1s9=nectarine and TX.p1s9n=RESPONSE_HEADERS:X-Basket. Empty transactions have no match or TX state.

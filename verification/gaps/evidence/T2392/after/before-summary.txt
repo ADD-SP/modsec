@@ -1,0 +1,26 @@
+snapshots 216 equal 171 different 45
+public mixed [('p1s3', 'guava'), ('p1s3n', 'RESPONSE_HEADERS:X-Other'), ('p1s9', '-'), ('p1s9n', '-')] same= False
+public reverse [('p1s3', 'guava'), ('p1s3n', 'RESPONSE_HEADERS:X-Other'), ('p1s9', '-'), ('p1s9n', '-')] same= False
+public alter-other [('p1s3', 'guava'), ('p1s3n', 'RESPONSE_HEADERS:X-Else'), ('p1s9', '-'), ('p1s9n', '-')] same= False
+public same-spelling [('p1s3', 'guava'), ('p1s3n', 'RESPONSE_HEADERS:X-Other'), ('p1s9', '-'), ('p1s9n', '-')] same= False
+public changed-last [('p1s3', 'guava'), ('p1s3n', 'RESPONSE_HEADERS:X-Other'), ('p1s9', '-'), ('p1s9n', '-')] same= False
+public empty [('p1s3', '-'), ('p1s3n', '-'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+anchored mixed [('p1s3', 'apricot'), ('p1s3n', 'RESPONSE_HEADERS:X-Crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+anchored reverse [('p1s3', 'fig'), ('p1s3n', 'RESPONSE_HEADERS:x-crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+anchored alter-other [('p1s3', 'apricot'), ('p1s3n', 'RESPONSE_HEADERS:X-Crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+anchored same-spelling [('p1s3', 'apricot'), ('p1s3n', 'RESPONSE_HEADERS:X-Crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+anchored changed-last [('p1s3', 'papaya'), ('p1s3n', 'RESPONSE_HEADERS:X-Crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+anchored empty [('p1s3', '-'), ('p1s3n', '-'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+literal mixed [('p1s3', 'fig'), ('p1s3n', 'RESPONSE_HEADERS:x-crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+literal reverse [('p1s3', 'apricot'), ('p1s3n', 'RESPONSE_HEADERS:X-Crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+literal alter-other [('p1s3', 'fig'), ('p1s3n', 'RESPONSE_HEADERS:x-crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+literal same-spelling [('p1s3', 'fig'), ('p1s3n', 'RESPONSE_HEADERS:X-Crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+literal changed-last [('p1s3', 'fig'), ('p1s3n', 'RESPONSE_HEADERS:x-crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+literal empty [('p1s3', '-'), ('p1s3n', '-'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+predicate mixed [('p1s3', 'apricot'), ('p1s3n', 'RESPONSE_HEADERS:X-Crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+predicate reverse [('p1s3', 'apricot'), ('p1s3n', 'RESPONSE_HEADERS:X-Crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+predicate alter-other [('p1s3', 'apricot'), ('p1s3n', 'RESPONSE_HEADERS:X-Crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+predicate same-spelling [('p1s3', 'apricot'), ('p1s3n', 'RESPONSE_HEADERS:X-Crate'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+predicate changed-last [('p1s3', '-'), ('p1s3n', '-'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+predicate empty [('p1s3', '-'), ('p1s3n', '-'), ('p1s9', '-'), ('p1s9n', '-')] same= True
+determinism, fresh absence, original mismatch and narrow/literal/predicate equality assertions PASS

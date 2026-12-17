@@ -6390,7 +6390,17 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     if body.is_empty() {
                         continue;
                     }
-                    bytes.extend_from_slice(body);
+                    if section.part == AuditLogPart::E {
+                        for &byte in body {
+                            match byte {
+                                b'\n' => bytes.extend_from_slice(b"\\x0a"),
+                                b'\r' => bytes.extend_from_slice(b"\\x0d"),
+                                _ => bytes.push(byte),
+                            }
+                        }
+                    } else {
+                        bytes.extend_from_slice(body);
+                    }
                     bytes.push(b'\n');
                 }
                 AuditLogPart::F => {
