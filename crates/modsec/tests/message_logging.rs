@@ -24,3 +24,18 @@ mod log_flag_arguments;
 mod log_flag_case;
 #[path = "message_logging/rule_msg.rs"]
 mod rule_msg;
+
+// Phase diagnostics share this behavioral binary while retaining their
+// original module paths for individually selectable tests.
+#[path = "phase_diagnostics/connection_phase.rs"]
+mod connection_phase;
+#[path = "phase_diagnostics/ctl_rule_engine.rs"]
+mod ctl_rule_engine;
+#[path = "phase_diagnostics/debug_log_level.rs"]
+mod debug_log_level;
+#[path = "phase_diagnostics/debug_log_response_phases.rs"]
+mod debug_log_response_phases;
+#[path = "phase_diagnostics/duration.rs"]
+mod duration;
+#[path = "phase_diagnostics/redirect_host_outcome.rs"]
+mod redirect_host_outcome;

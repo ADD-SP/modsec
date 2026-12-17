@@ -16,7 +16,7 @@ Run a test by its fully qualified Rust name with `-- --exact`; these selectors w
 cargo test --locked -p modsec --test collection_state global_regressions::global_keyed_reader::global_dotted_and_colon_readers_share_engine_collection_across_transactions -- --exact
 cargo test --locked -p modsec --test default_action_groups default_action_setvar::runtime_default_macros_use_current_transaction_state_for_rules_and_actions -- --exact
 cargo test --locked -p modsec --test message_logging rule_messages::late_phase_default_message_projects_to_rules_and_secactions -- --exact
-cargo test --locked -p modsec --test phase_diagnostics debug_log_level::level_four_records_phase_two_ordinary_evaluation_only -- --exact
+cargo test --locked -p modsec --test message_logging debug_log_level::level_four_records_phase_two_ordinary_evaluation_only -- --exact
 cargo test --locked -p modsec --test observer_regressions phase_call_observer::phase_four_reprocessing_is_opt_in_and_reuses_borrowed_body -- --exact
 ```
 

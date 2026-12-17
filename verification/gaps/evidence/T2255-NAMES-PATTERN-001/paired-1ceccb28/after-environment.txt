@@ -1,0 +1,6 @@
+SOURCE
+35b17d72ff6d8691268087d5fd6c6aef558447d7
+LOCK
+0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140  /tmp/t2268-pair/source/Cargo.lock
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)

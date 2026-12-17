@@ -1,0 +1,5 @@
+added-hit	/orchard?twig=plum&crate=apricot
+added-miss	/orchard?twig=plum&crate=guava
+original-hit	/orchard?twig=apricot
+both-hit	/orchard?twig=apricot&crate=apricot
+fresh-miss	/orchard?crate=guava

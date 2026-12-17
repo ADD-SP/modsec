@@ -1,0 +1,4 @@
+1ceccb28e0c262512c783621a3edf2a191a4add1
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140  /tmp/t2268-pair/source/Cargo.lock

@@ -4,7 +4,7 @@
 
 This is one combined parse/compile operation, **not** repeated native ModSecurity `RulesSet` loads. Settings and duplicate-ID handling follow this engine's combined-stream behavior; callers must not infer native repeated-load semantics. Errors tied to source lines retain the source label. The loaded set has no mutable follow-on load operation.
 
-Run `cargo test -p modsec --locked --test load_configuration::load_sources` for two-source order reversal, actual rule execution, duplicate IDs, source-origin errors, and combined setting control.
+Run `cargo test -p modsec --locked --test rule_origin load_sources::both_orders_compile_and_fire_rules_from_each_labeled_source -- --exact` for two-source order reversal. The remaining source-loading tests are selectable under the `load_sources::` module in the same binary.
 
 ## Native comparison (v3.0.17)
 

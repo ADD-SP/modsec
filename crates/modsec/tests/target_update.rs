@@ -243,7 +243,7 @@ fn message_target_update_accepts_plain_message_operand_and_is_effective() {
     let rules = Engine
         .load(concat!(
             "SecRuleEngine On\n",
-            "SecRuleUpdateTargetByMsg fruit-added 'ARGS_GET:added'\n",
+            "SecRuleUpdateTargetByMsg fruit-added \"ARGS_GET:added\"\n",
             "SecRule ARGS_GET:original \"@streq pear\" \"id:31990,phase:1,pass,log,msg:'fruit-added'\"\n",
             "SecRule ARGS_GET:added \"@streq pear\" \"id:31992,phase:1,pass,log,msg:'added-fruit',setvar:TX.observed=%{MATCHED_VAR}\"\n",
             "SecRule TX:observed \"@streq pear\" \"id:31991,phase:1,pass,log,msg:'later-fruit'\"\n",
@@ -596,7 +596,10 @@ fn scalar_message_update_adds_literal_header_without_replacing_tx_target() {
     assert_eq!(both.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(both.tx_get("hits").unwrap(), Some(&b"2"[..]));
     assert_eq!(
-        both.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        both.messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
         vec![31021]
     );
 
@@ -613,7 +616,7 @@ fn scalar_message_update_adds_literal_header_without_replacing_tx_target() {
             "SecRuleEngine On\n",
             "SecRule TX:seed \"@streq yes\" \"id:31024,phase:1,pass,setvar:TX.fruit=red\"\n",
             "SecRule TX:fruit \"@streq red\" \"id:31025,phase:1,pass,log,msg:'fruit label'\"\n",
-            "SecRuleUpdateTargetByMsg 'fruit label' 'REQUEST_HEADERS:X-Fruit'\n",
+            "SecRuleUpdateTargetByMsg 'fruit label' \"REQUEST_HEADERS:X-Fruit\"\n",
         ))
         .unwrap();
     let mut tx = original_only.transaction(Request::new("GET"));
@@ -632,9 +635,25 @@ fn message_target_update_rejects_malformed_and_unsupported_forms_structurally() 
         .expect_err("malformed message selector must be rejected");
     assert_eq!(error.kind(), LoadErrorKind::Syntax, "{directive}");
 
-    Engine
+    let single_quoted_target = Engine
         .load("SecRuleEngine On\nSecRuleUpdateTargetByMsg KiWi 'ARGS_GET:basket'\n")
-        .expect("single-quoted target operands remain supported");
+        .expect_err("native rejects a single-quoted target operand");
+    assert_eq!(single_quoted_target.kind(), LoadErrorKind::Syntax);
+    assert_eq!(single_quoted_target.line(), 2);
+
+    // Public #1091 counterexample: the directive keyword and message selector
+    // are accepted independently; only the single-quoted target is rejected.
+    let public_single_quoted_target = Engine
+        .load("SecRuleEngine On\nSECRULEUPDATETARGETBYMSG 'LoQuAt' 'ARGS_GET:crate'\n")
+        .expect_err("the public native counterexample must remain rejected");
+    assert_eq!(public_single_quoted_target.kind(), LoadErrorKind::Syntax);
+    assert_eq!(public_single_quoted_target.line(), 2);
+
+    // A single-quoted message selector followed by a bare target is distinct
+    // syntax and remains supported.
+    Engine
+        .load("SecRuleEngine On\nSecRuleUpdateTargetByMsg 'LoQuAt' ARGS_GET:crate\n")
+        .expect("single-quoted message selector with bare target remains supported");
 
     for target in [
         "!REQUEST_HEADERS:X-Fruit",

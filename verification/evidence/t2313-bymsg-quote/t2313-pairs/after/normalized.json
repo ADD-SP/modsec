@@ -1,0 +1,2646 @@
+{
+  "native": {
+    "altered-bare": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "2",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "1"
+        ],
+        [
+          "added-hit",
+          "2",
+          "1"
+        ],
+        [
+          "added-miss",
+          "1",
+          "1"
+        ],
+        [
+          "added-miss",
+          "2",
+          "1"
+        ],
+        [
+          "original-hit",
+          "1",
+          "1"
+        ],
+        [
+          "original-hit",
+          "2",
+          "1"
+        ],
+        [
+          "both-hit",
+          "1",
+          "1"
+        ],
+        [
+          "both-hit",
+          "2",
+          "1"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "1"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "altered-double": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "2",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "1"
+        ],
+        [
+          "added-hit",
+          "2",
+          "1"
+        ],
+        [
+          "added-miss",
+          "1",
+          "1"
+        ],
+        [
+          "added-miss",
+          "2",
+          "1"
+        ],
+        [
+          "original-hit",
+          "1",
+          "1"
+        ],
+        [
+          "original-hit",
+          "2",
+          "1"
+        ],
+        [
+          "both-hit",
+          "1",
+          "1"
+        ],
+        [
+          "both-hit",
+          "2",
+          "1"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "1"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "altered-single": {
+      "accepted": false,
+      "snapshots": {},
+      "returns": []
+    },
+    "extra": {
+      "accepted": false,
+      "snapshots": {},
+      "returns": []
+    },
+    "missing": {
+      "accepted": false,
+      "snapshots": {},
+      "returns": []
+    },
+    "older-spaces": {
+      "accepted": false,
+      "snapshots": {},
+      "returns": []
+    },
+    "public-bare": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "2",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "1"
+        ],
+        [
+          "added-hit",
+          "2",
+          "1"
+        ],
+        [
+          "added-miss",
+          "1",
+          "1"
+        ],
+        [
+          "added-miss",
+          "2",
+          "1"
+        ],
+        [
+          "original-hit",
+          "1",
+          "1"
+        ],
+        [
+          "original-hit",
+          "2",
+          "1"
+        ],
+        [
+          "both-hit",
+          "1",
+          "1"
+        ],
+        [
+          "both-hit",
+          "2",
+          "1"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "1"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "public-double": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "2",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "1"
+        ],
+        [
+          "added-hit",
+          "2",
+          "1"
+        ],
+        [
+          "added-miss",
+          "1",
+          "1"
+        ],
+        [
+          "added-miss",
+          "2",
+          "1"
+        ],
+        [
+          "original-hit",
+          "1",
+          "1"
+        ],
+        [
+          "original-hit",
+          "2",
+          "1"
+        ],
+        [
+          "both-hit",
+          "1",
+          "1"
+        ],
+        [
+          "both-hit",
+          "2",
+          "1"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "1"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "public-single-selector-bare": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "2",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "1"
+        ],
+        [
+          "added-hit",
+          "2",
+          "1"
+        ],
+        [
+          "added-miss",
+          "1",
+          "1"
+        ],
+        [
+          "added-miss",
+          "2",
+          "1"
+        ],
+        [
+          "original-hit",
+          "1",
+          "1"
+        ],
+        [
+          "original-hit",
+          "2",
+          "1"
+        ],
+        [
+          "both-hit",
+          "1",
+          "1"
+        ],
+        [
+          "both-hit",
+          "2",
+          "1"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "1"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "1"
+        ]
+      ]
+    },
+    "public-single": {
+      "accepted": false,
+      "snapshots": {},
+      "returns": []
+    },
+    "selector-case-miss": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "1"
+        ],
+        [
+          "added-hit",
+          "2",
+          "1"
+        ],
+        [
+          "added-miss",
+          "1",
+          "1"
+        ],
+        [
+          "added-miss",
+          "2",
+          "1"
+        ],
+        [
+          "original-hit",
+          "1",
+          "1"
+        ],
+        [
+          "original-hit",
+          "2",
+          "1"
+        ],
+        [
+          "both-hit",
+          "1",
+          "1"
+        ],
+        [
+          "both-hit",
+          "2",
+          "1"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "1"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "1"
+        ]
+      ]
+    }
+  },
+  "rust": {
+    "altered-bare": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "2",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "Ok(Continue)"
+        ]
+      ]
+    },
+    "altered-double": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:hamper",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "2",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "Ok(Continue)"
+        ]
+      ]
+    },
+    "altered-single": {
+      "accepted": false,
+      "snapshots": {},
+      "returns": []
+    },
+    "extra": {
+      "accepted": false,
+      "snapshots": {},
+      "returns": []
+    },
+    "missing": {
+      "accepted": false,
+      "snapshots": {},
+      "returns": []
+    },
+    "older-spaces": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "fruit label",
+            "data": "ARGS_GET:basket",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "fruit label",
+            "data": "ARGS_GET:basket",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "fruit label",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "fruit label",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "fruit label",
+            "data": "ARGS_GET:basket",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "fruit label",
+            "data": "ARGS_GET:basket",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "2",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "Ok(Continue)"
+        ]
+      ]
+    },
+    "public-bare": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "2",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "Ok(Continue)"
+        ]
+      ]
+    },
+    "public-double": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "2",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "Ok(Continue)"
+        ]
+      ]
+    },
+    "public-single-selector-bare": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "LoQuAt",
+            "data": "ARGS_GET:crate",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "2",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "Ok(Continue)"
+        ]
+      ]
+    },
+    "public-single": {
+      "accepted": false,
+      "snapshots": {},
+      "returns": []
+    },
+    "selector-case-miss": {
+      "accepted": true,
+      "snapshots": {
+        "added-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "added-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "original-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "original-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "both-hit/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          }
+        ],
+        "both-hit/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          },
+          {
+            "id": 87302,
+            "msg": "PeAcH",
+            "data": "ARGS_GET:twig",
+            "tags": [
+              "orchard"
+            ]
+          },
+          {
+            "id": 87303,
+            "msg": "later-witness",
+            "data": "1",
+            "tags": []
+          }
+        ],
+        "fresh-miss/1": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ],
+        "fresh-miss/2": [
+          {
+            "id": 87300,
+            "msg": "method-control",
+            "data": "",
+            "tags": []
+          }
+        ]
+      },
+      "returns": [
+        [
+          "added-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "added-miss",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "original-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "both-hit",
+          "2",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "1",
+          "Ok(Continue)"
+        ],
+        [
+          "fresh-miss",
+          "2",
+          "Ok(Continue)"
+        ]
+      ]
+    }
+  }
+}

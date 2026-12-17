@@ -246,7 +246,7 @@ peg::parser! {
         pub rule msg_target_update() -> (usize, usize, usize, usize) =
             ws0() msg_target_update_keyword() ws()
             msg_start:position!() msg_operand() msg_end:position!() ws()
-            target_start:position!() (quoted_or_single() / (![' ' | '\t' | '\r' | '\n' | '"' | '\'' | '#' | '\\'] [_])+ ) target_end:position!() ws0() ![_]
+            target_start:position!() (quoted() / (![' ' | '\t' | '\r' | '\n' | '"' | '\'' | '#' | '\\'] [_])+ ) target_end:position!() ws0() ![_]
             { (msg_start, msg_end, target_start, target_end) }
         rule msg_target_update_keyword() =
             ("S" / "s") ("e" / "E") ("c" / "C") ("R" / "r") ("u" / "U")
