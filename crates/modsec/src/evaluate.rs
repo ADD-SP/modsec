@@ -1722,6 +1722,9 @@ pub(super) fn request_headers(
                                             previous_method_round = Some(candidate);
                                         }
                                         let mut substring_offset = None;
+                                        // Keep the physical hit snapshot separate from the retained
+                                        // rule capture (literal headers can retain the first hit).
+                                        let mut header_candidate_captures = None;
                                         let matched = match operator {
                                         MethodOperator::String(crate::operators::StringOperator::Contains)
                                             if argument_substring_eligible && !multi_match
@@ -1771,6 +1774,9 @@ pub(super) fn request_headers(
                                                 candidate,
                                             )?;
                                             let matched = found.is_some();
+                                            if member_capture && header_projection.is_some() {
+                                                header_candidate_captures = found.clone();
+                                            }
                                             if member_capture
                                                 && matched
                                                 && (ordinary_query_effects
@@ -2139,10 +2145,16 @@ pub(super) fn request_headers(
                                             if retain_round {
                                                 leaf_matched_contexts
                                                     .push((candidate.to_vec(), matched_name));
-                                                leaf_query_captures.push((
-                                                    captures.clone(),
-                                                    capture_subject.clone(),
-                                                ));
+                                                leaf_query_captures.push(
+                                                    if header_projection.is_some() {
+                                                        (
+                                                            header_candidate_captures,
+                                                            Some(candidate.to_vec()),
+                                                        )
+                                                    } else {
+                                                        (captures.clone(), capture_subject.clone())
+                                                    },
+                                                );
                                             }
                                         }
                                         previous_candidate = Some(candidate);
@@ -3989,7 +4001,8 @@ pub(super) fn request_headers(
                     }
                 }
                 // Native v3.0.17 applies each adjacent ordinary TX assignment for each
-                // successful query candidate before proceeding to the next assignment.
+                // successful candidate before proceeding to the next candidate.
+                // Header hits use the same bounded scheduling with their own projection.
                 // Other actions retain their original dispatch slot.
                 let replay_count = matches!(
                     &rule.condition,
@@ -4037,6 +4050,7 @@ pub(super) fn request_headers(
                 let replay_query = !is_chain
                     && matched_values.len() > 1
                     && (replay_count
+                        || header_projection.is_some()
                         || (has_target_updates
                             && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
                             if selectors.iter().any(|selector| selector
@@ -4089,7 +4103,16 @@ pub(super) fn request_headers(
                     if end > action_index {
                         let mut candidate_contexts: Vec<_> =
                             matched_values.iter().enumerate().collect();
-                        if reverse_named_argument_effects {
+                        if let Some(header) = header_projection {
+                            if header.pattern {
+                                candidate_contexts = native_order_indices(matched_values)
+                                    .into_iter()
+                                    .map(|index| (index, &matched_values[index]))
+                                    .collect();
+                            } else if header.keyed {
+                                candidate_contexts.reverse();
+                            }
+                        } else if reverse_named_argument_effects {
                             candidate_contexts.reverse();
                         } else if bare_named_argument_effects {
                             candidate_contexts = bare_name_context_indices(matched_values)
@@ -4112,7 +4135,7 @@ pub(super) fn request_headers(
                     // Match snapshots and contexts are reversed together, so duplicate
                     // values keep their own physical occurrence and capture subject.
                     // Publish immediately before RHS expansion, not before scheduling.
-                    if ordinary_query_capture_replay
+                    if (ordinary_query_capture_replay || header_projection.is_some())
                         && let Some(index) = candidate_index
                         && let Some((Some(ranges), Some(subject))) = query_round_captures.get(index)
                     {
