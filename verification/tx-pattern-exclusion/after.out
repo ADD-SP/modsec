@@ -1,0 +1,158 @@
+file=verification/tx-pattern-exclusion/alternation.conf
+load=rejected error=line 3: invalid TX regex target
+file=verification/tx-pattern-exclusion/case.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-exclusion/empty-member.conf
+load=rejected error=line 2: invalid TX regex target
+file=verification/tx-pattern-exclusion/exclude-all.conf
+load=accepted
+callback id=315203 message=Some("later state") data=Some("|")
+method=POST headers=Continue
+id=315203 message=Some("later state") data=Some("|")
+echo=None trail=None retained=1
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315203 message=Some("later state") data=Some("|")
+method=POST headers=Continue
+id=315203 message=Some("later state") data=Some("|")
+echo=None trail=None retained=1
+file=verification/tx-pattern-exclusion/exclude-first.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-exclusion/exclude-guava.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-exclusion/exclude-melon.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("lychee|>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("lychee|>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+file=verification/tx-pattern-exclusion/exclude-missing.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+file=verification/tx-pattern-exclusion/metadata.conf
+load=accepted
+callback id=315202 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+tag="lychee"
+id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("TX:guava|lychee") data=Some("TX:guava|lychee")
+tag="lychee"
+id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+file=verification/tx-pattern-exclusion/original-min.conf
+load=accepted
+method=POST headers=Continue
+echo=None trail=None retained=0
+method=GET headers=Continue
+echo=None trail=None retained=0
+method=POST headers=Continue
+echo=None trail=None retained=0
+file=verification/tx-pattern-exclusion/other-family.conf
+load=rejected error=line 2: invalid TX regex target
+file=verification/tx-pattern-exclusion/quoted.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+callback id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:guava|lychee")
+id=315203 message=Some("later state") data=Some("lychee|>[TX:melon|papaya]>[TX:guava|lychee]")
+echo=Some([108, 121, 99, 104, 101, 101]) trail=Some([62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93, 62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93]) retained=2
+file=verification/tx-pattern-exclusion/reverse.conf
+load=accepted
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+method=GET headers=Continue
+echo=None trail=None retained=0
+callback id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+callback id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+method=POST headers=Continue
+id=315202 message=Some("selection") data=Some("TX:melon|papaya")
+id=315203 message=Some("later state") data=Some("papaya|>[TX:guava|lychee]>[TX:melon|papaya]")
+echo=Some([112, 97, 112, 97, 121, 97]) trail=Some([62, 91, 84, 88, 58, 103, 117, 97, 118, 97, 124, 108, 121, 99, 104, 101, 101, 93, 62, 91, 84, 88, 58, 109, 101, 108, 111, 110, 124, 112, 97, 112, 97, 121, 97, 93]) retained=2
+file=verification/tx-pattern-exclusion/trailing.conf
+load=rejected error=line 2: invalid TX regex target

@@ -1,0 +1,4 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.57s
+     Running `target/debug/examples/tx_pattern_order verification/tx-pattern-exclusion/original-min.conf`
+Error: LoadError { line: 2, message: "invalid TX regex target", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: None, rule_id_cause: None }

@@ -1,0 +1,14 @@
+alternation: admission, ordered callbacks/retained records, continuation agree
+case: admission, ordered callbacks/retained records, continuation agree
+empty-member: admission, ordered callbacks/retained records, continuation agree
+exclude-all: admission, ordered callbacks/retained records, continuation agree
+exclude-first: admission, ordered callbacks/retained records, continuation agree
+exclude-guava: admission, ordered callbacks/retained records, continuation agree
+exclude-melon: admission, ordered callbacks/retained records, continuation agree
+exclude-missing: admission, ordered callbacks/retained records, continuation agree
+metadata: admission, ordered callbacks/retained records, continuation agree
+original-min: admission, ordered callbacks/retained records, continuation agree
+other-family: known separate mixed-family admission residual (not corrected)
+quoted: admission, ordered callbacks/retained records, continuation agree
+reverse: admission, ordered callbacks/retained records, continuation agree
+trailing: admission, ordered callbacks/retained records, continuation agree
