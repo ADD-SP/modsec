@@ -1,0 +1,115 @@
+ModSecurity v3.0.17 (Linux)
+CASE ARGS:pot none /plot?POT=thyme
+uri-return=1
+phase-return=1
+garden data=ARGS:POT:thyme reference=o0,5v14,5
+match=Matched "Operator `Contains' with parameter `thyme' against variable `ARGS:POT' (Value: `thyme' )
+readback data=n=1 reference=
+match=
+intervention=0
+CASE ARGS:pot none /plot?pot=thyme
+uri-return=1
+phase-return=1
+garden data=ARGS:pot:thyme reference=o0,5v14,5
+match=Matched "Operator `Contains' with parameter `thyme' against variable `ARGS:pot' (Value: `thyme' )
+readback data=n=1 reference=
+match=
+intervention=0
+CASE ARGS:pot none /plot?PoT=thyme
+uri-return=1
+phase-return=1
+garden data=ARGS:PoT:thyme reference=o0,5v14,5
+match=Matched "Operator `Contains' with parameter `thyme' against variable `ARGS:PoT' (Value: `thyme' )
+readback data=n=1 reference=
+match=
+intervention=0
+CASE ARGS:POT none /plot?pot=thyme
+uri-return=1
+phase-return=1
+garden data=ARGS:pot:thyme reference=o0,5v14,5
+match=Matched "Operator `Contains' with parameter `thyme' against variable `ARGS:pot' (Value: `thyme' )
+readback data=n=1 reference=
+match=
+intervention=0
+CASE ARGS:PoT none /plot?pOt=thyme
+uri-return=1
+phase-return=1
+garden data=ARGS:pOt:thyme reference=o0,5v14,5
+match=Matched "Operator `Contains' with parameter `thyme' against variable `ARGS:pOt' (Value: `thyme' )
+readback data=n=1 reference=
+match=
+intervention=0
+CASE ARGS:pot none /plot?POT=thyme&POT=thyme
+uri-return=1
+phase-return=1
+garden data=ARGS:POT:thyme reference=o0,5v24,5o0,5v14,5
+match=Matched "Operator `Contains' with parameter `thyme' against variable `ARGS:POT' (Value: `thyme' )
+readback data=n=2 reference=
+match=
+intervention=0
+CASE ARGS:pot none /plot?POT=thyme&pot=thymebud
+uri-return=1
+phase-return=1
+garden data=ARGS:POT:thyme reference=o0,5v24,8o0,5v14,5
+match=Matched "Operator `Contains' with parameter `thyme' against variable `ARGS:POT' (Value: `thyme' )
+readback data=n=2 reference=
+match=
+intervention=0
+CASE ARGS:pot none /plot?pot=thymebud&POT=thyme
+uri-return=1
+phase-return=1
+garden data=ARGS:pot:thymebud reference=o0,5v27,5o0,5v14,8
+match=Matched "Operator `Contains' with parameter `thyme' against variable `ARGS:pot' (Value: `thymebud' )
+readback data=n=2 reference=
+match=
+intervention=0
+CASE ARGS:pot none /plot?POT=plum&PoT=thyme
+uri-return=1
+phase-return=1
+garden data=ARGS:PoT:thyme reference=o0,5v23,5
+match=Matched "Operator `Contains' with parameter `thyme' against variable `ARGS:PoT' (Value: `thyme' )
+readback data=n=1 reference=
+match=
+intervention=0
+CASE ARGS:pot none /plot?POT=&pot=thyme
+uri-return=1
+phase-return=1
+garden data=ARGS:pot:thyme reference=o0,5v19,5
+match=Matched "Operator `Contains' with parameter `thyme' against variable `ARGS:pot' (Value: `thyme' )
+readback data=n=1 reference=
+match=
+intervention=0
+CASE ARGS:pot none /plot?POT=plum
+uri-return=1
+phase-return=1
+readback data=n= reference=
+match=
+intervention=0
+CASE ARGS:pot none /plot?POT=
+uri-return=1
+phase-return=1
+readback data=n= reference=
+match=
+intervention=0
+CASE ARGS:pot none /plot
+uri-return=1
+phase-return=1
+readback data=n= reference=
+match=
+intervention=0
+CASE ARGS:pot lowercase /plot?POT=THYME
+uri-return=1
+phase-return=1
+garden data=ARGS:POT:thyme reference=o0,5v14,5t:lowercase
+match=Matched "Operator `Contains' with parameter `thyme' against variable `ARGS:POT' (Value: `THYME' )
+readback data=n=1 reference=
+match=
+intervention=0
+CASE ARGS:pot lowercase /plot?PoT=thyme
+uri-return=1
+phase-return=1
+garden data=ARGS:PoT:thyme reference=o0,5v14,5t:lowercase
+match=Matched "Operator `Contains' with parameter `thyme' against variable `ARGS:PoT' (Value: `thyme' )
+readback data=n=1 reference=
+match=
+intervention=0

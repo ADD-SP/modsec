@@ -78,3 +78,6 @@ mod rule_metadata_garden;
 
 #[path = "message_logging/ordinary_args_singular.rs"]
 mod ordinary_args_singular;
+
+#[path = "message_logging/ordinary_key_spelling.rs"]
+mod ordinary_key_spelling;
