@@ -1,0 +1,1 @@
+AFTER: 384 opt-in cumulative message snapshots equal; all native/default explicit records unchanged from BEFORE; counter witnesses passed

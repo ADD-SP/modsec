@@ -177,6 +177,72 @@ class InventoryReportTests(unittest.TestCase):
         self.assertEqual(out["matches"][0]["native"][0]["http_assertion"]["actual"], 401)
         self.assertEqual(out["matches"][0]["rust"][0]["assertions"][0]["actual"], 402)
 
+    def test_strict_public_report_does_not_promote_legacy_rust_row(self):
+        """Strict opt-in refuses rows without the measured source occurrence."""
+        inventory, native, rust, declarations = self._bound_case()
+        inventory["files"][0]["tests"][0]["raw_case"] = {
+            "label": "apple", "expected": {"status": 403}}
+        legacy = report(inventory, native, rust, declarations)
+        strict = report(inventory, native, rust, declarations,
+                        strict_rust_source_binding=True)
+        self.assertEqual(legacy["paired_comparisons"][0]["disposition"], "compared")
+        row = strict["paired_comparisons"][0]
+        self.assertEqual(row["disposition"], "invalid_binding_or_evidence")
+        self.assertEqual(row["reason"], "rust_source_case_mismatch")
+        self.assertNotIn("actual_fields", row)
+        self.assertEqual(strict["declaration_summary"]["actual_comparison_count"], 0)
+
+    def test_strict_public_report_binds_exact_duplicate_occurrence_and_fails_closed(self):
+        """Caller controls: source occurrence, identity, digest and result are independent."""
+        inventory, native, rust, declarations = self._bound_case()
+        source = {"label": "apple", "expected": {"status": 403}}
+        test = inventory["files"][0]["tests"][0]
+        test["raw_case"] = source
+        row = rust[0]
+        row["original_record"] = copy.deepcopy(source)
+        # The actual producer's strict row shape is accepted when bound to the
+        # exact source occurrence, without upgrading assertions to observations.
+        good = report(inventory, native, rust, declarations,
+                      strict_rust_source_binding=True)
+        self.assertEqual(good["paired_comparisons"][0]["disposition"], "compared")
+        self.assertEqual(good["paired_comparisons"][0]["identity"],
+                         ("suite/a/case.json", "a" * 64, 0))
+
+        # Duplicate occurrence has a distinct ordinal and declaration key;
+        # the first producer row cannot be reused as evidence for it.
+        duplicate = copy.deepcopy(test)
+        duplicate["identity"]["ordinal"] = 1
+        inventory["files"][0]["tests"].append(duplicate)
+        rejected = report(inventory, native, rust, declarations,
+                          strict_rust_source_binding=True)
+        self.assertEqual(rejected["declaration_summary"]["actual_comparison_count"], 0)
+
+        for field, wrong in (("original_record", {"label": "pear"}),
+                             ("original_record", None)):
+            altered = copy.deepcopy(row)
+            altered[field] = wrong
+            result = report({"files": [{"tests": [test]}]}, native,
+                            [altered], declarations,
+                            strict_rust_source_binding=True)
+            self.assertEqual(result["paired_comparisons"][0]["disposition"],
+                             "invalid_binding_or_evidence")
+            self.assertEqual(result["declaration_summary"]["actual_comparison_count"], 0)
+
+        wrong_digest = copy.deepcopy(rust[0])
+        wrong_digest["source_file_sha256"] = "b" * 64
+        result = report({"files": [{"tests": [test]}]}, native,
+                        [wrong_digest], declarations,
+                        strict_rust_source_binding=True)
+        self.assertEqual(result["declaration_summary"]["actual_comparison_count"], 0)
+
+        # A contradictory observation/raw stream is not a valid measured result.
+        contradictory = copy.deepcopy(rust[0])
+        contradictory["observation"] = "observed\\t{}"
+        result = report({"files": [{"tests": [test]}]}, native,
+                        [contradictory], declarations,
+                        strict_rust_source_binding=True)
+        self.assertNotEqual(result["declaration_summary"]["actual_comparison_count"], 1)
+
     def test_summary_keeps_native_and_rust_verdicts_separate_from_measured_stages(self):
         inv, native, rust, decl = self._bound_case(native_status=451, rust_status=453)
         native[0]["expected_assertions"] = {"status": {"expected": 452, "disposition": "mismatch"}}
@@ -325,6 +391,189 @@ class InventoryReportTests(unittest.TestCase):
         self.assertTrue(all(row["disposition"] == "missing_or_duplicate" for row in out["matches"]))
         self.assertEqual(out["matches"][0]["native"][0]["actual"]["status"], 401)
         self.assertEqual(out["matches"][0]["rust"][0]["actual"]["stages"][0]["status"], 402)
+
+
+class StrictMeasuredReportKats(unittest.TestCase):
+    """Synthetic caller KATs, not native measurements or suite compatibility."""
+
+    _bound_case = InventoryReportTests._bound_case
+
+    @classmethod
+    def setUpClass(cls):
+        import subprocess
+        from run_rust_batch import frame, parse_observation
+        base = Path(__file__).resolve().parent
+        binary = base.parents[1] / "target/debug/modsec-reference-regression-replay"
+        cls.samples = []
+        for transform, fruit in (("lowercase", "Apple"), ("none", "pear")):
+            case = {"label": fruit, "rules": ["SecRuleEngine On",
+                'SecRule REQUEST_HEADERS:X-Fruit "@streq apple" '
+                f'"id:7101,phase:1,pass,log,msg:\'apple\',t:{transform}"'],
+                "request": {"method": "GET", "uri": "/fruit/apple",
+                            "headers": {"X-Fruit": fruit}},
+                "expected": {"fruit_label": "deliberately-wrong-pear"}}
+            completed = subprocess.run([str(binary)], input=frame(case) + "\n",
+                                       text=True, capture_output=True, check=True, timeout=30)
+            stdout = completed.stdout.rstrip("\n")
+            observation = stdout.partition("\t")[2]
+            actual = parse_observation(observation)
+            if actual != {"kind": "acceptance", "stages": [
+                    {"stage": stage, "result": "continue"} for stage in
+                    ("request_headers", "request_body", "response_headers", "response_body", "logging")]}:
+                raise AssertionError((stdout, actual))
+            cls.samples.append((case, stdout, observation, actual))
+
+    def measured_case(self):
+        inv, native, rust, decl = self._bound_case()
+        tests = inv["files"][0]["tests"]
+        first_native, first_rust = copy.deepcopy(native[0]), copy.deepcopy(rust[0])
+        first_binding = copy.deepcopy(next(iter(decl["pairs"].values())))
+        native.clear(); rust.clear(); tests.clear(); decl["pairs"].clear()
+        for ordinal, (case, stdout, observation, actual) in enumerate(self.samples):
+            n, r, binding = copy.deepcopy((first_native, first_rust, first_binding))
+            n["ordinal"] = r["ordinal"] = ordinal
+            for row in (n, r):
+                row["producer_scope"]["fixture_identity"]["ordinal"] = ordinal
+            for key in ("native_manifest", "rust_manifest", "correspondence"):
+                binding[key]["ordinal"] = ordinal
+            for side in ("native", "rust"):
+                binding["correspondence"]["bindings"][side]["ordinal"] = ordinal
+            # These native envelopes are synthetic controls, NOT native execution.
+            n["observation"]["stages"] = [{"stage": "request_headers", "messages": []}]
+            r.update(original_record=copy.deepcopy(case), stdout=stdout,
+                     observation=observation, actual=copy.deepcopy(actual))
+            r["assertions"] = [{"disposition": "failed", "expected": "pear", "actual": "apple"}]
+            binding["fields"] = ["messages"]
+            identity = {"path": r["path"], "sha256": r["source_file_sha256"], "ordinal": ordinal}
+            tests.append({"identity": identity, "raw_case": copy.deepcopy(case)})
+            decl["pairs"]["|".join((r["path"], r["source_file_sha256"], str(ordinal)))] = binding
+            native.append(n); rust.append(r)
+        return inv, native, rust, decl
+
+    def strict(self, args):
+        return report(*args, strict_rust_source_binding=True)
+
+    def test_receipt_admission_and_actual_load_acceptance_negative_control(self):
+        args = self.measured_case()
+        out = self.strict(args)
+        self.assertEqual([a["reason"] for a in out["receipt_admissions"]],
+                         ["admitted_identity_only"] * 2)
+        self.assertEqual([a["receipt"]["identity"]["ordinal"]
+                          for a in out["receipt_admissions"]], [0, 1])
+        self.assertEqual(out["declaration_summary"]["receipt_admitted_count"], 2)
+        for row in out["paired_comparisons"]:
+            self.assertEqual(row["load_acceptance"], {
+                "native": "acceptance", "rust": "acceptance",
+                "disposition": "equal_acceptance"})
+        # An inert synthetic reference rejection MUST differ from measured Rust
+        # acceptance. This is a report KAT, not an observed native rejection.
+        args[1][0]["execution_disposition"] = "load_rejected"
+        changed = self.strict(args)
+        first, sibling = changed["paired_comparisons"]
+        self.assertEqual(first["load_acceptance"], {
+            "native": "rejection", "rust": "acceptance", "disposition": "different"})
+        self.assertEqual(first["disposition"], "load_only_no_execution_comparison")
+        self.assertEqual(first["actual_fields"][0]["disposition"],
+                         "not_executed_or_unverified")
+        self.assertEqual(sibling["load_acceptance"]["disposition"], "equal_acceptance")
+        self.assertEqual(sibling["mapping"]["reliability"], "reliable")
+
+    def test_real_producer_and_failed_assertions_remain_unmeasured(self):
+        args = self.measured_case()
+        out = self.strict(args)
+        self.assertEqual([r["disposition"] for r in out["paired_comparisons"]], ["compared"] * 2)
+        for row in out["paired_comparisons"]:
+            field = row["actual_fields"][0]
+            self.assertEqual(field["disposition"], "invalid_or_missing")
+            self.assertEqual(field["availability"], "unavailable")
+            self.assertEqual(row["mapping"]["reliability"], "reliable")
+        self.assertEqual(out["declaration_summary"]["actual_comparison_count"], 0)
+        self.assertEqual(out["matches"][0]["rust"][0]["assertions"], args[2][0]["assertions"])
+        self.assertEqual(out["matches"][0]["native"][0]["http_assertion"]["disposition"], "failed")
+        self.assertEqual(out["matches"][0]["native"][0]["observation"]["stages"][0]["messages"], [])
+
+    def test_missing_duplicate_digest_and_shuffled_occurrences(self):
+        for mode in ("missing", "duplicate", "digest", "shuffle", "missing_native"):
+            with self.subTest(mode=mode):
+                args = self.measured_case(); rust = args[2]
+                if mode == "missing": rust.pop(0)
+                elif mode == "duplicate": rust.append(copy.deepcopy(rust[0]))
+                elif mode == "digest": rust[0]["source_file_sha256"] = "b" * 64
+                elif mode == "shuffle": rust.reverse()
+                else: args[1].pop(0)
+                out = self.strict(args)
+                self.assertEqual(out["paired_comparisons"][0]["disposition"],
+                    "compared" if mode == "shuffle" else "positional_ambiguity_or_missing")
+                self.assertEqual(out["paired_comparisons"][1]["disposition"], "compared")
+                self.assertEqual(out["declaration_summary"]["actual_comparison_count"], 0)
+                if mode == "digest": self.assertEqual(len(out["rust_orphans"]), 1)
+
+    def test_source_association_controls_do_not_swallow_sibling(self):
+        for mode in ("missing_source", "wrong_source", "malformed_source", "swapped_record"):
+            with self.subTest(mode=mode):
+                args = self.measured_case(); source = args[0]["files"][0]["tests"][0]
+                if mode == "missing_source": source.pop("raw_case")
+                elif mode == "wrong_source": source["raw_case"]["label"] = "plum"
+                elif mode == "malformed_source": source["raw_case"] = []
+                else: args[2][0]["original_record"] = copy.deepcopy(args[2][1]["original_record"])
+                out = self.strict(args)
+                row = out["paired_comparisons"][0]
+                self.assertEqual(row["disposition"], "invalid_binding_or_evidence")
+                self.assertEqual(row["reason"], {
+                    "missing_source": "inventory_source_case_unavailable",
+                    "malformed_source": "source_case_must_be_object"}.get(mode, "rust_source_case_mismatch"))
+                self.assertEqual(out["paired_comparisons"][1]["disposition"], "compared")
+
+    def test_raw_missing_empty_and_contradictory_controls_are_detected(self):
+        for mode in ("missing", "empty", "malformed", "wrong_stdout", "invented_empty", "wrong_actual"):
+            with self.subTest(mode=mode):
+                args = self.measured_case(); r = args[2][0]
+                if mode == "missing": r.pop("stdout"); r.pop("observation")
+                elif mode == "empty": r.update(stdout="observed\t", observation="")
+                elif mode == "malformed": r.update(stdout="observed\tpear", observation="pear")
+                elif mode == "wrong_stdout": r["stdout"] = "observed\tpear"
+                elif mode == "invented_empty": r["actual"]["stages"][0]["messages"] = []
+                else: r["actual"]["stages"][0]["result"] = "pear"
+                out = self.strict(args)
+                row = out["paired_comparisons"][0]
+                self.assertEqual(row["disposition"], "compared")
+                self.assertTrue(all(f["disposition"] not in ("equal", "different") for f in row["actual_fields"]))
+                # Strict rejection is observable as unreliable prerequisites,
+                # not a catch-all error or successful empty-stream comparison.
+                self.assertEqual(row["actual_fields"][0]["availability"], "untrusted_binding")
+                self.assertEqual(row["actual_fields"][0]["disposition"], "not_comparable")
+                self.assertEqual(out["paired_comparisons"][1]["disposition"], "compared")
+                self.assertEqual(out["paired_comparisons"][1]["actual_fields"][0]["availability"], "unavailable")
+                self.assertEqual(out["declaration_summary"]["actual_comparison_count"], 0)
+
+
+    def test_no_result_and_assertion_only_never_count_as_execution(self):
+        for mode in ("no_actual", "null_actual", "assertion_only"):
+            with self.subTest(mode=mode):
+                args = self.measured_case(); r = args[2][0]
+                if mode == "null_actual": r["actual"] = None
+                else: r.pop("actual")
+                if mode == "assertion_only":
+                    r.pop("stdout"); r.pop("observation")
+                out = self.strict(args)
+                row = out["paired_comparisons"][0]
+                self.assertEqual(row["disposition"], "load_only_no_execution_comparison")
+                self.assertEqual(row["execution_disposition"], "not_executed_or_unverified")
+                self.assertEqual(row["load_acceptance"]["disposition"], "unavailable_evidence")
+                self.assertEqual(row["actual_fields"][0]["disposition"], "not_executed_or_unverified")
+                self.assertEqual(out["declaration_summary"]["actual_comparison_count"], 0)
+                self.assertEqual(out["paired_comparisons"][1]["mapping"]["reliability"], "reliable")
+                self.assertEqual(out["matches"][0]["rust"][0]["assertions"], r["assertions"])
+
+    def test_wrong_expectation_does_not_replace_observation(self):
+        args = self.measured_case()
+        before = self.strict(args)
+        for source, row in zip(args[0]["files"][0]["tests"], args[2]):
+            source["raw_case"]["expected"]["fruit_label"] = "orange"
+            row["original_record"] = copy.deepcopy(source["raw_case"])
+            row["assertions"][0]["expected"] = "orange"
+        after = self.strict(args)
+        self.assertEqual(before["paired_comparisons"], after["paired_comparisons"])
 
 
 if __name__ == "__main__":

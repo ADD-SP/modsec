@@ -1,5 +1,51 @@
 use modsec::{Engine, Header, Outcome, Request};
 
+#[test]
+fn explicit_late_request_header_reentry_reuses_transaction_state() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq pear\" \"id:96431,phase:1,pass,log,msg:'fruit-pear',logdata:'count=%{TX.count}',tag:'fruit:pear',setvar:TX.count=+1\"\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq plum\" \"id:96432,phase:1,pass,log,msg:'fruit-plum',setvar:TX.plum=+1\"\n",
+        "SecRule REQUEST_HEADERS:X-Fruit \"@streq loquat\" \"id:96435,phase:1,pass,log,msg:'fruit-loquat'\"\n",
+    )).unwrap();
+    let headers = [Header {
+        name: b"X-Fruit",
+        value: b"pear",
+    }];
+    let mut tx = rules.transaction(Request::new("GET").with_headers(&headers));
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    tx.process_request_headers().unwrap(); // legacy API remains idempotent
+    assert_eq!(tx.tx_get("count").unwrap(), Some(&b"1"[..]));
+    tx.re_evaluate_request_headers_after_logging().unwrap();
+    assert_eq!(tx.tx_get("count").unwrap(), Some(&b"2"[..]));
+    tx.re_evaluate_request_headers_after_logging().unwrap();
+    assert_eq!(tx.tx_get("count").unwrap(), Some(&b"3"[..]));
+    assert_eq!(
+        tx.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        [96431, 96431, 96431]
+    );
+    for (index, message) in tx.messages().iter().enumerate() {
+        assert_eq!(message.message.as_deref(), Some("fruit-pear"));
+        assert_eq!(
+            message.logdata.as_deref(),
+            Some(["count=1", "count=2", "count=3"][index])
+        );
+        assert_eq!(message.tags, ["fruit:pear"]);
+    }
+
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert!(matches!(
+        fresh.re_evaluate_request_headers_after_logging(),
+        Err(modsec::TransactionError::State(_))
+    ));
+    fresh.process_request_headers().unwrap();
+    fresh.process_logging().unwrap();
+    fresh.re_evaluate_request_headers_after_logging().unwrap();
+    assert!(fresh.messages().is_empty());
+    assert_eq!(fresh.tx_get("count").unwrap(), None);
+}
+
 const RULES: &str = "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n";
 
 #[test]
