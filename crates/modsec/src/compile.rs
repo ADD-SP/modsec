@@ -72,6 +72,7 @@ fn is_plain_string_count_family(selector: &str) -> bool {
         "RESPONSE_HEADERS_NAMES",
         "RESPONSE_CONTENT_TYPE",
         "REQUEST_METHOD",
+        "MODSEC_BUILD",
         "REQUEST_PROTOCOL",
         "REQUEST_URI",
         "REQUEST_URI_RAW",
@@ -170,6 +171,7 @@ fn validate_global_assignment_rhs(
                 "MATCHED_VAR",
                 "MATCHED_VAR_NAME",
                 "REQUEST_METHOD",
+                "MODSEC_BUILD",
                 "UNIQUE_ID",
                 "WEBAPPID",
                 "HIGHEST_SEVERITY",
@@ -251,6 +253,7 @@ fn validate_retained_text(
                 "RESPONSE_BODY",
                 "REQUEST_LINE",
                 "REQUEST_METHOD",
+                "MODSEC_BUILD",
                 "REQUEST_PROTOCOL",
                 "REQUEST_URI",
                 "REQUEST_URI_RAW",
@@ -327,6 +330,19 @@ fn validate_retained_text(
             return Err(LoadError::new(
                 line,
                 "DURATION is a scalar and does not accept a key",
+            ));
+        }
+        if variable
+            .get(..12)
+            .is_some_and(|family| family.eq_ignore_ascii_case("MODSEC_BUILD"))
+            && variable
+                .as_bytes()
+                .get(12)
+                .is_some_and(|b| matches!(b, b'.' | b':'))
+        {
+            return Err(LoadError::new(
+                line,
+                "MODSEC_BUILD is a scalar and does not accept a key",
             ));
         }
         rest = &after_open[end + 1..];
@@ -786,6 +802,7 @@ pub(super) fn compile(
                             | "MATCHED_VARS_NAMES"
                             | "MATCHED_VAR_NAME"
                             | "REQUEST_METHOD"
+                            | "MODSEC_BUILD"
                             | "HIGHEST_SEVERITY"
                             | "REQUEST_PROTOCOL"
                             | "REQUEST_LINE"
@@ -1207,7 +1224,7 @@ pub(super) fn compile(
                 for entry in parsed {
                     let action = entry.name;
                     let raw_argument = entry.argument;
-                    let argument = entry.argument.map(|v| v.trim_matches(['\'', '"']));
+                    let argument = entry.argument.map(strip_matching_action_quotes);
                     if action.eq_ignore_ascii_case("id") {
                         let v = argument.unwrap_or("");
                         id = Some(
@@ -1807,6 +1824,7 @@ pub(super) fn compile(
                         "GLOBAL",
                         "RESOURCE",
                         "REQUEST_METHOD",
+                        "MODSEC_BUILD",
                         "REQUEST_PROTOCOL",
                         "REQUEST_URI",
                         "REQUEST_URI_RAW",
@@ -1822,6 +1840,7 @@ pub(super) fn compile(
                 if let Some(selector) = variable.strip_prefix('&')
                     && [
                         "REQUEST_METHOD",
+                        "MODSEC_BUILD",
                         "REQUEST_PROTOCOL",
                         "REQUEST_URI",
                         "REQUEST_URI_RAW",
@@ -2049,7 +2068,7 @@ pub(super) fn compile(
                         chain = true;
                         continue;
                     }
-                    let value = entry.argument.map(|v| v.trim_matches(['\'', '"']));
+                    let value = entry.argument.map(strip_matching_action_quotes);
                     if action.eq_ignore_ascii_case("id") {
                         let v = value.unwrap_or("");
                         id = Some(
@@ -2803,6 +2822,7 @@ pub(super) fn compile(
                                     | "MATCHED_VARS"
                                     | "MATCHED_VARS_NAMES"
                                     | "REQUEST_METHOD"
+                                    | "MODSEC_BUILD"
                                     | "HIGHEST_SEVERITY"
                                     | "REQUEST_PROTOCOL"
                                     | "REQUEST_LINE"

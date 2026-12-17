@@ -137,6 +137,14 @@ producer transcript in each record. A completed empty stored channel is `[]`;
 missing completion, stored-channel evidence, or stage boundary is unavailable,
 never an empty result. Callback registration/observations and host phase status
 are retained separately. Duplicate producer rows remain separate observations.
+When `load_declarations` is explicitly supplied, its exact source/stage identity
+must resolve to one declaration: missing declarations remain unavailable, while
+repeated identical or conflicting declarations are reported as ambiguous and
+cannot bind a producer or earn predicate credit. Distinct stage ordinals remain
+independently joinable regardless of declaration order. Because declaration
+ambiguity changes binding/completeness and aggregate `run_status`, prior reports
+that selected or accepted one duplicate assertion are invalidated; unrelated
+observations and legacy embedded-declaration mode are unchanged.
 The report evaluates only stored-channel ID predicates after completion and
 boundary evidence; it does not infer outcomes from callbacks or assertions.
 
@@ -147,6 +155,8 @@ producer 配对。每条记录保留原始 producer transcript。已完成但为
 `[]`；缺少完成、通道或阶段边界证据时为不可用，绝不视为空。回调及宿主阶段状态
 分别保留；重复 producer 记录不合并。只有完成且边界明确后才检查存储通道 ID，
 不从回调或断言推断结果。
+
+显式提供 `load_declarations` 时，必须按精确来源/阶段身份唯一匹配声明；缺失声明仍为不可用，重复的相同声明或冲突声明均标为歧义，不可绑定 producer 或取得断言分数。不同阶段序号仍按各自身份独立、有序关联，声明输入顺序不影响结果。声明歧义会改变绑定、完整性及汇总 `run_status`；此前择取或接受重复声明之一的报告失效。无关观测及旧式嵌入声明模式不变。
 
 `producer_conversion.py` accepts the current Rust `LOGGING` row with its explicit
 `audit=true|false|unavailable` and final stored-ID channel, plus the older
@@ -550,3 +560,32 @@ rejects a swapped ID before reporting. The smoke demonstrates observer IDs and
 receipt emission for this run only: IDs are process-local, repeated runs may
 reuse them, and the sidecar is neither authenticated nor proof of filesystem
 identity or engine compatibility.
+# Ordinary-request construction authority boundary
+
+## Ordinary-request construction authority boundary
+
+Inspection of the mounted `/opt/owasp-crs-4.31.0` export found that its
+`.github/workflows/test.yml` declares `GO_FTW_VERSION: '2.3.0'`, downloads the
+`coreruleset/go-ftw` release asset, and invokes `ftw check` and `ftw run` for
+three regression targets. Its `quantitative.yaml` separately declares 2.5.0
+and invokes `ftw quantitative`. The export has no `.git` metadata, so these
+observations do **not** establish that it is commit
+`af4996c059bb1bdfc269f685b5c816d33027f242`; that commit's workflow contents
+remain unverified. In the same export, `tests/regression/requirements.txt`
+pins Python `ftw==1.3.0`, and `CRS_Tests.py` imports that package and uses its
+`TestRunner.run_stage`. This establishes a separate Python harness in the
+export, not which implementation constructs requests for CI's go-ftw run.
+Neither workflow nor these Python entry points establish effective request
+bytes.
+
+No local go-ftw 2.3.0 executable or version-matched implementation source is
+available. Therefore ordinary request completion remains unresolved: this
+adapter does not infer automatic headers, `Content-Length` behavior, or method
+and body serialization. It preserves explicitly supplied fixture values and
+absence separately, but does not treat either as effective wire fields. A
+bounded implementation of effective request semantics requires both (1) a
+locally verifiable CRS export at the pinned commit (or trusted pinned workflow
+source) and (2) the go-ftw 2.3.0 implementation source or binary accompanied by
+trusted provenance/version evidence. Python ftw 1.3.0 is not a substitute for
+that consumer. Until then no defaults are materialized; no request is
+dispatched and no network activity is performed.

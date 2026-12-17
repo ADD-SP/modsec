@@ -1,0 +1,12 @@
+/tmp/pairs/evidence/fixtures/chain.conf inode=14461144 size=1579
+/tmp/pairs/evidence/fixtures/child_miss.conf inode=14461142 size=1580
+/tmp/pairs/evidence/fixtures/identity.conf inode=14461140 size=1574
+/tmp/pairs/evidence/fixtures/interior_chain.conf inode=14461145 size=1647
+/tmp/pairs/evidence/fixtures/interior_child_miss.conf inode=14461141 size=1648
+/tmp/pairs/evidence/fixtures/interior_identity.conf inode=14461146 size=1642
+/tmp/pairs/evidence/fixtures/interior_no_multi.conf inode=14461148 size=1636
+/tmp/pairs/evidence/fixtures/interior_outer_log.conf inode=14461143 size=1655
+/tmp/pairs/evidence/fixtures/interior_repeat.conf inode=14461139 size=1659
+/tmp/pairs/evidence/fixtures/no_multi.conf inode=14461147 size=1568
+/tmp/pairs/evidence/fixtures/repeat.conf inode=14461149 size=1591
+/tmp/pairs/evidence/inputs.txt inode=14461137 size=503

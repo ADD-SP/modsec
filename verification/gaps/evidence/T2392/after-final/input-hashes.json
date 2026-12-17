@@ -1,0 +1,17 @@
+{
+  "alter-other.tsv": "0a819a2fbb9e45db2a75c19634b1fda8bef18a71f8dd4e0373d20d7fa97910a3",
+  "anchored.conf": "58415c1d7494ce95fc588b0ab15a4274fc5220d7dce6c0ce8730f86b59c24dc2",
+  "basket.tsv": "2fd66d805f09fede655da31805a21033a9993d88d0c54cb8fe2ebff3138ee777",
+  "cases.txt": "ec4bdff9abbbcadb4985ab8d15502431bbc33ef2de653bfe6256a44ae069ea2b",
+  "changed-last.tsv": "f8c82991a58288d0921990a65dad790c610b62959887d07f46b3770662e7d229",
+  "empty.tsv": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "literal.conf": "1abc161eb249ddcc958ef7c1379fd3961d91b74b1c144deb8c6306a7e0acd167",
+  "mixed.tsv": "7b8c82d3914b2ce22725a327e7db96473a61bf1d2d558097f001e68176efda98",
+  "original-cases.txt": "0669791040c68b1ec0757d1e49af8b447e406f460e7e7af66eb570763d3e5953",
+  "original.conf": "6b5b8b59f942c22f96fa5db7c5324ee4024ad347ee57f7364c37a76cbadfc892",
+  "predicate.conf": "bb3abff0d3ee3613b7e1a9715f657dd37535debe4a870972dfd62c7681560f68",
+  "public.conf": "08175ebcf84f7be4104c8211468468592cdeee13c3e441516c69ce773c9ea552",
+  "reverse.tsv": "4d60a4f7b66139b3dd91f8f8f4e989c3b2ae02c80b6f83ef1185ff0b62c490a5",
+  "same-spelling.tsv": "0dfcac5a83009a31fc99425c6765ea57edc89d733c49719bd38b9fdb8e228a8e",
+  "standard-cases.txt": "ec4bdff9abbbcadb4985ab8d15502431bbc33ef2de653bfe6256a44ae069ea2b"
+}

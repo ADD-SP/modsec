@@ -1,0 +1,6 @@
+2fd83b883ecd6a90b9d0fe66d3c3461f61f41b3c
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+g++ (Debian 14.2.0-19) 14.2.0
+3.0.17
+-I/usr/local/include -lmodsecurity 

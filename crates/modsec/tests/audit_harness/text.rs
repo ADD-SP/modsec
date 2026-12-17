@@ -140,6 +140,53 @@ fn native_serial_emits_selected_request_and_response_bodies() {
 }
 
 #[test]
+fn native_serial_escapes_cr_and_lf_only_in_selected_response_body_text() {
+    let rules = Engine
+        .load(concat!(
+            "SecAuditEngine On\nSecAuditLogParts AZE\n",
+            "SecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"Host",
+            value: b"basket.invalid",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+    ];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/fruit")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_response_headers(&headers)
+            .with_unique_id(b"fruit-id"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.attach_response_body(b"guava\r\nquince\rplum").unwrap();
+    tx.process_logging().unwrap();
+    let record = tx
+        .serialize_audit_serial(serial_context())
+        .unwrap()
+        .unwrap();
+
+    assert!(
+        record
+            .windows(27)
+            .any(|part| part == b"guava\\x0d\\x0aquince\\x0dplum")
+    );
+    assert!(
+        !record
+            .windows(b"guava\r\nquince\rplum".len())
+            .any(|part| part == b"guava\r\nquince\rplum")
+    );
+}
+
+#[test]
 fn native_serial_uses_processed_partial_body_prefixes() {
     let rules = Engine
         .load(concat!(
@@ -149,10 +196,16 @@ fn native_serial_uses_processed_partial_body_prefixes() {
             "SecResponseBodyLimit 5\nSecResponseBodyLimitAction ProcessPartial\n",
         ))
         .unwrap();
-    let headers = [Header {
-        name: b"Content-Type",
-        value: b"text/plain",
-    }];
+    let headers = [
+        Header {
+            name: b"Host",
+            value: b"basket.invalid",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+    ];
     let mut tx = rules.transaction(
         Request::new("POST")
             .with_headers(&headers)
@@ -1096,4 +1149,291 @@ fn delivery_without_destination_or_finalized_record_never_calls_sink() {
     let tx = configured.transaction(Request::new("GET"));
     assert_eq!(tx.deliver_audit_text(ctx, &mut sink), Ok(None));
     assert_eq!(sink.0, 0);
+}
+#[test]
+fn json_audit_is_a_z_only_transaction_bound_and_escaped() {
+    use modsec::{AuditLogFormat, AuditTextContext, Engine, Header, Request};
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts AZ\n")
+        .unwrap();
+    assert_eq!(rules.audit_log_format(), AuditLogFormat::Json);
+    let headers = [Header {
+        name: b"Host",
+        value: b"basket.invalid",
+    }];
+    let request = Request::with_uri(b"GET", b"/fruit")
+        .with_headers(&headers)
+        .with_protocol(b"HTTP/1.1")
+        .with_response_status(200)
+        .with_remote_addr(b"192.0.2.1")
+        .with_remote_port(b"1234")
+        .with_server_addr(b"192.0.2.2")
+        .with_server_port(b"80");
+    let mut tx = rules.transaction(request);
+    assert_eq!(
+        tx.serialize_audit_json(AuditTextContext {
+            transaction_id: "x",
+            boundary: "unused",
+            timestamp: "20261217-120000"
+        })
+        .unwrap(),
+        None
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let bytes = tx
+        .serialize_audit_json(AuditTextContext {
+            transaction_id: "id\"fruit",
+            boundary: "unused",
+            timestamp: "20261217-120000",
+        })
+        .unwrap()
+        .unwrap();
+    assert_eq!(bytes, b"{\"transaction\":{\"client_ip\":\"192.0.2.1\",\"time_stamp\":\"20261217-120000\",\"server_id\":\"unused\",\"client_port\":1234,\"host_ip\":\"192.0.2.2\",\"host_port\":80,\"unique_id\":\"id\\\"fruit\",\"is_interrupted\":false,\"request\":{\"method\":\"GET\",\"http_version\":\"HTTP/1.1\",\"hostname\":\"basket.invalid\",\"uri\":\"/fruit\"},\"response\":{\"http_code\":200}}}\n");
+    let unsupported = Engine
+        .load("SecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts ABZ\n")
+        .unwrap();
+    let mut tx = unsupported.transaction(
+        Request::with_uri(b"GET", b"/fruit")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.serialize_audit_json(AuditTextContext {
+            transaction_id: "x",
+            boundary: "unused",
+            timestamp: "20261217-120000"
+        })
+        .unwrap_err(),
+        modsec::AuditTextError::UnsupportedSection(modsec::AuditLogPart::B)
+    );
+}
+
+#[test]
+fn json_audit_serializes_selected_ordinary_bodies_only() {
+    use modsec::{AuditTextContext, Engine, Header, Request};
+    let ctx = AuditTextContext {
+        transaction_id: "fruit",
+        boundary: "edge",
+        timestamp: "20261217-120000",
+    };
+    let config =
+        "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts ACEZ\n";
+    let rules = Engine.load(config).unwrap();
+    let headers = [Header {
+        name: b"Host",
+        value: b"basket.invalid",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_headers(&headers)
+            .with_protocol(b"HTTP/1.1")
+            .with_request_body(b"apple\r\npear")
+            .with_response_body(b"plum\nfig")
+            .with_response_status(200)
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let json = String::from_utf8(tx.serialize_audit_json(ctx).unwrap().unwrap()).unwrap();
+    assert!(json.contains("\"body\":\"apple\\\\x0d\\\\x0apear\""));
+    assert!(json.contains("\"body\":\"plum\\nfig\""));
+
+    let empty_rules = Engine
+        .load(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts ACEZ\n",
+        )
+        .unwrap();
+    let mut empty = empty_rules.transaction(
+        Request::new("GET")
+            .with_headers(&headers)
+            .with_protocol(b"HTTP/1.1")
+            .with_request_body(b"")
+            .with_response_status(200)
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    empty.process_request_headers().unwrap();
+    empty.process_logging().unwrap();
+    let json = String::from_utf8(empty.serialize_audit_json(ctx).unwrap().unwrap()).unwrap();
+    assert!(json.contains("\"body\":\"\""));
+    assert!(json.contains("\"response\":{\"http_code\":200,\"body\":\"\""));
+}
+
+#[test]
+fn json_audit_omits_response_bytes_when_response_mime_is_unselected() {
+    use modsec::{AuditTextContext, Engine, Header, Request};
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\n",
+            "SecAuditLogParts ACEZ\nSecResponseBodyAccess On\n",
+            "SecResponseBodyMimeType text/plain\n",
+            "SecRule REQUEST_BODY \"@contains nectarine\" \"id:885301,phase:2,pass,auditlog\"\n",
+        ))
+        .unwrap();
+    let request_headers = [
+        Header {
+            name: b"Host",
+            value: b"basket.invalid",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+    ];
+    let response_headers = [Header {
+        name: b"Content-Type",
+        value: b"application/fruit",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/basket/nectarine")
+            .with_headers(&request_headers)
+            .with_protocol(b"HTTP/1.1")
+            .with_request_body(b"nectarine")
+            .with_response_headers(&response_headers)
+            .with_response_status(203)
+            .with_response_body(b"persimmon\nloquat")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_logging().unwrap();
+
+    let json = tx
+        .serialize_audit_json(AuditTextContext {
+            transaction_id: "fruit",
+            boundary: "edge",
+            timestamp: "20261217-120000",
+        })
+        .unwrap()
+        .unwrap();
+    assert!(
+        String::from_utf8(json)
+            .unwrap()
+            .contains("\"response\":{\"http_code\":203,\"body\":\"\"}")
+    );
+}
+
+#[test]
+fn json_audit_uses_processed_partial_body_prefixes() {
+    use modsec::{AuditTextContext, Engine, Header, Request};
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts ACEZ\n",
+            "SecRequestBodyLimit 5\nSecRequestBodyLimitAction ProcessPartial\n",
+            "SecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\n",
+            "SecResponseBodyLimit 5\nSecResponseBodyLimitAction ProcessPartial\n",
+        ))
+        .unwrap();
+    let headers = [
+        Header {
+            name: b"Host",
+            value: b"basket.invalid",
+        },
+        Header {
+            name: b"Content-Type",
+            value: b"text/plain",
+        },
+    ];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_protocol(b"HTTP/1.1")
+            .with_request_body(b"apple pear")
+            .with_response_headers(&headers)
+            .with_response_body(b"mango plum")
+            .with_response_status(200)
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
+    let json = String::from_utf8(
+        tx.serialize_audit_json(AuditTextContext {
+            transaction_id: "fruit",
+            boundary: "edge",
+            timestamp: "20261217-120000",
+        })
+        .unwrap()
+        .unwrap(),
+    )
+    .unwrap();
+    assert!(json.contains("\"body\":\"apple\""));
+    assert!(json.contains("\"body\":\"mango\""));
+    assert!(!json.contains("apple pear"));
+    assert!(!json.contains("mango plum"));
+}
+
+#[test]
+fn json_serializer_requires_json_format_selection() {
+    use modsec::{AuditLogFormat, AuditTextContext, Engine, Request};
+
+    for (configuration, format) in [
+        (
+            "SecAuditEngine On\nSecAuditLogParts AZ\n",
+            AuditLogFormat::Native,
+        ),
+        (
+            "SecAuditEngine On\nSecAuditLogFormat Native\nSecAuditLogParts AZ\n",
+            AuditLogFormat::Native,
+        ),
+    ] {
+        let rules = Engine.load(configuration).unwrap();
+        assert_eq!(rules.audit_log_format(), format);
+        let mut tx = rules.transaction(Request::new("GET"));
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        assert_eq!(
+            tx.serialize_audit_json(AuditTextContext {
+                transaction_id: "fruit",
+                boundary: "unused",
+                timestamp: "20261217-120000",
+            }),
+            Err(modsec::AuditTextError::UnsupportedFormatSelection(format))
+        );
+    }
+}
+
+#[test]
+fn json_audit_requires_measured_mandatory_a_facts() {
+    use modsec::{AuditTextContext, Engine, Request};
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogFormat JSON\nSecAuditLogParts AZ\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    assert_eq!(
+        tx.serialize_audit_json(AuditTextContext {
+            transaction_id: "fruit",
+            boundary: "edge-a",
+            timestamp: "synthetic-time",
+        }),
+        Err(modsec::AuditTextError::MissingSectionFacts(
+            modsec::AuditLogPart::A
+        ))
+    );
 }

@@ -1526,3 +1526,63 @@ fn generated_json_members_flow_through_phase_two_tx_and_later_phase_five_readers
     assert_eq!(tx.process_logging().unwrap(), Outcome::Continue);
     assert_eq!(tx.message_text_bytes(4), Some(&b"phase5=pear"[..]));
 }
+
+#[test]
+fn modsec_build_is_a_case_insensitive_read_only_scalar() {
+    use modsec::RequestVariables;
+    let request = Request::new("GET");
+    for spelling in [b"MODSEC_BUILD".as_slice(), b"modsec_build", b"ModSec_Build"] {
+        let values = RequestVariables::resolve(&request, spelling).expect("registered scalar");
+        assert_eq!(values.len(), 1);
+        assert_eq!(values[0].bytes.as_ref(), b"030017100");
+        assert_eq!(values[0].key, None);
+    }
+    assert!(RequestVariables::resolve(&request, b"MODSEC_BUILD:fruit").is_none());
+    assert!(RequestVariables::resolve(&request, b"MODSEC_BUILD_COUNT").is_none());
+    assert_eq!(
+        run(
+            r#"SecRule modsec_build "@streq 030017100" "id:241301,phase:1,pass""#,
+            request
+        ),
+        Outcome::Continue
+    );
+    assert_eq!(
+        run(
+            r#"SecRule &MODSEC_BUILD "@eq 1" "id:241304,phase:1,pass""#,
+            Request::new("GET")
+        ),
+        Outcome::Continue
+    );
+    assert_eq!(
+        run(
+            r#"SecRule MODSEC_BUILD "@streq 030017100" "id:241305,phase:1,pass,t:trim,t:lowercase""#,
+            Request::new("GET")
+        ),
+        Outcome::Continue
+    );
+    let err = Engine
+        .load("SecRule MODSEC_BUILD_COUNT \"@eq 1\" \"id:241302,phase:1,pass\"\n")
+        .unwrap_err();
+    assert_eq!(err.kind(), modsec::LoadErrorKind::Unsupported);
+    assert!(Engine
+        .load("SecRule MODSEC_BUILD \"@streq x\" \"id:241306,phase:1,pass,msg:'%{MODSEC_BUILD.pear}'\"\n")
+        .is_err());
+}
+
+#[test]
+fn modsec_build_value_is_available_to_runtime_logdata_macro() {
+    let rules = Engine.load(
+        "SecRuleEngine On\nSecAction \"id:241303,phase:1,pass,log,msg:'build',logdata:'%{MODSEC_BUILD}'\"\n"
+    ).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    let outcome = tx.process_request_headers().unwrap();
+    assert_eq!(outcome, Outcome::Continue);
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("030017100"));
+
+    let rules = Engine
+        .load("SecRuleEngine On\nSecRule modsec_build \"@streq 030017100\" \"id:241307,phase:1,pass,logdata:'%{MATCHED_VAR_NAME}'\"\n")
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].logdata.as_deref(), Some("MODSEC_BUILD"));
+}

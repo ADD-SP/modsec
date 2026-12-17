@@ -41,7 +41,7 @@ peg::parser! {
         rule bare() = (!("," / "\"" / "'") [_])+
         // The native action scanner admits apostrophes in an unquoted msg
         // value (e.g. the suffix left by a comma-delimited setvar).
-        rule message_bare() = !"'" (!("," / "\"" / "'") [_])+ "'"?
+        rule message_bare() = !"'" ("\\" [_] / !("," / "\"" / "'") [_])+ "'"?
         rule value() = quoted() / bare()
         rule setvar_name() = ['s' | 'S'] ['e' | 'E'] ['t' | 'T'] ['v' | 'V'] ['a' | 'A'] ['r' | 'R']
         // Once setvar takes its unquoted path, apostrophes (including lone or
@@ -57,7 +57,12 @@ peg::parser! {
         rule setvar_quoted() = "'" (!("," / "'" / "\\") [_] / "\\" [_])* ("'" / &",") / "\"" (!("," / "\"" / "\\") [_] / "\\" [_])* ("\"" / &",")
         rule setvar_item() -> (usize, usize) = ws() start:position!() setvar_name() ":" (setvar_quoted() / setvar_bare()) end:position!() ws() { (start,end) }
         rule message_item() -> (usize, usize) = ws() start:position!() ['m' | 'M'] ['s' | 'S'] ['g' | 'G'] ":" (quoted() / message_bare()) end:position!() ws() { (start,end) }
-        rule ordinary_item() -> (usize, usize) = message_item() / (ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) })
+        // Native v3.0.17 preserves escaped quotes in unquoted logdata values.
+        // Keep this recovery scoped to logdata; ordinary action values retain
+        // their existing quoting rules.
+        rule logdata_bare() = ("\\" [_] / !("," / "'") [_])+
+        rule logdata_item() -> (usize, usize) = ws() start:position!() ['l' | 'L'] ['o' | 'O'] ['g' | 'G'] ['d' | 'D'] ['a' | 'A'] ['t' | 'T'] ['a' | 'A'] ":" (quoted() / logdata_bare()) end:position!() ws() { (start,end) }
+        rule ordinary_item() -> (usize, usize) = message_item() / logdata_item() / (ws() start:position!() name() (":" value())? end:position!() ws() { (start,end) })
         rule item() -> (usize, usize) = setvar_item() / ordinary_item()
         pub rule list() -> Vec<(usize, usize)> = ws() first:item() rest:("," next:item() { next })* ws() ![_] { let mut values = vec![first]; values.extend(rest); values }
 
