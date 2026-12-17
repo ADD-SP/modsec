@@ -106,6 +106,12 @@ fn unquoted_macro_message_and_escaped_logdata_load_and_expand() {
     let mut tx = rules.transaction(Request::new("HEAD"));
     assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(tx.messages().len(), 1);
-    assert_eq!(tx.messages()[0].message.as_deref(), Some(r#"harvestHEAD\"basket"#));
-    assert_eq!(tx.messages()[0].logdata.as_deref(), Some(r#"crateHEAD\"label"#));
+    assert_eq!(
+        tx.messages()[0].message.as_deref(),
+        Some(r#"harvestHEAD\"basket"#)
+    );
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some(r#"crateHEAD\"label"#)
+    );
 }
