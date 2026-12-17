@@ -1,0 +1,28 @@
+Control assertions passed; these characterize BEFORE, not compatibility or independent validation.
+tx order: POST GET PUT GET PATCH GET HEAD GET POST GET; HEAD uses isolated pear, others rebind shared apple
+Case	implementation	load	later phase1 retained values (tx:value)
+absent	native	load=33	0:value=;missing=; 1:value=;missing=; 2:value=2;missing=; 3:value=2;missing=; 4:value=1;missing=; 5:value=1;missing=; 6:value=;missing=; 7:value=1;missing=; 8:value=1;missing=; 9:value=1;missing=
+absent	rust	load=success	0:value=;missing=; 1:value=;missing=; 2:value=+2;missing=; 3:value=+2;missing=; 4:value=-1;missing=; 5:value=-1;missing=; 6:value=;missing=; 7:value=-1;missing=; 8:value=-1;missing=; 9:value=-1;missing=
+decimal_prefix	native	load=34	0:value=5pears;missing=; 1:value=5pears;missing=; 2:value=7;missing=; 3:value=7;missing=; 4:value=6;missing=; 5:value=6;missing=; 6:value=;missing=; 7:value=6;missing=; 8:value=5pears;missing=; 9:value=5pears;missing=
+decimal_prefix	rust	load=success	0:value=5pears;missing=; 1:value=5pears;missing=; 2:value=+2plums;missing=; 3:value=+2plums;missing=; 4:value=-1pear;missing=; 5:value=-1pear;missing=; 6:value=;missing=; 7:value=-1pear;missing=; 8:value=5pears;missing=; 9:value=5pears;missing=
+empty	native	load=34	0:value=;missing=; 1:value=;missing=; 2:value=2;missing=; 3:value=2;missing=; 4:value=1;missing=; 5:value=1;missing=; 6:value=;missing=; 7:value=1;missing=; 8:value=;missing=; 9:value=;missing=
+empty	rust	load=success	1:value=;missing=; 2:value=+2;missing=; 3:value=+2;missing=; 4:value=-1;missing=; 5:value=-1;missing=; 6:value=;missing=; 7:value=-1;missing=; 9:value=-1;missing=
+empty_operand	native	load=-1	
+empty_operand	rust	load=success	0:value=5;missing=; 1:value=5;missing=; 2:value=+;missing=; 3:value=+;missing=; 4:value=-;missing=; 5:value=-;missing=; 6:value=;missing=; 7:value=-;missing=; 8:value=5;missing=; 9:value=5;missing=
+expanded_plain_plus	native	load=35	0:value=5;missing=; 1:value=5;missing=; 2:value=+2;missing=; 3:value=+2;missing=; 4:value=+2;missing=; 5:value=+2;missing=; 6:value=;missing=; 7:value=+2;missing=; 8:value=5;missing=; 9:value=5;missing=
+expanded_plain_plus	rust	load=success	0:value=5;missing=; 1:value=5;missing=; 2:value=+2;missing=; 3:value=+2;missing=; 4:value=+2;missing=; 5:value=+2;missing=; 6:value=;missing=; 7:value=+2;missing=; 8:value=5;missing=; 9:value=5;missing=
+later_assignment	native	load=36	0:value=5;missing=; 1:value=5;missing=; 2:value=7;missing=; 3:value=9;missing=; 4:value=8;missing=; 5:value=8;missing=; 6:value=;missing=; 7:value=8;missing=; 8:value=5;missing=; 9:value=5;missing=
+later_assignment	rust	load=success	0:value=5;missing=; 1:value=5;missing=; 2:value=+2;missing=; 3:value=9;missing=; 4:value=-1;missing=; 5:value=-1;missing=; 6:value=;missing=; 7:value=-1;missing=; 8:value=5;missing=; 9:value=5;missing=
+negative_result	native	load=34	0:value=1;missing=; 1:value=1;missing=; 2:value=-1;missing=; 3:value=-1;missing=; 4:value=0;missing=; 5:value=0;missing=; 6:value=;missing=; 7:value=0;missing=; 8:value=1;missing=; 9:value=1;missing=
+negative_result	rust	load=success	0:value=1;missing=; 1:value=1;missing=; 2:value=-2;missing=; 3:value=-2;missing=; 4:value=+1;missing=; 5:value=+1;missing=; 6:value=;missing=; 7:value=+1;missing=; 8:value=1;missing=; 9:value=1;missing=
+nonnumeric	native	load=34	0:value=plum;missing=; 1:value=plum;missing=; 2:value=2;missing=; 3:value=2;missing=; 4:value=1;missing=; 5:value=1;missing=; 6:value=;missing=; 7:value=1;missing=; 8:value=plum;missing=; 9:value=plum;missing=
+nonnumeric	rust	load=success	0:value=plum;missing=; 1:value=plum;missing=; 2:value=+2;missing=; 3:value=+2;missing=; 4:value=-1;missing=; 5:value=-1;missing=; 6:value=;missing=; 7:value=-1;missing=; 8:value=plum;missing=; 9:value=plum;missing=
+phase2	native	load=35	0:value=5;missing=; 1:value=5;missing=; 2:value=5;missing=; 3:value=7;missing=; 4:value=7;missing=; 5:value=6;missing=; 6:value=;missing=; 7:value=6;missing=; 8:value=5;missing=; 9:value=5;missing=
+phase2	rust	load=success	0:value=5;missing=; 1:value=5;missing=; 2:value=5;missing=; 3:value=+2;missing=; 4:value=+2;missing=; 5:value=-1;missing=; 6:value=;missing=; 7:value=-1;missing=; 8:value=5;missing=; 9:value=5;missing=
+same_action_bind	native	load=35	0:value=5;missing=; 1:value=5;missing=; 2:value=7;missing=; 3:value=7;missing=; 4:value=6;missing=; 5:value=6;missing=; 6:value=;missing=; 7:value=6;missing=; 8:value=5;missing=; 9:value=5;missing=
+same_action_bind	rust	load=success	0:value=5;missing=; 1:value=5;missing=; 2:value=+2;missing=; 3:value=+2;missing=; 4:value=-1;missing=; 5:value=-1;missing=; 6:value=;missing=; 7:value=-1;missing=; 8:value=5;missing=; 9:value=5;missing=
+simple	native	load=34	0:value=5;missing=; 1:value=5;missing=; 2:value=7;missing=; 3:value=7;missing=; 4:value=6;missing=; 5:value=6;missing=; 6:value=;missing=; 7:value=6;missing=; 8:value=5;missing=; 9:value=5;missing=
+simple	rust	load=success	0:value=5;missing=; 1:value=5;missing=; 2:value=+2;missing=; 3:value=+2;missing=; 4:value=-1;missing=; 5:value=-1;missing=; 6:value=;missing=; 7:value=-1;missing=; 8:value=5;missing=; 9:value=5;missing=
+tx_operand	native	load=35	0:value=5;missing=; 1:value=5;missing=; 2:value=7;missing=; 3:value=7;missing=; 4:value=5;missing=; 5:value=5;missing=; 6:value=;missing=; 7:value=5;missing=; 8:value=5;missing=; 9:value=5;missing=
+tx_operand	rust	load=success	0:value=5;missing=; 1:value=5;missing=; 2:value=+2;missing=; 3:value=+2;missing=; 4:value=-2;missing=; 5:value=-2;missing=; 6:value=;missing=; 7:value=-2;missing=; 8:value=5;missing=; 9:value=5;missing=
+Full stage results, numeric/string read messages, later assignments, phase2 and frozen retained messages are in raw/.

@@ -1,0 +1,163 @@
+[
+  {
+    "fixture": "capture_absent.conf",
+    "rust_rows": 9,
+    "native_rows": 9,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "capture_miss.conf",
+    "rust_rows": 9,
+    "native_rows": 9,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "capture_no_groups.conf",
+    "rust_rows": 12,
+    "native_rows": 12,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "capture_no_groups_literal.conf",
+    "rust_rows": 12,
+    "native_rows": 12,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "capture_no_seed.conf",
+    "rust_rows": 9,
+    "native_rows": 9,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "capture_optional_group.conf",
+    "rust_rows": 12,
+    "native_rows": 12,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "capture_optional_group_literal.conf",
+    "rust_rows": 12,
+    "native_rows": 12,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "capture_phase_two.conf",
+    "rust_rows": 12,
+    "native_rows": 12,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "capture_repeated_phase.conf",
+    "rust_rows": 12,
+    "native_rows": 12,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "capture_two_groups.conf",
+    "rust_rows": 9,
+    "native_rows": 9,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "capture_two_groups_literal.conf",
+    "rust_rows": 9,
+    "native_rows": 9,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "immediate_assignment.conf",
+    "rust_rows": 12,
+    "native_rows": 12,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "immediate_literal.conf",
+    "rust_rows": 12,
+    "native_rows": 12,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "new_capture_literal.conf",
+    "rust_rows": 9,
+    "native_rows": 9,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "new_capture_min.conf",
+    "rust_rows": 9,
+    "native_rows": 9,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "new_four_min.conf",
+    "rust_rows": 11,
+    "native_rows": 11,
+    "ordered_equal": false,
+    "unequal_positions": 6
+  },
+  {
+    "fixture": "no_capture.conf",
+    "rust_rows": 12,
+    "native_rows": 12,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "prior_two_no_groups.conf",
+    "rust_rows": 8,
+    "native_rows": 8,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "prior_two_no_groups_literal.conf",
+    "rust_rows": 8,
+    "native_rows": 8,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "prior_two_one_group.conf",
+    "rust_rows": 11,
+    "native_rows": 11,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "prior_two_one_group_literal.conf",
+    "rust_rows": 11,
+    "native_rows": 11,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "prior_two_optional_group.conf",
+    "rust_rows": 11,
+    "native_rows": 11,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  },
+  {
+    "fixture": "prior_two_optional_group_literal.conf",
+    "rust_rows": 11,
+    "native_rows": 11,
+    "ordered_equal": true,
+    "unequal_positions": 0
+  }
+]

@@ -229,6 +229,83 @@ fn unbound_or_malformed_resource_assignment_is_not_silenced() {
 }
 
 #[test]
+fn bound_resource_literal_relative_updates_are_arithmetic_and_shared() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:79401,phase:1,initcol:resource=fruit,pass,nolog\"\n",
+        "SecAction \"id:79402,phase:1,setvar:RESOURCE.count=5,pass,nolog\"\n",
+        "SecAction \"id:79403,phase:1,setvar:RESOURCE.count=+2,pass,nolog\"\n",
+        "SecAction \"id:79404,phase:1,setvar:RESOURCE.count=-1,pass,nolog\"\n",
+        "SecRule RESOURCE:count \"@streq 6\" \"id:79405,phase:1,pass,log,msg:'count',logdata:'count=%{RESOURCE:count}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .find(|m| m.rule_id.to_string() == "79405")
+            .unwrap()
+            .logdata
+            .as_deref(),
+        Some("count=6")
+    );
+    let mut rebound = rules.transaction(Request::new("GET"));
+    assert_eq!(
+        rebound.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert!(
+        rebound
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "79405")
+    );
+}
+
+#[test]
+fn relative_resource_update_uses_zero_for_missing_empty_and_nonnumeric_current() {
+    for (seed, expected) in [(None, "2"), (Some("plum"), "2")] {
+        let mut rules = String::from(
+            "SecRuleEngine On\nSecAction \"id:79501,phase:1,initcol:resource=fruit,pass,nolog\"\n",
+        );
+        if let Some(seed) = seed {
+            rules.push_str(&format!(
+                "SecAction \"id:79502,phase:1,setvar:resource.count={seed},pass,nolog\"\n"
+            ));
+        }
+        rules.push_str("SecAction \"id:79503,phase:1,setvar:resource.count=+2,pass,nolog\"\nSecAction \"id:79504,phase:1,pass,log,msg:'read',logdata:'count=%{RESOURCE:count}'\"\n");
+        let rules = Engine.load(&rules).unwrap();
+        let mut tx = rules.transaction(Request::new("GET"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        assert_eq!(
+            tx.messages().last().unwrap().logdata.as_deref(),
+            Some(format!("count={expected}").as_str())
+        );
+    }
+}
+
+#[test]
+fn tx_expanded_sign_operand_is_relative_but_expansion_only_sign_is_plain() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:79511,phase:1,initcol:resource=fruit,setvar:tx.step=2,pass,nolog\"\n",
+        "SecAction \"id:79512,phase:1,setvar:resource.count=5,pass,nolog\"\n",
+        "SecAction \"id:79513,phase:1,setvar:resource.count=+%{TX.step},pass,nolog\"\n",
+        "SecAction \"id:79514,phase:1,pass,log,msg:'read',logdata:'count=%{RESOURCE:count}'\"\n",
+        "SecAction \"id:79515,phase:1,setvar:resource.label=%{TX.step},pass,nolog\"\n",
+        "SecAction \"id:79516,phase:1,pass,log,msg:'plain',logdata:'label=%{RESOURCE:label}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let data: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|m| m.logdata.as_deref().unwrap())
+        .collect();
+    assert_eq!(data, ["count=7", "label=2"]);
+}
+
+#[test]
 fn resource_member_count_tracks_bound_member_presence_not_value_bytes() {
     let rules = Engine
         .load(concat!(
@@ -315,6 +392,186 @@ fn resource_count_observes_overwrite_distinct_bucket_and_later_phase_state() {
             .unwrap()
             .get("label")
             .unwrap(),
+        None
+    );
+}
+
+#[test]
+fn literal_resource_setvar_clear_removes_only_the_bound_member() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:79601,phase:1,initcol:resource=fruit-a,pass,log\"\n",
+            "SecAction \"id:79607,phase:1,setvar:RESOURCE.Label=plum,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79602,phase:1,pass,log\"\n",
+            "SecAction \"id:79603,phase:1,setvar:!resource.LABEL,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 0\" \"id:79604,phase:1,pass,log\"\n",
+            "SecAction \"id:79605,phase:1,setvar:resource.label=pear,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79606,phase:1,pass,log\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|m| m.rule_id.to_string())
+            .collect::<Vec<_>>(),
+        ["79602", "79604", "79606"]
+    );
+    assert_eq!(
+        tx.bind_resource("fruit-a").unwrap().get("label").unwrap(),
+        Some(b"pear".to_vec())
+    );
+    assert_eq!(
+        tx.bind_resource("fruit-b").unwrap().get("label").unwrap(),
+        None
+    );
+}
+
+#[test]
+fn unbound_resource_clear_is_noop_but_malformed_clear_is_an_error() {
+    let unbound = Engine
+        .load("SecRuleEngine On\nSecAction \"id:79611,phase:1,pass,log,setvar:!RESOURCE.label\"\n")
+        .unwrap();
+    let mut unbound_tx = unbound.transaction(Request::new("GET"));
+    assert_eq!(
+        unbound_tx.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(unbound_tx.resource_collection_key(), None);
+    let malformed = Engine.load("SecRuleEngine On\nSecAction \"id:79612,phase:1,initcol:resource=fruit,pass,log,setvar:!RESOURCE.bad-name\"\n").unwrap();
+    assert!(
+        malformed
+            .transaction(Request::new("GET"))
+            .process_request_headers()
+            .is_err()
+    );
+}
+
+#[test]
+fn resource_clear_is_a_bound_only_noop_and_updates_retained_readbacks() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            // A pending binding is not visible until this action list finishes.
+            "SecAction \"id:79623,phase:1,initcol:resource=fruit,setvar:!RESOURCE.label,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 1\" \"id:79624,phase:1,pass,log\"\n",
+            "SecAction \"id:79625,phase:1,setvar:!RESOURCE.LABEL,pass,log\"\n",
+            "SecAction \"id:79626,phase:1,setvar:!resource.label,pass,log\"\n",
+            "SecAction \"id:79627,phase:1,pass,log,msg:after-clear,logdata:'label=%{RESOURCE:label}'\"\n",
+            "SecRule &RESOURCE:label \"@eq 0\" \"id:79628,phase:1,pass,log\"\n",
+            "SecAction \"id:79629,phase:1,setvar:resource.label=pear,pass,log\"\n",
+            "SecAction \"id:79630,phase:1,pass,log,msg:after-recreate,logdata:'label=%{RESOURCE:label}'\"\n",
+        ))
+        .unwrap();
+
+    // Seed through the public host interface to show that same-action binding
+    // and clear leave the old bucket untouched until a later bound action.
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.bind_resource("fruit")
+        .unwrap()
+        .set("label", b"fig")
+        .unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|m| m.rule_id.to_string())
+        .collect();
+    assert!(ids.contains(&"79624".to_owned()));
+    assert!(ids.contains(&"79628".to_owned()));
+    let after_clear = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id.to_string() == "79627")
+        .unwrap();
+    assert_eq!(after_clear.logdata.as_deref(), Some("label="));
+    let after_recreate = tx
+        .messages()
+        .iter()
+        .find(|m| m.rule_id.to_string() == "79630")
+        .unwrap();
+    assert_eq!(after_recreate.logdata.as_deref(), Some("label=pear"));
+    assert_eq!(
+        tx.bind_resource("fruit").unwrap().get("label").unwrap(),
+        Some(b"pear".to_vec())
+    );
+}
+
+#[test]
+fn resource_rule_clear_removes_old_expiry_before_recreation() {
+    use std::time::{Duration, UNIX_EPOCH};
+
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:79631,phase:1,initcol:resource=fruit,pass,log\"\n",
+            "SecAction \"id:79632,phase:1,setvar:!RESOURCE.label,pass,log\"\n",
+        ))
+        .unwrap();
+    let deadline = UNIX_EPOCH + Duration::from_secs(30);
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.bind_resource("fruit")
+        .unwrap()
+        .set("label", b"old")
+        .unwrap();
+    tx.bind_resource("fruit")
+        .unwrap()
+        .set_expiry_at("label", deadline)
+        .unwrap();
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+
+    let binding = tx.bind_resource("fruit").unwrap();
+    assert_eq!(binding.get("label").unwrap(), None);
+    binding.set("label", b"recreated").unwrap();
+    assert_eq!(
+        binding
+            .get_at("label", deadline + Duration::from_secs(1))
+            .unwrap(),
+        Some(b"recreated".to_vec())
+    );
+}
+
+#[test]
+fn repeated_and_absent_resource_clears_leave_direct_and_count_reads_empty() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:79641,phase:1,initcol:resource=fruit,pass,log\"\n",
+            "SecAction \"id:79642,phase:1,setvar:resource.label=plum,pass,log\"\n",
+            "SecAction \"id:79643,phase:1,setvar:!RESOURCE.Label,pass,log\"\n",
+            // Repeating the clear against an already absent member is valid.
+            "SecAction \"id:79644,phase:1,setvar:!resource.label,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 0\" \"id:79645,phase:1,pass,log\"\n",
+            "SecRule RESOURCE:label \"@streq plum\" \"id:79646,phase:1,pass,log\"\n",
+            "SecAction \"id:79647,phase:1,pass,log,msg:after-repeat,logdata:'label=%{RESOURCE:label}'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id.to_string())
+        .collect();
+    assert!(
+        ids.contains(&"79645".to_owned()),
+        "count did not observe deletion: {ids:?}"
+    );
+    assert!(
+        !ids.contains(&"79646".to_owned()),
+        "direct member read observed cleared value: {ids:?}"
+    );
+    let observation = tx
+        .messages()
+        .iter()
+        .find(|message| message.rule_id.to_string() == "79647")
+        .unwrap();
+    assert_eq!(observation.logdata.as_deref(), Some("label="));
+    assert_eq!(
+        tx.bind_resource("fruit").unwrap().get("label").unwrap(),
         None
     );
 }

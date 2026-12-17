@@ -1,0 +1,174 @@
+[
+  {
+    "case": "open-no-outer",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "68617a656c",
+      "68617a656c"
+    ]
+  },
+  {
+    "case": "bad-after-text",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "68617a656c22096672756974",
+      "68617a656c22096672756974"
+    ]
+  },
+  {
+    "case": "no-outer",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f",
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f"
+    ]
+  },
+  {
+    "case": "text",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f220970656172",
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f220970656172"
+    ]
+  },
+  {
+    "case": "space-text",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f22202070656172",
+      "6b697769",
+      "6c696d65",
+      "6c696d65",
+      "6d616e676f22202070656172"
+    ]
+  },
+  {
+    "case": "min-space-text",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22202070656172",
+      "6d616e676f22202070656172"
+    ]
+  },
+  {
+    "case": "variant-cr-closed-next",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "7065616368",
+      "6d616e676f",
+      "7065616368"
+    ]
+  },
+  {
+    "case": "variant-cr-cr-open-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22090d0d",
+      "6d616e676f22090d0d"
+    ]
+  },
+  {
+    "case": "variant-cr-cr-closed-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "6d616e676f"
+    ]
+  },
+  {
+    "case": "variant-cr-cr-closed-next",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f",
+      "7065616368",
+      "6d616e676f",
+      "7065616368"
+    ]
+  },
+  {
+    "case": "variant-triple-lf-open-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22090a0a0a",
+      "6d616e676f22090a0a0a"
+    ]
+  },
+  {
+    "case": "variant-triple-crlf-open-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22090d0a0d0a0d0a",
+      "6d616e676f22090d0a0d0a0d0a"
+    ]
+  },
+  {
+    "case": "variant-lf-crlf-open-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22090a0d0a",
+      "6d616e676f22090a0d0a"
+    ]
+  },
+  {
+    "case": "variant-crlf-lf-open-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22090d0a0a",
+      "6d616e676f22090d0a0a"
+    ]
+  },
+  {
+    "case": "variant-crlf-cr-open-eof",
+    "native": "OK",
+    "rust": "ERR",
+    "projection_equal": false,
+    "native_request_header_tags": [
+      "6d616e676f22090d0a0d",
+      "6d616e676f22090d0a0d"
+    ]
+  }
+]
