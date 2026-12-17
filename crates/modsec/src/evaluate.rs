@@ -326,6 +326,7 @@ pub(super) fn request_headers(
     audit_override: &mut Option<crate::AuditEngineMode>,
     audit_parts: &mut Option<Vec<crate::AuditLogPart>>,
     collections: &CollectionStore,
+    resources: &crate::collections::ResourceCollection,
     global_binding: &crate::collections::GlobalBinding,
     unicode_map: Option<&crate::UnicodeMap>,
     labels: &mut Vec<String>,
@@ -1715,7 +1716,7 @@ pub(super) fn request_headers(
                         }
                         match resource_collection_key.as_deref() {
                             Some(key) => usize::from(
-                                collections
+                                resources
                                     .get_resource(key, member)
                                     .map_err(StateError::from)?
                                     .is_some(),
@@ -1956,7 +1957,7 @@ pub(super) fn request_headers(
                     let rhs = parameter.as_bytes().to_vec();
                     let value = resource_collection_key
                         .as_deref()
-                        .map(|key| collections.get_resource(key, name))
+                        .map(|key| resources.get_resource(key, name))
                         .transpose()
                         .map_err(StateError::from)?
                         .flatten();
@@ -2566,6 +2567,7 @@ pub(super) fn request_headers(
                                         global_collection_key.as_deref().unwrap_or(""),
                                         rule.revision.as_deref(),
                                         collections,
+                                        resources,
                                         ip_collection_key.as_deref(),
                                         resource_collection_key.as_deref(),
                                     ),
@@ -2977,7 +2979,7 @@ pub(super) fn request_headers(
                             let Some(key) = resource_collection_key.as_deref() else {
                                 continue;
                             };
-                            crate::collections::ResourceCollection::from_store(collections.clone())
+                            resources
                                 .bind(key)
                                 .map_err(|_| StateError::InvalidCollectionKey)?
                                 .unset(&name.to_ascii_lowercase())
@@ -3042,6 +3044,7 @@ pub(super) fn request_headers(
                                     global_collection_key.as_deref().unwrap_or(""),
                                     rule.revision.as_deref(),
                                     collections,
+                                    resources,
                                     ip_collection_key.as_deref(),
                                     resource_collection_key.as_deref(),
                                 ),
@@ -3053,11 +3056,7 @@ pub(super) fn request_headers(
                                 Err(StateError::MissingVariable(_)) => Vec::new(),
                                 Err(error) => return Err(error.into()),
                             };
-                            let binding = crate::collections::ResourceCollection::from_store(
-                                collections.clone(),
-                            )
-                            .bind(key)
-                            .map_err(|_| {
+                            let binding = resources.bind(key).map_err(|_| {
                                 StateError::InvalidSetVar(
                                     String::from_utf8_lossy(expression).into_owned(),
                                 )
@@ -3490,13 +3489,11 @@ pub(super) fn request_headers(
                                     .map_err(StateError::from)?;
                             } else {
                                 let key = resource_collection_key.as_deref().ok_or_else(invalid)?;
-                                crate::collections::ResourceCollection::from_store(
-                                    collections.clone(),
-                                )
-                                .bind(key)
-                                .map_err(|_| invalid())?
-                                .set_rule_expiry_after(&member, now, ttl)
-                                .map_err(StateError::from)?;
+                                resources
+                                    .bind(key)
+                                    .map_err(|_| invalid())?
+                                    .set_rule_expiry_after(&member, now, ttl)
+                                    .map_err(StateError::from)?;
                             }
                         }
                     }
@@ -3759,6 +3756,7 @@ pub(super) fn request_headers(
                                     global_collection_key.as_deref().unwrap_or(""),
                                     rule.revision.as_deref(),
                                     collections,
+                                    resources,
                                     ip_collection_key.as_deref(),
                                     resource_collection_key.as_deref(),
                                 ),
@@ -4289,6 +4287,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &empty_store(),
+                &crate::collections::ResourceCollection::new(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
@@ -4334,6 +4333,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &empty_store(),
+                &crate::collections::ResourceCollection::new(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
@@ -4376,6 +4376,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &empty_store(),
+                &crate::collections::ResourceCollection::new(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
@@ -4486,6 +4487,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &empty_store(),
+                &crate::collections::ResourceCollection::new(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
@@ -4568,6 +4570,7 @@ mod tests {
                 &mut None,
                 &mut None,
                 &empty_store(),
+                &crate::collections::ResourceCollection::new(),
                 &crate::collections::GlobalCollection::new().bind(),
                 None,
                 &mut Vec::new(),
