@@ -3201,6 +3201,7 @@ pub(super) fn request_headers(
                                         matched.as_ref().map(|(value, name)| {
                                             (value.as_slice(), name.as_slice())
                                         }),
+                                        None,
                                         Some(request.method()),
                                         request,
                                         (
@@ -3746,6 +3747,7 @@ pub(super) fn request_headers(
                                     matched
                                         .as_ref()
                                         .map(|(value, name)| (value.as_slice(), name.as_slice())),
+                                    None,
                                     Some(request.method()),
                                     request,
                                     (
@@ -4534,6 +4536,9 @@ pub(super) fn request_headers(
                                         retained_metadata_match.as_ref().or(matched.as_ref()).map(
                                             |(value, name)| (value.as_slice(), name.as_slice()),
                                         ),
+                                        retained_metadata_match.as_ref().map(|(value, name)| {
+                                            (value.as_slice(), name.as_slice())
+                                        }),
                                         Some(request.method()),
                                         request,
                                         (
