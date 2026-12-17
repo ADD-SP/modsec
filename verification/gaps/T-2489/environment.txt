@@ -1,0 +1,19 @@
+3.0.17
+-I/usr/local/include -lmodsecurity 
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)
+g++ (Debian 14.2.0-19) 14.2.0
+RUSTFLAGS=
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0  /usr/local/lib/libmodsecurity.so.3
+e6afd9c068565d5bd168ca748bda8ef6e755a895c5e25357cb0e25511775e77c  -
+e6afd9c068565d5bd168ca748bda8ef6e755a895c5e25357cb0e25511775e77c  /opt/modsecurity-3.0.17/src/actions/transformations/html_entity_decode.cc
+6baa64ac60af5e725b391046ac07a44b4a54956e67e64df5c1e48001ac734f1a  -
+6baa64ac60af5e725b391046ac07a44b4a54956e67e64df5c1e48001ac734f1a  /opt/modsecurity-3.0.17/src/actions/transformations/html_entity_decode.h

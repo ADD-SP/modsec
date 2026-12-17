@@ -1,0 +1,43 @@
+ModSecurity v3.0.17 (Linux)
+INPUT SecAction "id:pear,phase:1,pass,log,msg:'fruit'"
+RESULT -1
+ERROR Rules error. File: fruit-label. Line: 1. Column: 49. Expecting an action, got:  id:pear,phase:1,pass,log,msg:'fruit'"
+INPUT SecAction "id:71001,phase:,pass,log,msg:'fruit'"
+RESULT -1
+ERROR Rules error. File: fruit-label. Line: 1. Column: 49. Expecting an action, got:  phase:,pass,log,msg:'fruit'"
+INPUT SecAction "id:71001,phase:1,pass,log,msg:'fruit'"
+RESULT 1
+ERROR 
+INPUT SecAction "id:pear,phase:1,pass,log,msg:"
+RESULT -1
+ERROR Rules error. File: fruit-label. Line: 1. Column: 42. Expecting an action, got:  id:pear,phase:1,pass,log,msg:"
+INPUT SecAction "id:71001,status:,phase:1,pass,log"
+RESULT -1
+ERROR Rules error. File: fruit-label. Line: 1. Column: 46. Expecting an action, got:  status:,phase:1,pass,log"
+INPUT SecAction "id:71001,phase:1,pass,log,msg:"
+RESULT 1
+ERROR 
+INPUT SecAction "id:pear,phase:,pass,log"
+RESULT -1
+ERROR Rules error. File: fruit-label. Line: 1. Column: 36. Expecting an action, got:  id:pear,phase:,pass,log"
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:pear,phase:1,pass,log,msg:'fruit'"
+RESULT -1
+ERROR Rules error. File: fruit-label. Line: 1. Column: 75. Expecting an action, got:  id:pear,phase:1,pass,log,msg:'fruit'"
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:71001,phase:,pass,log,msg:'fruit'"
+RESULT -1
+ERROR Rules error. File: fruit-label. Line: 1. Column: 75. Expecting an action, got:  phase:,pass,log,msg:'fruit'"
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:71001,phase:1,pass,log,msg:'fruit'"
+RESULT 1
+ERROR 
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:pear,phase:1,pass,log,msg:"
+RESULT -1
+ERROR Rules error. File: fruit-label. Line: 1. Column: 68. Expecting an action, got:  id:pear,phase:1,pass,log,msg:"
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:71001,status:,phase:1,pass,log"
+RESULT -1
+ERROR Rules error. File: fruit-label. Line: 1. Column: 72. Expecting an action, got:  status:,phase:1,pass,log"
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:71001,phase:1,pass,log,msg:"
+RESULT 1
+ERROR 
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:pear,phase:,pass,log"
+RESULT -1
+ERROR Rules error. File: fruit-label. Line: 1. Column: 62. Expecting an action, got:  id:pear,phase:,pass,log"

@@ -1,0 +1,74 @@
+use modsec::{Engine, Outcome, Request};
+
+const FRUIT: &str = include_str!("../../../../verification/whole-tx/fruit.conf");
+
+#[test]
+fn whole_tx_values_actions_later_reads_and_transaction_isolation() {
+    let rules = Engine.load(FRUIT).unwrap();
+    for method in [b"POST".as_slice(), b"GET", b"POST"] {
+        let mut tx = rules.transaction(Request::with_uri(method, b"/fruit"));
+        assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+        let ids: Vec<_> = tx.messages().iter().map(|m| m.rule_id).collect();
+        println!(
+            "method={} messages={ids:?}",
+            String::from_utf8_lossy(method)
+        );
+        if method == b"POST" {
+            assert_eq!(ids, [248002, 248003, 248005, 248006, 248007]);
+            assert_eq!(tx.messages()[0].logdata.as_deref(), Some("TX:apple|pear"));
+            assert_eq!(tx.messages()[1].logdata.as_deref(), Some("TX:plum|guava"));
+            assert_eq!(tx.tx_get("later").unwrap(), Some(b"melon".as_slice()));
+            let all = tx.readback(b"TX").unwrap().unwrap();
+            assert_eq!(all.len(), 3);
+        } else {
+            assert_eq!(ids, [248008]);
+            assert_eq!(tx.tx_get("later").unwrap(), None);
+            assert!(tx.readback(b"TX").unwrap().unwrap().is_empty());
+        }
+    }
+}
+
+#[test]
+fn whole_tx_empty_collection_and_transformed_values() {
+    let rules = Engine
+        .load(include_str!(
+            "../../../../verification/whole-tx/boundary.conf"
+        ))
+        .unwrap();
+    let mut empty = rules.transaction(Request::with_uri(b"GET", b"/fruit"));
+    assert_eq!(empty.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(empty.messages().is_empty());
+    let mut assigned = rules.transaction(Request::with_uri(b"POST", b"/fruit"));
+    assert_eq!(
+        assigned.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        assigned
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [248010, 248011, 248012]
+    );
+    assert_eq!(assigned.tx_get("apple").unwrap(), Some(b"PEAR".as_slice()));
+}
+
+#[test]
+fn whole_tx_does_not_admit_invalid_selectors_or_actions() {
+    for target in ["TX:", "TX.", "TX:/"] {
+        assert!(
+            Engine
+                .load(&format!(
+                    "SecRule {target} \"@streq pear\" \"id:248020,phase:1,pass\"\n"
+                ))
+                .is_err(),
+            "{target}"
+        );
+    }
+    assert!(
+        Engine
+            .load("SecRule TX \"@streq pear\" \"id:248021,phase:1,pass,fruitAction\"\n")
+            .is_err()
+    );
+}
