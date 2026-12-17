@@ -117,6 +117,28 @@ def bind_rust_receipt_bundle(rows: list[dict[str, Any]], bundle: dict[str, Any])
     return output
 
 
+def bind_measured_rust_receipts(rows: list[dict[str, Any]], bundle: dict[str, Any],
+                                load_bytes: bytes) -> list[dict[str, Any]]:
+    """Strict opt-in binding when the caller independently knows exact LOAD bytes.
+
+    Unlike the legacy supplied-data binder, this requires retained-v1 observer
+    IDs and reconciles each receipt to that measured ID. It is not authentication.
+    """
+    if not isinstance(load_bytes, bytes):
+        raise ValueError("independently supplied load bytes must be bytes")
+    bound = bind_rust_receipt_bundle(rows, bundle)
+    expected = bytes.fromhex(bundle["load_inputs"][0]["input_hex"])
+    if expected != load_bytes:
+        raise ValueError("measured load bytes do not match load receipt")
+    observed = [row.get("producer_transaction_id") for row in rows]
+    receipts = [row["rust_receipt"]["transaction_id"] for row in bound]
+    if (any(not isinstance(tx, str) or not tx for tx in observed) or
+            len(set(observed)) != len(observed) or receipts != observed):
+        raise ValueError("transaction receipts do not match observed stage identities")
+    return [{**row, "rust_receipt": {**row["rust_receipt"],
+             "association": "measured-observer-and-load-bytes"}} for row in bound]
+
+
 def discover_source(inventory: dict[str, Any], path: str, ordinal: int) -> dict[str, Any]:
     """Resolve a producer's caller-known path/ordinal to inventory's exact digest."""
     matches = []

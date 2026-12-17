@@ -327,3 +327,9 @@ native/Rust 行封套。目前没有经过核验的转换器到准入桥接，�
 除非独立清单声明、配置、启动观察及事务关联均通过验证，报告仍将比较标记为不可用。
 旧格式行保持原有结构，绝不伪造回执。合成 KAT：在本目录运行
 `python3 -m unittest test_producer_conversion test_paired_report`。
+
+### 严格实测 Rust 回执绑定（可选）
+
+`bind_measured_rust_receipts(rows, bundle, load_bytes)` 是可选的严格消费者：除旧回执结构外，还要求独立提供的精确 LOAD 字节，并要求每个回执事务 ID 与已解析的观察者 ID 一致。阶段序号须唯一对应；回执数组重排不影响结果。缺少观察者 ID、交换或重复 ID、阶段/加载脱离、字节缺失或不相等均拒绝。已存在的空字节与缺失字节不同。旧 `bind_rust_receipt_bundle` 仍仅表示调用方提供的关联，保持原行为，不会被静默升级。两个 API 均不认证 sidecar 来源，也不证明文件系统身份。固定 Rust smoke 命令及完整转换器/绑定器/报告 KAT 只使用仓库内合成 retained-fruit 输入和内存中的惰性回执变体：执行 `cargo build -p modsec-unit-replay --locked`，再于本目录执行 `python3 -m unittest test_producer_conversion test_paired_report`。不运行原生 runner、通用套件、策略、网络或干预。此检查不证明原生等价或广泛兼容性。
+
+实际 producer smoke 命令为 `target/debug/modsec-unit-replay --stage --retain-v1 --load-receipts-v1 < verification/crs_offline/fixtures/retained-fruit/rust-input.txt`。它仅执行仓库内固定规则和两个合成 GET 阶段；消费者 KAT 还将实测行传给 `paired_report`，并在报告前拒绝交换的 ID。该 smoke 只证明本次运行产生了观察者 ID 和回执：ID 是进程内的，重复运行可能重用；sidecar 未经认证，也不证明文件系统身份或引擎兼容性。
