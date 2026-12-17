@@ -1,0 +1,3 @@
+host_empty_bind=Err(EmptyKey)
+host_empty_bind_assertion=true
+rule_binding_after_host_call=None

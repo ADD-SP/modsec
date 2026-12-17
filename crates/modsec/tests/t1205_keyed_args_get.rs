@@ -1,5 +1,7 @@
 use modsec::{Engine, Request};
 
+mod repeated_capture_effects;
+
 const RULES: &str = include_str!("../../../verification/evidence/T1179/keyed.conf");
 
 fn run(uri: &[u8]) -> modsec::Transaction<'static, 'static> {

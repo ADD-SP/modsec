@@ -51,6 +51,23 @@ fn repeated_finalization_preserves_rule_miss() {
 }
 
 #[test]
+fn retained_message_exposes_independent_server_and_audit_policy() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRule REQUEST_METHOD \"@streq GET\" \"id:991652,phase:1,pass,log,noauditlog,msg:'apple'\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    tx.process_request_headers().unwrap();
+    assert_eq!(tx.messages()[0].rule_id, 991652);
+    assert_eq!(tx.messages()[0].audit_logging, Some(false));
+    assert_eq!(tx.messages().len(), 1);
+    assert!(tx.retained_messages().is_empty());
+    assert_eq!(tx.message_visibility().count(), 0);
+}
+
+#[test]
 fn explicit_logging_re_evaluation_replays_phase_rules_without_reopening_finalization() {
     let rules = Engine.load(concat!(
         "SecRuleEngine On\n",
@@ -121,6 +138,70 @@ fn repeated_logging_refreshes_relevant_only_audit_selection_on_late_match() {
     assert_eq!(tx.tx_get("calls").unwrap(), Some(&b"3"[..]));
     assert_eq!(tx.messages().len(), 2);
     assert_eq!(tx.audit_decision(), Some(true));
+}
+
+mod ordered_channel_trial {
+    use modsec::{AuditLogPart, Engine, Outcome, Request};
+
+    #[test]
+    fn ordinary_delivery_is_ordered_and_legacy_messages_are_preserved() {
+        for (actions, legacy, retained, relevant) in [
+            ("log,auditlog", true, true, true),
+            ("log,noauditlog", true, false, false),
+            ("nolog,auditlog", false, true, true),
+            ("nolog,noauditlog", false, false, false),
+            ("auditlog,log", true, true, true),
+            ("noauditlog,log", true, true, false),
+            ("auditlog,nolog", false, false, false),
+            ("noauditlog,nolog", false, false, false),
+        ] {
+            let text = format!(
+                "SecRuleEngine On\nSecAuditEngine RelevantOnly\nSecAuditLogParts HZ\nSecRule REQUEST_METHOD \"@streq GET\" \"id:951701,phase:1,pass,{actions},msg:'fruit lime',setvar:TX.first=+1\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:951705,phase:5,pass,{actions},msg:'fruit lime',setvar:TX.last=+1\"\n"
+            );
+            let rules = Engine.load(&text).unwrap();
+            let mut tx = rules.transaction(Request::new("GET"));
+            assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+            assert_eq!(tx.messages().len(), usize::from(legacy), "{actions}");
+            assert_eq!(
+                tx.retained_messages().len(),
+                usize::from(retained),
+                "{actions}"
+            );
+            for call in 1..=3 {
+                if call == 1 {
+                    tx.process_logging().unwrap();
+                } else {
+                    tx.re_evaluate_logging().unwrap();
+                }
+                assert_eq!(
+                    tx.messages().len(),
+                    (1 + call) * usize::from(legacy),
+                    "{actions}"
+                );
+                assert_eq!(
+                    tx.retained_messages().len(),
+                    (1 + call) * usize::from(retained),
+                    "{actions}"
+                );
+                assert_eq!(tx.audit_decision(), Some(relevant), "{actions}");
+                assert_eq!(
+                    tx.tx_get("last").unwrap(),
+                    Some(call.to_string().as_bytes())
+                );
+                if relevant {
+                    let record = tx.finalized_audit_record().unwrap();
+                    let section = record
+                        .sections
+                        .iter()
+                        .find(|s| s.part == AuditLogPart::H)
+                        .unwrap();
+                    assert_eq!(section.messages.unwrap(), tx.retained_messages());
+                }
+            }
+            let fresh = rules.transaction(Request::new("GET"));
+            assert!(fresh.retained_messages().is_empty());
+        }
+    }
 }
 
 #[test]

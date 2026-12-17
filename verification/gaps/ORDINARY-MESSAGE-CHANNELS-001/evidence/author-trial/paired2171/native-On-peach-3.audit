@@ -1,0 +1,198 @@
+---L3gCM3Ev---A--
+[17/Dec/2026:05:44:03 +0000] apple 198.51.100.61 7257 198.51.100.62 8097
+---L3gCM3Ev---B--
+GET /basket/apple HTTP/1.1
+Host: fruit.invalid
+X-Harvest: apple
+
+---L3gCM3Ev---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---L3gCM3Ev---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "7"] [id "981001"] [rev ""] [msg "fruit apple p1"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "8"] [id "981005"] [rev ""] [msg "fruit apple p5"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+
+---L3gCM3Ev---Z--
+
+---LH8RG9Qa---A--
+[17/Dec/2026:05:44:03 +0000] apple 198.51.100.61 7257 198.51.100.62 8097
+---LH8RG9Qa---B--
+GET /basket/apple HTTP/1.1
+Host: fruit.invalid
+X-Harvest: apple
+
+---LH8RG9Qa---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---LH8RG9Qa---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "7"] [id "981001"] [rev ""] [msg "fruit apple p1"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "8"] [id "981005"] [rev ""] [msg "fruit apple p5"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "8"] [id "981005"] [rev ""] [msg "fruit apple p5"] [data "value=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+
+---LH8RG9Qa---Z--
+
+---Cmsma821---A--
+[17/Dec/2026:05:44:03 +0000] apple 198.51.100.61 7257 198.51.100.62 8097
+---Cmsma821---B--
+GET /basket/apple HTTP/1.1
+Host: fruit.invalid
+X-Harvest: apple
+
+---Cmsma821---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---Cmsma821---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "7"] [id "981001"] [rev ""] [msg "fruit apple p1"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "8"] [id "981005"] [rev ""] [msg "fruit apple p5"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "8"] [id "981005"] [rev ""] [msg "fruit apple p5"] [data "value=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `apple' against variable `REQUEST_HEADERS:X-Harvest' (Value: `apple' ) [file "/tmp/paired2171/On.conf"] [line "8"] [id "981005"] [rev ""] [msg "fruit apple p5"] [data "value=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/apple"] [unique_id "apple"] [ref "v58,5"]
+
+---Cmsma821---Z--
+
+---OzfGB95U---A--
+[17/Dec/2026:05:44:03 +0000] pear 198.51.100.61 7257 198.51.100.62 8097
+---OzfGB95U---B--
+GET /basket/pear HTTP/1.1
+Host: fruit.invalid
+X-Harvest: pear
+
+---OzfGB95U---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---OzfGB95U---H--
+
+---OzfGB95U---Z--
+
+---CmgYnsR6---A--
+[17/Dec/2026:05:44:03 +0000] pear 198.51.100.61 7257 198.51.100.62 8097
+---CmgYnsR6---B--
+GET /basket/pear HTTP/1.1
+Host: fruit.invalid
+X-Harvest: pear
+
+---CmgYnsR6---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---CmgYnsR6---H--
+
+---CmgYnsR6---Z--
+
+---9ZXNgxxt---A--
+[17/Dec/2026:05:44:03 +0000] pear 198.51.100.61 7257 198.51.100.62 8097
+---9ZXNgxxt---B--
+GET /basket/pear HTTP/1.1
+Host: fruit.invalid
+X-Harvest: pear
+
+---9ZXNgxxt---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---9ZXNgxxt---H--
+
+---9ZXNgxxt---Z--
+
+---iofGwhIK---A--
+[17/Dec/2026:05:44:03 +0000] plum 198.51.100.61 7257 198.51.100.62 8097
+---iofGwhIK---B--
+GET /basket/plum HTTP/1.1
+Host: fruit.invalid
+X-Harvest: plum
+
+---iofGwhIK---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---iofGwhIK---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `REQUEST_HEADERS:X-Harvest' (Value: `plum' ) [file "/tmp/paired2171/On.conf"] [line "11"] [id "981021"] [rev ""] [msg "fruit plum p1"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/plum"] [unique_id "plum"] [ref "v57,4"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `REQUEST_HEADERS:X-Harvest' (Value: `plum' ) [file "/tmp/paired2171/On.conf"] [line "12"] [id "981025"] [rev ""] [msg "fruit plum p5"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/plum"] [unique_id "plum"] [ref "v57,4"]
+
+---iofGwhIK---Z--
+
+---gxYp6dII---A--
+[17/Dec/2026:05:44:03 +0000] plum 198.51.100.61 7257 198.51.100.62 8097
+---gxYp6dII---B--
+GET /basket/plum HTTP/1.1
+Host: fruit.invalid
+X-Harvest: plum
+
+---gxYp6dII---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---gxYp6dII---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `REQUEST_HEADERS:X-Harvest' (Value: `plum' ) [file "/tmp/paired2171/On.conf"] [line "11"] [id "981021"] [rev ""] [msg "fruit plum p1"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/plum"] [unique_id "plum"] [ref "v57,4"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `REQUEST_HEADERS:X-Harvest' (Value: `plum' ) [file "/tmp/paired2171/On.conf"] [line "12"] [id "981025"] [rev ""] [msg "fruit plum p5"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/plum"] [unique_id "plum"] [ref "v57,4"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `REQUEST_HEADERS:X-Harvest' (Value: `plum' ) [file "/tmp/paired2171/On.conf"] [line "12"] [id "981025"] [rev ""] [msg "fruit plum p5"] [data "value=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/plum"] [unique_id "plum"] [ref "v57,4"]
+
+---gxYp6dII---Z--
+
+---NypApGGw---A--
+[17/Dec/2026:05:44:03 +0000] plum 198.51.100.61 7257 198.51.100.62 8097
+---NypApGGw---B--
+GET /basket/plum HTTP/1.1
+Host: fruit.invalid
+X-Harvest: plum
+
+---NypApGGw---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---NypApGGw---H--
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `REQUEST_HEADERS:X-Harvest' (Value: `plum' ) [file "/tmp/paired2171/On.conf"] [line "11"] [id "981021"] [rev ""] [msg "fruit plum p1"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/plum"] [unique_id "plum"] [ref "v57,4"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `REQUEST_HEADERS:X-Harvest' (Value: `plum' ) [file "/tmp/paired2171/On.conf"] [line "12"] [id "981025"] [rev ""] [msg "fruit plum p5"] [data "value=1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/plum"] [unique_id "plum"] [ref "v57,4"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `REQUEST_HEADERS:X-Harvest' (Value: `plum' ) [file "/tmp/paired2171/On.conf"] [line "12"] [id "981025"] [rev ""] [msg "fruit plum p5"] [data "value=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/plum"] [unique_id "plum"] [ref "v57,4"]
+ModSecurity: Warning. Matched "Operator `StrEq' with parameter `plum' against variable `REQUEST_HEADERS:X-Harvest' (Value: `plum' ) [file "/tmp/paired2171/On.conf"] [line "12"] [id "981025"] [rev ""] [msg "fruit plum p5"] [data "value=3"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "198.51.100.62"] [uri "/basket/plum"] [unique_id "plum"] [ref "v57,4"]
+
+---NypApGGw---Z--
+
+---qmKWjFPP---A--
+[17/Dec/2026:05:44:03 +0000] peach 198.51.100.61 7257 198.51.100.62 8097
+---qmKWjFPP---B--
+GET /basket/peach HTTP/1.1
+Host: fruit.invalid
+X-Harvest: peach
+
+---qmKWjFPP---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---qmKWjFPP---H--
+
+---qmKWjFPP---Z--
+
+---32gzhyHO---A--
+[17/Dec/2026:05:44:03 +0000] peach 198.51.100.61 7257 198.51.100.62 8097
+---32gzhyHO---B--
+GET /basket/peach HTTP/1.1
+Host: fruit.invalid
+X-Harvest: peach
+
+---32gzhyHO---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---32gzhyHO---H--
+
+---32gzhyHO---Z--
+
+---tpBzTTFq---A--
+[17/Dec/2026:05:44:03 +0000] peach 198.51.100.61 7257 198.51.100.62 8097
+---tpBzTTFq---B--
+GET /basket/peach HTTP/1.1
+Host: fruit.invalid
+X-Harvest: peach
+
+---tpBzTTFq---F--
+HTTP/1.1 202
+Content-Type: text/plain
+
+---tpBzTTFq---H--
+
+---tpBzTTFq---Z--
+

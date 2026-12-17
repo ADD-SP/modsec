@@ -1,0 +1,299 @@
+[
+  {
+    "case": "bound-colon",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 113,
+    "missing_count1_snapshots": 0,
+    "diagnostic_other_snapshots_equal": true,
+    "before_errors": [],
+    "after_errors": []
+  },
+  {
+    "case": "bound-dot",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 113,
+    "missing_count1_snapshots": 0,
+    "diagnostic_other_snapshots_equal": true,
+    "before_errors": [],
+    "after_errors": []
+  },
+  {
+    "case": "bound-literal",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 113,
+    "missing_count1_snapshots": 0,
+    "diagnostic_other_snapshots_equal": true,
+    "before_errors": [],
+    "after_errors": []
+  },
+  {
+    "case": "bound-tx",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 113,
+    "missing_count1_snapshots": 0,
+    "diagnostic_other_snapshots_equal": true,
+    "before_errors": [],
+    "after_errors": []
+  },
+  {
+    "case": "empty-colon",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 0,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(MissingVariable(\"absent\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": [
+      "Err(State(MissingVariable(\"absent\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ]
+  },
+  {
+    "case": "empty-dot",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 0,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(MissingVariable(\"absent\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": [
+      "Err(State(MissingVariable(\"absent\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ]
+  },
+  {
+    "case": "empty-explicit",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 0,
+    "ordered_snapshots_after": 0,
+    "missing_count1_snapshots": 0,
+    "diagnostic_other_snapshots_equal": true,
+    "before_errors": [],
+    "after_errors": []
+  },
+  {
+    "case": "empty-literal",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 0,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(MissingVariable(\"absent\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": [
+      "Err(State(MissingVariable(\"absent\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ]
+  },
+  {
+    "case": "empty-present",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 0,
+    "ordered_snapshots_after": 0,
+    "missing_count1_snapshots": 0,
+    "diagnostic_other_snapshots_equal": true,
+    "before_errors": [],
+    "after_errors": []
+  },
+  {
+    "case": "empty-tx",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 0,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(MissingVariable(\"absent\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": [
+      "Err(State(MissingVariable(\"absent\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ]
+  },
+  {
+    "case": "late-colon",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 93,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": true,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.juice=%{RESOURCE:pulp}\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": []
+  },
+  {
+    "case": "late-dot",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 93,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": true,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.juice=%{RESOURCE.pulp}\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": []
+  },
+  {
+    "case": "late-empty",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 25,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.juice=plum\")))",
+      "Err(State(MissingVariable(\"absent\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": [
+      "Err(State(MissingVariable(\"absent\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ]
+  },
+  {
+    "case": "late-literal",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 93,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.juice=plum\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": []
+  },
+  {
+    "case": "late-tx",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 93,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.juice=%{TX.seed}\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": []
+  },
+  {
+    "case": "public-unbound",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 170,
+    "ordered_snapshots_after": 170,
+    "missing_count1_snapshots": 0,
+    "diagnostic_other_snapshots_equal": true,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.juice=%{RESOURCE:pulp}\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": []
+  },
+  {
+    "case": "seeded-colon",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 93,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.pulp=pear\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": []
+  },
+  {
+    "case": "seeded-dot",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 93,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.pulp=pear\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": []
+  },
+  {
+    "case": "switch",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 108,
+    "ordered_snapshots_after": 93,
+    "missing_count1_snapshots": 15,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.juice=plum\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": []
+  },
+  {
+    "case": "unbound-colon",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 93,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.juice=%{RESOURCE:pulp}\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": []
+  },
+  {
+    "case": "unbound-dot",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 93,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.juice=%{RESOURCE.pulp}\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": []
+  },
+  {
+    "case": "unbound-literal",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 93,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.juice=plum\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": []
+  },
+  {
+    "case": "unbound-tx",
+    "native_raw_repeat_identical": true,
+    "ordered_snapshots_native": 113,
+    "ordered_snapshots_after": 93,
+    "missing_count1_snapshots": 20,
+    "diagnostic_other_snapshots_equal": false,
+    "before_errors": [
+      "Err(State(InvalidSetVar(\"setvar:resource.juice=%{TX.seed}\")))",
+      "Err(State(PreviousExecutionFailed))"
+    ],
+    "after_errors": []
+  }
+]

@@ -1,0 +1,25 @@
+    Finished `test` profile [unoptimized] target(s) in 0.02s
+   Doc-tests modsec
+
+running 11 tests
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::dispatch_audit_facts (line 5530) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::extension_values (line 4732) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::finalized_audit_record (line 5301) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::message_tag_bytes (line 5191) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::message_visibility (line 5124) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::readback (line 5866) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::response_headers_count (line 5720) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::serialize_audit_serial (line 5424) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::set_request_body (line 5610) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::submit_response_body (line 4890) ... ok
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::tx_remove (line 5821) ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 51 filtered out; finished in 0.02s
+
+
+running 1 test
+test crates/modsec/src/lib.rs - Transaction<'s,'r>::set_request_body (line 5621) - compile fail ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 1.00s; merged doctests compilation took 0.94s

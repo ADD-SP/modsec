@@ -98,3 +98,38 @@ fn query_chain_and_single_assignment_are_unchanged() {
     tx.process_request_headers().unwrap();
     assert_eq!(tx.tx_get("first").unwrap(), Some(b"pearpear".as_slice()));
 }
+
+#[test]
+fn ordinary_named_query_replays_capture_dependent_assignments_per_occurrence() {
+    let rules = Engine.load(
+        "SecRuleEngine On\nSecRule ARGS_GET:crate \"@rx ^(Nectarine|Apricot)$\" \"id:216321,phase:1,pass,log,capture,t:none,msg:fruit,setvar:TX.path=%{TX.path}/%{TX.1},logdata:'%{TX.path}'\"\nSecAction \"id:216322,phase:2,pass,log,msg:witness,logdata:'path=%{TX.path};c=%{TX.1}'\"\n"
+    ).unwrap();
+    for (uri, expected, events) in [
+        ("/crate?crate=Nectarine", "/Nectarine", 1),
+        (
+            "/crate?crate=Nectarine&crate=Apricot",
+            "/Apricot/Nectarine",
+            1,
+        ),
+        (
+            "/crate?crate=Nectarine&crate=Apricot&crate=Plum",
+            "/Apricot/Nectarine",
+            1,
+        ),
+        ("/crate?different=Apricot", "", 0),
+    ] {
+        let mut tx = rules.transaction(Request::with_uri(b"GET", uri.as_bytes()));
+        tx.process_request_headers().unwrap();
+        assert_eq!(
+            tx.tx_get("path").unwrap(),
+            (events > 0).then_some(expected.as_bytes())
+        );
+        assert_eq!(
+            tx.messages().iter().filter(|m| m.rule_id == 216321).count(),
+            events
+        );
+        if events > 0 {
+            assert_eq!(tx.tx_get("1").unwrap(), Some(b"Nectarine".as_slice()));
+        }
+    }
+}

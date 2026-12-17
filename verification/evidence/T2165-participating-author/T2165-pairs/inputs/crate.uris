@@ -1,0 +1,16 @@
+/crate?crate=Nectarine&crate=Apricot
+/crate?different=Apricot
+/crate?crate=Nectarine
+/crate?crate=Apricot
+/crate?crate=Apricot&crate=Nectarine
+/crate?crate=Nectarine&crate=Apricot&crate=Nectarine
+/crate?crate=Apricot&crate=Apricot
+/crate?crate=Plum&crate=Apricot&crate=Nectarine
+/crate?crate=Nectarine&crate=Plum&crate=Apricot
+/crate?crate=Nectarine&other=Pear&crate=Apricot
+/crate?crate=Plum
+/crate?crate=
+/crate?crate=Nectarine&crate=Nectarine&crate=Nectarine
+/crate?crate=Apricot&crate=Nectarine&crate=Apricot
+/crate?crate=Apricot&crate=Plum
+/crate?different=Apricot

@@ -418,6 +418,7 @@ pub(super) fn request_headers(
         let mut updated_target_context = None;
         let mut has_target_updates = false;
         let mut query_round_captures = Vec::new();
+        let mut ordinary_query_capture_replay = false;
         for (
             member_position,
             (condition, member_transformations, member_multi_match, member_actions),
@@ -462,6 +463,21 @@ pub(super) fn request_headers(
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
+            // Ordinary keyed query rules execute capture-dependent TX writes
+            // once per successful physical argument, in native candidate order.
+            // Keep this narrowly scoped: chains and multiMatch have independent
+            // semantics and are deliberately excluded.
+            let ordinary_query_effects = !is_chain
+                && !multi_match
+                && matches!(condition,
+                    RuleCondition::RequestVariables { selectors, operator, negated, .. }
+                    if selectors.len() == 1
+                        && (!*negated || matches!(operator, MethodOperator::String(_)))
+                        && selectors.iter().all(|selector| selector.split_once(':')
+                            .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                                && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
+            ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
+            let query_candidate_effects = query_chain_effects || ordinary_query_effects;
             let mut query_effects = Vec::new();
             let (leaf_matches, leaf_matched) = match condition {
                 // `conditions` recursively flattens groups, so reaching this arm
@@ -1191,7 +1207,8 @@ pub(super) fn request_headers(
                                             let matched = found.is_some();
                                             if member_capture
                                                 && matched
-                                                && (chain_member
+                                                && (ordinary_query_effects
+                                                    || chain_member
                                                     || captures.is_none()
                                                     || (multi_match
                                                         && selectors.iter().all(|selector| {
@@ -1378,7 +1395,7 @@ pub(super) fn request_headers(
                                             original_target_contexts
                                                 .push((candidate.to_vec(), matched_name.clone()));
                                         }
-                                        if query_chain_effects {
+                                        if query_candidate_effects {
                                             query_effects.push((
                                                 candidate.to_vec(),
                                                 matched_name.clone(),
@@ -1429,6 +1446,7 @@ pub(super) fn request_headers(
                     let ordinary_keyed_query = same_keyed_query_contexts(&leaf_matched_contexts);
                     if ordinary_keyed_query && !chain_member && !multi_match {
                         leaf_matched_contexts.reverse();
+                        leaf_query_captures.reverse();
                     }
                     let yes = if matches!(operator, MethodOperator::Phrase(_)) {
                         crate::operators::negate(any, *negated)
@@ -1794,15 +1812,13 @@ pub(super) fn request_headers(
                                 "invalid RESOURCE selector: {selector}"
                             )));
                         }
-                        match resource_collection_key.as_deref() {
-                            Some(key) => usize::from(
-                                resources
-                                    .get_resource(key, member)
-                                    .map_err(StateError::from)?
-                                    .is_some(),
-                            ),
-                            None => 0,
+                        let present = match resource_collection_key.as_deref() {
+                            Some(key) => resources.get_resource(key, member),
+                            None => collections.get_unbound_resource(member),
                         }
+                        .map_err(StateError::from)?
+                        .is_some();
+                        usize::from(present)
                     } else if selector
                         .get(..6)
                         .is_some_and(|family| family.eq_ignore_ascii_case("GLOBAL"))
@@ -2123,7 +2139,7 @@ pub(super) fn request_headers(
                 if let Some((value, name)) = &leaf_matched {
                     state.set_matched(value.clone(), name.clone());
                 }
-                if query_chain_effects {
+                if query_candidate_effects {
                     // Execute each candidate's TX action list before visiting the child.
                     // Candidate-major order matters when later actions consume earlier TX writes.
                     for (value, name, candidate_captures, subject) in query_effects.iter().rev() {
@@ -2211,7 +2227,7 @@ pub(super) fn request_headers(
                     let crate::RuleAction::SetVar { expression } = action else {
                         continue;
                     };
-                    if query_chain_effects && is_ordinary_tx_setvar(expression) {
+                    if query_candidate_effects && is_ordinary_tx_setvar(expression) {
                         continue;
                     }
                     // Chain-member collection writes are observable before the
@@ -2574,7 +2590,8 @@ pub(super) fn request_headers(
             }
             // A runtime message update supplies SecAction's otherwise absent
             // message metadata, just as it does for an ordinary rule.
-            let mut message_record = if rule.log
+            let mut message_record = if (rule.log
+                || (rule.delivery_log && !rule.chain && !rule.continuation_member))
                 && (rule.message.is_some()
                     || rule.action_update_message.is_some()
                     || !matches!(rule.condition, RuleCondition::Always))
@@ -2730,6 +2747,14 @@ pub(super) fn request_headers(
                 captures = round_captures.clone();
                 capture_subject = round_subject.clone();
             }
+            // Ordinary replay finishes at the first operator-traversal candidate.
+            // Retain that capture even when no TX assignment needs replay.
+            if ordinary_query_capture_replay
+                && let Some((final_captures, final_subject)) = query_round_captures.last()
+            {
+                captures = final_captures.clone();
+                capture_subject = final_subject.clone();
+            }
             if rule
                 .actions
                 .iter()
@@ -2791,18 +2816,31 @@ pub(super) fn request_headers(
                     }
                 }
                 if end > action_index {
-                    for context in matched_values {
+                    for (candidate_index, context) in matched_values.iter().enumerate() {
                         for action in &rule.actions[action_index..end] {
-                            schedule.push((action, Some(context)));
+                            schedule.push((action, Some(context), Some(candidate_index)));
                         }
                     }
                     action_index = end;
                 } else {
-                    schedule.push((&rule.actions[action_index], None));
+                    schedule.push((&rule.actions[action_index], None, None));
                     action_index += 1;
                 }
             }
-            for (action, replay_context) in schedule {
+            for (action, replay_context, candidate_index) in schedule {
+                // Match snapshots and contexts are reversed together, so duplicate
+                // values keep their own physical occurrence and capture subject.
+                // Publish immediately before RHS expansion, not before scheduling.
+                if ordinary_query_capture_replay
+                    && let Some(index) = candidate_index
+                    && let Some((Some(ranges), Some(subject))) = query_round_captures.get(index)
+                {
+                    for (index, range) in ranges.iter().enumerate() {
+                        if let Some(range) = range {
+                            state.set_bytes(&index.to_string(), subject[range.clone()].to_vec())?;
+                        }
+                    }
+                }
                 if execute_count_rounds
                     && round_index + 1 != count_round_len
                     && !matches!(action, RuleAction::SetVar { .. })
@@ -3117,17 +3155,6 @@ pub(super) fn request_headers(
                                 )
                                 .into());
                             }
-                            // The initcol binding is committed after its action list.
-                            // An assignment in that same list is a native-compatible no-op;
-                            // an actually unbound assignment remains an error.
-                            if resource_collection_key.is_none() && pending_resource_key.is_some() {
-                                continue;
-                            }
-                            let key = resource_collection_key.as_deref().ok_or_else(|| {
-                                StateError::InvalidSetVar(
-                                    String::from_utf8_lossy(expression).into_owned(),
-                                )
-                            })?;
                             let value = match state.expand_logdata_for_rule(
                                 operand,
                                 matched
@@ -3152,17 +3179,28 @@ pub(super) fn request_headers(
                                 Err(StateError::MissingVariable(_)) => Vec::new(),
                                 Err(error) => return Err(error.into()),
                             };
-                            let binding = resources.bind_rule_key(key);
                             let relative =
                                 operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
-                            if relative {
-                                binding
-                                    .add_numeric_operand(&name.to_ascii_lowercase(), &value)
-                                    .map_err(StateError::from)?;
+                            let member = name.to_ascii_lowercase();
+                            if let Some(key) = resource_collection_key.as_deref() {
+                                let binding = resources.bind_rule_key(key);
+                                if relative {
+                                    binding
+                                        .add_numeric_operand(&member, &value)
+                                        .map_err(StateError::from)?;
+                                } else {
+                                    binding.set(member, value).map_err(StateError::from)?;
+                                }
                             } else {
-                                binding
-                                    .set(name.to_ascii_lowercase(), value)
-                                    .map_err(StateError::from)?;
+                                if relative {
+                                    collections
+                                        .add_unbound_resource_numeric(&member, &value)
+                                        .map_err(StateError::from)?;
+                                } else {
+                                    collections
+                                        .set_unbound_resource(&member, value)
+                                        .map_err(StateError::from)?;
+                                }
                             }
                             continue;
                         }
@@ -3943,6 +3981,14 @@ pub(super) fn request_headers(
                     1
                 };
                 for _ in 0..repeat_count {
+                    if rule.delivery_log && !rule.chain && !rule.continuation_member {
+                        state.ordinary_relevant |= message.audit_logging != Some(false);
+                        state.ordinary_retained.push(message.clone());
+                        state.ordinary_logdata.push(retained_logdata_bytes.clone());
+                    }
+                    if !rule.log {
+                        continue;
+                    }
                     message_match_reasons.push(
                         method_streq_reason(rule, request.method())
                             .or_else(|| header_streq_reason(rule, matched_values)),
@@ -4267,6 +4313,7 @@ mod tests {
                 transformations: vec![],
                 multi_match: false,
                 log: true,
+                delivery_log: true,
                 message: None,
                 action_update_message: None,
                 logdata: None,
@@ -4307,6 +4354,7 @@ mod tests {
                 transformations: vec![],
                 multi_match: false,
                 log: true,
+                delivery_log: true,
                 message: None,
                 action_update_message: None,
                 logdata: None,
@@ -4347,6 +4395,7 @@ mod tests {
                 transformations: vec![],
                 multi_match: false,
                 log: true,
+                delivery_log: true,
                 message: None,
                 action_update_message: None,
                 logdata: None,
@@ -4524,6 +4573,7 @@ mod tests {
             transformations: vec![],
             multi_match: false,
             log: true,
+            delivery_log: true,
             message: None,
             action_update_message: None,
             logdata: None,

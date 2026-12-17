@@ -1,0 +1,5 @@
+AFTER production SHA a71f7744fe29c9db7d46440d0957e5485141402f
+source: git archive exact commit, disposable /tmp/paired2171-after-a71
+rustc 1.100.1 (20ddd0171 2026-11-25)
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+3.0.17
