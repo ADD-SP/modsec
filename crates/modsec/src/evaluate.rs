@@ -3077,6 +3077,13 @@ pub(super) fn request_headers(
                     || (!rule.multi_match
                         && matches!(rule.condition,
                             RuleCondition::RequestVariables { ref selectors, .. }
+                                if selectors.len() == 1 && selectors.iter().any(|selector|
+                                    selector.eq_ignore_ascii_case("ARGS_NAMES")
+                                        || selector.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                        || selector.eq_ignore_ascii_case("ARGS_POST_NAMES"))))
+                    || (!rule.multi_match
+                        && matches!(rule.condition,
+                            RuleCondition::RequestVariables { ref selectors, .. }
                                 if selectors.len() == 2
                                     && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
                                     && selectors.iter().any(|selector| selector.split_once(':')
