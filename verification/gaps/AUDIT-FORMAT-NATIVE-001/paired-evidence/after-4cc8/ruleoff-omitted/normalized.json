@@ -1,0 +1,172 @@
+{
+  "case": "ruleoff-omitted",
+  "native_accept": true,
+  "rust_accept": true,
+  "native_records": 0,
+  "native_format": "none",
+  "rust_records": 0,
+  "normalized_physical_equal": true,
+  "message_id_order_equal": true,
+  "native_normalized": [],
+  "rust_normalized": [],
+  "native_phases": [
+    {
+      "tx": "basket-E.42",
+      "phase": "connection",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-E.42",
+      "phase": "uri",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-E.42",
+      "phase": "p1",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-E.42",
+      "phase": "p2",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-E.42",
+      "phase": "p3",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-E.42",
+      "phase": "p4",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-E.42",
+      "phase": "p5",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "connection",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "uri",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "p1",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "p2",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "p3",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "p4",
+      "result": "1",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "p5",
+      "result": "1",
+      "rule_ids": []
+    }
+  ],
+  "rust_phases": [
+    {
+      "tx": "basket-E.42",
+      "phase": "connection",
+      "result": "Ok(Continue)",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-E.42",
+      "phase": "p1",
+      "result": "Ok(Continue)",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-E.42",
+      "phase": "p2",
+      "result": "Ok(Continue)",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-E.42",
+      "phase": "p3",
+      "result": "Ok(Continue)",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-E.42",
+      "phase": "p4",
+      "result": "Ok(Continue)",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-E.42",
+      "phase": "p5",
+      "result": "Ok(Continue)",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "connection",
+      "result": "Ok(Continue)",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "p1",
+      "result": "Ok(Continue)",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "p2",
+      "result": "Ok(Continue)",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "p3",
+      "result": "Ok(Continue)",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "p4",
+      "result": "Ok(Continue)",
+      "rule_ids": []
+    },
+    {
+      "tx": "basket-F.73",
+      "phase": "p5",
+      "result": "Ok(Continue)",
+      "rule_ids": []
+    }
+  ]
+}

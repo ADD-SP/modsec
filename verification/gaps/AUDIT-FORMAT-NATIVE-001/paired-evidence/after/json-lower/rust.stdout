@@ -1,0 +1,1 @@
+load=rejected LoadError { line: 4, message: "SecAuditLogFormat is recognized but only Native serialization is supported", byte_range: None, kind: Unsupported, diagnostic_range: None, parse_cause: None, web_app_id_cause: None }
