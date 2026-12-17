@@ -4112,19 +4112,32 @@ fn transformed_bare_args_names_keeps_original_field_identity() {
     );
 }
 
-
 #[test]
 fn transformed_bare_args_names_retains_last_successful_field_identity() {
     let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_NAMES \"@streq rambutan\" \"id:225009,phase:1,pass,nolog,t:none,t:lowercase,setvar:tx.saved=%{MATCHED_VAR_NAME}\"\nSecRule TX:saved \"@streq ARGS_NAMES:rambutan\" \"id:225013,phase:3,pass,nolog,setvar:tx.witness=native\"\nSecRule TX:saved \"@streq ARGS_NAMES:RAMBUTAN\" \"id:225012,phase:3,pass,nolog,setvar:tx.witness=rust\"\n").unwrap();
-    let headers = [Header { name: b"Content-Type", value: b"application/x-www-form-urlencoded" }];
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
     let mut tx = rules.transaction(
-        Request::with_uri(b"POST", b"/orchard?RAMBUTAN=ROSE&RamBuTan=rose&rambutan=red")
-            .with_headers(&headers)
-            .with_request_body(b"rambutan=ROSE&RamBuTan=amber"),
+        Request::with_uri(
+            b"POST",
+            b"/orchard?RAMBUTAN=ROSE&RamBuTan=rose&rambutan=red",
+        )
+        .with_headers(&headers)
+        .with_request_body(b"rambutan=ROSE&RamBuTan=amber"),
     );
     tx.process_request_headers().unwrap();
     tx.process_request_body().unwrap();
     tx.process_response_headers().unwrap();
-    assert_eq!(tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(), b"ARGS_NAMES:rambutan");
-    assert_eq!(tx.readback(b"TX:witness").unwrap().unwrap()[0].bytes.as_ref(), b"native");
+    assert_eq!(
+        tx.readback(b"TX:saved").unwrap().unwrap()[0].bytes.as_ref(),
+        b"ARGS_NAMES:rambutan"
+    );
+    assert_eq!(
+        tx.readback(b"TX:witness").unwrap().unwrap()[0]
+            .bytes
+            .as_ref(),
+        b"native"
+    );
 }
