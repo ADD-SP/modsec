@@ -200,6 +200,15 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertEqual(native_stages[0][0]["tags_hex"], ["6672756974", "6672756974"])
         self.assertEqual(native_stages[0][1]["message_hex"], "")
         self.assertEqual(native_stages[1], [])
+        native_associations = [(row["producer_load_instance"], row["producer_transaction_id"])
+                               for row in native_rows]
+        fixture_bytes = (Path(__file__).with_name("fixtures") / "retained-fruit" / "fruit.conf").read_bytes()
+        self.assertEqual([bytes.fromhex(row["producer_load_input_hex"]) for row in native_rows],
+                         [fixture_bytes, fixture_bytes])
+        self.assertEqual([row["producer_load_return"] for row in native_rows], ["2", "2"])
+        self.assertEqual([load for load, _ in native_associations], ["0", "0"])
+        self.assertTrue(all(txid for _, txid in native_associations))
+        self.assertNotEqual(native_associations[0][1], native_associations[1][1])
 
         rust_text = rust_run.stdout.decode("utf-8")
         rust_records = convert_rust(rust_text, source)
@@ -210,6 +219,8 @@ class ProducerConversionTests(unittest.TestCase):
         self.assertIsNone(retained[1]["logdata_hex"])
         self.assertEqual(retained[1]["tags_hex"], [])
         self.assertEqual(rust_records[1]["actual_ordered_ids"], [])
+        self.assertEqual([(row["producer_load_instance"], row["producer_transaction_id"])
+                          for row in rust_records], [(0, "1"), (0, "2")])
 
         # Deliberately do not synthesize producer load/transaction association
         # receipts. The paired report must retain raw evidence but withhold
@@ -225,6 +236,13 @@ class ProducerConversionTests(unittest.TestCase):
         report = paired_report(inventory, native_rows, rust_rows)
         self.assertEqual([r["actual_ids_comparison"] for r in report["rows"]],
                          ["unavailable", "unavailable"])
+        reported_native = [row["native"][0] for row in report["rows"]]
+        self.assertEqual([bytes.fromhex(row["producer_load_input_hex"]) for row in reported_native],
+                         [fixture_bytes, fixture_bytes])
+        self.assertEqual([row["producer_load_return"] for row in reported_native], ["2", "2"])
+        self.assertEqual([row["producer_load_instance"] for row in reported_native], ["0", "0"])
+        self.assertEqual([row["producer_transaction_id"] for row in reported_native],
+                         [row["producer_transaction_id"] for row in native_rows])
         self.assertEqual(report["rows"][0]["native"][0]["raw"]["actual_ordered_ids"], [73021, 73022])
         self.assertIsNone(report["rows"][0]["native"][0]["actual_ordered_ids"])
         # Changed and missing native-side inputs remain unavailable; they must
@@ -276,6 +294,23 @@ class ProducerConversionTests(unittest.TestCase):
                        raw.replace("RETURN\t1\tLOGGING\t1", "RETURN\t1\tLOGGING\t-1")):
             with self.subTest(broken=broken[-80:]), self.assertRaises(ValueError):
                 convert_native(broken, SOURCE)
+
+    def test_native_fixture_load_transaction_associations_fail_closed(self):
+        from pathlib import Path
+        raw = (Path(__file__).with_name("fixtures") / "retained-fruit" / "native.stdout").read_text()
+        tx_lines = [line for line in raw.splitlines() if line.startswith("TX\t")]
+        self.assertEqual(len(tx_lines), 2)
+        # The producer-local load ordinal must resolve to the observed load;
+        # every transaction needs a unique, nonempty actual transaction ID.
+        for bad in (
+            raw.replace(tx_lines[0], tx_lines[0].replace("TX\t0\t0\t", "TX\t0\t1\t", 1)),
+            raw.replace(tx_lines[0], tx_lines[0].replace("TX\t0\t0\t", "TX\t0\t\t", 1)),
+            raw.replace(tx_lines[1], tx_lines[1].replace(tx_lines[1].split("\t")[3],
+                                                        tx_lines[0].split("\t")[3], 1)),
+            raw.replace("LOAD_INSTANCE\t0\treturn=2\n", ""),
+        ):
+            with self.subTest(bad=bad[:80]), self.assertRaises(ValueError):
+                convert_native(bad, SOURCE)
     def test_legacy_rust_report_schema_is_unchanged_without_opt_in_channel(self):
         inv = inventory()
         inv["files"][0]["sha256"] = SOURCE["sha256"]

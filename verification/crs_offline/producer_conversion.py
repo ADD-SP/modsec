@@ -91,7 +91,7 @@ def convert_native(raw: str, source: dict[str, Any]) -> list[dict[str, Any]]:
     lines = _framed(raw)
     # The fixed public-API retained-message producer has its own strict wire
     # shape, but shares this public conversion entry point and downstream rows.
-    if lines and lines[0].startswith("VERSION\tModSecurity v3.0.17"):
+    if lines and (lines[0].startswith("VERSION\tModSecurity v3.0.17") or lines[0].startswith("LOAD_INPUT\t")):
         return convert_native_retained_fixture(raw, source)
     if not lines or lines[0] != "log_callback\tregistered" or len(lines) < 2:
         raise ValueError("missing native callback registration framing")
@@ -180,23 +180,33 @@ def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[di
     does not treat stderr or synthesized values as native observations.
     """
     lines = _framed(raw)
-    if len(lines) < 2 or not lines[0].startswith("VERSION\tModSecurity v3.0.17"):
+    if len(lines) < 4 or not lines[0].startswith("LOAD_INPUT\t0\t") or not lines[1].startswith("VERSION\tModSecurity v3.0.17"):
         raise ValueError("missing native version receipt")
-    load = lines[1].split("\t")
+    input_fields = lines[0].split("\t")
+    if len(input_fields) != 3 or not input_fields[2] or len(input_fields[2]) % 2 or any(c not in "0123456789abcdef" for c in input_fields[2]):
+        raise ValueError("invalid native load input")
+    load = lines[2].split("\t")
     if len(load) != 3 or load[0] != "LOAD" or int(load[1]) < 0:
         raise ValueError("invalid native load receipt")
+    if bytes.fromhex(input_fields[2]).decode("utf-8") == "" or len(lines[3].split("\t")) != 3 or lines[3].split("\t")[0] != "LOAD_INSTANCE":
+        raise ValueError("missing native load instance")
+    instance = lines[3].split("\t")
+    if instance[1] != "0" or instance[2] != "return=" + load[1]:
+        raise ValueError("native load instance disagrees with load result")
     stages: dict[int, dict[str, Any]] = {}
     transactions: dict[int, str] = {}
+    transaction_load_instances: dict[int, str] = {}
     returns: dict[int, dict[str, int]] = {}
-    for line in lines[2:]:
+    for line in lines[4:]:
         f = line.split("\t")
         try:
-            if f[0] == "TX" and len(f) == 6:
-                n = int(f[1]); txid = f[2]
-                if n != len(transactions) or n in transactions or not txid or len(txid) % 2 or any(c not in "0123456789abcdef" for c in txid): raise ValueError()
-                for value in f[3:]:
+            if f[0] == "TX" and len(f) == 7:
+                n = int(f[1]); txid = f[3]
+                if n != len(transactions) or n in transactions or f[2] != "0" or not txid or len(txid) % 2 or any(c not in "0123456789abcdef" for c in txid): raise ValueError()
+                for value in (f[4], f[5], f[6]):
                     if len(value) % 2 or any(c not in "0123456789abcdef" for c in value): raise ValueError()
                 transactions[n] = txid
+                transaction_load_instances[n] = f[2]
                 stages[n] = {"messages": [], "snapshots": {}, "logging": False}
                 returns[n] = {}
             elif f[0] == "ENGINE_STATE" and len(f) == 3:
@@ -239,7 +249,13 @@ def convert_native_retained_fixture(raw: str, source: dict[str, Any]) -> list[di
         messages=[m for m in stage["messages"] if m["message_phase"] == "LOGGING"]
         if [m["position"] for m in messages] != list(range(len(messages))): raise ValueError("native retained message positions are incomplete")
         output.append({**_identity(source,n,"native"),"logging_completed":True,"native_stage_boundary":True,"stored_channel_observed":True,"actual_ordered_ids":[m["rule_id"] for m in messages],"stored_messages":messages,"status":"complete",
-                       "observed_return_codes": returns[n], "engine_state": stages[n]["engine_state"]})
+                       "observed_return_codes": returns[n], "engine_state": stages[n]["engine_state"],
+                       "producer_transaction_id": transactions[n],
+                       "producer_load_instance": transaction_load_instances[n],
+                       # Preserve the exact bytes consumed by this producer's
+                       # load; this is evidence, not an inventory identity.
+                       "producer_load_input_hex": input_fields[2],
+                       "producer_load_return": load[1]})
     return output
 
 
@@ -505,6 +521,10 @@ def convert_rust(raw: str, source: dict[str, Any],
                        "actual_ordered_ids": ids[index], "audit_decision": audits[index],
                        "status": "complete"}
         if retained_mode:
+            row["producer_transaction_id"] = observed_txids[index]
+            # The stage producer emits one successful LOAD receipt per process;
+            # this is its local ordinal, not a cross-process identity.
+            row["producer_load_instance"] = 0
             observations = sorted(retained_v1.get(index, []), key=lambda item: item["position"])
             if ([x["position"] for x in observations] != list(range(len(ids[index]))) or
                     [x["rule_id"] for x in observations] != ids[index]):

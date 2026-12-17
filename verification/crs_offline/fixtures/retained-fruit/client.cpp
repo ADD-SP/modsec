@@ -33,17 +33,24 @@ int main() {
     if (!in) { std::cerr << "fruit.conf unavailable\n"; return 2; }
     const std::string rules((std::istreambuf_iterator<char>(in)), {});
     if (rules.find('\0') != std::string::npos) return 2;
+    // Emit the bytes actually consumed by this load, rather than relying on
+    // the caller's fixture name as evidence of input identity.
+    std::cout << "LOAD_INPUT\t0\t" << hex(rules) << '\n';
     modsecurity::ModSecurity engine;
     modsecurity::RulesSet rs;
     std::cout << "VERSION\t" << engine.whoAmI() << '\n';
     const int load = rs.load(rules.c_str());
     std::cout << "LOAD\t" << load << '\t' << hex(rs.getParserError()) << '\n';
     if (load < 0) return 3;
+    // This ordinal is created at the successful producer load boundary and
+    // explicitly carried by every transaction; it is not inferred later.
+    constexpr unsigned int load_instance = 0;
+    std::cout << "LOAD_INSTANCE\t" << load_instance << "\treturn=" << load << '\n';
     // Exactly two fixed transactions; same engine and immutable ruleset.
     const char *uris[] = {"/fruit", "/vegetable"};
     for (int n = 0; n < 2; ++n) {
         modsecurity::Transaction tx(&engine, &rs, nullptr);
-        std::cout << "TX\t" << n << '\t' << hex(tx.m_id) << '\t' << hex(uris[n])
+        std::cout << "TX\t" << n << '\t' << load_instance << '\t' << hex(tx.m_id) << '\t' << hex(uris[n])
                   << "\t474554\t312e31\n";
         std::cout << "ENGINE_STATE\t" << n << '\t' << tx.getRuleEngineState() << '\n';
         const int uri = tx.processURI(uris[n], "GET", "1.1");
