@@ -333,6 +333,8 @@ pub struct LoadError {
     diagnostic_range: Option<Box<source_map::SourceRange>>,
     parse_cause: Option<statement::ParseError>,
     web_app_id_cause: Option<WebAppIdError>,
+    action_list_cause: Option<Box<action_list::ParseError>>,
+    rule_id_cause: Option<std::num::ParseIntError>,
 }
 /// Typed reason a `SecWebAppId` operand was rejected.
 ///
@@ -383,7 +385,25 @@ impl LoadError {
             diagnostic_range: None,
             parse_cause: None,
             web_app_id_cause: None,
+            action_list_cause: None,
+            rule_id_cause: None,
         }
+    }
+    fn invalid_rule_id(line: usize, cause: std::num::ParseIntError) -> Self {
+        let mut error = Self::new(line, "invalid id");
+        error.rule_id_cause = Some(cause);
+        error
+    }
+    fn action_list(line: usize, actions: &str, cause: action_list::ParseError) -> Self {
+        let mut message = cause.to_string();
+        if let Some(action) = action_list::incomplete_action(actions) {
+            use std::fmt::Write;
+            // Writing to a String is infallible.
+            let _ = write!(message, " for action `{action}`");
+        }
+        let mut error = Self::new(line, message);
+        error.action_list_cause = Some(Box::new(cause));
+        error
     }
     fn unsupported(line: usize, message: impl Into<String>) -> Self {
         let mut error = Self::new(line, message);
@@ -404,6 +424,8 @@ impl LoadError {
             diagnostic_range: None,
             parse_cause: None,
             web_app_id_cause: None,
+            action_list_cause: None,
+            rule_id_cause: None,
         }
     }
     /// One-based source line associated with the error.
@@ -421,6 +443,20 @@ impl LoadError {
     pub fn diagnostic_range(&self) -> Option<&source_map::SourceRange> {
         self.diagnostic_range.as_deref()
     }
+    /// Underlying integer conversion error for an invalid rule `id` action.
+    ///
+    /// The human-readable diagnostic remains `invalid id`; callers can
+    /// inspect the integer error kind without parsing that message.
+    pub fn rule_id_cause(&self) -> Option<&std::num::ParseIntError> {
+        self.rule_id_cause.as_ref()
+    }
+    /// Underlying action-list syntax error, with a byte offset in the action payload.
+    ///
+    /// The offset is not a physical source column. The enclosing error retains
+    /// its source line; explicit-source loading also retains the caller's label.
+    pub fn action_list_cause(&self) -> Option<&action_list::ParseError> {
+        self.action_list_cause.as_deref()
+    }
     /// Typed reason when a `SecWebAppId` operand was rejected.
     pub fn web_app_id_cause(&self) -> Option<WebAppIdError> {
         self.web_app_id_cause
@@ -433,9 +469,19 @@ impl fmt::Display for LoadError {
 }
 impl Error for LoadError {
     fn source(&self) -> Option<&(dyn Error + 'static)> {
-        self.byte_range
+        self.rule_id_cause
             .as_ref()
             .map(|e| e as &(dyn Error + 'static))
+            .or_else(|| {
+                self.action_list_cause
+                    .as_deref()
+                    .map(|e| e as &(dyn Error + 'static))
+            })
+            .or_else(|| {
+                self.byte_range
+                    .as_ref()
+                    .map(|e| e as &(dyn Error + 'static))
+            })
             .or_else(|| {
                 self.parse_cause
                     .as_ref()

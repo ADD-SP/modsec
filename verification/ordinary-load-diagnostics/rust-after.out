@@ -1,0 +1,78 @@
+INPUT SecAction "id:pear,phase:1,pass,log,msg:'fruit'"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid id", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: None, rule_id_cause: Some(ParseIntError { kind: InvalidDigit }) } }
+DISPLAY fruit-label: line 1: invalid id
+CAUSE LoadError { line: 1, message: "invalid id", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: None, rule_id_cause: Some(ParseIntError { kind: InvalidDigit }) } / line 1: invalid id
+INNER ParseIntError { kind: InvalidDigit } / invalid digit found in string
+INPUT SecAction "id:71001,phase:,pass,log,msg:'fruit'"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid action list at byte 15 for action `phase`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 15 }), rule_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid action list at byte 15 for action `phase`
+CAUSE LoadError { line: 1, message: "invalid action list at byte 15 for action `phase`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 15 }), rule_id_cause: None } / line 1: invalid action list at byte 15 for action `phase`
+INNER ParseError { offset: 15 } / invalid action list at byte 15
+INPUT SecAction "id:71001,phase:1,pass,log,msg:'fruit'"
+
+ACCEPT
+INPUT SecAction "id:pear,phase:1,pass,log,msg:"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid action list at byte 29 for action `msg`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 29 }), rule_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid action list at byte 29 for action `msg`
+CAUSE LoadError { line: 1, message: "invalid action list at byte 29 for action `msg`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 29 }), rule_id_cause: None } / line 1: invalid action list at byte 29 for action `msg`
+INNER ParseError { offset: 29 } / invalid action list at byte 29
+INPUT SecAction "id:71001,status:,phase:1,pass,log"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid action list at byte 16 for action `status`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 16 }), rule_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid action list at byte 16 for action `status`
+CAUSE LoadError { line: 1, message: "invalid action list at byte 16 for action `status`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 16 }), rule_id_cause: None } / line 1: invalid action list at byte 16 for action `status`
+INNER ParseError { offset: 16 } / invalid action list at byte 16
+INPUT SecAction "id:71001,phase:1,pass,log,msg:"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid action list at byte 30 for action `msg`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 30 }), rule_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid action list at byte 30 for action `msg`
+CAUSE LoadError { line: 1, message: "invalid action list at byte 30 for action `msg`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 30 }), rule_id_cause: None } / line 1: invalid action list at byte 30 for action `msg`
+INNER ParseError { offset: 30 } / invalid action list at byte 30
+INPUT SecAction "id:pear,phase:,pass,log"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid action list at byte 14 for action `phase`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 14 }), rule_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid action list at byte 14 for action `phase`
+CAUSE LoadError { line: 1, message: "invalid action list at byte 14 for action `phase`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 14 }), rule_id_cause: None } / line 1: invalid action list at byte 14 for action `phase`
+INNER ParseError { offset: 14 } / invalid action list at byte 14
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:pear,phase:1,pass,log,msg:'fruit'"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid id", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: None, rule_id_cause: Some(ParseIntError { kind: InvalidDigit }) } }
+DISPLAY fruit-label: line 1: invalid id
+CAUSE LoadError { line: 1, message: "invalid id", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: None, rule_id_cause: Some(ParseIntError { kind: InvalidDigit }) } / line 1: invalid id
+INNER ParseIntError { kind: InvalidDigit } / invalid digit found in string
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:71001,phase:,pass,log,msg:'fruit'"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid action list at byte 15 for action `phase`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 15 }), rule_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid action list at byte 15 for action `phase`
+CAUSE LoadError { line: 1, message: "invalid action list at byte 15 for action `phase`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 15 }), rule_id_cause: None } / line 1: invalid action list at byte 15 for action `phase`
+INNER ParseError { offset: 15 } / invalid action list at byte 15
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:71001,phase:1,pass,log,msg:'fruit'"
+
+ACCEPT
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:pear,phase:1,pass,log,msg:"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid action list at byte 29 for action `msg`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 29 }), rule_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid action list at byte 29 for action `msg`
+CAUSE LoadError { line: 1, message: "invalid action list at byte 29 for action `msg`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 29 }), rule_id_cause: None } / line 1: invalid action list at byte 29 for action `msg`
+INNER ParseError { offset: 29 } / invalid action list at byte 29
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:71001,status:,phase:1,pass,log"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid action list at byte 16 for action `status`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 16 }), rule_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid action list at byte 16 for action `status`
+CAUSE LoadError { line: 1, message: "invalid action list at byte 16 for action `status`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 16 }), rule_id_cause: None } / line 1: invalid action list at byte 16 for action `status`
+INNER ParseError { offset: 16 } / invalid action list at byte 16
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:71001,phase:1,pass,log,msg:"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid action list at byte 30 for action `msg`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 30 }), rule_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid action list at byte 30 for action `msg`
+CAUSE LoadError { line: 1, message: "invalid action list at byte 30 for action `msg`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 30 }), rule_id_cause: None } / line 1: invalid action list at byte 30 for action `msg`
+INNER ParseError { offset: 30 } / invalid action list at byte 30
+INPUT SecRule REQUEST_METHOD "@streq GET" "id:pear,phase:,pass,log"
+
+TYPED RuleAt { path: "fruit-label", source: LoadError { line: 1, message: "invalid action list at byte 14 for action `phase`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 14 }), rule_id_cause: None } }
+DISPLAY fruit-label: line 1: invalid action list at byte 14 for action `phase`
+CAUSE LoadError { line: 1, message: "invalid action list at byte 14 for action `phase`", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None, action_list_cause: Some(ParseError { offset: 14 }), rule_id_cause: None } / line 1: invalid action list at byte 14 for action `phase`
+INNER ParseError { offset: 14 } / invalid action list at byte 14
