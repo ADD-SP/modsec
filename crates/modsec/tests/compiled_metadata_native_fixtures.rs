@@ -233,3 +233,71 @@ fn ordinary_severity_labels_are_retained_and_projected_from_secaction_and_secrul
         assert!(Engine.load(&config).is_err(), "{bad}");
     }
 }
+
+#[test]
+fn phase_default_severity_labels_numeric_values_and_rule_override_are_retained() {
+    let names = [
+        ("Emergency", Severity::Emergency),
+        ("Alert", Severity::Alert),
+        ("Critical", Severity::Critical),
+        ("Error", Severity::Error),
+        ("Warning", Severity::Warning),
+        ("Notice", Severity::Notice),
+        ("Info", Severity::Info),
+        ("Debug", Severity::Debug),
+    ];
+    for (index, (name, severity)) in names.into_iter().enumerate() {
+        let id = 184900 + index as u64;
+        let source = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,log,msg:'fruit default',severity:{}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log,msg:'fruit rule'\"\n",
+            if index % 2 == 0 {
+                name.to_ascii_uppercase()
+            } else {
+                name.to_string()
+            }
+        );
+        let rules = Engine.load(&source).unwrap();
+        let label = label(&rules, id);
+        assert_eq!(label.severity, None);
+        assert_eq!(label.effective_severity, Some(&severity));
+        assert_eq!(label.severity_origin, RuleSeverityOrigin::PhaseDefault);
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.messages()[0].rule_id, id);
+        assert_eq!(tx.messages()[0].severity, Some(severity));
+        assert_eq!(tx.messages()[0].message.as_deref(), Some("fruit rule"));
+    }
+
+    for numeric in 0..=7 {
+        let id = 185000 + numeric as u64;
+        let inherited_id = id + 100;
+        let source = format!(
+            "SecRuleEngine On\nSecDefaultAction \"phase:1,pass,log,severity:{}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:{id},phase:1,pass,log,msg:'fruit numeric',severity:7\"\nSecRule REQUEST_METHOD \"@streq POST\" \"id:{inherited_id},phase:1,pass,log,msg:'fruit inherited'\"\n",
+            numeric
+        );
+        let rules = Engine.load(&source).unwrap();
+        let explicit = label(&rules, id);
+        assert_eq!(explicit.severity, Some(&Severity::Numeric(7)));
+        assert_eq!(explicit.effective_severity, Some(&Severity::Numeric(7)));
+        assert_eq!(explicit.severity_origin, RuleSeverityOrigin::Explicit);
+        let inherited = label(&rules, inherited_id);
+        assert_eq!(inherited.severity, None);
+        assert_eq!(
+            inherited.effective_severity,
+            Some(&Severity::Numeric(numeric as i32))
+        );
+        assert_eq!(inherited.severity_origin, RuleSeverityOrigin::PhaseDefault);
+        let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
+        tx.process_request_headers().unwrap();
+        assert_eq!(tx.messages().len(), 1);
+        assert_eq!(tx.messages()[0].severity, Some(Severity::Numeric(7)));
+    }
+
+    for bad in ["-1", "8.0", "fruit"] {
+        let source = format!(
+            "SecDefaultAction \"phase:1,pass,log,severity:{bad}\"\nSecRule REQUEST_METHOD \"@streq GET\" \"id:185100,phase:1,pass\"\n"
+        );
+        assert!(Engine.load(&source).is_err(), "{bad}");
+    }
+}
