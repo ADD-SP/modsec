@@ -657,6 +657,14 @@ impl CollectionStore {
         self.get_global_key(StorageKey::UnboundResource(member.to_owned()))
     }
 
+    pub(crate) fn unset_unbound_resource(&self, member: &str) -> Result<(), CollectionError> {
+        self.values
+            .write()
+            .map_err(|_| CollectionError::LockPoisoned)?
+            .remove(&StorageKey::UnboundResource(member.to_owned()));
+        Ok(())
+    }
+
     fn add_resource_numeric(
         &self,
         key: &str,

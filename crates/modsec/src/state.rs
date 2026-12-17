@@ -629,11 +629,21 @@ impl TransactionState {
                 let member = std::str::from_utf8(member).map_err(|_| {
                     StateError::InvalidMacro("non-UTF-8 RESOURCE member".to_owned())
                 })?;
+                let member = member.to_ascii_lowercase();
                 let value = match resource_key {
-                    Some(key) => resources.get_resource(key, &member.to_ascii_lowercase()),
-                    None => collections.get_unbound_resource(&member.to_ascii_lowercase()),
-                }
-                .map_err(StateError::from)?;
+                    Some("") => resources
+                        .get_resource("", &member)
+                        .map_err(StateError::from)?
+                        .or(collections
+                            .get_unbound_resource(&member)
+                            .map_err(StateError::from)?),
+                    Some(key) => resources
+                        .get_resource(key, &member)
+                        .map_err(StateError::from)?,
+                    None => collections
+                        .get_unbound_resource(&member)
+                        .map_err(StateError::from)?,
+                };
                 if let Some(value) = value {
                     staged.extend_from_slice(&value);
                 }
@@ -741,7 +751,20 @@ impl TransactionState {
                     substituted.extend_from_slice(&value.bytes);
                 }
             } else {
-                substituted.extend_from_slice(&remaining[start..start + end + 3]);
+                let reference = std::str::from_utf8(&after[..end])
+                    .map_err(|_| StateError::InvalidMacro("non-UTF-8 reference".to_owned()))?;
+                let name = reference
+                    .get(..3)
+                    .filter(|prefix| prefix.eq_ignore_ascii_case("TX."))
+                    .map(|_| &reference[3..]);
+                if let Some(name) = name {
+                    let key = normalize_rule_name(name)?;
+                    if let Some(value) = self.values.get(&key) {
+                        substituted.extend_from_slice(value);
+                    }
+                } else {
+                    substituted.extend_from_slice(&remaining[start..start + end + 3]);
+                }
             }
             remaining = &after[end + 1..];
         }
@@ -976,11 +999,21 @@ impl TransactionState {
                 }
                 let (collections, resources, key) =
                     resource.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
+                let member = member.to_ascii_lowercase();
                 let value = match key {
-                    Some(key) => resources.get_resource(key, &member.to_ascii_lowercase()),
-                    None => collections.get_unbound_resource(&member.to_ascii_lowercase()),
-                }
-                .map_err(StateError::from)?;
+                    Some("") => resources
+                        .get_resource("", &member)
+                        .map_err(StateError::from)?
+                        .or(collections
+                            .get_unbound_resource(&member)
+                            .map_err(StateError::from)?),
+                    Some(key) => resources
+                        .get_resource(key, &member)
+                        .map_err(StateError::from)?,
+                    None => collections
+                        .get_unbound_resource(&member)
+                        .map_err(StateError::from)?,
+                };
                 if let Some(value) = value {
                     output.extend_from_slice(&value);
                 }
