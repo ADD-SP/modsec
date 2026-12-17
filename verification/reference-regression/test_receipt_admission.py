@@ -82,7 +82,17 @@ class ReceiptAdmissionTests(unittest.TestCase):
         self.assertEqual(stage.items[0].items[0], ("label", "apple"))
         self.assertIsInstance(stage.items[0].items[1][1], FrozenArray)
         self.assertIsInstance(stage.items[0].items[2][1], FrozenObject)
-        self.assertEqual(stage.items[0].items[3][1].items, (1, True, None, 1.0, "1"))
+        scalars = stage.items[0].items[3][1].items
+        self.assertEqual(scalars, (1, True, None, 1.0, "1"))
+        # Python equality aliases bool/int and int/float; assert JSON scalar kinds too.
+        self.assertIs(type(scalars[0]), int)
+        self.assertIs(type(scalars[1]), bool)
+        self.assertIsNone(scalars[2])
+        self.assertIs(type(scalars[3]), float)
+        self.assertIs(type(scalars[4]), str)
+        self.assertIs(type(stage.items[0].items[0][1]), str)
+        self.assertIs(type(stage.items[0].items[1][1]), FrozenArray)
+        self.assertIs(type(stage.items[0].items[2][1]), FrozenObject)
         self.assertEqual(stage.items[0].items[0], stage.items[1].items[0])
         metadata["stage"][0]["label"] = "pear"
         metadata["stage"].append({"label": "plum"})
