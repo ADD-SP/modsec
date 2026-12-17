@@ -1485,9 +1485,10 @@ enum RuleCondition {
         parameter: String,
         negated: bool,
     },
-    /// Apply an operator to values whose TX key matches a compiled regex.
-    TxRegex {
-        regex: Result<regex::Regex, String>,
+    /// Apply an operator to all TX values or to regex-selected keys.
+    TxSelected {
+        /// None selects the whole collection without invoking a key matcher.
+        regex: Option<Result<regex::Regex, String>>,
         operator: MethodOperator,
         parameter: String,
         negated: bool,

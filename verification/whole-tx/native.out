@@ -1,0 +1,16 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=text file=verification/whole-tx/fruit.conf bytes=822 load=8 error=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=5
+id=248002 message="whole pear" data="TX:apple|pear"
+id=248003 message="whole guava" data="TX:plum|guava"
+id=248005 message="later fruit" data=""
+id=248006 message="selected fruit" data=""
+id=248007 message="other fruits" data=""
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=1
+id=248008 message="unaffected method" data=""
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=5
+id=248002 message="whole pear" data="TX:apple|pear"
+id=248003 message="whole guava" data="TX:plum|guava"
+id=248005 message="later fruit" data=""
+id=248006 message="selected fruit" data=""
+id=248007 message="other fruits" data=""

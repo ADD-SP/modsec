@@ -2653,10 +2653,12 @@ pub(super) fn compile(
                         negated,
                         transformations: transformations.clone(),
                     }
-                } else if let Some(pattern) = tx_regex {
-                    RuleCondition::TxRegex {
-                        regex: crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
-                            .map_err(|error| error.to_string()),
+                } else if variable.eq_ignore_ascii_case("TX") || tx_regex.is_some() {
+                    RuleCondition::TxSelected {
+                        regex: tx_regex.map(|pattern| {
+                            crate::regex::Regex::new_with_match_limit(pattern, pcre_match_limit)
+                                .map_err(|error| error.to_string())
+                        }),
                         operator,
                         parameter: parameter.to_owned(),
                         negated,
