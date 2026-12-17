@@ -1,0 +1,988 @@
+[
+  {
+    "mask": "FZ",
+    "id": "public-10",
+    "native": {
+      "id": "public-10",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d207075626c69632d3130203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d462d2d0a485454502f312e30203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.0 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "public-10",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d207075626c69632d3130203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "FZ",
+    "id": "public-empty",
+    "native": {
+      "id": "public-empty",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d207075626c69632d656d707479203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "public-empty",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d207075626c69632d656d707479203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d462d2d0a203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": " 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "FZ",
+    "id": "equal-11",
+    "native": {
+      "id": "equal-11",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d20657175616c2d3131203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "equal-11",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d20657175616c2d3131203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": true,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "FZ",
+    "id": "swap-11",
+    "native": {
+      "id": "swap-11",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d20737761702d3131203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "swap-11",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d20737761702d3131203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e30203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.0 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "FZ",
+    "id": "equal-10",
+    "native": {
+      "id": "equal-10",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d20657175616c2d3130203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d462d2d0a485454502f312e30203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.0 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "equal-10",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d20657175616c2d3130203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e30203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.0 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": true,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "FZ",
+    "id": "zero-headers",
+    "native": {
+      "id": "zero-headers",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d207a65726f2d68656164657273203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d462d2d0a485454502f312e30203230320a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.0 202"
+      }
+    },
+    "rust": {
+      "id": "zero-headers",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d207a65726f2d68656164657273203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e31203230320a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.1 202"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "FZ",
+    "id": "negative",
+    "native": {
+      "id": "negative",
+      "returns": "1,1,1",
+      "messages": [],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d206e65676174697665203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d462d2d0a485454502f312e31203230340a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.1 204\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "negative",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d206e65676174697665203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e31203230340a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.1 204\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": true,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "FZ",
+    "id": "fresh-positive",
+    "native": {
+      "id": "fresh-positive",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d2066726573682d706f736974697665203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "fresh-positive",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d2066726573682d706f736974697665203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d462d2d0a203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "F": " 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "BFZ",
+    "id": "public-10",
+    "native": {
+      "id": "public-10",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d207075626c69632d3130203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f667275697420485454502f312e300a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e30203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.0\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.0 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "public-10",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d207075626c69632d3130203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f667275697420485454502f312e300a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.0\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "BFZ",
+    "id": "public-empty",
+    "native": {
+      "id": "public-empty",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d207075626c69632d656d707479203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "public-empty",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d207075626c69632d656d707479203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": " 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "BFZ",
+    "id": "equal-11",
+    "native": {
+      "id": "equal-11",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d20657175616c2d3131203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "equal-11",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d20657175616c2d3131203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": true,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "BFZ",
+    "id": "swap-11",
+    "native": {
+      "id": "swap-11",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d20737761702d3131203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "swap-11",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d20737761702d3131203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e30203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.0 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "BFZ",
+    "id": "equal-10",
+    "native": {
+      "id": "equal-10",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d20657175616c2d3130203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f667275697420485454502f312e300a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e30203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.0\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.0 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "equal-10",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d20657175616c2d3130203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f667275697420485454502f312e300a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e30203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.0\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.0 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": true,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "BFZ",
+    "id": "zero-headers",
+    "native": {
+      "id": "zero-headers",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d207a65726f2d68656164657273203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f667275697420485454502f312e300a0a2d2d2d462d2d0a485454502f312e30203230320a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.0",
+        "F": "HTTP/1.0 202"
+      }
+    },
+    "rust": {
+      "id": "zero-headers",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d207a65726f2d68656164657273203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f667275697420485454502f312e300a0a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e31203230320a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.0",
+        "F": "HTTP/1.1 202"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "BFZ",
+    "id": "negative",
+    "native": {
+      "id": "negative",
+      "returns": "1,1,1",
+      "messages": [],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d206e65676174697665203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a48454144202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e31203230340a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "HEAD /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 204\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "negative",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d206e65676174697665203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a48454144202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e31203230340a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "HEAD /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 204\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": true,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "BFZ",
+    "id": "fresh-positive",
+    "native": {
+      "id": "fresh-positive",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d2066726573682d706f736974697665203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f7065617220485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /pear HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "fresh-positive",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d2066726573682d706f736974697665203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f7065617220485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /pear HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": " 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "ABFZ",
+    "id": "public-10",
+    "native": {
+      "id": "public-10",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d207075626c69632d3130203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f667275697420485454502f312e300a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e30203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.0\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.0 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "public-10",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d207075626c69632d3130203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f667275697420485454502f312e300a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.0\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "ABFZ",
+    "id": "public-empty",
+    "native": {
+      "id": "public-empty",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d207075626c69632d656d707479203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "public-empty",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d207075626c69632d656d707479203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": " 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "ABFZ",
+    "id": "equal-11",
+    "native": {
+      "id": "equal-11",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d20657175616c2d3131203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "equal-11",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d20657175616c2d3131203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": true,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "ABFZ",
+    "id": "swap-11",
+    "native": {
+      "id": "swap-11",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d20737761702d3131203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "swap-11",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d20737761702d3131203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e30203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.0 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "ABFZ",
+    "id": "equal-10",
+    "native": {
+      "id": "equal-10",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d20657175616c2d3130203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f667275697420485454502f312e300a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e30203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.0\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.0 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "equal-10",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d20657175616c2d3130203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f667275697420485454502f312e300a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e30203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.0\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.0 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": true,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "ABFZ",
+    "id": "zero-headers",
+    "native": {
+      "id": "zero-headers",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d207a65726f2d68656164657273203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f667275697420485454502f312e300a0a2d2d2d462d2d0a485454502f312e30203230320a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.0",
+        "F": "HTTP/1.0 202"
+      }
+    },
+    "rust": {
+      "id": "zero-headers",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d207a65726f2d68656164657273203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f667275697420485454502f312e300a0a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e31203230320a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /fruit HTTP/1.0",
+        "F": "HTTP/1.1 202"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "ABFZ",
+    "id": "negative",
+    "native": {
+      "id": "negative",
+      "returns": "1,1,1",
+      "messages": [],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d206e65676174697665203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a48454144202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e31203230340a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "HEAD /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 204\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "negative",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d206e65676174697665203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a48454144202f667275697420485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a485454502f312e31203230340a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "HEAD /fruit HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 204\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": true,
+    "known_message_assertion": true
+  },
+  {
+    "mask": "ABFZ",
+    "id": "fresh-positive",
+    "native": {
+      "id": "fresh-positive",
+      "returns": "1,1,1",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d412d2d0a5b31372f4465632f323032363a30373a35373a3238202b303030305d2066726573682d706f736974697665203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d422d2d0a474554202f7065617220485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d462d2d0a485454502f312e31203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /pear HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": "HTTP/1.1 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "rust": {
+      "id": "fresh-positive",
+      "returns": "Ok(Continue),Ok(Continue),Ok(Continue)",
+      "messages": [
+        [
+          892901,
+          "apricot"
+        ],
+        [
+          892902,
+          "nectarine"
+        ]
+      ],
+      "raw_hex": "2d2d2d6672756974626e642d2d2d412d2d0a5b31372f4465632f323032363a31323a30303a3030202b303030305d2066726573682d706f736974697665203139322e302e322e312031323334203139322e302e322e322038300a2d2d2d6672756974626e642d2d2d422d2d0a474554202f7065617220485454502f312e310a582d41707269636f743a20726970650a782d61707269636f743a20677265656e0a582d506561723a20676f6c640a0a2d2d2d6672756974626e642d2d2d462d2d0a203230320a582d4e6563746172696e653a2073776565740a782d6e6563746172696e653a200a582d506c756d3a20707572706c650a0a2d2d2d6672756974626e642d2d2d5a2d2d0a0a",
+      "sections": {
+        "B": "GET /pear HTTP/1.1\nX-Apricot: ripe\nx-apricot: green\nX-Pear: gold",
+        "F": " 202\nX-Nectarine: sweet\nx-nectarine: \nX-Plum: purple"
+      }
+    },
+    "behavior_equal": false,
+    "known_message_assertion": true
+  }
+]

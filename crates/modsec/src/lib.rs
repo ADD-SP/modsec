@@ -5778,6 +5778,26 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditTextContext<'_>,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        self.serialize_audit_text_with_native_f_protocol(context, false)
+    }
+
+    /// Serialize the same bounded in-memory record while matching Native v3's
+    /// response start-line protocol selection: use the supplied request
+    /// protocol for F. The legacy serializer remains available unchanged.
+    /// This path requires a known request protocol when F is selected; it does
+    /// not infer a protocol from response metadata.
+    pub fn serialize_audit_text_native(
+        &self,
+        context: AuditTextContext<'_>,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
+        self.serialize_audit_text_with_native_f_protocol(context, true)
+    }
+
+    fn serialize_audit_text_with_native_f_protocol(
+        &self,
+        context: AuditTextContext<'_>,
+        native_f_protocol: bool,
+    ) -> Result<Option<Vec<u8>>, AuditTextError> {
         // This initial serializer contract excludes transactions for which the
         // request-header phase already requested host intervention. Audit
         // selection alone does not make an intervened transaction eligible.
@@ -5877,6 +5897,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         section.response_headers,
                     ) else {
                         return Err(AuditTextError::MissingSectionFacts(AuditLogPart::F));
+                    };
+                    let protocol = if native_f_protocol {
+                        self.protocol()
+                            .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::F))?
+                    } else {
+                        protocol
                     };
                     bytes.extend_from_slice(protocol);
                     bytes.push(b' ');

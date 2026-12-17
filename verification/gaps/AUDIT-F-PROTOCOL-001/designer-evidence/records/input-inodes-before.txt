@@ -1,0 +1,6 @@
+inputs/ABFZ.conf device=198 inode=14952132 bytes=243
+inputs/BFZ.conf device=198 inode=14952131 bytes=242
+inputs/FZ.conf device=198 inode=14952130 bytes=241
+inputs/request-headers.tsv device=198 inode=14942799 bytes=43
+inputs/response-headers.tsv device=198 inode=14942892 bytes=45
+inputs/transactions.tsv device=198 inode=14952134 bytes=349

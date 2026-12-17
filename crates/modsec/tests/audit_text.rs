@@ -565,6 +565,143 @@ fn text_bf_sections_have_exact_status_ordered_headers_and_framing() {
         tx.serialize_audit_serial(serial_context()).unwrap().unwrap(),
         b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---B--\nGET /fruit HTTP/1.1\nX-Fruit: apple\nX-Fruit: pear\n\n---fruitbnd---F--\nHTTP/2 207\nX-Fruit: plum\nX-Fruit: grape\n\n---fruitbnd---Z--\n\n"
     );
+    let native = tx
+        .serialize_audit_text_native(AuditTextContext {
+            transaction_id: "fruit-id",
+            boundary: "fruit",
+            timestamp: "20261216-120000",
+        })
+        .unwrap()
+        .unwrap();
+    assert!(native.windows(12).any(|part| part == b"HTTP/1.1 207"));
+    assert!(!native.windows(10).any(|part| part == b"HTTP/2 207"));
+}
+
+#[test]
+fn native_f_protocol_tracks_request_protocol_without_erasing_empty_or_missing_facts() {
+    use modsec::Header;
+    let response_headers = [
+        Header {
+            name: b"X-Fruit",
+            value: b"plum",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
+    ];
+    let empty_headers: [Header<'_>; 0] = [];
+    let f_rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts FZ\nSecAuditLogFormat Native\n")
+        .unwrap();
+    let bf_rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts BFZ\nSecAuditLogFormat Native\n")
+        .unwrap();
+    let render = |parts: &str,
+                  request_protocol: Option<&'static [u8]>,
+                  response_protocol: &'static [u8],
+                  attach_headers: bool| {
+        let mut request = Request::with_uri(b"GET", b"/fruit")
+            .with_response_status(202)
+            .with_response_protocol(response_protocol)
+            .with_unique_id(b"fruit-id")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80");
+        if let Some(protocol) = request_protocol {
+            request = request.with_protocol(protocol);
+        }
+        if attach_headers {
+            request = request.with_response_headers(&response_headers);
+        } else {
+            request = request.with_response_headers(&empty_headers);
+        }
+        let mut tx = if parts == "FZ" {
+            f_rules.transaction(request)
+        } else {
+            bf_rules.transaction(request)
+        };
+        tx.process_request_headers().unwrap();
+        tx.process_logging().unwrap();
+        tx
+    };
+    let context = AuditTextContext {
+        transaction_id: "fruit-id",
+        boundary: "fruit",
+        timestamp: "20261216-120000",
+    };
+
+    // Public counterexample: request HTTP/1.0 and response HTTP/1.1/status 202.
+    let swapped = render("FZ", Some(b"HTTP/1.0"), b"HTTP/1.1", true);
+    let native = swapped
+        .serialize_audit_text_native(context)
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        native,
+        b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nHTTP/1.0 202\nX-Fruit: plum\nX-Fruit: pear\n\n--fruit-Z--\n"
+    );
+    // Legacy and Serial APIs continue to use response protocol bytes.
+    let legacy = swapped.serialize_audit_text(context).unwrap().unwrap();
+    assert!(legacy.windows(12).any(|bytes| bytes == b"HTTP/1.1 202"));
+    assert!(
+        swapped
+            .serialize_audit_serial(serial_context())
+            .unwrap()
+            .unwrap()
+            .windows(12)
+            .any(|bytes| bytes == b"HTTP/1.1 202")
+    );
+
+    // Equal protocol control, and explicitly supplied empty response protocol.
+    let equal = render("FZ", Some(b"HTTP/1.1"), b"HTTP/1.1", false);
+    assert!(
+        equal
+            .serialize_audit_text_native(context)
+            .unwrap()
+            .unwrap()
+            .windows(12)
+            .any(|bytes| bytes == b"HTTP/1.1 202")
+    );
+    let empty = render("FZ", Some(b"HTTP/1.1"), b"", false);
+    let empty_native = empty.serialize_audit_text_native(context).unwrap().unwrap();
+    assert_eq!(
+        empty_native,
+        b"--fruit-A--\n20261216-120000 fruit-id fruit-id 192.0.2.1 1234 192.0.2.2 80\nHTTP/1.1 202\n\n--fruit-Z--\n"
+    );
+    assert!(
+        empty
+            .serialize_audit_text(context)
+            .unwrap()
+            .unwrap()
+            .windows(5)
+            .any(|bytes| bytes == b" 202\n")
+    );
+
+    // The facts are distinct from an absent request protocol; never guess it.
+    let missing = render("FZ", None, b"HTTP/1.1", false);
+    assert_eq!(
+        missing.serialize_audit_text_native(context),
+        Err(modsec::AuditTextError::MissingSectionFacts(
+            modsec::AuditLogPart::F
+        ))
+    );
+
+    // BF and full Serial controls protect the request projection and Serial path.
+    let bf = render("BFZ", Some(b"HTTP/1.0"), b"HTTP/1.1", true);
+    let bf_native = bf.serialize_audit_text_native(context).unwrap().unwrap();
+    assert!(
+        bf_native
+            .windows(20)
+            .any(|bytes| bytes == b"GET /fruit HTTP/1.0\n")
+    );
+    assert!(bf_native.windows(12).any(|bytes| bytes == b"HTTP/1.0 202"));
+    let serial = bf
+        .serialize_audit_serial(serial_context())
+        .unwrap()
+        .unwrap();
+    assert!(serial.windows(12).any(|bytes| bytes == b"HTTP/1.1 202"));
 }
 
 #[test]
