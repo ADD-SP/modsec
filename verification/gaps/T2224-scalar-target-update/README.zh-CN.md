@@ -43,3 +43,11 @@ g++ -std=c++17 verification/gaps/T2224-scalar-target-update/native_measure.cpp \
 ## 检查
 
 在 `10b9f1a7fc8820a646dab89879c9b51a74e55138`：锁定 workspace build（`RUSTFLAGS='-D warnings'`）、target_update（45）、multi_match（15）、modsec lib（281）、锁定 workspace tests、全目标 workspace Clippy（`-D warnings`）及 nightly fmt 检查通过。上方 native 配对由参与设计者完成，并非独立验证。
+
+## 集成观测 #7801011894 后续回归
+
+较新的公开评论位于 PR #1086 的讨论项 #7801011894。已读取完整五项讨论（`next_offset: null`），并依据完整评论正文复现其中原样 fenced 的 `minimal.conf`；文件 SHA-256 为 `dbd53e62e4bcaa7233bb9b87cdc433f28e5a3deae7783a32ffad31b9e9ab1177`。公开输入为 POST `/basket?vine=guava`，表单 `crate=lychee`，保存在 `minimal-input.txt`（SHA-256 `4026e9bcc5b3e9d27e90d5e00d4e8f00188a4de55a9b64f043e0f9af734b9785`）。哈希用于核对已保存字节与公开 fenced 配置；公开评论未提供哈希或历史夹具字节，因此不声称与历史文件字节完全相同。评论记载有序规则 ID `[426611, 426612]`，且 426612 的 logdata 为 Rust `1`、原生 v3.0.17 `2`。
+
+永久回归 `scalar_tx_message_addition_replays_ordinary_tx_effects_per_match` 位于共享 `target_update` 测试二进制，直接加载上述物理规则文件，并通过 Rust 公开 API 提交相同 URI/query 和表单字段。测试断言有序的单条目标规则消息、后续 TX 读回、新事务隔离，以及独立良性响应体见证中的 phase 4 TX 读回。Phase 4 见证不是公开最小规则文件的一部分。实现不新增语法、不使用 `multiMatch`。原生 BEFORE/AFTER 配对测量由参与实现的 Designer `agent-5378` 执行；以其提供的精确检查点报告/观测为准，此处不声称独立证据。
+
+范围仅限标量 TX 普通 String 匹配及成功的命名 ARGS 效果；不扩展到 regex/capture、multiMatch 或其他不支持形式。仅使用隔离的水果标签 pass/log 示例。

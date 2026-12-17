@@ -43,3 +43,11 @@ Production changes are in `compile.rs` (supported additions on `RuleCondition::T
 ## Checks
 
 At `10b9f1a7fc8820a646dab89879c9b51a74e55138`: locked workspace build with `RUSTFLAGS='-D warnings'`, target_update (45), multi_match (15), modsec lib (281), locked workspace tests, all-target workspace Clippy with `-D warnings`, and nightly fmt check passed. Paired native evidence above is Designer-conducted, not independent.
+
+## Follow-up integrated observation #7801011894 / regression
+
+The newer public comment is in PR #1086, discussion item #7801011894. I read all five discussion entries (`next_offset: null`) and used the full comment body. It provides the exact fenced `minimal.conf` reproduced in `minimal.conf` here; SHA-256 is `dbd53e62e4bcaa7233bb9b87cdc433f28e5a3deae7783a32ffad31b9e9ab1177`. The public input is POST `/basket?vine=guava`, form `crate=lychee`, also retained as `minimal-input.txt` (SHA-256 `4026e9bcc5b3e9d27e90d5e00d4e8f00188a4de55a9b64f043e0f9af734b9785`). Hash verifies the checked-in bytes against the public fenced configuration; the public comment supplies no hash or historical fixture bytes, so no historical byte identity is claimed. The stated actual result is ordered IDs `[426611, 426612]`, with rule 426612 logdata Rust `1`, native v3.0.17 `2`.
+
+The permanent shared-binary test `scalar_tx_message_addition_replays_ordinary_tx_effects_per_match` loads the physical public rule file and supplies the same URI/query and form fields through the Rust public API. It asserts one ordered target-rule message, the following TX readback, fresh-transaction isolation, and phase-4 TX readback in a separate benign response-body witness. The test adds no syntax and uses no `multiMatch`; phase-4 witness is not part of the public minimal file. Native BEFORE/AFTER paired measurements belong to participating Designer `agent-5378`; see the exact-checkpoint report/observations they supply. No independent evidence is claimed here.
+
+This is limited to scalar TX ordinary String matching and successful named ARGS effects. It does not expand support to regex/capture, multiMatch, or unsupported forms. Only isolated fruit-label pass/log examples are used.
