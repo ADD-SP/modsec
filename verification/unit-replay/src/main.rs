@@ -5,6 +5,9 @@ use modsec::validation::{ByteRange, invalid_url_encoding, invalid_utf8_encoding}
 use modsec::{Transformation, apply_transformations};
 use std::io::{self, BufRead};
 
+#[path = "factory_binding.rs"]
+mod factory_binding;
+
 fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
     if !hex.len().is_multiple_of(2) {
         return Err("invalid_hex_length");
@@ -24,6 +27,15 @@ fn decode(hex: &str) -> Result<Vec<u8>, &'static str> {
 
 fn process_line(line: &str) -> String {
     let fields: Vec<_> = line.split('\t').collect();
+    if fields.len() == 2 && fields[0].starts_with("factory-transform-") {
+        let name = &fields[0][17..];
+        return match decode(fields[1]).and_then(|input| {
+            factory_binding::apply(name, &input).map_err(|_| "missing_factory_binding")
+        }) {
+            Ok(output) => output.iter().map(|b| format!("{b:02x}")).collect(),
+            Err(error) => error.to_owned(),
+        };
+    }
     if fields.len() == 2 && fields[0].starts_with("transform-") {
         let transform = match &fields[0][10..] {
             "none" => Some(Transformation::None),
