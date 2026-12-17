@@ -36,8 +36,17 @@ projection, and header target update/macro consumers. This is a reachability
 inventory, not §6.4 independent Safety evidence. Other engine FFI boundaries
 were not modified by this change.
 
-Initial implementation verification at checkpoint `d611f2c39056dd37b000ed2ed6c68b4b15c37c54`:
-`cargo test -p modsec --lib` (286 passed) and `cargo check -p modsec --locked`
-(passed). Subsequent policy boundary/collision regressions are being added;
-they do not establish complete behavioral equivalence. Independent review and
-§6.4 Safety review remain required.
+At final implementation checkpoint `faeb4d411b4a78b46bfb91368ac22dce750a6057`,
+the following passed: `cargo test --workspace --locked`,
+`cargo test -p modsec --test request_fields --locked` (148 passed),
+`cargo test -p modsec --test early_response_headers --locked` (90 passed),
+`cargo test -p modsec --test request_count --locked` (162 passed),
+`cargo test -p modsec --test target_update --locked` (113 passed),
+`cargo test -p modsec --test phase1 --locked three_independent_transactions`
+(1 passed), `cargo build --locked -p modsec`,
+`cargo clippy --locked -p modsec --all-targets -- -D warnings`, and
+`cargo +nightly fmt --all -- --check`. The library target had 286 tests pass
+before the two added model tests; the model test filter then passed both tests.
+These tests do not establish complete ordering equivalence. The modeled policy
+still requires a full independent measured sequence comparison, and independent
+code review and §6.4 Safety review remain required.

@@ -27,7 +27,14 @@ O(log n) 次比较（另计字节比较成本），几何增长使重哈希遍�
 目标更新和宏消费者共用。这是可达性清单，不是 §6.4 独立 Safety 证据；本次
 未修改其他引擎 FFI 边界。
 
-检查点 `d611f2c39056dd37b000ed2ed6c68b4b15c37c54` 的初始验证：
-`cargo test -p modsec --lib`（286 项通过）和 `cargo check -p modsec --locked`
-（通过）。随后正在增加策略边界和碰撞回归；这些测试不能证明完整行为等价。
-仍需独立代码审查和 §6.4 Safety 审查。
+最终实现检查点 `faeb4d411b4a78b46bfb91368ac22dce750a6057` 的以下检查通过：
+`cargo test --workspace --locked`，`cargo test -p modsec --test request_fields
+--locked`（148 项通过），`cargo test -p modsec --test early_response_headers
+--locked`（90 项通过），`cargo test -p modsec --test request_count --locked`
+（162 项通过），`cargo test -p modsec --test target_update --locked`（113 项
+通过），`cargo test -p modsec --test phase1 --locked three_independent_transactions`
+（1 项通过），`cargo build --locked -p modsec`，
+`cargo clippy --locked -p modsec --all-targets -- -D warnings` 和
+`cargo +nightly fmt --all -- --check`。新增两个模型测试前，库目标 286 项通过；
+之后模型过滤测试两项均通过。这些测试不能证明顺序完全等价。模型策略仍需
+独立的完整测量序列比较，并需要独立代码审查和 §6.4 Safety 审查。
