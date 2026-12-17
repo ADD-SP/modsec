@@ -1288,15 +1288,27 @@ pub(super) fn request_headers(
                                     }
                                     if effective_match {
                                         if query_chain_effects {
-                                            query_effects.push((candidate.to_vec(), matched_name.clone(), captures.clone(), capture_subject.clone()));
+                                            query_effects.push((
+                                                candidate.to_vec(),
+                                                matched_name.clone(),
+                                                captures.clone(),
+                                                capture_subject.clone(),
+                                            ));
                                         }
                                         let retain_round = !multi_match
                                             || !selector.eq_ignore_ascii_case("ARGS_GET")
-                                                && !selector.split_once(':').is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty())
+                                                && !selector.split_once(':').is_some_and(
+                                                    |(family, key)| {
+                                                        family.eq_ignore_ascii_case("ARGS_GET")
+                                                            && !key.is_empty()
+                                                    },
+                                                )
                                             || previous_candidate != Some(candidate.as_slice());
                                         if retain_round {
-                                            leaf_matched_contexts.push((candidate.to_vec(), matched_name));
-                                            leaf_query_captures.push((captures.clone(), capture_subject.clone()));
+                                            leaf_matched_contexts
+                                                .push((candidate.to_vec(), matched_name));
+                                            leaf_query_captures
+                                                .push((captures.clone(), capture_subject.clone()));
                                         }
                                     }
                                     previous_candidate = Some(candidate);
