@@ -53,3 +53,31 @@ Build, selected locked normal/boundary/error regressions (including section
 fruit observations will be recorded separately on the published exact head.
 Prior assessments remain historical evidence only in their unaffected scope.
 No universal compatibility, safety, cross-ABI or randomized claim is made.
+
+## Subsequent clean main synchronization (#1225)
+
+A fresh required Swarm `merge_base` imported main
+`a319aa329aed2a847650fc1bef9d2a0eedb94423` into the preceding published
+`7ead31f0e288ab86a460fb210fac82018e5c2732`, producing merge
+`268c242ca5e706a82d347fe961423a5bb847e1d1`. Common ancestor is `2eeabec`.
+There were no conflicts or manually carried hunks. Main's ordinary diagnostic
+metadata, level-9 host observations and grouped host-debug regressions are
+preserved. The actual net A2 production diff against this imported main still
+replaces collection ordering and occurrence grouping; it does not implement
+#1225 or modify its diagnostic eligibility/removal contracts.
+
+The four detector objects and corresponding C bridge listed above remain the
+indirectly affected section 6.4 inventory: collection ordering determines their
+candidate subjects. Detector source, C bridge and ABI/build contracts are
+unchanged since `7ead31f`. #1225 adds no unsafe object or unsafe implementation;
+its safe diagnostic trace does not add a new native call path. Existing other
+wrapper contracts remain unchanged. Exact-new-head independent Safety is still
+required; the preceding foreign-declaration report's evidence-insufficient
+finding is not resolved by this integration or by ordinary tests. No Safety
+waiver or proof is claimed.
+
+Affected checks include the grouped host-debug diagnostics alongside collection,
+request-name, TX, header/response and slash regressions and section 2.1. Commands,
+versions, separate outcomes and finite paired observations are retained in the
+published check archive. Earlier unaffected checks retain only their original
+scope and configuration. No dependency versions change in this synchronization.
