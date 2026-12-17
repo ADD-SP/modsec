@@ -710,6 +710,7 @@ pub(super) fn compile(
                     transformations: Vec::new(),
                     multi_match: false,
                     log: false,
+                    delivery_log: false,
                     message: None,
                     action_update_message: None,
                     logdata: None,
@@ -1168,6 +1169,7 @@ pub(super) fn compile(
                 let mut phase = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
+                let mut delivery_log_override = None;
                 // Keep the explicitly requested audit policy as message
                 // metadata; audit actions also change message retention below.
                 let mut audit_logging = None;
@@ -1220,18 +1222,21 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "log takes no argument"));
                         }
                         log = true;
+                        delivery_log_override = Some(true);
                         explicit_log = true;
                     } else if action.eq_ignore_ascii_case("nolog") {
                         if raw_argument.is_some() {
                             return Err(LoadError::new(line, "nolog takes no argument"));
                         }
                         log = false;
+                        delivery_log_override = Some(false);
                         explicit_log = true;
                     } else if action == "auditlog" {
                         if entry.argument.is_some() {
                             return Err(LoadError::new(line, "auditlog takes no argument"));
                         }
                         log = true;
+                        delivery_log_override = Some(true);
                         explicit_log = true;
                         audit_logging = Some(true);
                     } else if action == "noauditlog" {
@@ -1239,6 +1244,7 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "noauditlog takes no argument"));
                         }
                         log = false;
+                        delivery_log_override = Some(false);
                         explicit_log = true;
                         audit_logging = Some(false);
                     } else if action.eq_ignore_ascii_case("msg") {
@@ -1584,6 +1590,7 @@ pub(super) fn compile(
                     transformations: Vec::new(),
                     multi_match: false,
                     log,
+                    delivery_log: delivery_log_override.unwrap_or(log),
                     message,
                     action_update_message: None,
                     logdata,
@@ -1984,6 +1991,7 @@ pub(super) fn compile(
                 let mut redirect_path: Option<String> = None;
                 let (mut log, mut message, mut logdata) = (true, None, None);
                 let mut explicit_log = false;
+                let mut delivery_log_override = None;
                 let mut chain = false;
                 let mut audit_logging = None;
                 let (mut tags, mut version, mut revision, mut severity) =
@@ -2084,22 +2092,26 @@ pub(super) fn compile(
                             return Err(LoadError::new(line, "log takes no argument"));
                         }
                         log = true;
+                        delivery_log_override = Some(true);
                         explicit_log = true;
                     } else if action.eq_ignore_ascii_case("nolog") {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "nolog takes no argument"));
                         }
                         log = false;
+                        delivery_log_override = Some(false);
                         explicit_log = true;
                     } else if action == "auditlog" {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "auditlog takes no argument"));
                         }
+                        delivery_log_override = Some(true);
                         audit_logging = Some(true);
                     } else if action == "noauditlog" {
                         if raw_value.is_some() {
                             return Err(LoadError::new(line, "noauditlog takes no argument"));
                         }
+                        delivery_log_override = Some(false);
                         audit_logging = Some(false);
                     } else if action.eq_ignore_ascii_case("msg") {
                         if value == Some("") {
@@ -3107,6 +3119,8 @@ pub(super) fn compile(
                     phase,
                     transformations,
                     multi_match,
+                    delivery_log: delivery_log_override
+                        .unwrap_or_else(|| effective_log_default.map_or(log, |d| d.0.log)),
                     log: if explicit_log {
                         log
                     } else if audit_logging.is_some() {
@@ -3163,6 +3177,7 @@ pub(super) fn compile(
                 .and_then(Option::as_ref)
         {
             rules[index].log = default.log;
+            rules[index].delivery_log = default.log;
         }
     }
     let mut transforms_by_id = std::collections::HashMap::new();
@@ -3190,6 +3205,7 @@ pub(super) fn compile(
                 && let Some(log) = log
             {
                 rule.log = log;
+                rule.delivery_log = log;
             }
             if let Some(severity) = severity.as_ref() {
                 rule.severity_updates.push(severity.clone());
@@ -3278,6 +3294,7 @@ pub(super) fn compile(
                 {
                     starter.chain = false;
                     starter.log = false;
+                    starter.delivery_log = false;
                     starter.message = None;
                     starter.logdata = None;
                     grouped.push((starter, starter_line));

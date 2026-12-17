@@ -2518,7 +2518,8 @@ pub(super) fn request_headers(
             }
             // A runtime message update supplies SecAction's otherwise absent
             // message metadata, just as it does for an ordinary rule.
-            let mut message_record = if rule.log
+            let mut message_record = if (rule.log
+                || (rule.delivery_log && !rule.chain && !rule.continuation_member))
                 && (rule.message.is_some()
                     || rule.action_update_message.is_some()
                     || !matches!(rule.condition, RuleCondition::Always))
@@ -3883,6 +3884,14 @@ pub(super) fn request_headers(
                     1
                 };
                 for _ in 0..repeat_count {
+                    if rule.delivery_log && !rule.chain && !rule.continuation_member {
+                        state.ordinary_relevant |= message.audit_logging != Some(false);
+                        state.ordinary_retained.push(message.clone());
+                        state.ordinary_logdata.push(retained_logdata_bytes.clone());
+                    }
+                    if !rule.log {
+                        continue;
+                    }
                     message_match_reasons.push(
                         method_streq_reason(rule, request.method())
                             .or_else(|| header_streq_reason(rule, matched_values)),
@@ -4206,6 +4215,7 @@ mod tests {
                 transformations: vec![],
                 multi_match: false,
                 log: true,
+                delivery_log: true,
                 message: None,
                 action_update_message: None,
                 logdata: None,
@@ -4245,6 +4255,7 @@ mod tests {
                 transformations: vec![],
                 multi_match: false,
                 log: true,
+                delivery_log: true,
                 message: None,
                 action_update_message: None,
                 logdata: None,
@@ -4284,6 +4295,7 @@ mod tests {
                 transformations: vec![],
                 multi_match: false,
                 log: true,
+                delivery_log: true,
                 message: None,
                 action_update_message: None,
                 logdata: None,
@@ -4457,6 +4469,7 @@ mod tests {
             transformations: vec![],
             multi_match: false,
             log: true,
+            delivery_log: true,
             message: None,
             action_update_message: None,
             logdata: None,
