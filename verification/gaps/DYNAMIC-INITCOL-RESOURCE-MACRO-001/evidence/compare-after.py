@@ -1,9 +1,21 @@
 import json
-import compare as before
-p=before.p
-n=before.parse('native.raw.tsv'); r=before.parse('rust-after.raw.tsv')
+from pathlib import Path
+p=Path(__file__).parent
+def parse(name):
+    cases={}; case=tx=None
+    for line in (p/name).read_text().splitlines():
+        f=line.split('\t')
+        if f[0]=='CASE':case=cases.setdefault(f[1],{'transactions':{}})
+        elif f[0]=='LOAD':case['load']=f[1:]
+        elif f[0]=='TX':tx=case['transactions'].setdefault(f[1],{'returns':{},'messages':[],'header_returns':[]})
+        elif f[0]=='RETURN':tx['returns'][f[1]]=f[2]
+        elif f[0]=='HEADER_RETURN':tx['header_returns'].append(f[1])
+        elif f[0]=='KEY':tx['rust_only_key']=f[1]
+        elif f[0]=='MSG':tx['messages'].append({'id':int(f[1]),'message':f[2],'logdata':f[3]})
+    return cases
+n=parse('native.raw.tsv'); r=parse('rust-after.raw.tsv')
 (p/'rust-after.normalized.json').write_text(json.dumps(r,indent=2)+'\n')
-old=before.parse('native-before.raw.tsv')
+old=parse('native-before.raw.tsv')
 assert n == old, 'Native ordered observations changed since BEFORE'
 assert set(n)==set(r) and len(r)==5
 summary=[]
