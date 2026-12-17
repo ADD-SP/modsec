@@ -80,3 +80,40 @@ SecRule TX:saved_value "@streq lychee" "id:51132,phase:1,pass,log,msg:'value rea
         Some("TX:saved_value|lychee")
     );
 }
+
+#[test]
+fn direct_named_resource_identity_tracks_changed_binding_and_member() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq PUT" "id:51139,phase:1,pass,nolog,initcol:resource=pear"
+SecRule REQUEST_METHOD "@streq PUT" "id:51138,phase:1,pass,nolog,setvar:RESOURCE.seed=apricot,setvar:RESOURCE.pulp=plum"
+SecRule RESOURCE:seed "@streq apricot" "id:51140,phase:1,pass,log,msg:'seed',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.saved=%{MATCHED_VAR_NAME}"
+SecRule RESOURCE:pulp "@streq plum" "id:51141,phase:1,pass,log,msg:'pulp',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+SecRule RESOURCE:missing "@streq lychee" "id:51142,phase:1,pass,log,msg:'missing'"
+SecRule RESOURCE:seed "@streq impossible-fruit" "id:51143,phase:1,pass,log,msg:'nonmatch'"
+SecRule TX:saved "@streq RESOURCE:pear::::seed" "id:51144,phase:1,pass,log,msg:'readback',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'""#,
+        )
+        .unwrap();
+
+    let mut bound = rules.transaction(Request::new("PUT"));
+    assert_eq!(bound.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(bound.messages().len(), 3);
+    assert_eq!(
+        bound.messages()[0].logdata.as_deref(),
+        Some("RESOURCE:pear::::seed|apricot")
+    );
+    assert_eq!(
+        bound.messages()[1].logdata.as_deref(),
+        Some("RESOURCE:pear::::pulp|plum")
+    );
+    assert_eq!(
+        bound.messages()[2].logdata.as_deref(),
+        Some("TX:saved|RESOURCE:pear::::seed")
+    );
+
+    // An unbound fresh transaction does not acquire the previous member's visible identity.
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(fresh.messages().is_empty());
+}
