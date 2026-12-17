@@ -1,0 +1,4846 @@
+{
+  "assertions": [
+    "84/84 ordinary repeat/native ordered message snapshots equal; 12 pear noauditlog snapshots differ (native container empty, Rust retains messages)",
+    "96/96 legacy snapshots equal their first call",
+    "64/64 early Rust calls return typed State error",
+    "192/192 readback/identity checks true",
+    "all emitted physical records retain supplied identity; latest H equals retained native messages excluding noauditlog"
+  ],
+  "rows": [
+    {
+      "mode": "Off",
+      "identity": "quince-a",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Off",
+      "identity": "miss-b",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Off",
+      "identity": "guava-c",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 3,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 3,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=3"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Off",
+      "identity": "quince-d",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Off",
+      "identity": "peach-e",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 1,
+            "messages": [
+              [
+                "96403",
+                "fruit peach",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96403",
+                "fruit peach",
+                "count=3"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Off",
+      "identity": "pear-f",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": false
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ],
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": false
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 3,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ],
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ],
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": false
+        }
+      ]
+    },
+    {
+      "mode": "Off",
+      "identity": "mango-g",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 3,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 3,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Off",
+      "identity": "absent-h",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "On",
+      "identity": "quince-a",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "quince-a",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 2,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "quince-a",
+              "messages": []
+            },
+            {
+              "identity": "quince-a",
+              "messages": [
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=2"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=2"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 3,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "quince-a",
+              "messages": []
+            },
+            {
+              "identity": "quince-a",
+              "messages": [
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=2"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=2"
+                ]
+              ]
+            },
+            {
+              "identity": "quince-a",
+              "messages": [
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=2"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=2"
+                ],
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=3"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=3"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "On",
+      "identity": "miss-b",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "miss-b",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 2,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "miss-b",
+              "messages": []
+            },
+            {
+              "identity": "miss-b",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 3,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "miss-b",
+              "messages": []
+            },
+            {
+              "identity": "miss-b",
+              "messages": []
+            },
+            {
+              "identity": "miss-b",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "On",
+      "identity": "guava-c",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "guava-c",
+              "messages": [
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=1"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 2,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "guava-c",
+              "messages": [
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=1"
+                ]
+              ]
+            },
+            {
+              "identity": "guava-c",
+              "messages": [
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=1"
+                ],
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=2"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 3,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 3,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=3"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 3,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "guava-c",
+              "messages": [
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=1"
+                ]
+              ]
+            },
+            {
+              "identity": "guava-c",
+              "messages": [
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=1"
+                ],
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=2"
+                ]
+              ]
+            },
+            {
+              "identity": "guava-c",
+              "messages": [
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=1"
+                ],
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=2"
+                ],
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=3"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "On",
+      "identity": "quince-d",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "quince-d",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 2,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "quince-d",
+              "messages": []
+            },
+            {
+              "identity": "quince-d",
+              "messages": [
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=2"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=2"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 3,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "quince-d",
+              "messages": []
+            },
+            {
+              "identity": "quince-d",
+              "messages": [
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=2"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=2"
+                ]
+              ]
+            },
+            {
+              "identity": "quince-d",
+              "messages": [
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=2"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=2"
+                ],
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=3"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=3"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "On",
+      "identity": "peach-e",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "peach-e",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 2,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "peach-e",
+              "messages": []
+            },
+            {
+              "identity": "peach-e",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 1,
+            "messages": [
+              [
+                "96403",
+                "fruit peach",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96403",
+                "fruit peach",
+                "count=3"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 3,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "peach-e",
+              "messages": []
+            },
+            {
+              "identity": "peach-e",
+              "messages": []
+            },
+            {
+              "identity": "peach-e",
+              "messages": [
+                [
+                  "96403",
+                  "fruit peach",
+                  "count=3"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "On",
+      "identity": "pear-f",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "pear-f",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": false
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ],
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 2,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "pear-f",
+              "messages": []
+            },
+            {
+              "identity": "pear-f",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": false
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 3,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ],
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ],
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 3,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "pear-f",
+              "messages": []
+            },
+            {
+              "identity": "pear-f",
+              "messages": []
+            },
+            {
+              "identity": "pear-f",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": false
+        }
+      ]
+    },
+    {
+      "mode": "On",
+      "identity": "mango-g",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "mango-g",
+              "messages": [
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 2,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "mango-g",
+              "messages": [
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ]
+              ]
+            },
+            {
+              "identity": "mango-g",
+              "messages": [
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ],
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 3,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 3,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 3,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "mango-g",
+              "messages": [
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ]
+              ]
+            },
+            {
+              "identity": "mango-g",
+              "messages": [
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ],
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ]
+              ]
+            },
+            {
+              "identity": "mango-g",
+              "messages": [
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ],
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ],
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "On",
+      "identity": "absent-h",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "absent-h",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 2,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "absent-h",
+              "messages": []
+            },
+            {
+              "identity": "absent-h",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 3,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "absent-h",
+              "messages": []
+            },
+            {
+              "identity": "absent-h",
+              "messages": []
+            },
+            {
+              "identity": "absent-h",
+              "messages": []
+            }
+          ],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "RelevantOnly",
+      "identity": "quince-a",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "quince-a",
+              "messages": [
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=2"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=2"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 2,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "quince-a",
+              "messages": [
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=2"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=2"
+                ]
+              ]
+            },
+            {
+              "identity": "quince-a",
+              "messages": [
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=2"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=2"
+                ],
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=3"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=3"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "RelevantOnly",
+      "identity": "miss-b",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "RelevantOnly",
+      "identity": "guava-c",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "guava-c",
+              "messages": [
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=1"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 2,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "guava-c",
+              "messages": [
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=1"
+                ]
+              ]
+            },
+            {
+              "identity": "guava-c",
+              "messages": [
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=1"
+                ],
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=2"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 3,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 3,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=3"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 3,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "guava-c",
+              "messages": [
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=1"
+                ]
+              ]
+            },
+            {
+              "identity": "guava-c",
+              "messages": [
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=1"
+                ],
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=2"
+                ]
+              ]
+            },
+            {
+              "identity": "guava-c",
+              "messages": [
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=1"
+                ],
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=2"
+                ],
+                [
+                  "96401",
+                  "fruit guava",
+                  "count=3"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "RelevantOnly",
+      "identity": "quince-d",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "quince-d",
+              "messages": [
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=2"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=2"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 2,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "quince-d",
+              "messages": [
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=2"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=2"
+                ]
+              ]
+            },
+            {
+              "identity": "quince-d",
+              "messages": [
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=2"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=2"
+                ],
+                [
+                  "96304",
+                  "fruit quince first",
+                  "count=3"
+                ],
+                [
+                  "96305",
+                  "fruit quince second",
+                  "count=3"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "RelevantOnly",
+      "identity": "peach-e",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 1,
+            "messages": [
+              [
+                "96403",
+                "fruit peach",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96403",
+                "fruit peach",
+                "count=3"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "peach-e",
+              "messages": [
+                [
+                  "96403",
+                  "fruit peach",
+                  "count=3"
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "RelevantOnly",
+      "identity": "pear-f",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": false
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ],
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": false
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 3,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ],
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ],
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": false
+        }
+      ]
+    },
+    {
+      "mode": "RelevantOnly",
+      "identity": "mango-g",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 1,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "mango-g",
+              "messages": [
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 2,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "mango-g",
+              "messages": [
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ]
+              ]
+            },
+            {
+              "identity": "mango-g",
+              "messages": [
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ],
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 3,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 3,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": true,
+            "audit_decision": "Some(true)"
+          },
+          "native_physical_count": 3,
+          "native_new_records": 1,
+          "native_physical_records": [
+            {
+              "identity": "mango-g",
+              "messages": [
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ]
+              ]
+            },
+            {
+              "identity": "mango-g",
+              "messages": [
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ],
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ]
+              ]
+            },
+            {
+              "identity": "mango-g",
+              "messages": [
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ],
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ],
+                [
+                  "96405",
+                  "fruit mango",
+                  ""
+                ]
+              ]
+            }
+          ],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "RelevantOnly",
+      "identity": "absent-h",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Absent",
+      "identity": "quince-a",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Absent",
+      "identity": "miss-b",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Absent",
+      "identity": "guava-c",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 3,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 3,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=2"
+              ],
+              [
+                "96401",
+                "fruit guava",
+                "count=3"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96401",
+                "fruit guava",
+                "count=1"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Absent",
+      "identity": "quince-d",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 4,
+            "messages": [
+              [
+                "96304",
+                "fruit quince first",
+                "count=2"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=2"
+              ],
+              [
+                "96304",
+                "fruit quince first",
+                "count=3"
+              ],
+              [
+                "96305",
+                "fruit quince second",
+                "count=3"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Absent",
+      "identity": "peach-e",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 1,
+            "messages": [
+              [
+                "96403",
+                "fruit peach",
+                "count=3"
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96403",
+                "fruit peach",
+                "count=3"
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Absent",
+      "identity": "pear-f",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": false
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ],
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": false
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 3,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ],
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ],
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96404",
+                "fruit pear",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": false
+        }
+      ]
+    },
+    {
+      "mode": "Absent",
+      "identity": "mango-g",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 2,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 2,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 3,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ]
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 3,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ],
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 1,
+            "messages": [
+              [
+                "96405",
+                "fruit mango",
+                ""
+              ]
+            ],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    },
+    {
+      "mode": "Absent",
+      "identity": "absent-h",
+      "calls": [
+        {
+          "call": 1,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 2,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        },
+        {
+          "call": 3,
+          "native": {
+            "result": "1",
+            "count": 0,
+            "messages": []
+          },
+          "rust_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "legacy_before": {
+            "result": "Ok(Continue)",
+            "count": 0,
+            "messages": [],
+            "view": false,
+            "audit_decision": "Some(false)"
+          },
+          "native_physical_count": 0,
+          "native_new_records": 0,
+          "native_physical_records": [],
+          "ordered_message_equal": true
+        }
+      ]
+    }
+  ]
+}
