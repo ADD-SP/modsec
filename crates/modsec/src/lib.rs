@@ -5849,9 +5849,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         return Err(AuditTextError::MissingSectionFacts(AuditLogPart::F));
                     };
                     let protocol = if native_f_protocol {
-                        self.protocol().ok_or(AuditTextError::MissingSectionFacts(
-                            AuditLogPart::F,
-                        ))?
+                        self.protocol()
+                            .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::F))?
                     } else {
                         protocol
                     };
