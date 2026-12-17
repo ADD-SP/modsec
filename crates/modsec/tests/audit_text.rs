@@ -496,16 +496,28 @@ fn serial_f_only_has_exact_framing_and_missing_response_headers_are_typed() {
 fn text_bf_sections_have_exact_status_ordered_headers_and_framing() {
     use modsec::Header;
     let request_headers = [
-        Header { name: b"X-Fruit", value: b"apple" },
-        Header { name: b"X-Fruit", value: b"pear" },
+        Header {
+            name: b"X-Fruit",
+            value: b"apple",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"pear",
+        },
     ];
     let response_headers = [
-        Header { name: b"X-Fruit", value: b"plum" },
-        Header { name: b"X-Fruit", value: b"grape" },
+        Header {
+            name: b"X-Fruit",
+            value: b"plum",
+        },
+        Header {
+            name: b"X-Fruit",
+            value: b"grape",
+        },
     ];
-    let rules = Engine.load(
-        "SecAuditEngine On\nSecAuditLogParts ABFZ\nSecAuditLogFormat Native\n",
-    ).unwrap();
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts ABFZ\nSecAuditLogFormat Native\n")
+        .unwrap();
     let mut tx = rules.transaction(
         Request::with_uri(b"GET", b"/fruit")
             .with_protocol(b"HTTP/1.1")
