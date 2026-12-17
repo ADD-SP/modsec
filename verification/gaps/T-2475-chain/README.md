@@ -161,3 +161,57 @@ passed (312 library, 164 request_count, 156 request_fields tests, zero filtered 
 each full target). Final exact-head checks are recorded separately in PR #1191.
 The gap remains open pending independent/integrated verification. The retained
 feature scope and all previously stated omissions remain unchanged.
+
+## Current-main interaction reconciliation
+
+Swarm `merge_base` integrated actual main
+`c36e0e3a7d6680c9916d214c05e79e151212fe69` without conflicts. This includes
+#1235 TX display-name preservation and #1236 standalone header capture pairing.
+The retained feature delta is still the same safe Rust scheduling change; no
+adjacent production code was replaced and no ordering bridge was restored.
+
+Grouped Rust-only control
+`headers::ordinary_header_chain_mixed_tx_label_and_adjacent_capture_remain_independent`
+loads the exact checked-in `rules.conf`, changing only assignment spelling from
+`tx.chain=` to `tx.ChAiN=`. It appends a standalone capturing header selector,
+phase-2 pattern/literal TX projections and phase-5 capture readback. Repeated
+headers in both orders, singleton, unrelated header and empty header inputs test
+that chain singular/plural retained pairs coexist with standalone last-candidate
+capture pairing. Pattern TX readback preserves `ChAiN`; literal readback reports
+query spelling `CHAIN`; lower-case macros still resolve the stored composite.
+These assertions passed on integrated source. This is ordinary Rust regression
+coverage, not new native compatibility evidence. Existing benign native streams
+remain the disclosed reference for the original two fixtures.
+
+Exact public client reproduction (repository root, locked dependencies):
+
+```sh
+cargo test -p modsec --test request_count --locked headers::ordinary_header_chain_mixed_tx_label_and_adjacent_capture_remain_independent -- --exact --nocapture
+cargo test -p modsec --test request_count --locked headers::ordinary_header_chain_tx_readback_preserves_candidate_pairs -- --exact --nocapture
+```
+
+Both clients are permanent grouped tests and use only Engine.load, borrowed
+Request/Header inputs and public transaction phase/message APIs. Original row 0
+remains ordered `X-Fruit-Rambutan: MaNgO`, `x-fruit-rambutan: LiMe`, GET.
+The exact original producer is rule 947304, continuation REQUEST_METHOD GET,
+`tx.chain` assignment of all four matched fields, and phase-2/5 rules 947310/947311.
+Its retained value is
+`LiMe|REQUEST_HEADERS:x-fruit-rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan`;
+immediate phase-1 data begins `GET|REQUEST_METHOD`, not the stored header pair.
+
+### Current §6.4 applicability
+
+Direct feature object: safe `modsec::evaluate::request_headers`. Safe indirect
+ordering objects remain `variables::{headers,header_names,header_indices,
+collection_indices}`, `evaluate::plural_metadata_match`, `collection_order::indices`.
+New main's adjacent safe TX storage/display and header capture code is preserved.
+No unsafe declaration, contract, impl, dependency or ownership obligation changes
+in this reconciliation. CXX ordering is absent. Conservative downstream objects
+remain individually `modsec::detector::detect_sqli`,
+`modsec::detector::modsec_detect_sqli`, `modsec::detector::detect_xss`, and
+`modsec::detector::modsec_detect_xss`. No detector QA was performed by the author.
+Fresh independent per-object evidence on the new full published head is required;
+old positive supplement and earlier insufficient reports remain historical, with
+no transferred disposition or waiver. Driver is alerted on publication. The gap
+remains open pending independent integrated confirmation; all previous scope
+omissions remain in force.

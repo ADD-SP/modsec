@@ -262,6 +262,68 @@ fn ordinary_header_chain_does_not_leak_into_bare_argument_names() {
     }
 }
 
+// Rust-only integration control for #1235 TX display spelling and #1236
+// non-chain candidate/capture pairing beside the ordinary chain replay.
+#[test]
+fn ordinary_header_chain_mixed_tx_label_and_adjacent_capture_remain_independent() {
+    let producer = include_str!("../../../../verification/gaps/T-2475-chain/rules.conf")
+        .replace("tx.chain=", "tx.ChAiN=");
+    let source = format!(
+        "{producer}{}",
+        concat!(
+            "SecRule REQUEST_HEADERS:/^X-Fruit-Rambutan$/ \"@rx (.+)\" \"id:947601,phase:1,pass,log,capture,t:none,msg:'fruit capture',logdata:'%{MATCHED_VAR}|%{MATCHED_VAR_NAME}|%{TX.1}',setvar:'tx.Pear=%{MATCHED_VAR}|%{MATCHED_VAR_NAME}|%{TX.1}'\"\n",
+            "SecRule TX:/^chain$/ \"@unconditionalMatch\" \"id:947602,phase:2,pass,log,msg:'pattern read',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+            "SecRule TX:CHAIN \"@unconditionalMatch\" \"id:947603,phase:2,pass,log,msg:'literal read',logdata:'%{MATCHED_VAR_NAME}=%{MATCHED_VAR}'\"\n",
+            "SecAction \"id:947604,phase:5,pass,log,msg:'capture read',logdata:'%{tx.pear}|%{TX.1}'\"\n",
+        )
+    );
+    let rules = Engine.load(&source).unwrap();
+    for fields in [
+        vec![
+            (b"X-Fruit-Rambutan".as_slice(), b"MaNgO".as_slice()),
+            (b"x-fruit-rambutan", b"LiMe"),
+        ],
+        vec![
+            (b"x-fruit-rambutan".as_slice(), b"LiMe".as_slice()),
+            (b"X-Fruit-Rambutan", b"MaNgO"),
+        ],
+        vec![(b"X-Fruit-Rambutan".as_slice(), b"PeAr".as_slice())],
+        vec![(b"X-Fruit-Other".as_slice(), b"PeAr".as_slice())],
+        vec![],
+    ] {
+        let trace = run_trace(&rules, &fields);
+        let data = |id| {
+            trace
+                .iter()
+                .find(|(rule, _)| *rule == id)
+                .map(|(_, data)| data.as_str())
+        };
+        if fields.is_empty() || fields[0].0 == b"X-Fruit-Other" {
+            assert_eq!(data(947601), None);
+            assert_eq!(data(947602), None);
+            assert_eq!(data(947603), None);
+            assert_eq!(data(947310), Some(""));
+            assert_eq!(data(947604), Some("|"));
+            continue;
+        }
+        let (first_name, first) = fields[0];
+        let (last_name, last) = fields[fields.len() - 1];
+        let first = std::str::from_utf8(first).unwrap();
+        let first_name = std::str::from_utf8(first_name).unwrap();
+        let last = std::str::from_utf8(last).unwrap();
+        let last_name = std::str::from_utf8(last_name).unwrap();
+        let retained =
+            format!("{last}|REQUEST_HEADERS:{last_name}|{first}|REQUEST_HEADERS:{first_name}");
+        let capture = format!("{last}|REQUEST_HEADERS:{last_name}|{last}");
+        assert_eq!(data(947310), Some(retained.as_str()));
+        assert_eq!(data(947311), Some(retained.as_str()));
+        assert_eq!(data(947601), Some(capture.as_str()));
+        assert_eq!(data(947602), Some(format!("TX:ChAiN={retained}").as_str()));
+        assert_eq!(data(947603), Some(format!("TX:CHAIN={retained}").as_str()));
+        assert_eq!(data(947604), Some(format!("{capture}|{last}").as_str()));
+    }
+}
+
 fn run_trace(rules: &modsec::RuleSet, fields: &[(&[u8], &[u8])]) -> Vec<(u64, String)> {
     run_trace_method(rules, fields, b"GET")
 }
