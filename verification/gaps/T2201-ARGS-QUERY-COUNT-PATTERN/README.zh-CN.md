@@ -1,0 +1,21 @@
+# ARGS_GET 名称模式选中成员计数差异（T-2201）
+
+- **类别：** 兼容性行为
+- **状态：** PR #1068 修复了计数值回归；可观察的正则元数据差异仍未解决。
+- **发现：** 公共 PR #1040 评论 #7797524719；任务基线 `7f4af0d951bcc483472c7a8b067d15ef70ee73d9`。
+- **范围：** 对受支持的斜杠分隔正向名称模式选中的普通 `ARGS_GET` 成员进行计数。本记录独立于候选选择记录 `ARGS-GET-NAMED-PATTERN-001` 和查询模式效果记录 `ARGS-QUERY-NAME-PATTERN-001`，不关闭其中的剩余问题。
+- **修复：** PR #1068 初始提交 `07ae8c054718b0d07f0fbc627a0708c2c785f4d0` 将选中成员计数委托给既有选择器语义，并保留字面量及整个集合计数路径。Rust 回归测试位于分组后的 `request_count` 测试目标。
+
+## 反例与对照
+
+原始公共计数规则为 `&ARGS_GET:/^hamper_ @eq 2`；精确规则和输入保存在 `fixtures/count.conf`、`fixtures/original.tsv`，公共正文保存在 `public-comment.md`。Designer 以源码构建的 BEFORE 测量中，原生端触发计数日志 219330，Rust 未触发；字面量对照两端均产生 219331。目录保留重复匹配键、不同匹配键、缺失/单值/空值、无关名称、字面量和整个集合对照、改名普通模式及预处理用例，以及原始有序观测。BEFORE 时 Rust 模式计数不匹配（例如重复键为 0，原生为 2），字面量与整个集合对照一致。具体范围、命令见 `REPORT.md`、`before/`、清单及构建和版本记录。
+
+参与实现的 Designer 报告 AFTER 提交 `07ae8c054718b0d07f0fbc627a0708c2c785f4d0`：原始公共计数变为原生与 Rust 一致，均有 7 条有序 OBS；字面量和整个集合对照一致；原模式与改名模式的数值计数及下游 TX 数值回读一致。但完整 OBS 仍不一致：原生 `MATCHED_VAR_NAME` 为 `ARGS_GET:regex(^hamper_)`，Rust 为 `ARGS_GET:/^hamper_/`，并传播至第二阶段 `TX.saved`。Designer 报告有序流一致为 3/5，而非 5/5。其 AFTER 包 `b4faee27-c761-4bda-8ce6-648c878a2a05` 在记录时作者无法访问（`stat_artifact` 返回不可用，工件列表仅有 BEFORE 包 `fc12a620-8ed7-4da9-ba65-24f21876eb43`）。故此处尚未提交 AFTER 原始文件、源码和精确可复现报告；消息摘要不能替代这些材料。不同轮次间不声称 inode 连续。
+
+## 证据与复现
+
+BEFORE 源码包 SHA-256：`8f2b3801ce9b436f215b9837906a0911c9ed04ce56b34528495ea9bedeb45c79`。此目录保留源码、夹具、原始输出和报告。`reproduce.sh` 记录源码构建客户端及相同规则/输入路径。`versions.txt`、`native-features.txt` 记录未修改的公开 v3.0.17 引擎。本比较仅使用隔离的有限合成果标签输入。该测量由参与实现者执行，并非独立验证。获得并持久保存 AFTER 证据后，再请求增量审查。继承的 T-2199 回归或本记录的元数据差异仍存在时，不请求合并。
+
+## 关联与限制
+
+已在 `ARGS-GET-NAMED-PATTERN-001.md` 和 `ARGS-QUERY-NAME-PATTERN-001.md` 中互相引用；模式计数是独立的计数差异，不关闭其他残留。此处不涵盖候选效果、目标修改、组合名称、链更新、任意正则行为，也不声称一般兼容性。独立的 T-2199 `message_named_args_target_retains_added_candidate_metadata` 回归仍存在，本次未修改。

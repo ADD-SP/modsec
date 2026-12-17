@@ -1,0 +1,119 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 3 bytes=348 error=
+INPUT 0 GET /orchard?hamper_37=QUINCE&hamper_37=DAMSON
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078464.251420"] [ref ""]
+OBS 0 headers 220101 count ARGS_GET:regex(^crate_)|0
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078464.251420"] [ref "o0,25"]
+OBS 0 body 220102 later-count ARGS_GET:regex(^crate_):0
+INPUT 1 GET /orchard?hamper_37=QUINCE&hamper_82=DAMSON
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078484.665765"] [ref ""]
+OBS 1 headers 220101 count ARGS_GET:regex(^crate_)|0
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078484.665765"] [ref "o0,25"]
+OBS 1 body 220102 later-count ARGS_GET:regex(^crate_):0
+INPUT 2 GET /orchard?
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078472.662969"] [ref ""]
+OBS 2 headers 220101 count ARGS_GET:regex(^crate_)|0
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078472.662969"] [ref "o0,25"]
+OBS 2 body 220102 later-count ARGS_GET:regex(^crate_):0
+INPUT 3 GET /orchard?hamper_37=FIG
+RETURN 3 connection 1
+RETURN 3 uri 1
+RETURN 3 headers 1
+RAW 3 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078441.213857"] [ref ""]
+OBS 3 headers 220101 count ARGS_GET:regex(^crate_)|0
+RETURN 3 body 1
+RAW 3 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078441.213857"] [ref "o0,25"]
+OBS 3 body 220102 later-count ARGS_GET:regex(^crate_):0
+INPUT 4 GET /orchard?hamper_37=&hamper_82=
+RETURN 4 connection 1
+RETURN 4 uri 1
+RETURN 4 headers 1
+RAW 4 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078428.182575"] [ref ""]
+OBS 4 headers 220101 count ARGS_GET:regex(^crate_)|0
+RETURN 4 body 1
+RAW 4 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078428.182575"] [ref "o0,25"]
+OBS 4 body 220102 later-count ARGS_GET:regex(^crate_):0
+INPUT 5 GET /orchard?other_37=QUINCE&other_82=DAMSON
+RETURN 5 connection 1
+RETURN 5 uri 1
+RETURN 5 headers 1
+RAW 5 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078483.061577"] [ref ""]
+OBS 5 headers 220101 count ARGS_GET:regex(^crate_)|0
+RETURN 5 body 1
+RAW 5 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078483.061577"] [ref "o0,25"]
+OBS 5 body 220102 later-count ARGS_GET:regex(^crate_):0
+INPUT 6 GET /orchard?hamper_37=FIG&other_82=DAMSON
+RETURN 6 connection 1
+RETURN 6 uri 1
+RETURN 6 headers 1
+RAW 6 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078414.273150"] [ref ""]
+OBS 6 headers 220101 count ARGS_GET:regex(^crate_)|0
+RETURN 6 body 1
+RAW 6 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078414.273150"] [ref "o0,25"]
+OBS 6 body 220102 later-count ARGS_GET:regex(^crate_):0
+INPUT 7 GET /orchard?crate_09=PEAR&crate_09=APPLE
+RETURN 7 connection 1
+RETURN 7 uri 1
+RETURN 7 headers 1
+RAW 7 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `2' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078410.999091"] [ref ""]
+OBS 7 headers 220101 count ARGS_GET:regex(^crate_)|2
+RETURN 7 body 1
+RAW 7 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):2' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078410.999091"] [ref "o0,25"]
+OBS 7 body 220102 later-count ARGS_GET:regex(^crate_):2
+INPUT 8 GET /orchard?crate_09=PEAR&crate_14=APPLE
+RETURN 8 connection 1
+RETURN 8 uri 1
+RETURN 8 headers 1
+RAW 8 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `2' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078447.746968"] [ref ""]
+OBS 8 headers 220101 count ARGS_GET:regex(^crate_)|2
+RETURN 8 body 1
+RAW 8 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):2' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078447.746968"] [ref "o0,25"]
+OBS 8 body 220102 later-count ARGS_GET:regex(^crate_):2
+INPUT 9 GET /orchard?crate_09=PEAR
+RETURN 9 connection 1
+RETURN 9 uri 1
+RETURN 9 headers 1
+RAW 9 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `1' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078475.561309"] [ref ""]
+OBS 9 headers 220101 count ARGS_GET:regex(^crate_)|1
+RETURN 9 body 1
+RAW 9 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):1' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):1"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078475.561309"] [ref "o0,25"]
+OBS 9 body 220102 later-count ARGS_GET:regex(^crate_):1
+INPUT 10 GET /orchard?hamper%5F37=QUINCE&hamper%5F82=DAMSON
+RETURN 10 connection 1
+RETURN 10 uri 1
+RETURN 10 headers 1
+RAW 10 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078446.608005"] [ref ""]
+OBS 10 headers 220101 count ARGS_GET:regex(^crate_)|0
+RETURN 10 body 1
+RAW 10 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078446.608005"] [ref "o0,25"]
+OBS 10 body 220102 later-count ARGS_GET:regex(^crate_):0
+INPUT 11 GET /orchard?hamper_37=QUINCE&hamper_37=DAMSON
+RETURN 11 connection 1
+RETURN 11 uri 1
+RETURN 11 headers 1
+RAW 11 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078434.813822"] [ref ""]
+OBS 11 headers 220101 count ARGS_GET:regex(^crate_)|0
+RETURN 11 body 1
+RAW 11 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078434.813822"] [ref "o0,25"]
+OBS 11 body 220102 later-count ARGS_GET:regex(^crate_):0
+INPUT 12 GET /orchard
+RETURN 12 connection 1
+RETURN 12 uri 1
+RETURN 12 headers 1
+RAW 12 headers ModSecurity: Warning. Matched "Operator `Ge' with parameter `0' against variable `ARGS_GET:regex(^crate_)' (Value: `0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "3"] [id "220101"] [rev ""] [msg "count"] [data "ARGS_GET:regex(^crate_)|0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078453.391272"] [ref ""]
+OBS 12 headers 220101 count ARGS_GET:regex(^crate_)|0
+RETURN 12 body 1
+RAW 12 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:saved' (Value: `ARGS_GET:regex(^crate_):0' ) [file "/tmp/t2201-pair/fixtures/renamed.conf"] [line "4"] [id "220102"] [rev ""] [msg "later-count"] [data "ARGS_GET:regex(^crate_):0"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/orchard"] [unique_id "179749078453.391272"] [ref "o0,25"]
+OBS 12 body 220102 later-count ARGS_GET:regex(^crate_):0

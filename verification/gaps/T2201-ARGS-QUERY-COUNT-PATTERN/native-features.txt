@@ -1,0 +1,1 @@
+#define HAVE_LIBINTL_H 1

@@ -1,0 +1,2 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/t2201_pair /tmp/t2201-pair/fixtures/count.conf /tmp/t2201-pair/fixtures/original.tsv`
