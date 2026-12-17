@@ -1,0 +1,4 @@
+   Compiling modsec v0.1.0 (/tmp/t2307-after/crates/modsec)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 10.02s
+rust-before paired 27 all-message equal 6 controls equal 27 selection equal 6
+rust-after paired 27 all-message equal 15 controls equal 27 selection equal 15

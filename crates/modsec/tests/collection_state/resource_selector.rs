@@ -51,3 +51,97 @@ fn resource_selector_rejects_unsupported_selector_forms() {
         assert!(Engine.load(&source).is_err(), "accepted {target}");
     }
 }
+
+#[test]
+fn direct_named_resource_match_retains_bound_identity_for_macros_and_readback() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecAction "id:51129,phase:1,pass,nolog,initcol:resource=apple"
+SecAction "id:51128,phase:1,pass,nolog,setvar:RESOURCE.seed=lychee"
+SecRule RESOURCE:seed "@streq lychee" "id:51130,phase:1,pass,log,msg:'direct',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.saved_name=%{MATCHED_VAR_NAME},setvar:TX.saved_value=%{MATCHED_VAR}"
+SecRule TX:saved_name "@streq RESOURCE:apple::::seed" "id:51131,phase:1,pass,log,msg:'name readback',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+SecRule TX:saved_value "@streq lychee" "id:51132,phase:1,pass,log,msg:'value readback',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'""#,
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 3);
+    assert_eq!(
+        tx.messages()[0].logdata.as_deref(),
+        Some("RESOURCE:apple::::seed|lychee")
+    );
+    assert_eq!(
+        tx.messages()[1].logdata.as_deref(),
+        Some("TX:saved_name|RESOURCE:apple::::seed")
+    );
+    assert_eq!(
+        tx.messages()[2].logdata.as_deref(),
+        Some("TX:saved_value|lychee")
+    );
+}
+
+#[test]
+fn direct_named_resource_identity_tracks_changed_binding_and_member() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq PUT" "id:51139,phase:1,pass,nolog,initcol:resource=pear"
+SecRule REQUEST_METHOD "@streq PUT" "id:51138,phase:1,pass,nolog,setvar:RESOURCE.seed=apricot,setvar:RESOURCE.pulp=plum"
+SecRule RESOURCE:seed "@streq apricot" "id:51140,phase:1,pass,log,msg:'seed',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}',setvar:TX.saved=%{MATCHED_VAR_NAME}"
+SecRule RESOURCE:pulp "@streq plum" "id:51141,phase:1,pass,log,msg:'pulp',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+SecRule RESOURCE:missing "@streq lychee" "id:51142,phase:1,pass,log,msg:'missing'"
+SecRule RESOURCE:seed "@streq impossible-fruit" "id:51143,phase:1,pass,log,msg:'nonmatch'"
+SecRule TX:saved "@streq RESOURCE:pear::::seed" "id:51144,phase:1,pass,log,msg:'readback',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'""#,
+        )
+        .unwrap();
+
+    let mut bound = rules.transaction(Request::new("PUT"));
+    assert_eq!(bound.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(bound.messages().len(), 3);
+    assert_eq!(
+        bound.messages()[0].logdata.as_deref(),
+        Some("RESOURCE:pear::::seed|apricot")
+    );
+    assert_eq!(
+        bound.messages()[1].logdata.as_deref(),
+        Some("RESOURCE:pear::::pulp|plum")
+    );
+    assert_eq!(
+        bound.messages()[2].logdata.as_deref(),
+        Some("TX:saved|RESOURCE:pear::::seed")
+    );
+
+    // An unbound fresh transaction does not acquire the previous member's visible identity.
+    let mut fresh = rules.transaction(Request::new("GET"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert!(fresh.messages().is_empty());
+}
+
+#[test]
+fn direct_named_resource_identity_in_unbound_scope_has_empty_label() {
+    let rules = Engine
+        .load(
+            r#"SecRuleEngine On
+SecRule REQUEST_METHOD "@streq POST" "id:51149,phase:1,pass,nolog,setvar:RESOURCE.seed=fig"
+SecRule RESOURCE:seed "@streq fig" "id:51150,phase:1,pass,log,msg:'unbound',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'"
+"#,
+        )
+        .unwrap();
+
+    let mut writer = rules.transaction(Request::new("POST"));
+    assert_eq!(writer.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(writer.messages().len(), 1);
+    assert_eq!(
+        writer.messages()[0].logdata.as_deref(),
+        Some("RESOURCE:::::seed|fig")
+    );
+
+    let mut reader = rules.transaction(Request::new("GET"));
+    assert_eq!(reader.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(reader.messages().len(), 1);
+    assert_eq!(
+        reader.messages()[0].logdata.as_deref(),
+        Some("RESOURCE:::::seed|fig")
+    );
+}

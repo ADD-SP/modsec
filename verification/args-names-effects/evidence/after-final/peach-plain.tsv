@@ -1,0 +1,7 @@
+mixed	POST	/basket?PeAcH=pear&PEACH=plum&peach=fig	peACH=pear&Peach=plum
+reverse	POST	/basket?peach=fig&PEACH=plum&PeAcH=pear	Peach=plum&peACH=pear
+duplicates	POST	/basket?PeAcH=pear&PeAcH=plum&PeAcH=fig	PeAcH=pear&PeAcH=plum
+query	POST	/basket?PEACH=pear&PeAcH=fig	Fig=plum
+body	POST	/basket?Fig=plum	PEACH=pear&PeAcH=fig
+values-negative	POST	/basket?Pear=peach	Fig=peach
+fresh-negative	POST	/basket?Fig=peach	Pear=peach

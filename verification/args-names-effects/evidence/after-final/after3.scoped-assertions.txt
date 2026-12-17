@@ -1,0 +1,1 @@
+PASS input byte continuity; all native raw stable; public examples and bare/plain parity; all literal retained-message context parity. Literal effects remain unequal (not waived).

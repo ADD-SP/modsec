@@ -1,0 +1,188 @@
+LOAD	named	accepted
+PHASE	named	first	1	Continue
+PHASE	named	first	2	Continue
+MSG	named	first	87501	uri	
+MSG	named	first	87502	post	
+MSG	named	first	87506	seed	RESOURCE:apple::::seed|lychee
+MSG	named	first	87507	after-seed	||RESOURCE:apple::::seed|lychee
+MSG	named	first	87508	pulp	RESOURCE:apple::::pulp|guava
+MSG	named	first	87510	after-miss	||lychee|guava
+MSG	named	first	87512	later	||RESOURCE:apple::::seed|lychee|lychee|guava
+PHASE	named	no-binding	1	Continue
+PHASE	named	no-binding	2	Continue
+MSG	named	no-binding	87501	uri	
+MSG	named	no-binding	87507	after-seed	|||
+MSG	named	no-binding	87510	after-miss	|||
+MSG	named	no-binding	87512	later	|||||
+PHASE	named	changed	1	Continue
+PHASE	named	changed	2	Continue
+MSG	named	changed	87501	uri	
+MSG	named	changed	87506	seed	RESOURCE:apple::::seed|lychee
+MSG	named	changed	87507	after-seed	||RESOURCE:apple::::seed|lychee
+MSG	named	changed	87508	pulp	RESOURCE:apple::::pulp|guava
+MSG	named	changed	87510	after-miss	||lychee|guava
+MSG	named	changed	87512	later	||RESOURCE:apple::::seed|lychee|lychee|guava
+PHASE	named	fresh-unbound	1	Continue
+PHASE	named	fresh-unbound	2	Continue
+MSG	named	fresh-unbound	87501	uri	
+MSG	named	fresh-unbound	87507	after-seed	|||
+MSG	named	fresh-unbound	87510	after-miss	|||
+MSG	named	fresh-unbound	87512	later	|||||
+LOAD	altered	accepted
+PHASE	altered	first	1	Continue
+PHASE	altered	first	2	Continue
+MSG	altered	first	87501	uri	
+MSG	altered	first	87502	post	
+MSG	altered	first	87506	seed	RESOURCE:pear::::seed|lychee
+MSG	altered	first	87507	after-seed	||RESOURCE:pear::::seed|lychee
+MSG	altered	first	87508	pulp	RESOURCE:pear::::pulp|guava
+MSG	altered	first	87510	after-miss	||lychee|guava
+MSG	altered	first	87512	later	||RESOURCE:pear::::seed|lychee|lychee|guava
+PHASE	altered	no-binding	1	Continue
+PHASE	altered	no-binding	2	Continue
+MSG	altered	no-binding	87501	uri	
+MSG	altered	no-binding	87507	after-seed	|||
+MSG	altered	no-binding	87510	after-miss	|||
+MSG	altered	no-binding	87512	later	|||||
+PHASE	altered	changed	1	Continue
+PHASE	altered	changed	2	Continue
+MSG	altered	changed	87501	uri	
+MSG	altered	changed	87506	seed	RESOURCE:pear::::seed|lychee
+MSG	altered	changed	87507	after-seed	||RESOURCE:pear::::seed|lychee
+MSG	altered	changed	87508	pulp	RESOURCE:pear::::pulp|guava
+MSG	altered	changed	87510	after-miss	||lychee|guava
+MSG	altered	changed	87512	later	||RESOURCE:pear::::seed|lychee|lychee|guava
+PHASE	altered	fresh-unbound	1	Continue
+PHASE	altered	fresh-unbound	2	Continue
+MSG	altered	fresh-unbound	87501	uri	
+MSG	altered	fresh-unbound	87507	after-seed	|||
+MSG	altered	fresh-unbound	87510	after-miss	|||
+MSG	altered	fresh-unbound	87512	later	|||||
+LOAD	empty	accepted
+PHASE	empty	first	1	Continue
+PHASE	empty	first	2	Continue
+MSG	empty	first	87501	uri	
+MSG	empty	first	87502	post	
+MSG	empty	first	87506	seed	RESOURCE:::::seed|lychee
+MSG	empty	first	87507	after-seed	||RESOURCE:::::seed|lychee
+MSG	empty	first	87508	pulp	RESOURCE:::::pulp|guava
+MSG	empty	first	87510	after-miss	||lychee|guava
+MSG	empty	first	87512	later	||RESOURCE:::::seed|lychee|lychee|guava
+PHASE	empty	no-binding	1	Continue
+PHASE	empty	no-binding	2	Continue
+MSG	empty	no-binding	87501	uri	
+MSG	empty	no-binding	87506	seed	RESOURCE:::::seed|lychee
+MSG	empty	no-binding	87507	after-seed	||RESOURCE:::::seed|lychee
+MSG	empty	no-binding	87508	pulp	RESOURCE:::::pulp|guava
+MSG	empty	no-binding	87510	after-miss	||lychee|guava
+MSG	empty	no-binding	87512	later	||RESOURCE:::::seed|lychee|lychee|guava
+PHASE	empty	changed	1	Continue
+PHASE	empty	changed	2	Continue
+MSG	empty	changed	87501	uri	
+MSG	empty	changed	87506	seed	RESOURCE:::::seed|lychee
+MSG	empty	changed	87507	after-seed	||RESOURCE:::::seed|lychee
+MSG	empty	changed	87508	pulp	RESOURCE:::::pulp|guava
+MSG	empty	changed	87510	after-miss	||lychee|guava
+MSG	empty	changed	87512	later	||RESOURCE:::::seed|lychee|lychee|guava
+PHASE	empty	fresh-unbound	1	Continue
+PHASE	empty	fresh-unbound	2	Continue
+MSG	empty	fresh-unbound	87501	uri	
+MSG	empty	fresh-unbound	87506	seed	RESOURCE:::::seed|lychee
+MSG	empty	fresh-unbound	87507	after-seed	||RESOURCE:::::seed|lychee
+MSG	empty	fresh-unbound	87508	pulp	RESOURCE:::::pulp|guava
+MSG	empty	fresh-unbound	87510	after-miss	||lychee|guava
+MSG	empty	fresh-unbound	87512	later	||RESOURCE:::::seed|lychee|lychee|guava
+LOAD	initcol	accepted
+PHASE	initcol	first	1	Continue
+PHASE	initcol	first	2	Continue
+MSG	initcol	first	87501	uri	
+MSG	initcol	first	87502	post	
+MSG	initcol	first	87506	seed	RESOURCE:apple::::seed|lychee
+MSG	initcol	first	87507	after-seed	||RESOURCE:apple::::seed|lychee
+MSG	initcol	first	87508	pulp	RESOURCE:apple::::pulp|guava
+MSG	initcol	first	87510	after-miss	||lychee|guava
+MSG	initcol	first	87512	later	||RESOURCE:apple::::seed|lychee|lychee|guava
+PHASE	initcol	no-binding	1	Continue
+PHASE	initcol	no-binding	2	Continue
+MSG	initcol	no-binding	87501	uri	
+MSG	initcol	no-binding	87507	after-seed	|||
+MSG	initcol	no-binding	87510	after-miss	|||
+MSG	initcol	no-binding	87512	later	|||||
+PHASE	initcol	changed	1	Continue
+PHASE	initcol	changed	2	Continue
+MSG	initcol	changed	87501	uri	
+MSG	initcol	changed	87506	seed	RESOURCE:apple::::seed|lychee
+MSG	initcol	changed	87507	after-seed	||RESOURCE:apple::::seed|lychee
+MSG	initcol	changed	87508	pulp	RESOURCE:apple::::pulp|guava
+MSG	initcol	changed	87510	after-miss	||lychee|guava
+MSG	initcol	changed	87512	later	||RESOURCE:apple::::seed|lychee|lychee|guava
+PHASE	initcol	fresh-unbound	1	Continue
+PHASE	initcol	fresh-unbound	2	Continue
+MSG	initcol	fresh-unbound	87501	uri	
+MSG	initcol	fresh-unbound	87507	after-seed	|||
+MSG	initcol	fresh-unbound	87510	after-miss	|||
+MSG	initcol	fresh-unbound	87512	later	|||||
+LOAD	absent	accepted
+PHASE	absent	first	1	Continue
+PHASE	absent	first	2	Continue
+MSG	absent	first	87501	uri	
+MSG	absent	first	87502	post	
+MSG	absent	first	87506	seed	RESOURCE:::::seed|lychee
+MSG	absent	first	87507	after-seed	||RESOURCE:::::seed|lychee
+MSG	absent	first	87508	pulp	RESOURCE:::::pulp|guava
+MSG	absent	first	87510	after-miss	||lychee|guava
+MSG	absent	first	87512	later	||RESOURCE:::::seed|lychee|lychee|guava
+PHASE	absent	no-binding	1	Continue
+PHASE	absent	no-binding	2	Continue
+MSG	absent	no-binding	87501	uri	
+MSG	absent	no-binding	87506	seed	RESOURCE:::::seed|lychee
+MSG	absent	no-binding	87507	after-seed	||RESOURCE:::::seed|lychee
+MSG	absent	no-binding	87508	pulp	RESOURCE:::::pulp|guava
+MSG	absent	no-binding	87510	after-miss	||lychee|guava
+MSG	absent	no-binding	87512	later	||RESOURCE:::::seed|lychee|lychee|guava
+PHASE	absent	changed	1	Continue
+PHASE	absent	changed	2	Continue
+MSG	absent	changed	87501	uri	
+MSG	absent	changed	87506	seed	RESOURCE:::::seed|lychee
+MSG	absent	changed	87507	after-seed	||RESOURCE:::::seed|lychee
+MSG	absent	changed	87508	pulp	RESOURCE:::::pulp|guava
+MSG	absent	changed	87510	after-miss	||lychee|guava
+MSG	absent	changed	87512	later	||RESOURCE:::::seed|lychee|lychee|guava
+PHASE	absent	fresh-unbound	1	Continue
+PHASE	absent	fresh-unbound	2	Continue
+MSG	absent	fresh-unbound	87501	uri	
+MSG	absent	fresh-unbound	87506	seed	RESOURCE:::::seed|lychee
+MSG	absent	fresh-unbound	87507	after-seed	||RESOURCE:::::seed|lychee
+MSG	absent	fresh-unbound	87508	pulp	RESOURCE:::::pulp|guava
+MSG	absent	fresh-unbound	87510	after-miss	||lychee|guava
+MSG	absent	fresh-unbound	87512	later	||RESOURCE:::::seed|lychee|lychee|guava
+LOAD	switch	accepted
+PHASE	switch	first	1	Continue
+PHASE	switch	first	2	Continue
+MSG	switch	first	87501	uri	
+MSG	switch	first	87502	post	
+MSG	switch	first	87506	seed	RESOURCE:apple::::seed|lychee
+MSG	switch	first	87507	after-seed	||RESOURCE:apple::::seed|lychee
+MSG	switch	first	87508	pulp	RESOURCE:apple::::pulp|guava
+MSG	switch	first	87510	after-miss	||lychee|guava
+MSG	switch	first	87512	later	||RESOURCE:apple::::seed|lychee|lychee|guava
+PHASE	switch	no-binding	1	Continue
+PHASE	switch	no-binding	2	Continue
+MSG	switch	no-binding	87501	uri	
+MSG	switch	no-binding	87507	after-seed	|||
+MSG	switch	no-binding	87510	after-miss	|||
+MSG	switch	no-binding	87512	later	|||||
+PHASE	switch	changed	1	Continue
+PHASE	switch	changed	2	Continue
+MSG	switch	changed	87501	uri	
+MSG	switch	changed	87506	seed	RESOURCE:pear::::seed|lychee
+MSG	switch	changed	87507	after-seed	||RESOURCE:pear::::seed|lychee
+MSG	switch	changed	87508	pulp	RESOURCE:pear::::pulp|guava
+MSG	switch	changed	87510	after-miss	||lychee|guava
+MSG	switch	changed	87512	later	||RESOURCE:pear::::seed|lychee|lychee|guava
+PHASE	switch	fresh-unbound	1	Continue
+PHASE	switch	fresh-unbound	2	Continue
+MSG	switch	fresh-unbound	87501	uri	
+MSG	switch	fresh-unbound	87507	after-seed	|||
+MSG	switch	fresh-unbound	87510	after-miss	|||
+MSG	switch	fresh-unbound	87512	later	|||||
