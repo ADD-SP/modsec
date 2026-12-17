@@ -40,3 +40,9 @@
 ## 当前主线集成检查
 
 Driver 授权集成当前公共主线 `63b1e3678b3f7fd4d1f9995f4a6f01494908e547`；合并冲突已解决并保存检查点。在源码版本 `70a43ee53e16c0cdaeb5c86225a6fe0c52cf22b1`，`cargo test -p modsec --test message_logging --locked` 通过（196 项），`cargo test -p modsec --test phase1 --locked` 通过（105 项），`cargo check -p modsec --locked` 通过，`cargo test --workspace --locked` 通过，`cargo clippy -p modsec --all-targets --locked -- -D warnings` 通过，`cargo +nightly fmt --all -- --check` 通过。相对当前主线唯一净源码变更仍为 `crates/modsec/src/statement.rs` 中生成的 `SecRule` action-payload 文法：仅允许 `logdata:` 后嵌套双引号，并保留嵌套 `msg` 明确拒绝覆盖。测试目标注册只是在现有分组二进制中合并当前主线与分支模块。该净差异未新增或修改 FFI、unsafe 块/impl 或 unsafe 函数；这是源码范围盘点，不是 Safety Agent 报告。集成合并带入的其他主线改动不属于 PR 净差异。上文的 #1171 后公开 API 测量仍是所述两输入作者测量，workspace 测试命令未重跑该测量。
+
+## 在集成 PR 头 3f4fe80 重测
+
+集成源码 HEAD 为 `3f4fe80d9e1e0229da28a05a1c3e8a62979180a2`；`git merge-base HEAD 63b1e3678b3f7fd4d1f9995f4a6f01494908e547` 返回 `63b1e3678b3f7fd4d1f9995f4a6f01494908e547`。我在此精确分支和独立检出的公共主线 T-2461（`359c99e6a0db4ef649176d9dbb502acbb4bd39a6`）上重新运行公共 API 读回客户端。分支上两个保留字节串未变；完整字节、准确命令及原始输出见 artifact `7f987f51-cdd5-4458-8da4-cb4aaab38f43`。公共主线在加载阶段拒绝两条规则（ID 10004 诊断字节位置 109；ID 10006 为 104），因此不对该端点声称有保留值。此为作者新测量，并非独立验证；原生结果仍复用归档证据。仅使用两条指定的良性输入。本记录结果不涵盖嵌套 `msg`、不完整声明或一般文法等价性。
+
+针对集成主线的净差异，`git diff --name-status 63b1e3678b3f7fd4d1f9995f4a6f01494908e547...HEAD` 仅列出 `statement.rs`、分组的 `message_logging` 测试及双语文档/差距记录。唯一生产源码差异为生成的 SecRule action-payload 文法。净差异不再包含 `evaluate.rs`、`compile.rs`、`fields.rs`、`lib.rs`、`transformations.rs` 或 detector 代码。故相对实际集成主线父提交，本 PR 不改变 evaluator 分发、`detect_sqli`/`detect_xss` 可达性或其不变量；先前审查提到的 evaluator 变化已属于集成主线基线。解析器改动不涉及 unsafe 函数/块/impl 或 FFI。这是直接源码与可达性盘点，不是 §6.4 Safety Agent 证据。
