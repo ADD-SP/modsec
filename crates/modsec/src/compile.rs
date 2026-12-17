@@ -49,6 +49,7 @@ fn is_plain_string_count_family(selector: &str) -> bool {
         "RESPONSE_HEADERS_NAMES",
         "RESPONSE_CONTENT_TYPE",
         "REQUEST_METHOD",
+        "REQUEST_PROTOCOL",
         "REQUEST_URI",
         "REQUEST_URI_RAW",
         "QUERY_STRING",
@@ -1767,6 +1768,7 @@ pub(super) fn compile(
                         "FILES_SIZES",
                         "GLOBAL",
                         "REQUEST_METHOD",
+                        "REQUEST_PROTOCOL",
                         "REQUEST_URI",
                         "REQUEST_URI_RAW",
                         "QUERY_STRING",
@@ -1781,6 +1783,7 @@ pub(super) fn compile(
                 if let Some(selector) = variable.strip_prefix('&')
                     && [
                         "REQUEST_METHOD",
+                        "REQUEST_PROTOCOL",
                         "REQUEST_URI",
                         "REQUEST_URI_RAW",
                         "QUERY_STRING",
