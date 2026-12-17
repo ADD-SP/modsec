@@ -1,5 +1,6 @@
 # UNIT-TRANSFORM-001：普通 `t:urlDecode` 加号处理（T-2448）
 
+- 仓库权威参考：未修改的上游夹具 `transformations:transformations/urlDecode.json#4`（`Test Case`）和 `#5`（`%+`）均预期输出空格。适配器与夹具的观测记录于上述源结果 SHA 对应的 `verification/unit-replay/results/transformations.jsonl`。夹具是公开 gap 的参考，并非运行时行为的独立证明；下文配对的 v3.0.17 实时运行报告提供该证据。未修改夹具或预期。
 - Rust 实现检查点：`9a6a35e5dfa60a241fa9f6b8f928bd4732f34ea3`。
 - 改动：共享引擎转换 `Transformation::UrlDecode` 现将字面 `+` 转为 ASCII 空格，并保留单次 `%HH` 解码。未改动 `urlDecodeUni`。本改动不涉及事务 URI 解析器或表单解析器；它们与规则显式请求的转换属于不同输入处理路径，不据此推断其加号语义相同。
 - 本地合成观测（字节长度）：`peach+apple`（11）→ `peach apple`（11）；`peach%20apple`（13）→ `peach apple`（11）；`peach apple`（11）→ `peach apple`（11）；`%2520`（5）→ `%20`（3），表明只解码一次。以上为 Rust 单元断言，不是上游测量结果。

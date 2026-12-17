@@ -66,6 +66,7 @@ The 20 current differing byte comparisons are indexed below. For every indexed r
 
 ## Scoped update: ordinary `t:urlDecode` plus handling (T-2448)
 
+- Authoritative repository reference: unchanged upstream fixture cases `transformations:transformations/urlDecode.json#4` (`Test Case`) and `#5` (`%+`) expect a space in the output. Their adapter-vs-fixture observations are recorded in `verification/unit-replay/results/transformations.jsonl` at the source results SHA above. This fixture is the public gap's reference, not independent proof of runtime behavior; the paired v3.0.17 runtime report below supplies that live evidence. Neither fixture nor expectation was modified.
 - Rust implementation checkpoint: `9a6a35e5dfa60a241fa9f6b8f928bd4732f34ea3`.
 - Change: the shared engine transformation `Transformation::UrlDecode` now maps literal `+` to ASCII space, while retaining one-pass `%HH` decoding. `urlDecodeUni` is untouched. No transaction URI parser or form parser change is included: those input-construction paths are distinct from an explicitly requested rule transformation. This change does not claim their plus semantics are identical.
 - Local synthetic observations (byte lengths): `peach+apple` (11) -> `peach apple` (11); `peach%20apple` (13) -> `peach apple` (11); `peach apple` (11) -> `peach apple` (11); `%2520` (5) -> `%20` (3), confirming single-pass decoding. These are Rust unit assertions, not upstream measurements.
