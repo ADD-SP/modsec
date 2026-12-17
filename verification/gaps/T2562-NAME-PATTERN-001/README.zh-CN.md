@@ -29,4 +29,6 @@ Rust 阶段成功且不干预。永久回归检查 POST 名称物理读取顺序
 最终构建、测试、Clippy、格式结果分别绑定提交记录于 PR。
 
 没有直接 unsafe/FFI 编辑；模式通过安全接口间接使用现有 `crate::regex::Regex`
-的编译及匹配包装。已通知 Driver 安排独立验证；普通测试不可替代 Safety 证据。
+的 `new`、`is_match`，其实现仅调用第三方 pcre2 crate 的安全 API（regex.rs:44–65）。
+目前未识别到受影响的项目自写 unsafe 对象；已向 Driver 更新范围判断，第二位独立审查者仍需确认。
+若识别到受影响的 §6.4 对象，普通测试不可替代 Safety 证据。

@@ -69,6 +69,8 @@ six targeted tests passed before the seventh grouping regression was added;
 final complete execution is required. No independent or exhaustive claim.
 
 §6.4: no unsafe/FFI source edits. These newly enabled patterns indirectly use
-existing `crate::regex::Regex::{compile,is_match}` through safe APIs. Driver
-was notified to arrange independent coverage; ordinary checks are not Safety
-substitutes.
+existing `crate::regex::Regex::{new,is_match}`, implemented solely through the
+safe third-party `pcre2` crate API (`regex.rs:44–65`). No project-authored unsafe
+object is identified as affected. Driver was alerted before this narrower source
+assessment; the assigned second reviewer must confirm the indirect scope.
+Ordinary checks are not substitutes if an affected §6.4 object is identified.
