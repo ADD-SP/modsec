@@ -28,6 +28,28 @@ def records(a="apple", b="apple", assertions=("pass", "pass")):
 
 
 class ProjectionTests(unittest.TestCase):
+    def test_malformed_list_items_rejected_symmetrically(self):
+        from stage_projection import project_pair
+        from inventory_report import assemble_summary
+        for field, malformed in (("tags", ["pear", 7]),
+                                 ("messages", [{"message": "pear"}, {"message": 7}])):
+            for bad_side in ("native", "rust"):
+                n, r, d = records()
+                n["observation"]["stages"][0].update(tags=["pear"], messages=[{"message": "pear"}])
+                r["actual"]["stages"][0].update(tags=["pear"], messages=[{"message": "pear"}])
+                row = n if bad_side == "native" else r
+                section = "observation" if bad_side == "native" else "actual"
+                row[section]["stages"][0][field] = malformed
+                out = project_pair(n, r, d, [field])
+                self.assertEqual(out["actual_fields"][0]["disposition"], "invalid_or_missing")
+                summary = assemble_summary({}, [out], {}, {}, [], [], [])
+                self.assertEqual(summary["measured_actual_field_count"], 0)
+                # A malformed field does not suppress a valid neighboring measure.
+                out = project_pair(n, r, d, [field, "status"])
+                self.assertEqual(out["actual_fields"][1]["disposition"], "equal")
+                self.assertEqual(assemble_summary({}, [out], {}, {}, [], [], [])[
+                    "measured_actual_field_count"], 1)
+
     def test_supplied_rust_retained_message_fields_are_not_dropped(self):
         from stage_projection import adapt_rust_batch, RUST_BATCH_SCHEMA
         message = {"text": "ordinary fruit text", "logdata": "pear detail",

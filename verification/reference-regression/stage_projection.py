@@ -305,14 +305,17 @@ def project_pair(native, rust, declaration, fields):
         elif field not in ACTUAL_SCHEMA:
             result = "invalid_or_missing"
         elif (type(a) is not type(b) or type(a) not in ACTUAL_TYPES[field] or
-              (field == "tags" and not all(type(x) is str for x in a)) or
+              (field == "tags" and not all(
+                  all(type(tag) is str for tag in side) for side in (a, b))) or
               (field == "messages" and not all(
-                  isinstance(x, dict) and
-                  all(k in ("message", "logdata", "tags") for k in x) and
-                  all((k in ("message", "logdata") and type(v) is str) or
-                      (k == "tags" and isinstance(v, list) and all(type(t) is str for t in v))
-                      for k, v in x.items())
-                  for x in a)) or
+                  all(isinstance(item, dict) and
+                      all(key in ("message", "logdata", "tags") for key in item) and
+                      all((key in ("message", "logdata") and type(value) is str) or
+                          (key == "tags" and isinstance(value, list) and
+                           all(type(tag) is str for tag in value))
+                          for key, value in item.items())
+                      for item in side)
+                  for side in (a, b))) or
               (type(a) is str and ACTUAL_SCHEMA[field] is not None and (a not in ACTUAL_SCHEMA[field] or b not in ACTUAL_SCHEMA[field])) or
               (field == "status" and type(a) is int and (not 100 <= a <= 999 or not 100 <= b <= 999)) or
               (field == "message_count" and type(a) is int and (a < 0 or b < 0))):
