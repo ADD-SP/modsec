@@ -57,7 +57,7 @@ fn same_phase_default_declared_after_implicit_rule_applies_and_controls_chain_ph
 #[test]
 fn exact_minimal_984831_fixture_does_not_match_get() {
     let source = include_str!(
-        "../../../verification/gaps/evidence/DEFAULT-IMPLICIT-PHASE-TRANSFORM-001/native/configs/minimal.conf"
+        "../../../../verification/gaps/evidence/DEFAULT-IMPLICIT-PHASE-TRANSFORM-001/native/configs/minimal.conf"
     );
     let rules = Engine.load(source).unwrap();
     let mut tx = rules.transaction(Request::new("GET"));
