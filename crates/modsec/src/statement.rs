@@ -120,7 +120,7 @@ peg::parser! {
         // operator and quoted action field. Keep it explicit (rather than
         // treating arbitrary backslashes/newlines as whitespace) so spans
         // still cover the actual logical source bytes.
-        rule action_separator() = ws() / "\\" ("\r\n" / "\n") [' ' | '\t']*
+        rule action_separator() = ws() ("\\" ("\r\n" / "\n") [' ' | '\t']* ws0())?
         rule quoted() = "\"" (!"\"" "\\" [_] / !"\"" [_])* "\""
         // Metadata action values are sometimes emitted without the inner
         // single quotes (for example `msg:fruit`). Keep this admission within
