@@ -596,7 +596,10 @@ fn scalar_message_update_adds_literal_header_without_replacing_tx_target() {
     assert_eq!(both.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(both.tx_get("hits").unwrap(), Some(&b"2"[..]));
     assert_eq!(
-        both.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        both.messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
         vec![31021]
     );
 
@@ -643,11 +646,34 @@ fn scalar_message_header_additions_replay_native_projection_order_and_spelling()
             value: b"rambutan",
         },
     ]));
-    assert_eq!(transaction.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(transaction.tx_get("path").unwrap(), Some(&b"start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE"[..]));
-    assert_eq!(transaction.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [31952]);
-    assert_eq!(transaction.process_request_body().unwrap(), Outcome::Continue);
-    assert_eq!(transaction.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(), [31952, 31953]);
+    assert_eq!(
+        transaction.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        transaction.tx_get("path").unwrap(),
+        Some(&b"start/REQUEST_HEADERS:X-Quince/REQUEST_HEADERS:X-QUINCE"[..])
+    );
+    assert_eq!(
+        transaction
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [31952]
+    );
+    assert_eq!(
+        transaction.process_request_body().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        transaction
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
+        [31952, 31953]
+    );
 }
 
 #[test]

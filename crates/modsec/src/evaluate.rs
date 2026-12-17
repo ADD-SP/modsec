@@ -1670,11 +1670,8 @@ pub(super) fn request_headers(
                                 )))
                             })
                             .unwrap_or_else(|| {
-                                crate::RequestVariables::try_resolve(
-                                    request,
-                                    selector.as_bytes(),
-                                )
-                                .map_err(TransactionError::VariableResolution)
+                                crate::RequestVariables::try_resolve(request, selector.as_bytes())
+                                    .map_err(TransactionError::VariableResolution)
                             })?;
                         if let Some(values) = resolved {
                             candidate_values.extend(values.into_iter().map(|value| {

@@ -764,7 +764,11 @@ impl RequestVariables {
     ) -> Vec<Value<'a>> {
         let mut projected = headers(request.headers())
             .into_iter()
-            .filter(|header| header.key.is_some_and(|name| name.eq_ignore_ascii_case(wanted)))
+            .filter(|header| {
+                header
+                    .key
+                    .is_some_and(|name| name.eq_ignore_ascii_case(wanted))
+            })
             .collect::<Vec<_>>();
         // Native keyed target iteration walks the selected physical range
         // opposite to the collection projection's exposed order.
