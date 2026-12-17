@@ -8,6 +8,11 @@
 #include <modsecurity/transaction.h>
 #include <modsecurity/rule_message.h>
 int main(int argc, char **argv) {
+    if (argc == 2 && std::string(argv[1]) == "--version") {
+        modsecurity::ModSecurity engine;
+        std::cout << engine.whoAmI() << '\n';
+        return 0;
+    }
     if (argc != 3) return 2;
     std::ifstream input(argv[1]);
     std::string text((std::istreambuf_iterator<char>(input)), {});
