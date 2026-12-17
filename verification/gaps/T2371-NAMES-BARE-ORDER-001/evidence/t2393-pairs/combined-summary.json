@@ -1,0 +1,74 @@
+{
+  "before": "6e6375f5c77fc0be2dce8cd05a9a1dd97f987b21",
+  "after": "7daae54923213d09fc2936d68e6f03193726ec07",
+  "configurations": 15,
+  "transactions_per_endpoint": 249,
+  "before_equal": 179,
+  "before_different": 70,
+  "after_equal": 249,
+  "after_different": 0,
+  "native_stability": [
+    {
+      "configuration": "public-minimal",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "public-duplicate",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "public-literal",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "args_names-p1-original",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "args_names-p1-altered",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "args_names-p2-original",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "args_names-p2-altered",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "args_get_names-p1-original",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "args_get_names-p1-altered",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "args_get_names-p2-original",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "args_get_names-p2-altered",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "args_post_names-p1-original",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "args_post_names-p1-altered",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "args_post_names-p2-original",
+      "native_before_after_projected_snapshots_equal": true
+    },
+    {
+      "configuration": "args_post_names-p2-altered",
+      "native_before_after_projected_snapshots_equal": true
+    }
+  ],
+  "physical_continuity_across_restart": false,
+  "input_content_matches_before": true
+}

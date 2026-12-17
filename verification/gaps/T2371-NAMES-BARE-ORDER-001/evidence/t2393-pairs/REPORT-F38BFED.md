@@ -1,0 +1,29 @@
+# T2393 participating author-team Rust-only AFTER
+
+Measured Rust endpoint: **f38bfed067c618980611e9c047695ea06f64f7f3**; primary `/workspace`, verified before build and after execution; clean Git status, no product edits. This report supersedes no earlier endpoint: it adds actual execution at this exact checkpoint. Participating author evidence, not independent verification, Safety evidence or general parity.
+
+## Actual results
+
+15 existing configurations, 249 fresh ordered transactions, all **249/249 ordered projected streams equal** established unmodified native v3.0.17 observations; **2339 explicit assertions pass**. All 15 new Rust normalized streams also equal the prior Rust AFTER at 41a41a5708fef3a8d60762824d67931f350701bb. Historical BEFORE at actual task fork 6e6375f5c77fc0be2dce8cd05a9a1dd97f987b21 remains 179 equal / 70 different, not rerun.
+
+Exact public minimal forward retains `ARGS_NAMES:nashi=nashi` (rule 237171, message fruit), followed by rule 237172/message later/data `3|ARGS_NAMES:nashi|seed/ARGS_NAMES:nectarine/ARGS_NAMES:nectarine/ARGS_NAMES:nashi`. Mirror retains nectarine, with `3|ARGS_NAMES:nectarine|seed/ARGS_NAMES:nashi/ARGS_NAMES:nashi/ARGS_NAMES:nectarine`. Both match reused native observations. Distinct and fresh nonmatch controls pass. All three bare-name families, phases 1/2, original and changed labels, duplicated/interleaved names, mixed casing, query/form and combined inputs pass ordered message/identity/derived trace comparisons. Public #1084 literal/duplicate controls remain equal. Status records: all 1245 Rust phase returns `Ok(Continue)`; no intervention calls or status claims. Rulesets load once per configuration; transaction objects are fresh and sequenced as TSV records.
+
+## Recovery and original evidence
+
+Prior physical scratch files were absent on this restart. Recovered original source-only bundle `7a8290c2-932c-4f93-b8b2-6f3ae84f7e17`, SHA-256 `addb733eed50f7205d8ea38e8812526b0103cbe3022512328f074ce02a9aa304`. All 30 recovered physical rule/TSV files hash-identical to original evidence, checked before/after execution. Original inode continuity is NOT claimed. Current per-file hashes: `after-f38bfed/input-hashes.sha256`; original identity metadata retained unchanged; current identity in `after-f38bfed/identity.json`.
+
+**No native run in this turn.** Raw native outputs copied without modification from established `after-latest/`, explicitly marked historical in `after-f38bfed/native-reuse-provenance.json` with source paths and hashes. Earlier native version/source evidence retained: runtime/pkg-config 3.0.17, official archive SHA-256 f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50; library e3b2709cc33c83832278f57f4008a6ecf21ae22975c4910760a8ba76bec593d0; 1449 source/header files unchanged at earlier measurement. No fresh native identity verification asserted here.
+
+Current public discussion #1105 and #1084 read with read_discussion, all pages to null, full comment bodies retained in current-public1105.json/current-public1084.json. #1105 comment 7806289147 fenced minimal and #1084 comment 7802197421 fenced duplicate/literal rules verified byte-identical. Exact public minimal/mirror request bytes retained in TSVs. Unspecified historical host details are not inferred; consumers' explicit protocol/header/phase setup remains unchanged and source-visible. No historical native executable is reused or distributed, only actual raw records. Public API Rust client and original native client source retained; no binaries archived.
+
+## Build, functional check and reproduction
+
+- Build, exact endpoint above: `cargo build --locked -p modsec --message-format=json`, inherited Cargo settings, warmed target retained; PASS. Output in after-f38bfed/rust-build.jsonl and rust-build.stderr.
+- Rust client compile: `rustc --edition=2024 -D warnings ... --extern modsec=...` with dependency/native search paths obtained from Cargo JSON; PASS. Exact argv in client-build-command.json. Initial hand-guessed target/debug/deps path failed E0463 before any execution; corrected to actual inherited Cargo artifact layout and recompiled successfully. No product change required.
+- Functional check: `python3 run-rust-only.py after-f38bfed /tmp/t2393-after-f38bfed-client`; PASS, followed by `python3 compare.py after-f38bfed` and `python3 assertions.py after-f38bfed`; PASS (249 equal, 2339 assertions). These are finite public-API compatibility cases, not cargo regression-suite execution.
+- Rust/Cargo 1.100.1. Cargo.lock SHA-256 0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140. Rust client SHA-256 f17ea72b18dfe9ec913721f82a5a5f3a0708616c35829fe901fd7a5c9aab9f5e.
+- Cargo test, Clippy, formatting, coverage, workspace and Safety checks NOT run in this assignment; no product source changes and no claims for those separate gates.
+
+Reproduce only this Rust execution without changing product: unpack bundle, cd t2393-pairs, choose an authorized checkout at exact measured endpoint, then `python3 build-rust-only.py /path/to/exact-checkout after-f38bfed-repro`; `python3 compare.py after-f38bfed-repro`; `python3 assertions.py after-f38bfed-repro`. Script compiles library/client from source and consumes unchanged recovered inputs, reusing historical native raw. It does not rerun native. Normalization preserves order, transaction, phase, rule ID, message and logdata; original native raw prose/logs retained separately. This comparison does not establish full audit/host metadata equality.
+
+Only offline ordinary synthetic fruit-label pass/log fixtures. No traffic, policy corpus, scenario generation, vulnerability testing, FFI probes, instrumentation, intervention calls or product modifications. No slash selector, chain/multiMatch or broader parity claim. Source-only bundle is evidence for author ingestion, not a production PR or approval.

@@ -1,0 +1,12 @@
+[
+  "STATUS exact p1 Ok(Continue)",
+  "STATUS exact p2 Ok(Continue)",
+  "STATUS exact p3 Ok(Continue)",
+  "STATUS exact p4 Ok(Continue)",
+  "STATUS exact p5 Ok(Continue)",
+  "STATUS negative p1 Ok(Continue)",
+  "STATUS negative p2 Ok(Continue)",
+  "STATUS negative p3 Ok(Continue)",
+  "STATUS negative p4 Ok(Continue)",
+  "STATUS negative p5 Ok(Continue)"
+]

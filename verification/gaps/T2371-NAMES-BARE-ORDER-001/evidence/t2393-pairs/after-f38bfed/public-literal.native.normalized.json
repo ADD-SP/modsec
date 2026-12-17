@@ -1,0 +1,51 @@
+[
+  {
+    "tx": "exact",
+    "phase": "p1",
+    "rule": 229110,
+    "message": "fruit",
+    "data": "ARGS_NAMES:PEACH=peach"
+  },
+  {
+    "tx": "exact",
+    "phase": "p2",
+    "rule": 229110,
+    "message": "fruit",
+    "data": "ARGS_NAMES:PEACH=peach"
+  },
+  {
+    "tx": "exact",
+    "phase": "final",
+    "rule": 229110,
+    "message": "fruit",
+    "data": "ARGS_NAMES:PEACH=peach"
+  },
+  {
+    "tx": "exact",
+    "phase": "final",
+    "rule": 229111,
+    "message": "fruit",
+    "data": "ARGS_NAMES:PEACH"
+  },
+  {
+    "tx": "reverse",
+    "phase": "p1",
+    "rule": 229110,
+    "message": "fruit",
+    "data": "ARGS_NAMES:Peach=peach"
+  },
+  {
+    "tx": "reverse",
+    "phase": "p2",
+    "rule": 229110,
+    "message": "fruit",
+    "data": "ARGS_NAMES:Peach=peach"
+  },
+  {
+    "tx": "reverse",
+    "phase": "final",
+    "rule": 229110,
+    "message": "fruit",
+    "data": "ARGS_NAMES:Peach=peach"
+  }
+]

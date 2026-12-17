@@ -1,0 +1,14 @@
+[
+  "STATUS exact uri 1",
+  "STATUS exact p1 1",
+  "STATUS exact p2 1",
+  "STATUS exact p3 1",
+  "STATUS exact p4 1",
+  "STATUS exact p5 1",
+  "STATUS negative uri 1",
+  "STATUS negative p1 1",
+  "STATUS negative p2 1",
+  "STATUS negative p3 1",
+  "STATUS negative p4 1",
+  "STATUS negative p5 1"
+]
