@@ -4033,3 +4033,33 @@ fn request_line_and_path_readback_matches_rule_resolver_without_running_phase() 
         b"/fruit"
     );
 }
+
+#[test]
+fn repair_preserves_bare_fruit_name_identity_without_intervention() {
+    let rules = Engine.load("SecRuleEngine On\nSecRule ARGS_GET_NAMES \"@streq fruit\" \"id:213581,phase:1,pass,nolog,setvar:TX.get=%{MATCHED_VAR_NAME}\"\nSecRule TX:get \"@streq ARGS_GET_NAMES:fruit\" \"id:213582,phase:1,pass,nolog,setvar:TX.get_seen=yes\"\nSecRule ARGS_POST_NAMES \"@streq fruit\" \"id:213583,phase:2,pass,nolog,setvar:TX.post=%{MATCHED_VAR_NAME}\"\nSecRule TX:post \"@streq ARGS_POST_NAMES:fruit\" \"id:213584,phase:2,pass,log,msg:fruit,setvar:TX.post_seen=yes\"\n").unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/?fruit=pear")
+            .with_headers(&headers)
+            .with_request_body(b"fruit=apple"),
+    );
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.tx_get("get").unwrap(),
+        Some(b"ARGS_GET_NAMES:fruit".as_slice())
+    );
+    assert_eq!(tx.tx_get("get_seen").unwrap(), Some(b"yes".as_slice()));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.tx_get("post").unwrap(),
+        Some(b"ARGS_POST_NAMES:fruit".as_slice())
+    );
+    assert_eq!(tx.tx_get("post_seen").unwrap(), Some(b"yes".as_slice()));
+    assert_eq!(
+        tx.messages().iter().filter(|m| m.rule_id == 213584).count(),
+        1
+    );
+}
