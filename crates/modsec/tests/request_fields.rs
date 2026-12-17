@@ -4432,3 +4432,6 @@ mod header_name_selectors;
 
 #[path = "request_fields/bare_name_integration.rs"]
 mod bare_name_integration;
+
+#[path = "request_fields/header_garden.rs"]
+mod header_garden;

@@ -1,0 +1,4 @@
+release archive sha256=f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50
+Read reference scanner, grammar and static-selector source match release archive: yes (3 files).
+Installed runtime library matches supplied original build: yes.
+Reference implementation was not rebuilt, modified or instrumented.

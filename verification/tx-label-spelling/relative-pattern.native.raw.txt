@@ -1,0 +1,15 @@
+version ModSecurity v3.0.17 (Linux)
+load 3
+uri 1
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `2' against variable `TX:Rose' (Value: `2' ) [file "verification/tx-label-spelling/relative-pattern.conf"] [line "3"] [id "256311"] [rev ""] [msg "garden selected"] [data "TX:Rose=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754155937.705286"] [ref ""]
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "verification/tx-label-spelling/relative-pattern.conf"] [line "4"] [id "256312"] [rev ""] [msg "garden path"] [data "stem>TX:Rose|2|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754155937.705286"] [ref "v0,4"]
+headers 1
+logging 1
+uri 1
+headers 1
+logging 1
+uri 1
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `2' against variable `TX:Rose' (Value: `2' ) [file "verification/tx-label-spelling/relative-pattern.conf"] [line "3"] [id "256311"] [rev ""] [msg "garden selected"] [data "TX:Rose=2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754155913.525270"] [ref ""]
+log ModSecurity: Warning. Matched "Operator `StrEq' with parameter `POST' against variable `REQUEST_METHOD' (Value: `POST' ) [file "verification/tx-label-spelling/relative-pattern.conf"] [line "4"] [id "256312"] [rev ""] [msg "garden path"] [data "stem>TX:Rose|2|2"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname ""] [uri "/garden"] [unique_id "179754155913.525270"] [ref "v0,4"]
+headers 1
+logging 1

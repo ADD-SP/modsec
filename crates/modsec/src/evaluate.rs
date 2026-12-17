@@ -519,8 +519,56 @@ fn is_slash_query_name_selector(rule: &Rule) -> bool {
                 family.eq_ignore_ascii_case("ARGS_GET_NAMES") && key.starts_with('/') && key.ends_with('/')))
 }
 
-// Preserve the ordinary same-key query projection independently of appended
-// candidates. Different names keep their ordinary collection ordering.
+// Only ordinary positive single header targets share these projection rules.
+// Chains, multiMatch, target updates and mixed selectors keep their own scheduling.
+#[derive(Clone, Copy)]
+struct OrdinaryHeader {
+    names: bool,
+    pattern: bool,
+    keyed: bool,
+}
+
+fn ordinary_header(rule: &Rule) -> Option<OrdinaryHeader> {
+    if rule.chain || rule.multi_match {
+        return None;
+    }
+    let RuleCondition::RequestVariables {
+        selectors,
+        negated: false,
+        updated_target_indices,
+        operator,
+        ..
+    } = &rule.condition
+    else {
+        return None;
+    };
+    if selectors.len() != 1
+        || !updated_target_indices.is_empty()
+        || matches!(operator, MethodOperator::Regex { negated: true, .. })
+    {
+        return None;
+    }
+    let selector = &selectors[0];
+    let (family, key) = selector
+        .split_once(':')
+        .map_or((selector.as_str(), None), |(family, key)| {
+            (family, Some(key))
+        });
+    let names = family.eq_ignore_ascii_case("REQUEST_HEADERS_NAMES")
+        || family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES");
+    if !names
+        && !family.eq_ignore_ascii_case("REQUEST_HEADERS")
+        && !family.eq_ignore_ascii_case("RESPONSE_HEADERS")
+    {
+        return None;
+    }
+    Some(OrdinaryHeader {
+        names,
+        keyed: key.is_some(),
+        pattern: key.is_some_and(|key| key.starts_with('/') && key.ends_with('/')),
+    })
+}
+
 fn response_header_pattern_selector(rule: &Rule) -> bool {
     conditions(&rule.condition).any(|(condition, _, _, _)| {
         let RuleCondition::RequestVariables { selectors, .. } = condition else {
@@ -663,6 +711,7 @@ pub(super) fn request_headers(
             continue;
         }
         let mut captures = None;
+        let header_projection = ordinary_header(rule);
         let is_chain = matches!(rule.condition, RuleCondition::All(_));
         let mut capture_subject: Option<Vec<u8>> = None;
         let mut tx_regex_matches = Vec::new();
@@ -742,12 +791,20 @@ pub(super) fn request_headers(
                 }
                 let transformations = member_transformations.unwrap_or(&rule.transformations);
                 let multi_match = member_multi_match.unwrap_or(rule.multi_match);
-                // Native ordinary named-query interior multiMatch successes commit
-                // before the later gate, independently of whole-chain completion.
-                let interior_query_rounds = is_chain
+                // Every ordinary named-query member, including the terminal member,
+                // commits successful multiMatch rounds before parent completion.
+                // Extend terminal scheduling only for the ordinary TX/capture
+                // effects handled by this dispatcher; keep other action paths intact.
+                let query_member_rounds = is_chain
                     && member_position > 0
                     && multi_match
-                    && member_position + 1 < member_count
+                    && (member_position + 1 < member_count
+                        || member_actions.is_some_and(|(actions, _)| {
+                            actions.iter().all(|action| {
+                                matches!(action, RuleAction::Capture)
+                                    || matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression))
+                            })
+                        }))
                     && matches!(condition,
                         RuleCondition::RequestVariables { selectors, operator, negated: false, .. }
                         if selectors.len() == 1
@@ -1616,7 +1673,7 @@ pub(super) fn request_headers(
                                 let values = if multi_match
                                     && (!chain_member
                                         || (early_query_rounds && member_position == 0)
-                                        || interior_query_rounds)
+                                        || query_member_rounds)
                                     && selectors.len() == 1
                                     && selector.split_once(':').is_some_and(|(family, key)| {
                                         family.eq_ignore_ascii_case("ARGS_GET")
@@ -1721,6 +1778,7 @@ pub(super) fn request_headers(
                                                 && (ordinary_query_effects
                                                     || chain_member
                                                     || captures.is_none()
+                                                    || header_projection.is_some_and(|header| !header.keyed || header.pattern)
                                                     || standalone_uri_rounds
                                                     || (multi_match
                                                         && selectors.iter().all(|selector| {
@@ -1919,6 +1977,9 @@ pub(super) fn request_headers(
                                                     .eq_ignore_ascii_case("ARGS_GET_NAMES")
                                                     || selector.eq_ignore_ascii_case(
                                                         "ARGS_POST_NAMES",
+                                                    )
+                                                    || selector.eq_ignore_ascii_case(
+                                                        "MULTIPART_NAME",
                                                     )) =>
                                             {
                                                 // The value is the argument name, but its identity
@@ -2110,6 +2171,21 @@ pub(super) fn request_headers(
                         {
                             original_target_contexts.reverse();
                         }
+                        if let Some(header) = header_projection
+                            && header.pattern
+                        {
+                            // Candidate effects and the final capture follow the dictionary
+                            // projection. Keep range/subject and physical name/value paired.
+                            if let Some(index) =
+                                native_order_indices(&leaf_matched_contexts).last().copied()
+                            {
+                                matched_context = leaf_matched_contexts.get(index).cloned();
+                                if let Some((ranges, subject)) = leaf_query_captures.get(index) {
+                                    captures = ranges.clone();
+                                    capture_subject = subject.clone();
+                                }
+                            }
+                        }
                         let ordinary_keyed_query =
                             same_keyed_query_contexts(&leaf_matched_contexts);
                         let ordinary_name_pattern = matches!(condition,
@@ -2170,7 +2246,10 @@ pub(super) fn request_headers(
                             && selectors.iter().any(|selector| {
                                 matches!(
                                     selector.to_ascii_uppercase().as_str(),
-                                    "ARGS_NAMES" | "ARGS_GET_NAMES" | "ARGS_POST_NAMES"
+                                    "ARGS_NAMES"
+                                        | "ARGS_GET_NAMES"
+                                        | "ARGS_POST_NAMES"
+                                        | "MULTIPART_NAME"
                                 ) || selector.split_once(':').is_some_and(|(family, key)| {
                                     (family.eq_ignore_ascii_case("ARGS_NAMES")
                                         || family.eq_ignore_ascii_case("ARGS_POST_NAMES"))
@@ -2179,8 +2258,9 @@ pub(super) fn request_headers(
                                 })
                             })
                         {
-                            // Derive the native per-name order for bare collections
-                            // and combined/form name patterns only for singular
+                            // Bare name collections and combined/form name patterns
+                            // share the native dictionary-group projection.
+                            // Derive that order only for singular
                             // match-context selection. Keep the physical
                             // occurrence vector in traversal order: it is also
                             // the provenance for MATCHED_VARS(_NAMES) and plural
@@ -3084,7 +3164,7 @@ pub(super) fn request_headers(
                     starter_commit = Some(starter);
                     break;
                 }
-                if interior_query_rounds || interior_uri_rounds {
+                if query_member_rounds || interior_uri_rounds {
                     uri_member_commit = interior_uri_rounds;
                     // Reuse round action dispatch without replaying earlier members.
                     // These native records belong to the starter but contain no
@@ -3344,7 +3424,8 @@ pub(super) fn request_headers(
                                 let mut contexts = if !is_chain
                                     && !rule.chain
                                     && !rule.multi_match
-                                    && response_header_pattern_selector(rule)
+                                    && (response_header_pattern_selector(rule)
+                                        || header_projection.is_some_and(|header| header.pattern))
                                 {
                                     native_order_indices(&leaf_matched_contexts)
                                         .into_iter()
@@ -3353,6 +3434,11 @@ pub(super) fn request_headers(
                                 } else {
                                     leaf_matched_contexts.iter().collect::<Vec<_>>()
                                 };
+                                if header_projection.is_some_and(|header| {
+                                    header.names && header.keyed && !header.pattern
+                                }) {
+                                    contexts.reverse();
+                                }
                                 // The keyed RESPONSE_HEADERS selector's candidate projection
                                 // applies scalar TX effects in the order observed in v3.0.17.
                                 // Keep truth and MATCHED_VAR on the ordinary forward result.
@@ -4610,7 +4696,10 @@ pub(super) fn request_headers(
                                     {
                                         {
                                             let effect_order =
-                                                if response_header_pattern_selector(rule) {
+                                                if response_header_pattern_selector(rule)
+                                                    || header_projection
+                                                        .is_some_and(|header| header.pattern)
+                                                {
                                                     native_order_indices(matched_values)
                                                 } else {
                                                     (0..matched_values.len()).collect()
@@ -4622,6 +4711,11 @@ pub(super) fn request_headers(
                                                     (value.as_slice(), name.as_slice())
                                                 })
                                                 .collect();
+                                            if header_projection.is_some_and(|header| {
+                                                header.names && header.keyed && !header.pattern
+                                            }) {
+                                                effects.reverse();
+                                            }
                                             let keyed_response = matches!(rule.condition,
                                                 RuleCondition::RequestVariables { ref selectors, .. }
                                                     if selectors.iter().all(|s| s.split_once(':').is_some_and(|(f,k)| f.eq_ignore_ascii_case("RESPONSE_HEADERS") && !k.is_empty() && !(k.starts_with('/') && k.ends_with('/'))))
