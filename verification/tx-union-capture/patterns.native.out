@@ -1,0 +1,24 @@
+runtime="ModSecurity v3.0.17 (Linux)"
+mode=labeled file=verification/tx-union-capture/patterns.conf bytes=792 load=6 error=""
+callback id=986455 message="retained" data=";;|"
+callback id=986456 message="retained" data=";;|"
+body=1 logging=1
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=986455 message="retained" data=";;|"
+id=986456 message="retained" data=";;|"
+callback id=986452 message="fruit capture" data="quince|quince"
+callback id=986454 message="papaya" data="papaya|pap|aya"
+callback id=986455 message="retained" data="quince|quince;>[apricot|apricot]>[quince|quince];pap|aya"
+callback id=986456 message="retained" data="quince|quince;>[apricot|apricot]>[quince|quince];pap|aya"
+body=1 logging=1
+method=GET uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=4
+id=986452 message="fruit capture" data="quince|quince"
+id=986454 message="papaya" data="papaya|pap|aya"
+id=986455 message="retained" data="quince|quince;>[apricot|apricot]>[quince|quince];pap|aya"
+id=986456 message="retained" data="quince|quince;>[apricot|apricot]>[quince|quince];pap|aya"
+callback id=986455 message="retained" data=";;|"
+callback id=986456 message="retained" data=";;|"
+body=1 logging=1
+method=POST uri=1 headers=1 intervention=0 status=0 disruptive=0 messages=2
+id=986455 message="retained" data=";;|"
+id=986456 message="retained" data=";;|"
