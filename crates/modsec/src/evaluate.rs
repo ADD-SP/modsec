@@ -5206,7 +5206,12 @@ pub(super) fn request_headers(
                                 };
                                 observer.on_message_with_metadata(event, metadata)
                             }));
-                            if rule.log {
+                            // Ordinary callback delivery follows the same final ordered
+                            // save gate as native-compatible retention, independently
+                            // of the legacy message view. Keep chain paths unchanged.
+                            if rule.log
+                                && (rule.delivery_log || rule.chain || rule.continuation_member)
+                            {
                                 let event = crate::LogDeliveryObservation {
                                     transaction_id,
                                     phase,
