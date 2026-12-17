@@ -108,7 +108,11 @@ fn custom_count_positive_miss_and_empty_controls_and_negation() {
     let mut positive = rules.transaction(Request::new("GET").with_headers(&headers));
     positive.process_request_headers().unwrap();
     assert_eq!(
-        positive.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        positive
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
         [23101]
     );
     let mut miss = rules.transaction(Request::new("GET").with_headers(&headers[..0]));
@@ -133,7 +137,11 @@ fn custom_count_positive_miss_and_empty_controls_and_negation() {
     let mut negated_empty = negated.transaction(Request::new("GET"));
     negated_empty.process_request_headers().unwrap();
     assert_eq!(
-        negated_empty.messages().iter().map(|m| m.rule_id).collect::<Vec<_>>(),
+        negated_empty
+            .messages()
+            .iter()
+            .map(|m| m.rule_id)
+            .collect::<Vec<_>>(),
         [23105]
     );
     let mut negated_match = negated.transaction(Request::new("GET").with_headers(&headers));
