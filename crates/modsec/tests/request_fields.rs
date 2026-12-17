@@ -4125,7 +4125,7 @@ fn transformed_bare_args_names_retains_last_successful_field_identity() {
             b"/orchard?RAMBUTAN=ROSE&RamBuTan=rose&rambutan=red",
         )
         .with_headers(&headers)
-        .with_request_body(b"rambutan=ROSE&RamBuTan=amber"),
+        .with_request_body(b"rambutan=ROSE&RamBuTan=rose&RAMBUTAN=red"),
     );
     tx.process_request_headers().unwrap();
     tx.process_request_body().unwrap();
