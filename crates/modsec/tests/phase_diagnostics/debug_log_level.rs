@@ -90,8 +90,8 @@ fn disabled_debug_level_loads_without_changing_rule_messages_or_host_delivery() 
 }
 
 #[test]
-fn debug_levels_other_than_measured_disabled_zero_are_rejected() {
-    for setting in ["", "-1", "1", "6", "9", "abc"] {
+fn invalid_or_out_of_scope_debug_levels_are_rejected() {
+    for setting in ["", "-1", "10", "abc"] {
         let config = format!("SecDebugLogLevel {setting}\n");
         assert!(Engine.load(&config).is_err(), "accepted {setting:?}");
     }

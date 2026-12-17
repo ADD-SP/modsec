@@ -1,0 +1,172 @@
+TARGET ARGS
+URI /garden?fern=plum&oak=rose&fern=rosebud
+outcome=Continue
+garden data=direct=ARGS:oak:rose
+readback data=n=2;path=/ARGS:fern:rosebud/ARGS:oak:rose
+URI /garden?a=rose&b=rosemary
+outcome=Continue
+garden data=direct=ARGS:b:rosemary
+readback data=n=2;path=/ARGS:a:rose/ARGS:b:rosemary
+URI /garden?b=rosemary&a=rose
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=2;path=/ARGS:b:rosemary/ARGS:a:rose
+URI /garden?a=rose&a=rosemary
+outcome=Continue
+garden data=direct=ARGS:a:rosemary
+readback data=n=2;path=/ARGS:a:rose/ARGS:a:rosemary
+URI /garden?a=rosemary&a=rose
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=2;path=/ARGS:a:rosemary/ARGS:a:rose
+URI /garden?a=plum&b=rose&c=rosemary
+outcome=Continue
+garden data=direct=ARGS:c:rosemary
+readback data=n=2;path=/ARGS:b:rose/ARGS:c:rosemary
+URI /garden?a=rose&b=plum
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=1;path=/ARGS:a:rose
+URI /garden?a=plum&b=rose
+outcome=Continue
+garden data=direct=ARGS:b:rose
+readback data=n=1;path=/ARGS:b:rose
+URI /garden?a=rose&a=plum
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=1;path=/ARGS:a:rose
+URI /garden?a=plum&a=rose
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=1;path=/ARGS:a:rose
+URI /garden?a=rose&a=rose
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=2;path=/ARGS:a:rose/ARGS:a:rose
+URI /garden?a=plum
+outcome=Continue
+readback data=n=;path=
+URI /garden
+outcome=Continue
+readback data=n=;path=
+URI /garden?a=&b=rose
+outcome=Continue
+garden data=direct=ARGS:b:rose
+readback data=n=1;path=/ARGS:b:rose
+URI /garden?fern=rose&oak=rosemary&fern=rosebud
+outcome=Continue
+garden data=direct=ARGS:oak:rosemary
+readback data=n=3;path=/ARGS:fern:rose/ARGS:fern:rosebud/ARGS:oak:rosemary
+TARGET ARGS:a
+URI /garden?fern=plum&oak=rose&fern=rosebud
+outcome=Continue
+readback data=n=;path=
+URI /garden?a=rose&b=rosemary
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=1;path=/ARGS:a:rose
+URI /garden?b=rosemary&a=rose
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=1;path=/ARGS:a:rose
+URI /garden?a=rose&a=rosemary
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=2;path=/ARGS:a:rose/ARGS:a:rosemary
+URI /garden?a=rosemary&a=rose
+outcome=Continue
+garden data=direct=ARGS:a:rosemary
+readback data=n=2;path=/ARGS:a:rosemary/ARGS:a:rose
+URI /garden?a=plum&b=rose&c=rosemary
+outcome=Continue
+readback data=n=;path=
+URI /garden?a=rose&b=plum
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=1;path=/ARGS:a:rose
+URI /garden?a=plum&b=rose
+outcome=Continue
+readback data=n=;path=
+URI /garden?a=rose&a=plum
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=1;path=/ARGS:a:rose
+URI /garden?a=plum&a=rose
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=1;path=/ARGS:a:rose
+URI /garden?a=rose&a=rose
+outcome=Continue
+garden data=direct=ARGS:a:rose
+readback data=n=2;path=/ARGS:a:rose/ARGS:a:rose
+URI /garden?a=plum
+outcome=Continue
+readback data=n=;path=
+URI /garden
+outcome=Continue
+readback data=n=;path=
+URI /garden?a=&b=rose
+outcome=Continue
+readback data=n=;path=
+URI /garden?fern=rose&oak=rosemary&fern=rosebud
+outcome=Continue
+readback data=n=;path=
+TARGET ARGS_GET
+URI /garden?fern=plum&oak=rose&fern=rosebud
+outcome=Continue
+garden data=direct=oak:rose
+readback data=n=2;path=/fern:rosebud/oak:rose
+URI /garden?a=rose&b=rosemary
+outcome=Continue
+garden data=direct=b:rosemary
+readback data=n=2;path=/a:rose/b:rosemary
+URI /garden?b=rosemary&a=rose
+outcome=Continue
+garden data=direct=a:rose
+readback data=n=2;path=/b:rosemary/a:rose
+URI /garden?a=rose&a=rosemary
+outcome=Continue
+garden data=direct=a:rosemary
+readback data=n=2;path=/a:rose/a:rosemary
+URI /garden?a=rosemary&a=rose
+outcome=Continue
+garden data=direct=a:rose
+readback data=n=2;path=/a:rosemary/a:rose
+URI /garden?a=plum&b=rose&c=rosemary
+outcome=Continue
+garden data=direct=c:rosemary
+readback data=n=2;path=/b:rose/c:rosemary
+URI /garden?a=rose&b=plum
+outcome=Continue
+garden data=direct=a:rose
+readback data=n=1;path=/a:rose
+URI /garden?a=plum&b=rose
+outcome=Continue
+garden data=direct=b:rose
+readback data=n=1;path=/b:rose
+URI /garden?a=rose&a=plum
+outcome=Continue
+garden data=direct=a:rose
+readback data=n=1;path=/a:rose
+URI /garden?a=plum&a=rose
+outcome=Continue
+garden data=direct=a:rose
+readback data=n=1;path=/a:rose
+URI /garden?a=rose&a=rose
+outcome=Continue
+garden data=direct=a:rose
+readback data=n=2;path=/a:rose/a:rose
+URI /garden?a=plum
+outcome=Continue
+readback data=n=;path=
+URI /garden
+outcome=Continue
+readback data=n=;path=
+URI /garden?a=&b=rose
+outcome=Continue
+garden data=direct=b:rose
+readback data=n=1;path=/b:rose
+URI /garden?fern=rose&oak=rosemary&fern=rosebud
+outcome=Continue
+garden data=direct=oak:rosemary
+readback data=n=3;path=/fern:rose/fern:rosebud/oak:rosemary

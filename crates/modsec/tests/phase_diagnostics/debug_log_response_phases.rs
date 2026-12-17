@@ -157,7 +157,7 @@ fn diagnostic_level_and_callback_channels_are_independent_for_nolog_match() {
 
 #[test]
 fn typed_load_error_does_not_affect_fresh_successful_transaction() {
-    let error = Engine.load("SecDebugLogLevel 9\n").unwrap_err();
+    let error = Engine.load("SecDebugLogLevel apple\n").unwrap_err();
     assert_eq!(error.kind(), modsec::LoadErrorKind::Syntax);
     let rules = Engine.load(
         "SecDebugLogLevel 0\nSecRuleEngine On\nSecRule REQUEST_METHOD \"@streq GET\" \"id:51931,phase:1,pass,nolog\"\n",

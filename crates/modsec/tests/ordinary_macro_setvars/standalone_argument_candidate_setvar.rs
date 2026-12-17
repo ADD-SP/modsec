@@ -74,32 +74,32 @@ fn bare_query_evaluation_groups_repeated_keys_and_retains_final_metadata() {
         (
             b"/fruit?fruit=pear&berry=lime&fruit=plum".as_slice(),
             Some(b"|pear|plum|lime".as_slice()),
-            Some("direct berry=lime"),
+            Some("direct ARGS_GET:berry=lime"),
         ),
         (
             b"/fruit?fruit=plum&berry=lime&fruit=pear",
             Some(b"|plum|pear|lime"),
-            Some("direct berry=lime"),
+            Some("direct ARGS_GET:berry=lime"),
         ),
         (
             b"/fruit?fruit=pear&fruit=plum",
             Some(b"|pear|plum"),
-            Some("direct fruit=plum"),
+            Some("direct ARGS_GET:fruit=plum"),
         ),
         (
             b"/fruit?fruit=plum&fruit=pear",
             Some(b"|plum|pear"),
-            Some("direct fruit=pear"),
+            Some("direct ARGS_GET:fruit=pear"),
         ),
         (
             b"/fruit?apple=pear&berry=plum",
             Some(b"|pear|plum"),
-            Some("direct berry=plum"),
+            Some("direct ARGS_GET:berry=plum"),
         ),
         (
             b"/fruit?berry=plum&apple=pear",
             Some(b"|plum|pear"),
-            Some("direct apple=pear"),
+            Some("direct ARGS_GET:apple=pear"),
         ),
         (b"/fruit", None, None),
     ];

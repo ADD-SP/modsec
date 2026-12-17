@@ -1,0 +1,19 @@
+TX /fruit?fruit=pear&berry=lime&fruit=plum
+4625 direct ARGS_GET:berry=lime
+4626 trace |pear|plum|lime
+TX /fruit?fruit=plum&berry=lime&fruit=pear
+4625 direct ARGS_GET:berry=lime
+4626 trace |plum|pear|lime
+TX /fruit?fruit=pear&fruit=plum
+4625 direct ARGS_GET:fruit=plum
+4626 trace |pear|plum
+TX /fruit?fruit=plum&fruit=pear
+4625 direct ARGS_GET:fruit=pear
+4626 trace |plum|pear
+TX /fruit?apple=pear&berry=plum
+4625 direct ARGS_GET:berry=plum
+4626 trace |pear|plum
+TX /fruit?berry=plum&apple=pear
+4625 direct ARGS_GET:apple=pear
+4626 trace |plum|pear
+TX /fruit

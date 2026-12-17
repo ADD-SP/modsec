@@ -141,7 +141,7 @@ fn debug_callback_unwind_is_contained_and_missing_recipient_is_valid() {
             .unwrap(),
         Outcome::Continue
     );
-    assert!(Engine.load("SecDebugLogLevel 9").is_err()); // existing unsupported configuration remains an error
+    assert!(Engine.load("SecDebugLogLevel apple").is_err()); // invalid configuration remains an error
 }
 
 #[test]
