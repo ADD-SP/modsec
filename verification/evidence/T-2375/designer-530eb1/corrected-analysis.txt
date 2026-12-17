@@ -1,0 +1,10 @@
+{
+  "endpoint": "corrected",
+  "configurations": 31,
+  "rust_accepted": 18,
+  "native_accepted": 18,
+  "admission_differences": [],
+  "common_accepted": 18,
+  "paired_phase_snapshots": 360,
+  "assertions": "passed"
+}

@@ -1,0 +1,11 @@
+both	/tmp/t2395-author-pair.Jq0wJH/inputs/both.conf	full
+empty	/tmp/t2395-author-pair.Jq0wJH/inputs/empty.conf	empty
+absent	/tmp/t2395-author-pair.Jq0wJH/inputs/absent.conf	absent
+request	/tmp/t2395-author-pair.Jq0wJH/inputs/request.conf	full
+response	/tmp/t2395-author-pair.Jq0wJH/inputs/response.conf	full
+neither	/tmp/t2395-author-pair.Jq0wJH/inputs/neither.conf	full
+off	/tmp/t2395-author-pair.Jq0wJH/inputs/off.conf	full
+reqoff	/tmp/t2395-author-pair.Jq0wJH/inputs/reqoff.conf	full
+rspoff	/tmp/t2395-author-pair.Jq0wJH/inputs/rspoff.conf	full
+partial	/tmp/t2395-author-pair.Jq0wJH/inputs/partial.conf	full
+canonical	/tmp/t2395-author-pair.Jq0wJH/inputs/canonical.conf	full

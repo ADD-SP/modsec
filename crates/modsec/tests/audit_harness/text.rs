@@ -1,4 +1,4 @@
-use modsec::{AuditSerialContext, AuditTextContext, AuditTimeProvenance, Engine, Request};
+use modsec::{AuditSerialContext, AuditTextContext, AuditTimeProvenance, Engine, Header, Request};
 
 fn serial_context() -> AuditSerialContext<'static> {
     AuditSerialContext {
@@ -95,6 +95,156 @@ fn disabled_audit_does_not_require_identity() {
     tx.process_request_headers().unwrap();
     tx.process_logging().unwrap();
     assert_eq!(tx.serialize_audit_serial(serial_context()).unwrap(), None);
+}
+
+#[test]
+fn native_serial_emits_selected_request_and_response_bodies() {
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts AZEC\n")
+        .unwrap();
+    let body = b"apple pear";
+    let mut tx = rules.transaction(
+        Request::with_uri(b"POST", b"/fruit")
+            .with_request_body(body)
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_unique_id(b"fruit-id"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.attach_response_body(b"mango plum").unwrap();
+    tx.process_logging().unwrap();
+    let record = tx
+        .serialize_audit_serial(serial_context())
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        record,
+        b"---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0545] fruit-id 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n"
+    );
+    let c = b"---fruitbnd---C--\napple pear\n\n";
+    let e = b"---fruitbnd---E--\nmango plum\n\n";
+    assert!(record.windows(c.len()).any(|window| window == c));
+    assert!(record.windows(e.len()).any(|window| window == e));
+    let c_at = record
+        .windows(c.len())
+        .position(|window| window == c)
+        .unwrap();
+    let e_at = record
+        .windows(e.len())
+        .position(|window| window == e)
+        .unwrap();
+    assert!(c_at < e_at);
+    assert!(record.ends_with(b"---fruitbnd---Z--\n\n"));
+}
+
+#[test]
+fn native_serial_uses_processed_partial_body_prefixes() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts AZCE\n",
+            "SecRequestBodyLimit 5\nSecRequestBodyLimitAction ProcessPartial\n",
+            "SecResponseBodyAccess On\nSecResponseBodyMimeType text/plain\n",
+            "SecResponseBodyLimit 5\nSecResponseBodyLimitAction ProcessPartial\n",
+        ))
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"text/plain",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"apple pear")
+            .with_response_headers(&headers)
+            .with_response_body(b"mango plum")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_unique_id(b"fruit-id"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    tx.process_response_body().unwrap();
+    tx.process_logging().unwrap();
+    let record = tx
+        .serialize_audit_serial(serial_context())
+        .unwrap()
+        .unwrap();
+    assert!(record.windows(5).any(|bytes| bytes == b"apple"));
+    assert!(record.windows(5).any(|bytes| bytes == b"mango"));
+    assert!(!record.windows(10).any(|bytes| bytes == b"apple pear"));
+    assert!(!record.windows(10).any(|bytes| bytes == b"mango plum"));
+    assert!(record.ends_with(b"mango\n\n\n---fruitbnd---Z--\n\n"));
+}
+
+#[test]
+fn native_serial_omits_empty_absent_and_unselected_body_sections() {
+    let render = |parts: &str, request_body: Option<&[u8]>, response_body: Option<&[u8]>| {
+        let rules = Engine
+            .load(&format!("SecAuditEngine On\nSecAuditLogParts AZ{parts}\n"))
+            .unwrap();
+        let mut request = Request::with_uri(b"POST", b"/fruit")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_unique_id(b"fruit-id");
+        if let Some(body) = request_body {
+            request = request.with_request_body(body);
+        }
+        let mut tx = rules.transaction(request);
+        tx.process_request_headers().unwrap();
+        if let Some(body) = response_body {
+            tx.attach_response_body(body).unwrap();
+        }
+        tx.process_logging().unwrap();
+        tx.serialize_audit_serial(serial_context())
+            .unwrap()
+            .unwrap()
+    };
+
+    let empty = render("CE", Some(b""), Some(b""));
+    assert!(!empty.windows(3).any(|part| part == b"-C-"));
+    assert!(!empty.windows(3).any(|part| part == b"-E-"));
+    let absent = render("CE", None, None);
+    assert!(!absent.windows(3).any(|part| part == b"-C-"));
+    assert!(!absent.windows(3).any(|part| part == b"-E-"));
+    let unselected = render("", Some(b"apple"), Some(b"mango"));
+    assert!(!unselected.windows(5).any(|part| part == b"apple"));
+    assert!(!unselected.windows(5).any(|part| part == b"mango"));
+    let request_only = render("C", Some(b"apple"), Some(b"mango"));
+    assert!(request_only.windows(5).any(|part| part == b"apple"));
+    assert!(!request_only.windows(5).any(|part| part == b"mango"));
+    let request_with_empty_response = render("CE", Some(b"apple"), Some(b""));
+    assert!(request_with_empty_response.ends_with(b"apple\n\n\n---fruitbnd---Z--\n\n"));
+}
+
+#[test]
+fn native_serial_body_bytes_ignore_access_off() {
+    let rules = Engine
+        .load("SecRuleEngine On\nSecAuditEngine On\nSecAuditLogParts AZCE\nSecRequestBodyAccess Off\nSecResponseBodyAccess Off\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_request_body(b"apple pear")
+            .with_response_body(b"mango plum")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_unique_id(b"fruit-id"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    let bytes = tx
+        .serialize_audit_serial(serial_context())
+        .unwrap()
+        .unwrap();
+    assert!(bytes.windows(10).any(|part| part == b"apple pear"));
+    assert!(bytes.windows(10).any(|part| part == b"mango plum"));
 }
 
 #[test]

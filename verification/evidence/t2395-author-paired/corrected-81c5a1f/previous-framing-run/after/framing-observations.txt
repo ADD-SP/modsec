@@ -1,0 +1,28 @@
+both-0 equal False native_length 162 rust_length 164
+native b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] both-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+rust b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] both-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---C--\napple pear\n\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+both-1 equal True native_length 102 rust_length 102
+empty-0 equal True native_length 103 rust_length 103
+absent-0 equal True native_length 104 rust_length 104
+request-0 equal False native_length 135 rust_length 136
+native b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] request-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n\n---fruitbnd---Z--\n\n'
+rust b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] request-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---C--\napple pear\n\n\n---fruitbnd---Z--\n\n'
+response-0 equal False native_length 136 rust_length 137
+native b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] response-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+rust b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] response-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+neither-0 equal True native_length 105 rust_length 105
+off-0 equal False native_length 161 rust_length 163
+native b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] off-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+rust b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] off-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---C--\napple pear\n\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+reqoff-0 equal False native_length 164 rust_length 166
+native b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] reqoff-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+rust b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] reqoff-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---C--\napple pear\n\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+rspoff-0 equal False native_length 164 rust_length 166
+native b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] rspoff-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+rust b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] rspoff-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---C--\napple pear\n\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+partial-0 equal False native_length 155 rust_length 167
+native b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] partial-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple\n\n---fruitbnd---E--\nmango\n\n\n---fruitbnd---Z--\n\n'
+rust b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] partial-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---C--\napple pear\n\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+canonical-0 equal False native_length 167 rust_length 169
+native b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] canonical-0 192.0.2.1 1234 192.0.2.2 80\n---fruitbnd---C--\napple pear\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'
+rust b'---fruitbnd---A--\n[17/Dec/2026:12:00:00 +0000] canonical-0 192.0.2.1 1234 192.0.2.2 80\n\n---fruitbnd---C--\napple pear\n\n\n---fruitbnd---E--\nmango plum\n\n\n---fruitbnd---Z--\n\n'

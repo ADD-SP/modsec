@@ -56,3 +56,7 @@ KAT 局限：`fruit_kat.py` 在少量合成 UTF-8 输入上覆盖 `contains`、`
 
 `run_paired_smoke.py` 使用现有原生四列 UNIT 响应（请求 ID、回显输入十六进制、判定、负载）。构造测量行前校验顺序身份、摘要、请求回显、精确字段数及空操作符负载。无效传输记录为适配器故障；只有有效但不相等的观测才是行为差异。本次有限修复不改 `fruit_operator_batch.py`、生产者或 #643。
 `test_paired_transforms.py` 使用显式内存 lowercase feeder 调用 `replay_entry`，随后不改写来源证据地把结果传给 `paired_report.report`。由于声明的夹具没有可读取来源，replay 返回 `source_sha256=None`，报告必须拒绝将其作为可比较记录；不伪造另一侧 producer。上述固定水果 producer KAT 另行端到端验证经认证的实测输出路径。运行 `python3 -m unittest verification/unit-inventory/test_paired_transforms.py verification/unit-inventory/test_paired_report.py`。不使用子进程或外部夹具。
+
+## 保留投影快照
+
+`project_outcomes.project` 和 `paired_report.report` 返回递归分离的元数据快照。构造完成后调用方修改嵌套来源/预期记录、生产者行或回执容器，不会改写保留的原始声明；顺序和各次出现序号仍彼此独立。合成水果标签测试覆盖未修改控制、显式与缺失预期，以及构造后的修改。本修复仅处理报告边界的别名问题；不改变生产者证据，不把预期转换为观测，也不验证未测数据。

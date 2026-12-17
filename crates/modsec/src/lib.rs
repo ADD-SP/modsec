@@ -792,6 +792,24 @@ pub trait Observer: Send + Sync + fmt::Debug {
     /// runs once per public invocation, including repeats and previous-error returns.
     /// It is opt-in through the configured observer and does not change the returned result.
     fn on_phase_call(&self, _event: PhaseCallObservation) {}
+    /// Observe each public request-header phase invocation and its typed result.
+    /// Synchronous and opt-in; errors are classified without changing the return value.
+    ///
+    /// ```
+    /// use modsec::{Engine, Observer, Request, RequestPhaseCallObservation};
+    /// #[derive(Debug)] struct Calls;
+    /// impl Observer for Calls {
+    ///     fn on_phase(&self, _: modsec::PhaseEvent) {}
+    ///     fn on_request_phase_call(&self, event: RequestPhaseCallObservation) {
+    ///         assert_eq!(event.phase, 1);
+    ///         assert_eq!(event.invocation, 1);
+    ///     }
+    /// }
+    /// let rules = Engine.load("")?.with_phase_observer(Calls);
+    /// rules.transaction(Request::new("GET")).process_request_headers()?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    fn on_request_phase_call(&self, _event: RequestPhaseCallObservation) {}
     /// Observe a successfully committed host response attachment or status update.
     /// Events contain only presence, byte length, and status facts, never payload bytes.
     /// The callback runs synchronously after transaction readback reflects the change;
@@ -980,6 +998,19 @@ pub struct PhaseCallObservation {
     /// Invocation ordinal for calls to this phase in this transaction, starting at one.
     pub invocation: u64,
     /// Typed return classification (never includes error text or input bytes).
+    pub result: PhaseCallResult,
+}
+
+/// Typed summary of one public request-header phase invocation (phases 1 and 2).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RequestPhaseCallObservation {
+    /// Process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Request phase (1 for headers, 2 for body).
+    pub phase: u8,
+    /// Invocation ordinal for this phase in this transaction, starting at one.
+    pub invocation: u64,
+    /// Typed result classification.
     pub result: PhaseCallResult,
 }
 
@@ -2238,6 +2269,8 @@ impl RuleSet {
             request_body_decision: None,
             response_headers_processed: false,
             response_headers_call_count: 0,
+            request_headers_call_count: 0,
+            request_body_call_count: 0,
             response_body_processed: false,
             response_body_call_count: 0,
             response_body_phase_entered: false,
@@ -4950,6 +4983,8 @@ pub struct Transaction<'s, 'r> {
     request_body_decision: Option<request_body::BodyDecision<'r>>,
     response_headers_processed: bool,
     response_headers_call_count: u64,
+    request_headers_call_count: u64,
+    request_body_call_count: u64,
     response_body_processed: bool,
     response_body_call_count: u64,
     response_body_phase_entered: bool,
@@ -5853,9 +5888,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize the selected record as in-memory bytes, without routing or I/O.
-    /// This bounded increment supports selected A/Z framing plus measured B/F
-    /// request/response start lines and ordinary ordered headers. Other parts
-    /// remain explicit errors.
+    /// This bounded increment supports selected A/Z framing, B/F headers, and
+    /// C/E host-attached body bytes. Other selected parts remain explicit errors.
     /// Invoke after logging finalization. It deliberately does not claim
     /// the complete v3 serial A-section metadata layout. Context identifiers
     /// and boundary are limited to 128 ASCII graphic bytes each, bounding
@@ -5864,7 +5898,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditTextContext<'_>,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
-        self.serialize_audit_text_with_native_f_protocol(context, false)
+        self.serialize_audit_text_with_native_f_protocol(context, false, false)
     }
 
     /// Serialize the same bounded in-memory record while matching Native v3's
@@ -5876,13 +5910,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
         &self,
         context: AuditTextContext<'_>,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
-        self.serialize_audit_text_with_native_f_protocol(context, true)
+        self.serialize_audit_text_with_native_f_protocol(context, true, false)
     }
 
     fn serialize_audit_text_with_native_f_protocol(
         &self,
         context: AuditTextContext<'_>,
         native_f_protocol: bool,
+        body_parts: bool,
     ) -> Result<Option<Vec<u8>>, AuditTextError> {
         // This initial serializer contract excludes transactions for which the
         // request-header phase already requested host intervention. Audit
@@ -5913,7 +5948,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             !matches!(
                 p,
                 AuditLogPart::A | AuditLogPart::B | AuditLogPart::F | AuditLogPart::Z
-            )
+            ) && !(body_parts && matches!(p, AuditLogPart::C | AuditLogPart::E))
         }) {
             return Err(AuditTextError::UnsupportedSection(part));
         }
@@ -5976,6 +6011,19 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     }
                     bytes.push(b'\n');
                 }
+                AuditLogPart::C | AuditLogPart::E => {
+                    let body = if section.part == AuditLogPart::C {
+                        section.request_body
+                    } else {
+                        section.response_body
+                    };
+                    let Some(body) = body else { continue };
+                    if body.is_empty() {
+                        continue;
+                    }
+                    bytes.extend_from_slice(body);
+                    bytes.push(b'\n');
+                }
                 AuditLogPart::F => {
                     let (Some(protocol), Some(status), Some(headers)) = (
                         section.response_protocol,
@@ -6011,11 +6059,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
         Ok(Some(bytes))
     }
 
-    /// Serialize selected Serial A/Z sections using this transaction's effective
-    /// identity, never a separately supplied mutable ID. An explicitly supplied
-    /// unique ID takes precedence; otherwise use `transaction_with_correlation`.
+    /// Serialize supported selected Native Serial sections, including nonempty
+    /// request/response body sections C/E and framing A/Z. Body bytes are emitted
+    /// only when selected and attached; empty or absent bodies are omitted. The
+    /// legacy text adapter remains separate and keeps its typed unsupported
+    /// section contract. Uses this transaction's effective identity, never a
+    /// separately supplied mutable ID. An explicitly supplied unique ID takes
+    /// precedence; otherwise use `transaction_with_correlation`.
     /// The timestamp and offset remain explicit host facts. No clock is sampled
-    /// and no timezone is guessed. Native-shaped A/Z delimiters and blank lines
+    /// and no timezone is guessed. Native-shaped delimiters and blank lines
     /// follow the bounded native observation; the boundary is caller supplied.
     ///
     /// ```
@@ -6053,11 +6105,15 @@ impl<'s, 'r> Transaction<'s, 'r> {
         let identity = std::str::from_utf8(identity).map_err(|_| AuditTextError::InvalidContext)?;
         let iso_timestamp =
             audit_timestamp_to_iso(context.timestamp).ok_or(AuditTextError::InvalidContext)?;
-        let base = self.serialize_audit_text(AuditTextContext {
-            transaction_id: identity,
-            boundary: context.boundary,
-            timestamp: &iso_timestamp,
-        })?;
+        let base = self.serialize_audit_text_with_native_f_protocol(
+            AuditTextContext {
+                transaction_id: identity,
+                boundary: context.boundary,
+                timestamp: &iso_timestamp,
+            },
+            false,
+            true,
+        )?;
         let Some(_validated_legacy_projection) = base else {
             return Ok(None);
         };
@@ -6099,14 +6155,36 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .sections
             .iter()
             .any(|section| matches!(section.part, AuditLogPart::B | AuditLogPart::F));
-        bytes.extend_from_slice(if has_native_header_sections {
+        let has_nonempty_body_section = facts.sections.iter().any(|section| {
+            matches!(section.part, AuditLogPart::C | AuditLogPart::E)
+                && if section.part == AuditLogPart::C {
+                    section.request_body.is_some_and(|body| !body.is_empty())
+                } else {
+                    section.response_body.is_some_and(|body| !body.is_empty())
+                }
+        });
+        bytes.extend_from_slice(if has_native_header_sections || has_nonempty_body_section {
             b"\n"
         } else {
             b"\n\n"
         });
         for section in &facts.sections {
+            if matches!(section.part, AuditLogPart::C | AuditLogPart::E) {
+                let body = if section.part == AuditLogPart::C {
+                    section.request_body
+                } else {
+                    section.response_body
+                };
+                // Native Serial omits body parts without bytes; an attached empty
+                // body is distinct from a nonempty section but has no wire section.
+                if body.is_none_or(|body| body.is_empty()) {
+                    continue;
+                }
+            }
             let marker = match section.part {
                 AuditLogPart::B => b"B".as_slice(),
+                AuditLogPart::C => b"C".as_slice(),
+                AuditLogPart::E => b"E".as_slice(),
                 AuditLogPart::F => b"F".as_slice(),
                 _ => continue,
             };
@@ -6138,6 +6216,42 @@ impl<'s, 'r> Transaction<'s, 'r> {
                         bytes.push(b'\n');
                     }
                 }
+                AuditLogPart::C | AuditLogPart::E => {
+                    let host_body = if section.part == AuditLogPart::C {
+                        section.request_body
+                    } else {
+                        section.response_body
+                    };
+                    let body = host_body.map(|body| {
+                        if section.part == AuditLogPart::C {
+                            self.request_body_decision
+                                .filter(|decision| {
+                                    decision.inspection_enabled()
+                                        && decision.exceeds_limit()
+                                        && self.ruleset.request_body_policy.action
+                                            == request_body::BodyLimitAction::ProcessPartial
+                                })
+                                .map_or(body, |decision| decision.inspected_body())
+                        } else if self.ruleset.response_body_access
+                            && self.ruleset.response_body_limit > 0
+                            && body.len() > self.ruleset.response_body_limit
+                            && self.ruleset.response_body_limit_action
+                                == request_body::BodyLimitAction::ProcessPartial
+                        {
+                            self.retained_response_body()
+                                .filter(|retained| retained.len() < body.len())
+                                .unwrap_or(body)
+                        } else {
+                            body
+                        }
+                    });
+                    let Some(body) = body else { continue };
+                    if body.is_empty() {
+                        continue;
+                    }
+                    bytes.extend_from_slice(body);
+                    bytes.push(b'\n');
+                }
                 AuditLogPart::F => {
                     let (Some(protocol), Some(status), Some(headers)) = (
                         section.response_protocol,
@@ -6167,6 +6281,20 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .rev()
             .find(|section| section.part != AuditLogPart::Z)
             .is_some_and(|section| section.part == AuditLogPart::B)
+        {
+            bytes.push(b'\n');
+        }
+        if facts
+            .sections
+            .iter()
+            .rev()
+            .find(|section| match section.part {
+                AuditLogPart::B | AuditLogPart::F => true,
+                AuditLogPart::C => section.request_body.is_some_and(|body| !body.is_empty()),
+                AuditLogPart::E => section.response_body.is_some_and(|body| !body.is_empty()),
+                _ => false,
+            })
+            .is_some_and(|section| matches!(section.part, AuditLogPart::C | AuditLogPart::E))
         {
             bytes.push(b'\n');
         }
@@ -7046,6 +7174,14 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// [`TransactionError::State`] (`PreviousExecutionFailed`) and observes an
     /// error completion; neither path republishes rule-level observations.
     pub fn process_request_headers(&mut self) -> Result<Outcome, TransactionError> {
+        self.request_headers_call_count = self.request_headers_call_count.saturating_add(1);
+        let invocation = self.request_headers_call_count;
+        let result = self.process_request_headers_inner();
+        self.observe_request_phase_call(1, invocation, &result);
+        result
+    }
+
+    fn process_request_headers_inner(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase(PhaseBoundary::Started, None);
         self.write_debug_event("phase_started:1")?;
         if self.processing_failed {
@@ -7282,13 +7418,21 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
-        self.observe_phase_number(2, PhaseBoundary::Started, None);
+        self.request_body_call_count = self.request_body_call_count.saturating_add(1);
+        let invocation = self.request_body_call_count;
         let result = self.process_request_body_inner();
-        self.observe_result(2, &result);
+        self.observe_request_phase_call(2, invocation, &result);
         result
     }
 
     fn process_request_body_inner(&mut self) -> Result<Outcome, TransactionError> {
+        self.observe_phase_number(2, PhaseBoundary::Started, None);
+        let result = self.process_request_body_evaluate();
+        self.observe_result(2, &result);
+        result
+    }
+
+    fn process_request_body_evaluate(&mut self) -> Result<Outcome, TransactionError> {
         let decision = self
             .ruleset
             .request_body_policy
@@ -7941,6 +8085,59 @@ impl<'s, 'r> Transaction<'s, 'r> {
             result: classification,
         };
         let _ = catch_unwind(AssertUnwindSafe(|| observer.on_phase_call(event)));
+    }
+
+    fn observe_request_phase_call(
+        &self,
+        phase: u8,
+        invocation: u64,
+        result: &Result<Outcome, TransactionError>,
+    ) {
+        let Some(observer) = &self.ruleset.phase_observer else {
+            return;
+        };
+        let classification = match result {
+            Ok(Outcome::Continue) => PhaseCallResult::Continue,
+            Ok(Outcome::Deny { .. }) => PhaseCallResult::Deny,
+            Ok(Outcome::Redirect { .. }) => PhaseCallResult::Redirect,
+            Ok(Outcome::RequestBodyRejected { .. }) => PhaseCallResult::RequestBodyRejected,
+            Ok(Outcome::ResponseBodyRejected { .. }) => PhaseCallResult::ResponseBodyRejected,
+            Err(error) => PhaseCallResult::Error(match error {
+                TransactionError::RequestBodyUnavailable(_) => {
+                    PhaseCallFailure::RequestBodyUnavailable
+                }
+                TransactionError::RequestBodyBuffer(_)
+                | TransactionError::RequestBodyProcessing(_) => {
+                    PhaseCallFailure::RequestBodyProcessing
+                }
+                TransactionError::State(_) => PhaseCallFailure::State,
+                TransactionError::Regex(_) => PhaseCallFailure::Regex,
+                TransactionError::InvalidTxSelector(_) => PhaseCallFailure::InvalidTxSelector,
+                TransactionError::InvalidAuditRelevantStatus(_) => {
+                    PhaseCallFailure::InvalidAuditRelevantStatus
+                }
+                TransactionError::Operator(_) => PhaseCallFailure::Operator,
+                TransactionError::OperatorFailure(_) => PhaseCallFailure::OperatorFailure,
+                TransactionError::DetectorBackend(_) => PhaseCallFailure::DetectorBackend,
+                TransactionError::Transformation(_) => PhaseCallFailure::Transformation,
+                TransactionError::TransformationFailure(_) => {
+                    PhaseCallFailure::TransformationFailure
+                }
+                TransactionError::Variable(_) => PhaseCallFailure::Variable,
+                TransactionError::Action(_) => PhaseCallFailure::Action,
+                TransactionError::ActionFailure(_) => PhaseCallFailure::ActionFailure,
+                TransactionError::VariableResolution(_) => PhaseCallFailure::VariableResolution,
+                TransactionError::ProcessClock(_) => PhaseCallFailure::ProcessClock,
+                TransactionError::DebugLog(_) => PhaseCallFailure::DebugLog,
+            }),
+        };
+        let event = RequestPhaseCallObservation {
+            transaction_id: self.observer_transaction_id,
+            phase,
+            invocation,
+            result: classification,
+        };
+        let _ = catch_unwind(AssertUnwindSafe(|| observer.on_request_phase_call(event)));
     }
 
     fn process_logging_inner(&mut self) -> Result<Outcome, TransactionError> {

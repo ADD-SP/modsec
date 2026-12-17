@@ -8,15 +8,31 @@ import re
 from typing import Any
 
 
+@dataclass(frozen=True)
+class FrozenObject:
+    """Immutable JSON object snapshot, distinct from an ordered JSON array."""
+    items: tuple[tuple[str, Any], ...]
+
+
+@dataclass(frozen=True)
+class FrozenArray:
+    """Immutable JSON array snapshot; element order and duplicates are retained."""
+    items: tuple[Any, ...]
+
+
 def _immutable(value: Any) -> Any:
-    """Snapshot declaration values into recursively immutable receipt data."""
+    """Recursively snapshot JSON kinds without conflating containers or scalars."""
     if isinstance(value, dict):
-        return tuple(sorted((str(k), _immutable(v)) for k, v in value.items()))
-    if isinstance(value, (list, tuple)):
-        return tuple(_immutable(v) for v in value)
-    if isinstance(value, set):
-        return frozenset(_immutable(v) for v in value)
-    return value
+        if any(type(key) is not str for key in value):
+            raise TypeError("receipt metadata object keys must be strings")
+        return FrozenObject(tuple((k, _immutable(v)) for k, v in value.items()))
+    if isinstance(value, list):
+        return FrozenArray(tuple(_immutable(v) for v in value))
+    if value is None or type(value) in (str, bool, int, float):
+        return value
+    # Admission is for parsed JSON records; unsupported Python values must not
+    # silently masquerade as inert JSON metadata.
+    raise TypeError(f"unsupported receipt metadata value: {type(value).__name__}")
 
 
 @dataclass(frozen=True)

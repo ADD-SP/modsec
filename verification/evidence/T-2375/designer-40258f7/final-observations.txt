@@ -1,0 +1,12 @@
+{
+  "endpoint": "final",
+  "configurations": 31,
+  "rust_accepted": 19,
+  "native_accepted": 18,
+  "admission_differences": [
+    "absent-label-double"
+  ],
+  "common_accepted": 18,
+  "paired_phase_snapshots": 360,
+  "assertions": "not evaluated; see after-analysis.txt"
+}

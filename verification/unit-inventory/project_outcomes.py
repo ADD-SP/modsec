@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pure, fail-closed projection of prepared unit outcome records onto discovery."""
 import argparse
+import copy
 import hashlib
 import json
 import re
@@ -318,7 +319,10 @@ def project(discovery, outcomes, bindings=None):
         if status != "ok" or (isinstance(file_record, dict) and file_record.get("failure_category")):
             out.append({"identity": None, "source": file_record, "outcomes": [],
                         "status": "unresolved_source"})
-    return out
+    # The projection is a retained report, not a view into caller-owned JSON.
+    # Detach recursively so later edits to nested declaration/producer records
+    # cannot rewrite provenance or original expectations after construction.
+    return copy.deepcopy(out)
 
 
 def declaration_view(discovery, outcomes=(), bindings=None):

@@ -1,0 +1,2 @@
+	libmodsecurity.so.3 => /usr/local/lib/libmodsecurity.so.3 (0x00007d7dcdceb000)
+installed equals supplied reference build library

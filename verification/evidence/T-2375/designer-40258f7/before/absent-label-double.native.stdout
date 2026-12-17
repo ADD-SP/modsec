@@ -1,0 +1,3 @@
+UpdateTargetByMsgLOAD	rejected
+LOAD_RETURN	-1
+ERROR	Rules error. File: /tmp/t2375-pairs/fixtures/absent-label-double.conf. Line: 7. Column: 27. syntax error, unexpected QUOTATION_MARK 

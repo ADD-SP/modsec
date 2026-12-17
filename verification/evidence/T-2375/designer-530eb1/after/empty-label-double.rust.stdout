@@ -1,0 +1,2 @@
+LOAD	rejected
+ERROR	RuleAt { path: "/tmp/t2375-pairs/fixtures/empty-label-double.conf", source: LoadError { line: 5, message: "msg requires a non-empty value", byte_range: None, kind: Syntax, diagnostic_range: None, parse_cause: None, web_app_id_cause: None } }	/tmp/t2375-pairs/fixtures/empty-label-double.conf: line 5: msg requires a non-empty value
