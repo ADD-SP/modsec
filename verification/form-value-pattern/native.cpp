@@ -11,6 +11,7 @@ static void discard(void *, const void *) {}
 int main(int argc, char **argv) {
     if (argc != 2) return 2;
     modsecurity::ModSecurity engine;
+    if (engine.whoAmI().find("3.0.17") == std::string::npos) return 7;
     engine.setServerLogCb(discard);
     modsecurity::RulesSet rules;
     if (rules.loadFromUri(argv[1]) < 0) return 3;
