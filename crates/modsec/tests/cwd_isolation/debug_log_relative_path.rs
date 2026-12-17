@@ -15,6 +15,7 @@ impl Drop for RestoreDirectory {
 
 #[test]
 fn level_four_uses_the_configured_fixed_relative_destination() {
+    let _cwd_guard = super::cwd_lock();
     // This integration-test binary is process-isolated; changing its working
     // directory cannot race other test targets or affect the parent process.
     let directory = std::env::temp_dir().join(format!(
