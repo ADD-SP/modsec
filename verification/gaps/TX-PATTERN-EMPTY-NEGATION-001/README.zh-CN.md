@@ -26,4 +26,6 @@
 
 回归清单包含保留的负向用例 `negated_pattern_selected_tx_regex_does_not_match_an_empty_selection`，以及具体候选正向控制 `negated_pattern_selected_tx_regex_matches_a_concrete_nonmatching_value`；惰性非字符串控制 `empty_pattern_selection_keeps_non_string_negation_semantics` 确保集成主线语义未变。每项均在检查点单独运行。该检查点的其他精确结果：`tx_regex`（21 项通过）、`whole_tx`（3 项通过）及 §2.1 精确公共 API GET/POST/GET 回归（1 项通过）。该检查点的成对原始用例复测保存在 `evidence/current-head-303654621/README{,.zh-CN}.md`：Rust 与 native 在所列阶段、`test=value`、消息关联、无干预和原始判据上相符。此前受支持的同一未修改用例证据见 [PR 评论 #7815746332](https://github.com/ADD-SP/modsec/pull/1167#issuecomment-7815746332)；它不替代当前检查点的新复测。报告亦指出 `a870cd4…` 作者复测发现的中间 body 阶段差异。没有检查其他 CRS 事务。
 
+缩窄语义后的首次 workspace 测试发现一项过时的合成断言：PR 早期版本预期空的 pattern-selected 数值 `!@eq` 为 false，但集成主线既有的通用“聚合后再取反”路径使该情况为 true。已修正测试预期以保留主线行为，同时仍覆盖其他操作符的缺失值与已存在空值差异。针对性用例及最终 `cargo test --workspace --locked` 均通过。最终检查点的构建使用独立空 target 和 `RUSTC_WRAPPER=`；workspace Clippy `-D warnings` 及 nightly fmt 也通过。未通过改变产品行为来满足旧断言。
+
 本次不改生产 FFI/unsafe 对象；这是作者清单，不是 §6.4 Safety 证据。准确发现及解决方式见审查 #6398074349。
