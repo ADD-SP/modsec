@@ -97,6 +97,39 @@ fn disabled_audit_does_not_require_identity() {
 }
 
 #[test]
+fn serial_timestamp_rejects_impossible_calendar_and_clock_fields() {
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts AZ\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_unique_id(b"fruit"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+    for timestamp in [
+        "99/Jan/2026:12:00:00",
+        "29/Feb/2025:12:00:00",
+        "01/Jan/2026:24:00:00",
+        "01/Jan/2026:12:60:00",
+        "01/Jan/2026:12:00:61",
+    ] {
+        assert_eq!(
+            tx.serialize_audit_serial(AuditSerialContext {
+                timestamp,
+                ..serial_context()
+            }),
+            Err(modsec::AuditTextError::InvalidContext),
+            "accepted impossible timestamp {timestamp}"
+        );
+    }
+}
+
+#[test]
 fn serializes_finalized_a_z_bytes_per_transaction() {
     let rules = Engine
         .load("SecAuditEngine On\nSecAuditLogParts AZ\nSecRuleEngine On\n")

@@ -1668,6 +1668,37 @@ fn audit_timestamp_to_iso(timestamp: &str) -> Option<String> {
     {
         return None;
     }
+    let number =
+        |range: std::ops::Range<usize>| -> Option<u32> { timestamp.get(range)?.parse().ok() };
+    let day = number(0..2)?;
+    let year = number(7..11)?;
+    let hour = number(12..14)?;
+    let minute = number(15..17)?;
+    let second = number(18..20)?;
+    let month_number = match month {
+        b"01" => 1,
+        b"02" => 2,
+        b"03" => 3,
+        b"04" => 4,
+        b"05" => 5,
+        b"06" => 6,
+        b"07" => 7,
+        b"08" => 8,
+        b"09" => 9,
+        b"10" => 10,
+        b"11" => 11,
+        _ => 12,
+    };
+    let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+    let days = match month_number {
+        2 if leap => 29,
+        2 => 28,
+        4 | 6 | 9 | 11 => 30,
+        _ => 31,
+    };
+    if day == 0 || day > days || hour > 23 || minute > 59 || second > 60 {
+        return None;
+    }
     Some(format!(
         "{}{}{}-{}{}{}",
         &timestamp[7..11],
