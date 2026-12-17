@@ -83,14 +83,17 @@ preserved unchanged at `paired-after-7ae2dc3370978aef3d25a5dcff2f13ff674617d0/`.
 Its endpoint report asserts a clean exact source checkout, reuses—not reruns—the
 BEFORE measurements, and retains source-built clients, shared physical rule/input
 files, raw ordered outputs, normalized results, commands, versions, and limits.
-Reported comparison: three configs x nine transactions; 27/27 controls and 15/27
-selected/effect complete-message equality, with 12 differences. Not full parity.
-See endpoint `REPORT.md`, `pairs/REPORT.md`, `comparison.json`, and raw records.
-Response and mixed-selector execution are not covered.
+Reported comparison: three configs x nine transactions; 27/27 controls and 27/27
+complete ordered retained-message equality, and 27/27 selected-context equality.
+The 12 differences reported at the earlier endpoint are absent in this measured
+endpoint and remain historical findings for that earlier SHA only. See endpoint
+`REPORT.md`, `pairs/REPORT.md`, `comparison.json`, and raw records. Response and
+mixed-selector execution are not covered; this finite result is not general parity.
 
 Current checkpoint `ae98a1de141cf79db9b396b20b403a7d584ff167` restores a permanent
 REQUEST_HEADERS_NAMES order regression test only; production source is unchanged
 from the Designer-measured endpoint above. The test passed at this checkpoint.
-Designer was asked for exact-checkpoint paired refresh; pending, and not inferred
-from the prior measurement. Earlier 14fec52c and 403d0fd6 reports are distinct
-endpoints, not substitutes. Keep their provenance separate.
+This commit changes only tests and evidence documentation after the measured
+production endpoint; the Designer result applies to unchanged production source.
+No paired rerun is needed for these test/docs-only updates. Earlier 14fec52c and
+403d0fd6 reports are distinct endpoints, not substitutes. Keep provenance separate.
