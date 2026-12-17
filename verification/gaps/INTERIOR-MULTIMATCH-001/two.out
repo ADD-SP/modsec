@@ -1,0 +1,56 @@
+/fruit?fruit=Pear&gate=open result=1
+later=1,1,1,1 intervention=0
+250501||
+250501||
+250501||
+250501||
+250501|parent|n=2;path=/Pear/pear;child=1;capture=pear;m=2;other=/Pear/pear
+250502|readback|n=2;path=/Pear/pear;child=1;capture=pear;m=2;other=/Pear/pear
+/fruit?fruit=Pear&gate=closed result=1
+later=1,1,1,1 intervention=0
+250501||
+250501||
+250501||
+250501||
+250502|readback|n=2;path=/Pear/pear;child=0;capture=pear;m=2;other=/Pear/pear
+/fruit?fruit=pear&gate=open result=1
+later=1,1,1,1 intervention=0
+250501||
+250501||
+250501|parent|n=1;path=/pear;child=1;capture=pear;m=1;other=/pear
+250502|readback|n=1;path=/pear;child=1;capture=pear;m=1;other=/pear
+/fruit?fruit=pear&gate=closed result=1
+later=1,1,1,1 intervention=0
+250501||
+250501||
+250502|readback|n=1;path=/pear;child=0;capture=pear;m=1;other=/pear
+/fruit?fruit=Pear&fruit=pear&gate=open result=1
+later=1,1,1,1 intervention=0
+250501||
+250501||
+250501||
+250501||
+250501||
+250501||
+250501|parent|n=3;path=/pear/Pear/pear;child=1;capture=pear;m=3;other=/pear/Pear/pear
+250502|readback|n=3;path=/pear/Pear/pear;child=1;capture=pear;m=3;other=/pear/Pear/pear
+/fruit?fruit=Pear&fruit=pear&gate=closed result=1
+later=1,1,1,1 intervention=0
+250501||
+250501||
+250501||
+250501||
+250501||
+250501||
+250502|readback|n=3;path=/pear/Pear/pear;child=0;capture=pear;m=3;other=/pear/Pear/pear
+/fruit?fruit=Plum&gate=open result=1
+later=1,1,1,1 intervention=0
+250502|readback|n=0;path=;child=0;capture=;m=0;other=
+/fruit?fruit=Pear&gate=open result=1
+later=1,1,1,1 intervention=0
+250501||
+250501||
+250501||
+250501||
+250501|parent|n=2;path=/Pear/pear;child=1;capture=pear;m=2;other=/Pear/pear
+250502|readback|n=2;path=/Pear/pear;child=1;capture=pear;m=2;other=/Pear/pear
