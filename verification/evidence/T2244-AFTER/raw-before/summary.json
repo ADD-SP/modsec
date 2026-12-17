@@ -1,0 +1,547 @@
+[
+  {
+    "config": "altered_literal",
+    "inputs": "altered.tsv",
+    "physical_before": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered_literal.conf",
+        "device": 1048582,
+        "inode": 5638779,
+        "sha256": "8557bd58b859bdb0964564203fa7ae16b1d7cdd9d24606536893d314c807034f"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered.tsv",
+        "device": 1048582,
+        "inode": 5638516,
+        "sha256": "8ac902453a30beab69478faeea056e5b253261219c37c0722675e1b63e965b47"
+      }
+    ],
+    "physical_after": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered_literal.conf",
+        "device": 1048582,
+        "inode": 5638779,
+        "sha256": "8557bd58b859bdb0964564203fa7ae16b1d7cdd9d24606536893d314c807034f"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered.tsv",
+        "device": 1048582,
+        "inode": 5638516,
+        "sha256": "8ac902453a30beab69478faeea056e5b253261219c37c0722675e1b63e965b47"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "transactions": 12,
+    "equal_transactions": 6,
+    "equal_by_transaction": [
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false,
+      true,
+      false
+    ],
+    "events": {
+      "native": 59,
+      "rust": 59
+    }
+  },
+  {
+    "config": "altered_lower",
+    "inputs": "altered.tsv",
+    "physical_before": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered_lower.conf",
+        "device": 1048582,
+        "inode": 5638532,
+        "sha256": "9e40aba383237d81406fd3fe7791e0a1b289d397f60c7cdb1b7713b8c43bc803"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered.tsv",
+        "device": 1048582,
+        "inode": 5638516,
+        "sha256": "8ac902453a30beab69478faeea056e5b253261219c37c0722675e1b63e965b47"
+      }
+    ],
+    "physical_after": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered_lower.conf",
+        "device": 1048582,
+        "inode": 5638532,
+        "sha256": "9e40aba383237d81406fd3fe7791e0a1b289d397f60c7cdb1b7713b8c43bc803"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered.tsv",
+        "device": 1048582,
+        "inode": 5638516,
+        "sha256": "8ac902453a30beab69478faeea056e5b253261219c37c0722675e1b63e965b47"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "transactions": 12,
+    "equal_transactions": 2,
+    "equal_by_transaction": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ],
+    "events": {
+      "native": 60,
+      "rust": 50
+    }
+  },
+  {
+    "config": "altered_mixed",
+    "inputs": "altered.tsv",
+    "physical_before": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered_mixed.conf",
+        "device": 1048582,
+        "inode": 5638590,
+        "sha256": "c93bb76d8c911cae753615f56c75bba7992c75de930a2462189cabf654a088ef"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered.tsv",
+        "device": 1048582,
+        "inode": 5638516,
+        "sha256": "8ac902453a30beab69478faeea056e5b253261219c37c0722675e1b63e965b47"
+      }
+    ],
+    "physical_after": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered_mixed.conf",
+        "device": 1048582,
+        "inode": 5638590,
+        "sha256": "c93bb76d8c911cae753615f56c75bba7992c75de930a2462189cabf654a088ef"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered.tsv",
+        "device": 1048582,
+        "inode": 5638516,
+        "sha256": "8ac902453a30beab69478faeea056e5b253261219c37c0722675e1b63e965b47"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "transactions": 12,
+    "equal_transactions": 2,
+    "equal_by_transaction": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ],
+    "events": {
+      "native": 60,
+      "rust": 48
+    }
+  },
+  {
+    "config": "altered_upper",
+    "inputs": "altered.tsv",
+    "physical_before": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered_upper.conf",
+        "device": 1048582,
+        "inode": 5638560,
+        "sha256": "5ee99412fdcc763adcbd025b4303d74831a984e720cd8d11e42da34cfa6e6c84"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered.tsv",
+        "device": 1048582,
+        "inode": 5638516,
+        "sha256": "8ac902453a30beab69478faeea056e5b253261219c37c0722675e1b63e965b47"
+      }
+    ],
+    "physical_after": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered_upper.conf",
+        "device": 1048582,
+        "inode": 5638560,
+        "sha256": "5ee99412fdcc763adcbd025b4303d74831a984e720cd8d11e42da34cfa6e6c84"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/altered.tsv",
+        "device": 1048582,
+        "inode": 5638516,
+        "sha256": "8ac902453a30beab69478faeea056e5b253261219c37c0722675e1b63e965b47"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "transactions": 12,
+    "equal_transactions": 2,
+    "equal_by_transaction": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ],
+    "events": {
+      "native": 60,
+      "rust": 49
+    }
+  },
+  {
+    "config": "counts_numeric",
+    "inputs": "new.tsv",
+    "physical_before": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/counts_numeric.conf",
+        "device": 1048582,
+        "inode": 5683828,
+        "sha256": "a73097d0af95c8c9973f7e265d15e17f330676111438f528e7db2a1bc62cdd49"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/new.tsv",
+        "device": 1048582,
+        "inode": 5683830,
+        "sha256": "678c9227e8e553dcf0c199187c4decfeda6d76399488f1308e74f0509bc8c28c"
+      }
+    ],
+    "physical_after": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/counts_numeric.conf",
+        "device": 1048582,
+        "inode": 5683828,
+        "sha256": "a73097d0af95c8c9973f7e265d15e17f330676111438f528e7db2a1bc62cdd49"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/new.tsv",
+        "device": 1048582,
+        "inode": 5683830,
+        "sha256": "678c9227e8e553dcf0c199187c4decfeda6d76399488f1308e74f0509bc8c28c"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "transactions": 13,
+    "equal_transactions": 12,
+    "equal_by_transaction": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": {
+      "native": 54,
+      "rust": 54
+    }
+  },
+  {
+    "config": "literal_plain",
+    "inputs": "new.tsv",
+    "physical_before": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/literal_plain.conf",
+        "device": 1048582,
+        "inode": 5683827,
+        "sha256": "e29a34a9973c26c8156615a5314f0b6da992c71a9cd2f4c0e211900646a6a4b8"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/new.tsv",
+        "device": 1048582,
+        "inode": 5683830,
+        "sha256": "678c9227e8e553dcf0c199187c4decfeda6d76399488f1308e74f0509bc8c28c"
+      }
+    ],
+    "physical_after": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/literal_plain.conf",
+        "device": 1048582,
+        "inode": 5683827,
+        "sha256": "e29a34a9973c26c8156615a5314f0b6da992c71a9cd2f4c0e211900646a6a4b8"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/new.tsv",
+        "device": 1048582,
+        "inode": 5683830,
+        "sha256": "678c9227e8e553dcf0c199187c4decfeda6d76399488f1308e74f0509bc8c28c"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "transactions": 13,
+    "equal_transactions": 12,
+    "equal_by_transaction": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": {
+      "native": 46,
+      "rust": 46
+    }
+  },
+  {
+    "config": "prefix_plain",
+    "inputs": "new.tsv",
+    "physical_before": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/prefix_plain.conf",
+        "device": 1048582,
+        "inode": 5683826,
+        "sha256": "373f956d6c3f6ad549a86e5cb62c87fe8f49e9385218a4fdda22f79cb281e5a3"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/new.tsv",
+        "device": 1048582,
+        "inode": 5683830,
+        "sha256": "678c9227e8e553dcf0c199187c4decfeda6d76399488f1308e74f0509bc8c28c"
+      }
+    ],
+    "physical_after": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/prefix_plain.conf",
+        "device": 1048582,
+        "inode": 5683826,
+        "sha256": "373f956d6c3f6ad549a86e5cb62c87fe8f49e9385218a4fdda22f79cb281e5a3"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/new.tsv",
+        "device": 1048582,
+        "inode": 5683830,
+        "sha256": "678c9227e8e553dcf0c199187c4decfeda6d76399488f1308e74f0509bc8c28c"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "transactions": 13,
+    "equal_transactions": 5,
+    "equal_by_transaction": [
+      false,
+      true,
+      false,
+      true,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "events": {
+      "native": 47,
+      "rust": 46
+    }
+  },
+  {
+    "config": "public_literal",
+    "inputs": "public.tsv",
+    "physical_before": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/public_literal.conf",
+        "device": 1048582,
+        "inode": 5683833,
+        "sha256": "1b5d7669c41c64f02a31fa4896fb1c1984b24f1d56e1453a1d57f8db043cf2a7"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/public.tsv",
+        "device": 1048582,
+        "inode": 5683834,
+        "sha256": "0e01aecdfc05f1a528452fb2d6a36d430a8ee61f60ed2b60b729c97f478d5207"
+      }
+    ],
+    "physical_after": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/public_literal.conf",
+        "device": 1048582,
+        "inode": 5683833,
+        "sha256": "1b5d7669c41c64f02a31fa4896fb1c1984b24f1d56e1453a1d57f8db043cf2a7"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/public.tsv",
+        "device": 1048582,
+        "inode": 5683834,
+        "sha256": "0e01aecdfc05f1a528452fb2d6a36d430a8ee61f60ed2b60b729c97f478d5207"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "transactions": 6,
+    "equal_transactions": 6,
+    "equal_by_transaction": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": {
+      "native": 10,
+      "rust": 10
+    }
+  },
+  {
+    "config": "public_msg",
+    "inputs": "public.tsv",
+    "physical_before": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/public_msg.conf",
+        "device": 1048582,
+        "inode": 5683832,
+        "sha256": "8c710a412c6edcd306e8d7a5ae4a95c11c54f7acd7447f2be8d89ec38f5b29c2"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/public.tsv",
+        "device": 1048582,
+        "inode": 5683834,
+        "sha256": "0e01aecdfc05f1a528452fb2d6a36d430a8ee61f60ed2b60b729c97f478d5207"
+      }
+    ],
+    "physical_after": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/public_msg.conf",
+        "device": 1048582,
+        "inode": 5683832,
+        "sha256": "8c710a412c6edcd306e8d7a5ae4a95c11c54f7acd7447f2be8d89ec38f5b29c2"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/public.tsv",
+        "device": 1048582,
+        "inode": 5683834,
+        "sha256": "0e01aecdfc05f1a528452fb2d6a36d430a8ee61f60ed2b60b729c97f478d5207"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "transactions": 6,
+    "equal_transactions": 6,
+    "equal_by_transaction": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": {
+      "native": 10,
+      "rust": 10
+    }
+  },
+  {
+    "config": "public_plain",
+    "inputs": "public.tsv",
+    "physical_before": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/public_plain.conf",
+        "device": 1048582,
+        "inode": 5683831,
+        "sha256": "17faae7030e26c0dcafd64e329dd6cf43b1338acd11a753e31a5d6bac9c01280"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/public.tsv",
+        "device": 1048582,
+        "inode": 5683834,
+        "sha256": "0e01aecdfc05f1a528452fb2d6a36d430a8ee61f60ed2b60b729c97f478d5207"
+      }
+    ],
+    "physical_after": [
+      {
+        "path": "/tmp/t2244-pairs/fixtures/public_plain.conf",
+        "device": 1048582,
+        "inode": 5683831,
+        "sha256": "17faae7030e26c0dcafd64e329dd6cf43b1338acd11a753e31a5d6bac9c01280"
+      },
+      {
+        "path": "/tmp/t2244-pairs/fixtures/public.tsv",
+        "device": 1048582,
+        "inode": 5683834,
+        "sha256": "0e01aecdfc05f1a528452fb2d6a36d430a8ee61f60ed2b60b729c97f478d5207"
+      }
+    ],
+    "exit": {
+      "native": 0,
+      "rust": 0
+    },
+    "transactions": 6,
+    "equal_transactions": 6,
+    "equal_by_transaction": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "events": {
+      "native": 8,
+      "rust": 8
+    }
+  }
+]

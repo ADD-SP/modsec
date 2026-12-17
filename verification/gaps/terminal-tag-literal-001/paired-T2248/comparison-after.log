@@ -1,0 +1,16 @@
+Counter({(): 66})
+public-word-eol text native OK ['706170617961220a72616d627574616e0a']
+public-word-eol text rust OK ['706170617961220a72616d627574616e0a']
+public-word-eol file native OK ['706170617961220a72616d627574616e0a']
+public-word-eol file rust OK ['706170617961220a72616d627574616e0a']
+public-word-eol include native OK ['706170617961220a72616d627574616e0a0a']
+public-word-eol include rust OK ['706170617961220a72616d627574616e0a0a']
+public-literal-cr text native OK ['706170617961222072616d0d627574616e']
+public-literal-cr text rust OK ['706170617961222072616d0d627574616e']
+public-literal-cr file native OK ['706170617961222072616d0d627574616e']
+public-literal-cr file rust OK ['706170617961222072616d0d627574616e']
+public-literal-cr include native OK ['706170617961222072616d0d627574616e0a']
+public-literal-cr include rust OK ['706170617961222072616d0d627574616e0a']
+native accepted 60
+Rust paired accepted 60
+Rust extra accepted 60

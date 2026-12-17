@@ -138,6 +138,42 @@ fn message_target_pattern_addition_preserves_metadata_order_and_later_tx_effects
 }
 
 #[test]
+fn message_target_update_accepts_plain_message_operand_and_is_effective() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecRuleUpdateTargetByMsg fruit-added \"ARGS_GET:added\"\n",
+            "SecRule ARGS_GET:original \"@streq pear\" \"id:31990,phase:1,pass,log,msg:'fruit-added'\"\n",
+            "SecRule ARGS_GET:added \"@streq pear\" \"id:31992,phase:1,pass,log,msg:'added-fruit',setvar:TX.observed=%{MATCHED_VAR}\"\n",
+            "SecRule TX:observed \"@streq pear\" \"id:31991,phase:1,pass,log,msg:'later-fruit'\"\n",
+        ))
+        .expect("plain static message selector loads");
+    let args = [
+        Argument {
+            name: b"original",
+            value: b"plum",
+        },
+        Argument {
+            name: b"added",
+            value: b"pear",
+        },
+    ];
+    let mut tx = rules.transaction(Request::new("GET").with_argument_sources(Some(&args), None));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id)
+        .collect();
+    assert_eq!(ids, [31990, 31992, 31991]);
+    assert!(
+        tx.messages()
+            .iter()
+            .any(|message| message.message.as_deref() == Some("fruit-added"))
+    );
+}
+
+#[test]
 fn message_pattern_addition_coexists_with_id_target_update() {
     let rules = Engine
         .load(concat!(

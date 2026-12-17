@@ -19,6 +19,30 @@ fn apply_rule_transformations<'a>(
         .map_err(crate::extension::TransformationFailure::into_transaction_error)
 }
 
+fn observe_variable_failure(
+    error: crate::VariableError,
+    observer: Option<&dyn crate::Observer>,
+    transaction_id: u64,
+    phase: u8,
+    rule_id: crate::RuleId,
+    selector: &[u8],
+) -> TransactionError {
+    let error = TransactionError::Variable(error);
+    if let Some(observer) = observer {
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            observer.on_extension_failure(crate::ExtensionFailureObservation {
+                transaction_id,
+                phase,
+                rule_id,
+                kind: crate::ExtensionFailureKind::Variable,
+                selector,
+                error: &error,
+            });
+        }));
+    }
+    error
+}
+
 fn is_rule_logdata_selector(selector: &str) -> bool {
     selector
         .split_once(':')
@@ -464,19 +488,25 @@ pub(super) fn request_headers(
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
                                 && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
-            // Ordinary keyed query rules execute capture-dependent TX writes
-            // once per successful physical argument, in native candidate order.
-            // Keep this narrowly scoped: chains and multiMatch have independent
-            // semantics and are deliberately excluded.
+            // Ordinary keyed query rules, optionally unioned with the scalar
+            // request method, execute TX writes once per successful candidate
+            // in native candidate order. Chains and multiMatch have separate
+            // success-round semantics and are deliberately excluded.
             let ordinary_query_effects = !is_chain
                 && !multi_match
                 && matches!(condition,
                     RuleCondition::RequestVariables { selectors, operator, negated, .. }
-                    if selectors.len() == 1
-                        && (!*negated || matches!(operator, MethodOperator::String(_)))
+                    if (selectors.len() == 1
                         && selectors.iter().all(|selector| selector.split_once(':')
                             .is_some_and(|(family, key)| (family.eq_ignore_ascii_case("ARGS_GET") || family.eq_ignore_ascii_case("ARGS_POST"))
-                                && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))));
+                                && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
+                        || (selectors.len() == 2
+                            && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
+                            && selectors.iter().any(|selector| selector.split_once(':')
+                                .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                                    && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/'))))
+                        && (!*negated || matches!(operator, MethodOperator::String(_))))
+                );
             ordinary_query_capture_replay |= ordinary_query_effects && member_capture;
             ordinary_post_capture_replay |= ordinary_query_effects
                 && member_capture
@@ -804,7 +834,16 @@ pub(super) fn request_headers(
                                         request,
                                         extension_context,
                                     )
-                                    .map_err(TransactionError::Variable)
+                                    .map_err(|error| {
+                                        observe_variable_failure(
+                                            error,
+                                            observer,
+                                            transaction_id,
+                                            phase,
+                                            member_actions.map_or(rule.id, |(_, id)| id),
+                                            selector.as_bytes(),
+                                        )
+                                    })
                             })
                             .transpose()?
                             .flatten()
@@ -1337,7 +1376,10 @@ pub(super) fn request_headers(
                                             // is the source family plus the original field key.
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
-                                            name.extend_from_slice(candidate);
+                                            // `candidate` is the transformed value passed to the
+                                            // operator; field identity remains the original
+                                            // argument-name bytes (including case).
+                                            name.extend_from_slice(value.bytes.as_ref());
                                             name
                                         }
                                         Some(key)
@@ -1371,6 +1413,9 @@ pub(super) fn request_headers(
                                             family.eq_ignore_ascii_case("REQUEST_HEADERS")
                                                 && !key.is_empty()
                                         });
+                                    let bare_argument_name_collection = !selector.contains(':')
+                                        && (selector.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                            || selector.eq_ignore_ascii_case("ARGS_POST_NAMES"));
                                     if effective_match
                                         && (selectors.iter().any(|target| {
                                             target.eq_ignore_ascii_case("&RESPONSE_HEADERS")
@@ -1379,6 +1424,7 @@ pub(super) fn request_headers(
                                                 && keyed_request_context_selector
                                                     .is_none_or(|prior| selector_index > prior))
                                             || selector.eq_ignore_ascii_case("ARGS_GET")
+                                            || (bare_argument_name_collection && !chain_member)
                                             || (unkeyed_header_collection && !chain_member))
                                     {
                                         matched_context =
@@ -1452,6 +1498,31 @@ pub(super) fn request_headers(
                     if ordinary_keyed_query && !chain_member && !multi_match {
                         leaf_matched_contexts.reverse();
                         leaf_query_captures.reverse();
+                    } else if ordinary_query_effects
+                        && matches!(condition, RuleCondition::RequestVariables { selectors, .. }
+                            if selectors.len() == 2
+                                && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD")))
+                    {
+                        // Mixed selector effects retain selector declaration
+                        // order, while each keyed query selector contributes
+                        // its native reverse traversal order. Keep captures
+                        // paired with the same physical query occurrence.
+                        let query_indices = leaf_matched_contexts
+                            .iter()
+                            .enumerate()
+                            .filter_map(|(index, (_, name))| {
+                                name.split(|byte| *byte == b':')
+                                    .next()
+                                    .is_some_and(|family| family.eq_ignore_ascii_case(b"ARGS_GET"))
+                                    .then_some(index)
+                            })
+                            .collect::<Vec<_>>();
+                        for pair in 0..query_indices.len() / 2 {
+                            let left = query_indices[pair];
+                            let right = query_indices[query_indices.len() - 1 - pair];
+                            leaf_matched_contexts.swap(left, right);
+                            leaf_query_captures.swap(left, right);
+                        }
                     }
                     let yes = if matches!(operator, MethodOperator::Phrase(_)) {
                         crate::operators::negate(any, *negated)
@@ -1868,7 +1939,16 @@ pub(super) fn request_headers(
                                 request,
                                 extension_context,
                             )
-                            .map_err(TransactionError::Variable)?
+                            .map_err(|error| {
+                                observe_variable_failure(
+                                    error,
+                                    observer,
+                                    transaction_id,
+                                    phase,
+                                    member_actions.map_or(rule.id, |(_, id)| id),
+                                    selector.as_bytes(),
+                                )
+                            })?
                             .map_or(0, |values| values.len())
                     } else if selector.split_once(':').is_some_and(|(family, name)| {
                         (family.eq_ignore_ascii_case("RESPONSE_HEADERS_NAMES")
@@ -2849,7 +2929,16 @@ pub(super) fn request_headers(
                                         })
                                 })
                             })
-                    ));
+                    )
+                    || (!rule.multi_match
+                        && matches!(rule.condition,
+                            RuleCondition::RequestVariables { ref selectors, .. }
+                                if selectors.len() == 2
+                                    && selectors.iter().any(|selector| selector.eq_ignore_ascii_case("REQUEST_METHOD"))
+                                    && selectors.iter().any(|selector| selector.split_once(':')
+                                        .is_some_and(|(family, key)| family.eq_ignore_ascii_case("ARGS_GET")
+                                            && !key.is_empty() && !key.starts_with('/') && !key.ends_with('/')))
+                        )));
             let replayable = |action: &RuleAction| matches!(action, RuleAction::SetVar { expression } if is_ordinary_tx_setvar(expression));
             let mut schedule = Vec::new();
             let mut action_index = 0;

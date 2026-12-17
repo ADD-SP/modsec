@@ -1,0 +1,8 @@
+public-10	GET	/fruit	1.0	HTTP/1.1	202	repeat
+public-empty	GET	/fruit	1.1		202	repeat
+equal-11	GET	/fruit	1.1	HTTP/1.1	202	repeat
+swap-11	GET	/fruit	1.1	HTTP/1.0	202	repeat
+equal-10	GET	/fruit	1.0	HTTP/1.0	202	repeat
+zero-headers	GET	/fruit	1.0	HTTP/1.1	202	empty
+negative	HEAD	/fruit	1.1	HTTP/1.1	204	repeat
+fresh-positive	GET	/pear	1.1		202	repeat

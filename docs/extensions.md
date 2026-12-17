@@ -17,3 +17,15 @@ For an ordinary non-chain rule or `SecAction`, a registered value may be used as
 This does not support prefix/arithmetic interpolation, destination macros, nor registered-provider assignments in chain rules (load rejects these forms). These are Rust-provider semantics, not a native extension parity claim. See `tests/registered_variable_logdata.rs`; run `cargo test --locked -p modsec --test registered_variable_logdata`.
 
 The grouped public-consumer regression binary is `cargo test --locked -p modsec --test custom_extensions`; its `combined::` and `transformations::` modules retain individual test filtering. Registered assignment and retained-message cases are in `cargo test --locked -p modsec --test registered_variable_logdata`.
+
+## Variable target failure observations
+
+`Observer::on_extension_failure` reports an actual failed registered variable
+target or count-target call, with the transaction token, phase, actual rule or
+chain-member ID, selector, category, and borrowed original `TransactionError`.
+Inspect typed sources during the synchronous callback; copy only host-needed
+metadata for later use. Existing errors and observer callbacks are unchanged,
+and providers are never rerun. Success, unknown and empty results emit no failure
+event. Callback panics are contained. Non-static transaction inputs remain valid.
+This limited additive path does not cover assignment/logdata macro expansion,
+operators or transformations; absence of an event does not imply success there.

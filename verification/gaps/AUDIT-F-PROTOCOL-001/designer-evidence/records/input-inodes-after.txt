@@ -1,0 +1,6 @@
+/tmp/t2229-pairs/inputs/ABFZ.conf 72:1602445 243
+/tmp/t2229-pairs/inputs/BFZ.conf 72:1602446 242
+/tmp/t2229-pairs/inputs/FZ.conf 72:1602447 241
+/tmp/t2229-pairs/inputs/request-headers.tsv 72:1602450 43
+/tmp/t2229-pairs/inputs/response-headers.tsv 72:1602448 45
+/tmp/t2229-pairs/inputs/transactions.tsv 72:1602449 349
