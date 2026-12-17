@@ -4624,7 +4624,10 @@ fn native_header_order<'a, 'h>(headers: &'a [Header<'h>]) -> Vec<&'a Header<'h>>
         let bucket = hash(index, 11);
         if let Some(first) = iteration.iter().position(|prior| same_key(*prior, index)) {
             iteration.insert(first, index);
-        } else if let Some(first) = iteration.iter().position(|prior| hash(*prior, 11) == bucket) {
+        } else if let Some(first) = iteration
+            .iter()
+            .position(|prior| hash(*prior, 11) == bucket)
+        {
             iteration.insert(first, index);
         } else {
             iteration.insert(0, index);
@@ -4656,14 +4659,21 @@ fn native_header_order<'a, 'h>(headers: &'a [Header<'h>]) -> Vec<&'a Header<'h>>
             let bucket = hash(index, 23);
             if let Some(first) = iteration.iter().position(|prior| same_key(*prior, index)) {
                 iteration.insert(first, index);
-            } else if let Some(first) = iteration.iter().position(|prior| hash(*prior, 23) == bucket) {
+            } else if let Some(first) = iteration
+                .iter()
+                .position(|prior| hash(*prior, 23) == bucket)
+            {
                 iteration.insert(first, index);
             } else {
                 iteration.insert(0, index);
             }
         }
     }
-    iteration.into_iter().rev().map(|index| &headers[index]).collect()
+    iteration
+        .into_iter()
+        .rev()
+        .map(|index| &headers[index])
+        .collect()
 }
 
 #[cfg(test)]
@@ -4680,46 +4690,131 @@ mod native_header_order_tests {
     #[test]
     fn models_measured_native_repeats_collisions_case_and_rehash() {
         let request = [
-            Header { name: b"X-Quince", value: b"golden" },
-            Header { name: b"X-Lime", value: b"green" },
-            Header { name: b"X-Quince", value: b"ripe" },
+            Header {
+                name: b"X-Quince",
+                value: b"golden",
+            },
+            Header {
+                name: b"X-Lime",
+                value: b"green",
+            },
+            Header {
+                name: b"X-Quince",
+                value: b"ripe",
+            },
         ];
-        assert_eq!(names(&request), [b"X-Quince".as_slice(), b"X-Quince", b"X-Lime"].map(<[u8]>::to_vec));
+        assert_eq!(
+            names(&request),
+            [b"X-Quince".as_slice(), b"X-Quince", b"X-Lime"].map(<[u8]>::to_vec)
+        );
 
         let response = [
-            Header { name: b"X-Plum", value: b"purple" },
-            Header { name: b"X-Fig", value: b"sweet" },
-            Header { name: b"X-Plum", value: b"round" },
-            Header { name: b"X-Date", value: b"soft" },
-            Header { name: b"X-Fig", value: b"fresh" },
+            Header {
+                name: b"X-Plum",
+                value: b"purple",
+            },
+            Header {
+                name: b"X-Fig",
+                value: b"sweet",
+            },
+            Header {
+                name: b"X-Plum",
+                value: b"round",
+            },
+            Header {
+                name: b"X-Date",
+                value: b"soft",
+            },
+            Header {
+                name: b"X-Fig",
+                value: b"fresh",
+            },
         ];
         assert_eq!(
             names(&response),
-            [b"X-Plum".as_slice(), b"X-Plum", b"X-Fig", b"X-Fig", b"X-Date"].map(<[u8]>::to_vec)
+            [
+                b"X-Plum".as_slice(),
+                b"X-Plum",
+                b"X-Fig",
+                b"X-Fig",
+                b"X-Date"
+            ]
+            .map(<[u8]>::to_vec)
         );
 
         let collisions = [
-            Header { name: b"X-Pear", value: b"golden" },
-            Header { name: b"X-Fig", value: b"sweet" },
-            Header { name: b"X-Plum", value: b"purple" },
+            Header {
+                name: b"X-Pear",
+                value: b"golden",
+            },
+            Header {
+                name: b"X-Fig",
+                value: b"sweet",
+            },
+            Header {
+                name: b"X-Plum",
+                value: b"purple",
+            },
         ];
-        assert_eq!(names(&collisions), [b"X-Pear".as_slice(), b"X-Plum", b"X-Fig"].map(<[u8]>::to_vec));
+        assert_eq!(
+            names(&collisions),
+            [b"X-Pear".as_slice(), b"X-Plum", b"X-Fig"].map(<[u8]>::to_vec)
+        );
 
         let case_changed = [
-            Header { name: b"X-Quince", value: b"golden" },
-            Header { name: b"x-quince", value: b"ripe" },
-            Header { name: b"X-Lime", value: b"green" },
+            Header {
+                name: b"X-Quince",
+                value: b"golden",
+            },
+            Header {
+                name: b"x-quince",
+                value: b"ripe",
+            },
+            Header {
+                name: b"X-Lime",
+                value: b"green",
+            },
         ];
-        assert_eq!(names(&case_changed), [b"X-Quince".as_slice(), b"x-quince", b"X-Lime"].map(<[u8]>::to_vec));
+        assert_eq!(
+            names(&case_changed),
+            [b"X-Quince".as_slice(), b"x-quince", b"X-Lime"].map(<[u8]>::to_vec)
+        );
 
         let twelve = [
-            b"X-Apple".as_slice(), b"X-Pear", b"X-Plum", b"X-Fig", b"X-Date", b"X-Lime",
-            b"X-Quince", b"X-Apricot", b"X-Cherry", b"X-Mango", b"X-Melon", b"X-Peach",
+            b"X-Apple".as_slice(),
+            b"X-Pear",
+            b"X-Plum",
+            b"X-Fig",
+            b"X-Date",
+            b"X-Lime",
+            b"X-Quince",
+            b"X-Apricot",
+            b"X-Cherry",
+            b"X-Mango",
+            b"X-Melon",
+            b"X-Peach",
         ]
-        .map(|name| Header { name, value: b"fruit" });
+        .map(|name| Header {
+            name,
+            value: b"fruit",
+        });
         assert_eq!(
             names(&twelve),
-            [b"X-Melon".as_slice(), b"X-Pear", b"X-Lime", b"X-Cherry", b"X-Plum", b"X-Quince", b"X-Mango", b"X-Apple", b"X-Date", b"X-Apricot", b"X-Fig", b"X-Peach"].map(<[u8]>::to_vec)
+            [
+                b"X-Melon".as_slice(),
+                b"X-Pear",
+                b"X-Lime",
+                b"X-Cherry",
+                b"X-Plum",
+                b"X-Quince",
+                b"X-Mango",
+                b"X-Apple",
+                b"X-Date",
+                b"X-Apricot",
+                b"X-Fig",
+                b"X-Peach"
+            ]
+            .map(<[u8]>::to_vec)
         );
     }
 }
