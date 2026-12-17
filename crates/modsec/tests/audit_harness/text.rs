@@ -131,6 +131,96 @@ fn serial_timestamp_rejects_impossible_calendar_and_clock_fields() {
 }
 
 #[test]
+fn serial_timestamp_calendar_projection_is_validated_through_public_serialization() {
+    let rules = Engine
+        .load("SecAuditEngine On\nSecAuditLogParts AZ\nSecAuditLogFormat Native\n")
+        .unwrap();
+    let mut tx = rules.transaction(
+        Request::new("GET")
+            .with_remote_addr(b"192.0.2.1")
+            .with_remote_port(b"1234")
+            .with_server_addr(b"192.0.2.2")
+            .with_server_port(b"80")
+            .with_unique_id(b"fruit"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_logging().unwrap();
+
+    let cases = [
+        ("31/Jan/2024:23:59:60", "31/Jan/2024:23:59:60"),
+        ("29/Feb/2024:00:00:00", "29/Feb/2024:00:00:00"),
+        ("28/Feb/2023:12:34:56", "28/Feb/2023:12:34:56"),
+        ("31/Mar/2024:12:34:56", "31/Mar/2024:12:34:56"),
+        ("30/Apr/2024:12:34:56", "30/Apr/2024:12:34:56"),
+        ("31/May/2024:12:34:56", "31/May/2024:12:34:56"),
+        ("30/Jun/2024:12:34:56", "30/Jun/2024:12:34:56"),
+        ("31/Jul/2024:12:34:56", "31/Jul/2024:12:34:56"),
+        ("31/Aug/2024:12:34:56", "31/Aug/2024:12:34:56"),
+        ("30/Sep/2024:12:34:56", "30/Sep/2024:12:34:56"),
+        ("31/Oct/2024:12:34:56", "31/Oct/2024:12:34:56"),
+        ("30/Nov/2024:12:34:56", "30/Nov/2024:12:34:56"),
+        ("31/Dec/2024:12:34:56", "31/Dec/2024:12:34:56"),
+    ];
+    for (timestamp, rendered) in cases {
+        let bytes = tx
+            .serialize_audit_serial(AuditSerialContext {
+                timestamp,
+                ..serial_context()
+            })
+            .unwrap()
+            .unwrap();
+        let expected =
+            format!("---fruitbnd---A--\n[{rendered} +0545] fruit 192.0.2.1 1234 192.0.2.2 80");
+        assert!(bytes.starts_with(expected.as_bytes()), "{timestamp}");
+    }
+
+    for (offset, suffix) in [
+        (-840, "-1400"),
+        (-1, "-0001"),
+        (0, "+0000"),
+        (839, "+1359"),
+        (840, "+1400"),
+    ] {
+        let bytes = tx
+            .serialize_audit_serial(AuditSerialContext {
+                utc_offset_minutes: offset,
+                ..serial_context()
+            })
+            .unwrap()
+            .unwrap();
+        assert!(
+            bytes
+                .windows(suffix.len())
+                .any(|part| part == suffix.as_bytes())
+        );
+    }
+
+    for timestamp in [
+        "01/XYZ/2024:12:00:00",
+        "0x/Jan/2024:12:00:00",
+        "01/Jan/20x4:12:00:00",
+        "01/Jan/2024:2x:00:00",
+        "01/Jan/2024:12:0x:00",
+        "01/Jan/2024:12:00:0x",
+        "29/Feb/2023:12:00:00",
+        "31/Apr/2024:12:00:00",
+        "00/Jan/2024:12:00:00",
+        "01/Jan/2024:24:00:00",
+        "01/Jan/2024:12:60:00",
+        "01/Jan/2024:12:00:61",
+    ] {
+        assert_eq!(
+            tx.serialize_audit_serial(AuditSerialContext {
+                timestamp,
+                ..serial_context()
+            }),
+            Err(modsec::AuditTextError::InvalidContext),
+            "accepted invalid timestamp {timestamp}"
+        );
+    }
+}
+
+#[test]
 fn serializes_finalized_a_z_bytes_per_transaction() {
     let rules = Engine
         .load("SecAuditEngine On\nSecAuditLogParts AZ\nSecRuleEngine On\n")
