@@ -95,3 +95,7 @@ identity, digest, request echo, exact field count and empty operator payload
 before constructing a measured row. Invalid transport is recorded as an
 adapter failure; only valid unequal observations are disagreements. This
 bounded fix does not change `fruit_operator_batch.py`, the producer, or #643.
+
+## Retained projection snapshots
+
+`project_outcomes.project` and `paired_report.report` return recursively detached metadata snapshots. Caller mutation of nested source/expectation records, producer rows, or receipt containers after construction cannot rewrite the retained original claims; ordering and occurrence ordinals remain distinct. Synthetic fruit-label tests cover an unchanged control, explicit versus absent expectations, and post-construction mutation. This is a report-boundary aliasing fix only; it does not alter producer evidence, convert expectations into observations, or validate unmeasured data.

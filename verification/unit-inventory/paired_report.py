@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Pair independently attested native and Rust unit outcome streams."""
 import argparse
+import copy
 import json
 from pathlib import Path
 
@@ -208,7 +209,7 @@ def report(discovery, native, rust, *, registration=None):
             "rust_observations": right.get(key, []),
             "actuals_equal": pair.get("actuals_equal") if pair else None,
         })
-    return {"accounting": {"declared_cases": len(declared),
+    result = {"accounting": {"declared_cases": len(declared),
             "unique_declared_identities": len(unique_declared),
             "duplicate_declared_case_rows": len(declared) - len(unique_declared),
             "discovered_case_dispositions": {
@@ -233,6 +234,10 @@ def report(discovery, native, rust, *, registration=None):
             "streams": {side: {**attestations[side], "rows": projected[side]} for side in streams},
             "malformed_rows": {side: rows for side in streams if (rows := attestations[side].get("malformed_rows"))},
             "comparisons": comparisons}
+    # Nested metadata is intentionally retained for auditability. Return an
+    # owned snapshot rather than exposing aliases into discovery, receipt, or
+    # producer records (including malformed inert rows).
+    return copy.deepcopy(result)
 
 
 def main():
