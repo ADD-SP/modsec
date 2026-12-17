@@ -7772,6 +7772,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
             evaluation_request
         };
         let evaluation_request = evaluation_request
+            .with_full_request_publication(false)
             .without_response_status()
             .without_response_status_protocol_and_body();
         let first_new_message = self.messages.len();
@@ -8812,6 +8813,7 @@ impl<'s, 'r> Transaction<'s, 'r> {
         } else {
             request
         };
+        let request = request.with_full_request_publication(phase == 2 || self.body_processed);
         // Multipart parse facts belong to the transaction, not just the temporary
         // phase-2 request view. Reapply them to every phase-specific request so
         // rules and macro expansion observe the same retained status.
