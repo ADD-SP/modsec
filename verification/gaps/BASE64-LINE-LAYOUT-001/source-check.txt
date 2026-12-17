@@ -1,0 +1,3 @@
+b685c435bf043b5a2039b1f2ff1f6c311a9791bfefd4a6152eeb6f23aed80331  src/actions/transformations/base64_decode.cc (identical to release archive)
+730a9eadb1a055f7b0a6be44f5bb61223fbedb232a3078f2d28f2aa8889700df  src/utils/base64.cc (identical to release archive)
+4d8453f8c9a9df1649f8356eb101914f7d77c3e2c97e4b22487835a3a3d9151d  others/mbedtls/tf-psa-crypto/utilities/base64.c (identical to release archive)

@@ -1,0 +1,75 @@
+{"variant": "empty", "fruit": "", "input": "", "native_hex": "", "rust_hex": "", "agrees": true}
+{"variant": "spaces", "fruit": "", "input": "   ", "native_hex": "", "rust_hex": "", "agrees": true}
+{"variant": "line", "fruit": "", "input": " \n", "native_hex": "", "rust_hex": "", "agrees": true}
+{"variant": "plain", "fruit": "fig", "input": "Zmln", "native_hex": "666967", "rust_hex": "666967", "agrees": true}
+{"variant": "unpadded", "fruit": "fig", "input": "Zmln", "native_hex": "666967", "rust_hex": "666967", "agrees": true}
+{"variant": "lf", "fruit": "fig", "input": "Zmln\n", "native_hex": "666967", "rust_hex": "666967", "agrees": true}
+{"variant": "crlf", "fruit": "fig", "input": "Zmln\r\n", "native_hex": "666967", "rust_hex": "666967", "agrees": true}
+{"variant": "spaces_lf", "fruit": "fig", "input": "Zmln  \n", "native_hex": "666967", "rust_hex": "666967", "agrees": true}
+{"variant": "spaces_crlf", "fruit": "fig", "input": "Zmln  \r\n", "native_hex": "666967", "rust_hex": "666967", "agrees": true}
+{"variant": "end_spaces_lf", "fruit": "fig", "input": "Zmln \n", "native_hex": "666967", "rust_hex": "666967", "agrees": true}
+{"variant": "end_spaces", "fruit": "fig", "input": "Zmln  ", "native_hex": "666967", "rust_hex": "666967", "agrees": true}
+{"variant": "leading_space", "fruit": "fig", "input": " Zmln", "native_hex": "205a6d6c6e", "rust_hex": "205a6d6c6e", "agrees": true}
+{"variant": "interior_space", "fruit": "fig", "input": "Zm ln", "native_hex": "5a6d206c6e", "rust_hex": "5a6d206c6e", "agrees": true}
+{"variant": "tab", "fruit": "fig", "input": "Zmln\t", "native_hex": "5a6d6c6e09", "rust_hex": "5a6d6c6e09", "agrees": true}
+{"variant": "bare_cr", "fruit": "fig", "input": "Zmln\r", "native_hex": "5a6d6c6e0d", "rust_hex": "5a6d6c6e0d", "agrees": true}
+{"variant": "plain", "fruit": "pear", "input": "cGVhcg==", "native_hex": "70656172", "rust_hex": "70656172", "agrees": true}
+{"variant": "unpadded", "fruit": "pear", "input": "cGVhcg", "native_hex": "634756686367", "rust_hex": "634756686367", "agrees": true}
+{"variant": "lf", "fruit": "pear", "input": "cGVh\ncg==", "native_hex": "70656172", "rust_hex": "70656172", "agrees": true}
+{"variant": "crlf", "fruit": "pear", "input": "cGVh\r\ncg==", "native_hex": "70656172", "rust_hex": "70656172", "agrees": true}
+{"variant": "spaces_lf", "fruit": "pear", "input": "cGVh  \ncg==", "native_hex": "70656172", "rust_hex": "70656172", "agrees": true}
+{"variant": "spaces_crlf", "fruit": "pear", "input": "cGVh  \r\ncg==", "native_hex": "70656172", "rust_hex": "70656172", "agrees": true}
+{"variant": "end_spaces_lf", "fruit": "pear", "input": "cGVhcg== \n", "native_hex": "70656172", "rust_hex": "70656172", "agrees": true}
+{"variant": "end_spaces", "fruit": "pear", "input": "cGVhcg==  ", "native_hex": "70656172", "rust_hex": "70656172", "agrees": true}
+{"variant": "leading_space", "fruit": "pear", "input": " cGVhcg==", "native_hex": "206347566863673d3d", "rust_hex": "206347566863673d3d", "agrees": true}
+{"variant": "interior_space", "fruit": "pear", "input": "cG Vhcg==", "native_hex": "634720566863673d3d", "rust_hex": "634720566863673d3d", "agrees": true}
+{"variant": "tab", "fruit": "pear", "input": "cGVhcg==\t", "native_hex": "6347566863673d3d09", "rust_hex": "6347566863673d3d09", "agrees": true}
+{"variant": "bare_cr", "fruit": "pear", "input": "cGVhcg==\r", "native_hex": "6347566863673d3d0d", "rust_hex": "6347566863673d3d0d", "agrees": true}
+{"variant": "plain", "fruit": "apple", "input": "YXBwbGU=", "native_hex": "6170706c65", "rust_hex": "6170706c65", "agrees": true}
+{"variant": "unpadded", "fruit": "apple", "input": "YXBwbGU", "native_hex": "59584277624755", "rust_hex": "59584277624755", "agrees": true}
+{"variant": "lf", "fruit": "apple", "input": "YXBw\nbGU=", "native_hex": "6170706c65", "rust_hex": "6170706c65", "agrees": true}
+{"variant": "crlf", "fruit": "apple", "input": "YXBw\r\nbGU=", "native_hex": "6170706c65", "rust_hex": "6170706c65", "agrees": true}
+{"variant": "spaces_lf", "fruit": "apple", "input": "YXBw  \nbGU=", "native_hex": "6170706c65", "rust_hex": "6170706c65", "agrees": true}
+{"variant": "spaces_crlf", "fruit": "apple", "input": "YXBw  \r\nbGU=", "native_hex": "6170706c65", "rust_hex": "6170706c65", "agrees": true}
+{"variant": "end_spaces_lf", "fruit": "apple", "input": "YXBwbGU= \n", "native_hex": "6170706c65", "rust_hex": "6170706c65", "agrees": true}
+{"variant": "end_spaces", "fruit": "apple", "input": "YXBwbGU=  ", "native_hex": "6170706c65", "rust_hex": "6170706c65", "agrees": true}
+{"variant": "leading_space", "fruit": "apple", "input": " YXBwbGU=", "native_hex": "20595842776247553d", "rust_hex": "20595842776247553d", "agrees": true}
+{"variant": "interior_space", "fruit": "apple", "input": "YX BwbGU=", "native_hex": "59582042776247553d", "rust_hex": "59582042776247553d", "agrees": true}
+{"variant": "tab", "fruit": "apple", "input": "YXBwbGU=\t", "native_hex": "595842776247553d09", "rust_hex": "595842776247553d09", "agrees": true}
+{"variant": "bare_cr", "fruit": "apple", "input": "YXBwbGU=\r", "native_hex": "595842776247553d0d", "rust_hex": "595842776247553d0d", "agrees": true}
+{"variant": "plain", "fruit": "banana", "input": "YmFuYW5h", "native_hex": "62616e616e61", "rust_hex": "62616e616e61", "agrees": true}
+{"variant": "unpadded", "fruit": "banana", "input": "YmFuYW5h", "native_hex": "62616e616e61", "rust_hex": "62616e616e61", "agrees": true}
+{"variant": "lf", "fruit": "banana", "input": "YmFu\nYW5h", "native_hex": "62616e616e61", "rust_hex": "62616e616e61", "agrees": true}
+{"variant": "crlf", "fruit": "banana", "input": "YmFu\r\nYW5h", "native_hex": "62616e616e61", "rust_hex": "62616e616e61", "agrees": true}
+{"variant": "spaces_lf", "fruit": "banana", "input": "YmFu  \nYW5h", "native_hex": "62616e616e61", "rust_hex": "62616e616e61", "agrees": true}
+{"variant": "spaces_crlf", "fruit": "banana", "input": "YmFu  \r\nYW5h", "native_hex": "62616e616e61", "rust_hex": "62616e616e61", "agrees": true}
+{"variant": "end_spaces_lf", "fruit": "banana", "input": "YmFuYW5h \n", "native_hex": "62616e616e61", "rust_hex": "62616e616e61", "agrees": true}
+{"variant": "end_spaces", "fruit": "banana", "input": "YmFuYW5h  ", "native_hex": "62616e616e61", "rust_hex": "62616e616e61", "agrees": true}
+{"variant": "leading_space", "fruit": "banana", "input": " YmFuYW5h", "native_hex": "20596d467559573568", "rust_hex": "20596d467559573568", "agrees": true}
+{"variant": "interior_space", "fruit": "banana", "input": "Ym FuYW5h", "native_hex": "596d20467559573568", "rust_hex": "596d20467559573568", "agrees": true}
+{"variant": "tab", "fruit": "banana", "input": "YmFuYW5h\t", "native_hex": "596d46755957356809", "rust_hex": "596d46755957356809", "agrees": true}
+{"variant": "bare_cr", "fruit": "banana", "input": "YmFuYW5h\r", "native_hex": "596d4675595735680d", "rust_hex": "596d4675595735680d", "agrees": true}
+{"variant": "plain", "fruit": "apricot", "input": "YXByaWNvdA==", "native_hex": "61707269636f74", "rust_hex": "61707269636f74", "agrees": true}
+{"variant": "unpadded", "fruit": "apricot", "input": "YXByaWNvdA", "native_hex": "5958427961574e766441", "rust_hex": "5958427961574e766441", "agrees": true}
+{"variant": "lf", "fruit": "apricot", "input": "YXBy\naWNvdA==", "native_hex": "61707269636f74", "rust_hex": "61707269636f74", "agrees": true}
+{"variant": "crlf", "fruit": "apricot", "input": "YXBy\r\naWNvdA==", "native_hex": "61707269636f74", "rust_hex": "61707269636f74", "agrees": true}
+{"variant": "spaces_lf", "fruit": "apricot", "input": "YXBy  \naWNvdA==", "native_hex": "61707269636f74", "rust_hex": "61707269636f74", "agrees": true}
+{"variant": "spaces_crlf", "fruit": "apricot", "input": "YXBy  \r\naWNvdA==", "native_hex": "61707269636f74", "rust_hex": "61707269636f74", "agrees": true}
+{"variant": "end_spaces_lf", "fruit": "apricot", "input": "YXByaWNvdA== \n", "native_hex": "61707269636f74", "rust_hex": "61707269636f74", "agrees": true}
+{"variant": "end_spaces", "fruit": "apricot", "input": "YXByaWNvdA==  ", "native_hex": "61707269636f74", "rust_hex": "61707269636f74", "agrees": true}
+{"variant": "leading_space", "fruit": "apricot", "input": " YXByaWNvdA==", "native_hex": "205958427961574e7664413d3d", "rust_hex": "205958427961574e7664413d3d", "agrees": true}
+{"variant": "interior_space", "fruit": "apricot", "input": "YX ByaWNvdA==", "native_hex": "595820427961574e7664413d3d", "rust_hex": "595820427961574e7664413d3d", "agrees": true}
+{"variant": "tab", "fruit": "apricot", "input": "YXByaWNvdA==\t", "native_hex": "5958427961574e7664413d3d09", "rust_hex": "5958427961574e7664413d3d09", "agrees": true}
+{"variant": "bare_cr", "fruit": "apricot", "input": "YXByaWNvdA==\r", "native_hex": "5958427961574e7664413d3d0d", "rust_hex": "5958427961574e7664413d3d0d", "agrees": true}
+{"variant": "plain", "fruit": "mulberry", "input": "bXVsYmVycnk=", "native_hex": "6d756c6265727279", "rust_hex": "6d756c6265727279", "agrees": true}
+{"variant": "unpadded", "fruit": "mulberry", "input": "bXVsYmVycnk", "native_hex": "62585673596d5679636e6b", "rust_hex": "62585673596d5679636e6b", "agrees": true}
+{"variant": "lf", "fruit": "mulberry", "input": "bXVs\nYmVycnk=", "native_hex": "6d756c6265727279", "rust_hex": "6d756c6265727279", "agrees": true}
+{"variant": "crlf", "fruit": "mulberry", "input": "bXVs\r\nYmVycnk=", "native_hex": "6d756c6265727279", "rust_hex": "6d756c6265727279", "agrees": true}
+{"variant": "spaces_lf", "fruit": "mulberry", "input": "bXVs  \nYmVycnk=", "native_hex": "6d756c6265727279", "rust_hex": "6d756c6265727279", "agrees": true}
+{"variant": "spaces_crlf", "fruit": "mulberry", "input": "bXVs  \r\nYmVycnk=", "native_hex": "6d756c6265727279", "rust_hex": "6d756c6265727279", "agrees": true}
+{"variant": "end_spaces_lf", "fruit": "mulberry", "input": "bXVsYmVycnk= \n", "native_hex": "6d756c6265727279", "rust_hex": "6d756c6265727279", "agrees": true}
+{"variant": "end_spaces", "fruit": "mulberry", "input": "bXVsYmVycnk=  ", "native_hex": "6d756c6265727279", "rust_hex": "6d756c6265727279", "agrees": true}
+{"variant": "leading_space", "fruit": "mulberry", "input": " bXVsYmVycnk=", "native_hex": "2062585673596d5679636e6b3d", "rust_hex": "2062585673596d5679636e6b3d", "agrees": true}
+{"variant": "interior_space", "fruit": "mulberry", "input": "bX VsYmVycnk=", "native_hex": "6258205673596d5679636e6b3d", "rust_hex": "6258205673596d5679636e6b3d", "agrees": true}
+{"variant": "tab", "fruit": "mulberry", "input": "bXVsYmVycnk=\t", "native_hex": "62585673596d5679636e6b3d09", "rust_hex": "62585673596d5679636e6b3d09", "agrees": true}
+{"variant": "bare_cr", "fruit": "mulberry", "input": "bXVsYmVycnk=\r", "native_hex": "62585673596d5679636e6b3d0d", "rust_hex": "62585673596d5679636e6b3d0d", "agrees": true}
