@@ -947,9 +947,8 @@ pub(super) fn compile(
                             // Keep provenance alongside the appended selectors. The
                             // evaluator uses these positions to distinguish original
                             // match metadata from a candidate supplied by an update.
-                            updated_target_indices.extend(
-                                selectors.len()..selectors.len() + additions.len(),
-                            );
+                            updated_target_indices
+                                .extend(selectors.len()..selectors.len() + additions.len());
                             selectors.extend(additions);
                             // A scalar-only rule has no compiled collection IR yet. Build
                             // it from the post-update selector list so exclusions can
