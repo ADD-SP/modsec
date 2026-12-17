@@ -338,6 +338,10 @@ mod terminal_tag_text_matrix {
         assert_rule(closed, 97704, &["apple".into()]);
         let nonterminal = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97705,phase:1,pass,log,tag:'hazel\"\t\nSecRule REQUEST_METHOD \"@streq POST\" \"id:97706,phase:1,pass,log\"";
         assert!(Engine.load(nonterminal).is_err());
+        let nonterminal_cr_run = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97708,phase:1,pass,log,tag:'hazel\"\t\r\r\nSecRule REQUEST_METHOD \"@streq POST\" \"id:97709,phase:1,pass,log\"";
+        assert!(Engine.load(nonterminal_cr_run).is_err());
+        let closed_before_next = "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97710,phase:1,pass,log,tag:'apple'\"\t\r\r\nSecRule REQUEST_METHOD \"@streq POST\" \"id:97711,phase:1,pass,log,tag:'pear'\"";
+        assert!(Engine.load(closed_before_next).is_err());
         for malformed in ["tag:'hazel'roll\"\t", "tag:'hazel%roll\"\t"] {
             let source = format!(
                 "SecRule REQUEST_METHOD \"@streq PATCH\" \"id:97707,phase:1,pass,log,{malformed}\""
