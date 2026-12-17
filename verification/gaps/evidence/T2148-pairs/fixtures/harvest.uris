@@ -1,0 +1,16 @@
+/basket?harvest=Guava&harvest=Lime
+/basket?harvest=Lime&harvest=Guava
+/basket?harvest=Guava&harvest=Guava
+/basket?harvest=guava&harvest=lime
+/basket?harvest=Guava&harvest=Guava&harvest=Lime
+/basket?other=Fig&harvest=Guava&other=Pear&harvest=Lime&other=Plum
+/basket?harvest=guava&harvest=Guava&harvest=lime&harvest=Lime
+/basket?harvest=Guava
+/basket?harvest=guava
+/basket?harvest=Plum&harvest=Guava
+/basket?harvest=
+/basket
+/basket?HARVEST=Guava&harvest=Lime
+/basket?harvest=Guava&harvest=Lime
+/basket?harvest=Plum
+/basket?harvest=Guava&harvest=Guava&harvest=Guava&harvest=Lime&harvest=Lime&harvest=Guava
