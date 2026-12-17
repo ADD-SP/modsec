@@ -771,6 +771,37 @@ fn scalar_tx_message_addition_replays_ordinary_tx_effects_per_match() {
 }
 
 #[test]
+fn scalar_tx_target_replay_preserves_bymsg_physical_argument_identity() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:426616,phase:1,pass,nolog,setvar:TX.fruit=guava,setvar:TX.hits=0\"\n",
+            "SecRule TX.fruit \"@streq guava\" \"id:426617,phase:2,pass,log,msg:'replayed-fruit',setvar:TX.hits=+1,setvar:TX.last_name=%{MATCHED_VAR_NAME}\"\n",
+            "SecRuleUpdateTargetByMsg 'replayed-fruit' \"ARGS_GET:vine\"\n",
+        ))
+        .expect("scalar TX target accepts ByMsg named argument addition");
+    let mut tx = rules.transaction(Request::with_uri(b"GET", b"/basket?VINE=guava"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("hits").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(
+        tx.tx_get("last_name").unwrap(),
+        Some(b"ARGS_GET:VINE".as_slice()),
+        "TX replay must not replace ByMsg identity with the normalized selector"
+    );
+    assert_eq!(tx.messages().len(), 1);
+
+    let mut fresh = rules.transaction(Request::with_uri(b"GET", b"/basket?VINE=plum"));
+    assert_eq!(fresh.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(fresh.tx_get("hits").unwrap(), Some(b"1".as_slice()));
+    assert_eq!(
+        fresh.tx_get("last_name").unwrap(),
+        Some(b"TX:fruit".as_slice())
+    );
+}
+
+#[test]
 fn message_update_on_scalar_tx_rejects_unmatched_multimatch_cardinality() {
     let error = Engine
         .load(include_str!(
