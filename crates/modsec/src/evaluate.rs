@@ -1385,7 +1385,8 @@ pub(super) fn request_headers(
                                 // forward within each occurrence. In particular, don't
                                 // collapse equal-valued physical occurrences.
                                 let values = if multi_match
-                                    && (!chain_member || (early_query_rounds && member_position == 0))
+                                    && (!chain_member
+                                        || (early_query_rounds && member_position == 0))
                                     && selectors.len() == 1
                                     && selector.split_once(':').is_some_and(|(family, key)| {
                                         family.eq_ignore_ascii_case("ARGS_GET")
