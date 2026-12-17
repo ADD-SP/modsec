@@ -905,3 +905,43 @@ fn named_form_candidate_capture_drives_ordered_tx_effects_once_per_match() {
     assert_eq!(absent.tx_get("TX.count").unwrap(), None);
     assert!(absent.messages().is_empty());
 }
+
+#[test]
+fn named_form_capture_replays_each_success_across_empty_member_before_count() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\nSecRequestBodyAccess On\nSecAction \"id:224510,phase:2,pass,nolog,setvar:TX.labels=seed\"\nSecRule ARGS_POST:crate_red \"@rx ^(APRICOT|GUAVA)$\" \"id:224511,phase:2,pass,log,capture,msg:'exact-capture',setvar:TX.labels=%{TX.labels}-%{TX.1}\"\nSecRule &ARGS_POST:/^crate_/ \"@eq 3\" \"id:224512,phase:2,pass,log,msg:'count-after-capture',setvar:TX.count=%{MATCHED_VAR},setvar:TX.name=%{MATCHED_VAR_NAME}\"\n",
+        )
+        .unwrap();
+    let headers = [Header {
+        name: b"Content-Type",
+        value: b"application/x-www-form-urlencoded",
+    }];
+    let mut tx = rules.transaction(
+        Request::new("POST")
+            .with_headers(&headers)
+            .with_request_body(b"crate_red=APRICOT&crate_red=&crate_red=GUAVA"),
+    );
+    tx.process_request_headers().unwrap();
+    tx.process_request_body().unwrap();
+    assert_eq!(
+        tx.tx_get("TX.labels").unwrap(),
+        Some(b"seed-GUAVA-APRICOT".as_slice())
+    );
+    assert_eq!(tx.tx_get("TX.count").unwrap(), Some(b"3".as_slice()));
+    assert_eq!(
+        tx.tx_get("TX.name").unwrap(),
+        Some(b"ARGS_POST:regex(^crate_)".as_slice())
+    );
+    assert_eq!(tx.messages().len(), 2);
+
+    let mut absent = rules.transaction(Request::new("POST"));
+    absent.process_request_headers().unwrap();
+    absent.process_request_body().unwrap();
+    assert_eq!(
+        absent.tx_get("TX.labels").unwrap(),
+        Some(b"seed".as_slice())
+    );
+    assert_eq!(absent.tx_get("TX.count").unwrap(), None);
+    assert!(absent.messages().is_empty());
+}
