@@ -25,11 +25,15 @@ Twenty-five fixtures and 75 fresh transactions per engine. Every fixture loaded;
 
 The change is bounded to ordinary pattern-selected TX string negation. Empty selected sets remain false. On a successful negated selection, candidate-dependent action/macro evaluation sees nonmatching candidates rather than the candidates equal to the positive operand. Message context uses the last qualifying candidate in the existing engine iteration order. Other selector families, candidate storage ordering, positive operator semantics, and foreign helpers are unchanged.
 
+§6.4 scope assessment: no affected unsafe objects were identified. The production edit is safe Rust in `crates/modsec/src/evaluate.rs`; it adds/updates no `unsafe` block/function/impl, FFI contract, dependency, or unsafe-bearing interface, and its data-flow change does not touch such an object. No Safety-Agent result is claimed.
+
 ### Reproduction and limits
 
-`reproduce.sh <repo-path>` checks out both fixed revisions into disposable shared clones, generates the fixtures, compiles Rust and C++ consumers from source, runs all cases against identical files, and writes raw/normalized results. `run.sh`, `generate.py`, `newcases.py`, `analyze.py`, all fixtures and `results/` are retained. The checked-in reproduction uses fresh per-revision target directories. Separately, `cargo clean -p modsec` was run in both revision target dirs, both consumers rebuilt from source, and all fixtures rerun; `clean-repeat-summary.txt` retains that run. Commands and allowlisted version/path details are in `reproduce.sh`, `run.sh`, `versions.txt`, build logs and revision/lock/status records. No cache or environment dump is included.
+`reproduce.sh <repo-path>` checks out both fixed revisions into disposable shared clones, generates the fixtures, compiles Rust and C++ consumers from source, runs all cases against identical files, and writes raw/normalized results. `run.sh`, `generate.py`, `newcases.py`, `analyze.py`, all fixtures and `results/` are retained. The checked-in reproduction uses fresh per-revision target directories. Separately, `cargo clean -p modsec` was run in both revision target dirs, both consumers rebuilt from source, and all 25 fixtures rerun; `clean-repeat-summary.txt` retains that run. The normalized result from the fresh-target run and the package-clean repeat is byte-identical (SHA-256 in `clean-repeat-hashes.txt`). Commands and allowlisted version/path details are in `reproduce.sh`, `run.sh`, `versions.txt`, build logs and revision/lock/status records. No cache or environment dump is included.
 
 Rust tests/build, Clippy, formatting, workspace, official/CRS suites and §6.4 Safety review are separate checks; this paired measurement does not claim them. Unmeasured behavior includes other selectors/operators, transformations/captures, explicit empty stored labels, malformed inputs, actual body data and response phases, audit/error equivalence, persistence, interventions and performance. Independent confirmation remains pending.
+
+当前 §6.4 范围评估：未识别到受影响的 unsafe 对象。生产改动仅为 `crates/modsec/src/evaluate.rs` 中的安全 Rust；没有增改 `unsafe` 块/函数/impl、FFI 契约、依赖或带 unsafe 的接口，数据流改动也未触及这类对象。未宣称 Safety Agent 结论。
 
 ## 中文摘要
 
