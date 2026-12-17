@@ -92,7 +92,10 @@ fn computed_resource_key_accepts_hyphenated_tx_rule_names() {
 
 #[test]
 fn computed_resource_key_expands_absent_tx_label_to_empty_without_changing_tx_errors() {
-    for (id, reference) in [(99015, "%{TX.missing}"), (99016, "%{REQUEST_HEADERS:X-Label}")] {
+    for (id, reference) in [
+        (99015, "%{TX.missing}"),
+        (99016, "%{REQUEST_HEADERS:X-Label}"),
+    ] {
         let rules = Engine
             .load(&format!(
                 "SecRuleEngine On\nSecAction \"id:{id},phase:1,initcol:resource={reference},pass,nolog\"\n"
@@ -102,7 +105,6 @@ fn computed_resource_key_expands_absent_tx_label_to_empty_without_changing_tx_er
         assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
         assert_eq!(tx.resource_collection_key(), Some(""));
     }
-
 }
 
 #[test]
@@ -127,20 +129,60 @@ fn empty_resource_selection_reads_and_writes_the_unbound_fruit_scope() {
     let mut writer = rules.transaction(Request::new("POST"));
     assert_eq!(writer.process_request_headers().unwrap(), Outcome::Continue);
     let mut selected = rules.transaction(Request::new("GET").with_headers(&empty_header));
-    assert_eq!(selected.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        selected.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
     assert_eq!(selected.resource_collection_key(), Some(""));
-    assert!(selected.messages().iter().any(|m| m.rule_id.to_string() == "99020"));
-    assert!(selected.messages().iter().any(|m| m.rule_id.to_string() == "99021"));
-    assert!(selected.messages().iter().any(|m| m.logdata.as_deref() == Some("seed=fig")));
+    assert!(
+        selected
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "99020")
+    );
+    assert!(
+        selected
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "99021")
+    );
+    assert!(
+        selected
+            .messages()
+            .iter()
+            .any(|m| m.logdata.as_deref() == Some("seed=fig"))
+    );
 
     let mut selected_writer = rules.transaction(Request::new("PUT").with_headers(&empty_header));
-    assert_eq!(selected_writer.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(selected_writer.process_request_body().unwrap(), Outcome::Continue);
-    assert!(selected_writer.messages().iter().any(|m| m.rule_id.to_string() == "99023"));
+    assert_eq!(
+        selected_writer.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        selected_writer.process_request_body().unwrap(),
+        Outcome::Continue
+    );
+    assert!(
+        selected_writer
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "99023")
+    );
     let mut unselected_reader = rules.transaction(Request::new("GET"));
-    assert_eq!(unselected_reader.process_request_headers().unwrap(), Outcome::Continue);
-    assert_eq!(unselected_reader.process_request_body().unwrap(), Outcome::Continue);
-    assert!(unselected_reader.messages().iter().any(|m| m.rule_id.to_string() == "99023"));
+    assert_eq!(
+        unselected_reader.process_request_headers().unwrap(),
+        Outcome::Continue
+    );
+    assert_eq!(
+        unselected_reader.process_request_body().unwrap(),
+        Outcome::Continue
+    );
+    assert!(
+        unselected_reader
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "99023")
+    );
 }
 
 #[test]
@@ -159,8 +201,18 @@ fn absent_tx_resource_key_selects_empty_readback_without_missing_variable_error(
     let mut reader = rules.transaction(Request::new("GET"));
     assert_eq!(reader.process_request_headers().unwrap(), Outcome::Continue);
     assert_eq!(reader.resource_collection_key(), Some(""));
-    assert!(reader.messages().iter().any(|m| m.rule_id.to_string() == "99027"));
-    assert!(reader.messages().iter().any(|m| m.rule_id.to_string() == "99028"));
+    assert!(
+        reader
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "99027")
+    );
+    assert!(
+        reader
+            .messages()
+            .iter()
+            .any(|m| m.rule_id.to_string() == "99028")
+    );
 }
 
 #[test]

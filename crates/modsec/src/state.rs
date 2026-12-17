@@ -629,11 +629,21 @@ impl TransactionState {
                 let member = std::str::from_utf8(member).map_err(|_| {
                     StateError::InvalidMacro("non-UTF-8 RESOURCE member".to_owned())
                 })?;
-                let value = match resource_key.filter(|key| !key.is_empty()) {
-                    Some(key) => resources.get_resource(key, &member.to_ascii_lowercase()),
-                    None => collections.get_unbound_resource(&member.to_ascii_lowercase()),
-                }
-                .map_err(StateError::from)?;
+                let member = member.to_ascii_lowercase();
+                let value = match resource_key {
+                    Some("") => collections
+                        .get_unbound_resource(&member)
+                        .map_err(StateError::from)?
+                        .or(resources
+                            .get_resource("", &member)
+                            .map_err(StateError::from)?),
+                    Some(key) => resources
+                        .get_resource(key, &member)
+                        .map_err(StateError::from)?,
+                    None => collections
+                        .get_unbound_resource(&member)
+                        .map_err(StateError::from)?,
+                };
                 if let Some(value) = value {
                     staged.extend_from_slice(&value);
                 }
@@ -989,11 +999,21 @@ impl TransactionState {
                 }
                 let (collections, resources, key) =
                     resource.ok_or_else(|| StateError::InvalidMacro(reference.to_owned()))?;
-                let value = match key.filter(|key| !key.is_empty()) {
-                    Some(key) => resources.get_resource(key, &member.to_ascii_lowercase()),
-                    None => collections.get_unbound_resource(&member.to_ascii_lowercase()),
-                }
-                .map_err(StateError::from)?;
+                let member = member.to_ascii_lowercase();
+                let value = match key {
+                    Some("") => collections
+                        .get_unbound_resource(&member)
+                        .map_err(StateError::from)?
+                        .or(resources
+                            .get_resource("", &member)
+                            .map_err(StateError::from)?),
+                    Some(key) => resources
+                        .get_resource(key, &member)
+                        .map_err(StateError::from)?,
+                    None => collections
+                        .get_unbound_resource(&member)
+                        .map_err(StateError::from)?,
+                };
                 if let Some(value) = value {
                     output.extend_from_slice(&value);
                 }

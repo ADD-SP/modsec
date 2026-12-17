@@ -1916,15 +1916,26 @@ pub(super) fn request_headers(
                                 "invalid RESOURCE selector: {selector}"
                             )));
                         }
-                        let present = match resource_collection_key
-                            .as_deref()
-                            .filter(|key| !key.is_empty())
-                        {
-                            Some(key) => resources.get_resource(key, member),
-                            None => collections.get_unbound_resource(member),
-                        }
-                        .map_err(StateError::from)?
-                        .is_some();
+                        let present = match resource_collection_key.as_deref() {
+                            Some("") => {
+                                collections
+                                    .get_unbound_resource(member)
+                                    .map_err(StateError::from)?
+                                    .is_some()
+                                    || resources
+                                        .get_resource("", member)
+                                        .map_err(StateError::from)?
+                                        .is_some()
+                            }
+                            Some(key) => resources
+                                .get_resource(key, member)
+                                .map_err(StateError::from)?
+                                .is_some(),
+                            None => collections
+                                .get_unbound_resource(member)
+                                .map_err(StateError::from)?
+                                .is_some(),
+                        };
                         usize::from(present)
                     } else if selector
                         .get(..6)
@@ -2203,13 +2214,15 @@ pub(super) fn request_headers(
                     negated,
                 } => {
                     let rhs = parameter.as_bytes().to_vec();
-                    // An omitted initcol is a distinct, persistent empty-key
-                    // resource scope. Once a transaction selects a named
-                    // bucket, however, never fall back to that scope.
-                    let value = match resource_collection_key
-                        .as_deref()
-                        .filter(|key| !key.is_empty())
-                    {
+                    // A selected empty key remains observable as Some("") and
+                    // retains its typed bucket for shared-handle persistence.
+                    // Its ordinary RESOURCE view is the unbound scope first,
+                    // with the typed empty-key bucket as a compatibility fallback.
+                    let value = match resource_collection_key.as_deref() {
+                        Some("") => collections
+                            .get_unbound_resource(name)
+                            .map_err(StateError::from)?
+                            .or(resources.get_resource("", name).map_err(StateError::from)?),
                         Some(key) => resources
                             .get_resource(key, name)
                             .map_err(StateError::from)?,
@@ -3368,17 +3381,26 @@ pub(super) fn request_headers(
                             let relative =
                                 operand.first().is_some_and(|b| *b == b'+' || *b == b'-');
                             let member = name.to_ascii_lowercase();
-                            if let Some(key) = resource_collection_key
-                                .as_deref()
-                                .filter(|key| !key.is_empty())
-                            {
+                            if let Some(key) = resource_collection_key.as_deref() {
                                 let binding = resources.bind_rule_key(key);
                                 if relative {
                                     binding
                                         .add_numeric_operand(&member, &value)
                                         .map_err(StateError::from)?;
+                                    if key.is_empty() {
+                                        collections
+                                            .add_unbound_resource_numeric(&member, &value)
+                                            .map_err(StateError::from)?;
+                                    }
                                 } else {
-                                    binding.set(member, value).map_err(StateError::from)?;
+                                    binding
+                                        .set(member.clone(), value.clone())
+                                        .map_err(StateError::from)?;
+                                    if key.is_empty() {
+                                        collections
+                                            .set_unbound_resource(&member, value)
+                                            .map_err(StateError::from)?;
+                                    }
                                 }
                             } else {
                                 if relative {
