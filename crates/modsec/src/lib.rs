@@ -775,12 +775,44 @@ pub struct ExtensionFailureObservation<'a> {
     pub error: &'a TransactionError,
 }
 
+/// Supported host debug stream thresholds, independent of the file destination.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+pub enum DebugObservationLevel {
+    /// No host debug callbacks (the default).
+    #[default]
+    Off,
+    /// Supported ordinary phase, rule-outcome, and retention diagnostics (level 4).
+    Execution,
+    /// Execution diagnostics plus the disabled-audit-engine notice (level 5).
+    Audit,
+}
+
+/// One synchronous ordinary debug record; references expire when the callback returns.
+///
+/// Text contains engine-generated metadata, not request bytes or expanded rule messages.
+/// This is a bounded stream, not every native debug diagnostic or native wording.
+#[derive(Debug, Clone, Copy)]
+pub struct DebugObservation<'a> {
+    /// Opaque process-local transaction correlation token.
+    pub transaction_id: u64,
+    /// Native-equivalent diagnostic threshold, currently 4 or 5.
+    pub level: u8,
+    /// Engine-generated diagnostic text, borrowed for this callback only.
+    pub event: &'a str,
+}
+
 /// Synchronous, read-only recipient of transaction phase and rule events.
 /// Implementations are shared across transactions and must support concurrent calls.
 /// Panics raised by callbacks during Rust unwinding are contained and ignored, so
 /// they do not alter transaction evaluation or its returned result. This does not
 /// apply to panic-abort builds/processes: aborts cannot be caught.
 pub trait Observer: Send + Sync + fmt::Debug {
+    /// Observe the explicitly enabled host debug stream.
+    ///
+    /// Configure with `RuleSet::with_debug_observation_level`. Independent of
+    /// phase/rule callbacks and file logging; ordinary unwinding is contained.
+    fn on_debug(&self, _event: DebugObservation<'_>) {}
+
     /// Observe an actual failed registered variable target dispatch.
     ///
     /// Emitted before phase completion; never emitted on success or a miss.
@@ -2002,6 +2034,7 @@ fn audit_timestamp_to_iso(timestamp: &str) -> Option<String> {
 pub struct RuleSet {
     debug_log: Option<Arc<std::sync::Mutex<std::fs::File>>>,
     debug_log_level: u8,
+    debug_observation_level: DebugObservationLevel,
     debug_log_path: Option<std::path::PathBuf>,
     rule_origins: std::collections::HashMap<RuleId, RuleOrigin>,
     enrolled_origins: Vec<Option<RuleOrigin>>,
@@ -2194,6 +2227,39 @@ impl RuleSet {
     /// ```
     pub fn debug_log_level(&self) -> u8 {
         self.debug_log_level
+    }
+
+    /// Configure the host debug stream after loading, without rewriting rule text.
+    ///
+    /// Consumes this ruleset; clones and transactions borrowing another ruleset
+    /// retain their configuration. Does not open files, change the loaded
+    /// `SecDebugLogLevel`, or enable other observer callbacks. Attach a recipient
+    /// with `Self::with_phase_observer`. Only the documented level-4/5 subset is
+    /// supported; this is not full native level-1-through-9 tracing.
+    ///
+    /// ```
+    /// use modsec::{DebugObservation, DebugObservationLevel, Engine, Observer, PhaseEvent, Request};
+    /// #[derive(Debug)] struct FruitTrace;
+    /// impl Observer for FruitTrace {
+    ///     fn on_phase(&self, _: PhaseEvent) {}
+    ///     fn on_debug(&self, event: DebugObservation<'_>) {
+    ///         assert_eq!(event.level, 4);
+    ///     }
+    /// }
+    /// let rules = Engine.load("SecRuleEngine On")?
+    ///     .with_phase_observer(FruitTrace)
+    ///     .with_debug_observation_level(DebugObservationLevel::Execution);
+    /// rules.transaction(Request::new("GET")).process_request_headers()?;
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn with_debug_observation_level(mut self, level: DebugObservationLevel) -> Self {
+        self.debug_observation_level = level;
+        self
+    }
+
+    /// Return the host debug threshold, independent of `Self::debug_log_level`.
+    pub fn debug_observation_level(&self) -> DebugObservationLevel {
+        self.debug_observation_level
     }
 
     /// Returns the exact accepted `SecDebugLog` path text, if configured.
@@ -4643,6 +4709,7 @@ impl Engine {
             rule_origins,
             enrolled_origins,
             phase_observer: None,
+            debug_observation_level: DebugObservationLevel::Off,
             mode: compiled.mode,
             mode_was_configured: compiled.mode_was_configured,
             audit_engine,
@@ -7618,7 +7685,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .map_or(evaluation_request, |id| {
                 evaluation_request.with_effective_unique_id(id.as_bytes())
             });
-        let mut rule_outcomes = self.ruleset.debug_log.as_ref().map(|_| Vec::new());
+        let mut rule_outcomes = (self.ruleset.debug_log.is_some()
+            || (self.ruleset.phase_observer.is_some()
+                && self.ruleset.debug_observation_level >= DebugObservationLevel::Execution))
+            .then(Vec::new);
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase: 1,
@@ -7708,9 +7778,32 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     fn write_debug_event(&self, event: &str) -> Result<(), TransactionError> {
+        self.write_debug_event_at(4, event)
+    }
+
+    fn write_debug_event_at(&self, level: u8, event: &str) -> Result<(), TransactionError> {
+        let threshold = match self.ruleset.debug_observation_level {
+            DebugObservationLevel::Off => 0,
+            DebugObservationLevel::Execution => 4,
+            DebugObservationLevel::Audit => 5,
+        };
+        if level <= threshold
+            && let Some(observer) = &self.ruleset.phase_observer
+        {
+            let _ = catch_unwind(AssertUnwindSafe(|| {
+                observer.on_debug(DebugObservation {
+                    transaction_id: self.observer_transaction_id,
+                    level,
+                    event,
+                })
+            }));
+        }
         let Some(sink) = &self.ruleset.debug_log else {
             return Ok(());
         };
+        if level > self.ruleset.debug_log_level {
+            return Ok(());
+        }
         let mut file = sink.lock().map_err(|_| {
             TransactionError::DebugLog(std::io::Error::other("diagnostic sink lock poisoned"))
         })?;
@@ -7772,6 +7865,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Evaluate request-body phase rules once. Request data remains borrowed.
+    ///
+    /// Each invocation emits a level-4 `phase_started:2` diagnostic before
+    /// processing, including repeated calls and calls with no body. Host debug
+    /// delivery requires an enabled [`DebugObservationLevel`] and observer.
     pub fn process_request_body(&mut self) -> Result<Outcome, TransactionError> {
         self.request_body_call_count = self.request_body_call_count.saturating_add(1);
         let invocation = self.request_body_call_count;
@@ -7782,7 +7879,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
 
     fn process_request_body_inner(&mut self) -> Result<Outcome, TransactionError> {
         self.observe_phase_number(2, PhaseBoundary::Started, None);
-        let result = self.process_request_body_evaluate();
+        // Native 3.0.17 announces REQUEST_BODY at public API entry, even
+        // with no body or on repeated calls. Do not infer this from messages
+        // or rule evaluations: neither is required to enter this phase.
+        let result = self
+            .write_debug_event("phase_started:2")
+            .and_then(|()| self.process_request_body_evaluate());
         self.observe_result(2, &result);
         result
     }
@@ -8500,11 +8602,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
             .response_body_snapshot
             .map_or(self.request, |body| self.request.with_response_body(body));
         let outcome = self.process_phase_once_with_request(5, request)?;
-        if self.ruleset.debug_log_level >= 5
+        if (self.ruleset.debug_log_level >= 5
+            || self.ruleset.debug_observation_level >= DebugObservationLevel::Audit)
             && !self.debug_audit_engine_notice_written
             && self.audit_override.unwrap_or(self.ruleset.audit_engine) == AuditEngineMode::Off
         {
-            self.write_debug_event("Audit log engine was not set.")?;
+            self.write_debug_event_at(5, "Audit log engine was not set.")?;
             self.debug_audit_engine_notice_written = true;
         }
         self.refresh_audit_decision()?;
@@ -8753,7 +8856,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
         // Level-four diagnostics report evaluator outcomes for ordinary rules
         // in every transaction phase. The evaluator owns this record: do not
         // infer a match from retained messages (nolog rules have none).
-        let mut rule_outcomes = self.ruleset.debug_log.as_ref().map(|_| Vec::new());
+        let mut rule_outcomes = (self.ruleset.debug_log.is_some()
+            || (self.ruleset.phase_observer.is_some()
+                && self.ruleset.debug_observation_level >= DebugObservationLevel::Execution))
+            .then(Vec::new);
         let evaluated = evaluate::request_headers(
             evaluate::EvaluationStage {
                 phase,

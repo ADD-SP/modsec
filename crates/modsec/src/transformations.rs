@@ -646,6 +646,8 @@ pub fn apply_transformations<'a>(
 }
 
 /// Apply transformations using an explicit Unicode map for `urlDecodeUni`.
+/// Mapped entries take precedence. A missing entry uses the same low-byte
+/// fallback as conversion without a map, with U+FF01..U+FF5E folded to ASCII.
 /// Other transformations and standalone defaults are unchanged.
 pub fn apply_transformations_with_map<'a>(
     input: &'a [u8],
@@ -1611,14 +1613,12 @@ fn url_decode_uni<'a>(
             )
         {
             let cp = (a as u16) << 12 | (b as u16) << 8 | (c as u16) << 4 | d as u16;
-            // ModSecurity's default urlDecodeUni conversion narrows every
-            // parsed 16-bit scalar to its low byte (including surrogates).
-            if let Some((map, mapped)) = unicode_map {
-                if mapped[cp as usize] {
-                    out.push(map[cp as usize]);
-                } else {
-                    out.extend_from_slice(&bytes[i..i + 6]);
-                }
+            // A configured entry takes precedence; a missing entry uses the
+            // same low-byte/fullwidth fallback as conversion without a map.
+            if let Some((map, mapped)) = unicode_map
+                && mapped[cp as usize]
+            {
+                out.push(map[cp as usize]);
             } else {
                 let low = cp as u8;
                 out.push(if (0xff01..=0xff5e).contains(&cp) {
@@ -2679,6 +2679,35 @@ mod unicode_map_loader_tests {
     }
 
     #[test]
+    fn configured_decode_ordinary_unmapped_scalars_use_default_fallback() {
+        let map = UnicodeMap::parse("1252\n1242:51 ff34:5a\n", 1252).unwrap();
+        let cases: &[(&[u8], &[u8], &[u8])] = &[
+            (b"%u2363", b"c", b"c"),
+            (b"%u1242+%uFF34+%u2363", b"Q Z c", b"B T c"),
+            (b"%uFF41%uFF5A%uFF42%uFF59", b"azby", b"azby"),
+            (b"%u2363%u1242%u2363", b"cQc", b"cBc"),
+            (b"%u0041%U0062", b"Ab", b"Ab"),
+            (b"Letters", b"Letters", b"Letters"),
+            (b"", b"", b""),
+            (b"%u006", b"%u006", b"%u006"),
+            (b"%u00G1", b"%u00G1", b"%u00G1"),
+        ];
+        for &(input, mapped, default) in cases {
+            assert_eq!(
+                apply_transformations_with_map(input, &[Transformation::UrlDecodeUni], &map)
+                    .as_ref(),
+                mapped,
+                "configured input {input:?}"
+            );
+            assert_eq!(
+                apply_transformations(input, &[Transformation::UrlDecodeUni]).as_ref(),
+                default,
+                "default input {input:?}"
+            );
+        }
+    }
+
+    #[test]
     fn configured_decode_distinguishes_unmapped_nul_and_punctuation() {
         let map = UnicodeMap::parse("1252\n0000:00\n00e9:2e\n", 1252).unwrap();
         let decoded = apply_transformations_with_map(
@@ -2686,7 +2715,9 @@ mod unicode_map_loader_tests {
             &[Transformation::UrlDecodeUni],
             &map,
         );
-        assert_eq!(decoded.as_ref(), b"\0.%u1234");
+        // The old literal-retention expectation conflicted with v3.0.17:
+        // missing map entries use the low byte, while mapped NUL is retained.
+        assert_eq!(decoded.as_ref(), b"\0.4");
     }
 
     #[test]

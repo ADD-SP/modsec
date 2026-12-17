@@ -1,0 +1,64 @@
+# Post-load host debug observation
+
+Load the original rule text once. On the owned ruleset, attach an `Observer`
+with `with_phase_observer`, then select `with_debug_observation_level`:
+
+```rust
+use modsec::{DebugObservation, DebugObservationLevel, Engine, Observer, PhaseEvent, Request};
+#[derive(Debug)]
+struct FruitTrace;
+impl Observer for FruitTrace {
+    fn on_phase(&self, _: PhaseEvent) {}
+    fn on_debug(&self, e: DebugObservation<'_>) {
+        // Consume synchronously; copy only if the host needs retention.
+        assert_eq!(e.level, 4);
+    }
+}
+let original = Engine.load(
+    "SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:732001,phase:1,pass,log,msg:'apple'\"\n"
+)?;
+let observed = original.clone().with_phase_observer(FruitTrace)
+    .with_debug_observation_level(DebugObservationLevel::Execution);
+let method = String::from("POST");
+observed.transaction(Request::new(&method)).process_request_headers()?;
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+`Off` (default) disables debug callbacks. `Execution` selects the existing
+ordinary level-4 subset: request-header phase boundaries, evaluated rule
+outcomes in supported phases, request-body phase entry, and request-header
+message-retention metadata. `phase_started:2` is emitted before processing on
+every `process_request_body()` call, including an empty body or repeat call;
+repeat calls still do not re-evaluate phase-two rules.
+`Audit` additionally selects the level-5 disabled-audit-engine notice on the
+first logging call when the effective audit engine is Off. Repeated logging
+does not duplicate that notice. There is no arbitrary numeric level setter.
+
+`debug_observation_level()` reads the host threshold. `debug_log_level()`
+and `debug_log_path()` still describe the loaded file configuration; host
+selection neither changes those settings nor opens a destination. File and host
+thresholds are independent. Existing file-write errors retain their behavior.
+
+The callback carries a process-local transaction token, numeric threshold, and
+borrowed engine-generated text. It does not include request bytes or expanded
+rule messages. The host decides whether to retain data. Existing observer
+callbacks are independent and are not filtered by this threshold. Callback
+unwinding is contained, but panic-abort cannot be contained. Recipients must
+support concurrent calls; no global host lock is introduced.
+
+Builders consume a ruleset, leaving existing clones and borrowed transactions
+unchanged. Rulesets remain Send + Sync, and transaction inputs can remain
+borrowed. Enable the stream before sharing the configured ruleset.
+
+## Scope and compatibility
+
+This closes the missing post-load host configuration/ordinary debug delivery
+path, not full native debug-log equivalence. Native 3.0.17 has public debug
+getters/setters; the isolated fruit probe confirms post-load levels 0, 4 and 5.
+The Rust stream reuses the bounded existing diagnostics: it omits native
+transaction initialization, URI-phase details, operator/action text, and many
+other levels/events. Native text/order is not reproduced verbatim. Do not use
+retained messages or the server-log callback as substitutes for this stream.
+
+Evidence, source references, raw native output, commands, and the remaining
+scope are in [HOST-DEBUG-OBSERVATION-001](../verification/gaps/HOST-DEBUG-OBSERVATION-001.md).
