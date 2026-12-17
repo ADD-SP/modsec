@@ -4736,10 +4736,7 @@ fn native_header_order<'a, 'h>(headers: &'a [Header<'h>]) -> Vec<&'a Header<'h>>
         // growth, retain the existing physical order rather than inventing a
         // partially modeled projection.
         .unwrap_or_else(|| (0..headers.len()).collect());
-    order
-        .into_iter()
-        .map(|index| &headers[index])
-        .collect()
+    order.into_iter().map(|index| &headers[index]).collect()
 }
 
 #[cfg(test)]

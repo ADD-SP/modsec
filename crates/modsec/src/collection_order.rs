@@ -112,7 +112,8 @@ pub(crate) fn indices(names: &[&[u8]]) -> Option<Vec<usize>> {
             for &at in &old {
                 let b = bucket(hashes[at], bucket_count)?;
                 links[at] = Link::default();
-                if let Some(prev) = old_prev.filter(|p| bucket(hashes[*p], bucket_count) == Some(b)) {
+                if let Some(prev) = old_prev.filter(|p| bucket(hashes[*p], bucket_count) == Some(b))
+                {
                     let next = links[prev].next;
                     links[at] = Link {
                         prev: Some(prev),
@@ -134,11 +135,7 @@ pub(crate) fn indices(names: &[&[u8]]) -> Option<Vec<usize>> {
         }
         let b = bucket(hash, bucket_count)?;
         let old_bucket_first = bucket_first.get(&b).copied();
-        let before = equal_first
-            .get(&key)
-            .copied()
-            .or(old_bucket_first)
-            .or(head);
+        let before = equal_first.get(&key).copied().or(old_bucket_first).or(head);
         insert_before(i, before, &mut head, &mut tail, &mut links);
         if old_bucket_first.is_none() || before == old_bucket_first {
             bucket_first.insert(b, i);
