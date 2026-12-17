@@ -1729,11 +1729,7 @@ pub(super) fn request_headers(
                                 groups.push(vec![context]);
                             }
                         }
-                        matched_context = groups
-                            .into_iter()
-                            .flatten()
-                            .last()
-                            .cloned();
+                        matched_context = groups.into_iter().flatten().last().cloned();
                     }
                     (yes, if yes { matched_context } else { None })
                 }
