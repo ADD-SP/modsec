@@ -145,6 +145,28 @@ fn ordinary_mixed_query_retained_metadata_uses_last_success_not_capture_context(
     }
 }
 
+#[test]
+fn ordinary_mixed_query_retained_match_fix_preserves_capture_value() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:225320,phase:1,pass,nolog,setvar:tx.n=0\"\n",
+            "SecRule ARGS_GET:basket|REQUEST_METHOD \"@rx ^(Medlar|Salak)$\" \"id:225321,phase:1,pass,log,capture,t:none,msg:fruit,logdata:'n=%{tx.n};mv=%{MATCHED_VAR};cap=%{tx.1}',setvar:tx.n=+1\"\n",
+        ))
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"Salak", b"/fruit?basket=Medlar"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.tx_get("TX.n").unwrap(), Some(b"2".as_slice()));
+    assert_eq!(tx.tx_get("TX.1").unwrap(), Some(b"Salak".as_slice()));
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .find(|message| message.rule_id == 225321)
+            .and_then(|message| message.logdata.as_deref()),
+        Some("n=2;mv=Salak;cap=Salak")
+    );
+}
+
 #[path = "multi_match_method_return.rs"]
 mod method_return;
 
