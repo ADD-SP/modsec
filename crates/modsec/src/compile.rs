@@ -1726,6 +1726,12 @@ pub(super) fn compile(
                         Err(_) => return Err(LoadError::new(line, "invalid action list")),
                     }
                 };
+                // Transformation actions are executable rule work even when
+                // `t:none` clears the resulting plan. An explicit phase or
+                // disruptive action is not required for that ordinary form.
+                let has_transform_action = parsed_actions
+                    .iter()
+                    .any(|action| action.name.eq_ignore_ascii_case("t"));
                 let requested_phase = parsed_actions
                     .iter()
                     .find(|a| a.name == "phase")
@@ -2483,6 +2489,7 @@ pub(super) fn compile(
                         && !effective_pass
                         && !block
                         && compiled_actions.is_empty()
+                        && !has_transform_action
                         && inherited.is_none()
                         && requested_phase.is_none()
                         && skip.is_none()

@@ -1,0 +1,47 @@
+ModSecurity v3.0.17 (Linux)
+fixture=verification/ordinary-directive/lowercase.conf load=1
+fruit=MANGO
+headers-return=log=ModSecurity: Warning. Matched "Operator `Contains' with parameter `mango' against variable `REQUEST_HEADERS:X-Fruit' (Value: `MANGO' ) [file "verification/ordinary-directive/lowercase.conf"] [line "2"] [id "247401"] [rev ""] [msg "fruit-mango"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179752999042.132298"] [ref "o0,5v34,5t:lowercase"]
+1
+intervention=0
+fruit=plum
+headers-return=1
+intervention=0
+fruit=mango
+headers-return=log=ModSecurity: Warning. Matched "Operator `Contains' with parameter `mango' against variable `REQUEST_HEADERS:X-Fruit' (Value: `mango' ) [file "verification/ordinary-directive/lowercase.conf"] [line "2"] [id "247401"] [rev ""] [msg "fruit-mango"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179752999024.673713"] [ref "o0,5v34,5t:lowercase"]
+1
+intervention=0
+fixture=verification/ordinary-directive/reset.conf load=1
+fruit=MANGO
+headers-return=1
+intervention=0
+fruit=plum
+headers-return=1
+intervention=0
+fruit=mango
+headers-return=log=ModSecurity: Warning. Matched "Operator `Contains' with parameter `mango' against variable `REQUEST_HEADERS:X-Fruit' (Value: `mango' ) [file "verification/ordinary-directive/reset.conf"] [line "2"] [id "247401"] [rev ""] [msg "fruit-mango"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179752999066.722901"] [ref "o0,5v34,5"]
+1
+intervention=0
+fixture=verification/ordinary-directive/none.conf load=1
+fruit=MANGO
+headers-return=1
+intervention=0
+fruit=plum
+headers-return=1
+intervention=0
+fruit=mango
+headers-return=log=ModSecurity: Warning. Matched "Operator `Contains' with parameter `mango' against variable `REQUEST_HEADERS:X-Fruit' (Value: `mango' ) [file "verification/ordinary-directive/none.conf"] [line "2"] [id "247401"] [rev ""] [msg "fruit-mango"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179752999092.524967"] [ref "o0,5v34,5"]
+1
+intervention=0
+fixture=verification/ordinary-directive/pass-log.conf load=1
+fruit=MANGO
+headers-return=log=ModSecurity: Warning. Matched "Operator `Contains' with parameter `mango' against variable `REQUEST_HEADERS:X-Fruit' (Value: `MANGO' ) [file "verification/ordinary-directive/pass-log.conf"] [line "2"] [id "247401"] [rev ""] [msg "fruit-mango"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179752999033.916989"] [ref "o0,5v34,5t:lowercase"]
+1
+intervention=0
+fruit=plum
+headers-return=1
+intervention=0
+fruit=mango
+headers-return=log=ModSecurity: Warning. Matched "Operator `Contains' with parameter `mango' against variable `REQUEST_HEADERS:X-Fruit' (Value: `mango' ) [file "verification/ordinary-directive/pass-log.conf"] [line "2"] [id "247401"] [rev ""] [msg "fruit-mango"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/fruit"] [unique_id "179752999087.530819"] [ref "o0,5v34,5t:lowercase"]
+1
+intervention=0

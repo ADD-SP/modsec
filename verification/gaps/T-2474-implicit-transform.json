@@ -1,0 +1,19 @@
+{
+  "id": "T2474-001",
+  "category": "semantic difference",
+  "status": "partially fixed; independent integrated verification pending",
+  "discovered_sha": "0b3f086930d544821b1391e8b4a2c5b409ed50e8",
+  "scope": "Implicit-phase ordinary conditional rules with explicit transformation actions and no phase default",
+  "source": "v3.0.17 regression/misc.json zero-based ordinal 0 only",
+  "original": "../ordinary-directive/record-rules.conf",
+  "minimal": "../ordinary-directive/minimal.conf",
+  "expected": "Native public loading accepts two original rules, including the first transform-only implicit-phase rule",
+  "before": "Rust rejects original line 2: rule requires phase:1 and pass or deny",
+  "after": "Minimal first rule loads. Full record still rejects line 3: unsupported variable (whole TX collection)",
+  "root_cause": "Admission guard did not count explicit transformations as executable rule work; t:none intentionally leaves no compiled transformation",
+  "fix_commit": "35edd5acd79b9e51ffdb0e0553ad7c517436b43a",
+  "related_remaining": ["T2474-002", "metadata-only implicit rules without defaults retain their pre-existing explicit error"],
+  "evidence": "../ordinary-directive/",
+  "regression": "default_action_groups::implicit_transform_action",
+  "independent_retest": "pending; do not close"
+}

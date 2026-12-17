@@ -89,6 +89,7 @@ pub struct Request<'a> {
     arguments: &'a [Argument<'a>],
     legacy_arguments_supplied: bool,
     query_arguments: Option<&'a [Argument<'a>]>,
+    query_origins: &'a [ArgumentOrigin],
     form_arguments: Option<&'a [Argument<'a>]>,
     json_arguments: Option<&'a [Argument<'a>]>,
     xml_arguments: Option<&'a [Argument<'a>]>,
@@ -124,6 +125,7 @@ impl<'a> Request<'a> {
             arguments: &[],
             legacy_arguments_supplied: false,
             query_arguments: None,
+            query_origins: &[],
             form_arguments: None,
             json_arguments: None,
             xml_arguments: None,
@@ -147,6 +149,19 @@ impl<'a> Request<'a> {
             effective_unique_id: None,
             upload_metadata: None,
         }
+    }
+
+    pub(crate) fn with_query_origins(mut self, origins: &'a [ArgumentOrigin]) -> Self {
+        self.query_origins = origins;
+        self
+    }
+
+    pub(crate) fn query_value_origin(&self, bytes: &[u8]) -> Option<ArgumentOrigin> {
+        // Identity, not equality: repeated equal values must keep their own origin.
+        self.query_arguments?
+            .iter()
+            .zip(self.query_origins)
+            .find_map(|(arg, origin)| std::ptr::eq(arg.value, bytes).then_some(*origin))
     }
 
     /// Construct a request from a UTF-8 method with an empty URI.
@@ -634,27 +649,7 @@ impl Error for FormError {}
 /// Parse form fields without UTF-8 conversion. Unchanged components borrow the input;
 /// components requiring percent or plus decoding are stored in the returned owned buffers.
 pub fn parse_form(body: &[u8], limits: FormLimits) -> Result<Vec<OwnedArgument<'_>>, FormError> {
-    if body.len() > limits.max_bytes {
-        return Err(FormError::BodyTooLarge);
-    }
-    let mut fields = Vec::new();
-    if body.is_empty() {
-        return Ok(fields);
-    }
-    for field in body.split(|b| *b == b'&') {
-        if fields.len() == limits.max_fields {
-            return Err(FormError::TooManyFields);
-        }
-        let (name, value) = match field.iter().position(|b| *b == b'=') {
-            Some(i) => (&field[..i], &field[i + 1..]),
-            None => (field, &field[0..0]),
-        };
-        fields.push(OwnedArgument {
-            name: decode_component(name),
-            value: decode_component(value),
-        });
-    }
-    Ok(fields)
+    parse_form_with_separator(body, limits, b'&')
 }
 
 /// Parse the query component of an origin-form request target as URL-encoded bytes.
@@ -690,12 +685,53 @@ pub(crate) fn parse_form_with_separator(
     limits: FormLimits,
     separator: u8,
 ) -> Result<Vec<OwnedArgument<'_>>, FormError> {
+    parse_form_with_origins(body, limits, separator, None).map(|(arguments, _)| arguments)
+}
+
+/// Native variable origin, captured while splitting the original input.
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct ArgumentOrigin {
+    pub offset: usize,
+    pub length: usize,
+}
+
+pub(crate) fn parse_query_with_origins(
+    uri: &[u8],
+    limits: FormLimits,
+    separator: u8,
+    method_length: usize,
+) -> Result<(Option<Vec<OwnedArgument<'_>>>, Vec<ArgumentOrigin>), FormError> {
+    let Some(question) = uri.iter().position(|byte| *byte == b'?') else {
+        return Ok((None, Vec::new()));
+    };
+    let query = &uri[question + 1..];
+    let query = &query[..query
+        .iter()
+        .position(|byte| *byte == b'#')
+        .unwrap_or(query.len())];
+    let (arguments, origins) = parse_form_with_origins(
+        query,
+        limits,
+        separator,
+        Some(method_length + 1 + question + 1),
+    )?;
+    Ok((Some(arguments), origins))
+}
+
+fn parse_form_with_origins(
+    body: &[u8],
+    limits: FormLimits,
+    separator: u8,
+    base: Option<usize>,
+) -> Result<(Vec<OwnedArgument<'_>>, Vec<ArgumentOrigin>), FormError> {
     if body.len() > limits.max_bytes {
         return Err(FormError::BodyTooLarge);
     }
     let mut fields = Vec::new();
+    let mut origins = Vec::new();
+    let mut offset = base.unwrap_or(0);
     if body.is_empty() {
-        return Ok(fields);
+        return Ok((fields, origins));
     }
     for field in body.split(|b| *b == separator) {
         if fields.len() == limits.max_fields {
@@ -705,12 +741,19 @@ pub(crate) fn parse_form_with_separator(
             Some(i) => (&field[..i], &field[i + 1..]),
             None => (field, &field[0..0]),
         };
-        fields.push(OwnedArgument {
-            name: decode_component(name),
-            value: decode_component(value),
-        });
+        let name = decode_component(name);
+        let value = decode_component(value);
+        // v3.0.17 addArgument uses the decoded key length, not raw key length.
+        if base.is_some() {
+            origins.push(ArgumentOrigin {
+                offset: offset + name.as_bytes().len() + 1,
+                length: value.as_bytes().len(),
+            });
+        }
+        offset += field.len() + 1;
+        fields.push(OwnedArgument { name, value });
     }
-    Ok(fields)
+    Ok((fields, origins))
 }
 
 /// An argument component that borrows unchanged bytes and owns decoded bytes when needed.
