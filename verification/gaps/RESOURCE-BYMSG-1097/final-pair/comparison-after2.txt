@@ -1,0 +1,94 @@
+{
+  "altered-label.conf": {
+    "native_accepted": true,
+    "rust_before_accepted": false,
+    "before_load_agreement": false,
+    "before_ordered_message_agreement": null,
+    "after_load_agreement": true,
+    "after_ordered_message_agreement": false
+  },
+  "bare.conf": {
+    "native_accepted": true,
+    "rust_before_accepted": false,
+    "before_load_agreement": false,
+    "before_ordered_message_agreement": null,
+    "after_load_agreement": true,
+    "after_ordered_message_agreement": false
+  },
+  "base.conf": {
+    "native_accepted": true,
+    "rust_before_accepted": true,
+    "before_load_agreement": true,
+    "before_ordered_message_agreement": true,
+    "after_load_agreement": true,
+    "after_ordered_message_agreement": true
+  },
+  "case-miss.conf": {
+    "native_accepted": true,
+    "rust_before_accepted": false,
+    "before_load_agreement": false,
+    "before_ordered_message_agreement": null,
+    "after_load_agreement": true,
+    "after_ordered_message_agreement": true
+  },
+  "missing-label.conf": {
+    "native_accepted": true,
+    "rust_before_accepted": false,
+    "before_load_agreement": false,
+    "before_ordered_message_agreement": null,
+    "after_load_agreement": true,
+    "after_ordered_message_agreement": true
+  },
+  "phase2.conf": {
+    "native_accepted": true,
+    "rust_before_accepted": false,
+    "before_load_agreement": false,
+    "before_ordered_message_agreement": null,
+    "after_load_agreement": true,
+    "after_ordered_message_agreement": false
+  },
+  "quoted.conf": {
+    "native_accepted": true,
+    "rust_before_accepted": false,
+    "before_load_agreement": false,
+    "before_ordered_message_agreement": null,
+    "after_load_agreement": true,
+    "after_ordered_message_agreement": false
+  },
+  "native-witness-quoted": {
+    "original_1": true,
+    "addition_1": true,
+    "both_2_last_resource": true,
+    "changed_fruit_0": true,
+    "missing_member_0": true,
+    "unbound_read_1": true,
+    "selected_read_1": true
+  },
+  "native-witness-bare": {
+    "original_1": true,
+    "addition_1": true,
+    "both_2_last_resource": true,
+    "changed_fruit_0": true,
+    "missing_member_0": true,
+    "unbound_read_1": true,
+    "selected_read_1": true
+  },
+  "native-witness-phase2": {
+    "original_1": true,
+    "addition_1": true,
+    "both_2_last_resource": true,
+    "changed_fruit_0": true,
+    "missing_member_0": true,
+    "unbound_read_1": true,
+    "selected_read_1": true
+  },
+  "native-witness-altered-label": {
+    "original_1": true,
+    "addition_1": true,
+    "both_2_last_resource": true,
+    "changed_fruit_0": true,
+    "missing_member_0": true,
+    "unbound_read_1": true,
+    "selected_read_1": true
+  }
+}

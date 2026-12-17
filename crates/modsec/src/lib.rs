@@ -1295,6 +1295,8 @@ enum RuleCondition {
         selectors: Vec<String>,
         /// Selector positions contributed by startup target-addition directives.
         updated_target_indices: Vec<usize>,
+        /// ByMsg-added ordinary ARGS_GET targets report the selected physical key.
+        msg_physical_identity_indices: Vec<usize>,
         custom_variables: Vec<Option<std::sync::Arc<dyn Variable>>>,
         custom_exclusions: Vec<Vec<Vec<u8>>>,
         compiled_targets: Option<target_list::Compiled>,
@@ -4255,6 +4257,9 @@ impl Engine {
             // This preserves provenance and cannot consume another declaration.
             let terminal_suffix = |document: &str, end: usize| -> Option<String> {
                 let suffix = document.get(end..)?;
+                // Literal words belong to the generated terminal-tag envelope.
+                // Unmerged source bytes may only be physical EOF framing;
+                // otherwise a rejected declaration could be recovered here.
                 suffix
                     .bytes()
                     .all(|byte| matches!(byte, b'\r' | b'\n'))

@@ -1,0 +1,34 @@
+VERSION	ModSecurity v3.0.17 (Linux)
+LOAD	accepted
+PHASE	original-only	1,1,1,1
+MSG	original-only	93106	1	method-post	
+MSG	original-only	93107	1	uri-orchard	
+MSG	original-only	93104	2	fruit-label	REQUEST_HEADERS:X-Fruit|pear
+MSG	original-only	93105	2	later-fruit	1|REQUEST_HEADERS:X-Fruit|pear
+PHASE	addition-only	1,1,1,1
+MSG	addition-only	93107	1	uri-orchard	
+MSG	addition-only	93104	2	fruit-label	RESOURCE:pear-basket::::pulp|pear
+MSG	addition-only	93105	2	later-fruit	1|RESOURCE:pear-basket::::pulp|pear
+PHASE	both	1,1,1,1
+MSG	both	93107	1	uri-orchard	
+MSG	both	93104	2	fruit-label	RESOURCE:plum-basket::::pulp|pear
+MSG	both	93105	2	later-fruit	2|RESOURCE:plum-basket::::pulp|pear
+PHASE	neither	1,1,1,1
+MSG	neither	93107	1	uri-orchard	
+MSG	neither	93105	2	later-fruit	0|none|none
+PHASE	missing-member	1,1,1,1
+MSG	missing-member	93107	1	uri-orchard	
+MSG	missing-member	93105	2	later-fruit	0|none|none
+PHASE	unbound-write	1,1,1,1
+MSG	unbound-write	93106	1	method-post	
+MSG	unbound-write	93107	1	uri-orchard	
+MSG	unbound-write	93104	2	fruit-label	RESOURCE:::::pulp|pear
+MSG	unbound-write	93105	2	later-fruit	1|RESOURCE:::::pulp|pear
+PHASE	unbound-read	1,1,1,1
+MSG	unbound-read	93107	1	uri-orchard	
+MSG	unbound-read	93104	2	fruit-label	RESOURCE:::::pulp|pear
+MSG	unbound-read	93105	2	later-fruit	1|RESOURCE:::::pulp|pear
+PHASE	selected-read	1,1,1,1
+MSG	selected-read	93107	1	uri-orchard	
+MSG	selected-read	93104	2	fruit-label	RESOURCE:pear-basket::::pulp|pear
+MSG	selected-read	93105	2	later-fruit	1|RESOURCE:pear-basket::::pulp|pear

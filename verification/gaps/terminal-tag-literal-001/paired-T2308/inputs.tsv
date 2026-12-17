@@ -1,0 +1,5 @@
+OPTIONS	/pomelo
+GET	/pomelo
+OPTIONS	/elsewhere
+OPTIONS	/pomelo
+GET	/guava

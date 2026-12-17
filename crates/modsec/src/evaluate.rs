@@ -525,6 +525,7 @@ pub(super) fn request_headers(
                 RuleCondition::RequestVariables {
                     selectors,
                     updated_target_indices,
+                    msg_physical_identity_indices,
                     custom_variables,
                     custom_exclusions,
                     compiled_targets,
@@ -1007,6 +1008,43 @@ pub(super) fn request_headers(
                                     .collect()
                             })
                         } else if selector
+                            .get(..9)
+                            .is_some_and(|family| family.eq_ignore_ascii_case("RESOURCE:"))
+                        {
+                            let member = &selector[9..];
+                            if member.is_empty()
+                                || !member
+                                    .bytes()
+                                    .all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
+                            {
+                                return Err(TransactionError::InvalidTxSelector(format!(
+                                    "invalid RESOURCE selector: {selector}"
+                                )));
+                            }
+                            let value = match resource_collection_key.as_deref() {
+                                Some("") => resources
+                                    .get_resource("", member)
+                                    .map_err(StateError::from)?
+                                    .or(collections
+                                        .get_unbound_resource(member)
+                                        .map_err(StateError::from)?),
+                                Some(key) => resources
+                                    .get_resource(key, member)
+                                    .map_err(StateError::from)?,
+                                None => collections
+                                    .get_unbound_resource(member)
+                                    .map_err(StateError::from)?,
+                            };
+                            Some(
+                                value
+                                    .into_iter()
+                                    .map(|bytes| crate::variables::Value {
+                                        key: Some(selector.as_bytes()),
+                                        bytes: std::borrow::Cow::Owned(bytes),
+                                    })
+                                    .collect(),
+                            )
+                        } else if selector
                             .split(':')
                             .next()
                             .is_some_and(|family| family.eq_ignore_ascii_case("XML"))
@@ -1283,6 +1321,18 @@ pub(super) fn request_headers(
                                     // field name from the real request candidate; other
                                     // built-in families retain their existing projection.
                                     let matched_name = match value.key {
+                                        Some(_)
+                                            if selector.get(..9).is_some_and(|family| {
+                                                family.eq_ignore_ascii_case("RESOURCE:")
+                                            }) =>
+                                        {
+                                            format!(
+                                                "RESOURCE:{}::::{}",
+                                                resource_collection_key.as_deref().unwrap_or(""),
+                                                &selector[9..]
+                                            )
+                                            .into_bytes()
+                                        }
                                         Some(key) if custom_resolved.is_some() => {
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
@@ -1319,6 +1369,9 @@ pub(super) fn request_headers(
                                             if selector.split_once(':').is_some_and(
                                                 |(family, _)| {
                                                     family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                                        || (family.eq_ignore_ascii_case("ARGS_GET")
+                                                            && msg_physical_identity_indices
+                                                                .contains(&selector_index))
                                                         || family.eq_ignore_ascii_case(
                                                             "RESPONSE_HEADERS",
                                                         )
@@ -3067,6 +3120,11 @@ pub(super) fn request_headers(
             let replay_query = !is_chain
                 && matched_values.len() > 1
                 && (replay_count
+                    || (has_target_updates
+                        && matches!(rule.condition, RuleCondition::RequestVariables { ref selectors, .. }
+                            if selectors.iter().any(|selector| selector
+                                .get(..9)
+                                .is_some_and(|family| family.eq_ignore_ascii_case("RESOURCE:")))))
                     || ordinary_post_capture_replay
                     || matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. } if selectors.iter().any(|target| target.eq_ignore_ascii_case("&RESPONSE_HEADERS")))
                     || matches!(rule.condition,
@@ -4609,6 +4667,7 @@ mod tests {
                     custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
+                    msg_physical_identity_indices: Vec::new(),
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "PUT".into(),
@@ -4650,6 +4709,7 @@ mod tests {
                     custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
+                    msg_physical_identity_indices: Vec::new(),
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
@@ -4691,6 +4751,7 @@ mod tests {
                     custom_exclusions: vec![Vec::new()],
                     selectors: vec!["REQUEST_METHOD".into()],
                     updated_target_indices: Vec::new(),
+                    msg_physical_identity_indices: Vec::new(),
                     compiled_targets: None,
                     operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                     parameter: "POST".into(),
@@ -4869,6 +4930,7 @@ mod tests {
                 custom_exclusions: vec![Vec::new()],
                 selectors: vec!["REQUEST_METHOD".into()],
                 updated_target_indices: Vec::new(),
+                msg_physical_identity_indices: Vec::new(),
                 compiled_targets: None,
                 operator: MethodOperator::String(crate::operators::StringOperator::Streq),
                 parameter: "POST".into(),
