@@ -149,7 +149,7 @@ fn interleaved_repeated_pattern_name_retains_native_selected_candidate() {
         "SecRule ARGS_GET_NAMES:/^m/ \"@rx (?i)^m\" \"id:236103,phase:1,pass,log,msg:'selected',logdata:'%{MATCHED_VAR};%{MATCHED_VAR_NAME}',setvar:TX.hits=+1,setvar:TX.name=%{MATCHED_VAR_NAME}\"\n",
         "SecRule TX:hits \"@eq 3\" \"id:236106,phase:1,pass,log,msg:'later',logdata:'%{TX.hits};%{TX.name}'\n",
     )).expect("selected-name rules load");
-    let cases: [(&[Argument<'_>], &str); 5] = [
+    let cases: [(&[Argument<'_>], &str); 6] = [
         (
             &[
                 Argument {
@@ -183,6 +183,23 @@ fn interleaved_repeated_pattern_name_retains_native_selected_candidate() {
                 },
             ],
             "melon",
+        ),
+        (
+            &[
+                Argument {
+                    name: b"MeLoN",
+                    value: b"GUAVA",
+                },
+                Argument {
+                    name: b"melon",
+                    value: b"PLUM",
+                },
+                Argument {
+                    name: b"MELON",
+                    value: b"PEACH",
+                },
+            ],
+            "MELON",
         ),
         (
             &[
