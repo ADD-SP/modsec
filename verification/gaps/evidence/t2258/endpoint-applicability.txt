@@ -1,0 +1,12 @@
+Published endpoint applicability check (author agent-5337)
+Actual primary HEAD: ea680c9bc5ba6f18af251dd238023620b37d57fa
+Designer measured production endpoint: 503a5d24498039f40c22818c1e1e7b7546d6617e
+Full diff name list: crates/modsec/tests/multi_match.rs only.
+Inspected patch: additional retained msg assertions and capture-preservation regression; no production, build, dependency, or evidence-source change.
+Identical tree/blob IDs at both endpoints:
+ crates/modsec/src tree c8f42d16fc03ed94b974af6336e9ad69f75536ae
+ crates/modsec/Cargo.toml blob c0847d4738919e7a45c115fc46c8f96bf483b968
+ Cargo.toml blob 41e56906b0c3c42ca6fe7544a476fdfb0f3c9083
+ Cargo.lock blob 6e66db8609bd764dabecd3a50d3df2473059c44d
+Command basis: git diff --name-only 503a5d... ea680c...; git diff ... -- crates/modsec/tests/multi_match.rs; git ls-tree each SHA for paths above.
+No new execution claimed at ea680c. Participating-author measurements remain non-independent.

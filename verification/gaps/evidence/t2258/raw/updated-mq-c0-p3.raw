@@ -1,0 +1,297 @@
+LOAD OK
+TX 0 connection Continue
+TX 0 phase 1 return Continue
+TX 0 phase 1 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 1 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 2 return Continue
+TX 0 phase 2 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 2 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 3 return Continue
+TX 0 phase 3 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 3 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 3 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=2;path=seed/Plum/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=2;path=seed/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 4 return Continue
+TX 0 phase 4 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 4 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 4 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=2;path=seed/Plum/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=2;path=seed/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 5 return Continue
+TX 0 phase 5 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 5 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 5 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=2;path=seed/Plum/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=2;path=seed/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 0 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=2;path=seed/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 1 connection Continue
+TX 1 phase 1 return Continue
+TX 1 phase 2 return Continue
+TX 1 phase 3 return Continue
+TX 1 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 1 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 1 phase 4 return Continue
+TX 1 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 1 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 1 phase 5 return Continue
+TX 1 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 1 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 1 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 connection Continue
+TX 2 phase 1 return Continue
+TX 2 phase 1 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 1 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 2 return Continue
+TX 2 phase 2 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 2 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 3 return Continue
+TX 2 phase 3 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 3 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 3 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=2;path=seed/Plum/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=2;path=seed/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 4 return Continue
+TX 2 phase 4 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 4 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 4 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=2;path=seed/Plum/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=2;path=seed/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 5 return Continue
+TX 2 phase 5 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 5 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 5 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=2;path=seed/Plum/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=2;path=seed/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 2 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=2;path=seed/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 3 connection Continue
+TX 3 phase 1 return Continue
+TX 3 phase 2 return Continue
+TX 3 phase 3 return Continue
+TX 3 phase 3 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Plum"), logdata: Some("n=2;path=seed/Pear/Plum;name=ARGS_GET:basket;mv=Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 3 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=2;path=seed/Pear/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 3 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 3 phase 4 return Continue
+TX 3 phase 4 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Plum"), logdata: Some("n=2;path=seed/Pear/Plum;name=ARGS_GET:basket;mv=Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 3 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=2;path=seed/Pear/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 3 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 3 phase 5 return Continue
+TX 3 phase 5 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Plum"), logdata: Some("n=2;path=seed/Pear/Plum;name=ARGS_GET:basket;mv=Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 3 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=2;path=seed/Pear/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 3 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 3 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=2;path=seed/Pear/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 connection Continue
+TX 4 phase 1 return Continue
+TX 4 phase 1 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 2 return Continue
+TX 4 phase 2 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 3 return Continue
+TX 4 phase 3 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 3 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Plum"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;name=ARGS_GET:basket;mv=Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 4 return Continue
+TX 4 phase 4 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 4 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Plum"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;name=ARGS_GET:basket;mv=Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 5 return Continue
+TX 4 phase 5 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 5 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Plum"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;name=ARGS_GET:basket;mv=Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 4 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 5 connection Continue
+TX 5 phase 1 return Continue
+TX 5 phase 2 return Continue
+TX 5 phase 3 return Continue
+TX 5 phase 3 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=3;path=seed/Pear/Pear/Plum;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 5 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Pear/Pear/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 5 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 5 phase 4 return Continue
+TX 5 phase 4 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=3;path=seed/Pear/Pear/Plum;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 5 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Pear/Pear/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 5 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 5 phase 5 return Continue
+TX 5 phase 5 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=3;path=seed/Pear/Pear/Plum;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 5 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Pear/Pear/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 5 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 5 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=3;path=seed/Pear/Pear/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 connection Continue
+TX 6 phase 1 return Continue
+TX 6 phase 1 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 2 return Continue
+TX 6 phase 2 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 3 return Continue
+TX 6 phase 3 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 3 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Plum"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;name=ARGS_GET:basket;mv=Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 4 return Continue
+TX 6 phase 4 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 4 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Plum"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;name=ARGS_GET:basket;mv=Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 5 return Continue
+TX 6 phase 5 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 5 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Plum"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;name=ARGS_GET:basket;mv=Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 6 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=3;path=seed/Plum/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 connection Continue
+TX 7 phase 1 return Continue
+TX 7 phase 1 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 2 return Continue
+TX 7 phase 2 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 3 return Continue
+TX 7 phase 3 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 3 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=3;path=seed/Plum/Pear/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Plum/Pear/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 4 return Continue
+TX 7 phase 4 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 4 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=3;path=seed/Plum/Pear/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Plum/Pear/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 5 return Continue
+TX 7 phase 5 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 5 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=3;path=seed/Plum/Pear/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Plum/Pear/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 7 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=3;path=seed/Plum/Pear/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 connection Continue
+TX 8 phase 1 return Continue
+TX 8 phase 1 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 2 return Continue
+TX 8 phase 2 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 3 return Continue
+TX 8 phase 3 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 3 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=1;path=seed/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=1;path=seed/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 4 return Continue
+TX 8 phase 4 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 4 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=1;path=seed/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=1;path=seed/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 5 return Continue
+TX 8 phase 5 message RuleMessage { rule_id: 225831, message: Some("uri-Pear"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 5 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=1;path=seed/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=1;path=seed/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 8 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=1;path=seed/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 connection Continue
+TX 9 phase 1 return Continue
+TX 9 phase 1 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 2 return Continue
+TX 9 phase 2 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 3 return Continue
+TX 9 phase 3 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 3 message RuleMessage { rule_id: 225801, message: Some("fruit:REQUEST_METHOD:Plum"), logdata: Some("n=1;path=seed/Plum;name=REQUEST_METHOD;mv=Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=1;path=seed/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 4 return Continue
+TX 9 phase 4 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 4 message RuleMessage { rule_id: 225801, message: Some("fruit:REQUEST_METHOD:Plum"), logdata: Some("n=1;path=seed/Plum;name=REQUEST_METHOD;mv=Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=1;path=seed/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 5 return Continue
+TX 9 phase 5 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 5 message RuleMessage { rule_id: 225801, message: Some("fruit:REQUEST_METHOD:Plum"), logdata: Some("n=1;path=seed/Plum;name=REQUEST_METHOD;mv=Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=1;path=seed/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 9 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=1;path=seed/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 10 connection Continue
+TX 10 phase 1 return Continue
+TX 10 phase 2 return Continue
+TX 10 phase 3 return Continue
+TX 10 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 10 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 10 phase 4 return Continue
+TX 10 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 10 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 10 phase 5 return Continue
+TX 10 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 10 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 10 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 11 connection Continue
+TX 11 phase 1 return Continue
+TX 11 phase 2 return Continue
+TX 11 phase 3 return Continue
+TX 11 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 11 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 11 phase 4 return Continue
+TX 11 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 11 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 11 phase 5 return Continue
+TX 11 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 11 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 11 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 connection Continue
+TX 12 phase 1 return Continue
+TX 12 phase 1 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 2 return Continue
+TX 12 phase 2 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 3 return Continue
+TX 12 phase 3 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 3 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=2;path=seed/Plum/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=2;path=seed/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 4 return Continue
+TX 12 phase 4 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 4 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=2;path=seed/Plum/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=2;path=seed/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 5 return Continue
+TX 12 phase 5 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 5 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=2;path=seed/Plum/Pear;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=2;path=seed/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 12 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=2;path=seed/Plum/Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 13 connection Continue
+TX 13 phase 1 return Continue
+TX 13 phase 2 return Continue
+TX 13 phase 3 return Continue
+TX 13 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 13 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 13 phase 4 return Continue
+TX 13 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 13 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 13 phase 5 return Continue
+TX 13 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 13 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 13 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 14 connection Continue
+TX 14 phase 1 return Continue
+TX 14 phase 2 return Continue
+TX 14 phase 3 return Continue
+TX 14 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 14 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 14 phase 4 return Continue
+TX 14 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 14 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 14 phase 5 return Continue
+TX 14 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 14 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 14 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=0;path=seed;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 connection Continue
+TX 15 phase 1 return Continue
+TX 15 phase 1 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 2 return Continue
+TX 15 phase 2 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 3 return Continue
+TX 15 phase 3 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 3 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=3;path=seed/Plum/Pear/Plum;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 3 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Plum/Pear/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 3 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 4 return Continue
+TX 15 phase 4 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 4 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=3;path=seed/Plum/Pear/Plum;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 4 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Plum/Pear/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 4 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 5 return Continue
+TX 15 phase 5 message RuleMessage { rule_id: 225830, message: Some("method-Plum"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 5 message RuleMessage { rule_id: 225801, message: Some("fruit:ARGS_GET:basket:Pear"), logdata: Some("n=3;path=seed/Plum/Pear/Plum;name=ARGS_GET:basket;mv=Pear;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 5 message RuleMessage { rule_id: 225813, message: Some("witness3"), logdata: Some("n=3;path=seed/Plum/Pear/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 5 message RuleMessage { rule_id: 225832, message: Some("response-200"), logdata: None, tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }
+TX 15 phase 5 message RuleMessage { rule_id: 225815, message: Some("witness5"), logdata: Some("n=3;path=seed/Plum/Pear/Plum;cap="), tags: [], version: None, revision: None, severity: None, accuracy: Some(0), maturity: Some(0), audit_logging: None }

@@ -1,0 +1,2 @@
+PR1081 comment7800493232 fenced apache bytes SHA256 f4fe051baf7a7f2f91a47f862c132c8c4a70b1c64a277b737ffdffe5b8e6232e
+Exact extracted fenced example; historical fixture bytes not available or claimed. Public fresh method/URI preserved in first TSV line; all extra host settings chosen here.

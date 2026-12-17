@@ -1,0 +1,16 @@
+Plum	/orchard?basket=Pear
+GET	/orchard?basket=Kiwi
+Plum	/orchard?basket=Pear
+Pear	/orchard?basket=Plum
+Plum	/orchard?basket=Pear&basket=Plum
+Pear	/orchard?basket=Plum&basket=Pear
+Plum	/orchard?basket=Pear&basket=Kiwi&basket=Plum
+Plum	/orchard?basket=Pear&basket=Pear
+GET	/orchard?basket=Pear
+Plum	/orchard?other=Pear
+GET	/orchard?other=Pear
+GET	/orchard?basket=
+Plum	/orchard?basket=&basket=Pear
+GET	/orchard
+PEAR	/orchard?basket=pear
+Plum	/orchard?basket=Plum&basket=Pear
