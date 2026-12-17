@@ -1,0 +1,62 @@
+[
+  {
+    "case": "absent",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "arithmetic",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "bytes",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "case",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "changed",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "colon",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "computed_key",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "dot",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "key_case",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "literal",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "missing_dot",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "mixed",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "same_phase",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "tx",
+    "earlier_and_final_after_raw_equal": true
+  },
+  {
+    "case": "unbound",
+    "earlier_and_final_after_raw_equal": true
+  }
+]

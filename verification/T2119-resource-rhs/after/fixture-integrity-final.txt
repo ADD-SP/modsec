@@ -1,0 +1,16 @@
+cases/absent.conf: OK
+cases/arithmetic.conf: OK
+cases/bytes.conf: OK
+cases/case.conf: OK
+cases/changed.conf: OK
+cases/colon.conf: OK
+cases/computed_key.conf: OK
+cases/dot.conf: OK
+cases/key_case.conf: OK
+cases/literal.conf: OK
+cases/missing_dot.conf: OK
+cases/mixed.conf: OK
+cases/same_phase.conf: OK
+cases/tx.conf: OK
+cases/unbound.conf: OK
+inputs.txt: OK
