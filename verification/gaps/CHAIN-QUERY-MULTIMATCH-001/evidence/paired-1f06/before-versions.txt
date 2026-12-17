@@ -1,0 +1,18 @@
+UTC 2026-12-17T05:15:50Z
+rustc 1.100.1 (20ddd0171 2026-11-25)
+binary: rustc
+commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+commit-date: 2026-11-25
+host: x86_64-unknown-linux-gnu
+release: 1.100.1
+LLVM version: 23.1.5
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustfmt 1.12.0-nightly (cb1dc3302d 2026-12-11)
+g++ (Debian 14.2.0-19) 14.2.0
+Linux x86_64
+3.0.17
+/usr/local
+-I/usr/local/include -lmodsecurity 
+ModSecurity v3.0.17 (Linux)
+f283b33d5c21130fd3a15c84a93a1abe12bd1949edaf44288b12af571b671a50  /opt/modsecurity-v3.0.17.tar.gz
+0ed6d49e6f7b7a7e2a19a02d8130f281ad7a87d8278fde1d1d37f7def6843140  /workspace/Cargo.lock

@@ -1,0 +1,4 @@
+PASS starter ordered messages 90/90
+PASS adapter stage/known-answer assertions 198/198
+PASS native historical bytes 11/11
+OPEN interior ordered-message differences 65/108; NOT a pass
