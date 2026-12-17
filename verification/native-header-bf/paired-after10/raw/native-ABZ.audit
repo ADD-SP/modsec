@@ -1,0 +1,47 @@
+---6upXhXzE---A--
+[17/Dec/2026:04:55:00 +0000] apple 192.0.2.1 1234 192.0.2.2 80
+---6upXhXzE---B--
+GET /fruit/apple?kind=pear HTTP/1.1
+X-Fruit: apple
+X-Fruit: pear
+X-Fruit-Order: plum
+
+
+---6upXhXzE---Z--
+
+---NjASKo1O---A--
+[17/Dec/2026:04:55:00 +0000] pear 192.0.2.1 1234 192.0.2.2 80
+---NjASKo1O---B--
+GET /fruit/apple?kind=pear HTTP/1.1
+
+
+---NjASKo1O---Z--
+
+---TdzDcR1I---A--
+[17/Dec/2026:04:55:00 +0000] plum 192.0.2.1 1234 192.0.2.2 80
+---TdzDcR1I---B--
+GET /fruit/apple?kind=pear HTTP/1.1
+
+
+---TdzDcR1I---Z--
+
+---A8SWVBQc---A--
+[17/Dec/2026:04:55:00 +0000] peach 192.0.2.1 1234 192.0.2.2 80
+---A8SWVBQc---B--
+POST /fruit/peach HTTP/1.0
+X-Fruit: mango
+
+
+---A8SWVBQc---Z--
+
+---3F7im4x7---A--
+[17/Dec/2026:04:55:00 +0000] apple-fresh 192.0.2.1 1234 192.0.2.2 80
+---3F7im4x7---B--
+GET /fruit/apple?kind=pear HTTP/1.1
+X-Fruit: apple
+X-Fruit: pear
+X-Fruit-Order: plum
+
+
+---3F7im4x7---Z--
+

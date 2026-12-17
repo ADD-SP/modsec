@@ -253,8 +253,8 @@ impl fmt::Display for TransactionReadError {
 }
 impl Error for TransactionReadError {}
 mod sources;
-pub use sources::SourceError;
 pub use sources::SourceRead;
+pub use sources::{IncludeSite, SourceError, SourceFailure};
 pub mod cookies;
 mod fields;
 mod multipart;
@@ -1636,6 +1636,7 @@ pub enum AuditTextError {
     UnsupportedSection(AuditLogPart),
     IncompleteConnectionFacts,
     MissingTransactionIdentity,
+    MissingSectionFacts(AuditLogPart),
 }
 impl fmt::Display for AuditTextError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -3180,6 +3181,47 @@ impl Engine {
         Ok((rules, reads))
     }
 
+    /// Load a memory root with opt-in containing-Include diagnostics and optional receipts.
+    /// The source identity is metadata; it is not opened as a root file.
+    ///
+    /// ```
+    /// use modsec::{Engine, EngineConfig};
+    /// let (_, reads) = Engine.load_with_source_and_includes_with_diagnostics(
+    ///     "# apple\n", "apple.conf", &EngineConfig::default(), true,
+    /// )?;
+    /// assert!(reads.is_empty());
+    /// # Ok::<(), Box<dyn std::error::Error>>(())
+    /// ```
+    pub fn load_with_source_and_includes_with_diagnostics(
+        &self,
+        source: &str,
+        path: impl AsRef<std::path::Path>,
+        config: &EngineConfig,
+        capture: bool,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceFailure> {
+        let loaded =
+            sources::load_memory_root_with_receipt_diagnostic(path.as_ref(), source, capture)?;
+        let reads = loaded.reads;
+        let lines = loaded.lines;
+        let expanded = lines
+            .iter()
+            .map(|line| line.text.as_str())
+            .collect::<Vec<_>>()
+            .join("\n");
+        let rules = self
+            .load_impl(
+                &expanded,
+                Some(&lines),
+                &config.operators,
+                &config.variables,
+                &config.actions,
+                &config.transformations,
+                None,
+            )
+            .map_err(|error| map_expanded_source_error(error, &lines))?;
+        Ok((rules, reads))
+    }
+
     /// Compile ordered caller-owned memory roots, expanding each root's ordinary
     /// local `Include` relative to that root's own source path. Root contents are
     /// never opened; only explicitly included children are read. The resulting
@@ -4406,7 +4448,19 @@ impl Engine {
         config: &EngineConfig,
         capture: bool,
     ) -> Result<(RuleSet, Vec<SourceRead>), SourceError> {
-        let loaded = sources::load_with_receipt(path, capture)?;
+        self.load_file_with_diagnostics(path, config, capture)
+            .map_err(|failure| failure.error)
+    }
+
+    /// Load a file with opt-in containing-Include diagnostics.
+    /// `capture` selects receipts without returning partial results on failure.
+    pub fn load_file_with_diagnostics(
+        &self,
+        path: &std::path::Path,
+        config: &EngineConfig,
+        capture: bool,
+    ) -> Result<(RuleSet, Vec<SourceRead>), SourceFailure> {
+        let loaded = sources::load_with_receipt_diagnostic(path, capture)?;
         let reads = loaded.reads;
         let lines = loaded.lines;
         // Preserve parser spans when the expanded input is still a single
@@ -5365,9 +5419,10 @@ impl<'s, 'r> Transaction<'s, 'r> {
     }
 
     /// Serialize the selected record as in-memory bytes, without routing or I/O.
-    /// This first increment supports only selected A/Z framing and the caller's
-    /// timestamp/transaction association; any other selected part is an explicit
-    /// error. Invoke after logging finalization. It deliberately does not claim
+    /// This bounded increment supports selected A/Z framing plus measured B/F
+    /// request/response start lines and ordinary ordered headers. Other parts
+    /// remain explicit errors.
+    /// Invoke after logging finalization. It deliberately does not claim
     /// the complete v3 serial A-section metadata layout. Context identifiers
     /// and boundary are limited to 128 ASCII graphic bytes each, bounding
     /// context-derived output allocation (apart from engine facts).
@@ -5400,12 +5455,12 @@ impl<'s, 'r> Transaction<'s, 'r> {
         {
             return Err(AuditTextError::InvalidContext);
         }
-        if let Some(part) = facts
-            .sections
-            .iter()
-            .map(|s| s.part)
-            .find(|p| !matches!(p, AuditLogPart::A | AuditLogPart::Z))
-        {
+        if let Some(part) = facts.sections.iter().map(|s| s.part).find(|p| {
+            !matches!(
+                p,
+                AuditLogPart::A | AuditLogPart::B | AuditLogPart::F | AuditLogPart::Z
+            )
+        }) {
             return Err(AuditTextError::UnsupportedSection(part));
         }
         let (Some(remote_addr), Some(remote_port), Some(server_addr), Some(server_port)) = (
@@ -5442,6 +5497,54 @@ impl<'s, 'r> Transaction<'s, 'r> {
             bytes.extend_from_slice(field);
         }
         bytes.push(b'\n');
+        for section in &facts.sections {
+            match section.part {
+                AuditLogPart::B => {
+                    let (Some(method), Some(uri), Some(protocol), Some(headers)) = (
+                        section.request_method,
+                        section.request_uri,
+                        section.request_protocol,
+                        section.request_headers,
+                    ) else {
+                        return Err(AuditTextError::MissingSectionFacts(AuditLogPart::B));
+                    };
+                    bytes.extend_from_slice(method);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(uri);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(protocol);
+                    bytes.push(b'\n');
+                    for header in headers {
+                        bytes.extend_from_slice(header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(header.value);
+                        bytes.push(b'\n');
+                    }
+                    bytes.push(b'\n');
+                }
+                AuditLogPart::F => {
+                    let (Some(protocol), Some(status), Some(headers)) = (
+                        section.response_protocol,
+                        section.response_status,
+                        section.response_headers,
+                    ) else {
+                        return Err(AuditTextError::MissingSectionFacts(AuditLogPart::F));
+                    };
+                    bytes.extend_from_slice(protocol);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(status.to_string().as_bytes());
+                    bytes.push(b'\n');
+                    for header in headers {
+                        bytes.extend_from_slice(header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(header.value);
+                        bytes.push(b'\n');
+                    }
+                    bytes.push(b'\n');
+                }
+                _ => {}
+            }
+        }
         bytes.extend_from_slice(b"--");
         bytes.extend_from_slice(context.boundary.as_bytes());
         bytes.extend_from_slice(b"-Z--\n");
@@ -5526,7 +5629,88 @@ impl<'s, 'r> Transaction<'s, 'r> {
             bytes.push(b' ');
             bytes.extend_from_slice(field);
         }
-        bytes.extend_from_slice(b"\n\n---");
+        // Preserve selected B/F ordering from the finalized view. The public
+        // text serializer above validates that each section has the facts
+        // required by its bounded implementation before we emit any bytes.
+        let facts = self
+            .finalized_audit_record()
+            .ok_or(AuditTextError::MissingSectionFacts(AuditLogPart::A))?;
+        let has_native_header_sections = facts
+            .sections
+            .iter()
+            .any(|section| matches!(section.part, AuditLogPart::B | AuditLogPart::F));
+        bytes.extend_from_slice(if has_native_header_sections {
+            b"\n"
+        } else {
+            b"\n\n"
+        });
+        for section in &facts.sections {
+            let marker = match section.part {
+                AuditLogPart::B => b"B".as_slice(),
+                AuditLogPart::F => b"F".as_slice(),
+                _ => continue,
+            };
+            bytes.extend_from_slice(b"---");
+            bytes.extend_from_slice(context.boundary.as_bytes());
+            bytes.extend_from_slice(b"---");
+            bytes.extend_from_slice(marker);
+            bytes.extend_from_slice(b"--\n");
+            match section.part {
+                AuditLogPart::B => {
+                    let (Some(method), Some(uri), Some(protocol), Some(headers)) = (
+                        section.request_method,
+                        section.request_uri,
+                        section.request_protocol,
+                        section.request_headers,
+                    ) else {
+                        return Err(AuditTextError::MissingSectionFacts(AuditLogPart::B));
+                    };
+                    bytes.extend_from_slice(method);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(uri);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(protocol);
+                    bytes.push(b'\n');
+                    for header in headers {
+                        bytes.extend_from_slice(header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(header.value);
+                        bytes.push(b'\n');
+                    }
+                }
+                AuditLogPart::F => {
+                    let (Some(protocol), Some(status), Some(headers)) = (
+                        section.response_protocol,
+                        section.response_status,
+                        section.response_headers,
+                    ) else {
+                        return Err(AuditTextError::MissingSectionFacts(AuditLogPart::F));
+                    };
+                    bytes.extend_from_slice(protocol);
+                    bytes.push(b' ');
+                    bytes.extend_from_slice(status.to_string().as_bytes());
+                    bytes.push(b'\n');
+                    for header in headers {
+                        bytes.extend_from_slice(header.name);
+                        bytes.extend_from_slice(b": ");
+                        bytes.extend_from_slice(header.value);
+                        bytes.push(b'\n');
+                    }
+                }
+                _ => {}
+            }
+            bytes.extend_from_slice(b"\n");
+        }
+        if facts
+            .sections
+            .iter()
+            .rev()
+            .find(|section| section.part != AuditLogPart::Z)
+            .is_some_and(|section| section.part == AuditLogPart::B)
+        {
+            bytes.push(b'\n');
+        }
+        bytes.extend_from_slice(b"---");
         bytes.extend_from_slice(context.boundary.as_bytes());
         bytes.extend_from_slice(b"---Z--\n\n");
         Ok(Some(bytes))
@@ -5872,7 +6056,8 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// executing a phase or changing transaction state. Collection values keep
     /// their original keys, order, multiplicity, and empty-value distinction.
     /// Supported selectors are `TX`/`TX:name`, `ARGS`/`ARGS:name`,
-    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_HEADERS[:name]`,
+    /// `ARGS_GET[:name]`, `ARGS_POST[:name]`, `REQUEST_LINE`,
+    /// `REQUEST_FILENAME`, `REQUEST_BASENAME`, `REQUEST_HEADERS[:name]`,
     /// `RESPONSE_CONTENT_TYPE`, `RESPONSE_STATUS`, `RESPONSE_PROTOCOL`, and
     /// `RESPONSE_HEADERS[:name]` /
     /// `RESPONSE_HEADERS_NAMES[:name]`.
@@ -5906,6 +6091,13 @@ impl<'s, 'r> Transaction<'s, 'r> {
     /// ```
     /// use modsec::{Argument, Engine, Request};
     /// let rules = Engine.load("SecRuleEngine On\n")?;
+    /// let path_tx = rules.transaction(
+    ///     Request::with_uri(b"GET", b"/fruit?x=1").with_protocol(b"1.1"),
+    /// );
+    /// assert_eq!(path_tx.readback(b"REQUEST_FILENAME")?.unwrap()[0].bytes.as_ref(), b"/fruit");
+    /// assert_eq!(path_tx.readback(b"REQUEST_BASENAME")?.unwrap()[0].bytes.as_ref(), b"fruit");
+    /// assert_eq!(path_tx.readback(b"REQUEST_LINE")?.unwrap()[0].bytes.as_ref(), b"GET /fruit?x=1 HTTP/1.1");
+    /// assert!(path_tx.readback(b"REQUEST_FILENAME:fruit").is_err());
     /// let args = [Argument { name: b"q", value: b"fruit" }];
     /// let tx = rules.transaction(Request::new("GET").with_arguments(&args));
     /// let values = tx.readback(b"ARGS:q")?.unwrap();
@@ -6028,6 +6220,16 @@ impl<'s, 'r> Transaction<'s, 'r> {
                     bytes: std::borrow::Cow::Borrowed(bytes),
                 }]
             }));
+        }
+        if [
+            b"REQUEST_LINE".as_slice(),
+            b"REQUEST_FILENAME",
+            b"REQUEST_BASENAME",
+        ]
+        .iter()
+        .any(|name| upper == *name)
+        {
+            return Ok(crate::RequestVariables::resolve(&self.request, selector));
         }
         if ![
             b"ARGS".as_slice(),

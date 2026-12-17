@@ -1,0 +1,13 @@
+---fruitbnd---A--
+[17/Dec/2026:12:00:00 +0000] peach 192.0.2.1 1234 192.0.2.2 80
+
+---fruitbnd---B--
+POST /fruit/peach HTTP/1.0
+X-Fruit: mango
+
+---fruitbnd---F--
+HTTP/1.0 201
+X-Fruit: melon
+
+---fruitbnd---Z--
+

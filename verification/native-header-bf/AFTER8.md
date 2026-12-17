@@ -1,0 +1,7 @@
+# Participating paired AFTER evidence: exact checkpoint 0709282
+
+Author-side Designer measurement by agent-5112; not independent review or verification. Product endpoint: `0709282af0b83c72818280ebf064fab8ca81a42e`. The public client was built with locked dependencies in a clean disposable clone. Original installed unmodified ModSecurity v3.0.17 Native observations and actual-fork BEFORE observations were reused, not rerun. The source archive was restored between turns; physical inode continuity is not claimed.
+
+Exact normalized Serial byte equality: ABZ 5/5, AFZ 4/5, ABFZ 4/5, AZ 5/5 (18/20 emitted outputs). Both missing-F outcomes are typed `MissingSectionFacts(F)` errors and are not passes. The corrected ABZ framing matches Native, including the extra LF before Z. All 18 emitted Serial and 18 text files match the prior AFTER7 outputs byte-for-byte. Text-vs-Native Serial equality is not claimed. Scope is the finite ordinary synthetic fruit-label examples only; no tests, Clippy, formatting, or safety assessment were performed by the Designer.
+
+Combined screened source-only evidence artifact: `f9b8ee99-3b49-4e2b-80fd-fc65b0d9c97d`, SHA-256 `a3ec4062e751ea13474a953be1df223ea5303f1e62f2948c1dd902b29886e71e`. Artifact retrieval was unavailable to this checkout when recorded. It contains source/input/raw evidence and `AFTER8.md` with exact reproduction commands. Earlier Native provenance/report remains in `AFTER.md`, `REPORT.md`, and the referenced source/raw archive `b45f1d7e-2d1b-459f-8fc4-ab42a99c11a4`.
