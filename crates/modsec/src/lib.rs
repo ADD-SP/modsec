@@ -10064,6 +10064,47 @@ SecRule IP:name "!@rx ^beta$" "id:900022,phase:1,deny,status:418"
     }
 
     #[test]
+    fn method_fact_observation_preserves_the_phase_one_example_across_transactions() {
+        let seen = MethodFacts::default();
+        let rules = Engine
+            .load(concat!(
+                "SecRuleEngine On\n",
+                "SecRule REQUEST_METHOD \"@streq POST\" \"id:1001,phase:1,deny,status:403\"\n",
+            ))
+            .unwrap()
+            .with_phase_observer(seen.clone());
+        let mut outcomes = Vec::new();
+        let mut transaction_ids = Vec::new();
+        for method in [b"GET".as_slice(), b"POST", b"GET"] {
+            let mut tx = rules.transaction(Request::with_uri(method, b"/example"));
+            transaction_ids.push(tx.observer_transaction_id());
+            outcomes.push(tx.process_request_headers().unwrap());
+        }
+        assert_eq!(outcomes[0], Outcome::Continue);
+        assert_eq!(
+            outcomes[1],
+            Outcome::Deny {
+                status: 403,
+                rule_id: 1001
+            }
+        );
+        assert_eq!(outcomes[2], Outcome::Continue);
+        assert_ne!(transaction_ids[0], transaction_ids[1]);
+        assert_ne!(transaction_ids[1], transaction_ids[2]);
+        let facts = seen.0.lock().unwrap();
+        assert_eq!(facts.len(), 3);
+        assert_eq!(
+            facts.iter().map(|fact| fact.0).collect::<Vec<_>>(),
+            transaction_ids
+        );
+        assert_eq!(
+            facts.iter().map(|fact| fact.6).collect::<Vec<_>>(),
+            [false, true, false]
+        );
+        assert!(facts.iter().all(|fact| fact.2 == 1001 && fact.1 == 1));
+    }
+
+    #[test]
     fn request_header_observer_reports_ordered_success_and_intervention() {
         let observer = RecordingObserver::default();
         let rules = Engine.load("SecRuleEngine On\nSecRule REQUEST_METHOD \"@streq POST\" \"id:991,phase:1,deny,status:403\"\n").unwrap().with_phase_observer(observer.clone());
