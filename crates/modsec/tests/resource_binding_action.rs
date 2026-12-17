@@ -455,3 +455,40 @@ fn resource_rule_clear_removes_old_expiry_before_recreation() {
         Some(b"recreated".to_vec())
     );
 }
+
+#[test]
+fn repeated_and_absent_resource_clears_leave_direct_and_count_reads_empty() {
+    let rules = Engine
+        .load(concat!(
+            "SecRuleEngine On\n",
+            "SecAction \"id:79641,phase:1,initcol:resource=fruit,pass,log\"\n",
+            "SecAction \"id:79642,phase:1,setvar:resource.label=plum,pass,log\"\n",
+            "SecAction \"id:79643,phase:1,setvar:!RESOURCE.Label,pass,log\"\n",
+            // Repeating the clear against an already absent member is valid.
+            "SecAction \"id:79644,phase:1,setvar:!resource.label,pass,log\"\n",
+            "SecRule &RESOURCE:label \"@eq 0\" \"id:79645,phase:1,pass,log\"\n",
+            "SecRule RESOURCE:label \"@streq plum\" \"id:79646,phase:1,pass,log\"\n",
+            "SecAction \"id:79647,phase:1,pass,log,msg:after-repeat,logdata:'label=%{RESOURCE:label}'\"\n",
+        ))
+        .unwrap();
+
+    let mut tx = rules.transaction(Request::new("GET"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    let ids: Vec<_> = tx
+        .messages()
+        .iter()
+        .map(|message| message.rule_id.to_string())
+        .collect();
+    assert!(ids.contains(&"79645".to_owned()), "count did not observe deletion: {ids:?}");
+    assert!(!ids.contains(&"79646".to_owned()), "direct member read observed cleared value: {ids:?}");
+    let observation = tx
+        .messages()
+        .iter()
+        .find(|message| message.rule_id.to_string() == "79647")
+        .unwrap();
+    assert_eq!(observation.logdata.as_deref(), Some("label="));
+    assert_eq!(
+        tx.bind_resource("fruit").unwrap().get("label").unwrap(),
+        None
+    );
+}
