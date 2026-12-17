@@ -99,6 +99,54 @@ fn earlier_and_middle_source_errors_keep_their_own_path() {
 }
 
 #[test]
+fn source_local_typed_lines_match_the_labeled_physical_source() {
+    use modsec::{EngineConfig, LoadErrorKind};
+    use std::error::Error;
+
+    let bad = ConfigSource::new(
+        "third-fruit.conf",
+        "\n# comment\nSecRequestBodyLimit nope\n",
+    );
+    let units = [
+        ConfigSource::new("first-fruit.conf", "SecRuleEngine On\n"),
+        ConfigSource::new("empty-fruit.conf", ""),
+        bad,
+    ];
+    for error in [
+        Engine
+            .load_sources_with_config(&units, &EngineConfig::default())
+            .unwrap_err(),
+        Engine
+            .load_sources_with_config_and_phrase_receipts(&units, &EngineConfig::default())
+            .unwrap_err(),
+    ] {
+        let SourceError::RuleAt { path, source } = error else {
+            panic!("expected source-labeled error")
+        };
+        assert_eq!(path.to_string_lossy(), "third-fruit.conf");
+        assert_eq!(source.line(), 3);
+        assert_eq!(source.kind(), LoadErrorKind::Configuration);
+        if let Some(range) = source.diagnostic_range() {
+            assert_eq!(range.start.line, 3);
+        }
+        assert!(Error::source(&source).is_none());
+    }
+
+    let parse = Engine
+        .load_sources(&[
+            ConfigSource::new("good-fruit.conf", "SecRuleEngine On\n"),
+            ConfigSource::new("parse-fruit.conf", "# note\n\nNotASecDirective value\n"),
+        ])
+        .unwrap_err();
+    let SourceError::RuleAt { path, source } = parse else {
+        panic!("expected parse error")
+    };
+    assert_eq!(path.to_string_lossy(), "parse-fruit.conf");
+    assert_eq!(source.line(), 3);
+    assert_eq!(source.kind(), LoadErrorKind::Syntax);
+}
+
+#[test]
 fn empty_source_has_no_fabricated_origin_for_later_error() {
     assert!(Engine.load_sources(&[]).is_ok());
     let error = Engine
