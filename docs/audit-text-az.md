@@ -19,3 +19,11 @@ while a missing required request protocol remains a typed missing-facts error.
 An attached empty response-header list remains distinct from absent headers.
 This is a bounded Native F start-line behavior, not a change to host response
 fields, B selection, or the full Serial API.
+
+# Native Serial ordinary response line rendering
+
+In the opt-in `serialize_audit_serial` path, an LF byte in a nonempty selected
+ordinary response body (E) is rendered as printable `\\x0a`; request body C
+remains byte-for-byte. This is a narrowly observed line-ending behavior, not a
+general binary-body escaping guarantee. The API remains in-memory and does not
+alter host body facts or sink behavior.

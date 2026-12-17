@@ -38,3 +38,29 @@ The public synthetic comparison `#7791860896` on `f293a5c0de00604ec43bbb2ee9cc5d
 
 
 The participating designer's T-2084 native-only measurement is preserved in report artifact `5ed35ed1-030a-4de7-9c6b-50d5ac120861` and reproducible source archive `aea432ee-b1c6-4980-8f56-ac04537f26b0` (SHA-256 `8976f34974c2ff689f404f701314144eed64dc3d045718df981261d1b8939448`). It observed `--BOUNDARY--A--\nDD/Mon/YYYY:HH:MM:SS ±HHMM ID client port server port\n\n--BOUNDARY--Z--\n\n`, constructor-time timestamp projection and stable identity across a repeated release with a new boundary. Rust intentionally does not claim automatic timestamp acquisition, generated boundary parity, or whole-gap closure; the new API accepts explicit timestamp/offset/provenance and boundary.
+
+### Ordinary response text line rendering (T-2425; open bounded observation)
+
+Independent integrated-main finding #1153 / comment `7808746510` observed that
+for selected E, ordinary response bytes `guava` + LF + `quince` were rendered
+by unmodified v3.0.17 as printable `guava\\x0aquince`, whereas Rust emitted a
+literal LF. This was reproduced in AEZ and combined AZFECB. The paired public
+consumers used POST `/orchard`, HTTP/1.1, response 200, and matching
+`text/plain` metadata; outputs also contained the known-answer method/URI
+checks. The report says 15/17 complete normalized records matched, with the two
+mismatches solely E's LF; request C retained literal LF. Empty/unselected
+controls, selected-but-empty/absent trailing E, and ProcessPartial prefixes
+were included. The referenced source-only reproduction artifact is
+`6cd83fd7-3abb-4c94-8422-77fc1c4d1f61` (SHA-256
+`cf7789bcd6a77cd70a0ab030b4a3ab1d636b2700384ade0c6cdb959cf852bd21`).
+The exact consumer source and raw fixtures are needed to reproduce that paired
+run; this task's checkout did not expose the artifact contents, so they are
+not restated here. Passive reference-source reading cited `toHexIfNeeded` for
+E, unlike C. This increment escapes LF only in the selected nonempty E body in
+`serialize_audit_serial`; C and host-owned facts remain unchanged. Regression:
+`native_serial_escapes_lf_only_in_selected_response_body_text` in the shared
+`audit_harness` binary. It does not claim handling of CR, arbitrary controls,
+non-ASCII bytes, other processors, or sink behavior; seven adjacent native
+controls were selected for further checks but do not yet have retained paired
+results here. Gap remains partially open pending independently reproducible
+source/artifact retention and broader scoped observations.
