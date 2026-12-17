@@ -1,0 +1,7050 @@
+{
+  "26_action.conf": {
+    "native": {
+      "load": "error",
+      "transactions": []
+    },
+    "rust": {
+      "load": "error",
+      "transactions": []
+    }
+  },
+  "26_rule.conf": {
+    "native": {
+      "load": "error",
+      "transactions": []
+    },
+    "rust": {
+      "load": "error",
+      "transactions": []
+    }
+  },
+  "action-0.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-1.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-2.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-3.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-4.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-5.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-6.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-7.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-8.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "8",
+              "message": "apricot",
+              "logdata": "pear=;plum=8"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=8"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "8",
+              "message": "apricot",
+              "logdata": "pear=;plum=8"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=8"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "8",
+              "message": "apricot",
+              "logdata": "pear=;plum=8"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=8"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "8",
+              "message": "apricot",
+              "logdata": "pear=;plum=8"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=8"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "8",
+              "message": "apricot",
+              "logdata": "pear=;plum=8"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=8"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "8",
+              "message": "apricot",
+              "logdata": "pear=;plum=8"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=8"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-alert.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-critical.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-debug.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-emergency.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-error.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-info.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-mixed-warning.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-notice.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-omitted.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=255"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=255"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=255"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=255"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=255"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=255"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "action-warning.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "default-action-1-False.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "default-action-1-True.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "default-action-2-False.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "default-action-2-True.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "default-rule-1-False.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": []
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": []
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "default-rule-1-True.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": []
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": []
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 1,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "default-rule-2-False.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": []
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": []
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "5",
+              "message": "peach",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "default-rule-2-True.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": []
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": []
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731801,
+              "phase": 2,
+              "severity": "2",
+              "message": "peach",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "public-patch-zero.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 231201,
+              "phase": 1,
+              "severity": "0",
+              "message": "quince",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": []
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 231201,
+              "phase": 1,
+              "severity": "0",
+              "message": "quince",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 231201,
+              "phase": 1,
+              "severity": "0",
+              "message": "quince",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": []
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 231201,
+              "phase": 1,
+              "severity": "0",
+              "message": "quince",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "public-patch.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 231201,
+              "phase": 1,
+              "severity": "0",
+              "message": "quince",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": []
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 231201,
+              "phase": 1,
+              "severity": "0",
+              "message": "quince",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 231201,
+              "phase": 1,
+              "severity": "0",
+              "message": "quince",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": []
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 231201,
+              "phase": 1,
+              "severity": "0",
+              "message": "quince",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-0.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-1.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-2.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-3.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-4.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-5.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-6.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-7.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-8.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "8",
+              "message": "apricot",
+              "logdata": "pear=;plum=8"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=8"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "8",
+              "message": "apricot",
+              "logdata": "pear=;plum=8"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=8"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "8",
+              "message": "apricot",
+              "logdata": "pear=;plum=8"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=8"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "8",
+              "message": "apricot",
+              "logdata": "pear=;plum=8"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=8"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-alert.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "1",
+              "message": "apricot",
+              "logdata": "pear=;plum=1"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=1"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-critical.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "2",
+              "message": "apricot",
+              "logdata": "pear=;plum=2"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=2"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-debug.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "7",
+              "message": "apricot",
+              "logdata": "pear=;plum=7"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=7"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-emergency.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=0"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=0"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-error.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "3",
+              "message": "apricot",
+              "logdata": "pear=;plum=3"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=3"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-info.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "6",
+              "message": "apricot",
+              "logdata": "pear=;plum=6"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=6"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-mixed-warning.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-notice.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "5",
+              "message": "apricot",
+              "logdata": "pear=;plum=5"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=5"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-omitted.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=255"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=255"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=255"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "0",
+              "message": "apricot",
+              "logdata": "pear=;plum=255"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "rule-warning.conf": {
+    "native": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "uri=1",
+            "headers=1",
+            "body=1"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        }
+      ]
+    },
+    "rust": {
+      "load": "ok",
+      "transactions": [
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        },
+        {
+          "method": "GET",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=255"
+            }
+          ]
+        },
+        {
+          "method": "PATCH",
+          "raw_returns": [
+            "headers=Ok(Continue)",
+            "body=Ok(Continue)"
+          ],
+          "messages": [
+            {
+              "index": 0,
+              "rule_id": 731701,
+              "phase": 1,
+              "severity": "4",
+              "message": "apricot",
+              "logdata": "pear=;plum=4"
+            },
+            {
+              "index": 1,
+              "rule_id": 731709,
+              "phase": 1,
+              "severity": "0",
+              "message": "plum",
+              "logdata": "pear=;plum=4"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
