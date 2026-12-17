@@ -1,0 +1,4 @@
+/garden?leaf=Pear&leaf=PLUM&stem=Apple&stem=GUAVA
+/garden?leaf=Pear&stem=Apple&leaf=PLUM&stem=GUAVA
+/garden?leaf=PLUM&stem=GUAVA&leaf=Pear
+/garden?leaf=Fern&stem=Moss
