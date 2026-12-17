@@ -5792,6 +5792,27 @@ impl<'s, 'r> Transaction<'s, 'r> {
     ///
     /// The result is available only after logging finalized an eligible record.
     /// H selection is explicit; all slices borrow retained transaction storage.
+    /// Repeated calls return the same occurrence ordering and values. `None`
+    /// means H was not selected; selected H with no messages has `Some(&[])`.
+    /// Per-occurrence optional byte values retain unavailable versus available
+    /// empty data.
+    ///
+    /// ```
+    /// use modsec::{Engine, Request};
+    /// let rules = Engine.load(concat!(
+    ///     "SecRuleEngine On\nSecAuditEngine On\nSecAuditLog fruit.log\n",
+    ///     "SecAuditLogParts H\n",
+    ///     "SecRule REQUEST_METHOD \"@streq GET\" \"id:991,phase:1,pass,log,msg:'pear',tag:'ripe'\"\n",
+    /// )).unwrap();
+    /// let mut tx = rules.transaction(Request::new("GET"));
+    /// tx.process_request_headers().unwrap();
+    /// tx.process_logging().unwrap();
+    /// let messages = tx.finalized_audit_messages().unwrap();
+    /// assert!(messages.selected);
+    /// assert_eq!(messages.contexts.unwrap()[0].phase, 1);
+    /// assert_eq!(messages.text_bytes.unwrap()[0].as_deref(), Some(b"pear".as_slice()));
+    /// assert_eq!(messages.tag_bytes.unwrap()[0].as_deref(), Some(&[b"ripe".to_vec()][..]));
+    /// ```
     pub fn finalized_audit_messages(&self) -> Option<FinalizedAuditMessages<'_>> {
         self.finalized_audit_record()?;
         let selected = self
