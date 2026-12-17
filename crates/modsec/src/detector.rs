@@ -22,6 +22,17 @@ unsafe extern "C" {
     /// The pinned simple entry point uses local SQLi state and returns no
     /// handle. This supports call-duration borrowing, but the public header
     /// does not explicitly promise pointer non-retention on every path.
+    ///
+    /// Project-owned caller obligations: provide a non-null readable region
+    /// of `input_len` bytes (the wrapper substitutes a live one-byte region
+    /// when the logical length is zero), a non-null writable nine-byte
+    /// fingerprint region, and keep both regions alive for the
+    /// duration of this call. The call site below satisfies these conditions
+    /// with a borrowed input slice and a stack array. The C ABI bridge invokes
+    /// the pinned function synchronously and returns only an integer result;
+    /// it creates no handle and has no project-owned storage beyond the call.
+    /// This does not establish that the pinned implementation never retains
+    /// either pointer, nor any upstream concurrency/reentrancy guarantee.
     fn modsec_detect_sqli(
         input: *const c_char,
         input_len: usize,
@@ -36,6 +47,14 @@ unsafe extern "C" {
     /// entry point builds local XSS state and returns no handle, supporting
     /// call-duration borrowing; the public header does not explicitly promise
     /// pointer non-retention on every path.
+    ///
+    /// Project-owned caller obligation: provide a non-null readable region
+    /// for the advertised length and keep it alive through the
+    /// synchronous call. The Rust caller uses the input slice, or a live
+    /// one-byte local for zero length. The C ABI bridge returns only an
+    /// integer and has no project-owned output allocation or handle. The
+    /// pinned public contract does not explicitly guarantee non-retention or
+    /// concurrency/reentrancy; this declaration does not assert either.
     fn modsec_detect_xss(input: *const c_char, input_len: usize) -> c_int;
 }
 
