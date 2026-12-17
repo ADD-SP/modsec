@@ -1533,7 +1533,7 @@ pub(super) fn request_headers(
                                     &rhs,
                                     subject,
                                 )?
-                                .is_none(),
+                                .is_some(),
                             };
                             if member_capture
                                 && current
