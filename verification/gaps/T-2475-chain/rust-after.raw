@@ -1,0 +1,48 @@
+    Finished `test` profile [unoptimized] target(s) in 0.18s
+     Running tests/request_count.rs (target/debug/build/modsec/52ec5e8eef97c167/out/request_count-52ec5e8eef97c167)
+
+running 1 test
+OBS|0|1|947304|GET|REQUEST_METHOD|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|0|2|947310|LiMe|REQUEST_HEADERS:x-fruit-rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|0|5|947311|LiMe|REQUEST_HEADERS:x-fruit-rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|1|1|947304|GET|REQUEST_METHOD|LiMe|REQUEST_HEADERS:x-fruit-rambutan
+OBS|1|2|947310|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|LiMe|REQUEST_HEADERS:x-fruit-rambutan
+OBS|1|5|947311|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|LiMe|REQUEST_HEADERS:x-fruit-rambutan
+OBS|2|2|947310|
+OBS|2|5|947311|
+OBS|3|1|947304|GET|REQUEST_METHOD|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|3|2|947310|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|3|5|947311|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|4|1|947304|GET|REQUEST_METHOD|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|4|2|947310|LiMe|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|4|5|947311|LiMe|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|5|2|947310|
+OBS|5|5|947311|
+OBS|6|2|947310|LiMe|REQUEST_HEADERS:x-fruit-rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|6|5|947311|LiMe|REQUEST_HEADERS:x-fruit-rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|7|1|947304|GET|REQUEST_METHOD|pEaR|REQUEST_HEADERS:x-fruit-rambutan
+OBS|7|2|947310|pEaR|REQUEST_HEADERS:x-fruit-rambutan|pEaR|REQUEST_HEADERS:x-fruit-rambutan
+OBS|7|5|947311|pEaR|REQUEST_HEADERS:x-fruit-rambutan|pEaR|REQUEST_HEADERS:x-fruit-rambutan
+OBS|0|1|947404|GET|REQUEST_METHOD|mango|REQUEST_HEADERS:X-Fruit-Papaya
+OBS|0|2|947410|lime|REQUEST_HEADERS:x-fruit-papaya|mango|REQUEST_HEADERS:X-Fruit-Papaya
+OBS|0|5|947411|lime|REQUEST_HEADERS:x-fruit-papaya|mango|REQUEST_HEADERS:X-Fruit-Papaya
+OBS|1|1|947404|GET|REQUEST_METHOD|lime|REQUEST_HEADERS:x-fruit-papaya
+OBS|1|2|947410|mango|REQUEST_HEADERS:X-Fruit-Papaya|lime|REQUEST_HEADERS:x-fruit-papaya
+OBS|1|5|947411|mango|REQUEST_HEADERS:X-Fruit-Papaya|lime|REQUEST_HEADERS:x-fruit-papaya
+OBS|2|2|947410|
+OBS|2|5|947411|
+OBS|3|2|947410|
+OBS|3|5|947411|
+OBS|4|1|947404|GET|REQUEST_METHOD|mango|REQUEST_HEADERS:X-Fruit-Papaya
+OBS|4|2|947410|lime|REQUEST_HEADERS:X-Fruit-Papaya|mango|REQUEST_HEADERS:X-Fruit-Papaya
+OBS|4|5|947411|lime|REQUEST_HEADERS:X-Fruit-Papaya|mango|REQUEST_HEADERS:X-Fruit-Papaya
+OBS|5|2|947410|
+OBS|5|5|947411|
+OBS|6|2|947410|lime|REQUEST_HEADERS:x-fruit-papaya|mango|REQUEST_HEADERS:X-Fruit-Papaya
+OBS|6|5|947411|lime|REQUEST_HEADERS:x-fruit-papaya|mango|REQUEST_HEADERS:X-Fruit-Papaya
+OBS|7|2|947410|
+OBS|7|5|947411|
+test headers::ordinary_header_chain_tx_readback_preserves_candidate_pairs ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 163 filtered out; finished in 0.01s
+

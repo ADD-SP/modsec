@@ -3425,6 +3425,20 @@ pub(super) fn request_headers(
                         if !is_ordinary_tx_setvar(expression) {
                             continue;
                         }
+                        // Ordinary positive header-pattern chain members run TX writes
+                        // per successful physical candidate, before the next member.
+                        // Keep this distinct from the final chain log context and from
+                        // multiMatch/keyed/union selector scheduling.
+                        let ordinary_header_chain = is_chain
+                            && member_position == 0
+                            && !multi_match
+                            && matches!(condition,
+                            RuleCondition::RequestVariables { selectors, negated: false, .. }
+                                if selectors.len() == 1
+                                    && selectors[0].split_once(':').is_some_and(|(family, key)| {
+                                        family.eq_ignore_ascii_case("REQUEST_HEADERS")
+                                            && key.starts_with('/') && key.ends_with('/')
+                                    }));
                         // Standalone collection selectors retain one rule match, but
                         // apply scalar TX effects in successful candidate order, retaining the rule's
                         // first-match truth and singular MATCHED_VAR context.
@@ -3441,6 +3455,7 @@ pub(super) fn request_headers(
                                     })
                                 })
                         ) && (!is_chain
+                            || ordinary_header_chain
                             || matches!(condition,
                                 RuleCondition::RequestVariables { selectors, .. }
                                     if selectors.iter().all(|selector| {
@@ -3555,6 +3570,11 @@ pub(super) fn request_headers(
                                 },
                             )?;
                         } else {
+                            if ordinary_header_chain {
+                                // Plural macros retain the collection projection; only
+                                // singular macros advance with each TX effect candidate.
+                                state.set_plural_matched(plural_metadata_match(&matched_values));
+                            }
                             for effect_context in header_effects {
                                 apply_assignment(
                                     state,
@@ -3581,6 +3601,9 @@ pub(super) fn request_headers(
                                         duration_start: Some(process_cpu_start),
                                     },
                                 )?;
+                            }
+                            if ordinary_header_chain {
+                                state.set_plural_matched(None);
                             }
                         }
                         if let Some(observer) = observer

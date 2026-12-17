@@ -1,0 +1,39 @@
+   Compiling modsec v0.1.0 (/workspace/crates/modsec)
+    Finished `test` profile [unoptimized] target(s) in 3.41s
+     Running tests/request_count.rs (target/debug/build/modsec/52ec5e8eef97c167/out/request_count-52ec5e8eef97c167)
+
+running 1 test
+OBS|0|1|947304|GET|REQUEST_METHOD|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|0|2|947310|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|0|5|947311|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|1|1|947304|GET|REQUEST_METHOD|LiMe|REQUEST_HEADERS:x-fruit-rambutan
+OBS|1|2|947310|LiMe|REQUEST_HEADERS:x-fruit-rambutan|LiMe|REQUEST_HEADERS:x-fruit-rambutan
+OBS|1|5|947311|LiMe|REQUEST_HEADERS:x-fruit-rambutan|LiMe|REQUEST_HEADERS:x-fruit-rambutan
+OBS|2|2|947310|
+OBS|2|5|947311|
+OBS|3|1|947304|GET|REQUEST_METHOD|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|3|2|947310|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|3|5|947311|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|4|1|947304|GET|REQUEST_METHOD|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|4|2|947310|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|4|5|947311|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|5|2|947310|
+OBS|5|5|947311|
+OBS|6|2|947310|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+OBS|6|5|947311|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan
+
+thread 'headers::ordinary_header_chain_tx_readback_preserves_candidate_pairs' (1238) panicked at crates/modsec/tests/request_count/headers.rs:170:5:
+assertion `left == right` failed
+  left: "OBS|0|1|947304|GET|REQUEST_METHOD|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|0|2|947310|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|0|5|947311|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|1|1|947304|GET|REQUEST_METHOD|LiMe|REQUEST_HEADERS:x-fruit-rambutan\nOBS|1|2|947310|LiMe|REQUEST_HEADERS:x-fruit-rambutan|LiMe|REQUEST_HEADERS:x-fruit-rambutan\nOBS|1|5|947311|LiMe|REQUEST_HEADERS:x-fruit-rambutan|LiMe|REQUEST_HEADERS:x-fruit-rambutan\nOBS|2|2|947310|\nOBS|2|5|947311|\nOBS|3|1|947304|GET|REQUEST_METHOD|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|3|2|947310|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|3|5|947311|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|4|1|947304|GET|REQUEST_METHOD|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|4|2|947310|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|4|5|947311|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|5|2|947310|\nOBS|5|5|947311|\nOBS|6|2|947310|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|6|5|947311|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\n"
+ right: "OBS|0|1|947304|GET|REQUEST_METHOD|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|0|2|947310|LiMe|REQUEST_HEADERS:x-fruit-rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|0|5|947311|LiMe|REQUEST_HEADERS:x-fruit-rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|1|1|947304|GET|REQUEST_METHOD|LiMe|REQUEST_HEADERS:x-fruit-rambutan\nOBS|1|2|947310|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|LiMe|REQUEST_HEADERS:x-fruit-rambutan\nOBS|1|5|947311|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan|LiMe|REQUEST_HEADERS:x-fruit-rambutan\nOBS|2|2|947310|\nOBS|2|5|947311|\nOBS|3|1|947304|GET|REQUEST_METHOD|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|3|2|947310|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|3|5|947311|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan|PeAr|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|4|1|947304|GET|REQUEST_METHOD|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|4|2|947310|LiMe|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|4|5|947311|LiMe|REQUEST_HEADERS:X-Fruit-Rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|5|2|947310|\nOBS|5|5|947311|\nOBS|6|2|947310|LiMe|REQUEST_HEADERS:x-fruit-rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\nOBS|6|5|947311|LiMe|REQUEST_HEADERS:x-fruit-rambutan|MaNgO|REQUEST_HEADERS:X-Fruit-Rambutan\n"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test headers::ordinary_header_chain_tx_readback_preserves_candidate_pairs ... FAILED
+
+failures:
+
+failures:
+    headers::ordinary_header_chain_tx_readback_preserves_candidate_pairs
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 163 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `-p modsec --test request_count`
