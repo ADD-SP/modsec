@@ -412,7 +412,7 @@ fn unkeyed_header_name_match_context_keeps_selected_spelling_and_tx_snapshot() {
 fn native_study_shared_rules_reproduce_paired_header_case() {
     let rules = Engine
         .load(include_str!(
-            "../../../verification/t1523-unkeyed-names/native/rules.conf"
+            "../../../../verification/t1523-unkeyed-names/native/rules.conf"
         ))
         .unwrap();
     let request = [
