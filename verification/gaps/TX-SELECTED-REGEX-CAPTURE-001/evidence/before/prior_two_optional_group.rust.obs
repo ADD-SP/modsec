@@ -1,0 +1,8 @@
+OBS 0 headers 208801 seed APRICOT|AP
+OBS 0 headers 208802 selected APRICOT|AP
+OBS 0 body 208805 final-captures APRICOT|AP|RICOT
+OBS 1 headers 208802 selected |
+OBS 1 body 208805 final-captures ||
+OBS 2 headers 208801 seed APRICOT|AP
+OBS 2 headers 208802 selected APRICOT|AP
+OBS 2 body 208805 final-captures APRICOT|AP|RICOT

@@ -1,0 +1,301 @@
+[
+  {
+    "fixture": "capture_absent.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_absent.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 9,
+    "equal_before": true
+  },
+  {
+    "fixture": "capture_miss.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_miss.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 9,
+    "equal_before": true
+  },
+  {
+    "fixture": "capture_no_groups.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_no_groups.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 12,
+    "equal_before": true
+  },
+  {
+    "fixture": "capture_no_groups_literal.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_no_groups_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 12,
+    "equal_before": true
+  },
+  {
+    "fixture": "capture_no_seed.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_no_seed.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 9,
+    "equal_before": true
+  },
+  {
+    "fixture": "capture_optional_group.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_optional_group.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 12,
+    "equal_before": true
+  },
+  {
+    "fixture": "capture_optional_group_literal.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_optional_group_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 12,
+    "equal_before": true
+  },
+  {
+    "fixture": "capture_phase_two.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_phase_two.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 12,
+    "equal_before": true
+  },
+  {
+    "fixture": "capture_repeated_phase.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_repeated_phase.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 12,
+    "equal_before": true
+  },
+  {
+    "fixture": "capture_two_groups.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_two_groups.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 9,
+    "equal_before": true
+  },
+  {
+    "fixture": "capture_two_groups_literal.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/capture_two_groups_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 9,
+    "equal_before": true
+  },
+  {
+    "fixture": "immediate_assignment.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/immediate_assignment.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 12,
+    "equal_before": true
+  },
+  {
+    "fixture": "immediate_literal.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/immediate_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 12,
+    "equal_before": true
+  },
+  {
+    "fixture": "new_capture_literal.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/new_capture_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 9,
+    "equal_before": true
+  },
+  {
+    "fixture": "new_capture_min.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/new_capture_min.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 9,
+    "equal_before": true
+  },
+  {
+    "fixture": "new_four_min.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/new_four_min.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 11,
+    "equal_before": true
+  },
+  {
+    "fixture": "no_capture.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/no_capture.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 12,
+    "equal_before": true
+  },
+  {
+    "fixture": "prior_two_no_groups.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/prior_two_no_groups.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 8,
+    "equal_before": true
+  },
+  {
+    "fixture": "prior_two_no_groups_literal.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/prior_two_no_groups_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 8,
+    "equal_before": true
+  },
+  {
+    "fixture": "prior_two_one_group.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/prior_two_one_group.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 11,
+    "equal_before": true
+  },
+  {
+    "fixture": "prior_two_one_group_literal.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/prior_two_one_group_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 11,
+    "equal_before": true
+  },
+  {
+    "fixture": "prior_two_optional_group.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/prior_two_optional_group.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 11,
+    "equal_before": true
+  },
+  {
+    "fixture": "prior_two_optional_group_literal.conf",
+    "exit": 0,
+    "command": [
+      "/tmp/t2092-pair/native",
+      "/tmp/t2092-pair/fixtures/prior_two_optional_group_literal.conf",
+      "APRICOT",
+      "GUAVA",
+      "APRICOT"
+    ],
+    "observations": 11,
+    "equal_before": true
+  }
+]

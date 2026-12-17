@@ -1,5 +1,38 @@
 use modsec::{Engine, Outcome, Request};
 
+#[test]
+fn pattern_selected_tx_regex_publishes_capture_for_later_phase() {
+    let rules = Engine
+        .load(
+            "SecRuleEngine On\n\
+             SecAction \"id:208800,phase:1,pass,nolog,setvar:TX.orchard_11=GUAVA\"\n\
+             SecRule REQUEST_METHOD \"@rx ^(APRICOT|GUAVA)$\" \"id:208801,phase:1,pass,log,capture,msg:'seed',logdata:'%{TX.0}|%{TX.1}'\"\n\
+             SecRule TX:/^orchard_/ \"@rx ^(GUAVA)$\" \"id:208802,phase:1,pass,log,capture,msg:'selected',logdata:'%{TX.0}|%{TX.1}'\"\n\
+             SecRule TX:1 \"@streq GUAVA\" \"id:208803,phase:2,pass,log,msg:'guava witness',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n\
+             SecRule TX:1 \"@streq APRICOT\" \"id:208804,phase:2,pass,log,msg:'apricot witness'\n",
+        )
+        .unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"APRICOT", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [208801, 208802]
+    );
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("GUAVA|GUAVA"));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(
+        tx.messages()
+            .iter()
+            .map(|message| message.rule_id)
+            .collect::<Vec<_>>(),
+        [208801, 208802, 208803]
+    );
+    assert_eq!(tx.messages()[2].logdata.as_deref(), Some("TX:1|GUAVA"));
+}
+
 fn outcome(rules: &str) -> Outcome {
     let rules = Engine.load(rules).unwrap();
     let mut tx = rules.transaction(Request::with_uri(b"GET", b"/"));
@@ -424,4 +457,56 @@ fn pattern_selected_empty_tx_member_is_distinct_from_absent_selector() {
         missing.process_request_headers().unwrap(),
         Outcome::Continue
     );
+}
+
+#[test]
+fn pattern_selected_tx_regex_without_capture_preserves_previous_capture() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:208810,phase:1,pass,nolog,setvar:TX.orchard_11=GUAVA\"\n",
+        "SecRule REQUEST_METHOD \"@rx ^(APRICOT|GUAVA)$\" \"id:208811,phase:1,pass,log,capture,msg:'seed',logdata:'%{TX.0}|%{TX.1}'\"\n",
+        "SecRule TX:/^orchard_/ \"@rx ^(GUAVA)$\" \"id:208812,phase:1,pass,log,msg:'selected without capture',logdata:'%{TX.0}|%{TX.1}'\"\n",
+        "SecRule TX:1 \"@streq APRICOT\" \"id:208813,phase:2,pass,log,msg:'prior capture remains',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+        "SecRule TX:1 \"@streq GUAVA\" \"id:208814,phase:2,pass,log,msg:'capture not published'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"APRICOT", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("APRICOT|APRICOT"));
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[2].rule_id, 208813);
+    assert_eq!(tx.messages()[2].logdata.as_deref(), Some("TX:1|APRICOT"));
+}
+
+#[test]
+fn pattern_selected_tx_regex_miss_does_not_publish_candidate_capture() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecAction \"id:208820,phase:1,pass,nolog,setvar:TX.orchard_11=PEAR\"\n",
+        "SecRule REQUEST_METHOD \"@rx ^(APRICOT|GUAVA)$\" \"id:208821,phase:1,pass,log,capture,msg:'seed',logdata:'%{TX.0}|%{TX.1}'\"\n",
+        "SecRule TX:/^orchard_/ \"@rx ^(GUAVA)$\" \"id:208822,phase:1,pass,log,capture,msg:'not selected',logdata:'%{TX.0}|%{TX.1}'\"\n",
+        "SecRule TX:1 \"@streq APRICOT\" \"id:208823,phase:2,pass,log,msg:'prior capture remains',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+        "SecRule TX:1 \"@streq PEAR\" \"id:208824,phase:2,pass,log,msg:'miss capture not published'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"APRICOT", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[1].rule_id, 208823);
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("TX:1|APRICOT"));
+}
+
+#[test]
+fn absent_pattern_selected_tx_regex_does_not_replace_capture() {
+    let rules = Engine.load(concat!(
+        "SecRuleEngine On\n",
+        "SecRule REQUEST_METHOD \"@rx ^(APRICOT|GUAVA)$\" \"id:208830,phase:1,pass,log,capture,msg:'seed',logdata:'%{TX.0}|%{TX.1}'\"\n",
+        "SecRule TX:/^missing_/ \"@rx ^(GUAVA)$\" \"id:208831,phase:1,pass,log,capture,msg:'absent',logdata:'%{TX.0}|%{TX.1}'\"\n",
+        "SecRule TX:1 \"@streq APRICOT\" \"id:208832,phase:2,pass,log,msg:'prior capture remains',logdata:'%{MATCHED_VAR_NAME}|%{MATCHED_VAR}'\"\n",
+    )).unwrap();
+    let mut tx = rules.transaction(Request::with_uri(b"APRICOT", b"/"));
+    assert_eq!(tx.process_request_headers().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages().len(), 1);
+    assert_eq!(tx.process_request_body().unwrap(), Outcome::Continue);
+    assert_eq!(tx.messages()[1].rule_id, 208832);
+    assert_eq!(tx.messages()[1].logdata.as_deref(), Some("TX:1|APRICOT"));
 }
