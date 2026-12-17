@@ -1,0 +1,36 @@
+VERSION ModSecurity v3.0.17 (Linux)
+LOAD 5 bytes=686 error=
+RETURN 0 connection 1
+RETURN 0 uri 1
+RETURN 0 headers 1
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `APRICOT' against variable `REQUEST_METHOD' (Value: `APRICOT' ) [file "/tmp/t2092-pair/fixtures/new_four_min.conf"] [line "3"] [id "208811"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264396.234050"] [ref "v0,7"]
+OBS 0 headers 208811 method-control 
+RAW 0 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `' against variable `TX:orchard_05' (Value: `GUAVA' ) [file "/tmp/t2092-pair/fixtures/new_four_min.conf"] [line "4"] [id "208812"] [rev ""] [msg "dynamic"] [data "TX:orchard_05|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264396.234050"] [ref ""]
+OBS 0 headers 208812 dynamic TX:orchard_05|GUAVA
+RETURN 0 body 1
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `TX:orchard_05' ) [file "/tmp/t2092-pair/fixtures/new_four_min.conf"] [line "5"] [id "208813"] [rev ""] [msg "name-witness"] [data "TX:n|TX:orchard_05"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264396.234050"] [ref "o0,13"]
+OBS 0 body 208813 name-witness TX:n|TX:orchard_05
+RAW 0 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:v' (Value: `GUAVA' ) [file "/tmp/t2092-pair/fixtures/new_four_min.conf"] [line "6"] [id "208814"] [rev ""] [msg "value-witness"] [data "TX:v|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264396.234050"] [ref "o0,5"]
+OBS 0 body 208814 value-witness TX:v|GUAVA
+RETURN 1 connection 1
+RETURN 1 uri 1
+RETURN 1 headers 1
+RAW 1 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `' against variable `TX:orchard_20' (Value: `LYCHEE' ) [file "/tmp/t2092-pair/fixtures/new_four_min.conf"] [line "4"] [id "208812"] [rev ""] [msg "dynamic"] [data "TX:orchard_20|LYCHEE"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264337.757090"] [ref ""]
+OBS 1 headers 208812 dynamic TX:orchard_20|LYCHEE
+RETURN 1 body 1
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `TX:orchard_20' ) [file "/tmp/t2092-pair/fixtures/new_four_min.conf"] [line "5"] [id "208813"] [rev ""] [msg "name-witness"] [data "TX:n|TX:orchard_20"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264337.757090"] [ref "o0,13"]
+OBS 1 body 208813 name-witness TX:n|TX:orchard_20
+RAW 1 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:v' (Value: `LYCHEE' ) [file "/tmp/t2092-pair/fixtures/new_four_min.conf"] [line "6"] [id "208814"] [rev ""] [msg "value-witness"] [data "TX:v|LYCHEE"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264337.757090"] [ref "o0,6"]
+OBS 1 body 208814 value-witness TX:v|LYCHEE
+RETURN 2 connection 1
+RETURN 2 uri 1
+RETURN 2 headers 1
+RAW 2 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `APRICOT' against variable `REQUEST_METHOD' (Value: `APRICOT' ) [file "/tmp/t2092-pair/fixtures/new_four_min.conf"] [line "3"] [id "208811"] [rev ""] [msg "method-control"] [data ""] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264348.589265"] [ref "v0,7"]
+OBS 2 headers 208811 method-control 
+RAW 2 headers ModSecurity: Warning. Matched "Operator `StrEq' with parameter `' against variable `TX:orchard_05' (Value: `GUAVA' ) [file "/tmp/t2092-pair/fixtures/new_four_min.conf"] [line "4"] [id "208812"] [rev ""] [msg "dynamic"] [data "TX:orchard_05|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264348.589265"] [ref ""]
+OBS 2 headers 208812 dynamic TX:orchard_05|GUAVA
+RETURN 2 body 1
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:n' (Value: `TX:orchard_05' ) [file "/tmp/t2092-pair/fixtures/new_four_min.conf"] [line "5"] [id "208813"] [rev ""] [msg "name-witness"] [data "TX:n|TX:orchard_05"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264348.589265"] [ref "o0,13"]
+OBS 2 body 208813 name-witness TX:n|TX:orchard_05
+RAW 2 body ModSecurity: Warning. Matched "Operator `Rx' with parameter `.+' against variable `TX:v' (Value: `GUAVA' ) [file "/tmp/t2092-pair/fixtures/new_four_min.conf"] [line "6"] [id "208814"] [rev ""] [msg "value-witness"] [data "TX:v|GUAVA"] [severity "0"] [ver ""] [maturity "0"] [accuracy "0"] [hostname "127.0.0.1"] [uri "/local-fruit"] [unique_id "179747264348.589265"] [ref "o0,5"]
+OBS 2 body 208814 value-witness TX:v|GUAVA

@@ -1,0 +1,105 @@
+load=success
+tx=0 method=POST phase1=Ok(Continue)
+record id=206001 msg=bind apple data=
+record id=206020 msg=seed data=assignment=1
+record id=206030 msg=later data=value=1;missing=
+record id=206102 msg=string 1 data=value=1
+record id=206202 msg=numeric 1 data=value=1
+tx=0 phase2=Ok(Continue)
+retained id=206001 msg=bind apple data=
+retained id=206020 msg=seed data=assignment=1
+retained id=206030 msg=later data=value=1;missing=
+retained id=206102 msg=string 1 data=value=1
+retained id=206202 msg=numeric 1 data=value=1
+tx=1 method=GET phase1=Ok(Continue)
+record id=206001 msg=bind apple data=
+record id=206030 msg=later data=value=1;missing=
+record id=206102 msg=string 1 data=value=1
+record id=206202 msg=numeric 1 data=value=1
+tx=1 phase2=Ok(Continue)
+retained id=206001 msg=bind apple data=
+retained id=206030 msg=later data=value=1;missing=
+retained id=206102 msg=string 1 data=value=1
+retained id=206202 msg=numeric 1 data=value=1
+tx=2 method=PUT phase1=Ok(Continue)
+record id=206001 msg=bind apple data=
+record id=206021 msg=plus data=assignment=-1
+record id=206030 msg=later data=value=-1;missing=
+record id=206109 msg=string -1 data=value=-1
+record id=206200 msg=numeric -1 data=value=-1
+tx=2 phase2=Ok(Continue)
+retained id=206001 msg=bind apple data=
+retained id=206021 msg=plus data=assignment=-1
+retained id=206030 msg=later data=value=-1;missing=
+retained id=206109 msg=string -1 data=value=-1
+retained id=206200 msg=numeric -1 data=value=-1
+tx=3 method=GET phase1=Ok(Continue)
+record id=206001 msg=bind apple data=
+record id=206030 msg=later data=value=-1;missing=
+record id=206109 msg=string -1 data=value=-1
+record id=206200 msg=numeric -1 data=value=-1
+tx=3 phase2=Ok(Continue)
+retained id=206001 msg=bind apple data=
+retained id=206030 msg=later data=value=-1;missing=
+retained id=206109 msg=string -1 data=value=-1
+retained id=206200 msg=numeric -1 data=value=-1
+tx=4 method=PATCH phase1=Ok(Continue)
+record id=206001 msg=bind apple data=
+record id=206022 msg=minus data=assignment=0
+record id=206030 msg=later data=value=0;missing=
+record id=206101 msg=string 0 data=value=0
+record id=206201 msg=numeric 0 data=value=0
+tx=4 phase2=Ok(Continue)
+retained id=206001 msg=bind apple data=
+retained id=206022 msg=minus data=assignment=0
+retained id=206030 msg=later data=value=0;missing=
+retained id=206101 msg=string 0 data=value=0
+retained id=206201 msg=numeric 0 data=value=0
+tx=5 method=GET phase1=Ok(Continue)
+record id=206001 msg=bind apple data=
+record id=206030 msg=later data=value=0;missing=
+record id=206101 msg=string 0 data=value=0
+record id=206201 msg=numeric 0 data=value=0
+tx=5 phase2=Ok(Continue)
+retained id=206001 msg=bind apple data=
+retained id=206030 msg=later data=value=0;missing=
+retained id=206101 msg=string 0 data=value=0
+retained id=206201 msg=numeric 0 data=value=0
+tx=6 method=HEAD phase1=Ok(Continue)
+record id=206002 msg=bind pear data=
+record id=206030 msg=later data=value=;missing=
+tx=6 phase2=Ok(Continue)
+retained id=206002 msg=bind pear data=
+retained id=206030 msg=later data=value=;missing=
+tx=7 method=GET phase1=Ok(Continue)
+record id=206001 msg=bind apple data=
+record id=206030 msg=later data=value=0;missing=
+record id=206101 msg=string 0 data=value=0
+record id=206201 msg=numeric 0 data=value=0
+tx=7 phase2=Ok(Continue)
+retained id=206001 msg=bind apple data=
+retained id=206030 msg=later data=value=0;missing=
+retained id=206101 msg=string 0 data=value=0
+retained id=206201 msg=numeric 0 data=value=0
+tx=8 method=POST phase1=Ok(Continue)
+record id=206001 msg=bind apple data=
+record id=206020 msg=seed data=assignment=1
+record id=206030 msg=later data=value=1;missing=
+record id=206102 msg=string 1 data=value=1
+record id=206202 msg=numeric 1 data=value=1
+tx=8 phase2=Ok(Continue)
+retained id=206001 msg=bind apple data=
+retained id=206020 msg=seed data=assignment=1
+retained id=206030 msg=later data=value=1;missing=
+retained id=206102 msg=string 1 data=value=1
+retained id=206202 msg=numeric 1 data=value=1
+tx=9 method=GET phase1=Ok(Continue)
+record id=206001 msg=bind apple data=
+record id=206030 msg=later data=value=1;missing=
+record id=206102 msg=string 1 data=value=1
+record id=206202 msg=numeric 1 data=value=1
+tx=9 phase2=Ok(Continue)
+retained id=206001 msg=bind apple data=
+retained id=206030 msg=later data=value=1;missing=
+retained id=206102 msg=string 1 data=value=1
+retained id=206202 msg=numeric 1 data=value=1
