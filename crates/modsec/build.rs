@@ -26,5 +26,4 @@ fn main() {
         .file(source.join("libinjection_xss.c"))
         .file("detector_abi.c")
         .compile("libinjection");
-
 }

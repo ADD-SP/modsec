@@ -234,8 +234,8 @@ pub use transformations::{UnicodeMap, UnicodeMapError, apply_transformations_wit
 /// throughout loading, evaluation, extensions, and retained observations.
 pub type RuleId = u64;
 
-mod variables;
 mod collection_order;
+mod variables;
 pub use variables::{RequestVariables, Value as VariableValue, VariableResolutionError};
 
 /// Error returned when a transaction readback selector is outside its supported scope.
