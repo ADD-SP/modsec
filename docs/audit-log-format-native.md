@@ -1,6 +1,7 @@
 # Native audit log format
 
-`SecAuditLogFormat Native` is accepted case-insensitively and is equivalent to
+The `SecAuditLogFormat` directive name and `Native` value are accepted
+case-insensitively and are equivalent to
 the default when omitted. The compiled `RuleSet::audit_log_format()` and
 configured `AuditDestination::format` expose the effective selection. Native
 Serial A/Z serialization remains caller-owned and produces bytes through the

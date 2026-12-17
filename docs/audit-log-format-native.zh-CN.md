@@ -1,6 +1,6 @@
 # Native 审计日志格式
 
-`SecAuditLogFormat Native` 不区分大小写并可被接受；省略时默认值相同。
+`SecAuditLogFormat` 指令名和 `Native` 值均不区分大小写；省略时默认值相同。
 编译后的 `RuleSet::audit_log_format()` 和已配置的
 `AuditDestination::format` 均可观察有效选择。Native Serial A/Z 序列化仍由
 调用方控制，并通过现有公开序列化 API 返回字节；选择格式不会打开路径或

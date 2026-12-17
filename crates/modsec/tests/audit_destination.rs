@@ -58,15 +58,28 @@ fn invalid_and_missing_destination_are_explicit_and_isolated() {
 fn audit_format_native_is_effective_and_other_values_do_not_degrade() {
     use modsec::AuditLogFormat;
 
-    for value in ["Native", "native", "nAtIvE"] {
+    for (directive, value) in [
+        ("SecAuditLogFormat", "Native"),
+        ("SecAuditLogFormat", "native"),
+        ("sECAuditlogFORMat", "nAtIvE"),
+        ("secauditlogformat", "Native"),
+    ] {
         let configured = Engine
             .load(&format!(
-                "SecAuditLogFormat {value}\nSecAuditLogType Serial\nSecAuditLog /synthetic/fruit\n"
+                "{directive} {value}\nSecAuditLogType Serial\nSecAuditLog /synthetic/fruit\n"
             ))
             .unwrap();
         assert_eq!(configured.audit_log_format(), AuditLogFormat::Native);
         assert_eq!(
             configured.audit_destination().unwrap().format,
+            AuditLogFormat::Native
+        );
+    }
+    for directive in ["secauditlogformat", "sEcAuDiTlOgFoRmAt"] {
+        let configured = Engine.load(&format!("{directive} Native\n"));
+        assert!(configured.is_ok(), "directive spelling: {directive}");
+        assert_eq!(
+            configured.unwrap().audit_log_format(),
             AuditLogFormat::Native
         );
     }
