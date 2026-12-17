@@ -1332,7 +1332,10 @@ pub(super) fn request_headers(
                                             // is the source family plus the original field key.
                                             let mut name = selector.as_bytes().to_vec();
                                             name.push(b':');
-                                            name.extend_from_slice(candidate);
+                                            // `candidate` is the transformed value passed to the
+                                            // operator; field identity remains the original
+                                            // argument-name bytes (including case).
+                                            name.extend_from_slice(value.bytes.as_ref());
                                             name
                                         }
                                         Some(key)
@@ -1366,6 +1369,9 @@ pub(super) fn request_headers(
                                             family.eq_ignore_ascii_case("REQUEST_HEADERS")
                                                 && !key.is_empty()
                                         });
+                                    let bare_argument_name_collection = !selector.contains(':')
+                                        && (selector.eq_ignore_ascii_case("ARGS_GET_NAMES")
+                                            || selector.eq_ignore_ascii_case("ARGS_POST_NAMES"));
                                     if effective_match
                                         && (selectors.iter().any(|target| {
                                             target.eq_ignore_ascii_case("&RESPONSE_HEADERS")
@@ -1374,6 +1380,7 @@ pub(super) fn request_headers(
                                                 && keyed_request_context_selector
                                                     .is_none_or(|prior| selector_index > prior))
                                             || selector.eq_ignore_ascii_case("ARGS_GET")
+                                            || (bare_argument_name_collection && !chain_member)
                                             || (unkeyed_header_collection && !chain_member))
                                     {
                                         matched_context =
