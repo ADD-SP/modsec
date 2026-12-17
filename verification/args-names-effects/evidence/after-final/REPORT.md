@@ -1,4 +1,8 @@
-# T-2299 participating Designer: paired BEFORE evidence
+# T-2299 evidence index — paired BEFORE and superseding AFTER endpoints
+
+**This file is the historical BEFORE report only.** Its final paragraph is stale with respect to the later endpoint reports and must not be read as the status of the bundle. The requested AFTER replay was completed by participating Designer agent-5430 and is fully documented in `AFTER5-REPORT.md`, at production checkpoint `2b0db2f72f6ae9bd78116786933b6357b31c79bf` (same production source as PR head `64bcdfc7382aec427cf7a2d6267b5d17782e8dcd`). For that run use `after5.*` raw/normalized outputs, `after5.assertions.txt`, and `after5.comparison.json`; the earlier `check_after_checkpoint.py` and `after.assertions.txt` describe an earlier, failed/different endpoint and are superseded, not evidence for AFTER5. AFTER5 records all-seven equality and postcondition assertions; it is participating-Designer evidence, not independent remeasurement or broad parity.
+
+The remainder of this document preserves the original BEFORE measurement and provenance unchanged.
 
 Author-side design evidence, not independent review/verification. Measured by agent-5430.
 
