@@ -1131,7 +1131,8 @@ pub(super) fn request_headers(
                                                     || captures.is_none()
                                                     || (multi_match
                                                         && selectors.iter().all(|selector| {
-                                                            selector.eq_ignore_ascii_case("ARGS_GET")
+                                                            selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                                                                || selector.eq_ignore_ascii_case("ARGS_GET")
                                                                 || selector
                                                                     .split_once(':')
                                                                     .is_some_and(|(family, key)| {
@@ -2438,7 +2439,8 @@ pub(super) fn request_headers(
             && rule.multi_match
             && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
             if selectors.iter().all(|selector| {
-                selector.eq_ignore_ascii_case("ARGS_GET")
+                selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                    || selector.eq_ignore_ascii_case("ARGS_GET")
                     || selector.split_once(':').is_some_and(|(family, key)| {
                         family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
                     })
@@ -2623,6 +2625,8 @@ pub(super) fn request_headers(
             if execute_count_rounds
                 && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
                 if selectors.iter().all(|selector| {
+                    selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                        ||
                     selector.eq_ignore_ascii_case("ARGS_GET")
                         || selector.split_once(':').is_some_and(|(family, key)| {
                             family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
@@ -2660,6 +2664,8 @@ pub(super) fn request_headers(
             ) || (rule.multi_match
                 && matches!(&rule.condition, RuleCondition::RequestVariables { selectors, .. }
                 if selectors.iter().all(|selector| {
+                    selector.eq_ignore_ascii_case("REQUEST_METHOD")
+                        ||
                     selector.eq_ignore_ascii_case("ARGS_GET")
                         || selector.split_once(':').is_some_and(|(family, key)| {
                             family.eq_ignore_ascii_case("ARGS_GET") && !key.is_empty()
