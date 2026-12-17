@@ -1,4 +1,4 @@
-Rust checkout: 511c1a53225de9843a3626f69b692b2209887280
+Rust checkout: 0fe845ddfb7328837dc3d76e6b172b89d0e7f003
 Rust compiler: rustc 1.100.1 (20ddd0171 2026-11-25)
 Cargo: cargo 1.100.1 (3acc79c0c 2026-11-05)
 Native pkg-config modsecurity: 3.0.17
