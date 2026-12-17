@@ -14,6 +14,16 @@ each producer assertion against the fixture expectation, including a wrong
 expectation. A failed Rust transport retains
 base64 stdout/stderr and becomes unavailable, not an assertion failure.
 
+For the fixed ordinary cases at ordinals 0, 1, and 13, the test also omits
+the source `output` member entirely (rather than supplying `""`). Both compiled
+clients still measure `apple`, `PeAr`, and `apple` respectively; paired byte
+equality is true while the native expectation state is `missing` and Rust is
+`not_asserted`. Thus missing expectation does not stand in for an empty measured
+result, and expectation assertions remain distinct from actual-vs-actual
+comparison. Reproduce with `python3 -m unittest -v
+verification.unit-inventory.test_paired_transforms.PairedTransformTests.test_missing_expectation_still_measures_lowercase_identity_and_mixed_case`.
+Scope remains these static synthetic inputs and local clients only.
+
 Directional-trim rows use only benign ASCII fruit labels and spaces (padded,
 one-sided, empty and plain). `trimLeft`/`trimRight` preserve the opposite edge
 and are dispatched to named primitives, not inferred from `trim`. The tests
